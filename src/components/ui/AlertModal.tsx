@@ -1,0 +1,107 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Button from "@/components/ui/Button";
+import { AlertCircle, AlertTriangle, CheckCircle2, Info } from "lucide-react";
+
+interface AlertModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  title: string;
+  message: string;
+  type?: "success" | "error" | "warning" | "info";
+}
+
+export default function AlertModal({
+  isOpen,
+  onClose,
+  title,
+  message,
+  type = "info",
+}: AlertModalProps) {
+  const [animate, setAnimate] = useState(false);
+
+  // Synchronize animation state with isOpen
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+      // Tiny delay to trigger CSS transition after render
+      const timer = setTimeout(() => setAnimate(true), 10);
+      return () => clearTimeout(timer);
+    } else {
+      document.body.style.overflow = "unset";
+      setAnimate(false);
+    }
+  }, [isOpen]);
+
+  if (!isOpen) return null;
+
+  // Icon configurations based on alert type
+  const iconConfig = {
+    success: {
+      colorClass: "text-emerald-600 bg-emerald-50 border-emerald-100",
+      icon: <CheckCircle2 size={36} strokeWidth={1.5} />,
+    },
+    error: {
+      colorClass: "text-red-600 bg-red-50 border-red-100",
+      icon: <AlertCircle size={36} strokeWidth={1.5} />,
+    },
+    warning: {
+      colorClass: "text-amber-600 bg-amber-50 border-amber-100",
+      icon: <AlertTriangle size={36} strokeWidth={1.5} />,
+    },
+    info: {
+      colorClass: "text-zinc-700 bg-zinc-50 border-zinc-100",
+      icon: <Info size={36} strokeWidth={1.5} />,
+    },
+  };
+
+  const { colorClass, icon } = iconConfig[type];
+
+  return (
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
+      {/* Backdrop overlay with smooth fade-in */}
+      <div 
+        onClick={onClose}
+        className={`absolute inset-0 bg-zinc-950/20 backdrop-blur-sm transition-opacity duration-300 ${
+          animate ? "opacity-100" : "opacity-0"
+        }`}
+      ></div>
+
+      {/* SweetAlert-like Dialog Card with scale and slide-up transitions */}
+      <div 
+        className={`relative z-10 w-full max-w-sm overflow-hidden rounded-lg border border-zinc-200 bg-white p-6 shadow-2xl transition-all duration-300 transform text-center ${
+          animate 
+            ? "scale-100 opacity-100 translate-y-0" 
+            : "scale-95 opacity-0 translate-y-4"
+        }`}
+      >
+        
+        {/* Type Icon */}
+        <div className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full border ${colorClass}`}>
+          {icon}
+        </div>
+
+        {/* Title & Message */}
+        <h3 className="mt-4 text-lg font-bold text-zinc-950 tracking-tight">
+          {title}
+        </h3>
+        <p className="mt-2 text-xs text-zinc-500 leading-relaxed px-2">
+          {message}
+        </p>
+
+        {/* Action Button */}
+        <div className="mt-6 flex justify-center">
+          <Button 
+            variant="solid" 
+            onClick={onClose} 
+            className="w-full sm:w-auto px-8"
+          >
+            OK
+          </Button>
+        </div>
+
+      </div>
+    </div>
+  );
+}

@@ -15,7 +15,8 @@ import {
   Settings, 
   LogOut,
   X,
-  ShieldCheck
+  ShieldCheck,
+  Users
 } from "lucide-react";
 
 interface SidebarProps {
@@ -25,17 +26,43 @@ interface SidebarProps {
 
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
-  const { hasPermission } = useAuth();
+  const { hasPermission, hasRole, logout } = useAuth();
 
   const menuItems = [
     { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
     { name: "Tahun Ajaran", href: "/dashboard/academic-year", icon: CalendarDays },
   ];
 
-  // Inject Akses Kontrol (RBAC) dynamic link for Super Admin
-  if (hasPermission("SMK010-U")) {
-    menuItems.push({ name: "Akses Kontrol", href: "/dashboard/rbac", icon: ShieldCheck });
+  // Inject Manajemen Pengguna for allowed roles (Super Admin, Kepsek, Hubin, Kaprog, Admin Perusahaan)
+  const canManageUsers = 
+    hasRole("Super Admin") || 
+    hasRole("Kepala Sekolah") || 
+    hasRole("Hubin") || 
+    hasRole("Kaprog/Kaprodi") || 
+    hasRole("Admin Perusahaan");
+
+  if (canManageUsers) {
+    menuItems.push({ name: "Manajemen Pengguna", href: "/dashboard/users", icon: Users });
   }
+
+  // Inject Akses Kontrol (RBAC) dynamic link for Super Admin only
+  if (hasRole("Super Admin")) {
+    menuItems.push({ name: "Akses Kontrol (RBAC)", href: "/dashboard/rbac", icon: ShieldCheck });
+  }
+
+  const canReadAuditLogs = 
+    hasPermission("SYS002-R") || 
+    hasRole("Super Admin") || 
+    hasRole("Kepala Sekolah");
+
+  if (canReadAuditLogs) {
+    menuItems.push({ name: "Jejak Audit", href: "/dashboard/audit-logs", icon: ClipboardList });
+  }
+
+  const handleSidebarLogout = async () => {
+    onClose();
+    await logout();
+  };
 
   return (
     <>
@@ -112,10 +139,8 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             Pengaturan
           </Link>
           <button
-            onClick={() => {
-              window.location.href = "/login";
-            }}
-            className="flex w-full items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50"
+            onClick={handleSidebarLogout}
+            className="flex w-full items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50 text-left"
           >
             <LogOut size={18} />
             Keluar

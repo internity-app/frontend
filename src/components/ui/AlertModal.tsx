@@ -10,6 +10,10 @@ interface AlertModalProps {
   title: string;
   message: string;
   type?: "success" | "error" | "warning" | "info";
+  showCancel?: boolean;
+  cancelText?: string;
+  confirmText?: string;
+  onConfirm?: () => void;
 }
 
 export default function AlertModal({
@@ -18,6 +22,10 @@ export default function AlertModal({
   title,
   message,
   type = "info",
+  showCancel = false,
+  cancelText = "Batal",
+  confirmText = "OK",
+  onConfirm,
 }: AlertModalProps) {
   const [animate, setAnimate] = useState(false);
 
@@ -25,7 +33,6 @@ export default function AlertModal({
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
-      // Tiny delay to trigger CSS transition after render
       const timer = setTimeout(() => setAnimate(true), 10);
       return () => clearTimeout(timer);
     } else {
@@ -90,14 +97,23 @@ export default function AlertModal({
           {message}
         </p>
 
-        {/* Action Button */}
-        <div className="mt-6 flex justify-center">
+        {/* Action Buttons */}
+        <div className="mt-6 flex justify-center gap-2">
+          {showCancel && (
+            <Button 
+              variant="outline" 
+              onClick={onClose} 
+              className="flex-1 px-5 py-2 text-xs font-semibold"
+            >
+              {cancelText}
+            </Button>
+          )}
           <Button 
             variant="solid" 
-            onClick={onClose} 
-            className="w-full sm:w-auto px-8"
+            onClick={onConfirm || onClose} 
+            className="flex-1 px-5 py-2 text-xs font-semibold"
           >
-            OK
+            {confirmText}
           </Button>
         </div>
 

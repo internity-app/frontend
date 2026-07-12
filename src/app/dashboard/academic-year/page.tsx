@@ -7,7 +7,6 @@ export default function AcademicYearPage() {
   return (
     <div className="space-y-8">
       
-      {/* Header section */}
       <div>
         <h1 className="text-2xl font-bold text-zinc-950 tracking-tight">Tahun Ajaran</h1>
         <p className="text-xs text-zinc-500 mt-1">
@@ -15,10 +14,8 @@ export default function AcademicYearPage() {
         </p>
       </div>
 
-      {/* Top statistics summary cards (Static placeholders) */}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         
-        {/* Active Year Card */}
         <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm flex items-center justify-between">
           <div className="space-y-1.5">
             <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider block">
@@ -32,7 +29,6 @@ export default function AcademicYearPage() {
           </div>
         </div>
 
-        {/* Total Registered Years Card */}
         <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm flex items-center justify-between">
           <div className="space-y-1.5">
             <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider block">
@@ -46,7 +42,6 @@ export default function AcademicYearPage() {
           </div>
         </div>
 
-        {/* Student Count Card */}
         <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm flex items-center justify-between">
           <div className="space-y-1.5">
             <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider block">
@@ -60,7 +55,6 @@ export default function AcademicYearPage() {
           </div>
         </div>
 
-        {/* Sync Status Card */}
         <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm flex items-center justify-between">
           <div className="space-y-1.5">
             <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider block">
@@ -76,7 +70,6 @@ export default function AcademicYearPage() {
 
       </div>
 
-      {/* Main Plain Information Panel */}
       <div className="rounded-lg border border-zinc-200 bg-white p-8 shadow-sm flex flex-col items-center justify-center text-center space-y-4">
         <div className="flex h-16 w-16 items-center justify-center rounded-full bg-zinc-50 border border-zinc-100 text-zinc-400">
           <Calendar size={32} strokeWidth={1.5} />
@@ -87,8 +80,8 @@ export default function AcademicYearPage() {
             Daftar Tahun Ajaran saat ini belum tersedia karena endpoint modul ini belum diaktifkan pada server backend. Data akan terintegrasi secara otomatis setelah endpoint backend diaktifkan oleh tim pengembang.
           </p>
         </div>
-        <div className="flex items-center gap-2 rounded-md bg-zinc-50 border border-zinc-250/60 px-4 py-2.5 text-[10px] font-medium text-zinc-650 max-w-sm">
-          <AlertCircle size={14} className="shrink-0 text-zinc-400" />
+        <div className="flex items-center gap-2 rounded-md bg-zinc-50 border border-zinc-200 px-4 py-2.5 text-[10px] font-bold text-zinc-800 max-w-sm">
+          <AlertCircle size={14} className="shrink-0 text-zinc-500" />
           <span>Pengaturan perizinan akademik akan dibuka setelah database disinkronkan.</span>
         </div>
       </div>

@@ -57,6 +57,8 @@ export default function DashboardLayout({
         return "Nilai Akhir Magang";
       case "/dashboard/pengaturan":
         return "Pengaturan Sistem";
+      case "/dashboard/audit-logs":
+        return "Jejak Audit & Log";
       default:
         return "Portal PKL";
     }

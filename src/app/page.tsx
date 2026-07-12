@@ -1,6 +1,9 @@
+import LoadingScreen from "@/components/common/LoadingScreen";
+
 export default function Home() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-zinc-50">
+      <LoadingScreen />
       <main className="text-center p-6 border border-zinc-200 bg-white rounded-2xl shadow-sm max-w-sm w-full">
         <h1 className="text-2xl font-bold text-zinc-900">
           Internity

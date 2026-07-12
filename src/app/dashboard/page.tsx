@@ -1,120 +1,171 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { api } from "@/lib/api";
 import { 
   Users, 
   CheckCircle, 
-  FileWarning, 
-  AlertCircle, 
-  TrendingUp, 
-  Star,
-  FileText
+  FileText,
+  Shield,
+  Key,
+  Building2,
+  School,
+  Info,
+  RefreshCw,
+  AlertCircle
 } from "lucide-react";
 
 export default function DashboardPage() {
   const { user } = useAuth();
+  
+  const [dashboardData, setDashboardData] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState("");
 
-  // Stats cards initialized to neutral placeholder states (no dummy data)
-  const stats = [
-    { name: "Siswa PKL Aktif", value: "0 Siswa", change: "Tidak ada penempatan aktif", icon: Users },
-    { name: "Persentase Hadir", value: "0.0%", change: "Belum ada data absensi", icon: CheckCircle },
-    { name: "Persentase Izin", value: "0.0%", change: "Belum ada data izin", icon: FileWarning },
-    { name: "Laporan Pending", value: "0 Jurnal", change: "Semua jurnal telah ditinjau", icon: AlertCircle },
-  ];
+  // Ambil data ringkasan dashboard saat pertama kali masuk halaman
+  useEffect(() => {
+    async function fetchDashboard() {
+      try {
+        setErrorMsg("");
+        setIsLoading(true);
+        const res = await api.get("/dashboard");
+        setDashboardData(res.data);
+      } catch (err: any) {
+        console.error("Failed to load dashboard:", err);
+        setErrorMsg("Gagal memuat ringkasan dashboard dari backend.");
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    fetchDashboard();
+  }, []);
+
+  const getWidgetLabel = (key: string) => {
+    switch (key) {
+      case "total_users": return "Total Pengguna";
+      case "total_roles": return "Total Peran (Roles)";
+      case "total_permissions": return "Total Hak Akses (Permissions)";
+      case "total_students": return "Total Siswa Terdaftar";
+      case "active_placements": return "Penempatan Aktif";
+      case "total_companies": return "Total Perusahaan Mitra";
+      case "pending_placements": return "Menunggu Penempatan";
+      case "jurusan": return "Program Keahlian (Jurusan)";
+      case "kelas": return "Kelas Bimbingan";
+      case "perusahaan": return "Mitra Industri";
+      case "total_staff": return "Total Staf Pembimbing";
+      case "attendance_status": return "Status Presensi Hari Ini";
+      default: return key.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+    }
+  };
+
+  const getWidgetIcon = (key: string) => {
+    switch (key) {
+      case "total_users":
+      case "total_students":
+      case "total_staff":
+        return Users;
+      case "total_roles":
+        return Shield;
+      case "total_permissions":
+        return Key;
+      case "active_placements":
+      case "pending_placements":
+        return FileText;
+      case "total_companies":
+      case "perusahaan":
+        return Building2;
+      case "jurusan":
+      case "kelas":
+        return School;
+      case "attendance_status":
+        return CheckCircle;
+      default:
+        return Info;
+    }
+  };
+
+  const greeting = dashboardData?.greeting || `Selamat datang kembali, ${user?.full_name || "Pengguna"}`;
+  const primaryRole = dashboardData?.primary_role || (user?.roles?.[0]?.name || "Peran Pengguna");
+  const widgets = dashboardData?.widgets || {};
+
+  // Pisahkan metrik angka/kartu dari informasi status sistem
+  const cardWidgetKeys = Object.keys(widgets).filter(
+    (key) => key !== "status" && key !== "info"
+  );
+
+  const systemStatus = widgets.status || widgets.info || null;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       
-      {/* Page Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-zinc-950 tracking-tight">
-          Selamat datang kembali, {user?.full_name || "Pengguna"}
+      <div className="space-y-1">
+        <h1 className="text-xl font-bold text-zinc-950 tracking-tight">
+          {greeting}
         </h1>
-        <p className="text-xs text-zinc-500 mt-1">
-          Berikut adalah ringkasan monitoring aktivitas PKL Anda hari ini.
+        <p className="text-xs text-zinc-500">
+          Anda masuk sebagai <span className="font-semibold text-zinc-800">{primaryRole}</span>. Berikut ringkasan aktivitas sistem Anda hari ini.
         </p>
       </div>
 
-      {/* Grid 1: Card Metrics (4 Columns) */}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {stats.map((stat) => {
-          const Icon = stat.icon;
-          return (
-            <div 
-              key={stat.name} 
-              className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm flex items-center justify-between"
-            >
-              <div className="space-y-2">
-                <span className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">{stat.name}</span>
-                <p className="text-2xl font-bold text-zinc-900">{stat.value}</p>
-                <span className="text-[10px] text-zinc-400 block">{stat.change}</span>
-              </div>
-              <div className="rounded-md bg-zinc-50 border border-zinc-100 p-3 text-zinc-950">
-                <Icon size={24} />
-              </div>
+      {errorMsg && (
+        <div className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 p-3.5 text-xs font-semibold text-red-700">
+          <AlertCircle size={16} className="shrink-0 mt-0.5" />
+          <span>{errorMsg}</span>
+        </div>
+      )}
+
+      {!isLoading && systemStatus && (
+        <div className="flex items-start gap-3 rounded-lg border border-zinc-200 bg-white p-4 shadow-sm max-w-2xl">
+          <Info className="text-zinc-500 shrink-0 mt-0.5" size={16} />
+          <div>
+            <h4 className="text-xs font-bold text-zinc-950">Notifikasi Sistem</h4>
+            <p className="text-xs text-zinc-500 mt-0.5">{systemStatus}</p>
+          </div>
+        </div>
+      )}
+
+      {isLoading ? (
+        <div className="flex flex-col items-center justify-center py-20 space-y-2 border border-zinc-200 bg-white rounded-lg shadow-sm">
+          <RefreshCw size={28} className="text-zinc-400 animate-spin" />
+          <span className="text-xs text-zinc-500">Memproses widget dashboard...</span>
+        </div>
+      ) : (
+        <>
+          {cardWidgetKeys.length > 0 ? (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {cardWidgetKeys.map((key) => {
+                const Icon = getWidgetIcon(key);
+                const value = widgets[key];
+                
+                return (
+                  <div 
+                    key={key}
+                    className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm flex items-center justify-between hover:shadow-md hover:border-zinc-300 transition"
+                  >
+                    <div className="space-y-1.5">
+                      <span className="text-[10px] font-bold text-zinc-600 uppercase tracking-wider block">
+                        {getWidgetLabel(key)}
+                      </span>
+                      <p className="text-lg font-bold text-zinc-950">
+                        {typeof value === "number" || typeof value === "string" ? value : JSON.stringify(value)}
+                      </p>
+                    </div>
+                    <div className="rounded-md bg-zinc-50 border border-zinc-100 p-2.5 text-zinc-950">
+                      <Icon size={20} />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-          );
-        })}
-      </div>
-
-      {/* Grid 2: Tables / Clean Empty States */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        
-        {/* Left Column: Industry Rankings (Col-span 7) */}
-        <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm lg:col-span-7 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <TrendingUp className="text-zinc-500" size={18} />
-              <h3 className="text-sm font-bold text-zinc-950">Peringkat Kemitraan Industri</h3>
+          ) : (
+            <div className="rounded-lg border border-zinc-200 bg-white p-8 text-center space-y-3">
+              <Info className="mx-auto text-zinc-400" size={32} />
+              <p className="text-xs text-zinc-500">Tidak ada metrik statistik aktif untuk peran Anda.</p>
             </div>
-            <span className="text-[10px] text-zinc-400">Diperbarui berkala</span>
-          </div>
-          
-          {/* Empty State Table */}
-          <div className="flex flex-col items-center justify-center py-12 border border-dashed border-zinc-200 rounded-lg bg-zinc-50/30">
-            <TrendingUp size={36} className="text-zinc-300 stroke-[1.5]" />
-            <p className="text-xs font-semibold text-zinc-800 mt-2">Belum Ada Data Mitra</p>
-            <p className="text-[10px] text-zinc-400 mt-0.5">Daftar kemitraan industri akan muncul setelah penempatan aktif.</p>
-          </div>
-        </div>
-
-        {/* Right Column: Pending Reports (Col-span 5) */}
-        <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm lg:col-span-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <AlertCircle className="text-zinc-500" size={18} />
-              <h3 className="text-sm font-bold text-zinc-950">Jurnal Belum Divalidasi</h3>
-            </div>
-            <span className="rounded border border-zinc-200 bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold text-zinc-700">
-              Antrean
-            </span>
-          </div>
-
-          {/* Empty State List */}
-          <div className="flex flex-col items-center justify-center py-12 border border-dashed border-zinc-200 rounded-lg bg-zinc-50/30">
-            <FileText size={36} className="text-zinc-300 stroke-[1.5]" />
-            <p className="text-xs font-semibold text-zinc-800 mt-2">Antrean Jurnal Kosong</p>
-            <p className="text-[10px] text-zinc-400 mt-0.5">Semua laporan jurnal harian siswa telah divalidasi oleh pembimbing.</p>
-          </div>
-        </div>
-
-      </div>
-
-      {/* Grid 3: Feedback Metrics Summary */}
-      <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm space-y-5">
-        <div className="flex items-center gap-2">
-          <Star className="text-zinc-500" size={18} />
-          <h3 className="text-sm font-bold text-zinc-950">Ringkasan Evaluasi Feedback</h3>
-        </div>
-
-        {/* Empty State Grid */}
-        <div className="flex flex-col items-center justify-center py-12 border border-dashed border-zinc-200 rounded-lg bg-zinc-50/30">
-          <Star size={36} className="text-zinc-300 stroke-[1.5]" />
-          <p className="text-xs font-semibold text-zinc-800 mt-2">Belum Ada Feedback Pengguna</p>
-          <p className="text-[10px] text-zinc-400 mt-0.5">Skor rating evaluasi kuesioner akan terkalkulasi secara berkala.</p>
-        </div>
-      </div>
+          )}
+        </>
+      )}
 
     </div>
   );

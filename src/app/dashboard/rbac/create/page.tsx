@@ -1,0 +1,372 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { api } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
+import { useLayout } from "@/context/LayoutContext";
+import { PermissionGroup } from "@/types";
+import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
+import AlertModal from "@/components/ui/AlertModal";
+import { 
+  ShieldAlert, 
+  Save, 
+  RefreshCw, 
+  ArrowLeft
+} from "lucide-react";
+
+const MATRIX_ACTIONS = [
+  { key: "C", label: "Create" },
+  { key: "R", label: "Read" },
+  { key: "U", label: "Update" },
+  { key: "D", label: "Delete" },
+  { key: "A", label: "Approve" },
+  { key: "E", label: "Export" },
+];
+
+export default function CreateRolePage() {
+  const { hasRole, isLoading: authLoading } = useAuth();
+  const { setHeaderTitle } = useLayout();
+  const router = useRouter();
+
+  const [roleName, setRoleName] = useState("");
+  const [roleDescription, setRoleDescription] = useState("");
+  
+  const [permissionGroups, setPermissionGroups] = useState<PermissionGroup[]>([]);
+  const [checkedPermissions, setCheckedPermissions] = useState<number[]>([]);
+  
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const [alertConfig, setAlertConfig] = useState<any>({
+    isOpen: false,
+    title: "",
+    message: "",
+    type: "error",
+    onConfirm: () => {}
+  });
+
+  // Cek hak akses: Hanya Super Admin yang diperbolehkan masuk
+  useEffect(() => {
+    if (!authLoading) {
+      if (!hasRole("Super Admin")) {
+        router.push("/dashboard");
+      }
+    }
+  }, [authLoading, hasRole, router]);
+
+  // Sinkronisasi judul header halaman
+  useEffect(() => {
+    setHeaderTitle("Akses Kontrol (RBAC) > Tambah Peran");
+    return () => setHeaderTitle("");
+  }, [setHeaderTitle]);
+
+  // Ambil daftar grup otorisasi dari backend
+  useEffect(() => {
+    async function loadPermissions() {
+      try {
+        setIsLoading(true);
+        const res = await api.get("/admin/permissions");
+        setPermissionGroups(res.data);
+      } catch (err) {
+        console.error("Failed to load permissions metadata:", err);
+        showErrorAlert("Gagal memuat daftar Otorisasi Modul. Pastikan server aktif.");
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    if (!authLoading && hasRole("Super Admin")) {
+      loadPermissions();
+    }
+  }, [authLoading, hasRole]);
+
+  // Ubah status pilihan izin tunggal
+  const handleCheckboxChange = (id: number) => {
+    setCheckedPermissions((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  // Pilih atau batalkan semua izin dalam satu baris modul
+  const handleToggleRowAll = (actions: { id: number }[]) => {
+    const ids = actions.map(a => a.id);
+    const allChecked = ids.every(id => checkedPermissions.includes(id));
+
+    if (allChecked) {
+      setCheckedPermissions((prev) => prev.filter(id => !ids.includes(id)));
+    } else {
+      setCheckedPermissions((prev) => {
+        const toAdd = ids.filter(id => !prev.includes(id));
+        return [...prev, ...toAdd];
+      });
+    }
+  };
+
+  // Buat peran baru sekaligus simpan otorisasi izin ke backend
+  const handleCreateRoleAndPermissions = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!roleName.trim()) {
+      showErrorAlert("Nama Peran wajib diisi.");
+      return;
+    }
+
+    setIsSaving(true);
+
+    try {
+      const roleRes = await api.post("/admin/roles", {
+        name: roleName,
+        description: roleDescription
+      });
+
+      const newRoleId = roleRes.data.id;
+
+      if (checkedPermissions.length > 0 && newRoleId) {
+        await api.put(`/admin/roles/${newRoleId}/permissions`, {
+          permission_ids: checkedPermissions
+        });
+      }
+
+      setAlertConfig({
+        isOpen: true,
+        title: "Berhasil",
+        message: `Peran '${roleName}' beserta otorisasi modul terpilih berhasil dibuat!`,
+        type: "success",
+        onConfirm: () => {
+          setAlertConfig((prev: any) => ({ ...prev, isOpen: false }));
+          router.push("/dashboard/rbac");
+        }
+      });
+    } catch (err: any) {
+      console.error("Failed to save new role:", err);
+      const validationErrors = err.response?.data?.errors;
+      const errorText = validationErrors 
+        ? Object.values(validationErrors).flat().join("\n") 
+        : (err.response?.data?.message || "Terjadi kesalahan saat menyimpan peran.");
+      showErrorAlert(errorText);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const showErrorAlert = (message: string) => {
+    setAlertConfig({
+      isOpen: true,
+      title: "Gagal Membuat Peran",
+      message,
+      type: "error",
+      onConfirm: closeAlert
+    });
+  };
+
+  const closeAlert = () => {
+    setAlertConfig((prev: any) => ({ ...prev, isOpen: false }));
+  };
+
+  if (authLoading) {
+    return (
+      <div className="flex h-[50vh] items-center justify-center">
+        <RefreshCw size={28} className="text-zinc-400 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!hasRole("Super Admin")) {
+    return null;
+  }
+
+  return (
+    <div className="space-y-6">
+      
+      <AlertModal
+        isOpen={alertConfig.isOpen}
+        title={alertConfig.title}
+        message={alertConfig.message}
+        type={alertConfig.type}
+        onClose={alertConfig.onConfirm || closeAlert}
+      />
+
+      <div className="flex items-center gap-4 bg-white border border-zinc-200 p-5 rounded-lg shadow-sm">
+        <button
+          onClick={() => router.push("/dashboard/rbac")}
+          className="rounded-md border border-zinc-200 bg-white p-2.5 text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
+          title="Kembali ke Daftar Peran"
+        >
+          <ArrowLeft size={16} />
+        </button>
+        <div className="space-y-0.5">
+          <h2 className="text-base font-bold text-zinc-950 tracking-tight flex items-center gap-2">
+            <ShieldAlert size={18} className="text-zinc-500" />
+            Tambah Peran & Matriks Otorisasi
+          </h2>
+          <p className="text-xs text-zinc-500 leading-normal">
+            Buat nama peran baru dan atur hak perizinan akses modulnya sekaligus.
+          </p>
+        </div>
+      </div>
+
+      <form onSubmit={handleCreateRoleAndPermissions} className="space-y-6">
+        
+        <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm space-y-4">
+          <h3 className="text-xs font-bold text-zinc-950 uppercase tracking-wide">
+            1. Detail Peran
+          </h3>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <Input
+              label="Nama Peran"
+              required
+              id="role_name"
+              value={roleName}
+              onChange={(e) => setRoleName(e.target.value)}
+              placeholder="Contoh: Admin Jurusan RPL"
+            />
+            <Input
+              label="Deskripsi Peran"
+              id="role_description"
+              value={roleDescription}
+              onChange={(e) => setRoleDescription(e.target.value)}
+              placeholder="Tujuan atau cakupan hak akses peran ini"
+            />
+          </div>
+        </div>
+
+        <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm space-y-6">
+          
+          <div className="border-b border-zinc-150 pb-4">
+            <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wide">
+              2. Matriks Otorisasi Modul
+            </h3>
+            <p className="text-xs text-zinc-500 mt-1">
+              Centang izin fungsionalitas sistem yang diberikan untuk peran baru ini.
+            </p>
+          </div>
+
+          {isLoading ? (
+            <div className="flex flex-col items-center justify-center py-20 space-y-2">
+              <RefreshCw size={28} className="text-zinc-400 animate-spin" />
+              <span className="text-xs text-zinc-500">Memuat hak akses...</span>
+            </div>
+          ) : (
+            <div className="space-y-8">
+              {permissionGroups.map((group) => (
+                <div key={group.group} className="space-y-3">
+                  
+                  <div className="bg-zinc-50 border-y border-zinc-200/80 px-4 py-2.5 text-xs font-bold text-zinc-900 uppercase tracking-wider rounded-md">
+                    {group.label}
+                  </div>
+
+                  <div className="hidden md:grid md:grid-cols-12 items-center px-4 py-2.5 text-[10px] font-bold text-zinc-500 uppercase tracking-wider border-b border-zinc-100">
+                    <div className="col-span-5">Fungsionalitas / Modul</div>
+                    <div className="col-span-7 grid grid-cols-6 text-center gap-2">
+                      {MATRIX_ACTIONS.map((act) => (
+                        <div key={act.key} className="truncate" title={act.label}>
+                          {act.label}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="divide-y divide-zinc-200/60 border border-zinc-200 rounded-lg overflow-hidden bg-white">
+                    {group.modules.map((module) => {
+                      const allChecked = module.actions.every((a) => checkedPermissions.includes(a.id));
+                      
+                      return (
+                        <div 
+                          key={module.resource} 
+                          className="flex flex-col md:grid md:grid-cols-12 items-start md:items-center gap-3 p-4 hover:bg-zinc-50/30 transition"
+                        >
+                          <div className="col-span-12 md:col-span-5 flex justify-between items-start md:block">
+                            <div>
+                              <span className="text-xs font-semibold text-zinc-950 block">{module.label}</span>
+                              <span className="inline-block bg-zinc-100 border border-zinc-200 text-zinc-700 px-2 py-0.5 rounded font-mono text-[10px] font-bold mt-1.5">{module.resource}</span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleRowAll(module.actions)}
+                              className={`text-xs font-bold px-3 py-1 rounded border transition mt-2 cursor-pointer ${
+                                allChecked
+                                  ? "bg-zinc-900 border-zinc-900 text-white hover:bg-zinc-800"
+                                  : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50 hover:text-zinc-950"
+                              }`}
+                            >
+                              {allChecked ? "Uncheck All" : "Check All"}
+                            </button>
+                          </div>
+
+                          <div className="col-span-12 md:col-span-7 w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 text-center">
+                            {MATRIX_ACTIONS.map((act) => {
+                              const matchedAction = module.actions.find(
+                                (a) => a.action.toLowerCase() === act.label.toLowerCase()
+                              );
+
+                              if (!matchedAction) {
+                                return (
+                                  <div 
+                                    key={act.key} 
+                                    className="hidden md:flex h-8 items-center justify-center text-zinc-300 text-xs font-medium"
+                                  >
+                                    —
+                                  </div>
+                                );
+                              }
+
+                              const isChecked = checkedPermissions.includes(matchedAction.id);
+
+                              return (
+                                <label 
+                                  key={act.key}
+                                  className={`flex items-center justify-between md:justify-center gap-2 rounded border px-2.5 py-1.5 text-[10px] font-medium transition cursor-pointer select-none h-8 ${
+                                    isChecked
+                                      ? "bg-zinc-900 border-zinc-900 text-white shadow-sm"
+                                      : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50 hover:border-zinc-300"
+                                  }`}
+                                >
+                                  <span className="md:hidden text-zinc-500 font-semibold">{act.label}</span>
+                                  
+                                  <input
+                                    type="checkbox"
+                                    checked={isChecked}
+                                    onChange={() => handleCheckboxChange(matchedAction.id)}
+                                    className="h-3.5 w-3.5 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900 cursor-pointer accent-zinc-900"
+                                  />
+                                </label>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="flex justify-end gap-2 border-t border-zinc-150 pt-4 mt-6">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => router.push("/dashboard/rbac")}
+            >
+              Batal
+            </Button>
+            <Button
+              type="submit"
+              variant="solid"
+              disabled={isSaving}
+              isLoading={isSaving}
+              className="flex items-center gap-1.5"
+            >
+              <Save size={14} />
+              Buat Peran Baru
+            </Button>
+          </div>
+
+        </div>
+
+      </form>
+
+    </div>
+  );
+}

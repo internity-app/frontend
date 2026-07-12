@@ -65,12 +65,12 @@ export default function Toast({
 
   return (
     <div
-      className={`fixed top-6 right-6 z-[9999] flex w-full max-w-sm items-center gap-3.5 rounded-lg border bg-white p-4 shadow-2xl transition-all duration-500 cubic-bezier(0.16, 1, 0.3, 1) transform ${
+      className={`fixed top-4 right-4 left-4 sm:left-auto sm:top-6 sm:right-6 z-[9999] flex w-auto sm:w-full sm:max-w-sm items-center gap-3.5 rounded-lg border bg-white p-4 shadow-2xl transition-all duration-500 cubic-bezier(0.16, 1, 0.3, 1) transform ${
         currentStyle.borderClass
       } ${
         animate 
           ? "translate-x-0 opacity-100" 
-          : "translate-x-full opacity-0"
+          : "translate-x-full sm:translate-x-full opacity-0"
       }`}
     >
       {/* Icon */}

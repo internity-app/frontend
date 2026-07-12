@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AuthProvider } from "@/context/AuthContext";
 import { LayoutProvider } from "@/context/LayoutContext";
-import LoadingScreen from "@/components/common/LoadingScreen";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -16,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Sync PKL - Portal Jurnal PKL",
+  title: "Internity App - Portal Jurnal PKL",
   description: "Sistem Informasi & Digitalisasi Jurnal PKL Terintegrasi",
 };
 
@@ -33,7 +32,6 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-zinc-100">
         <AuthProvider>
           <LayoutProvider>
-            <LoadingScreen />
             {children}
           </LayoutProvider>
         </AuthProvider>

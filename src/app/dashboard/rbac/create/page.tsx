@@ -127,16 +127,8 @@ export default function CreateRolePage() {
         });
       }
 
-      setAlertConfig({
-        isOpen: true,
-        title: "Berhasil",
-        message: `Peran '${roleName}' beserta otorisasi modul terpilih berhasil dibuat!`,
-        type: "success",
-        onConfirm: () => {
-          setAlertConfig((prev: any) => ({ ...prev, isOpen: false }));
-          router.push("/dashboard/rbac");
-        }
-      });
+      sessionStorage.setItem("alert_message_success", `Peran '${roleName}' beserta otorisasi modul terpilih berhasil dibuat!`);
+      router.push("/dashboard/rbac");
     } catch (err: any) {
       console.error("Failed to save new role:", err);
       const validationErrors = err.response?.data?.errors;
@@ -195,11 +187,11 @@ export default function CreateRolePage() {
           <ArrowLeft size={16} />
         </button>
         <div className="space-y-0.5">
-          <h2 className="text-base font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <ShieldAlert size={18} className="text-zinc-500" />
+          <h2 className="text-base md:text-xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
+            <ShieldAlert size={24} className="text-zinc-500" />
             Tambah Peran & Matriks Otorisasi
           </h2>
-          <p className="text-xs text-zinc-500 leading-normal">
+          <p className="text-xs md:text-sm text-zinc-500 leading-normal">
             Buat nama peran baru dan atur hak perizinan akses modulnya sekaligus.
           </p>
         </div>
@@ -208,7 +200,7 @@ export default function CreateRolePage() {
       <form onSubmit={handleCreateRoleAndPermissions} className="space-y-6">
         
         <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm space-y-4">
-          <h3 className="text-xs font-bold text-zinc-950 uppercase tracking-wide">
+          <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wide">
             1. Detail Peran
           </h3>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -232,7 +224,7 @@ export default function CreateRolePage() {
 
         <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm space-y-6">
           
-          <div className="border-b border-zinc-150 pb-4">
+          <div className="border-b border-zinc-200 pb-4">
             <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wide">
               2. Matriks Otorisasi Modul
             </h3>
@@ -251,11 +243,11 @@ export default function CreateRolePage() {
               {permissionGroups.map((group) => (
                 <div key={group.group} className="space-y-3">
                   
-                  <div className="bg-zinc-50 border-y border-zinc-200/80 px-4 py-2.5 text-xs font-bold text-zinc-900 uppercase tracking-wider rounded-md">
+                  <div className="bg-zinc-50 border-y border-zinc-200/80 px-4 py-2.5 text-xs md:text-sm font-bold text-zinc-900 uppercase tracking-wider rounded-md">
                     {group.label}
                   </div>
 
-                  <div className="hidden md:grid md:grid-cols-12 items-center px-4 py-2.5 text-[10px] font-bold text-zinc-500 uppercase tracking-wider border-b border-zinc-100">
+                  <div className="hidden md:grid md:grid-cols-12 items-center px-4 py-2.5 text-xs font-bold text-zinc-500 uppercase tracking-wider border-b border-zinc-100">
                     <div className="col-span-5">Fungsionalitas / Modul</div>
                     <div className="col-span-7 grid grid-cols-6 text-center gap-2">
                       {MATRIX_ACTIONS.map((act) => (
@@ -277,8 +269,8 @@ export default function CreateRolePage() {
                         >
                           <div className="col-span-12 md:col-span-5 flex justify-between items-start md:block">
                             <div>
-                              <span className="text-xs font-semibold text-zinc-950 block">{module.label}</span>
-                              <span className="inline-block bg-zinc-100 border border-zinc-200 text-zinc-700 px-2 py-0.5 rounded font-mono text-[10px] font-bold mt-1.5">{module.resource}</span>
+                              <span className="text-xs md:text-sm font-bold text-zinc-900 block">{module.label}</span>
+                              <span className="inline-block bg-zinc-100 border border-zinc-200 text-zinc-700 px-2 py-0.5 rounded font-mono text-[10px] md:text-[11px] font-bold mt-1.5">{module.resource}</span>
                             </div>
                             <button
                               type="button"
@@ -286,7 +278,7 @@ export default function CreateRolePage() {
                               className={`text-xs font-bold px-3 py-1 rounded border transition mt-2 cursor-pointer ${
                                 allChecked
                                   ? "bg-zinc-900 border-zinc-900 text-white hover:bg-zinc-800"
-                                  : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50 hover:text-zinc-950"
+                                  : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900"
                               }`}
                             >
                               {allChecked ? "Uncheck All" : "Check All"}
@@ -343,7 +335,7 @@ export default function CreateRolePage() {
             </div>
           )}
 
-          <div className="flex justify-end gap-2 border-t border-zinc-150 pt-4 mt-6">
+          <div className="flex justify-end gap-2 border-t border-zinc-200 pt-4 mt-6">
             <Button
               type="button"
               variant="outline"

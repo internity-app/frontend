@@ -150,14 +150,14 @@ export default function ForgotPasswordPage() {
             
             <button
               onClick={() => router.push("/login")}
-              className="flex items-center gap-2 text-xs font-semibold text-zinc-500 hover:text-zinc-950 transition cursor-pointer"
+              className="flex items-center gap-2 text-xs font-semibold text-zinc-500 hover:text-zinc-900 transition cursor-pointer"
             >
               <ArrowLeft size={14} />
               Kembali ke Halaman Login
             </button>
 
             <div>
-              <h2 className="text-3xl font-bold text-zinc-950 tracking-tight">Lupa Kata Sandi</h2>
+              <h2 className="text-3xl font-bold text-zinc-900 tracking-tight">Lupa Kata Sandi</h2>
               <p className="text-sm text-zinc-500 mt-1.5">Atur ulang kata sandi melalui tautan verifikasi email</p>
             </div>
 

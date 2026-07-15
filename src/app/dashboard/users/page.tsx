@@ -9,7 +9,15 @@ import { RoleAdmin } from "@/types";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 import Toast from "@/components/ui/Toast";
-import Table, { TableColumn } from "@/components/ui/Table";
+import { 
+  Table, 
+  TableHeader, 
+  TableBody, 
+  TableRow, 
+  TableHead, 
+  TableCell, 
+  TablePagination 
+} from "@/components/ui/Table";
 import { 
   RefreshCw, 
   Search, 
@@ -17,7 +25,8 @@ import {
   Edit2,
   Trash2,
   CheckCircle,
-  XCircle
+  XCircle,
+  Info
 } from "lucide-react";
 
 export default function UsersManagementPage() {
@@ -39,7 +48,14 @@ export default function UsersManagementPage() {
   const [perPage, setPerPage] = useState(10);
   
   const [isLoading, setIsLoading] = useState(true);
-  const [successToast, setSuccessToast] = useState({ open: false, title: "", msg: "" });
+
+  // Refactored Toast State to support multiple types (success, error)
+  const [toast, setToast] = useState({ 
+    open: false, 
+    title: "", 
+    msg: "", 
+    type: "success" as "success" | "info" | "error" 
+  });
 
   const [alertConfig, setAlertConfig] = useState<any>({
     isOpen: false,
@@ -71,6 +87,16 @@ export default function UsersManagementPage() {
     setHeaderTitle("Manajemen Pengguna");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const msg = sessionStorage.getItem("alert_message_success");
+      if (msg) {
+        showToast("Berhasil", msg, "success");
+        sessionStorage.removeItem("alert_message_success");
+      }
+    }
+  }, []);
 
   // Muat data pilihan peran dan daftar pengguna
   useEffect(() => {
@@ -112,35 +138,33 @@ export default function UsersManagementPage() {
         total: res.data.total,
         per_page: res.data.per_page
       });
-    } catch (err: any) {
+    } catch (err) {
       console.error("Failed to fetch users list:", err);
-      showErrorAlert("Gagal memuat daftar pengguna. Pastikan Anda memiliki akses yang memadai.");
     } finally {
       setIsLoading(false);
     }
   };
 
-  // Navigasi ke halaman edit profil pengguna
-  const handleEditUser = (u: any) => {
-    router.push(`/dashboard/users/${u.id}/edit`);
+  const handleEditUser = (targetUser: any) => {
+    router.push(`/dashboard/users/${targetUser.id}/edit`);
   };
 
-  // Aksi konfirmasi hapus pengguna
-  const handleDeleteUser = (u: any) => {
+  const handleDeleteUser = (targetUser: any) => {
     setAlertConfig({
       isOpen: true,
-      title: "Hapus Pengguna",
-      message: `Apakah Anda yakin ingin menghapus pengguna '${u.full_name}'? Tindakan ini tidak dapat dibatalkan.`,
+      title: "Hapus Akun Pengguna",
+      message: `Apakah Anda yakin ingin menghapus akun '${targetUser.full_name}'? Tindakan ini akan menonaktifkan akses pengguna secara permanen.`,
       type: "warning",
       showCancel: true,
       onConfirm: async () => {
         try {
-          await api.delete(`/admin/users/${u.id}`);
-          showSuccessToast("Pengguna Dihapus", "Akun pengguna berhasil dihapus dari sistem.");
-          fetchUsers(1);
+          await api.delete(`/admin/users/${targetUser.id}`);
+          showToast("Pengguna Dihapus", "Akun pengguna berhasil dinonaktifkan.", "success");
+          fetchUsers(pagination.current_page);
         } catch (err: any) {
           console.error("Failed to delete user:", err);
-          showErrorAlert("Gagal menghapus pengguna.");
+          const errorMsg = err.response?.data?.message || "Gagal menghapus pengguna dari sistem.";
+          showToast("Gagal Menonaktifkan", errorMsg, "error");
         } finally {
           closeAlert();
         }
@@ -148,19 +172,13 @@ export default function UsersManagementPage() {
     });
   };
 
-  const showErrorAlert = (message: string) => {
-    setAlertConfig({
-      isOpen: true,
-      title: "Operasi Gagal",
-      message,
-      type: "error",
-      showCancel: false,
-      onConfirm: closeAlert
+  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
+    setToast({
+      open: true,
+      title,
+      msg,
+      type
     });
-  };
-
-  const showSuccessToast = (title: string, msg: string) => {
-    setSuccessToast({ open: true, title, msg });
   };
 
   const closeAlert = () => {
@@ -175,94 +193,16 @@ export default function UsersManagementPage() {
     );
   }
 
-  const columns: TableColumn[] = [
-    {
-      header: "No",
-      key: "no",
-      className: "text-center w-12 text-zinc-950",
-      render: (_, index) => {
-        const rowNumber = index + 1 + (pagination.current_page - 1) * pagination.per_page;
-        return <span className="font-mono font-medium text-zinc-400">{rowNumber}</span>;
-      }
-    },
-    {
-      header: "Name",
-      key: "full_name",
-      className: "font-semibold text-zinc-950"
-    },
-    {
-      header: "Email",
-      key: "email",
-      className: "font-mono text-[11px] text-zinc-950",
-      render: (u) => u.email
-    },
-    {
-      header: "Verified",
-      key: "is_active",
-      className: "text-center w-20 text-zinc-950",
-      render: (u) => (
-        <div className="flex justify-center">
-          {u.is_active ? (
-            <CheckCircle size={16} className="text-emerald-600" />
-          ) : (
-            <XCircle size={16} className="text-red-500" />
-          )}
-        </div>
-      )
-    },
-    {
-      header: "Roles",
-      key: "role",
-      className: "text-start w-32 text-zinc-950",
-      render: (u) => u.role ? (
-        <span className="inline-flex items-center gap-1 rounded bg-zinc-50 border border-zinc-200 px-2.5 py-0.5 text-[10px] font-semibold text-zinc-700">
-          {u.role.name}
-        </span>
-      ) : (
-        <span className="text-[10px] text-zinc-400 italic">No role</span>
-      )
-    },
-    {
-      header: "Joined",
-      key: "created_at",
-      className: "font-mono text-[11px] text-zinc-950",
-      render: (u) => u.created_at ? new Date(u.created_at).toISOString().replace('T', ' ').substring(0, 19) : '-'
-    },
-    {
-      header: "Actions",
-      key: "actions",
-      className: "text-right w-24 text-zinc-950",
-      render: (u) => (
-        <div className="flex justify-end items-center gap-2">
-          <button
-            onClick={() => handleEditUser(u)}
-            className="p-1 rounded text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 transition cursor-pointer"
-            title="Edit user"
-          >
-            <Edit2 size={13} />
-          </button>
-          <button
-            onClick={() => handleDeleteUser(u)}
-            className="p-1 rounded text-zinc-400 hover:bg-red-50 hover:text-red-600 transition cursor-pointer"
-            title="Hapus user"
-          >
-            <Trash2 size={13} />
-          </button>
-        </div>
-      )
-    }
-  ];
-
   return (
     <div className="space-y-6">
       
       <Toast
-        isOpen={successToast.open}
-        title={successToast.title}
-        message={successToast.msg}
-        type="success"
-        onClose={() => setSuccessToast(prev => ({ ...prev, open: false }))}
-        duration={3000}
+        isOpen={toast.open}
+        title={toast.title}
+        message={toast.msg}
+        type={toast.type}
+        onClose={() => setToast(prev => ({ ...prev, open: false }))}
+        duration={1500}
       />
 
       <AlertModal
@@ -276,46 +216,47 @@ export default function UsersManagementPage() {
       />
 
       <div className="space-y-1">
-        <h1 className="text-xl font-bold text-zinc-950 tracking-tight">Kelola Pengguna</h1>
-        <p className="text-xs text-zinc-500">
+        <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight">Kelola Pengguna</h1>
+        <p className="text-sm md:text-base text-zinc-500">
           Kelola profil pengguna, status keanggotaan, dan petakan peran mereka untuk mengakses menu sistem.
         </p>
       </div>
 
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-wrap items-center gap-2 flex-1 max-w-2xl">
-          
-          <div className="relative flex-1 min-w-[200px]">
-            <input
-              type="text"
+      <div className="flex flex-col gap-3 md:flex-row">
+        
+        <div className="flex gap-2 flex-1 flex-col md:flex-row md:items-center">
+          <div className="relative flex-1 w-full md:w-1/2">
+            <input type="text"
               placeholder="Cari nama, email, username..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full rounded-md border border-zinc-200 bg-white pl-9 pr-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-500 transition"
+              className="w-full rounded-md border border-zinc-200 bg-white pl-9 pr-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition"
             />
             <Search className="absolute left-3 top-2.5 text-zinc-400" size={14} />
           </div>
 
-          <select
-            value={filterRoleId}
-            onChange={(e) => setFilterRoleId(e.target.value)}
-            className="rounded-md border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-700 outline-none focus:border-zinc-500 transition cursor-pointer"
-          >
-            <option value="">Semua Peran</option>
-            {roles.map(r => (
-              <option key={r.id} value={r.id}>{r.name}</option>
-            ))}
-          </select>
+          <div className="flex gap-2 w-full md:w-1/2">
+            <select
+              value={filterRoleId}
+              onChange={(e) => setFilterRoleId(e.target.value)}
+              className="rounded-md border w-full border-zinc-200 bg-white px-3 py-2 text-xs md:text-sm text-zinc-700 outline-none focus:border-zinc-500 transition cursor-pointer"
+            >
+              <option value="">Semua Peran</option>
+              {roles.map(r => (
+                <option key={r.id} value={r.id}>{r.name}</option>
+              ))}
+            </select>
 
-          <select
-            value={perPage}
-            onChange={(e) => setPerPage(parseInt(e.target.value))}
-            className="rounded-md border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-700 outline-none focus:border-zinc-500 transition cursor-pointer"
-          >
-            <option value={10}>10 per halaman</option>
-            <option value={25}>25 per halaman</option>
-            <option value={50}>50 per halaman</option>
-          </select>
+            <select
+              value={perPage}
+              onChange={(e) => setPerPage(parseInt(e.target.value))}
+              className="rounded-md border w-full border-zinc-200 bg-white px-3 py-2 text-xs md:text-sm text-zinc-700 outline-none focus:border-zinc-500 transition cursor-pointer"
+            >
+              <option value={10}>10 per halaman</option>
+              <option value={25}>25 per halaman</option>
+              <option value={50}>50 per halaman</option>
+            </select>
+          </div>
         </div>
 
         <Button
@@ -329,14 +270,107 @@ export default function UsersManagementPage() {
         </Button>
       </div>
 
-      <Table
-        columns={columns}
-        data={usersList}
-        isLoading={isLoading}
-        emptyStateMessage="Tidak ada pengguna ditemukan. Sesuaikan kriteria pencarian Anda."
-        pagination={pagination}
-        onPageChange={(page) => fetchUsers(page)}
-      />
+      <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
+        {isLoading && (
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[1px] transition-all">
+            <RefreshCw size={24} className="text-zinc-500 animate-spin" />
+          </div>
+        )}
+
+        <div className={`overflow-x-auto transition duration-250 ${isLoading ? "blur-[1.5px]" : ""}`}>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="text-center w-12">No</TableHead>
+                <TableHead>Name</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead className="text-center w-20">Verified</TableHead>
+                <TableHead className="text-start w-32">Roles</TableHead>
+                <TableHead>Joined</TableHead>
+                <TableHead className="text-right w-24">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {usersList.length === 0 && !isLoading ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="py-20 text-center text-zinc-400 italic">
+                    <div className="flex flex-col items-center justify-center space-y-2">
+                      <Info size={28} className="text-zinc-300" />
+                      <span>Tidak ada pengguna ditemukan. Sesuaikan kriteria pencarian Anda.</span>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ) : (
+                usersList.map((u, index) => {
+                  const rowNumber = index + 1 + (pagination.current_page - 1) * pagination.per_page;
+                  return (
+                    <TableRow key={u.id}>
+                      <TableCell className="text-center w-12 font-mono font-medium text-zinc-400">
+                        {rowNumber}
+                      </TableCell>
+                      <TableCell className="font-semibold text-zinc-950">
+                        {u.full_name}
+                      </TableCell>
+                      <TableCell className="font-mono text-zinc-950">
+                        {u.email}
+                      </TableCell>
+                      <TableCell className="text-center w-20">
+                        <div className="flex justify-center">
+                          {u.is_active ? (
+                            <CheckCircle size={16} className="text-emerald-600" />
+                          ) : (
+                            <XCircle size={16} className="text-red-500" />
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-start w-32">
+                        {u.role ? (
+                          <span className="inline-flex items-center gap-1 rounded bg-zinc-50 border border-zinc-200 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-700">
+                            {u.role.name}
+                          </span>
+                        ) : (
+                          <span className="text-[11px] text-zinc-400 italic">No role</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="font-mono text-zinc-400">
+                        {u.created_at ? new Date(u.created_at).toISOString().replace('T', ' ').substring(0, 19) : '-'}
+                      </TableCell>
+                      <TableCell className="text-right w-24">
+                        <div className="flex justify-end items-center gap-2">
+                          <button
+                            onClick={() => handleEditUser(u)}
+                            className="p-1 rounded text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 transition cursor-pointer"
+                            title="Edit user"
+                          >
+                            <Edit2 size={13} />
+                          </button>
+                          <button
+                            onClick={() => handleDeleteUser(u)}
+                            className="p-1 rounded text-zinc-400 hover:bg-red-55 bg-red-50 text-red-600 hover:border-red-600 border border-transparent transition cursor-pointer"
+                            title="Hapus user"
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
+              )}
+            </TableBody>
+          </Table>
+        </div>
+
+        <TablePagination
+          current_page={pagination.current_page}
+          last_page={pagination.last_page}
+          total={pagination.total}
+          per_page={pagination.per_page}
+          dataCount={usersList.length}
+          onPageChange={(page) => fetchUsers(page)}
+          isLoading={isLoading}
+        />
+      </div>
 
     </div>
   );

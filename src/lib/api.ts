@@ -36,6 +36,23 @@ api.interceptors.response.use(
         return Promise.reject(error);
       }
 
+      // Jika "Remember Me" tidak aktif, langsung batalkan refresh token dan redirect ke login
+      const rememberMe = typeof window !== "undefined" && localStorage.getItem("remember_me") === "true";
+      if (!rememberMe) {
+        if (typeof window !== "undefined") {
+          localStorage.removeItem("user");
+          sessionStorage.removeItem("user");
+          if (
+            window.location.pathname !== "/login" && 
+            window.location.pathname !== "/login/" && 
+            window.location.pathname !== "/"
+          ) {
+            window.location.href = "/login";
+          }
+        }
+        return Promise.reject(error);
+      }
+
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject });
@@ -64,6 +81,7 @@ api.interceptors.response.use(
         
         if (typeof window !== "undefined") {
           localStorage.removeItem("user");
+          sessionStorage.removeItem("user");
           if (
             window.location.pathname !== "/login" && 
             window.location.pathname !== "/login/" && 

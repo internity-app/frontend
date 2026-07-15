@@ -134,12 +134,8 @@ export default function RoleDetailPage() {
         permission_ids: rolePermissions,
       });
       
-      setAlertConfig({
-        isOpen: true,
-        title: "Berhasil",
-        message: res.data.message || "Hak akses peran berhasil diperbarui!",
-        type: "success"
-      });
+      sessionStorage.setItem("alert_message_success", res.data.message || "Hak akses peran berhasil diperbarui!");
+      router.push("/dashboard/rbac");
     } catch (err) {
       console.error("Failed to sync permissions:", err);
       showErrorAlert("Gagal memperbarui hak akses. Silakan coba kembali.");
@@ -193,10 +189,11 @@ export default function RoleDetailPage() {
           <ArrowLeft size={16} />
         </button>
         <div className="space-y-0.5">
-          <h2 className="text-base font-bold text-zinc-950 tracking-tight">
+          <h2 className="text-base md:text-xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
+            <Key size={24} className="text-zinc-500" />
             Hak Akses Peran: {role?.name || "Loading..."}
           </h2>
-          <p className="text-xs text-zinc-500 leading-normal">
+          <p className="text-xs md:text-sm text-zinc-500 leading-normal">
             Kelola matriks perizinan modul yang dapat diakses oleh peran {role?.name || "..."}.
           </p>
         </div>
@@ -204,7 +201,7 @@ export default function RoleDetailPage() {
 
       <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm space-y-6">
         
-        <div className="border-b border-zinc-150 pb-4">
+        <div className="border-b border-zinc-200 pb-4">
           <h3 className="text-sm font-bold text-zinc-950 flex items-center gap-2 tracking-wide uppercase">
             <Key size={14} className="text-zinc-500" />
             Matriks Otorisasi
@@ -228,7 +225,7 @@ export default function RoleDetailPage() {
                   {group.label}
                 </div>
 
-                <div className="hidden md:grid md:grid-cols-12 items-center px-4 py-2.5 text-[10px] font-bold text-zinc-500 uppercase tracking-wider border-b border-zinc-100">
+                <div className="hidden md:grid md:grid-cols-12 items-center px-4 py-2.5 text-xs font-bold text-zinc-500 uppercase tracking-wider border-b border-zinc-100">
                   <div className="col-span-5">Fungsionalitas / Modul</div>
                   <div className="col-span-7 grid grid-cols-6 text-center gap-2">
                     {MATRIX_ACTIONS.map((act) => (
@@ -250,8 +247,8 @@ export default function RoleDetailPage() {
                       >
                         <div className="col-span-12 md:col-span-5 flex justify-between items-start md:block">
                           <div>
-                            <span className="text-xs font-semibold text-zinc-950 block">{module.label}</span>
-                            <span className="inline-block bg-zinc-100 border border-zinc-200 text-zinc-700 px-2 py-0.5 rounded font-mono text-[10px] font-bold mt-1.5">{module.resource}</span>
+                            <span className="text-xs md:text-sm font-bold text-zinc-950 block">{module.label}</span>
+                            <span className="inline-block bg-zinc-100 border border-zinc-200 text-zinc-700 px-2 py-0.5 rounded font-mono text-[10px] md:text-[11px] font-bold mt-1.5">{module.resource}</span>
                           </div>
                           <button
                             type="button"
@@ -259,7 +256,7 @@ export default function RoleDetailPage() {
                             className={`text-xs font-bold px-3 py-1 rounded border transition mt-2 cursor-pointer ${
                               allChecked
                                 ? "bg-zinc-900 border-zinc-900 text-white hover:bg-zinc-800"
-                                : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50 hover:text-zinc-950"
+                                : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900"
                             }`}
                           >
                             {allChecked ? "Uncheck All" : "Check All"}
@@ -317,7 +314,7 @@ export default function RoleDetailPage() {
           </div>
         )}
 
-        <div className="flex justify-end gap-2 border-t border-zinc-150 pt-4 mt-6">
+        <div className="flex justify-end gap-2 border-t border-zinc-200 pt-4 mt-6">
           <Button
             variant="outline"
             onClick={() => router.push("/dashboard/rbac")}

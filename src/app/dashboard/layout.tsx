@@ -88,7 +88,7 @@ export default function DashboardLayout({
         message="Selamat datang kembali di Portal PKL Internity."
         type="success"
         onClose={() => setLoginToastOpen(false)}
-        duration={1700}
+        duration={2000}
       />
 
       {/* Sidebar Panel */}

@@ -8,16 +8,23 @@ interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (identifier: string, password: string) => Promise<void>;
+  login: (identifier: string, password: string, rememberMe?: boolean) => Promise<void>;
   logout: () => Promise<void>;
   hasPermission: (permission: string) => boolean;
   hasRole: (roleName: string) => boolean;
+  refreshProfile: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>(() => {
+    if (typeof window !== "undefined") {
+      const cached = localStorage.getItem("user") || sessionStorage.getItem("user");
+      return cached ? JSON.parse(cached) : null;
+    }
+    return null;
+  });
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -35,12 +42,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           await api.post("/logout").catch(() => {});
           setUser(null);
           localStorage.removeItem("user");
+          sessionStorage.removeItem("user");
         } else {
           setUser(userData);
+          const rememberMe = localStorage.getItem("remember_me") === "true";
+          if (rememberMe) {
+            localStorage.setItem("user", JSON.stringify(userData));
+          } else {
+            sessionStorage.setItem("user", JSON.stringify(userData));
+          }
         }
       } catch (err) {
         setUser(null);
         localStorage.removeItem("user");
+        sessionStorage.removeItem("user");
       } finally {
         setIsLoading(false);
       }
@@ -48,7 +63,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     syncProfile();
   }, []);
 
-  const login = async (identifier: string, password: string) => {
+  const refreshProfile = async () => {
+    try {
+      const response = await api.get("/user");
+      const userData = response.data as User;
+      setUser(userData);
+      
+      const rememberMe = localStorage.getItem("remember_me") === "true";
+      if (rememberMe) {
+        localStorage.setItem("user", JSON.stringify(userData));
+      } else {
+        sessionStorage.setItem("user", JSON.stringify(userData));
+      }
+    } catch (err) {
+      console.error("Failed to refresh profile:", err);
+    }
+  };
+
+  const login = async (identifier: string, password: string, rememberMe = false) => {
     // 1. Post login request
     await api.post("/login", {
       login: identifier,
@@ -70,8 +102,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       throw new Error("ROLE_RESTRICTED");
     }
 
+    // Simpan pilihan remember me
+    localStorage.setItem("remember_me", rememberMe ? "true" : "false");
+
     setUser(userData);
-    localStorage.setItem("user", JSON.stringify(userData));
+    if (rememberMe) {
+      localStorage.setItem("user", JSON.stringify(userData));
+      sessionStorage.removeItem("user");
+    } else {
+      sessionStorage.setItem("user", JSON.stringify(userData));
+      localStorage.removeItem("user");
+    }
   };
 
   const logout = async () => {
@@ -82,6 +123,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setUser(null);
       localStorage.removeItem("user");
+      sessionStorage.removeItem("user");
+      localStorage.removeItem("remember_me");
       if (typeof window !== "undefined") {
         sessionStorage.setItem("show_logout_toast", "true");
       }
@@ -109,6 +152,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         logout,
         hasPermission,
         hasRole,
+        refreshProfile,
       }}
     >
       {children}

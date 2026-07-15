@@ -87,7 +87,21 @@ export default function DashboardPage() {
 
   const greeting = dashboardData?.greeting || `Selamat datang kembali, ${user?.full_name || "Pengguna"}`;
   const primaryRole = dashboardData?.primary_role || (user?.roles?.[0]?.name || "Peran Pengguna");
-  const widgets = dashboardData?.widgets || {};
+  
+  // Perataan (flattening) objek widget terenkapsulasi peran dari backend
+  const rawWidgets = dashboardData?.widgets || {};
+  const widgets: any = {};
+  
+  Object.keys(rawWidgets).forEach((roleKey) => {
+    const roleWidget = rawWidgets[roleKey];
+    if (typeof roleWidget === "object" && roleWidget !== null) {
+      Object.keys(roleWidget).forEach((metricKey) => {
+        widgets[metricKey] = roleWidget[metricKey];
+      });
+    } else {
+      widgets[roleKey] = roleWidget;
+    }
+  });
 
   // Pisahkan metrik angka/kartu dari informasi status sistem
   const cardWidgetKeys = Object.keys(widgets).filter(
@@ -100,10 +114,10 @@ export default function DashboardPage() {
     <div className="space-y-6">
       
       <div className="space-y-1">
-        <h1 className="text-xl font-bold text-zinc-950 tracking-tight">
+        <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight">
           {greeting}
         </h1>
-        <p className="text-xs text-zinc-500">
+        <p className="text-sm md:text-base text-zinc-500">
           Anda masuk sebagai <span className="font-semibold text-zinc-800">{primaryRole}</span>. Berikut ringkasan aktivitas sistem Anda hari ini.
         </p>
       </div>
@@ -116,11 +130,11 @@ export default function DashboardPage() {
       )}
 
       {!isLoading && systemStatus && (
-        <div className="flex items-start gap-3 rounded-lg border border-zinc-200 bg-white p-4 shadow-sm max-w-2xl">
-          <Info className="text-zinc-500 shrink-0 mt-0.5" size={16} />
+        <div className="flex items-center gap-3 rounded-lg border border-zinc-200 bg-white p-4 shadow-sm max-w-2xl">
+          <Info className="text-zinc-500 shrink-0 mt-0.5" size={32} />
           <div>
-            <h4 className="text-xs font-bold text-zinc-950">Notifikasi Sistem</h4>
-            <p className="text-xs text-zinc-500 mt-0.5">{systemStatus}</p>
+            <h4 className="text-sm md:text-base font-bold text-zinc-950">Notifikasi Sistem</h4>
+            <p className="text-sm md:text-base text-zinc-500 mt-0.5">{systemStatus}</p>
           </div>
         </div>
       )}
@@ -144,15 +158,15 @@ export default function DashboardPage() {
                     className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm flex items-center justify-between hover:shadow-md hover:border-zinc-300 transition"
                   >
                     <div className="space-y-1.5">
-                      <span className="text-[10px] font-bold text-zinc-600 uppercase tracking-wider block">
+                      <span className="text-[10px] md:text-sm font-bold text-zinc-600 uppercase tracking-wider block">
                         {getWidgetLabel(key)}
                       </span>
-                      <p className="text-lg font-bold text-zinc-950">
+                      <p className="text-lg md:text-xl font-bold text-zinc-950">
                         {typeof value === "number" || typeof value === "string" ? value : JSON.stringify(value)}
                       </p>
                     </div>
                     <div className="rounded-md bg-zinc-50 border border-zinc-100 p-2.5 text-zinc-950">
-                      <Icon size={20} />
+                      <Icon size={24} />
                     </div>
                   </div>
                 );

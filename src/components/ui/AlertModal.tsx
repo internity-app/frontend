@@ -43,7 +43,6 @@ export default function AlertModal({
 
   if (!isOpen) return null;
 
-  // Icon configurations based on alert type
   const iconConfig = {
     success: {
       colorClass: "text-emerald-600 bg-emerald-50 border-emerald-100",
@@ -66,11 +65,11 @@ export default function AlertModal({
   const { colorClass, icon } = iconConfig[type];
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
+    <div className="fixed top-0 left-0 right-0 bottom-0 w-screen h-screen min-h-screen z-[9999] flex items-center justify-center p-4">
       {/* Backdrop overlay with smooth fade-in */}
       <div 
         onClick={onClose}
-        className={`absolute inset-0 bg-zinc-950/20 backdrop-blur-sm transition-opacity duration-300 ${
+        className={`absolute top-0 left-0 right-0 bottom-0 w-full h-full bg-zinc-950/40 backdrop-blur-sm transition-opacity duration-300 ${
           animate ? "opacity-100" : "opacity-0"
         }`}
       ></div>
@@ -90,10 +89,10 @@ export default function AlertModal({
         </div>
 
         {/* Title & Message */}
-        <h3 className="mt-4 text-lg font-bold text-zinc-950 tracking-tight">
+        <h3 className="mt-4 text-lg md:text-xl font-bold text-zinc-950 tracking-tight">
           {title}
         </h3>
-        <p className="mt-2 text-xs text-zinc-500 leading-relaxed px-2">
+        <p className="mt-2 text-xs md:text-sm text-zinc-500 leading-relaxed px-2">
           {message}
         </p>
 
@@ -103,7 +102,7 @@ export default function AlertModal({
             <Button 
               variant="outline" 
               onClick={onClose} 
-              className="flex-1 px-5 py-2 text-xs font-semibold"
+              className="flex-1 px-5 py-2.5 text-xs md:text-sm font-bold"
             >
               {cancelText}
             </Button>
@@ -111,7 +110,7 @@ export default function AlertModal({
           <Button 
             variant="solid" 
             onClick={onConfirm || onClose} 
-            className="flex-1 px-5 py-2 text-xs font-semibold"
+            className="flex-1 px-5 py-2.5 text-xs md:text-sm font-bold"
           >
             {confirmText}
           </Button>

@@ -83,15 +83,8 @@ function ResetPasswordForm() {
         password_confirmation: passwordConfirmation
       });
       
-      triggerAlert(
-        "Berhasil", 
-        "Kata sandi akun Anda berhasil disetel ulang! Silakan masuk menggunakan kata sandi baru Anda.",
-        "success",
-        () => {
-          closeAlert();
-          router.push("/login");
-        }
-      );
+      sessionStorage.setItem("alert_message_success", "Kata sandi akun Anda berhasil diset ulang! Silakan masuk menggunakan kata sandi baru Anda.");
+      router.push("/login");
     } catch (err: any) {
       console.error("Reset password request failed:", err);
       
@@ -128,11 +121,11 @@ function ResetPasswordForm() {
             <div className="h-2.5 w-2.5 rounded bg-white"></div>
             <div className="h-2.5 w-2.5 rounded bg-white"></div>
             <div className="h-2.5 w-2.5 rounded bg-white"></div>
-            <div className="h-2.5 w-2.5 rounded bg-zinc-650"></div>
-            <div className="h-2.5 w-2.5 rounded bg-zinc-650"></div>
+            <div className="h-2.5 w-2.5 rounded bg-zinc-700"></div>
+            <div className="h-2.5 w-2.5 rounded bg-zinc-700"></div>
             <div className="h-2.5 w-2.5 rounded bg-white"></div>
-            <div className="h-2.5 w-2.5 rounded bg-zinc-650"></div>
-            <div className="h-2.5 w-2.5 rounded bg-zinc-650"></div>
+            <div className="h-2.5 w-2.5 rounded bg-zinc-700"></div>
+            <div className="h-2.5 w-2.5 rounded bg-zinc-700"></div>
           </div>
           <span className="text-xl font-bold tracking-tight">Internity</span>
         </div>

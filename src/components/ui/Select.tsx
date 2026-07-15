@@ -22,7 +22,7 @@ export default function Select({
   return (
     <div className="space-y-1.5 w-full">
       {label && (
-        <label htmlFor={id} className="block text-xs font-semibold uppercase tracking-wider text-zinc-650">
+        <label htmlFor={id} className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
           {label}
         </label>
       )}

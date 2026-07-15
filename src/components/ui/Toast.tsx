@@ -51,12 +51,12 @@ export default function Toast({
     },
     info: {
       borderClass: "border-zinc-200",
-      bgIconClass: "bg-zinc-50 text-zinc-650 border-zinc-155",
+      bgIconClass: "bg-zinc-50 text-zinc-600 border-zinc-200",
       icon: <Info size={18} strokeWidth={2} />,
     },
     error: {
       borderClass: "border-red-100",
-      bgIconClass: "bg-red-50 text-red-650 border-red-100",
+      bgIconClass: "bg-red-50 text-red-600 border-red-100",
       icon: <AlertCircle size={18} strokeWidth={2} />,
     },
   };
@@ -80,8 +80,8 @@ export default function Toast({
 
       {/* Message Text */}
       <div className="flex-1 space-y-0.5">
-        <p className="text-xs font-bold text-zinc-900">{title}</p>
-        <p className="text-[10px] text-zinc-500 leading-normal">{message}</p>
+        <p className="text-sm md:text-base font-bold text-zinc-900">{title}</p>
+        <p className="text-xs md:text-sm text-zinc-500 leading-normal">{message}</p>
       </div>
 
       {/* Close Button */}

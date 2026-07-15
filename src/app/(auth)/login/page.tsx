@@ -26,6 +26,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
   
   const [alertOpen, setAlertOpen] = useState(false);
   const [alertTitle, setAlertTitle] = useState("");
@@ -46,6 +47,14 @@ export default function LoginPage() {
         setToastOpen(true);
         sessionStorage.removeItem("show_logout_toast");
       }
+
+      const successMsg = sessionStorage.getItem("alert_message_success");
+      if (successMsg) {
+        setAlertTitle("Berhasil");
+        setAlertMessage(successMsg);
+        setAlertOpen(true);
+        sessionStorage.removeItem("alert_message_success");
+      }
     }
   }, []);
 
@@ -60,7 +69,7 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      await login(identifier, password);
+      await login(identifier, password, rememberMe);
       sessionStorage.setItem("show_login_toast", "true");
       router.push("/dashboard");
     } catch (err: any) {
@@ -114,7 +123,7 @@ export default function LoginPage() {
         message={toastMessage}
         type={toastType}
         onClose={() => setToastOpen(false)}
-        duration={1200}
+        duration={2000}
       />
 
       <div 
@@ -180,7 +189,7 @@ export default function LoginPage() {
           <div className="w-full max-w-sm mx-auto space-y-8">
             
             <div>
-              <h2 className="text-3xl font-bold text-zinc-950 tracking-tight">Selamat Datang</h2>
+              <h2 className="text-3xl font-bold text-zinc-900 tracking-tight">Selamat Datang</h2>
               <p className="text-sm text-zinc-500 mt-1.5">Masuk untuk melanjutkan ke portal PKL</p>
             </div>
 
@@ -236,10 +245,12 @@ export default function LoginPage() {
                   <input
                     id="remember-me"
                     type="checkbox"
-                    className="h-4 w-4 rounded border-zinc-300 text-zinc-950 focus:ring-zinc-950"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    className="h-4 w-4 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900 cursor-pointer"
                   />
                   <label htmlFor="remember-me" className="ml-2 block text-xs text-zinc-600 cursor-pointer select-none">
-                    Tetap masuk
+                    Ingat saya selama 7 hari
                   </label>
                 </div>
                 <Link href="/forgot-password" className="text-xs font-bold text-zinc-950 hover:underline">

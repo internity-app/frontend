@@ -19,7 +19,14 @@ export default function RbacPage() {
   const [roles, setRoles] = useState<RoleAdmin[]>([]);
   const [isLoadingRoles, setIsLoadingRoles] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
-  const [successToast, setSuccessToast] = useState({ open: false, title: "", msg: "" });
+  
+  // Refactored Toast State to support multiple types (success, error)
+  const [toast, setToast] = useState({ 
+    open: false, 
+    title: "", 
+    msg: "", 
+    type: "success" as "success" | "info" | "error" 
+  });
 
   const [alertConfig, setAlertConfig] = useState<any>({
     isOpen: false,
@@ -44,6 +51,16 @@ export default function RbacPage() {
     setHeaderTitle("Akses Kontrol (RBAC)");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const msg = sessionStorage.getItem("alert_message_success");
+      if (msg) {
+        showToast("Berhasil", msg, "success");
+        sessionStorage.removeItem("alert_message_success");
+      }
+    }
+  }, []);
 
   // Ambil daftar peran dari API backend
   const fetchRoles = async () => {
@@ -70,7 +87,7 @@ export default function RbacPage() {
   const handleDeleteRole = (role: RoleAdmin) => {
     // Cegah penghapusan peran krusial seperti Super Admin
     if (role.name === "Super Admin") {
-      showErrorAlert("Peran 'Super Admin' adalah peran sistem krusial dan tidak dapat dihapus.");
+      showToast("Operasi Ditolak", "Peran 'Super Admin' adalah peran sistem krusial dan tidak dapat dihapus.", "error");
       return;
     }
 
@@ -83,11 +100,11 @@ export default function RbacPage() {
       onConfirm: async () => {
         try {
           await api.delete(`/admin/roles/${role.id}`);
-          showSuccessToast("Peran Dihapus", "Peran pengguna berhasil dihapus dari sistem.");
+          showToast("Peran Dihapus", "Peran pengguna berhasil dihapus dari sistem.", "success");
           fetchRoles();
         } catch (err: any) {
           console.error("Failed to delete role:", err);
-          showErrorAlert("Gagal menghapus peran. Pastikan tidak ada pengguna yang sedang aktif menggunakan peran ini.");
+          showToast("Gagal Menghapus", "Gagal menghapus peran. Pastikan tidak ada pengguna yang sedang aktif menggunakan peran ini.", "error");
         } finally {
           closeAlert();
         }
@@ -95,19 +112,8 @@ export default function RbacPage() {
     });
   };
 
-  const showErrorAlert = (message: string) => {
-    setAlertConfig({
-      isOpen: true,
-      title: "Operasi Gagal",
-      message,
-      type: "error",
-      showCancel: false,
-      onConfirm: closeAlert
-    });
-  };
-
-  const showSuccessToast = (title: string, msg: string) => {
-    setSuccessToast({ open: true, title, msg });
+  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
+    setToast({ open: true, title, msg, type });
   };
 
   const closeAlert = () => {
@@ -130,12 +136,12 @@ export default function RbacPage() {
     <div className="space-y-6">
       
       <Toast
-        isOpen={successToast.open}
-        title={successToast.title}
-        message={successToast.msg}
-        type="success"
-        onClose={() => setSuccessToast(prev => ({ ...prev, open: false }))}
-        duration={3000}
+        isOpen={toast.open}
+        title={toast.title}
+        message={toast.msg}
+        type={toast.type}
+        onClose={() => setToast(prev => ({ ...prev, open: false }))}
+        duration={1500}
       />
 
       <AlertModal
@@ -150,15 +156,15 @@ export default function RbacPage() {
 
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="space-y-1">
-          <h1 className="text-xl font-bold text-zinc-950 tracking-tight">Peran Pengguna & Otorisasi</h1>
-          <p className="text-xs text-zinc-500">
+          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight">Peran Pengguna & Otorisasi</h1>
+          <p className="text-sm md:text-base text-zinc-500">
             Kelola peran pengguna dan atur hak perizinan modul otorisasi <b>permissions</b> sistem.
           </p>
         </div>
 
         <Button
           variant="solid"
-          size="sm"
+          size="md"
           onClick={() => router.push("/dashboard/rbac/create")}
           className="flex items-center gap-1.5 shrink-0 self-start md:self-auto"
         >
@@ -168,7 +174,7 @@ export default function RbacPage() {
       </div>
 
       {errorMsg && (
-        <div className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 p-3.5 text-xs font-semibold text-red-700">
+        <div className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 p-3.5 text-xs md:text-sm font-semibold text-red-700">
           <AlertCircle className="shrink-0 mt-0.5" size={16} />
           <span>{errorMsg}</span>
         </div>
@@ -191,24 +197,24 @@ export default function RbacPage() {
                   <div className="rounded-md bg-zinc-50 border border-zinc-100 p-2.5 text-zinc-950">
                     <Shield size={20} />
                   </div>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded border bg-zinc-50 border-zinc-200 text-zinc-600">
+                  <span className="text-[10px] md:text-xs font-bold px-2.5 py-1 rounded border bg-zinc-50 border-zinc-200 text-zinc-600">
                     {role.permissions_count} Izin Aktif
                   </span>
                 </div>
 
-                <div className="space-y-1">
-                  <h3 className="text-sm font-bold text-zinc-900">{role.name}</h3>
-                  <p className="text-xs text-zinc-500 flex items-center gap-1.5">
-                    <Users size={12} />
+                <div className="space-y-1.5">
+                  <h3 className="text-base md:text-lg font-bold text-zinc-900 tracking-tight">{role.name}</h3>
+                  <p className="text-xs md:text-sm text-zinc-500 flex items-center gap-1.5 font-medium">
+                    <Users size={14} className="text-zinc-400" />
                     {role.users_count} Pengguna Terdaftar
                   </p>
                 </div>
               </div>
 
-              <div className="flex gap-2 w-full">
+              <div className="flex gap-2 w-full pt-2">
                 <button
                   onClick={() => router.push(`/dashboard/rbac/${role.id}`)}
-                  className="flex-1 rounded-md border border-zinc-250 bg-zinc-50/50 py-2.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-950 hover:text-white hover:border-zinc-950 transition flex items-center justify-center gap-0.5 cursor-pointer"
+                  className="flex-1 rounded-md border border-zinc-200 bg-zinc-50/50 py-2.5 text-xs md:text-sm font-bold text-zinc-700 hover:bg-zinc-950 hover:text-white hover:border-zinc-950 transition flex items-center justify-center gap-0.5 cursor-pointer"
                 >
                   Kelola Hak Akses
                   <ChevronRight size={14} />

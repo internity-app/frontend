@@ -1,119 +1,151 @@
-"use client";
-
 import React from "react";
-import { RefreshCw, Info } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-export interface TableColumn {
-  header: React.ReactNode;
-  key: string;
-  className?: string;
-  render?: (row: any, index: number) => React.ReactNode;
-}
+// Table Wrapper
+export const Table = React.forwardRef<
+  HTMLTableElement,
+  React.HTMLAttributes<HTMLTableElement>
+>(({ className, ...props }, ref) => (
+  <table
+    ref={ref}
+    className={cn("w-full caption-bottom text-xs md:text-sm border-collapse", className)}
+    {...props}
+  />
+));
+Table.displayName = "Table";
 
-interface TableProps {
-  columns: TableColumn[];
-  data: any[];
+// Table Header
+export const TableHeader = React.forwardRef<
+  HTMLTableSectionElement,
+  React.HTMLAttributes<HTMLTableSectionElement>
+>(({ className, ...props }, ref) => (
+  <thead
+    ref={ref}
+    className={cn("bg-zinc-50 border-b border-zinc-200 [&_tr]:border-b", className)}
+    {...props}
+  />
+));
+TableHeader.displayName = "TableHeader";
+
+// Table Body
+export const TableBody = React.forwardRef<
+  HTMLTableSectionElement,
+  React.HTMLAttributes<HTMLTableSectionElement>
+>(({ className, ...props }, ref) => (
+  <tbody
+    ref={ref}
+    className={cn("divide-y divide-zinc-200 [&_tr:last-child]:border-0", className)}
+    {...props}
+  />
+));
+TableBody.displayName = "TableBody";
+
+// Table Row
+export const TableRow = React.forwardRef<
+  HTMLTableRowElement,
+  React.HTMLAttributes<HTMLTableRowElement>
+>(({ className, ...props }, ref) => (
+  <tr
+    ref={ref}
+    className={cn(
+      "border-b border-zinc-200 transition-colors hover:bg-zinc-50/40 data-[state=selected]:bg-zinc-100",
+      className
+    )}
+    {...props}
+  />
+));
+TableRow.displayName = "TableRow";
+
+// Table Head (Th)
+export const TableHead = React.forwardRef<
+  HTMLTableCellElement,
+  React.ThHTMLAttributes<HTMLTableCellElement>
+>(({ className, ...props }, ref) => (
+  <th
+    ref={ref}
+    className={cn(
+      "h-10 px-5 text-left align-middle text-[10px] md:text-[11px] font-bold text-zinc-500 uppercase tracking-wider select-none [&:has([role=checkbox])]:pr-0",
+      className
+    )}
+    {...props}
+  />
+));
+TableHead.displayName = "TableHead";
+
+// Table Cell (Td)
+export const TableCell = React.forwardRef<
+  HTMLTableCellElement,
+  React.TdHTMLAttributes<HTMLTableCellElement>
+>(({ className, ...props }, ref) => (
+  <td
+    ref={ref}
+    className={cn(
+      "p-4 px-5 align-middle text-[11px] md:text-sm text-zinc-600 [&:has([role=checkbox])]:pr-0",
+      className
+    )}
+    {...props}
+  />
+));
+TableCell.displayName = "TableCell";
+
+// Table Caption
+export const TableCaption = React.forwardRef<
+  HTMLTableCaptionElement,
+  React.HTMLAttributes<HTMLTableCaptionElement>
+>(({ className, ...props }, ref) => (
+  <caption
+    ref={ref}
+    className={cn("mt-4 text-xs md:text-sm text-zinc-500", className)}
+    {...props}
+  />
+));
+TableCaption.displayName = "TableCaption";
+
+// Reusable Table Pagination Footer Component
+interface TablePaginationProps {
+  current_page: number;
+  last_page: number;
+  total: number;
+  per_page: number;
+  dataCount: number;
+  onPageChange: (page: number) => void;
   isLoading?: boolean;
-  emptyStateMessage?: string;
-  pagination?: {
-    current_page: number;
-    last_page: number;
-    total: number;
-    per_page: number;
-  };
-  onPageChange?: (page: number) => void;
 }
 
-export default function Table({
-  columns,
-  data,
-  isLoading = false,
-  emptyStateMessage = "Tidak ada data yang tersedia.",
-  pagination,
-  onPageChange
-}: TableProps) {
+export function TablePagination({
+  current_page,
+  last_page,
+  total,
+  per_page,
+  dataCount,
+  onPageChange,
+  isLoading = false
+}: TablePaginationProps) {
   return (
-    <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
+    <div className="flex items-center justify-between border-t border-zinc-200 bg-zinc-50 px-5 py-3.5 select-none">
+      <span className="text-zinc-500 font-semibold text-xs md:text-sm">
+        Showing <span className="font-bold text-zinc-800">{dataCount}</span> of <span className="font-bold text-zinc-800">{total}</span> results
+      </span>
       
-      {isLoading && (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[1px] transition-all">
-          <RefreshCw size={24} className="text-zinc-500 animate-spin" />
-        </div>
-      )}
-
-      <div className={`overflow-x-auto transition duration-250 ${isLoading ? "blur-[1.5px]" : ""}`}>
-        <table className="w-full text-left text-xs border-collapse">
-          <thead>
-            <tr className="bg-zinc-50 border-b border-zinc-200 text-[10px] font-bold text-zinc-550 uppercase tracking-wider select-none">
-              {columns.map((col, idx) => (
-                <th 
-                  key={col.key || idx} 
-                  className={`px-5 py-3 ${col.className || ""}`}
-                >
-                  {col.header}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-zinc-200">
-            {data.length === 0 && !isLoading ? (
-              <tr>
-                <td colSpan={columns.length} className="py-20 text-center text-zinc-400 italic">
-                  <div className="flex flex-col items-center justify-center space-y-2">
-                    <Info size={28} className="text-zinc-300" />
-                    <span>{emptyStateMessage}</span>
-                  </div>
-                </td>
-              </tr>
-            ) : (
-              data.map((row, rowIdx) => (
-                <tr key={row.id || rowIdx} className="hover:bg-zinc-50/40 transition">
-                  {columns.map((col, colIdx) => (
-                    <td 
-                      key={col.key || colIdx} 
-                      className={`px-5 py-3.5 text-zinc-650 ${col.className || ""}`}
-                    >
-                      {col.render 
-                        ? col.render(row, rowIdx) 
-                        : (row[col.key] !== undefined && row[col.key] !== null ? String(row[col.key]) : "-")
-                      }
-                    </td>
-                  ))}
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+      <div className="flex items-center gap-2">
+        <button
+          onClick={() => onPageChange(current_page - 1)}
+          disabled={current_page === 1 || isLoading}
+          className="px-3.5 py-1.5 rounded bg-zinc-950 text-white font-bold text-[11px] md:text-xs shadow-sm hover:bg-zinc-800 disabled:bg-zinc-200 disabled:text-zinc-400 disabled:border-transparent transition duration-200 cursor-pointer disabled:cursor-not-allowed select-none"
+        >
+          Prev
+        </button>
+        <span className="font-bold text-zinc-800 px-2 text-[11px] md:text-xs">
+          {current_page} / {last_page}
+        </span>
+        <button
+          onClick={() => onPageChange(current_page + 1)}
+          disabled={current_page === last_page || isLoading}
+          className="px-3.5 py-1.5 rounded bg-zinc-950 text-white font-bold text-[11px] md:text-xs shadow-sm hover:bg-zinc-800 disabled:bg-zinc-200 disabled:text-zinc-400 disabled:border-transparent transition duration-200 cursor-pointer disabled:cursor-not-allowed select-none"
+        >
+          Next
+        </button>
       </div>
-
-      {pagination && onPageChange && data.length > 0 && (
-        <div className="flex items-center justify-between border-t border-zinc-200 bg-zinc-50 px-5 py-3.5 select-none">
-          <span className="text-zinc-500 font-semibold">
-            Showing <span className="font-bold text-zinc-800">{data.length}</span> of <span className="font-bold text-zinc-800">{pagination.total}</span> results
-          </span>
-          
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => onPageChange(pagination.current_page - 1)}
-              disabled={pagination.current_page === 1 || isLoading}
-              className="px-3.5 py-1.5 rounded bg-zinc-950 text-white font-bold text-[11px] shadow-sm hover:bg-zinc-800 disabled:bg-zinc-200 disabled:text-zinc-400 disabled:border-transparent transition duration-200 cursor-pointer disabled:cursor-not-allowed select-none"
-            >
-              Prev
-            </button>
-            <span className="font-bold text-zinc-800 px-2 text-[11px]">
-              {pagination.current_page} / {pagination.last_page}
-            </span>
-            <button
-              onClick={() => onPageChange(pagination.current_page + 1)}
-              disabled={pagination.current_page === pagination.last_page || isLoading}
-              className="px-3.5 py-1.5 rounded bg-zinc-950 text-white font-bold text-[11px] shadow-sm hover:bg-zinc-800 disabled:bg-zinc-200 disabled:text-zinc-400 disabled:border-transparent transition duration-200 cursor-pointer disabled:cursor-not-allowed select-none"
-            >
-              Next
-            </button>
-          </div>
-        </div>
-      )}
-
     </div>
   );
 }

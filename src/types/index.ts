@@ -12,6 +12,7 @@ export interface User {
   avatar: string | null;
   roles: Role[];
   permissions: string[];
+  profile?: any;
 }
 
 // RBAC Module Type Definitions
@@ -25,7 +26,7 @@ export interface RoleAdmin {
 export interface PermissionAction {
   id: number;
   code: string;
-  action: string; // e.g. "Create", "Read", "Update", etc.
+  action: string;
 }
 
 export interface PermissionModule {

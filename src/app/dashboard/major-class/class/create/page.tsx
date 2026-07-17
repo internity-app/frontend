@@ -86,7 +86,7 @@ export default function CreateClassPage() {
     e.preventDefault();
 
     if (!level) {
-      showToast("Tingkat Kelas Wajib", "Silakan pilih tingkat kelas (10/11/12).", "error");
+      showToast("Tingkat Kelas Wajib", "Silakan pilih tingkat kelas (12/13).", "error");
       return;
     }
     if (!name.trim()) {

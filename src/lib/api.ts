@@ -50,11 +50,8 @@ api.interceptors.response.use(
     // Save token if present in the login/refresh response
     if (data && data.status === "success" && data.data && data.data.access_token) {
       const token = data.data.access_token;
-      const rememberMe = typeof window !== "undefined" && localStorage.getItem("remember_me") === "true";
-      if (rememberMe) {
+      if (typeof window !== "undefined") {
         localStorage.setItem("access_token", token);
-      } else {
-        sessionStorage.setItem("access_token", token);
       }
     }
 
@@ -82,25 +79,6 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && !originalRequest._retry) {
       const url = originalRequest.url;
       if (url?.includes("/login") || url?.includes("/refresh")) {
-        return Promise.reject(error);
-      }
-
-      // If "Remember Me" is not active, immediately clear session and redirect to login
-      const rememberMe = typeof window !== "undefined" && localStorage.getItem("remember_me") === "true";
-      if (!rememberMe) {
-        if (typeof window !== "undefined") {
-          localStorage.removeItem("user");
-          localStorage.removeItem("access_token");
-          sessionStorage.removeItem("user");
-          sessionStorage.removeItem("access_token");
-          if (
-            window.location.pathname !== "/login" && 
-            window.location.pathname !== "/login/" && 
-            window.location.pathname !== "/"
-          ) {
-            window.location.href = "/login";
-          }
-        }
         return Promise.reject(error);
       }
 

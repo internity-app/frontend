@@ -5,12 +5,21 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/useDebounce";
+import { 
+  useMajorsQuery, 
+  useClassesQuery, 
+  useAllClassesQuery, 
+  useSupervisorsQuery, 
+  useAllMajorsQuery 
+} from "@/hooks/queries/useClassQueries";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
 import Select from "@/components/ui/Select";
+import SearchInput from "@/components/ui/SearchInput";
 import { 
   Table, 
   TableHeader, 
@@ -24,7 +33,6 @@ import {
   BookOpen, 
   Layers, 
   GraduationCap, 
-  Search, 
   RefreshCw, 
   Edit2, 
   Trash2, 
@@ -50,7 +58,7 @@ export default function MajorClassPage() {
   // ==========================================
   const [majorsPage, setMajorsPage] = useState(1);
   const [majorsSearch, setMajorsSearch] = useState("");
-  const [majorsDebouncedSearch, setMajorsDebouncedSearch] = useState("");
+  const majorsDebouncedSearch = useDebounce(majorsSearch, 400);
 
   // Modal States untuk Jurusan (Create/Edit)
   const [isMajorModalOpen, setIsMajorModalOpen] = useState(false);
@@ -70,7 +78,7 @@ export default function MajorClassPage() {
   // ==========================================
   const [classesPage, setClassesPage] = useState(1);
   const [classesSearch, setClassesSearch] = useState("");
-  const [classesDebouncedSearch, setClassesDebouncedSearch] = useState("");
+  const classesDebouncedSearch = useDebounce(classesSearch, 400);
 
   // General States
   const [errorMsg, setErrorMsg] = useState("");
@@ -89,22 +97,14 @@ export default function MajorClassPage() {
     onConfirm: () => {}
   });
 
-  // Debouncing search inputs
+  // Reset to page 1 on search change
   useEffect(() => {
-    const handler = setTimeout(() => {
-      setMajorsDebouncedSearch(majorsSearch);
-      setMajorsPage(1);
-    }, 400);
-    return () => clearTimeout(handler);
-  }, [majorsSearch]);
+    setMajorsPage(1);
+  }, [majorsDebouncedSearch]);
 
   useEffect(() => {
-    const handler = setTimeout(() => {
-      setClassesDebouncedSearch(classesSearch);
-      setClassesPage(1);
-    }, 400);
-    return () => clearTimeout(handler);
-  }, [classesSearch]);
+    setClassesPage(1);
+  }, [classesDebouncedSearch]);
 
   // Cek otorisasi baca halaman
   useEffect(() => {
@@ -138,30 +138,7 @@ export default function MajorClassPage() {
   const { 
     data: majorsResult = { data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } }, 
     isLoading: isMajorsLoading 
-  } = useQuery({
-    queryKey: ["majors", majorsDebouncedSearch, majorsPage],
-    queryFn: async () => {
-      setErrorMsg("");
-      const params: any = {
-        page: majorsPage,
-        per_page: 10
-      };
-      if (majorsDebouncedSearch.trim()) {
-        params.search = majorsDebouncedSearch.trim();
-      }
-      const res = await api.get("/v1/school/majors", { params });
-      return {
-        data: res.data.data || [],
-        pagination: {
-          current_page: res.data.current_page || 1,
-          last_page: res.data.last_page || 1,
-          total: res.data.total || 0,
-          per_page: res.data.per_page || 10
-        }
-      };
-    },
-    enabled: !authLoading
-  });
+  } = useMajorsQuery(majorsPage, majorsDebouncedSearch, !authLoading);
 
   const majors = majorsResult.data;
   const majorsPagination = majorsResult.pagination;
@@ -170,73 +147,19 @@ export default function MajorClassPage() {
   const { 
     data: classesResult = { data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } }, 
     isLoading: isClassesLoading 
-  } = useQuery({
-    queryKey: ["classes", selectedMajorId, classesDebouncedSearch, classesPage],
-    queryFn: async () => {
-      if (selectedMajorId === null) {
-        return { data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } };
-      }
-      setErrorMsg("");
-      const params: any = {
-        page: classesPage,
-        per_page: 10,
-        major_id: selectedMajorId
-      };
-      if (classesDebouncedSearch.trim()) {
-        params.search = classesDebouncedSearch.trim();
-      }
-      const res = await api.get("/v1/school/classes", { params });
-      return {
-        data: res.data.data || [],
-        pagination: {
-          current_page: res.data.current_page || 1,
-          last_page: res.data.last_page || 1,
-          total: res.data.total || 0,
-          per_page: res.data.per_page || 10
-        }
-      };
-    },
-    enabled: !authLoading && selectedMajorId !== null
-  });
+  } = useClassesQuery(selectedMajorId, classesPage, classesDebouncedSearch, !authLoading);
 
   const classes = classesResult.data;
   const classesPagination = classesResult.pagination;
 
   // 3. Query All Supervisors (pembimbing sekolah) for dropdown (flat list)
-  const { data: supervisors = [] } = useQuery({
-    queryKey: ["allSupervisors"],
-    queryFn: async () => {
-      const res = await api.get("/v1/school/supervisors", {
-        params: { per_page: 100 }
-      });
-      return res.data.data || [];
-    },
-    enabled: !authLoading
-  });
+  const { data: supervisors = [] } = useSupervisorsQuery(!authLoading);
 
   // 4. Query All Majors (untuk dropdown/flat list dan stats total)
-  const { data: allMajors = [] } = useQuery({
-    queryKey: ["allMajors"],
-    queryFn: async () => {
-      const res = await api.get("/v1/school/majors", {
-        params: { per_page: 100 }
-      });
-      return res.data.data || [];
-    },
-    enabled: !authLoading
-  });
+  const { data: allMajors = [] } = useAllMajorsQuery(!authLoading);
 
   // 5. Query All Classes (untuk kalkulasi total kelas global secara akurat dan filter Wali Kelas)
-  const { data: allClassesResult = { data: [] } } = useQuery({
-    queryKey: ["allClassesGlobal"],
-    queryFn: async () => {
-      const res = await api.get("/v1/school/classes", {
-        params: { per_page: 1000 }
-      });
-      return res.data || { data: [] };
-    },
-    enabled: !authLoading
-  });
+  const { data: allClassesResult = { data: [] } } = useAllClassesQuery(!authLoading);
 
   // ==========================================
   //  ROLE BASED FILTERING & AUTO-SELECTION
@@ -469,7 +392,7 @@ export default function MajorClassPage() {
             <span className="text-sm font-semibold text-zinc-500 uppercase tracking-wider block">
               Total Jurusan
             </span>
-            <p className="text-xl md:text-2xl font-extrabold text-zinc-950 truncate max-w-[200px]">
+            <p className="text-xl md:text-2xl font-extrabold text-zinc-950 truncate max-w-50">
               {totalMajors} Jurusan
             </p>
             <span className="text-sm text-zinc-400 font-medium">Program keahlian terdaftar</span>
@@ -484,7 +407,7 @@ export default function MajorClassPage() {
             <span className="text-sm font-semibold text-zinc-500 uppercase tracking-wider block">
               Total Kelas
             </span>
-            <p className="text-xl md:text-2xl font-extrabold text-zinc-950 truncate max-w-[200px]">
+            <p className="text-xl md:text-2xl font-extrabold text-zinc-950 truncate max-w-50">
               {totalClasses} Kelas
             </p>
             <span className="text-sm text-zinc-400 block">Jumlah kelompok kelas global</span>
@@ -517,7 +440,7 @@ export default function MajorClassPage() {
             {canCreate && (
               <Button
                 variant="solid"
-                size="sm"
+                size="md"
                 onClick={handleOpenMajorCreate}
                 className="flex items-center gap-1.5 shrink-0"
               >
@@ -527,17 +450,12 @@ export default function MajorClassPage() {
             )}
           </div>
 
-          <div className="relative">
-            <input
-              type="text"
-              placeholder="Cari kode/nama jurusan..."
-              value={majorsSearch}
-              onChange={(e) => setMajorsSearch(e.target.value)}
-              className="w-full rounded-md border border-zinc-200 bg-white pl-9 pr-3 py-1.5 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition"
-              disabled={isWali || isKaprog}
-            />
-            <Search className="absolute left-3 top-2.5 text-zinc-400" size={12} />
-          </div>
+          <SearchInput
+            placeholder="Cari kode/nama jurusan..."
+            value={majorsSearch}
+            onChange={setMajorsSearch}
+            disabled={isWali || isKaprog}
+          />
 
           <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white relative">
             {isMajorsLoading && (
@@ -587,13 +505,13 @@ export default function MajorClassPage() {
                             </span>
                           </TableCell>
                           <TableCell className="font-bold text-zinc-900 group-hover:text-zinc-950">
-                            <span className="truncate max-w-[120px] block font-semibold" title={major.name}>
+                            <span className="truncate max-w-30 block font-semibold" title={major.name}>
                               {major.name}
                             </span>
                           </TableCell>
                           <TableCell className="text-zinc-700 text-sm">
                             {major.head_of_major ? (
-                              <span className="font-medium truncate max-w-[100px] block" title={major.head_of_major.full_name}>
+                              <span className="font-medium truncate max-w-25 block" title={major.head_of_major.full_name}>
                                 {major.head_of_major.full_name}
                               </span>
                             ) : (
@@ -623,7 +541,7 @@ export default function MajorClassPage() {
                                   {canDelete && (
                                     <button
                                       onClick={() => handleDeleteMajorClick(major)}
-                                      className="p-1 rounded text-zinc-400 hover:bg-red-100 bg-red-50 text-red-600 hover:border-red-600 border border-transparent transition cursor-pointer"
+                                      className="p-1 rounded hover:bg-red-100 bg-red-50 text-red-600 hover:border-red-600 border border-transparent transition cursor-pointer"
                                       title="Hapus jurusan"
                                     >
                                       <Trash2 size={12} />
@@ -668,7 +586,7 @@ export default function MajorClassPage() {
             {canCreate && selectedMajorId !== null && (
               <Button
                 variant="solid"
-                size="sm"
+                size="md"
                 onClick={() => router.push("/dashboard/major-class/class/create")}
                 className="flex items-center gap-1.5 shrink-0"
               >
@@ -678,17 +596,12 @@ export default function MajorClassPage() {
             )}
           </div>
 
-          <div className="relative">
-            <input
-              type="text"
-              placeholder="Cari kelas..."
-              value={classesSearch}
-              onChange={(e) => setClassesSearch(e.target.value)}
-              className="w-full rounded-md border border-zinc-200 bg-white pl-9 pr-3 py-1.5 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition"
-              disabled={selectedMajorId === null || isWali}
-            />
-            <Search className="absolute left-3 top-2.5 text-zinc-400" size={12} />
-          </div>
+          <SearchInput
+            placeholder="Cari kelas..."
+            value={classesSearch}
+            onChange={setClassesSearch}
+            disabled={selectedMajorId === null || isWali}
+          />
 
           <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white relative">
             {isClassesLoading && (
@@ -768,7 +681,7 @@ export default function MajorClassPage() {
                                   {canDelete && (
                                     <button
                                       onClick={() => handleDeleteClassClick(cls)}
-                                      className="p-1 rounded text-zinc-400 hover:bg-red-100 bg-red-50 text-red-600 hover:border-red-600 border border-transparent transition cursor-pointer"
+                                      className="p-1 rounded hover:bg-red-100 bg-red-50 text-red-600 hover:border-red-600 border border-transparent transition cursor-pointer"
                                       title="Hapus kelas"
                                     >
                                       <Trash2 size={12} />

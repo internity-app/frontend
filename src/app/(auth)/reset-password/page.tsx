@@ -108,7 +108,7 @@ function ResetPasswordForm() {
   };
 
   return (
-    <div className="my-auto z-10 flex w-full max-w-5xl min-h-[580px] grid-cols-1 overflow-hidden rounded-lg border border-zinc-200/80 bg-white shadow-2xl md:grid md:grid-cols-2 justify-center">
+    <div className="my-auto z-10 flex w-full max-w-5xl min-h-145 grid-cols-1 overflow-hidden rounded-lg border border-zinc-200/80 bg-white shadow-2xl md:grid md:grid-cols-2 justify-center">
       
       <AlertModal
         isOpen={alertConfig.isOpen}
@@ -280,8 +280,8 @@ export default function ResetPasswordPage() {
         }}
       ></div>
 
-      <div className="absolute -top-40 -left-40 -z-20 h-[500px] w-[500px] rounded-full bg-blue-300/40 blur-[100px]"></div>
-      <div className="absolute -bottom-40 -right-40 -z-20 h-[500px] w-[500px] rounded-full bg-blue-400/20 blur-[100px]"></div>
+      <div className="absolute -top-40 -left-40 -z-20 h-125 w-125 rounded-full bg-blue-300/40 blur-[100px]"></div>
+      <div className="absolute -bottom-40 -right-40 -z-20 h-125 w-125 rounded-full bg-blue-400/20 blur-[100px]"></div>
 
       <div className="absolute top-16 left-12 -z-10 -rotate-12 text-zinc-300 hidden md:block">
         <MapPin size={72} strokeWidth={1} />
@@ -300,7 +300,7 @@ export default function ResetPasswordPage() {
       </div>
 
       <Suspense fallback={
-        <div className="my-auto z-10 flex w-full max-w-5xl min-h-[580px] items-center justify-center bg-white border border-zinc-200 rounded-lg shadow-2xl">
+        <div className="my-auto z-10 flex w-full max-w-5xl min-h-145 items-center justify-center bg-white border border-zinc-200 rounded-lg shadow-2xl">
           <RefreshCw size={28} className="text-zinc-400 animate-spin" />
         </div>
       }>

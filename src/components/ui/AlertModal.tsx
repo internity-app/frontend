@@ -65,11 +65,11 @@ export default function AlertModal({
   const { colorClass, icon } = iconConfig[type];
 
   return (
-    <div className="fixed top-0 left-0 right-0 bottom-0 w-screen h-screen min-h-screen z-[9999] flex items-center justify-center p-4">
+    <div className="fixed top-0 left-0 right-0 bottom-0 w-100% h-screen min-h-screen z-9999 flex items-center justify-center p-4">
       {/* Backdrop overlay with smooth fade-in */}
       <div 
         onClick={onClose}
-        className={`absolute top-0 left-0 right-0 bottom-0 w-full h-full bg-zinc-950/40 backdrop-blur-sm transition-opacity duration-300 ${
+        className={`absolute top-0 left-0 right-0 bottom-0 w-screen h-screen bg-zinc-950/40 backdrop-blur-sm transition-opacity duration-300 ${
           animate ? "opacity-100" : "opacity-0"
         }`}
       ></div>

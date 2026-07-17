@@ -305,7 +305,7 @@ export default function AuditLogsPage() {
         {/* Filter Bar */}
         <div className="flex flex-wrap items-center gap-2">
           
-          <div className="relative flex-1 min-w-[240px]">
+          <div className="relative flex-1 min-w-60">
             <input
               type="text"
               placeholder={
@@ -426,7 +426,7 @@ export default function AuditLogsPage() {
                                   )}
                                 </div>
                                 <div className="min-w-0">
-                                  <span className="font-bold text-zinc-950 block truncate max-w-[180px]">
+                                  <span className="font-bold text-zinc-950 block truncate max-w-45">
                                     {log.user?.full_name || "Sistem / Otomatis"}
                                   </span>
                                   <span className="text-sm text-zinc-400 block font-mono">
@@ -535,7 +535,7 @@ export default function AuditLogsPage() {
                                 )}
                               </div>
                               <div className="min-w-0">
-                                <span className="font-bold text-zinc-950 block truncate max-w-[180px]">
+                                <span className="font-bold text-zinc-950 block truncate max-w-45">
                                   {lh.user?.full_name || "Sistem / Otomatis"}
                                 </span>
                                 <span className="text-sm text-zinc-400 block font-mono">
@@ -602,7 +602,7 @@ export default function AuditLogsPage() {
 
       {/* Modal Detail Jejak Audit */}
       {selectedLog && (
-        <div className="fixed top-0 left-0 right-0 bottom-0 w-screen h-screen min-h-screen z-[100] flex items-center justify-center bg-zinc-950/40 backdrop-blur-sm p-4 animate-in fade-in duration-150">
+        <div className="fixed top-0 left-0 right-0 bottom-0 w-screen h-screen min-h-screen z-100 flex items-center justify-center bg-zinc-950/40 backdrop-blur-sm p-4 animate-in fade-in duration-150">
           <div className="bg-white rounded-lg border border-zinc-200 shadow-2xl max-w-4xl w-full max-h-[85vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
             
             <div className="flex items-center justify-between bg-zinc-50 border-b border-zinc-200 px-6 py-4">
@@ -669,7 +669,7 @@ export default function AuditLogsPage() {
                     <Terminal size={14} className="text-zinc-400" />
                     Data Sebelum Modifikasi (old_value)
                   </span>
-                  <div className="rounded-lg border border-zinc-200 bg-zinc-950 p-4 font-mono text-sm font-semibold leading-relaxed text-zinc-300 overflow-x-auto min-h-[150px] max-h-[300px]">
+                  <div className="rounded-lg border border-zinc-200 bg-zinc-950 p-4 font-mono text-sm font-semibold leading-relaxed text-zinc-300 overflow-x-auto min-h-37.5 max-h-75">
                     {selectedLog.old_value ? (
                       <pre>{JSON.stringify(selectedLog.old_value, null, 2)}</pre>
                     ) : (
@@ -683,7 +683,7 @@ export default function AuditLogsPage() {
                     <Terminal size={14} className="text-emerald-500" />
                     Data Setelah Modifikasi (new_value)
                   </span>
-                  <div className="rounded-lg border border-zinc-200 bg-zinc-950 p-4 font-mono text-sm font-semibold leading-relaxed text-emerald-400 overflow-x-auto min-h-[150px] max-h-[300px]">
+                  <div className="rounded-lg border border-zinc-200 bg-zinc-950 p-4 font-mono text-sm font-semibold leading-relaxed text-emerald-400 overflow-x-auto min-h-37.5 max-h-75">
                     {selectedLog.new_value ? (
                       <pre>{JSON.stringify(selectedLog.new_value, null, 2)}</pre>
                     ) : (
@@ -711,7 +711,7 @@ export default function AuditLogsPage() {
 
       {/* Modal Detail Riwayat Login */}
       {selectedLoginHistory && (
-        <div className="fixed top-0 left-0 right-0 bottom-0 w-screen h-screen min-h-screen z-[100] flex items-center justify-center bg-zinc-950/40 backdrop-blur-sm p-4 animate-in fade-in duration-150">
+        <div className="fixed top-0 left-0 right-0 bottom-0 w-screen h-screen min-h-screen z-100 flex items-center justify-center bg-zinc-950/40 backdrop-blur-sm p-4 animate-in fade-in duration-150">
           <div className="bg-white rounded-lg border border-zinc-200 shadow-2xl max-w-xl w-full max-h-[85vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
             
             <div className="flex items-center justify-between bg-zinc-50 border-b border-zinc-200 px-6 py-4">
@@ -802,7 +802,7 @@ export default function AuditLogsPage() {
 
               {/* User Agent Block */}
               <div className="space-y-2 text-sm">
-                <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block flex items-center gap-1.5">
+                <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
                   <Globe size={14} className="text-zinc-400" />
                   User Agent (Informasi Browser & OS)
                 </span>

@@ -93,11 +93,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           sessionStorage.removeItem("access_token");
         } else {
           setUser(userData);
-          const rememberMe = localStorage.getItem("remember_me") === "true";
-          if (rememberMe) {
+          if (typeof window !== "undefined") {
             localStorage.setItem("user", JSON.stringify(userData));
-          } else {
-            sessionStorage.setItem("user", JSON.stringify(userData));
           }
         }
       } catch (err) {
@@ -120,11 +117,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       userData = await fetchPermissionsForUser(userData);
       setUser(userData);
       
-      const rememberMe = localStorage.getItem("remember_me") === "true";
-      if (rememberMe) {
+      if (typeof window !== "undefined") {
         localStorage.setItem("user", JSON.stringify(userData));
-      } else {
-        sessionStorage.setItem("user", JSON.stringify(userData));
       }
     } catch (err) {
       console.error("Failed to refresh profile:", err);
@@ -136,6 +130,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await api.post("/v1/auth/login", {
       login: identifier,
       password: password,
+      remember_me: rememberMe
     });
 
     // 2. Fetch fresh profile details
@@ -159,13 +154,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem("remember_me", rememberMe ? "true" : "false");
 
     setUser(userData);
-    if (rememberMe) {
-      localStorage.setItem("user", JSON.stringify(userData));
-      sessionStorage.removeItem("user");
-    } else {
-      sessionStorage.setItem("user", JSON.stringify(userData));
-      localStorage.removeItem("user");
-    }
+    localStorage.setItem("user", JSON.stringify(userData));
   };
 
   const logout = async () => {

@@ -95,21 +95,40 @@ export default function EditClassPage() {
     enabled: !authLoading && !!classId
   });
 
+  // 4. Fetch classes list to get loaded relations as fallback
+  const { data: classesListForRelation = [] } = useQuery({
+    queryKey: ["classesForRelation"],
+    queryFn: async () => {
+      const res = await api.get("/v1/school/classes", {
+        params: { per_page: 500 }
+      });
+      return res.data?.data || res.data || [];
+    },
+    enabled: !authLoading
+  });
+
   // Sync form states from class query data
   useEffect(() => {
     if (targetClass) {
       setLevel(String(targetClass.level || ""));
       setName(targetClass.name || "");
-      setMajorId(String(targetClass.major?.id || ""));
-      setHomeroomTeacherId(targetClass.homeroom_teacher?.id ? String(targetClass.homeroom_teacher.id) : "");
+      
+      const foundClass = classesListForRelation.find((c: any) => String(c.id) === String(classId));
+      if (foundClass) {
+        setMajorId(foundClass.major?.id ? String(foundClass.major.id) : "");
+        setHomeroomTeacherId(foundClass.homeroom_teacher?.id ? String(foundClass.homeroom_teacher.id) : "");
+      } else {
+        setMajorId(targetClass.major?.id ? String(targetClass.major.id) : "");
+        setHomeroomTeacherId(targetClass.homeroom_teacher?.id ? String(targetClass.homeroom_teacher.id) : "");
+      }
     }
-  }, [targetClass]);
+  }, [targetClass, classesListForRelation, classId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!level) {
-      showToast("Tingkat Kelas Wajib", "Silakan pilih tingkat kelas (10/11/12).", "error");
+      showToast("Tingkat Kelas Wajib", "Silakan pilih tingkat kelas (12/13).", "error");
       return;
     }
     if (!name.trim()) {

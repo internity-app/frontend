@@ -280,7 +280,7 @@ export default function RbacPage() {
 
                   <div className="space-y-2">
                     <h3 className="text-lg md:text-xl font-extrabold text-zinc-950 tracking-tight">{role.name}</h3>
-                    <p className="text-sm md:text-base text-zinc-500 font-medium leading-relaxed line-clamp-2 min-h-[40px]">
+                    <p className="text-sm md:text-base text-zinc-500 font-medium leading-relaxed line-clamp-2 min-h-10">
                       {role.description || "Tidak ada deskripsi peran."}
                     </p>
                   </div>

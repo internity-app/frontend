@@ -170,10 +170,10 @@ export default function PengaturanPage() {
           <div className="rounded-lg border border-zinc-200 bg-white overflow-hidden shadow-sm flex flex-col items-center">
             
             {/* Banner Background */}
-            <div className="w-full h-24 bg-gradient-to-r from-zinc-800 to-zinc-950 relative"></div>
+            <div className="w-full h-24 bg-linear-to-r from-zinc-800 to-zinc-950 relative"></div>
 
             {/* Avatar Uploader Overlay */}
-            <div className="relative mt-[-48px] mb-4">
+            <div className="relative -mt-12 mb-4">
               <div 
                 onClick={handleAvatarClick}
                 className="relative group h-24 w-24 rounded-full border-4 border-white bg-zinc-50 flex items-center justify-center overflow-hidden cursor-pointer select-none shadow-md hover:border-zinc-300 transition duration-200"
@@ -237,7 +237,7 @@ export default function PengaturanPage() {
                   <Mail size={14} className="text-zinc-400" />
                   Email:
                 </span>
-                <span className="font-mono text-zinc-700 truncate max-w-[170px]" title={user?.email}>
+                <span className="font-mono text-zinc-700 truncate max-w-42.5" title={user?.email}>
                   {user?.email}
                 </span>
               </div>
@@ -316,7 +316,7 @@ export default function PengaturanPage() {
 
               {/* Password Change Sub-section */}
               <div className="border-t border-zinc-200 pt-5 space-y-4">
-                <h4 className="text-sm font-bold text-zinc-950 flex items-center gap-1.5 uppercase tracking-wider text-xs">
+                <h4 className="text-sm font-bold text-zinc-950 flex items-center gap-1.5 uppercase tracking-wider">
                   <Lock size={14} className="text-zinc-500" />
                   Ganti Password Keamanan
                 </h4>

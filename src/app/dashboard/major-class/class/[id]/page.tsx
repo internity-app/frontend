@@ -1,13 +1,15 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useParams } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { useClassDetailQuery, useClassStudentsQuery } from "@/hooks/queries/useClassQueries";
+import { useDebounce } from "@/hooks/useDebounce";
 import Toast from "@/components/ui/Toast";
 import Button from "@/components/ui/Button";
+import SearchInput from "@/components/ui/SearchInput";
+import SubpageHeader from "@/components/ui/SubpageHeader";
 import { 
   Table, 
   TableHeader, 
@@ -18,11 +20,9 @@ import {
   TablePagination 
 } from "@/components/ui/Table";
 import { 
-  ArrowLeft, 
   GraduationCap, 
   RefreshCw, 
   Info, 
-  Search, 
   User, 
   Mail, 
   Phone,
@@ -39,7 +39,7 @@ export default function ClassDetailPage() {
   // Search and Pagination States for Students Table
   const [studentsPage, setStudentsPage] = useState(1);
   const [studentsSearch, setStudentsSearch] = useState("");
-  const [studentsDebouncedSearch, setStudentsDebouncedSearch] = useState("");
+  const studentsDebouncedSearch = useDebounce(studentsSearch, 400);
 
   const [toast, setToast] = useState({ 
     open: false, 
@@ -48,14 +48,10 @@ export default function ClassDetailPage() {
     type: "success" as "success" | "info" | "error" 
   });
 
-  // Debounce search input
+  // Reset to page 1 on search change
   useEffect(() => {
-    const handler = setTimeout(() => {
-      setStudentsDebouncedSearch(studentsSearch);
-      setStudentsPage(1);
-    }, 400);
-    return () => clearTimeout(handler);
-  }, [studentsSearch]);
+    setStudentsPage(1);
+  }, [studentsDebouncedSearch]);
 
   // Check read access
   useEffect(() => {
@@ -82,45 +78,13 @@ export default function ClassDetailPage() {
   // ==========================================
 
   // 1. Fetch Class Detail
-  const { data: targetClass = null, isLoading: isClassLoading, error: classError } = useQuery({
-    queryKey: ["classDetail", classId],
-    queryFn: async () => {
-      if (!classId) return null;
-      const res = await api.get(`/v1/school/classes/${classId}`);
-      return res.data || null;
-    },
-    enabled: !authLoading && !!classId
-  });
+  const { data: targetClass = null, isLoading: isClassLoading, error: classError } = useClassDetailQuery(classId, !authLoading);
 
   // 2. Fetch Students in Class (Filtered by classId + Search + Paginated)
   const { 
     data: studentsResult = { data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } }, 
     isLoading: isStudentsLoading 
-  } = useQuery({
-    queryKey: ["classStudents", classId, studentsDebouncedSearch, studentsPage],
-    queryFn: async () => {
-      if (!classId) return { data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } };
-      const params: any = {
-        page: studentsPage,
-        per_page: 10,
-        class_id: classId
-      };
-      if (studentsDebouncedSearch.trim()) {
-        params.search = studentsDebouncedSearch.trim();
-      }
-      const res = await api.get("/v1/school/students", { params });
-      return {
-        data: res.data.data || [],
-        pagination: {
-          current_page: res.data.current_page || 1,
-          last_page: res.data.last_page || 1,
-          total: res.data.total || 0,
-          per_page: res.data.per_page || 10
-        }
-      };
-    },
-    enabled: !authLoading && !!classId
-  });
+  } = useClassStudentsQuery(classId, studentsPage, studentsDebouncedSearch, !authLoading);
 
   const studentsList = studentsResult.data;
   const pagination = studentsResult.pagination;
@@ -165,24 +129,12 @@ export default function ClassDetailPage() {
       />
 
       {/* Header bar */}
-      <div className="flex items-center gap-4 bg-white border border-zinc-200 p-5 rounded-lg shadow-sm">
-        <button
-          onClick={() => router.push("/dashboard/major-class")}
-          className="rounded-md border border-zinc-200 bg-white p-2.5 text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
-          title="Kembali ke Setup"
-        >
-          <ArrowLeft size={16} />
-        </button>
-        <div className="space-y-0.5">
-          <h2 className="text-base md:text-xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <GraduationCap size={24} className="text-zinc-500" />
-            Detail Kelas: {targetClass.name}
-          </h2>
-          <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Informasi wali kelas, program keahlian, beserta daftar siswa terdaftar.
-          </p>
-        </div>
-      </div>
+      <SubpageHeader
+        title={`Detail Kelas: ${targetClass.name}`}
+        subtitle="Informasi wali kelas, program keahlian, beserta daftar siswa terdaftar."
+        backUrl="/dashboard/major-class"
+        icon={GraduationCap}
+      />
 
       {/* Rincian Kelas Card */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
@@ -245,15 +197,12 @@ export default function ClassDetailPage() {
               Daftar Siswa Kelas ({pagination.total} Siswa)
             </h3>
             
-            <div className="relative w-full sm:w-64">
-              <input
-                type="text"
+            <div className="w-full sm:w-64">
+              <SearchInput
                 placeholder="Cari nama/NIS..."
                 value={studentsSearch}
-                onChange={(e) => setStudentsSearch(e.target.value)}
-                className="w-full rounded-md border border-zinc-200 bg-white pl-9 pr-3 py-1.5 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition"
+                onChange={setStudentsSearch}
               />
-              <Search className="absolute left-3 top-2.5 text-zinc-400" size={12} />
             </div>
           </div>
 

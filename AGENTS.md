@@ -50,6 +50,8 @@ Dalam proyek ini, hanya akhiran numerik warna Tailwind CSS berikut yang boleh di
   - Wajib menggunakan **TanStack Query** untuk mengambil, menyimpan sementara (*caching*), mensinkronisasi, dan mengupdate data server.
   - Setup Provider utama berada di [QueryProvider.tsx](file:///D:/Code%20Programming/Internity%20-%20Jurnal%20PKL/frontend-jurnalpkl/src/providers/QueryProvider.tsx).
   - Caching, refetching, dan prefetching data harus diselesaikan menggunakan hook `useQuery` dan `useMutation` alih-alih `useEffect` dan `useState` manual.
+  - **Isolasi Query Hooks**: Seluruh deklarasi `useQuery` wajib dipisahkan ke dalam berkas-berkas custom hooks di bawah folder `src/hooks/queries/` (misalnya: `useAcademicQueries.ts`, `useClassQueries.ts`, `useUserQueries.ts`, dll.). Hal ini penting untuk mengisolasi *Query Keys* secara terpusat demi memudahkan perluasan fitur (skalabilitas ke multi-branch/perusahaan/sekolah) dan pemeliharaan jangka panjang jika terdapat perubahan URL API backend.
+- **Debounce Timer**: Untuk search input, dilarang menulis timer debounce manual menggunakan `useEffect` berulang di setiap file halaman. Wajib menggunakan custom hook `useDebounce` dari `@/hooks/useDebounce`.
 - **Client-State Management (Zustand)**:
   - Wajib menggunakan **Zustand** untuk mengelola status klien global yang bersifat ringan (seperti status sidebar dashboard, notifikasi toast global, preferensi UI, dll.).
   - File store global berada di [useAppStore.ts](file:///D:/Code%20Programming/Internity%20-%20Jurnal%20PKL/frontend-jurnalpkl/src/store/useAppStore.ts).

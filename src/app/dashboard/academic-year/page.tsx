@@ -5,11 +5,19 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/useDebounce";
+import { 
+  useAcademicYearsQuery, 
+  useInternshipPeriodsQuery, 
+  useAllAcademicYearsQuery, 
+  useAllInternshipPeriodsQuery 
+} from "@/hooks/queries/useAcademicQueries";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
+import SearchInput from "@/components/ui/SearchInput";
 import { 
   Table, 
   TableHeader, 
@@ -24,7 +32,6 @@ import {
   CalendarCheck2, 
   Database, 
   Users, 
-  Search, 
   RefreshCw, 
   Edit2, 
   Trash2, 
@@ -32,7 +39,8 @@ import {
   Info,
   Clock,
   PlusCircle,
-  X
+  X,
+  Eye
 } from "lucide-react";
 
 export default function AcademicYearPage() {
@@ -44,12 +52,15 @@ export default function AcademicYearPage() {
   // Tab State: "year" (Tahun Ajaran) atau "period" (Periode PKL)
   const [activeTab, setActiveTab] = useState<"year" | "period">("year");
 
+  // Detail Modal State
+  const [selectedDetail, setSelectedDetail] = useState<{ type: "year" | "period"; data: any } | null>(null);
+
   // ==========================================
   //  Tahun Ajaran Page & Filter States
   // ==========================================
   const [yearsPage, setYearsPage] = useState(1);
   const [yearsSearch, setYearsSearch] = useState("");
-  const [yearsDebouncedSearch, setYearsDebouncedSearch] = useState("");
+  const yearsDebouncedSearch = useDebounce(yearsSearch, 400);
 
   // Modal States untuk Tahun Ajaran
   const [isYearModalOpen, setIsYearModalOpen] = useState(false);
@@ -63,7 +74,7 @@ export default function AcademicYearPage() {
   // ==========================================
   const [periodsPage, setPeriodsPage] = useState(1);
   const [periodsSearch, setPeriodsSearch] = useState("");
-  const [periodsDebouncedSearch, setPeriodsDebouncedSearch] = useState("");
+  const periodsDebouncedSearch = useDebounce(periodsSearch, 400);
 
   // General States
   const [errorMsg, setErrorMsg] = useState("");
@@ -82,22 +93,14 @@ export default function AcademicYearPage() {
     onConfirm: () => {}
   });
 
-  // Debouncing search inputs
+  // Reset to page 1 on search change
   useEffect(() => {
-    const handler = setTimeout(() => {
-      setYearsDebouncedSearch(yearsSearch);
-      setYearsPage(1); // reset to page 1 on search change
-    }, 400);
-    return () => clearTimeout(handler);
-  }, [yearsSearch]);
+    setYearsPage(1);
+  }, [yearsDebouncedSearch]);
 
   useEffect(() => {
-    const handler = setTimeout(() => {
-      setPeriodsDebouncedSearch(periodsSearch);
-      setPeriodsPage(1); // reset to page 1 on search change
-    }, 400);
-    return () => clearTimeout(handler);
-  }, [periodsSearch]);
+    setPeriodsPage(1);
+  }, [periodsDebouncedSearch]);
 
   // Cek otorisasi baca halaman
   useEffect(() => {
@@ -109,18 +112,28 @@ export default function AcademicYearPage() {
     }
   }, [authLoading, hasPermission, hasRole, router]);
 
-  // Sinkronisasi judul header
+  // Sinkronisasi judul header halaman
   useEffect(() => {
-    setHeaderTitle("Setup & Tahun Ajaran");
+    setHeaderTitle("Master Periode & Tahun Ajaran");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const msg = sessionStorage.getItem("alert_message_success");
+      if (msg) {
+        showToast("Berhasil", msg, "success");
+        sessionStorage.removeItem("alert_message_success");
+      }
+    }
+  }, []);
 
   const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
     setToast({ open: true, title, msg, type });
   };
 
   const closeAlert = () => {
-    setAlertConfig(prev => ({ ...prev, isOpen: false }));
+    setAlertConfig((prev: any) => ({ ...prev, isOpen: false }));
   };
 
   // ==========================================
@@ -131,79 +144,19 @@ export default function AcademicYearPage() {
   const { 
     data: yearsResult = { data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } }, 
     isLoading: isYearsLoading 
-  } = useQuery({
-    queryKey: ["academicYears", yearsDebouncedSearch, yearsPage],
-    queryFn: async () => {
-      setErrorMsg("");
-      const params: any = {
-        page: yearsPage,
-        per_page: 10
-      };
-      if (yearsDebouncedSearch.trim()) {
-        params.search = yearsDebouncedSearch.trim();
-      }
-      const res = await api.get("/v1/school/academic-years", { params });
-      return {
-        data: res.data.data || [],
-        pagination: {
-          current_page: res.data.current_page || 1,
-          last_page: res.data.last_page || 1,
-          total: res.data.total || 0,
-          per_page: res.data.per_page || 10
-        }
-      };
-    },
-    enabled: !authLoading
-  });
+  } = useAcademicYearsQuery(yearsPage, yearsDebouncedSearch, !authLoading);
 
   // 2. Query Data Periode PKL (Paginated + Searched)
   const { 
     data: periodsResult = { data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } }, 
     isLoading: isPeriodsLoading 
-  } = useQuery({
-    queryKey: ["internshipPeriods", periodsDebouncedSearch, periodsPage],
-    queryFn: async () => {
-      setErrorMsg("");
-      const params: any = {
-        page: periodsPage,
-        per_page: 10
-      };
-      if (periodsDebouncedSearch.trim()) {
-        params.search = periodsDebouncedSearch.trim();
-      }
-      const res = await api.get("/v1/school/internship-periods", { params });
-      return {
-        data: res.data.data || [],
-        pagination: {
-          current_page: res.data.current_page || 1,
-          last_page: res.data.last_page || 1,
-          total: res.data.total || 0,
-          per_page: res.data.per_page || 10
-        }
-      };
-    },
-    enabled: !authLoading
-  });
+  } = useInternshipPeriodsQuery(periodsPage, periodsDebouncedSearch, !authLoading);
 
   // 3. Query All Years (Untuk dropdown dan perhitungan status aktif instan)
-  const { data: allYears = [] } = useQuery({
-    queryKey: ["allAcademicYears"],
-    queryFn: async () => {
-      const res = await api.get("/v1/school/academic-years", { params: { per_page: 100 } });
-      return res.data.data || [];
-    },
-    enabled: !authLoading
-  });
+  const { data: allYears = [] } = useAllAcademicYearsQuery(!authLoading);
 
   // 4. Query All Periods (Untuk perhitungan status aktif instan)
-  const { data: allPeriods = [] } = useQuery({
-    queryKey: ["allInternshipPeriods"],
-    queryFn: async () => {
-      const res = await api.get("/v1/school/internship-periods", { params: { per_page: 100 } });
-      return res.data.data || [];
-    },
-    enabled: !authLoading
-  });
+  const { data: allPeriods = [] } = useAllInternshipPeriodsQuery(!authLoading);
 
   // ==========================================
   //  YEAR FORM SUBMISSIONS (MODAL ACTION)
@@ -465,15 +418,12 @@ export default function AcademicYearPage() {
             </h3>
             
             <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center w-full sm:w-auto">
-              <div className="relative w-full sm:w-64">
-                <input
-                  type="text"
+              <div className="w-full sm:w-64">
+                <SearchInput
                   placeholder="Cari tahun ajaran..."
                   value={yearsSearch}
-                  onChange={(e) => setYearsSearch(e.target.value)}
-                  className="w-full rounded-md border border-zinc-200 bg-white pl-9 pr-3 py-2 text-sm text-zinc-950 outline-none focus:border-zinc-500 transition"
+                  onChange={setYearsSearch}
                 />
-                <Search className="absolute left-3 top-2.5 text-zinc-400" size={14} />
               </div>
 
               {hasWriteAccess && (
@@ -504,13 +454,13 @@ export default function AcademicYearPage() {
                     <TableHead>Tahun Ajaran</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Tgl Dibuat</TableHead>
-                    {hasWriteAccess && <TableHead className="text-right w-24">Aksi</TableHead>}
+                    <TableHead className="text-right w-24">Aksi</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {academicYears.length === 0 && !isYearsLoading ? (
                     <TableRow>
-                      <TableCell colSpan={hasWriteAccess ? 5 : 4} className="py-16 text-center text-zinc-400 italic">
+                      <TableCell colSpan={5} className="py-16 text-center text-zinc-400 italic">
                         <div className="flex flex-col items-center justify-center space-y-2">
                           <Info size={28} className="text-zinc-300" />
                           <span>Belum ada data tahun ajaran.</span>
@@ -542,26 +492,35 @@ export default function AcademicYearPage() {
                           <TableCell className="font-mono text-zinc-500">
                             {formatJoinedDate(year.created_at)}
                           </TableCell>
-                          {hasWriteAccess && (
-                            <TableCell className="text-right w-24">
-                              <div className="flex justify-end items-center gap-2">
-                                <button
-                                  onClick={() => handleOpenYearEdit(year)}
-                                  className="p-1 rounded text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 transition cursor-pointer"
-                                  title="Edit tahun ajaran"
-                                >
-                                  <Edit2 size={13} />
-                                </button>
-                                <button
-                                  onClick={() => handleDeleteYearClick(year)}
-                                  className="p-1 rounded text-zinc-400 hover:bg-red-100 bg-red-50 text-red-600 hover:border-red-600 border border-transparent transition cursor-pointer"
-                                  title="Hapus tahun ajaran"
-                                >
-                                  <Trash2 size={13} />
-                                </button>
-                              </div>
-                            </TableCell>
-                          )}
+                          <TableCell className="text-right w-24">
+                            <div className="flex justify-end items-center gap-2">
+                              <button
+                                onClick={() => setSelectedDetail({ type: "year", data: year })}
+                                className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
+                                title="Detail tahun ajaran"
+                              >
+                                <Eye size={13} />
+                              </button>
+                              {hasWriteAccess && (
+                                <>
+                                  <button
+                                    onClick={() => handleOpenYearEdit(year)}
+                                    className="p-1 rounded text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 transition cursor-pointer"
+                                    title="Edit tahun ajaran"
+                                  >
+                                    <Edit2 size={13} />
+                                  </button>
+                                  <button
+                                    onClick={() => handleDeleteYearClick(year)}
+                                    className="p-1 rounded hover:bg-red-100 bg-red-50 text-red-600 hover:border-red-600 border border-transparent transition cursor-pointer"
+                                    title="Hapus tahun ajaran"
+                                  >
+                                    <Trash2 size={13} />
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          </TableCell>
                         </TableRow>
                       );
                     })
@@ -595,15 +554,12 @@ export default function AcademicYearPage() {
             </h3>
             
             <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center w-full sm:w-auto">
-              <div className="relative w-full sm:w-64">
-                <input
-                  type="text"
+              <div className="w-full sm:w-64">
+                <SearchInput
                   placeholder="Cari nama periode..."
                   value={periodsSearch}
-                  onChange={(e) => setPeriodsSearch(e.target.value)}
-                  className="w-full rounded-md border border-zinc-200 bg-white pl-9 pr-3 py-2 text-sm text-zinc-950 outline-none focus:border-zinc-500 transition"
+                  onChange={setPeriodsSearch}
                 />
-                <Search className="absolute left-3 top-2.5 text-zinc-400" size={14} />
               </div>
 
               {hasWriteAccess && (
@@ -636,13 +592,13 @@ export default function AcademicYearPage() {
                     <TableHead>Mulai</TableHead>
                     <TableHead>Selesai</TableHead>
                     <TableHead>Status</TableHead>
-                    {hasWriteAccess && <TableHead className="text-right w-24">Aksi</TableHead>}
+                    <TableHead className="text-right w-24">Aksi</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {internshipPeriods.length === 0 && !isPeriodsLoading ? (
                     <TableRow>
-                      <TableCell colSpan={hasWriteAccess ? 7 : 6} className="py-16 text-center text-zinc-400 italic">
+                      <TableCell colSpan={7} className="py-16 text-center text-zinc-400 italic">
                         <div className="flex flex-col items-center justify-center space-y-2">
                           <Info size={28} className="text-zinc-300" />
                           <span>Belum ada data periode PKL.</span>
@@ -680,26 +636,35 @@ export default function AcademicYearPage() {
                               </span>
                             )}
                           </TableCell>
-                          {hasWriteAccess && (
-                            <TableCell className="text-right w-24">
-                              <div className="flex justify-end items-center gap-2">
-                                <button
-                                  onClick={() => router.push(`/dashboard/academic-year/period/${period.id}/edit`)}
-                                  className="p-1 rounded text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 transition cursor-pointer"
-                                  title="Edit periode PKL"
-                                >
-                                  <Edit2 size={13} />
-                                </button>
-                                <button
-                                  onClick={() => handleDeletePeriodClick(period)}
-                                  className="p-1 rounded text-zinc-400 hover:bg-red-100 bg-red-50 text-red-600 hover:border-red-600 border border-transparent transition cursor-pointer"
-                                  title="Hapus periode"
-                                >
-                                  <Trash2 size={13} />
-                                </button>
-                              </div>
-                            </TableCell>
-                          )}
+                          <TableCell className="text-right w-24">
+                            <div className="flex justify-end items-center gap-2">
+                              <button
+                                onClick={() => setSelectedDetail({ type: "period", data: period })}
+                                className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
+                                title="Detail periode PKL"
+                              >
+                                <Eye size={13} />
+                              </button>
+                              {hasWriteAccess && (
+                                <>
+                                  <button
+                                    onClick={() => router.push(`/dashboard/academic-year/period/${period.id}/edit`)}
+                                    className="p-1 rounded text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 transition cursor-pointer"
+                                    title="Edit periode PKL"
+                                  >
+                                    <Edit2 size={13} />
+                                  </button>
+                                  <button
+                                    onClick={() => handleDeletePeriodClick(period)}
+                                    className="p-1 rounded hover:bg-red-100 bg-red-50 text-red-600 hover:border-red-600 border border-transparent transition cursor-pointer"
+                                    title="Hapus periode"
+                                  >
+                                    <Trash2 size={13} />
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          </TableCell>
                         </TableRow>
                       );
                     })
@@ -792,6 +757,96 @@ export default function AcademicYearPage() {
               </div>
             </form>
 
+          </div>
+        </div>
+      )}
+
+      {/* Detail Modal */}
+      {selectedDetail && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/40 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="w-full max-w-md bg-white rounded-lg border border-zinc-200 shadow-xl overflow-hidden animate-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-150 bg-zinc-50">
+              <h2 className="text-base font-bold text-zinc-950">
+                {selectedDetail.type === "year" ? "Detail Tahun Ajaran" : "Detail Periode PKL"}
+              </h2>
+              <button 
+                onClick={() => setSelectedDetail(null)}
+                className="text-zinc-400 hover:text-zinc-800 transition cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="p-6 space-y-4 text-sm">
+              {selectedDetail.type === "year" ? (
+                <>
+                  <div>
+                    <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Nama Tahun Ajaran</span>
+                    <span className="text-base font-bold text-zinc-950 block mt-0.5">{selectedDetail.data.name}</span>
+                  </div>
+                  <div>
+                    <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Status Keaktifan</span>
+                    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 mt-1 text-xs font-bold border ${
+                      selectedDetail.data.is_active 
+                        ? "bg-emerald-50 border-emerald-200 text-emerald-700" 
+                        : "bg-zinc-100 border-zinc-200 text-zinc-500"
+                    }`}>
+                      {selectedDetail.data.is_active ? "Aktif" : "Nonaktif"}
+                    </span>
+                  </div>
+                  <div className="border-t border-zinc-100 pt-3">
+                    <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Tanggal Dibuat</span>
+                    <span className="font-semibold text-zinc-800 font-mono mt-0.5 block">{formatJoinedDate(selectedDetail.data.created_at)}</span>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div>
+                    <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Nama Periode PKL</span>
+                    <span className="text-base font-bold text-zinc-950 block mt-0.5">{selectedDetail.data.name}</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 border-t border-zinc-100 pt-3">
+                    <div>
+                      <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Tahun Ajaran</span>
+                      <span className="font-semibold text-zinc-800 mt-0.5 block">{selectedDetail.data.academic_year?.name || "-"}</span>
+                    </div>
+                    <div>
+                      <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Status Keaktifan</span>
+                      <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 mt-1 text-xs font-bold border ${
+                        selectedDetail.data.is_active 
+                          ? "bg-emerald-50 border-emerald-200 text-emerald-700" 
+                          : "bg-zinc-100 border-zinc-200 text-zinc-500"
+                      }`}>
+                        {selectedDetail.data.is_active ? "Aktif" : "Nonaktif"}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 border-t border-zinc-100 pt-3">
+                    <div>
+                      <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Tanggal Mulai PKL</span>
+                      <span className="font-semibold text-zinc-800 font-mono mt-0.5 block">{formatJoinedDate(selectedDetail.data.start_date)}</span>
+                    </div>
+                    <div>
+                      <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Tanggal Selesai PKL</span>
+                      <span className="font-semibold text-zinc-800 font-mono mt-0.5 block">{formatJoinedDate(selectedDetail.data.end_date)}</span>
+                    </div>
+                  </div>
+                  <div className="border-t border-zinc-100 pt-3">
+                    <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Tanggal Konfigurasi</span>
+                    <span className="font-semibold text-zinc-800 font-mono mt-0.5 block">{formatJoinedDate(selectedDetail.data.created_at)}</span>
+                  </div>
+                </>
+              )}
+            </div>
+            <div className="flex items-center justify-end px-5 py-4 border-t border-zinc-100 bg-zinc-50">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => setSelectedDetail(null)}
+                className="cursor-pointer"
+              >
+                Tutup
+              </Button>
+            </div>
           </div>
         </div>
       )}

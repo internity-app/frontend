@@ -16,7 +16,11 @@ import {
   LogOut,
   X,
   ShieldCheck,
-  Users
+  Users,
+  Building2,
+  ClipboardCheck,
+  HelpCircle,
+  MapPin
 } from "lucide-react";
 
 interface SidebarProps {
@@ -45,11 +49,40 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     menuItems.push({ name: "Jurusan & Kelas", href: "/dashboard/major-class", icon: BookOpen });
   }
 
-  // Inject Manajemen Pengguna for allowed permissions
-  const canManageUsers = isSuperAdmin || hasPermission("school-users:read");
+  const canReadTemplates = isSuperAdmin || hasPermission("assessment-templates:read");
 
-  if (canManageUsers) {
-    menuItems.push({ name: "Manajemen Pengguna", href: "/dashboard/users", icon: Users });
+  if (canReadTemplates) {
+    menuItems.push({ name: "Template Penilaian", href: "/dashboard/assessment-templates", icon: ClipboardCheck });
+  }
+
+  const canReadQuestionnaires = isSuperAdmin || hasPermission("questionnaires:read");
+
+  if (canReadQuestionnaires) {
+    menuItems.push({ name: "Setup Kuesioner", href: "/dashboard/questionnaires", icon: HelpCircle });
+  }
+
+  const canReadPlacements = isSuperAdmin || hasPermission("placements:read");
+
+  if (canReadPlacements) {
+    menuItems.push({ name: "Penempatan Siswa", href: "/dashboard/placements", icon: MapPin });
+  }
+
+  const canReadCompanies = isSuperAdmin || hasPermission("companies:read");
+
+  if (canReadCompanies) {
+    menuItems.push({ name: "Mitra Perusahaan", href: "/dashboard/companies", icon: Building2 });
+  }
+
+  // Setup Pengguna Sekolah is protected by school-users:read
+  const canReadSchoolUsers = isSuperAdmin || hasPermission("school-users:read");
+
+  if (canReadSchoolUsers) {
+    menuItems.push({ name: "Pengguna Sekolah", href: "/dashboard/school-users", icon: Users });
+  }
+
+  // Manajemen Pengguna (Sistem) is restricted only to Super Admin
+  if (isSuperAdmin) {
+    menuItems.push({ name: "Manajemen Pengguna", href: "/dashboard/users", icon: ShieldCheck });
   }
 
   // Inject Akses Kontrol (RBAC) dynamic link

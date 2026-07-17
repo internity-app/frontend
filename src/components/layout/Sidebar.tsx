@@ -30,30 +30,34 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
   const menuItems = [
     { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-    { name: "Tahun Ajaran", href: "/dashboard/academic-year", icon: CalendarDays },
   ];
 
-  // Inject Manajemen Pengguna for allowed roles (Super Admin, Kepsek, Hubin, Kaprog, Admin Perusahaan)
-  const canManageUsers = 
-    hasRole("Super Admin") || 
-    hasRole("Kepala Sekolah") || 
-    hasRole("Hubin") || 
-    hasRole("Kaprog/Kaprodi") || 
-    hasRole("Admin Perusahaan");
+  const isSuperAdmin = hasRole("Super Admin");
+  const canReadAcademicYears = isSuperAdmin || hasPermission("academic-years:read");
+
+  if (canReadAcademicYears) {
+    menuItems.push({ name: "Periode & Tahun Ajaran", href: "/dashboard/academic-year", icon: CalendarDays });
+  }
+
+  const canReadClasses = isSuperAdmin || hasPermission("classes:read");
+
+  if (canReadClasses) {
+    menuItems.push({ name: "Jurusan & Kelas", href: "/dashboard/major-class", icon: BookOpen });
+  }
+
+  // Inject Manajemen Pengguna for allowed permissions
+  const canManageUsers = isSuperAdmin || hasPermission("school-users:read");
 
   if (canManageUsers) {
     menuItems.push({ name: "Manajemen Pengguna", href: "/dashboard/users", icon: Users });
   }
 
-  // Inject Akses Kontrol (RBAC) dynamic link for Super Admin only
-  if (hasRole("Super Admin")) {
+  // Inject Akses Kontrol (RBAC) dynamic link
+  if (isSuperAdmin || hasPermission("rbac:read")) {
     menuItems.push({ name: "Akses Kontrol (RBAC)", href: "/dashboard/rbac", icon: ShieldCheck });
   }
 
-  const canReadAuditLogs = 
-    hasPermission("SYS002-R") || 
-    hasRole("Super Admin") || 
-    hasRole("Kepala Sekolah");
+  const canReadAuditLogs = isSuperAdmin || hasPermission("audit-logs:read");
 
   if (canReadAuditLogs) {
     menuItems.push({ name: "Jejak Audit", href: "/dashboard/audit-logs", icon: ClipboardList });

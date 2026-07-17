@@ -6,9 +6,11 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { PermissionGroup } from "@/types";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import AlertModal from "@/components/ui/AlertModal";
+import Select from "@/components/ui/Select";
 import { 
   ShieldAlert, 
   Save, 
@@ -25,18 +27,69 @@ const MATRIX_ACTIONS = [
   { key: "E", label: "Export" },
 ];
 
+// Helper function to group flat permissions from the backend into module matrices
+function groupPermissions(flatPermissions: any[]): PermissionGroup[] {
+  if (!Array.isArray(flatPermissions)) return [];
+
+  const groupsMap: { [key: string]: PermissionGroup } = {};
+
+  flatPermissions.forEach((perm) => {
+    if (!perm) return;
+    const resource = perm.resource || {};
+    const module = resource.module || { code: "other", name: "Lainnya" };
+
+    const groupKey = module.code || "other";
+    const groupLabel = module.name || "Lainnya";
+
+    if (!groupsMap[groupKey]) {
+      groupsMap[groupKey] = {
+        group: groupKey,
+        label: groupLabel,
+        modules: [],
+      };
+    }
+
+    const moduleKey = resource.code || "other_resource";
+    const moduleLabel = resource.name || "Resource Lainnya";
+
+    let existingModule = groupsMap[groupKey].modules.find((m) => m.resource === moduleKey);
+    if (!existingModule) {
+      existingModule = {
+        resource: moduleKey,
+        label: moduleLabel,
+        actions: [],
+      };
+      groupsMap[groupKey].modules.push(existingModule);
+    }
+
+    existingModule.actions.push({
+      id: perm.id,
+      code: perm.code || "",
+      action: perm.action || "",
+    });
+  });
+
+  return Object.values(groupsMap);
+}
+
 export default function CreateRolePage() {
   const { hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const [roleName, setRoleName] = useState("");
   const [roleDescription, setRoleDescription] = useState("");
+  const [roleType, setRoleType] = useState("school");
+
+  const roleTypeOptions = [
+    { value: "school", label: "Akademik SMK (Sekolah)" },
+    { value: "company", label: "Mitra Industri (Perusahaan)" },
+    { value: "student", label: "Peserta PKL (Siswa)" },
+    { value: "guardian", label: "Wali Siswa (Orang Tua)" },
+  ];
   
-  const [permissionGroups, setPermissionGroups] = useState<PermissionGroup[]>([]);
   const [checkedPermissions, setCheckedPermissions] = useState<number[]>([]);
-  
-  const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
 
   const [alertConfig, setAlertConfig] = useState<any>({
@@ -62,24 +115,19 @@ export default function CreateRolePage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  // Ambil daftar grup otorisasi dari backend
-  useEffect(() => {
-    async function loadPermissions() {
-      try {
-        setIsLoading(true);
-        const res = await api.get("/admin/permissions");
-        setPermissionGroups(res.data);
-      } catch (err) {
-        console.error("Failed to load permissions metadata:", err);
-        showErrorAlert("Gagal memuat daftar Otorisasi Modul. Pastikan server aktif.");
-      } finally {
-        setIsLoading(false);
-      }
-    }
-    if (!authLoading && hasRole("Super Admin")) {
-      loadPermissions();
-    }
-  }, [authLoading, hasRole]);
+  // ==========================================
+  //  TANSTACK QUERY INTEGRATION
+  // ==========================================
+
+  // Query System Permissions
+  const { data: permissionGroups = [], isLoading } = useQuery({
+    queryKey: ["permissionGroups"],
+    queryFn: async () => {
+      const res = await api.get("/v1/system/permissions");
+      return groupPermissions(res.data || []);
+    },
+    enabled: !authLoading && hasRole("Super Admin")
+  });
 
   // Ubah status pilihan izin tunggal
   const handleCheckboxChange = (id: number) => {
@@ -103,6 +151,30 @@ export default function CreateRolePage() {
     }
   };
 
+  // Pilih atau batalkan semua izin dalam satu kolom aksi (Filament Shield Style)
+  const handleToggleColumnAll = (actionLabel: string) => {
+    const actionIds: number[] = [];
+    permissionGroups.forEach((group: PermissionGroup) => {
+      group.modules.forEach((module: any) => {
+        const act = module.actions.find((a: any) => a.action && a.action.toLowerCase() === actionLabel.toLowerCase());
+        if (act) {
+          actionIds.push(act.id);
+        }
+      });
+    });
+
+    const allChecked = actionIds.every((id) => checkedPermissions.includes(id));
+
+    if (allChecked) {
+      setCheckedPermissions((prev) => prev.filter((id) => !actionIds.includes(id)));
+    } else {
+      setCheckedPermissions((prev) => {
+        const added = actionIds.filter((id) => !prev.includes(id));
+        return [...prev, ...added];
+      });
+    }
+  };
+
   // Buat peran baru sekaligus simpan otorisasi izin ke backend
   const handleCreateRoleAndPermissions = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -114,20 +186,25 @@ export default function CreateRolePage() {
     setIsSaving(true);
 
     try {
-      const roleRes = await api.post("/admin/roles", {
+      const roleRes = await api.post("/v1/system/roles", {
         name: roleName,
+        role_type: roleType,
         description: roleDescription
       });
 
       const newRoleId = roleRes.data.id;
 
       if (checkedPermissions.length > 0 && newRoleId) {
-        await api.put(`/admin/roles/${newRoleId}/permissions`, {
+        await api.put(`/v1/system/roles/${newRoleId}/permissions`, {
           permission_ids: checkedPermissions
         });
       }
 
       sessionStorage.setItem("alert_message_success", `Peran '${roleName}' beserta otorisasi modul terpilih berhasil dibuat!`);
+      
+      // Invalidate roles query cache
+      queryClient.invalidateQueries({ queryKey: ["roles"] });
+      
       router.push("/dashboard/rbac");
     } catch (err: any) {
       console.error("Failed to save new role:", err);
@@ -168,7 +245,7 @@ export default function CreateRolePage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-in fade-in duration-200">
       
       <AlertModal
         isOpen={alertConfig.isOpen}
@@ -191,7 +268,7 @@ export default function CreateRolePage() {
             <ShieldAlert size={24} className="text-zinc-500" />
             Tambah Peran & Matriks Otorisasi
           </h2>
-          <p className="text-xs md:text-sm text-zinc-500 leading-normal">
+          <p className="text-sm md:text-base text-zinc-500 leading-normal">
             Buat nama peran baru dan atur hak perizinan akses modulnya sekaligus.
           </p>
         </div>
@@ -199,11 +276,11 @@ export default function CreateRolePage() {
 
       <form onSubmit={handleCreateRoleAndPermissions} className="space-y-6">
         
-        <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm space-y-4">
+        <div className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm space-y-4">
           <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wide">
             1. Detail Peran
           </h3>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
             <Input
               label="Nama Peran"
               required
@@ -211,6 +288,13 @@ export default function CreateRolePage() {
               value={roleName}
               onChange={(e) => setRoleName(e.target.value)}
               placeholder="Contoh: Admin Jurusan RPL"
+            />
+            <Select
+              label="Tipe Peran (Kategori)"
+              id="role_type"
+              value={roleType}
+              onChange={(e) => setRoleType(e.target.value)}
+              options={roleTypeOptions}
             />
             <Input
               label="Deskripsi Peran"
@@ -225,10 +309,10 @@ export default function CreateRolePage() {
         <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm space-y-6">
           
           <div className="border-b border-zinc-200 pb-4">
-            <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wide">
+            <h3 className="text-sm md:text-base font-bold text-zinc-950 uppercase tracking-wide">
               2. Matriks Otorisasi Modul
             </h3>
-            <p className="text-xs text-zinc-500 mt-1">
+            <p className="text-sm md:text-base text-zinc-500 mt-1">
               Centang izin fungsionalitas sistem yang diberikan untuk peran baru ini.
             </p>
           </div>
@@ -236,31 +320,37 @@ export default function CreateRolePage() {
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-20 space-y-2">
               <RefreshCw size={28} className="text-zinc-400 animate-spin" />
-              <span className="text-xs text-zinc-500">Memuat hak akses...</span>
+              <span className="text-sm md:text-base text-zinc-500">Memuat hak akses...</span>
             </div>
           ) : (
             <div className="space-y-8">
-              {permissionGroups.map((group) => (
+              {permissionGroups.map((group: PermissionGroup) => (
                 <div key={group.group} className="space-y-3">
                   
-                  <div className="bg-zinc-50 border-y border-zinc-200/80 px-4 py-2.5 text-xs md:text-sm font-bold text-zinc-900 uppercase tracking-wider rounded-md">
+                  <div className="bg-zinc-50 border-y border-zinc-200/80 px-4 py-2.5 text-sm md:text-base font-bold text-zinc-950 uppercase tracking-wider rounded-md">
                     {group.label}
                   </div>
 
-                  <div className="hidden md:grid md:grid-cols-12 items-center px-4 py-2.5 text-xs font-bold text-zinc-500 uppercase tracking-wider border-b border-zinc-100">
+                  <div className="hidden md:grid md:grid-cols-12 items-center px-4 py-2.5 text-sm md:text-base font-bold text-zinc-500 uppercase tracking-wider border-b border-zinc-200 bg-zinc-50/50">
                     <div className="col-span-5">Fungsionalitas / Modul</div>
                     <div className="col-span-7 grid grid-cols-6 text-center gap-2">
-                      {MATRIX_ACTIONS.map((act) => (
-                        <div key={act.key} className="truncate" title={act.label}>
+                      {MATRIX_ACTIONS.map((act: any) => (
+                        <button
+                          key={act.key}
+                          type="button"
+                          onClick={() => handleToggleColumnAll(act.label)}
+                          className="truncate hover:text-zinc-950 hover:underline cursor-pointer font-bold text-sm md:text-base text-zinc-500 uppercase tracking-wider block w-full text-center"
+                          title={`Klik untuk centang/uncheck semua kolom fiter ${act.label}`}
+                        >
                           {act.label}
-                        </div>
+                        </button>
                       ))}
                     </div>
                   </div>
 
                   <div className="divide-y divide-zinc-200/60 border border-zinc-200 rounded-lg overflow-hidden bg-white">
-                    {group.modules.map((module) => {
-                      const allChecked = module.actions.every((a) => checkedPermissions.includes(a.id));
+                    {group.modules.map((module: any) => {
+                      const allChecked = module.actions.every((a: any) => checkedPermissions.includes(a.id));
                       
                       return (
                         <div 
@@ -269,15 +359,15 @@ export default function CreateRolePage() {
                         >
                           <div className="col-span-12 md:col-span-5 flex justify-between items-start md:block">
                             <div>
-                              <span className="text-xs md:text-sm font-bold text-zinc-900 block">{module.label}</span>
-                              <span className="inline-block bg-zinc-100 border border-zinc-200 text-zinc-700 px-2 py-0.5 rounded font-mono text-[10px] md:text-[11px] font-bold mt-1.5">{module.resource}</span>
+                              <span className="text-sm md:text-base font-bold text-zinc-900 block">{module.label}</span>
+                              <span className="inline-block bg-zinc-100 border border-zinc-200 text-zinc-700 px-2 py-0.5 rounded font-mono text-sm md:text-base font-bold mt-1.5">{module.resource}</span>
                             </div>
                             <button
                               type="button"
                               onClick={() => handleToggleRowAll(module.actions)}
-                              className={`text-xs font-bold px-3 py-1 rounded border transition mt-2 cursor-pointer ${
+                              className={`text-sm md:text-base font-bold px-3 py-1 rounded border transition mt-2 cursor-pointer ${
                                 allChecked
-                                  ? "bg-zinc-900 border-zinc-900 text-white hover:bg-zinc-800"
+                                  ? "bg-zinc-950 border-zinc-950 text-white hover:bg-zinc-900"
                                   : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900"
                               }`}
                             >
@@ -286,16 +376,16 @@ export default function CreateRolePage() {
                           </div>
 
                           <div className="col-span-12 md:col-span-7 w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 text-center">
-                            {MATRIX_ACTIONS.map((act) => {
+                            {MATRIX_ACTIONS.map((act: any) => {
                               const matchedAction = module.actions.find(
-                                (a) => a.action.toLowerCase() === act.label.toLowerCase()
+                                (a: any) => a.action && a.action.toLowerCase() === act.label.toLowerCase()
                               );
 
                               if (!matchedAction) {
                                 return (
                                   <div 
                                     key={act.key} 
-                                    className="hidden md:flex h-8 items-center justify-center text-zinc-300 text-xs font-medium"
+                                    className="hidden md:flex h-8 items-center justify-center text-zinc-300 text-sm md:text-base font-medium"
                                   >
                                     —
                                   </div>
@@ -307,9 +397,9 @@ export default function CreateRolePage() {
                               return (
                                 <label 
                                   key={act.key}
-                                  className={`flex items-center justify-between md:justify-center gap-2 rounded border px-2.5 py-1.5 text-[10px] font-medium transition cursor-pointer select-none h-8 ${
+                                  className={`flex items-center justify-between md:justify-center gap-2 rounded border px-2.5 py-1.5 text-sm font-medium transition cursor-pointer select-none h-8 ${
                                     isChecked
-                                      ? "bg-zinc-900 border-zinc-900 text-white shadow-sm"
+                                      ? "bg-zinc-950 border-zinc-950 text-white shadow-sm"
                                       : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50 hover:border-zinc-300"
                                   }`}
                                 >

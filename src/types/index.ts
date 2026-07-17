@@ -19,8 +19,11 @@ export interface User {
 export interface RoleAdmin {
   id: number;
   name: string;
+  role_type?: string;
+  description?: string;
   users_count: number;
   permissions_count: number;
+  permissions?: any[];
 }
 
 export interface PermissionAction {

@@ -22,10 +22,10 @@ function ResetPasswordForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   
-  const token = searchParams.get("token") || "";
   const emailParam = searchParams.get("email") || "";
 
   const [email, setEmail] = useState("");
+  const [token, setToken] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
   
@@ -44,7 +44,11 @@ function ResetPasswordForm() {
     if (emailParam) {
       setEmail(emailParam);
     }
-  }, [emailParam]);
+    const tokenParam = searchParams.get("token") || "";
+    if (tokenParam) {
+      setToken(tokenParam);
+    }
+  }, [emailParam, searchParams]);
 
   const triggerAlert = (title: string, message: string, type: "success" | "error" = "error", onConfirm?: () => void) => {
     setAlertConfig({
@@ -63,8 +67,8 @@ function ResetPasswordForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!token) {
-      triggerAlert("Token Tidak Valid", "Token pengaturan ulang kata sandi tidak ditemukan di URL.");
+    if (!token.trim()) {
+      triggerAlert("OTP Wajib Diisi", "Silakan masukkan 6-karakter kode verifikasi OTP yang dikirim ke email Anda.");
       return;
     }
 
@@ -76,8 +80,8 @@ function ResetPasswordForm() {
     setIsLoading(true);
 
     try {
-      await api.post("/reset-password", {
-        token,
+      await api.post("/v1/auth/forgot-password/reset", {
+        token: token.trim(),
         email,
         password,
         password_confirmation: passwordConfirmation
@@ -93,7 +97,7 @@ function ResetPasswordForm() {
         const validationErrors = data.errors;
         const errorText = validationErrors 
           ? Object.values(validationErrors).flat().join("\n") 
-          : (data.message || "Gagal menyetel ulang kata sandi Anda. Token mungkin telah kedaluwarsa.");
+          : (data.message || "Gagal menyetel ulang kata sandi Anda. Kode OTP mungkin telah kedaluwarsa atau tidak valid.");
         triggerAlert("Penyetelan Ulang Gagal", errorText);
       } else {
         triggerAlert("Kesalahan Jaringan", "Tidak dapat terhubung ke server. Periksa jaringan Anda.");
@@ -178,6 +182,26 @@ function ResetPasswordForm() {
                 />
                 <div className="absolute inset-y-0 left-0 flex items-center pl-3 text-zinc-400 pointer-events-none">
                   <Mail size={16} />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                Kode Verifikasi OTP (6 Karakter)
+              </label>
+              <div className="relative mt-1.5">
+                <input
+                  type="text"
+                  required
+                  maxLength={6}
+                  value={token}
+                  onChange={(e) => setToken(e.target.value)}
+                  placeholder="Contoh: X8Y7Z2"
+                  className="block w-full rounded-lg border border-zinc-200 bg-zinc-50 pl-10 pr-3 py-2.5 text-sm text-zinc-950 outline-none transition focus:border-zinc-500 focus:bg-white font-mono uppercase tracking-widest"
+                />
+                <div className="absolute inset-y-0 left-0 flex items-center pl-3 text-zinc-400 pointer-events-none">
+                  <FileCheck size={16} />
                 </div>
               </div>
             </div>

@@ -6,13 +6,16 @@ import { api } from "@/lib/api";
 import { useLayout } from "@/context/LayoutContext";
 import { RoleAdmin, PermissionGroup } from "@/types";
 import { useAuth } from "@/context/AuthContext";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 import { 
   Key, 
   Save, 
   RefreshCw, 
-  ArrowLeft
+  ArrowLeft,
+  Info,
+  Search
 } from "lucide-react";
 
 const MATRIX_ACTIONS = [
@@ -24,20 +27,65 @@ const MATRIX_ACTIONS = [
   { key: "E", label: "Export" },
 ];
 
+// Helper function to group flat permissions from the backend into module matrices
+function groupPermissions(flatPermissions: any[]): PermissionGroup[] {
+  if (!Array.isArray(flatPermissions)) return [];
+
+  const groupsMap: { [key: string]: PermissionGroup } = {};
+
+  flatPermissions.forEach((perm) => {
+    if (!perm) return;
+    const resource = perm.resource || {};
+    const module = resource.module || { code: "other", name: "Lainnya" };
+
+    const groupKey = module.code || "other";
+    const groupLabel = module.name || "Lainnya";
+
+    if (!groupsMap[groupKey]) {
+      groupsMap[groupKey] = {
+        group: groupKey,
+        label: groupLabel,
+        modules: [],
+      };
+    }
+
+    const moduleKey = resource.code || "other_resource";
+    const moduleLabel = resource.name || "Resource Lainnya";
+
+    let existingModule = groupsMap[groupKey].modules.find((m) => m.resource === moduleKey);
+    if (!existingModule) {
+      existingModule = {
+        resource: moduleKey,
+        label: moduleLabel,
+        actions: [],
+      };
+      groupsMap[groupKey].modules.push(existingModule);
+    }
+
+    existingModule.actions.push({
+      id: perm.id,
+      code: perm.code || "",
+      action: perm.action || "",
+    });
+  });
+
+  return Object.values(groupsMap);
+}
+
 export default function RoleDetailPage() {
   const { hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const params = useParams();
   const router = useRouter();
+  const queryClient = useQueryClient();
   
   const roleId = params.id as string;
 
   const [role, setRole] = useState<RoleAdmin | null>(null);
-  const [permissionGroups, setPermissionGroups] = useState<PermissionGroup[]>([]);
   const [rolePermissions, setRolePermissions] = useState<number[]>([]);
-  
-  const [isLoading, setIsLoading] = useState(true);
+  const [moduleSearch, setModuleSearch] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [isInitialized, setIsInitialized] = useState(false);
 
   const [alertConfig, setAlertConfig] = useState<any>({
     isOpen: false,
@@ -62,41 +110,69 @@ export default function RoleDetailPage() {
     } else {
       setHeaderTitle("Akses Kontrol (RBAC) > Hak Akses");
     }
-    return () => setHeaderTitle("");
   }, [role, setHeaderTitle]);
 
-  // Ambil detail peran, izin aktif, dan daftar grup izin dari backend
+  // Clean up title on unmount only
   useEffect(() => {
-    async function loadData() {
-      if (!roleId) return;
-      try {
-        setIsLoading(true);
+    return () => setHeaderTitle("");
+  }, [setHeaderTitle]);
 
-        const rolesRes = await api.get("/admin/roles");
-        const currentRole = rolesRes.data.find((r: RoleAdmin) => r.id === parseInt(roleId));
-        if (currentRole) {
-          setRole(currentRole);
-        } else {
-          showErrorAlert("Peran Pengguna tidak ditemukan.");
-        }
+  // ==========================================
+  //  TANSTACK QUERY INTEGRATION
+  // ==========================================
 
-        const permsRes = await api.get("/admin/permissions");
-        setPermissionGroups(permsRes.data);
+  // 1. Query Roles list (cached)
+  const { data: roles = [], isLoading: isRolesLoading } = useQuery({
+    queryKey: ["roles"],
+    queryFn: async () => {
+      const res = await api.get("/v1/system/roles");
+      return res.data || [];
+    },
+    enabled: !authLoading && hasRole("Super Admin")
+  });
 
-        const activeRes = await api.get(`/admin/roles/${roleId}/permissions`);
-        setRolePermissions(activeRes.data);
+  // 2. Query System Permissions
+  const { data: permissionGroups = [], isLoading: isPermsLoading } = useQuery({
+    queryKey: ["permissionGroups"],
+    queryFn: async () => {
+      const res = await api.get("/v1/system/permissions");
+      return groupPermissions(res.data || []);
+    },
+    enabled: !authLoading && hasRole("Super Admin")
+  });
 
-      } catch (err: any) {
-        console.error("Failed to load permission details:", err);
-        showErrorAlert("Gagal memuat konfigurasi Hak Akses. Pastikan server aktif.");
-      } finally {
-        setIsLoading(false);
+  // 3. Query Active Role Permissions
+  const { data: activePermsData, isLoading: isActiveLoading, isSuccess: isActiveSuccess } = useQuery({
+    queryKey: ["activePermissions", roleId],
+    queryFn: async () => {
+      if (!roleId) return [];
+      const res = await api.get(`/v1/system/roles/${roleId}/permissions`);
+      return res.data || [];
+    },
+    enabled: !authLoading && hasRole("Super Admin") && !!roleId
+  });
+
+  // Sync state from query responses
+  useEffect(() => {
+    if (roles.length > 0 && roleId) {
+      const currentRole = roles.find((r: RoleAdmin) => r.id === parseInt(roleId));
+      if (currentRole && (!role || role.id !== currentRole.id)) {
+        setRole(currentRole);
       }
     }
-    if (!authLoading && hasRole("Super Admin")) {
-      loadData();
+  }, [roles, roleId, role]);
+
+  // Reset initialization status when roleId changes
+  useEffect(() => {
+    setIsInitialized(false);
+  }, [roleId]);
+
+  useEffect(() => {
+    if (isActiveSuccess && activePermsData && !isInitialized) {
+      setRolePermissions(activePermsData);
+      setIsInitialized(true);
     }
-  }, [roleId, authLoading, hasRole]);
+  }, [isActiveSuccess, activePermsData, isInitialized]);
 
   // Ubah status pilihan izin modul
   const handleCheckboxChange = (permissionId: number) => {
@@ -124,17 +200,42 @@ export default function RoleDetailPage() {
     }
   };
 
+  // Pilih atau batalkan semua izin dalam satu kolom aksi (Filament Shield Style)
+  const handleToggleColumnAll = (actionLabel: string) => {
+    const actionIds: number[] = [];
+    permissionGroups.forEach((group: PermissionGroup) => {
+      group.modules.forEach((module: any) => {
+        const act = module.actions.find((a: any) => a.action && a.action.toLowerCase() === actionLabel.toLowerCase());
+        if (act) {
+          actionIds.push(act.id);
+        }
+      });
+    });
+
+    const allChecked = actionIds.every((id) => rolePermissions.includes(id));
+
+    if (allChecked) {
+      setRolePermissions((prev) => prev.filter((id) => !actionIds.includes(id)));
+    } else {
+      setRolePermissions((prev) => {
+        const added = actionIds.filter((id) => !prev.includes(id));
+        return [...prev, ...added];
+      });
+    }
+  };
+
   // Simpan perubahan hak akses peran ke backend
   const handleSavePermissions = async () => {
     if (!roleId) return;
     setIsSaving(true);
 
     try {
-      const res = await api.put(`/admin/roles/${roleId}/permissions`, {
-        permission_ids: rolePermissions,
+      const res = await api.put(`/v1/system/roles/${roleId}/permissions`, {
+        permission_ids: rolePermissions.map(Number),
       });
       
-      sessionStorage.setItem("alert_message_success", res.data.message || "Hak akses peran berhasil diperbarui!");
+      sessionStorage.setItem("alert_message_success", "Hak akses peran berhasil diperbarui!");
+      queryClient.invalidateQueries({ queryKey: ["activePermissions", roleId] });
       router.push("/dashboard/rbac");
     } catch (err) {
       console.error("Failed to sync permissions:", err);
@@ -157,6 +258,8 @@ export default function RoleDetailPage() {
     setAlertConfig((prev: any) => ({ ...prev, isOpen: false }));
   };
 
+  const isLoading = isRolesLoading || isPermsLoading || isActiveLoading;
+
   if (authLoading) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
@@ -170,7 +273,7 @@ export default function RoleDetailPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-in fade-in duration-200">
       
       <AlertModal
         isOpen={alertConfig.isOpen}
@@ -193,7 +296,7 @@ export default function RoleDetailPage() {
             <Key size={24} className="text-zinc-500" />
             Hak Akses Peran: {role?.name || "Loading..."}
           </h2>
-          <p className="text-xs md:text-sm text-zinc-500 leading-normal">
+          <p className="text-sm md:text-base text-zinc-500 leading-normal">
             Kelola matriks perizinan modul yang dapat diakses oleh peran {role?.name || "..."}.
           </p>
         </div>
@@ -201,116 +304,157 @@ export default function RoleDetailPage() {
 
       <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm space-y-6">
         
-        <div className="border-b border-zinc-200 pb-4">
-          <h3 className="text-sm font-bold text-zinc-950 flex items-center gap-2 tracking-wide uppercase">
-            <Key size={14} className="text-zinc-500" />
-            Matriks Otorisasi
-          </h3>
-          <p className="text-xs text-zinc-500 mt-1">
-            Centang fungsionalitas sistem yang diperbolehkan untuk peran ini.
-          </p>
+        <div className="border-b border-zinc-200 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h3 className="text-sm font-bold text-zinc-950 flex items-center gap-2 tracking-wide uppercase">
+              <Key size={14} className="text-zinc-500" />
+              Matriks Otorisasi
+            </h3>
+            <p className="text-sm md:text-base text-zinc-500 mt-1">
+              Centang fungsionalitas sistem yang diperbolehkan untuk peran ini.
+            </p>
+          </div>
+          <div className="relative w-full sm:w-72">
+            <input
+              type="text"
+              placeholder="Cari nama modul / resource..."
+              value={moduleSearch}
+              onChange={(e) => setModuleSearch(e.target.value)}
+              className="w-full rounded-md border border-zinc-200 bg-white pl-9 pr-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition"
+            />
+            <Search className="absolute left-3 top-2.5 text-zinc-400" size={14} />
+          </div>
         </div>
+
+        {role?.name === "Super Admin" && (
+          <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm md:text-base font-semibold text-amber-800">
+            <Info className="shrink-0 mt-0.5" size={18} />
+            <div className="space-y-1">
+              <span className="block font-bold">Hak Akses Super Admin Bersifat Mutlak</span>
+              <span className="block font-medium leading-relaxed">
+                Peran 'Super Admin' memiliki hak akses penuh ke seluruh fungsionalitas sistem secara otomatis (bypassed). Hak akses ini tidak disimpan di tabel relasi database fungsional secara manual dan tidak dapat diubah.
+              </span>
+            </div>
+          </div>
+        )}
 
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-20 space-y-2">
             <RefreshCw size={28} className="text-zinc-400 animate-spin" />
-            <span className="text-xs text-zinc-500">Memuat hak akses...</span>
+            <span className="text-sm md:text-base text-zinc-500">Memuat hak akses...</span>
           </div>
         ) : (
           <div className="space-y-8">
-            {permissionGroups.map((group) => (
-              <div key={group.group} className="space-y-3">
-                
-                <div className="bg-zinc-50 border-y border-zinc-200/80 px-4 py-2.5 text-xs font-bold text-zinc-900 uppercase tracking-wider rounded-md">
-                  {group.label}
-                </div>
+            {permissionGroups.map((group: PermissionGroup) => {
+              const filteredModules = group.modules.filter((m: any) =>
+                (m.label && m.label.toLowerCase().includes(moduleSearch.toLowerCase())) ||
+                (m.resource && m.resource.toLowerCase().includes(moduleSearch.toLowerCase()))
+              );
 
-                <div className="hidden md:grid md:grid-cols-12 items-center px-4 py-2.5 text-xs font-bold text-zinc-500 uppercase tracking-wider border-b border-zinc-100">
-                  <div className="col-span-5">Fungsionalitas / Modul</div>
-                  <div className="col-span-7 grid grid-cols-6 text-center gap-2">
-                    {MATRIX_ACTIONS.map((act) => (
-                      <div key={act.key} className="truncate" title={act.label}>
-                        {act.label}
-                      </div>
-                    ))}
+              if (filteredModules.length === 0) return null;
+
+              return (
+                <div key={group.group} className="space-y-3">
+                  
+                  <div className="bg-zinc-50 border-y border-zinc-200/80 px-4 py-2.5 text-sm md:text-base font-bold text-zinc-950 uppercase tracking-wider rounded-md">
+                    {group.label}
+                  </div>
+
+                  <div className="hidden md:grid md:grid-cols-12 items-center px-4 py-2.5 text-sm md:text-base font-bold text-zinc-500 uppercase tracking-wider border-b border-zinc-200 bg-zinc-50/50">
+                    <div className="col-span-5">Fungsionalitas / Modul</div>
+                    <div className="col-span-7 grid grid-cols-6 text-center gap-2">
+                      {MATRIX_ACTIONS.map((act: any) => (
+                        <button
+                          key={act.key}
+                          type="button"
+                          disabled={role?.name === "Super Admin"}
+                          onClick={() => handleToggleColumnAll(act.label)}
+                          className="truncate hover:text-zinc-950 hover:underline cursor-pointer font-bold text-sm md:text-base text-zinc-500 uppercase tracking-wider block w-full text-center disabled:no-underline disabled:cursor-not-allowed"
+                          title={`Klik untuk centang/uncheck semua kolom fiter ${act.label}`}
+                        >
+                          {act.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="divide-y divide-zinc-200/60 border border-zinc-200 rounded-lg overflow-hidden bg-white">
+                    {filteredModules.map((module: any) => {
+                      const allChecked = module.actions.every((a: any) => rolePermissions.includes(a.id));
+                      
+                      return (
+                        <div 
+                          key={module.resource} 
+                          className="flex flex-col md:grid md:grid-cols-12 items-start md:items-center gap-3 p-4 hover:bg-zinc-50/30 transition"
+                        >
+                          <div className="col-span-12 md:col-span-5 flex justify-between items-start md:block">
+                            <div>
+                              <span className="text-sm md:text-base font-bold text-zinc-950 block">{module.label}</span>
+                              <span className="inline-block bg-zinc-100 border border-zinc-200 text-zinc-700 px-2 py-0.5 rounded font-mono text-sm md:text-base font-bold mt-1.5">{module.resource}</span>
+                            </div>
+                            <button
+                              type="button"
+                              disabled={role?.name === "Super Admin"}
+                              onClick={() => handleToggleRowAll(module.actions)}
+                              className={`text-sm md:text-base font-bold px-3 py-1 rounded border transition mt-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                                allChecked || role?.name === "Super Admin"
+                                  ? "bg-zinc-950 border-zinc-950 text-white hover:bg-zinc-900"
+                                  : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900"
+                              }`}
+                            >
+                              {allChecked ? "Uncheck All" : "Check All"}
+                            </button>
+                          </div>
+
+                          <div className="col-span-12 md:col-span-7 w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 text-center">
+                            {MATRIX_ACTIONS.map((act: any) => {
+                              const matchedAction = module.actions.find(
+                                (a: any) => a.action && a.action.toLowerCase() === act.label.toLowerCase()
+                              );
+
+                              if (!matchedAction) {
+                                return (
+                                  <div 
+                                    key={act.key} 
+                                    className="hidden md:flex h-8 items-center justify-center text-zinc-300 text-sm md:text-base font-medium"
+                                  >
+                                    —
+                                  </div>
+                                );
+                              }
+
+                              const isChecked = rolePermissions.includes(matchedAction.id);
+
+                              return (
+                                <label 
+                                  key={act.key}
+                                  className={`flex items-center justify-between md:justify-center gap-2 rounded border px-2.5 py-1.5 text-sm font-medium transition cursor-pointer select-none h-8 ${
+                                    isChecked
+                                      ? "bg-zinc-950 border-zinc-950 text-white shadow-sm"
+                                      : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50 hover:border-zinc-300"
+                                  }`}
+                                >
+                                  <span className="md:hidden text-zinc-500 font-semibold">{act.label}</span>
+                                  
+                                  <input
+                                    type="checkbox"
+                                    checked={isChecked || role?.name === "Super Admin"}
+                                    disabled={role?.name === "Super Admin"}
+                                    onChange={() => handleCheckboxChange(matchedAction.id)}
+                                    className="h-3.5 w-3.5 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900 cursor-pointer accent-zinc-900 disabled:cursor-not-allowed"
+                                  />
+                                </label>
+                              );
+                            })}
+                          </div>
+
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
-
-                <div className="divide-y divide-zinc-200/60 border border-zinc-200 rounded-lg overflow-hidden bg-white">
-                  {group.modules.map((module) => {
-                    const allChecked = module.actions.every((a) => rolePermissions.includes(a.id));
-                    
-                    return (
-                      <div 
-                        key={module.resource} 
-                        className="flex flex-col md:grid md:grid-cols-12 items-start md:items-center gap-3 p-4 hover:bg-zinc-50/30 transition"
-                      >
-                        <div className="col-span-12 md:col-span-5 flex justify-between items-start md:block">
-                          <div>
-                            <span className="text-xs md:text-sm font-bold text-zinc-950 block">{module.label}</span>
-                            <span className="inline-block bg-zinc-100 border border-zinc-200 text-zinc-700 px-2 py-0.5 rounded font-mono text-[10px] md:text-[11px] font-bold mt-1.5">{module.resource}</span>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => handleToggleRowAll(module.actions)}
-                            className={`text-xs font-bold px-3 py-1 rounded border transition mt-2 cursor-pointer ${
-                              allChecked
-                                ? "bg-zinc-900 border-zinc-900 text-white hover:bg-zinc-800"
-                                : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900"
-                            }`}
-                          >
-                            {allChecked ? "Uncheck All" : "Check All"}
-                          </button>
-                        </div>
-
-                        <div className="col-span-12 md:col-span-7 w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 text-center">
-                          {MATRIX_ACTIONS.map((act) => {
-                            const matchedAction = module.actions.find(
-                              (a) => a.action.toLowerCase() === act.label.toLowerCase()
-                            );
-
-                            if (!matchedAction) {
-                              return (
-                                <div 
-                                  key={act.key} 
-                                  className="hidden md:flex h-8 items-center justify-center text-zinc-300 text-xs font-medium"
-                                >
-                                  —
-                                </div>
-                              );
-                            }
-
-                            const isChecked = rolePermissions.includes(matchedAction.id);
-
-                            return (
-                              <label 
-                                key={act.key}
-                                className={`flex items-center justify-between md:justify-center gap-2 rounded border px-2.5 py-1.5 text-[10px] font-medium transition cursor-pointer select-none h-8 ${
-                                  isChecked
-                                    ? "bg-zinc-900 border-zinc-900 text-white shadow-sm"
-                                    : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50 hover:border-zinc-300"
-                                }`}
-                              >
-                                <span className="md:hidden text-zinc-500 font-semibold">{act.label}</span>
-                                
-                                <input
-                                  type="checkbox"
-                                  checked={isChecked}
-                                  onChange={() => handleCheckboxChange(matchedAction.id)}
-                                  className="h-3.5 w-3.5 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900 cursor-pointer accent-zinc-900"
-                                />
-                              </label>
-                            );
-                          })}
-                        </div>
-
-                      </div>
-                    );
-                  })}
-                </div>
-
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 
@@ -324,7 +468,7 @@ export default function RoleDetailPage() {
           <Button
             variant="solid"
             onClick={handleSavePermissions}
-            disabled={isLoading || isSaving}
+            disabled={isLoading || isSaving || role?.name === "Super Admin"}
             isLoading={isSaving}
             className="flex items-center gap-1.5"
           >

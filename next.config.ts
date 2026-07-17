@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/api/:path*",
-        destination: "http://140.245.108.151:8000/api/:path*",
+        destination: "http://140.245.108.151/api/:path*",
       },
     ];
   },

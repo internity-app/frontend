@@ -12,6 +12,22 @@ export const api = axios.create({
   },
 });
 
+// Request Interceptor: Attach Bearer token from storage
+api.interceptors.request.use(
+  (config) => {
+    if (typeof window !== "undefined") {
+      const token = localStorage.getItem("access_token") || sessionStorage.getItem("access_token");
+      if (token) {
+        config.headers["Authorization"] = `Bearer ${token}`;
+      }
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
 let isRefreshing = false;
 let failedQueue: any[] = [];
 
@@ -26,22 +42,57 @@ const processQueue = (error: any, token: string | null = null) => {
   failedQueue = [];
 };
 
+// Response Interceptor: Save token, unwrap envelopes, and handle token refresh
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const data = response.data;
+
+    // Save token if present in the login/refresh response
+    if (data && data.status === "success" && data.data && data.data.access_token) {
+      const token = data.data.access_token;
+      const rememberMe = typeof window !== "undefined" && localStorage.getItem("remember_me") === "true";
+      if (rememberMe) {
+        localStorage.setItem("access_token", token);
+      } else {
+        sessionStorage.setItem("access_token", token);
+      }
+    }
+
+    // Unwrap envelope wrapper
+    if (data && data.status === "success" && data.data !== undefined) {
+      if (data.data && typeof data.data === "object" && "data" in data.data && "meta" in data.data) {
+        const flattened = {
+          data: data.data.data,
+          ...data.data.meta,
+        };
+        response.data = flattened;
+      } else {
+        response.data = data.data;
+      }
+    } else if (data && data.data !== undefined && !("status" in data)) {
+      // Raw Laravel resource wrapper e.g. /v1/user
+      response.data = data.data;
+    }
+
+    return response;
+  },
   async (error) => {
     const originalRequest = error.config;
 
     if (error.response?.status === 401 && !originalRequest._retry) {
-      if (originalRequest.url === "/login" || originalRequest.url === "/refresh") {
+      const url = originalRequest.url;
+      if (url?.includes("/login") || url?.includes("/refresh")) {
         return Promise.reject(error);
       }
 
-      // Jika "Remember Me" tidak aktif, langsung batalkan refresh token dan redirect ke login
+      // If "Remember Me" is not active, immediately clear session and redirect to login
       const rememberMe = typeof window !== "undefined" && localStorage.getItem("remember_me") === "true";
       if (!rememberMe) {
         if (typeof window !== "undefined") {
           localStorage.removeItem("user");
+          localStorage.removeItem("access_token");
           sessionStorage.removeItem("user");
+          sessionStorage.removeItem("access_token");
           if (
             window.location.pathname !== "/login" && 
             window.location.pathname !== "/login/" && 
@@ -69,7 +120,7 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        await api.post("/refresh");
+        await api.post("/v1/auth/refresh");
         
         processQueue(null);
         isRefreshing = false;
@@ -81,7 +132,9 @@ api.interceptors.response.use(
         
         if (typeof window !== "undefined") {
           localStorage.removeItem("user");
+          localStorage.removeItem("access_token");
           sessionStorage.removeItem("user");
+          sessionStorage.removeItem("access_token");
           if (
             window.location.pathname !== "/login" && 
             window.location.pathname !== "/login/" && 

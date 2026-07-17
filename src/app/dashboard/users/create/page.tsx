@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import AlertModal from "@/components/ui/AlertModal";
@@ -26,13 +27,11 @@ const getRoleCategory = (roleName: string): string => {
 };
 
 export default function CreateUserPage() {
-  const { hasRole, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
+  const queryClient = useQueryClient();
 
-  // State untuk data peran dan loading
-  const [assignableRoles, setAssignableRoles] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Kolom isian formulir utama
@@ -61,18 +60,12 @@ export default function CreateUserPage() {
   // Batasi akses: Hanya role terpilih yang boleh masuk
   useEffect(() => {
     if (!authLoading) {
-      const allowed = 
-        hasRole("Super Admin") || 
-        hasRole("Kepala Sekolah") || 
-        hasRole("Hubin") || 
-        hasRole("Kaprog/Kaprodi") || 
-        hasRole("Admin Perusahaan");
-        
+      const allowed = hasRole("Super Admin") || hasPermission("school-users:create");
       if (!allowed) {
         router.push("/dashboard");
       }
     }
-  }, [authLoading, hasRole, router]);
+  }, [authLoading, hasPermission, hasRole, router]);
 
   // Sinkronisasi judul header halaman
   useEffect(() => {
@@ -80,41 +73,32 @@ export default function CreateUserPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  // Ambil peran yang dapat dipilih dari backend
-  useEffect(() => {
-    async function loadRoles() {
-      try {
-        setIsLoading(true);
-        const res = await api.get("/admin/assignable-roles");
-        setAssignableRoles(res.data);
-        if (res.data.length > 0) {
-          setSelectedRoleIds([res.data[0].id]);
-        }
-      } catch (err) {
-        console.error("Failed to load assignable roles:", err);
-      } finally {
-        setIsLoading(false);
+  // ==========================================
+  //  TANSTACK QUERY INTEGRATION
+  // ==========================================
+  const { data: assignableRoles = [], isLoading } = useQuery({
+    queryKey: ["assignableRoles"],
+    queryFn: async () => {
+      const res = await api.get("/v1/system/assignable-roles");
+      const rolesList = res.data || [];
+      if (rolesList.length > 0) {
+        setSelectedRoleIds([rolesList[0].id]);
       }
-    }
-    if (!authLoading) {
-      loadRoles();
-    }
-  }, [authLoading]);
+      return rolesList;
+    },
+    enabled: !authLoading
+  });
 
-  // Cari nama peran berdasarkan ID yang dipilih
-  const selectedRoleNames = assignableRoles
-    .filter(r => selectedRoleIds.includes(r.id))
-    .map(r => r.name);
+  // Cari nama & tipe peran berdasarkan ID yang dipilih
+  const selectedRoles = assignableRoles.filter((r: any) => selectedRoleIds.includes(r.id));
+  const selectedRoleNames = selectedRoles.map((r: any) => r.name);
+  const selectedRoleTypes = selectedRoles.map((r: any) => r.role_type?.toLowerCase() || "");
 
-  const showNisField = selectedRoleNames.includes("Siswa");
-  const showNipField = selectedRoleNames.some(name => 
-    ["Kepala Sekolah", "Hubin", "Kaprog/Kaprodi", "Wali Kelas", "Pembimbing Sekolah"].includes(name)
-  );
-  const showClassField = selectedRoleNames.includes("Siswa") || selectedRoleNames.includes("Wali Kelas");
-  const showMajorField = selectedRoleNames.includes("Kaprog/Kaprodi");
-  const showCompanyField = selectedRoleNames.some(name => 
-    ["Admin Perusahaan", "Pembimbing Perusahaan"].includes(name)
-  );
+  const showNisField = selectedRoleTypes.includes("student");
+  const showNipField = selectedRoleTypes.includes("school");
+  const showClassField = selectedRoleTypes.includes("student") || selectedRoleNames.some((name: string) => name.toLowerCase().includes("wali kelas"));
+  const showMajorField = selectedRoleNames.some((name: string) => name.toLowerCase().includes("kaprog") || name.toLowerCase().includes("kaprodi"));
+  const showCompanyField = selectedRoleTypes.includes("company");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -125,8 +109,7 @@ export default function CreateUserPage() {
     }
 
     // Validasi Mutual Exclusion di FE sebelum submit
-    const selectedRoles = assignableRoles.filter(r => selectedRoleIds.includes(r.id));
-    const categories = new Set(selectedRoles.map(r => getRoleCategory(r.name)));
+    const categories = new Set(selectedRoles.map((r: any) => r.role_type || ""));
     if (categories.size > 1) {
       showErrorAlert("Pelanggaran Kategori Peran: Pengguna tidak boleh memiliki kombinasi peran lintas kategori (Siswa, Sekolah, Perusahaan, atau Orang Tua) secara bersamaan.");
       return;
@@ -161,9 +144,13 @@ export default function CreateUserPage() {
         payload.company_id = companyId ? parseInt(companyId) : null;
       }
 
-      await api.post("/admin/users", payload);
+      await api.post("/v1/system/users", payload);
 
       sessionStorage.setItem("alert_message_success", "Akun pengguna baru berhasil didaftarkan!");
+      
+      // Invalidate users list query cache
+      queryClient.invalidateQueries({ queryKey: ["users"] });
+
       router.push("/dashboard/users");
     } catch (err: any) {
       console.error("Failed to create user:", err);
@@ -223,7 +210,7 @@ export default function CreateUserPage() {
             <UserPlus size={24} className="text-zinc-500" />
             Tambah Pengguna Baru
           </h2>
-          <p className="text-xs md:text-sm text-zinc-500 leading-normal">
+          <p className="text-sm md:text-base text-zinc-500 leading-normal">
             Daftarkan akun pengguna baru dan petakan peran otorisasi sistem mereka.
           </p>
         </div>
@@ -282,18 +269,18 @@ export default function CreateUserPage() {
             />
 
             <div className="space-y-2 col-span-1 sm:col-span-2">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+              <label className="block text-sm font-semibold uppercase tracking-wider text-zinc-600">
                 Pilih Peran Pengguna (Dapat Lebih dari Satu) <span className="text-red-500">*</span>
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-lg border border-zinc-200 bg-zinc-50 p-4 max-h-[220px] overflow-y-auto">
-                {assignableRoles.map((role) => {
+                {assignableRoles.map((role: any) => {
                   const isChecked = selectedRoleIds.includes(role.id);
                   return (
                     <label
                       key={role.id}
                       className={`flex items-center gap-3 rounded-lg border p-3 cursor-pointer transition select-none ${
                         isChecked
-                          ? "bg-zinc-950 text-white border-zinc-950 shadow-sm"
+                          ? "bg-zinc-950 border-zinc-950 text-white shadow-sm"
                           : "bg-white text-zinc-800 border-zinc-200 hover:bg-zinc-50"
                       }`}
                     >
@@ -306,7 +293,7 @@ export default function CreateUserPage() {
                           } else {
                             const newCategory = getRoleCategory(role.name);
                             const compatibleRoleIds = selectedRoleIds.filter(id => {
-                              const r = assignableRoles.find(ar => ar.id === id);
+                              const r = assignableRoles.find((ar: any) => ar.id === id);
                               if (!r) return false;
                               return getRoleCategory(r.name) === newCategory;
                             });
@@ -316,7 +303,7 @@ export default function CreateUserPage() {
                         className="h-4 w-4 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900 cursor-pointer"
                       />
                       <div className="text-left">
-                        <p className={`text-xs md:text-sm font-bold leading-none ${isChecked ? "text-white" : "text-zinc-950"}`}>
+                        <p className={`text-sm md:text-base font-bold leading-none ${isChecked ? "text-white" : "text-zinc-950"}`}>
                           {role.name}
                         </p>
                       </div>
@@ -329,7 +316,7 @@ export default function CreateUserPage() {
             {/* Fields Relasional Tambahan Dinamis */}
             {(showNisField || showNipField || showClassField || showMajorField || showCompanyField) && (
               <div className="col-span-1 sm:col-span-2 border-t border-zinc-200 pt-5 space-y-4">
-                <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
+                <h4 className="text-sm font-bold text-zinc-400 uppercase tracking-wider">
                   Informasi Relasi Tambahan Sesuai Peran Terpilih
                 </h4>
                 

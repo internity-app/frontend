@@ -46,15 +46,15 @@ export default function ForgotPasswordPage() {
     setIsLoading(true);
 
     try {
-      await api.post("/forgot-password", { email });
+      await api.post("/v1/auth/forgot-password", { email });
       
       triggerAlert(
-        "Tautan Terkirim", 
-        "Tautan untuk atur ulang kata sandi telah dikirim ke email Anda. Silakan periksa folder inbox atau spam Anda.",
+        "Kode OTP Terkirim", 
+        "Kode verifikasi OTP 6-karakter telah dikirim ke email Anda. Silakan periksa folder inbox atau spam Anda.",
         "success",
         () => {
           closeAlert();
-          router.push("/login");
+          router.push(`/reset-password?email=${encodeURIComponent(email)}`);
         }
       );
     } catch (err: any) {

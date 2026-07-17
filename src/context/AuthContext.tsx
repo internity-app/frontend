@@ -27,22 +27,70 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   });
   const [isLoading, setIsLoading] = useState(true);
 
+  const fetchPermissionsForUser = async (userData: User): Promise<User> => {
+    if (!userData || !userData.roles || userData.roles.length === 0) {
+      return userData;
+    }
+    
+    try {
+      const allPermissionCodes: string[] = [];
+      const userRoleNames = userData.roles.map((r: any) => typeof r === "string" ? r : r.name);
+
+      // Fetch all roles to map names to IDs
+      const rolesRes = await api.get("/v1/system/roles");
+      const allRoles = rolesRes.data || [];
+
+      // Find matching role IDs
+      const userRoleIds = allRoles
+        .filter((r: any) => userRoleNames.includes(r.name))
+        .map((r: any) => r.id);
+
+      if (userRoleIds.length > 0) {
+        // Fetch all system permissions to map IDs to codes
+        const sysPermsRes = await api.get("/v1/system/permissions");
+        const flatPerms = sysPermsRes.data || [];
+
+        for (const roleId of userRoleIds) {
+          const permIdsRes = await api.get(`/v1/system/roles/${roleId}/permissions`);
+          const activePermIds = permIdsRes.data || [];
+
+          activePermIds.forEach((id: number) => {
+            const perm = flatPerms.find((p: any) => p.id === id);
+            if (perm && perm.code) {
+              allPermissionCodes.push(perm.code);
+            }
+          });
+        }
+      }
+
+      userData.permissions = [...new Set(allPermissionCodes)];
+    } catch (e) {
+      console.error("Failed to dynamically load user permissions:", e);
+    }
+    
+    return userData;
+  };
+
   useEffect(() => {
     async function syncProfile() {
       try {
-        const response = await api.get("/user");
-        const userData = response.data as User;
+        const response = await api.get("/v1/user");
+        let userData = response.data as User;
+        userData = await fetchPermissionsForUser(userData);
 
         // Block Siswa and Orang Tua roles from web session
-        const isRestricted = userData.roles.some(
-          (r) => r.name.toLowerCase() === "siswa" || r.name.toLowerCase() === "orang tua"
-        );
+        const isRestricted = userData.roles.some((r) => {
+          const roleName = typeof r === "string" ? r : r.name;
+          return roleName?.toLowerCase() === "siswa" || roleName?.toLowerCase() === "orang tua";
+        });
 
         if (isRestricted) {
-          await api.post("/logout").catch(() => {});
+          await api.post("/v1/auth/logout").catch(() => {});
           setUser(null);
           localStorage.removeItem("user");
+          localStorage.removeItem("access_token");
           sessionStorage.removeItem("user");
+          sessionStorage.removeItem("access_token");
         } else {
           setUser(userData);
           const rememberMe = localStorage.getItem("remember_me") === "true";
@@ -55,7 +103,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } catch (err) {
         setUser(null);
         localStorage.removeItem("user");
+        localStorage.removeItem("access_token");
         sessionStorage.removeItem("user");
+        sessionStorage.removeItem("access_token");
       } finally {
         setIsLoading(false);
       }
@@ -65,8 +115,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const refreshProfile = async () => {
     try {
-      const response = await api.get("/user");
-      const userData = response.data as User;
+      const response = await api.get("/v1/user");
+      let userData = response.data as User;
+      userData = await fetchPermissionsForUser(userData);
       setUser(userData);
       
       const rememberMe = localStorage.getItem("remember_me") === "true";
@@ -82,23 +133,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = async (identifier: string, password: string, rememberMe = false) => {
     // 1. Post login request
-    await api.post("/login", {
+    await api.post("/v1/auth/login", {
       login: identifier,
       password: password,
     });
 
     // 2. Fetch fresh profile details
-    const profileResponse = await api.get("/user");
-    const userData = profileResponse.data as User;
+    const profileResponse = await api.get("/v1/user");
+    let userData = profileResponse.data as User;
+    userData = await fetchPermissionsForUser(userData);
 
     // Check if role is restricted (Siswa or Orang Tua)
-    const isRestricted = userData.roles.some(
-      (r) => r.name.toLowerCase() === "siswa" || r.name.toLowerCase() === "orang tua"
-    );
+    const isRestricted = userData.roles.some((r) => {
+      const roleName = typeof r === "string" ? r : r.name;
+      return roleName?.toLowerCase() === "siswa" || roleName?.toLowerCase() === "orang tua";
+    });
 
     if (isRestricted) {
       // Clear token session immediately on backend
-      await api.post("/logout").catch(() => {});
+      await api.post("/v1/auth/logout").catch(() => {});
       throw new Error("ROLE_RESTRICTED");
     }
 
@@ -117,13 +170,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = async () => {
     try {
-      await api.post("/logout");
+      await api.post("/v1/auth/logout");
     } catch (err) {
       console.error("Logout request failed:", err);
     } finally {
       setUser(null);
       localStorage.removeItem("user");
+      localStorage.removeItem("access_token");
       sessionStorage.removeItem("user");
+      sessionStorage.removeItem("access_token");
       localStorage.removeItem("remember_me");
       if (typeof window !== "undefined") {
         sessionStorage.setItem("show_logout_toast", "true");
@@ -133,13 +188,75 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const hasPermission = (permission: string) => {
-    if (!user || !user.permissions) return false;
-    return user.permissions.includes(permission);
+    if (!user) return false;
+
+    // 1. If backend returns permissions, use them directly
+    if (user.permissions && user.permissions.length > 0) {
+      return user.permissions.includes(permission);
+    }
+
+    // 2. Fallback based on roles if permissions array is empty (for VPS compatibility)
+    const userRoles = user.roles.map((r: any) => typeof r === "string" ? r : r.name);
+
+    if (userRoles.some((name: string) => name.toLowerCase() === "super admin")) {
+      return true;
+    }
+
+    if (userRoles.some((name: string) => name.toLowerCase() === "kepala sekolah")) {
+      const kepsekPermissions = [
+        "academic-years:read",
+        "classes:read",
+        "school-users:read",
+        "companies:read",
+        "audit-logs:read"
+      ];
+      return kepsekPermissions.includes(permission);
+    }
+
+    if (userRoles.some((name: string) => name.toLowerCase() === "hubin")) {
+      const hubinPermissions = [
+        "academic-years:read",
+        "academic-years:create",
+        "academic-years:update",
+        "academic-years:delete",
+        "classes:read",
+        "classes:create",
+        "classes:update",
+        "classes:delete",
+        "school-users:read",
+        "school-users:create",
+        "school-users:update",
+        "school-users:delete",
+        "audit-logs:read"
+      ];
+      return hubinPermissions.includes(permission);
+    }
+
+    if (userRoles.some((name: string) => name.toLowerCase() === "kaprog/kaprodi")) {
+      const kaprogPermissions = [
+        "academic-years:read",
+        "classes:read",
+        "school-users:read"
+      ];
+      return kaprogPermissions.includes(permission);
+    }
+
+    if (userRoles.some((name: string) => name.toLowerCase() === "wali kelas")) {
+      const waliPermissions = [
+        "classes:read"
+      ];
+      return waliPermissions.includes(permission);
+    }
+
+    return false;
   };
 
   const hasRole = (roleName: string) => {
     if (!user || !user.roles || user.roles.length === 0) return false;
-    return user.roles.some((r) => r.name.toLowerCase() === roleName.toLowerCase());
+    return user.roles.some((r) => {
+      const name = typeof r === "string" ? r : r.name;
+      return name?.toLowerCase() === roleName.toLowerCase();
+    });
   };
 
   return (

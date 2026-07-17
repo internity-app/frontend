@@ -8,7 +8,7 @@ export const Table = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <table
     ref={ref}
-    className={cn("w-full caption-bottom text-xs md:text-sm border-collapse", className)}
+    className={cn("w-full caption-bottom text-sm md:text-base border-collapse", className)}
     {...props}
   />
 ));
@@ -64,7 +64,7 @@ export const TableHead = React.forwardRef<
   <th
     ref={ref}
     className={cn(
-      "h-10 px-5 text-left align-middle text-[10px] md:text-[11px] font-bold text-zinc-500 uppercase tracking-wider select-none [&:has([role=checkbox])]:pr-0",
+      "h-10 px-5 text-left align-middle text-sm md:text-base font-bold text-zinc-500 uppercase tracking-wider select-text [&:has([role=checkbox])]:pr-0",
       className
     )}
     {...props}
@@ -80,7 +80,7 @@ export const TableCell = React.forwardRef<
   <td
     ref={ref}
     className={cn(
-      "p-4 px-5 align-middle text-[11px] md:text-sm text-zinc-600 [&:has([role=checkbox])]:pr-0",
+      "p-4 px-5 align-middle text-sm md:text-base text-zinc-700 [&:has([role=checkbox])]:pr-0",
       className
     )}
     {...props}
@@ -95,7 +95,7 @@ export const TableCaption = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <caption
     ref={ref}
-    className={cn("mt-4 text-xs md:text-sm text-zinc-500", className)}
+    className={cn("mt-4 text-sm md:text-base text-zinc-500", className)}
     {...props}
   />
 ));
@@ -122,8 +122,8 @@ export function TablePagination({
   isLoading = false
 }: TablePaginationProps) {
   return (
-    <div className="flex items-center justify-between border-t border-zinc-200 bg-zinc-50 px-5 py-3.5 select-none">
-      <span className="text-zinc-500 font-semibold text-xs md:text-sm">
+    <div className="flex items-center justify-between border-t border-zinc-200 bg-zinc-50 px-5 py-2 select-text">
+      <span className="text-zinc-500 font-semibold text-xs md:text-base">
         Showing <span className="font-bold text-zinc-800">{dataCount}</span> of <span className="font-bold text-zinc-800">{total}</span> results
       </span>
       
@@ -131,17 +131,17 @@ export function TablePagination({
         <button
           onClick={() => onPageChange(current_page - 1)}
           disabled={current_page === 1 || isLoading}
-          className="px-3.5 py-1.5 rounded bg-zinc-950 text-white font-bold text-[11px] md:text-xs shadow-sm hover:bg-zinc-800 disabled:bg-zinc-200 disabled:text-zinc-400 disabled:border-transparent transition duration-200 cursor-pointer disabled:cursor-not-allowed select-none"
+          className="px-3.5 py-1.5 rounded bg-zinc-950 text-white font-bold text-xs md:text-base shadow-sm hover:bg-zinc-800 disabled:bg-zinc-200 disabled:text-zinc-400 disabled:border-transparent transition duration-200 cursor-pointer disabled:cursor-not-allowed select-text"
         >
           Prev
         </button>
-        <span className="font-bold text-zinc-800 px-2 text-[11px] md:text-xs">
+        <span className="font-bold text-zinc-800 px-2 text-xs md:text-base">
           {current_page} / {last_page}
         </span>
         <button
           onClick={() => onPageChange(current_page + 1)}
           disabled={current_page === last_page || isLoading}
-          className="px-3.5 py-1.5 rounded bg-zinc-950 text-white font-bold text-[11px] md:text-xs shadow-sm hover:bg-zinc-800 disabled:bg-zinc-200 disabled:text-zinc-400 disabled:border-transparent transition duration-200 cursor-pointer disabled:cursor-not-allowed select-none"
+          className="px-3.5 py-1.5 rounded bg-zinc-950 text-white font-bold text-xs md:text-base shadow-sm hover:bg-zinc-800 disabled:bg-zinc-200 disabled:text-zinc-400 disabled:border-transparent transition duration-200 cursor-pointer disabled:cursor-not-allowed select-text"
         >
           Next
         </button>

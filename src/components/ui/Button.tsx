@@ -1,7 +1,7 @@
 import React from "react";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "solid" | "outline" | "ghost" | "danger";
+  variant?: "solid" | "secondary" | "outline" | "ghost" | "danger";
   size?: "sm" | "md" | "lg";
   isLoading?: boolean;
 }
@@ -19,6 +19,7 @@ export default function Button({
   
   const variants = {
     solid: "bg-zinc-950 text-white hover:bg-zinc-800 focus:ring-zinc-950",
+    secondary: "bg-secondary text-white hover:bg-secondary-hover focus:ring-secondary",
     outline: "border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 focus:ring-zinc-500",
     ghost: "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 focus:ring-zinc-500",
     danger: "bg-red-600 text-white hover:bg-red-700 focus:ring-red-600",

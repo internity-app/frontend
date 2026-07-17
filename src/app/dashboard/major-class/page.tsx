@@ -20,6 +20,7 @@ import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
 import Select from "@/components/ui/Select";
 import SearchInput from "@/components/ui/SearchInput";
+import StatCard from "@/components/ui/StatCard";
 import { 
   Table, 
   TableHeader, 
@@ -377,7 +378,7 @@ export default function MajorClassPage() {
       {/* Title Header */}
       <div className="space-y-1">
         <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-          <BookOpen size={22} className="text-zinc-500" />
+          <BookOpen size={22} className="text-secondary shrink-0" />
           Setup Jurusan & Kelas
         </h1>
         <p className="text-sm md:text-base text-zinc-500">
@@ -387,35 +388,16 @@ export default function MajorClassPage() {
 
       {/* Stat Cards (Dua Kolom) */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="rounded-lg border border-zinc-200 bg-white p-4 flex items-center justify-between shadow-sm">
-          <div className="space-y-1">
-            <span className="text-sm font-semibold text-zinc-500 uppercase tracking-wider block">
-              Total Jurusan
-            </span>
-            <p className="text-xl md:text-2xl font-extrabold text-zinc-950 truncate max-w-50">
-              {totalMajors} Jurusan
-            </p>
-            <span className="text-sm text-zinc-400 font-medium">Program keahlian terdaftar</span>
-          </div>
-          <div className="rounded-md bg-zinc-50 border border-zinc-100 p-3 text-zinc-950">
-            <Layers size={22} />
-          </div>
-        </div>
-
-        <div className="rounded-lg border border-zinc-200 bg-white p-4 flex items-center justify-between shadow-sm">
-          <div className="space-y-1">
-            <span className="text-sm font-semibold text-zinc-500 uppercase tracking-wider block">
-              Total Kelas
-            </span>
-            <p className="text-xl md:text-2xl font-extrabold text-zinc-950 truncate max-w-50">
-              {totalClasses} Kelas
-            </p>
-            <span className="text-sm text-zinc-400 block">Jumlah kelompok kelas global</span>
-          </div>
-          <div className="rounded-md bg-zinc-50 border border-zinc-100 p-3 text-zinc-950">
-            <GraduationCap size={22} />
-          </div>
-        </div>
+        <StatCard
+          title="Total Jurusan"
+          value={`${totalMajors} Jurusan`}
+          icon={Layers}
+        />
+        <StatCard
+          title="Total Kelas"
+          value={`${totalClasses} Kelas`}
+          icon={GraduationCap}
+        />
       </div>
 
       {errorMsg && (
@@ -431,7 +413,8 @@ export default function MajorClassPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         
         {/* PANEL KIRI: DAFTAR JURUSAN (Lg: 6 columns) */}
-        <div className="lg:col-span-6 rounded-lg border border-zinc-200 bg-white p-5 shadow-sm space-y-4">
+        <div className="lg:col-span-6 space-y-4">
+          <div className="flex flex-col gap-4 bg-white border border-zinc-200 p-4 rounded-lg shadow-sm">
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wider flex items-center gap-1.5">
               <Layers size={16} className="text-zinc-500" />
@@ -456,8 +439,9 @@ export default function MajorClassPage() {
             onChange={setMajorsSearch}
             disabled={isWali || isKaprog}
           />
+          </div>
 
-          <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white relative">
+          <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
             {isMajorsLoading && (
               <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[1px] transition-all">
                 <RefreshCw size={20} className="text-zinc-500 animate-spin" />
@@ -574,7 +558,8 @@ export default function MajorClassPage() {
         </div>
 
         {/* PANEL KANAN: DAFTAR KELAS DI JURUSAN TERPILIH (Lg: 6 columns) */}
-        <div className="lg:col-span-6 rounded-lg border border-zinc-200 bg-white p-5 shadow-sm space-y-4">
+        <div className="lg:col-span-6 space-y-4">
+          <div className="flex flex-col gap-4 bg-white border border-zinc-200 p-4 rounded-lg shadow-sm">
           
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wider flex items-center gap-1.5 min-w-0">
@@ -602,8 +587,9 @@ export default function MajorClassPage() {
             onChange={setClassesSearch}
             disabled={selectedMajorId === null || isWali}
           />
+          </div>
 
-          <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white relative">
+          <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
             {isClassesLoading && (
               <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[1px] transition-all">
                 <RefreshCw size={20} className="text-zinc-500 animate-spin" />

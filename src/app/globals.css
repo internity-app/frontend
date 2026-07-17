@@ -5,6 +5,30 @@
   --foreground: #171717;
 }
 
+@theme {
+  --color-zinc-50: #F3F6F7;
+  --color-zinc-100: #E6EAF0;
+  --color-zinc-200: #DCE3EB;
+  --color-zinc-300: #BCC8D6;
+  --color-zinc-400: #5D6B80;
+  --color-zinc-500: #5D6B80;
+  --color-zinc-600: #4C596A;
+  --color-zinc-700: #5D6B80;
+  --color-zinc-800: #030c16;
+  --color-zinc-900: #06182B;
+  --color-zinc-950: #06182B;
+  
+  --color-primary: #06182B;
+  --color-primary-hover: #030c16;
+  
+  --color-secondary: #0F8389;
+  --color-secondary-hover: #0b5e62;
+  
+  --color-text-light: #F3F6F7;
+  --color-text-slate: #E6EAF0;
+  --color-text-grey: #5D6B80;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

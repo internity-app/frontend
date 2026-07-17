@@ -118,22 +118,13 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         }`}
       >
         {/* Sidebar Header / Logo */}
-        <div className="flex h-20 items-center justify-between border-b border-zinc-200 px-6">
-          <div className="flex items-center gap-2">
-            <div className="grid grid-cols-3 gap-0.5">
-              <div className="h-2 w-2 rounded-sm bg-zinc-950"></div>
-              <div className="h-2 w-2 rounded-sm bg-zinc-950"></div>
-              <div className="h-2 w-2 rounded-sm bg-zinc-950"></div>
-              <div className="h-2 w-2 rounded-sm bg-zinc-950"></div>
-              <div className="h-2 w-2 rounded-sm bg-zinc-300"></div>
-              <div className="h-2 w-2 rounded-sm bg-zinc-300"></div>
-            </div>
-            <span className="text-lg font-bold text-zinc-950 tracking-tight">Internity</span>
-          </div>
+        <div className="flex flex-col items-center justify-center pt-3 pb-3 border-b border-zinc-200 px-6 relative">
+          <img src="/InternityLogoTransparant.svg" alt="Logo" className="h-24 w-auto" />
+          <span className="text-2xl font-extrabold text-zinc-950 tracking-tight">Internity</span>
           {/* Mobile Close Button */}
           <button 
             onClick={onClose}
-            className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 md:hidden"
+            className="absolute top-4 right-4 rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 md:hidden"
           >
             <X size={18} />
           </button>
@@ -151,8 +142,8 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                 href={item.href}
                 className={`flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium transition ${
                   isActive
-                    ? "bg-zinc-950 text-white shadow-sm"
-                    : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900"
+                    ? "bg-primary text-white shadow-sm"
+                    : "text-zinc-600 hover:bg-primary-hover hover:text-text-light"
                 }`}
               >
                 <Icon size={18} />
@@ -168,8 +159,8 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             href="/dashboard/pengaturan"
             className={`flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium transition ${
               pathname === "/dashboard/pengaturan"
-                ? "bg-zinc-950 text-white"
-                : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900"
+                ? "bg-primary text-white"
+                : "text-zinc-600 hover:bg-primary-hover hover:text-text-light"
             }`}
           >
             <Settings size={18} />

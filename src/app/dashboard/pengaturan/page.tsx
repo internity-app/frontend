@@ -215,7 +215,7 @@ export default function PengaturanPage() {
                 {user?.full_name || "Nama Pengguna"}
               </h2>
               <div className="flex items-center justify-center gap-1.5">
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-sm font-bold bg-zinc-100 text-zinc-800 border border-zinc-200 uppercase tracking-wide">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-sm font-bold bg-zinc-100 text-zinc-800 border border-zinc-200 tracking-wide">
                   @{user?.username}
                 </span>
               </div>

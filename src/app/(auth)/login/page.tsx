@@ -157,25 +157,15 @@ export default function LoginPage() {
         
         <div className="relative hidden flex-col justify-between bg-zinc-900 p-16 text-white md:flex overflow-hidden">
           <div className="z-10 flex items-center gap-3">
-            <div className="grid grid-cols-3 gap-1">
-              <div className="h-2.5 w-2.5 rounded bg-white"></div>
-              <div className="h-2.5 w-2.5 rounded bg-white"></div>
-              <div className="h-2.5 w-2.5 rounded bg-white"></div>
-              <div className="h-2.5 w-2.5 rounded bg-white"></div>
-              <div className="h-2.5 w-2.5 rounded bg-zinc-600"></div>
-              <div className="h-2.5 w-2.5 rounded bg-zinc-600"></div>
-              <div className="h-2.5 w-2.5 rounded bg-white"></div>
-              <div className="h-2.5 w-2.5 rounded bg-zinc-600"></div>
-              <div className="h-2.5 w-2.5 rounded bg-zinc-600"></div>
-            </div>
-            <span className="text-xl font-bold tracking-tight">Internity</span>
+            <img src="/InternityLogoWhiteBG.svg" alt="Logo" className="h-10 w-auto rounded-md" />
+            <span className="text-xl font-bold tracking-tight text-zinc-50">Internity</span>
           </div>
 
           <div className="z-10 mt-16 max-w-sm space-y-5">
-            <h1 className="text-4xl font-extrabold leading-tight tracking-tight">
+            <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-zinc-50">
               Fast, Efficient, and Productive.
             </h1>
-            <p className="text-sm text-zinc-400 leading-relaxed">
+            <p className="text-sm text-zinc-100 leading-relaxed">
               Digitalisasi jurnal harian, absensi geofencing, dan rekap penilaian PKL dalam satu genggaman terintegrasi.
             </p>
           </div>
@@ -250,7 +240,7 @@ export default function LoginPage() {
                     className="h-4 w-4 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900 cursor-pointer"
                   />
                   <label htmlFor="remember-me" className="ml-2 block text-xs text-zinc-600 cursor-pointer select-none">
-                    Ingat saya selama 7 hari
+                    Ingat saya selama 30 hari
                   </label>
                 </div>
                 <Link href="/forgot-password" className="text-xs font-bold text-zinc-950 hover:underline">

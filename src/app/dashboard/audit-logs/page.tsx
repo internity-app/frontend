@@ -221,7 +221,7 @@ export default function AuditLogsPage() {
       
       <div className="space-y-1">
         <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-          <ClipboardList size={22} className="text-zinc-500" />
+          <ClipboardList size={22} className="text-secondary shrink-0" />
           Pemantauan Jejak Sistem
         </h1>
         <p className="text-sm md:text-base text-zinc-500">
@@ -231,36 +231,36 @@ export default function AuditLogsPage() {
 
       {/* Stat Widgets */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-lg border border-zinc-200 bg-white p-4 flex items-center gap-3 shadow-sm">
-          <div className="rounded-md bg-zinc-50 border border-zinc-100 p-3 text-zinc-950">
+        <div className="rounded-lg border border-zinc-200 border-l-4 border-l-primary bg-white p-4 flex items-center gap-4 shadow-sm transition duration-200 hover:shadow-md">
+          <div className="rounded-lg bg-secondary/10 border border-secondary/20 p-3 text-secondary">
             <Activity size={24} />
           </div>
           <div>
-            <span className="block text-zinc-500 text-sm font-semibold uppercase tracking-wider">Total Jejak Log</span>
+            <span className="block text-zinc-500 text-[10px] font-bold uppercase tracking-wider">Total Jejak Log</span>
             <span className="block text-xl md:text-2xl font-extrabold text-zinc-950">
               {activeTab === "audit" ? auditPagination.total : loginPagination.total} Rekaman
             </span>
           </div>
         </div>
 
-        <div className="rounded-lg border border-zinc-200 bg-white p-4 flex items-center gap-3 shadow-sm">
-          <div className="rounded-md bg-zinc-50 border border-zinc-100 p-3 text-zinc-950">
+        <div className="rounded-lg border border-zinc-200 border-l-4 border-l-primary bg-white p-4 flex items-center gap-4 shadow-sm transition duration-200 hover:shadow-md">
+          <div className="rounded-lg bg-secondary/10 border border-secondary/20 p-3 text-secondary">
             <History size={24} />
           </div>
           <div>
-            <span className="block text-zinc-500 text-sm font-semibold uppercase tracking-wider">Tipe Riwayat</span>
+            <span className="block text-zinc-500 text-[10px] font-bold uppercase tracking-wider">Tipe Riwayat</span>
             <span className="block text-xl md:text-2xl font-extrabold text-zinc-950">
               {activeTab === "audit" ? "Audit Database" : "Sesi Akun"}
             </span>
           </div>
         </div>
 
-        <div className="rounded-lg border border-zinc-200 bg-white p-4 flex items-center gap-3 shadow-sm">
-          <div className="rounded-md bg-zinc-50 border border-zinc-100 p-3 text-zinc-950">
+        <div className="rounded-lg border border-zinc-200 border-l-4 border-l-primary bg-white p-4 flex items-center gap-4 shadow-sm transition duration-200 hover:shadow-md">
+          <div className="rounded-lg bg-secondary/10 border border-secondary/20 p-3 text-secondary">
             <Shield size={24} />
           </div>
           <div>
-            <span className="block text-zinc-500 text-sm font-semibold uppercase tracking-wider">Proteksi Log</span>
+            <span className="block text-zinc-500 text-[10px] font-bold uppercase tracking-wider">Proteksi Log</span>
             <span className="block text-xl md:text-2xl font-extrabold text-zinc-950">Enkripsi Aktif</span>
           </div>
         </div>
@@ -300,10 +300,8 @@ export default function AuditLogsPage() {
         </button>
       </div>
 
-      <div className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm space-y-4">
-        
-        {/* Filter Bar */}
-        <div className="flex flex-wrap items-center gap-2">
+      {/* Filter Bar Card */}
+      <div className="flex flex-wrap items-center gap-2 bg-white border border-zinc-200 p-4 rounded-lg shadow-sm">
           
           <div className="relative flex-1 min-w-60">
             <input
@@ -352,7 +350,7 @@ export default function AuditLogsPage() {
           >
             <RefreshCw size={14} />
           </button>
-        </div>
+      </div>
 
         {/* Tab 1: Jejak Audit Table */}
         {activeTab === "audit" && (
@@ -598,7 +596,7 @@ export default function AuditLogsPage() {
           </div>
         )}
 
-      </div>
+
 
       {/* Modal Detail Jejak Audit */}
       {selectedLog && (

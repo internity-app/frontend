@@ -18,6 +18,7 @@ import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
+import StatCard from "@/components/ui/StatCard";
 import { 
   Table, 
   TableHeader, 
@@ -321,50 +322,21 @@ export default function AcademicYearPage() {
 
       {/* Stat Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-lg border border-zinc-200 bg-white p-4 flex items-center justify-between shadow-sm">
-          <div className="space-y-1">
-            <span className="text-sm font-semibold text-zinc-500 uppercase tracking-wider block">
-              Tahun Ajaran Aktif
-            </span>
-            <p className="text-xl md:text-2xl font-extrabold text-zinc-950 truncate">
-              {activeYearName}
-            </p>
-            <span className="text-sm text-zinc-400 font-medium">Acuan aktif sistem</span>
-          </div>
-          <div className="rounded-md bg-zinc-50 border border-zinc-100 p-3 text-zinc-950">
-            <CalendarCheck2 size={22} />
-          </div>
-        </div>
-
-        <div className="rounded-lg border border-zinc-200 bg-white p-4 flex items-center justify-between shadow-sm">
-          <div className="space-y-1">
-            <span className="text-sm font-semibold text-zinc-500 uppercase tracking-wider block">
-              Periode PKL Aktif
-            </span>
-            <p className="text-xl md:text-2xl font-extrabold text-zinc-950 truncate" title={activePeriodName}>
-              {activePeriodName}
-            </p>
-            <span className="text-sm text-zinc-400 block">Tahapan bimbingan aktif</span>
-          </div>
-          <div className="rounded-md bg-zinc-50 border border-zinc-100 p-3 text-zinc-950">
-            <Clock size={22} />
-          </div>
-        </div>
-
-        <div className="rounded-lg border border-zinc-200 bg-white p-4 flex items-center justify-between shadow-sm">
-          <div className="space-y-1">
-            <span className="text-sm font-semibold text-zinc-500 uppercase tracking-wider block">
-              Total Tahun Ajaran
-            </span>
-            <p className="text-xl md:text-2xl font-extrabold text-zinc-950">
-              {totalYears} Angkatan
-            </p>
-            <span className="text-sm text-zinc-400 block">Jumlah angkatan terdaftar</span>
-          </div>
-          <div className="rounded-md bg-zinc-50 border border-zinc-100 p-3 text-zinc-950">
-            <Calendar size={22} />
-          </div>
-        </div>
+        <StatCard
+          title="Tahun Ajaran Aktif"
+          value={activeYearName}
+          icon={CalendarCheck2}
+        />
+        <StatCard
+          title="Periode PKL Aktif"
+          value={activePeriodName}
+          icon={Clock}
+        />
+        <StatCard
+          title="Total Tahun Ajaran"
+          value={`${totalYears} Angkatan`}
+          icon={Calendar}
+        />
       </div>
 
       {/* Tab Switcher (Segmented Control) */}
@@ -410,9 +382,9 @@ export default function AcademicYearPage() {
           TAB 1: TAHUN AJARAN LIST
          ======================================================== */}
       {activeTab === "year" && (
-        <div className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm space-y-4">
+        <>
           
-          <div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white border border-zinc-200 p-4 rounded-lg shadow-sm">
             <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wider">
               Daftar Tahun Ajaran
             </h3>
@@ -439,7 +411,7 @@ export default function AcademicYearPage() {
             </div>
           </div>
 
-          <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white relative">
+          <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
             {isYearsLoading && (
               <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[1px] transition-all">
                 <RefreshCw size={24} className="text-zinc-500 animate-spin" />
@@ -539,16 +511,16 @@ export default function AcademicYearPage() {
               isLoading={isYearsLoading}
             />
           </div>
-        </div>
+        </>
       )}
 
       {/* ========================================================
           TAB 2: PERIODE PKL LIST
          ======================================================== */}
       {activeTab === "period" && (
-        <div className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm space-y-4">
+        <>
           
-          <div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white border border-zinc-200 p-4 rounded-lg shadow-sm">
             <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wider">
               Daftar Periode PKL
             </h3>
@@ -575,7 +547,7 @@ export default function AcademicYearPage() {
             </div>
           </div>
 
-          <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white relative">
+          <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
             {isPeriodsLoading && (
               <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[1px] transition-all">
                 <RefreshCw size={24} className="text-zinc-500 animate-spin" />
@@ -683,7 +655,7 @@ export default function AcademicYearPage() {
               isLoading={isPeriodsLoading}
             />
           </div>
-        </div>
+        </>
       )}
 
       {/* ========================================================

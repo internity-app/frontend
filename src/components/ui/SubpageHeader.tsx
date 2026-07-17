@@ -24,7 +24,7 @@ export default function SubpageHeader({ title, subtitle, backUrl, icon: Icon }: 
       </button>
       <div className="space-y-0.5">
         <h2 className="text-base md:text-xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-          <Icon size={20} className="text-zinc-500" />
+          <Icon size={20} className="text-secondary" />
           {title}
         </h2>
         <p className="text-sm md:text-base text-zinc-500 leading-normal">

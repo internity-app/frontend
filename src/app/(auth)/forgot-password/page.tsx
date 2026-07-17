@@ -117,25 +117,15 @@ export default function ForgotPasswordPage() {
         
         <div className="relative hidden flex-col justify-between bg-zinc-900 p-16 text-white md:flex overflow-hidden">
           <div className="z-10 flex items-center gap-3">
-            <div className="grid grid-cols-3 gap-1">
-              <div className="h-2.5 w-2.5 rounded bg-white"></div>
-              <div className="h-2.5 w-2.5 rounded bg-white"></div>
-              <div className="h-2.5 w-2.5 rounded bg-white"></div>
-              <div className="h-2.5 w-2.5 rounded bg-white"></div>
-              <div className="h-2.5 w-2.5 rounded bg-zinc-600"></div>
-              <div className="h-2.5 w-2.5 rounded bg-zinc-600"></div>
-              <div className="h-2.5 w-2.5 rounded bg-white"></div>
-              <div className="h-2.5 w-2.5 rounded bg-zinc-600"></div>
-              <div className="h-2.5 w-2.5 rounded bg-zinc-600"></div>
-            </div>
-            <span className="text-xl font-bold tracking-tight">Internity</span>
+            <img src="/InternityLogoWhiteBG.svg" alt="Logo" className="h-10 w-auto rounded-md" />
+            <span className="text-xl font-bold tracking-tight text-zinc-50">Internity</span>
           </div>
 
           <div className="z-10 mt-16 max-w-sm space-y-5">
-            <h1 className="text-4xl font-extrabold leading-tight tracking-tight">
+            <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-zinc-50">
               Restore Your Password.
             </h1>
-            <p className="text-sm text-zinc-400 leading-relaxed">
+            <p className="text-sm text-zinc-100 leading-relaxed">
               Kehilangan akses akun? Masukkan email terdaftar Anda dan kami akan mengirimkan tautan aman untuk menyetel ulang kata sandi Anda.
             </p>
           </div>

@@ -151,7 +151,10 @@ export default function RbacPage() {
 
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="space-y-1">
-          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight">Peran Pengguna & Otorisasi</h1>
+          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
+            <Shield size={24} className="text-secondary shrink-0" />
+            Peran Pengguna & Otorisasi
+          </h1>
           <p className="text-sm md:text-base text-zinc-500">
             Kelola peran pengguna dan atur hak perizinan modul otorisasi <b>permissions</b> sistem.
           </p>
@@ -170,32 +173,32 @@ export default function RbacPage() {
 
       {/* Stat Widgets */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-lg border border-zinc-200 bg-white p-4 flex items-center gap-3 shadow-sm">
-          <div className="rounded-md bg-zinc-50 border border-zinc-100 p-3 text-zinc-950">
+        <div className="rounded-lg border border-zinc-200 border-l-4 border-l-primary bg-white p-4 flex items-center gap-4 shadow-sm transition duration-200 hover:shadow-md">
+          <div className="rounded-lg bg-secondary/10 border border-secondary/20 p-3 text-secondary">
             <Shield size={24} />
           </div>
           <div>
-            <span className="block text-zinc-500 text-sm font-semibold uppercase tracking-wider">Total Peran</span>
+            <span className="block text-zinc-500 text-[10px] font-bold uppercase tracking-wider">Total Peran</span>
             <span className="block text-xl md:text-2xl font-extrabold text-zinc-950">{roles.length} Peran</span>
           </div>
         </div>
 
-        <div className="rounded-lg border border-zinc-200 bg-white p-4 flex items-center gap-3 shadow-sm">
-          <div className="rounded-md bg-zinc-50 border border-zinc-100 p-3 text-zinc-950">
+        <div className="rounded-lg border border-zinc-200 border-l-4 border-l-primary bg-white p-4 flex items-center gap-4 shadow-sm transition duration-200 hover:shadow-md">
+          <div className="rounded-lg bg-secondary/10 border border-secondary/20 p-3 text-secondary">
             <KeyRound size={24} />
           </div>
           <div>
-            <span className="block text-zinc-500 text-sm font-semibold uppercase tracking-wider">Modul Sistem</span>
+            <span className="block text-zinc-500 text-[10px] font-bold uppercase tracking-wider">Modul Sistem</span>
             <span className="block text-xl md:text-2xl font-extrabold text-zinc-950">35 Modul</span>
           </div>
         </div>
 
-        <div className="rounded-lg border border-zinc-200 bg-white p-4 flex items-center gap-3 shadow-sm">
-          <div className="rounded-md bg-zinc-50 border border-zinc-100 p-3 text-zinc-950">
+        <div className="rounded-lg border border-zinc-200 border-l-4 border-l-primary bg-white p-4 flex items-center gap-4 shadow-sm transition duration-200 hover:shadow-md">
+          <div className="rounded-lg bg-secondary/10 border border-secondary/20 p-3 text-secondary">
             <Users size={24} />
           </div>
           <div>
-            <span className="block text-zinc-500 text-sm font-semibold uppercase tracking-wider">Proteksi Sesi</span>
+            <span className="block text-zinc-500 text-[10px] font-bold uppercase tracking-wider">Proteksi Sesi</span>
             <span className="block text-xl md:text-2xl font-extrabold text-zinc-950">Aktif (RBAC)</span>
           </div>
         </div>

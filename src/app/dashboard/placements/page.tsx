@@ -35,7 +35,8 @@ import {
   Building2,
   CheckCircle,
   Eye,
-  X
+  X,
+  ShieldAlert
 } from "lucide-react";
 
 export default function PlacementsPage() {
@@ -176,10 +177,27 @@ export default function PlacementsPage() {
     });
   };
 
+  const companyId = user?.profile?.company_id;
+  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
+
   if (authLoading) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
-        <RefreshCw size={28} className="text-zinc-400 animate-spin" />
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+      </div>
+    );
+  }
+
+  if (isCompanyUser && !companyId && !hasRole("Super Admin")) {
+    return (
+      <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
+        <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+        <div className="space-y-1">
+          <h3 className="text-base font-bold text-amber-800">Akun Belum Tertaut Perusahaan</h3>
+          <p className="text-sm text-amber-700 leading-relaxed">
+            Akun Anda tidak terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi pihak Hubin Sekolah untuk mendaftarkan instansi Anda dan menautkan akun Anda ke mitra industri terkait.
+          </p>
+        </div>
       </div>
     );
   }

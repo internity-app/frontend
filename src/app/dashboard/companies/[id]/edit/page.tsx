@@ -2,33 +2,39 @@
 
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useQueryClient } from "@tanstack/react-query";
 import { useCompanyDetailQuery } from "@/hooks/queries/useClassQueries";
+import { useAllUsersQuery } from "@/hooks/queries/useUserQueries";
+import { useUpdateCompanyMutation } from "@/hooks/mutations/useCompanyMutations";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { Building2, Save, X, RefreshCw } from "lucide-react";
+import { api } from "@/lib/api";
+import { Building2, Save, X, User, RefreshCw } from "lucide-react";
 
 export default function EditCompanyPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const params = useParams();
-  const queryClient = useQueryClient();
+  const id = params?.id ? Number(params.id) : 0;
 
-  const id = params?.id ? parseInt(params.id as string) : 0;
+  // Mutation
+  const updateCompanyMutation = useUpdateCompanyMutation(id);
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // Form Fields
+  // Company Form Fields
   const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState("");
   const [studentQuota, setStudentQuota] = useState(0);
   const [partnershipStatus, setPartnershipStatus] = useState("Active");
+
+  // Company Contact (Supervisor) Fields
+  const [selectedUserId, setSelectedUserId] = useState<string>("");
+  const [contactPosition, setContactPosition] = useState("Supervisor Pusat");
+  const [supervisorRecordId, setSupervisorRecordId] = useState<number | null>(null);
 
   const [alertConfig, setAlertConfig] = useState<any>({
     isOpen: false,
@@ -37,6 +43,61 @@ export default function EditCompanyPage() {
     type: "error",
     onConfirm: () => {}
   });
+
+  const [isSupervisorLoading, setIsSupervisorLoading] = useState(false);
+
+  // React Query Fetch Detail
+  const { data: companyDetail, isLoading: isDetailLoading, isError } = useCompanyDetailQuery(id, !authLoading && !!id);
+
+  // Sync state when details load
+  useEffect(() => {
+    if (companyDetail) {
+      setName(companyDetail.name || "");
+      setDescription(companyDetail.description || "");
+      setEmail(companyDetail.email || "");
+      setWebsite(companyDetail.website || "");
+      setStudentQuota(companyDetail.student_quota || 0);
+      setPartnershipStatus(companyDetail.partnership_status || "Active");
+    }
+  }, [companyDetail]);
+
+  // Fetch all users
+  const { data: usersList = [], isLoading: isUsersLoading } = useAllUsersQuery(!authLoading);
+
+  const companyUsers = usersList.filter((u: any) => {
+    return u.roles?.some(
+      (r: any) => 
+        typeof r === "string" && 
+        ["Admin Perusahaan", "Pembimbing Perusahaan"].includes(r)
+    );
+  });
+
+  // Fetch company contact (supervisor) details
+  useEffect(() => {
+    async function fetchCompanySupervisor() {
+      if (!id || authLoading) return;
+      try {
+        setIsSupervisorLoading(true);
+        const res = await api.get("/v1/company/supervisors", {
+          params: { company_id: id }
+        });
+        const supervisorsList = res.data?.data || res.data || [];
+
+        if (supervisorsList.length > 0) {
+          const supervisor = supervisorsList[0];
+          setSupervisorRecordId(supervisor.id);
+          setSelectedUserId(supervisor.user_id ? String(supervisor.user_id) : "");
+          setContactPosition(supervisor.position || "Supervisor Pusat");
+        }
+      } catch (err) {
+        console.error("Gagal memuat kontak supervisor perusahaan:", err);
+      } finally {
+        setIsSupervisorLoading(false);
+      }
+    }
+
+    fetchCompanySupervisor();
+  }, [id, authLoading]);
 
   // Guard access
   useEffect(() => {
@@ -50,23 +111,9 @@ export default function EditCompanyPage() {
 
   // Sync title
   useEffect(() => {
-    setHeaderTitle("Mitra Perusahaan > Sunting");
+    setHeaderTitle("Mitra Perusahaan > Sunting Data");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
-
-  // Fetch single company details
-  const { data: companyDetail, isLoading: isDetailLoading, isError } = useCompanyDetailQuery(id, !authLoading && !!id);
-
-  // Populate data when query completes
-  useEffect(() => {
-    if (companyDetail) {
-      setName(companyDetail.name || "");
-      setEmail(companyDetail.email || "");
-      setWebsite(companyDetail.website || "");
-      setStudentQuota(companyDetail.student_quota || 0);
-      setPartnershipStatus(companyDetail.partnership_status || "Active");
-    }
-  }, [companyDetail]);
 
   const showAlert = (title: string, message: string, type: "error" | "warning" = "error") => {
     setAlertConfig({
@@ -95,23 +142,28 @@ export default function EditCompanyPage() {
       return;
     }
 
-    setIsSubmitting(true);
-
     try {
-      const payload = {
+      const companyPayload = {
         name: name.trim(),
+        description: description.trim() || null,
         email: email.trim() || null,
         website: website.trim() || null,
         student_quota: studentQuota,
         partnership_status: partnershipStatus
       };
 
-      await api.put(`/v1/school/companies/${id}`, payload);
+      const contactPayload = {
+        selectedUserId: selectedUserId || undefined,
+        supervisorRecordId: supervisorRecordId || undefined,
+        contactPosition: contactPosition
+      };
 
-      sessionStorage.setItem("alert_message_success", "Data kemitraan perusahaan berhasil diperbarui!");
-      queryClient.invalidateQueries({ queryKey: ["companies"] });
-      queryClient.invalidateQueries({ queryKey: ["companyDetail", id] });
-      
+      await updateCompanyMutation.mutateAsync({
+        company: companyPayload,
+        contact: contactPayload
+      });
+
+      sessionStorage.setItem("alert_message_success", "Data kemitraan perusahaan dan kontak berhasil diperbarui!");
       router.push("/dashboard/companies");
     } catch (err: any) {
       console.error("Failed to update company:", err);
@@ -120,12 +172,12 @@ export default function EditCompanyPage() {
         ? Object.values(validationErrors).flat().join("\n") 
         : (err.response?.data?.message || "Terjadi kesalahan saat memperbarui data.");
       showAlert("Gagal Update", errorText);
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
-  if (authLoading || isDetailLoading) {
+  const isSubmitting = updateCompanyMutation.isPending;
+
+  if (authLoading || isDetailLoading || isUsersLoading || isSupervisorLoading) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
         <RefreshCw size={28} className="text-zinc-400 animate-spin" />
@@ -158,83 +210,148 @@ export default function EditCompanyPage() {
 
       <SubpageHeader
         title={`Sunting Kemitraan: ${companyDetail.name}`}
-        subtitle="Ubah informasi profil instansi/mitra industri, ubah kuota penempatan, serta status kerjasama."
+        subtitle="Ubah informasi profil instansi/mitra industri, kuota penempatan, status kerjasama, serta personil kontak."
         backUrl="/dashboard/companies"
         icon={Building2}
       />
 
       <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            
-            {/* Nama Perusahaan */}
-            <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-sm font-bold text-zinc-950">Nama Instansi / Perusahaan <span className="text-red-500">*</span></label>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="cth. PT. Solusi Teknologi Nusantara"
-                required
-                className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition"
-              />
+          
+          {/* SEKSI 1: DATA INSTANSI/PERUSAHAAN */}
+          <div className="space-y-4">
+            <h4 className="text-sm font-bold text-zinc-950 uppercase tracking-wider border-b border-zinc-100 pb-2">
+              1. Profil Instansi & Mitra Industri
+            </h4>
+
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              {/* Nama Perusahaan */}
+              <div className="space-y-1.5 sm:col-span-2">
+                <label className="text-sm font-bold text-zinc-950">Nama Instansi / Perusahaan <span className="text-red-500">*</span></label>
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="cth. PT. Solusi Teknologi Nusantara"
+                  required
+                  className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition"
+                />
+              </div>
+
+              {/* Deskripsi Perusahaan */}
+              <div className="space-y-1.5 sm:col-span-2">
+                <label className="text-sm font-bold text-zinc-950">Deskripsi Perusahaan (Opsional)</label>
+                <textarea
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Deskripsi singkat mengenai profil perusahaan, lini bisnis, dll."
+                  rows={3}
+                  className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition resize-y"
+                />
+              </div>
+
+              {/* Email Kantor Pusat */}
+              <div className="space-y-1.5">
+                <label className="text-sm font-bold text-zinc-950">Email Kantor Pusat (Opsional)</label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="cth. contact@perusahaan.com"
+                  className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition font-mono"
+                />
+              </div>
+
+              {/* Website Kantor */}
+              <div className="space-y-1.5">
+                <label className="text-sm font-bold text-zinc-950">Website Resmi (Opsional)</label>
+                <input
+                  type="text"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                  placeholder="cth. www.perusahaan.com"
+                  className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition"
+                />
+              </div>
+
+              {/* Kuota Penerimaan Siswa */}
+              <div className="space-y-1.5">
+                <label className="text-sm font-bold text-zinc-950">Kuota Penerimaan Siswa <span className="text-red-500">*</span></label>
+                <input
+                  type="number"
+                  min={0}
+                  value={studentQuota}
+                  onChange={(e) => setStudentQuota(Math.max(0, parseInt(e.target.value) || 0))}
+                  required
+                  className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition font-bold"
+                />
+                <p className="text-xs text-zinc-500 leading-normal">
+                  Jumlah maksimum siswa PKL yang dapat diterima oleh mitra industri ini.
+                </p>
+              </div>
+
+              {/* Status Kemitraan */}
+              <div className="space-y-1.5">
+                <label className="text-sm font-bold text-zinc-950">Status Kemitraan <span className="text-red-500">*</span></label>
+                <select
+                  value={partnershipStatus}
+                  onChange={(e) => setPartnershipStatus(e.target.value)}
+                  className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer font-semibold"
+                >
+                  <option value="Active">Perusahaan Aktif</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Expired">Expired</option>
+                  <option value="Suspended">Suspended</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* SEKSI 2: HUBUNGAN KERJA / KONTAK UTAMA (COMPANY CONTACT) */}
+          <div className="space-y-4 pt-6 border-t border-zinc-100">
+            <div className="flex items-center gap-2 border-b border-zinc-100 pb-2">
+              <User size={16} className="text-primary" />
+              <h4 className="text-sm font-bold text-zinc-950 uppercase tracking-wider">
+                2. Kontak Hubungan Industri (Supervisor Pusat)
+              </h4>
             </div>
 
-            {/* Email Kantor Pusat */}
-            <div className="space-y-1.5">
-              <label className="text-sm font-bold text-zinc-950">Email Kantor Pusat (Opsional)</label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="cth. contact@perusahaan.com"
-                className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition font-mono"
-              />
-            </div>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              {/* Pilih User Kontak */}
+              <div className="space-y-1.5">
+                <label className="text-sm font-bold text-zinc-950">Pilih User Kontak Perusahaan</label>
+                <select
+                  value={selectedUserId}
+                  onChange={(e) => setSelectedUserId(e.target.value)}
+                  className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer font-medium"
+                >
+                  <option value="">-- Pilih User (Opsional) --</option>
+                  {companyUsers.map((u: any) => (
+                    <option key={u.id} value={u.id}>
+                      {u.full_name} ({u.email || u.username})
+                    </option>
+                  ))}
+                </select>
+                <p className="text-xs text-zinc-500 leading-normal">
+                  User dengan role Industri yang bertindak sebagai narahubung utama.
+                </p>
+              </div>
 
-            {/* Website Kantor */}
-            <div className="space-y-1.5">
-              <label className="text-sm font-bold text-zinc-950">Website Resmi (Opsional)</label>
-              <input
-                type="text"
-                value={website}
-                onChange={(e) => setWebsite(e.target.value)}
-                placeholder="cth. www.perusahaan.com"
-                className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition"
-              />
+              {/* Jabatan / Posisi Kontak */}
+              <div className="space-y-1.5">
+                <label className="text-sm font-bold text-zinc-950">Jabatan Kontak <span className="text-red-500">*</span></label>
+                <select
+                  value={contactPosition}
+                  onChange={(e) => setContactPosition(e.target.value)}
+                  disabled={!selectedUserId}
+                  className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer disabled:bg-zinc-50 disabled:text-zinc-400 font-semibold"
+                >
+                  <option value="Supervisor Pusat">Supervisor Pusat</option>
+                  <option value="HRD">HRD</option>
+                  <option value="Direktur">Direktur</option>
+                </select>
+              </div>
             </div>
-
-            {/* Kuota Penerimaan Siswa */}
-            <div className="space-y-1.5">
-              <label className="text-sm font-bold text-zinc-950">Kuota Penerimaan Siswa <span className="text-red-500">*</span></label>
-              <input
-                type="number"
-                min={0}
-                value={studentQuota}
-                onChange={(e) => setStudentQuota(Math.max(0, parseInt(e.target.value) || 0))}
-                required
-                className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition font-bold"
-              />
-              <p className="text-xs text-zinc-500 leading-normal">
-                Jumlah maksimum siswa PKL yang dapat diterima oleh mitra industri ini.
-              </p>
-            </div>
-
-            {/* Status Kemitraan */}
-            <div className="space-y-1.5">
-              <label className="text-sm font-bold text-zinc-950">Status Kemitraan <span className="text-red-500">*</span></label>
-              <select
-                value={partnershipStatus}
-                onChange={(e) => setPartnershipStatus(e.target.value)}
-                className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer font-semibold"
-              >
-                <option value="Active">Perusahaan Aktif</option>
-                <option value="Pending">Pending</option>
-                <option value="Expired">Expired</option>
-                <option value="Suspended">Suspended</option>
-              </select>
-            </div>
-
           </div>
 
           {/* Form Actions */}

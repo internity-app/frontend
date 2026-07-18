@@ -1,13 +1,12 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useCompaniesQuery } from "@/hooks/queries/useClassQueries";
+import { useDeleteCompanyMutation, useUpdateCompanyQuotaMutation } from "@/hooks/mutations/useCompanyMutations";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
@@ -35,14 +34,21 @@ import {
   BookmarkCheck,
   Plus,
   Eye,
-  X
+  X,
+  MapPin,
+  Calendar
 } from "lucide-react";
 
 export default function CompaniesPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-  const queryClient = useQueryClient();
+
+  // Mutations
+  const deleteCompanyMutation = useDeleteCompanyMutation();
+  const updateQuotaMutation = useUpdateCompanyQuotaMutation();
+
+  const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
 
   // Pagination & Filter States
   const [currentPage, setCurrentPage] = useState(1);
@@ -82,7 +88,6 @@ export default function CompaniesPage() {
     company: null,
     quota: 0
   });
-  const [isSubmittingQuota, setIsSubmittingQuota] = useState(false);
 
   // Guard access
   useEffect(() => {
@@ -96,7 +101,7 @@ export default function CompaniesPage() {
 
   // Sync title
   useEffect(() => {
-    setHeaderTitle("Mitra Perusahaan");
+    setHeaderTitle("Kelola Perusahaan");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
@@ -142,9 +147,8 @@ export default function CompaniesPage() {
       showCancel: true,
       onConfirm: async () => {
         try {
-          await api.delete(`/v1/school/companies/${targetCompany.id}`);
+          await deleteCompanyMutation.mutateAsync(targetCompany.id);
           showToast("Berhasil", "Kemitraan perusahaan berhasil dihapus.", "success");
-          queryClient.invalidateQueries({ queryKey: ["companies"] });
         } catch (err: any) {
           console.error("Failed to delete company:", err);
           const errorMsg = err.response?.data?.message || "Gagal menghapus data kemitraan perusahaan.";
@@ -170,22 +174,21 @@ export default function CompaniesPage() {
     e.preventDefault();
     if (!quotaModal.company) return;
 
-    setIsSubmittingQuota(true);
     try {
-      await api.put(`/v1/school/companies/${quotaModal.company.id}`, {
-        student_quota: quotaModal.quota
+      await updateQuotaMutation.mutateAsync({
+        id: quotaModal.company.id,
+        quota: quotaModal.quota
       });
       showToast("Berhasil", `Kuota penerimaan siswa untuk ${quotaModal.company.name} berhasil diperbarui menjadi ${quotaModal.quota}.`, "success");
-      queryClient.invalidateQueries({ queryKey: ["companies"] });
       setQuotaModal({ isOpen: false, company: null, quota: 0 });
     } catch (err: any) {
       console.error("Failed to update quota:", err);
       const errorMsg = err.response?.data?.message || "Gagal memperbarui kuota penerimaan.";
       showToast("Gagal", errorMsg, "error");
-    } finally {
-      setIsSubmittingQuota(false);
     }
   };
+
+  const isSubmittingQuota = updateQuotaMutation.isPending;
 
   const getStatusBadge = (status?: string) => {
     const st = status || "Pending";
@@ -332,7 +335,7 @@ export default function CompaniesPage() {
         <div className="space-y-1.5">
           <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
             <Building2 size={24} className="text-zinc-500 shrink-0" />
-            Kemitraan Perusahaan (DUDI)
+            Kelola Perusahaan (DUDI)
           </h1>
           <p className="text-sm md:text-base text-zinc-500 leading-normal">
             Daftarkan profil induk industri/instansi, kuota penerimaan siswa, serta kelola status hubungan kemitraan aktif.
@@ -427,6 +430,9 @@ export default function CompaniesPage() {
               <TableRow>
                 <TableHead className="text-center w-12">No</TableHead>
                 <TableHead>Nama Perusahaan</TableHead>
+                {isSchoolManagement && (
+                  <TableHead className="text-center w-[360px]">Kelola Operasional</TableHead>
+                )}
                 <TableHead>Email Kantor</TableHead>
                 <TableHead>Website</TableHead>
                 <TableHead className="text-center">Kuota Siswa</TableHead>
@@ -437,7 +443,7 @@ export default function CompaniesPage() {
             <TableBody>
               {companiesList.length === 0 && !isCompaniesLoading ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="py-20 text-center text-zinc-400 italic">
+                  <TableCell colSpan={isSchoolManagement ? 8 : 7} className="py-20 text-center text-zinc-400 italic">
                     <div className="flex flex-col items-center justify-center space-y-2">
                       <Info size={28} className="text-zinc-300" />
                       <span>Tidak ada data mitra industri ditemukan. Sesuaikan kriteria pencarian Anda.</span>
@@ -457,6 +463,45 @@ export default function CompaniesPage() {
                       <TableCell className="font-bold text-zinc-950">
                         {c.name}
                       </TableCell>
+
+                      {isSchoolManagement && (
+                        <TableCell className="text-center">
+                          <div className="flex justify-center items-center gap-1">
+                            <button
+                              onClick={() => router.push(`/dashboard/company/branches?company_id=${c.id}`)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 hover:text-zinc-950 text-sm font-semibold transition cursor-pointer"
+                              title="Kelola Cabang & Geofence"
+                            >
+                              <MapPin size={13} className="text-zinc-400 shrink-0" />
+                              Cabang
+                            </button>
+                            <button
+                              onClick={() => router.push(`/dashboard/company/shifts?company_id=${c.id}`)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 hover:text-zinc-950 text-sm font-semibold transition cursor-pointer"
+                              title="Pengaturan Shift Kerja"
+                            >
+                              <Calendar size={13} className="text-zinc-400 shrink-0" />
+                              Shift
+                            </button>
+                            <button
+                              onClick={() => router.push(`/dashboard/company/staffs?company_id=${c.id}`)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 hover:text-zinc-950 text-sm font-semibold transition cursor-pointer"
+                              title="Kelola Staf & Pembimbing"
+                            >
+                              <Users2 size={13} className="text-zinc-400 shrink-0" />
+                              Staf
+                            </button>
+                            <button
+                              onClick={() => router.push(`/dashboard/company/allocations?company_id=${c.id}`)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 hover:text-zinc-950 text-sm font-semibold transition cursor-pointer"
+                              title="Alokasi Siswa"
+                            >
+                              <BookmarkCheck size={13} className="text-zinc-400 shrink-0" />
+                              Alokasi
+                            </button>
+                          </div>
+                        </TableCell>
+                      )}
 
                       <TableCell className="font-mono text-sm text-zinc-900">
                         {c.email ? (

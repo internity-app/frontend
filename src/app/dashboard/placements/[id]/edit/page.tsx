@@ -12,7 +12,8 @@ import {
   usePlacementDetailQuery,
   useAllStudentsQuery, 
   useAllCompaniesQuery, 
-  useAllAssessmentTemplatesQuery 
+  useAllAssessmentTemplatesQuery,
+  usePlacementsQuery
 } from "@/hooks/queries/usePlacementQueries";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
@@ -79,6 +80,8 @@ export default function EditPlacementPage() {
   const { data: allPeriods = [] } = useAllInternshipPeriodsQuery(!authLoading);
   const { data: allStudents = [] } = useAllStudentsQuery(!authLoading);
   const { data: allCompanies = [] } = useAllCompaniesQuery(!authLoading);
+  const { data: placementsResult } = usePlacementsQuery(1, 1000, "", "", "", "", "", !authLoading);
+  const allPlacements = placementsResult?.data || [];
   const { data: allSupervisors = [] } = useSupervisorsQuery(!authLoading);
   const { data: allTemplates = [] } = useAllAssessmentTemplatesQuery(!authLoading);
   const { data: classesResult = { data: [] } } = useAllClassesQuery(!authLoading);
@@ -327,11 +330,17 @@ export default function EditPlacementPage() {
                   className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2.5 text-base text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer font-semibold"
                 >
                   <option value="">Pilih Perusahaan Mitra</option>
-                  {allCompanies.map((c: any) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name} (Kuota: {c.quota_remaining ?? 0} Tersisa)
-                    </option>
-                  ))}
+                  {allCompanies.map((c: any) => {
+                    const activeCount = allPlacements.filter(
+                      (p: any) => p.company?.id === c.id && ["Active", "Pending", "Completed"].includes(p.status)
+                    ).length;
+                    const quotaRemaining = Math.max(0, (c.student_quota || 0) - activeCount);
+                    return (
+                      <option key={c.id} value={c.id}>
+                        {c.name} (Kuota: {quotaRemaining} Tersisa)
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
             ) : (

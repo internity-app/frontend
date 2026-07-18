@@ -20,7 +20,8 @@ import {
   Building2,
   ClipboardCheck,
   HelpCircle,
-  MapPin
+  MapPin,
+  UserCheck
 } from "lucide-react";
 
 interface SidebarProps {
@@ -70,7 +71,27 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const canReadCompanies = isSuperAdmin || hasPermission("companies:read");
 
   if (canReadCompanies) {
-    menuItems.push({ name: "Mitra Perusahaan", href: "/dashboard/companies", icon: Building2 });
+    menuItems.push({ name: "Kelola Perusahaan", href: "/dashboard/companies", icon: Building2 });
+  }
+
+  // Company Admin Navigation Links - Visible only to Company roles
+  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
+  if (isCompanyUser) {
+    if (hasPermission("company-profile:read")) {
+      menuItems.push({ name: "Profil Perusahaan", href: "/dashboard/company/profile", icon: Building2 });
+    }
+    if (hasPermission("company-branches:read")) {
+      menuItems.push({ name: "Cabang & Geofence", href: "/dashboard/company/branches", icon: MapPin });
+    }
+    if (hasPermission("work-schedules:read")) {
+      menuItems.push({ name: "Shift Kerja", href: "/dashboard/company/shifts", icon: Calendar });
+    }
+    if (hasPermission("company-staffs:read")) {
+      menuItems.push({ name: "Kelola Staf", href: "/dashboard/company/staffs", icon: Users });
+    }
+    if (hasPermission("mentor-allocations:read")) {
+      menuItems.push({ name: "Alokasi Siswa", href: "/dashboard/company/allocations", icon: UserCheck });
+    }
   }
 
   // Setup Pengguna Sekolah is protected by school-users:read
@@ -80,8 +101,10 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     menuItems.push({ name: "Pengguna Sekolah", href: "/dashboard/school-users", icon: Users });
   }
 
-  // Manajemen Pengguna (Sistem) is restricted only to Super Admin
-  if (isSuperAdmin) {
+  // Manajemen Pengguna (Sistem) is protected by users:read
+  const canReadUsers = isSuperAdmin || hasPermission("users:read");
+
+  if (canReadUsers) {
     menuItems.push({ name: "Manajemen Pengguna", href: "/dashboard/users", icon: ShieldCheck });
   }
 

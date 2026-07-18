@@ -87,3 +87,16 @@ export const useGuardianProfileSearchQuery = (username: string, enabled = true) 
     enabled: enabled && !!username
   });
 };
+
+export const useAllUsersQuery = (enabled = true) => {
+  return useQuery({
+    queryKey: ["allUsersList"],
+    queryFn: async () => {
+      const res = await api.get("/v1/system/users", {
+        params: { per_page: 1000 }
+      });
+      return res.data?.data || res.data || [];
+    },
+    enabled
+  });
+};

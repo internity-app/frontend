@@ -8,15 +8,52 @@ import { api } from "@/lib/api";
 export const useCreateCompanyMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (payload: { company: any; contact?: any }) => {
+    mutationFn: async (payload: { company: any; contact?: any; newContactUser?: any }) => {
+      // 1. Create company first
       const res = await api.post("/v1/school/companies", payload.company);
-      const newCompany = res.data;
-      if (payload.contact && newCompany && newCompany.id) {
-        await api.post("/v1/company/supervisors", {
-          ...payload.contact,
+      const newCompany = res.data?.data || res.data;
+      if (!newCompany || !newCompany.id) {
+        throw new Error("Gagal membuat data instansi perusahaan.");
+      }
+
+      let userId = payload.contact?.user_id;
+
+      // 2. If new user needs to be created inline
+      if (payload.newContactUser) {
+        // Fetch roles to get Admin Perusahaan ID
+        const rolesRes = await api.get("/v1/system/roles");
+        const roles = rolesRes.data?.data || rolesRes.data || [];
+        const targetRole = roles.find((r: any) => r.name === "Admin Perusahaan") || 
+                           roles.find((r: any) => r.role_type === "company");
+        
+        if (!targetRole) {
+          throw new Error("Role 'Admin Perusahaan' tidak ditemukan di database.");
+        }
+
+        const userPayload = {
+          ...payload.newContactUser,
+          role_ids: [targetRole.id],
           company_id: newCompany.id
+        };
+
+        const userRes = await api.post("/v1/system/users", userPayload);
+        const newUser = userRes.data?.data || userRes.data;
+        if (newUser && newUser.id) {
+          userId = newUser.id;
+        } else {
+          throw new Error("Gagal mendaftarkan akun narahubung baru.");
+        }
+      }
+
+      // 3. Create company supervisor contact mapping
+      if (userId) {
+        await api.post("/v1/company/supervisors", {
+          user_id: Number(userId),
+          company_id: newCompany.id,
+          position: payload.contact?.position || "Supervisor Pusat"
         });
       }
+
       return newCompany;
     },
     onSuccess: () => {
@@ -400,6 +437,24 @@ export const useUpdateAllocationMutation = (companyId?: number) => {
       } else {
         queryClient.invalidateQueries({ queryKey: ["companyAllocations"] });
       }
+    }
+  });
+};
+
+// ==========================================
+// 7. SCHEDULE OVERRIDES (COM201)
+// ==========================================
+
+export const useOverrideScheduleMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (payload: { internship_placement_id: number; schedule_date: string; work_schedule_id: number; notes?: string }) => {
+      const res = await api.post("/v1/student/schedules/override", payload);
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["attendanceReport"] });
+      queryClient.invalidateQueries({ queryKey: ["dailyReportReport"] });
     }
   });
 };

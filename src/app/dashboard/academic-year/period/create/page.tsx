@@ -91,6 +91,12 @@ export default function CreatePeriodPage() {
       return;
     }
 
+    // Client-side date order validation
+    if (new Date(startDate) >= new Date(endDate)) {
+      showToast("Rentang Tanggal Salah", "Tanggal Mulai harus sebelum Tanggal Selesai.", "error");
+      return;
+    }
+
     setIsSaving(true);
     try {
       const payload = {
@@ -210,17 +216,22 @@ export default function CreatePeriodPage() {
             />
           </div>
 
-          <div className="flex items-center gap-2.5 pt-2">
-            <input
-              type="checkbox"
-              id="period_is_active"
-              checked={isActive}
-              onChange={(e) => setIsActive(e.target.checked)}
-              className="h-4 w-4 rounded border-zinc-300 text-zinc-950 focus:ring-zinc-900 cursor-pointer accent-zinc-900"
-            />
-            <label htmlFor="period_is_active" className="text-sm font-semibold text-zinc-700 cursor-pointer select-none">
-              Setel Sebagai Aktif
-            </label>
+          <div className="space-y-1.5 pt-2">
+            <div className="flex items-center gap-2.5">
+              <input
+                type="checkbox"
+                id="period_is_active"
+                checked={isActive}
+                onChange={(e) => setIsActive(e.target.checked)}
+                className="h-4 w-4 rounded border-zinc-300 text-zinc-950 focus:ring-zinc-900 cursor-pointer accent-zinc-900"
+              />
+              <label htmlFor="period_is_active" className="text-sm font-semibold text-zinc-700 cursor-pointer select-none">
+                Setel Sebagai Aktif
+              </label>
+            </div>
+            <p className="text-xs text-zinc-400 font-semibold leading-relaxed">
+              * Menyetel ini sebagai aktif akan otomatis menonaktifkan periode aktif lainnya saat ini di database.
+            </p>
           </div>
 
           {/* Action buttons */}

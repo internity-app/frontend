@@ -33,7 +33,7 @@ export default function CreateBranchPage() {
   const [latitude, setLatitude] = useState("");
   const [longitude, setLongitude] = useState("");
   const [radius, setRadius] = useState<number | "">("");
-  const [holidayPolicy, setHolidayPolicy] = useState("ALL_HOLIDAYS");
+  const [holidayPolicy, setHolidayPolicy] = useState("AllHolidays");
 
   const [toast, setToast] = useState({ 
     open: false, 
@@ -254,9 +254,9 @@ export default function CreateBranchPage() {
                 onChange={(e) => setHolidayPolicy(e.target.value)}
                 className="block w-full rounded-lg border border-zinc-200 bg-zinc-50 pl-3.5 pr-3.5 py-2 text-sm text-zinc-900 outline-none transition focus:border-zinc-500 focus:bg-white"
               >
-                <option value="ALL_HOLIDAYS">Seluruh Hari Libur (Nasional + Akhir Pekan)</option>
-                <option value="NATIONAL_HOLIDAYS">Hanya Hari Libur Nasional</option>
-                <option value="NO_HOLIDAYS">Tanpa Hari Libur</option>
+                <option value="AllHolidays">Seluruh Hari Libur (Nasional + Akhir Pekan)</option>
+                <option value="NationalHolidaysOnly">Hanya Hari Libur Nasional</option>
+                <option value="NoHolidays">Tanpa Hari Libur</option>
               </select>
             </div>
           </div>

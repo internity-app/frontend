@@ -36,7 +36,7 @@ export default function EditBranchPage() {
   const [latitude, setLatitude] = useState("");
   const [longitude, setLongitude] = useState("");
   const [radius, setRadius] = useState<number | "">("");
-  const [holidayPolicy, setHolidayPolicy] = useState("ALL_HOLIDAYS");
+  const [holidayPolicy, setHolidayPolicy] = useState("AllHolidays");
   const [isLoading, setIsLoading] = useState(true);
 
   const [toast, setToast] = useState({ 
@@ -74,7 +74,7 @@ export default function EditBranchPage() {
         setLatitude(data.latitude ? data.latitude.toString() : "");
         setLongitude(data.longitude ? data.longitude.toString() : "");
         setRadius(data.geofence_radius !== null ? data.geofence_radius : "");
-        setHolidayPolicy(data.holiday_policy || "ALL_HOLIDAYS");
+        setHolidayPolicy(data.holiday_policy || "AllHolidays");
       } catch (err) {
         console.error("Gagal memuat detail cabang:", err);
         showToast("Error", "Gagal memuat data kantor cabang.", "error");
@@ -279,9 +279,9 @@ export default function EditBranchPage() {
                 onChange={(e) => setHolidayPolicy(e.target.value)}
                 className="block w-full rounded-lg border border-zinc-200 bg-zinc-50 pl-3.5 pr-3.5 py-2 text-sm text-zinc-900 outline-none transition focus:border-zinc-500 focus:bg-white"
               >
-                <option value="ALL_HOLIDAYS">Seluruh Hari Libur (Nasional + Akhir Pekan)</option>
-                <option value="NATIONAL_HOLIDAYS">Hanya Hari Libur Nasional</option>
-                <option value="NO_HOLIDAYS">Tanpa Hari Libur</option>
+                <option value="AllHolidays">Seluruh Hari Libur (Nasional + Akhir Pekan)</option>
+                <option value="NationalHolidaysOnly">Hanya Hari Libur Nasional</option>
+                <option value="NoHolidays">Tanpa Hari Libur</option>
               </select>
             </div>
           </div>

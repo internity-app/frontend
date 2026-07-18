@@ -285,6 +285,11 @@ export default function EditPlacementPage() {
                   </option>
                 ))}
               </select>
+              {studentId && allPlacements.some((p: any) => String(p.student?.id) === studentId && p.id !== id && ["Active", "Pending"].includes(p.status)) && (
+                <p className="text-xs text-amber-600 font-semibold leading-relaxed">
+                  ⚠️ Siswa ini sudah memiliki penempatan aktif/pending lainnya. Penggandaan hanya diperbolehkan untuk PKL Paralel (DKV/Paralel) di cabang industri yang berbeda.
+                </p>
+              )}
             </div>
 
             {/* Pilihan Periode */}

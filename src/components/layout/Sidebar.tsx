@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
@@ -21,7 +21,9 @@ import {
   ClipboardCheck,
   HelpCircle,
   MapPin,
-  UserCheck
+  UserCheck,
+  ChevronDown,
+  ChevronUp
 } from "lucide-react";
 
 interface SidebarProps {
@@ -33,7 +35,17 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
   const { hasPermission, hasRole, logout } = useAuth();
 
-  const menuItems = [
+  const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    const hasActiveAttendance = pathname === "/dashboard/reports/attendance";
+    const hasActiveJournal = pathname === "/dashboard/reports/journal";
+    if (hasActiveAttendance || hasActiveJournal) {
+      setOpenMenus(prev => ({ ...prev, "Rekapitulasi PKL": true }));
+    }
+  }, [pathname]);
+
+  const menuItems: any[] = [
     { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   ];
 
@@ -74,6 +86,12 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     menuItems.push({ name: "Kelola Perusahaan", href: "/dashboard/companies", icon: Building2 });
   }
 
+  const canReadAnnouncements = isSuperAdmin || hasPermission("announcements:read") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
+
+  if (canReadAnnouncements) {
+    menuItems.push({ name: "Pengumuman & Lowongan", href: "/dashboard/announcements", icon: Megaphone });
+  }
+
   // Company Admin Navigation Links - Visible only to Company roles
   const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
   if (isCompanyUser) {
@@ -86,12 +104,32 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     if (hasPermission("work-schedules:read")) {
       menuItems.push({ name: "Shift Kerja", href: "/dashboard/company/shifts", icon: Calendar });
     }
+    menuItems.push({ name: "Kalender & Libur Cabang", href: "/dashboard/company/schedules", icon: CalendarDays });
     if (hasPermission("company-staffs:read")) {
       menuItems.push({ name: "Kelola Staf", href: "/dashboard/company/staffs", icon: Users });
     }
     if (hasPermission("mentor-allocations:read")) {
       menuItems.push({ name: "Alokasi Siswa", href: "/dashboard/company/allocations", icon: UserCheck });
     }
+  }
+
+  const canReadAttendanceReport = isSuperAdmin || hasPermission("rekap-attendances:read") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi") || hasRole("Wali Kelas") || hasRole("Pembimbing Sekolah");
+  const canReadJournalReport = isSuperAdmin || hasPermission("rekap-daily-reports:read") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi") || hasRole("Wali Kelas") || hasRole("Pembimbing Sekolah");
+
+  const reportSubItems = [];
+  if (canReadAttendanceReport) {
+    reportSubItems.push({ name: "Rekap Kehadiran", href: "/dashboard/reports/attendance" });
+  }
+  if (canReadJournalReport) {
+    reportSubItems.push({ name: "Rekap Jurnal Harian", href: "/dashboard/reports/journal" });
+  }
+
+  if (reportSubItems.length > 0) {
+    menuItems.push({
+      name: "Rekapitulasi PKL",
+      icon: ClipboardList,
+      subItems: reportSubItems
+    });
   }
 
   // Setup Pengguna Sekolah is protected by school-users:read
@@ -141,7 +179,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         }`}
       >
         {/* Sidebar Header / Logo */}
-        <div className="flex flex-col items-center justify-center pt-3 pb-3 border-b border-zinc-200 px-6 relative">
+        <div className="flex flex-col items-center justify-center py-2 border-b border-zinc-200 px-4 relative">
           <img src="/InternityLogoTransparant.svg" alt="Logo" className="h-24 w-auto" />
           <span className="text-2xl font-extrabold text-zinc-950 tracking-tight">Internity</span>
           {/* Mobile Close Button */}
@@ -154,15 +192,62 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         </div>
 
         {/* Sidebar Navigation Links */}
-        <nav className="flex-1 space-y-1 px-4 py-6 overflow-y-auto">
-          {menuItems.map((item) => {
-            const isActive = pathname === item.href;
+        <nav className="flex-1 space-y-1 px-4 py-4 overflow-y-auto">
+          {menuItems.map((item: any) => {
             const Icon = item.icon;
 
+            if (item.subItems) {
+              const isSubOpen = !!openMenus[item.name];
+              const isAnySubActive = item.subItems.some((sub: any) => pathname === sub.href);
+
+              return (
+                <div key={item.name} className="space-y-1">
+                  <button
+                    onClick={() => setOpenMenus(prev => ({ ...prev, [item.name]: !prev[item.name] }))}
+                    className={`w-full flex items-center justify-between gap-3 rounded-lg px-4 py-2.5 text-sm font-medium transition cursor-pointer ${
+                      isAnySubActive
+                        ? "bg-zinc-100 text-zinc-950 font-bold border border-zinc-200/50"
+                        : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Icon size={18} />
+                      <span>{item.name}</span>
+                    </div>
+                    {isSubOpen ? <ChevronUp size={16} className="text-zinc-500" /> : <ChevronDown size={16} className="text-zinc-500" />}
+                  </button>
+
+                  {isSubOpen && (
+                    <div className="pl-4 space-y-1 transition duration-200">
+                      {item.subItems.map((sub: any) => {
+                        const isSubActive = pathname === sub.href;
+                        return (
+                          <Link
+                            key={sub.name}
+                            href={sub.href}
+                            onClick={onClose}
+                            className={`flex items-center gap-2 rounded-lg pl-6 pr-4 py-2 text-sm font-medium transition ${
+                              isSubActive
+                                ? "text-primary font-bold bg-zinc-50 border-l-2 border-primary"
+                                : "text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50/50"
+                            }`}
+                          >
+                            {sub.name}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            }
+
+            const isActive = pathname === item.href;
             return (
               <Link
                 key={item.name}
-                href={item.href}
+                href={item.href || "#"}
+                onClick={onClose}
                 className={`flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium transition ${
                   isActive
                     ? "bg-primary text-white shadow-sm"
@@ -177,7 +262,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         </nav>
 
         {/* Sidebar Footer (Settings & Logout) */}
-        <div className="border-t border-zinc-200 p-4 space-y-1">
+        <div className="border-t border-zinc-200 px-4 py-2 space-y-1">
           <Link
             href="/dashboard/pengaturan"
             className={`flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium transition ${

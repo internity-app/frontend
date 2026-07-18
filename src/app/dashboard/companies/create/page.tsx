@@ -27,9 +27,17 @@ export default function CreateCompanyPage() {
   const [studentQuota, setStudentQuota] = useState(0);
   const [partnershipStatus, setPartnershipStatus] = useState("Active");
 
-  // Company Contact (Supervisor) Fields
+  // Company Contact (Supervisor) Mode & Fields
+  const [createContactMode, setCreateContactMode] = useState<"existing" | "new">("existing");
   const [selectedUserId, setSelectedUserId] = useState<string>("");
   const [contactPosition, setContactPosition] = useState("Supervisor Pusat");
+
+  // Inline User Creation Fields
+  const [newUserFullName, setNewUserFullName] = useState("");
+  const [newUserEmail, setNewUserEmail] = useState("");
+  const [newUserUsername, setNewUserUsername] = useState("");
+  const [newUserPassword, setNewUserPassword] = useState("");
+  const [newUserPhone, setNewUserPhone] = useState("");
 
   const [alertConfig, setAlertConfig] = useState<any>({
     isOpen: false,
@@ -93,6 +101,26 @@ export default function CreateCompanyPage() {
       return;
     }
 
+    // Validate inline user creation if mode is 'new'
+    if (createContactMode === "new") {
+      if (!newUserFullName.trim()) {
+        showAlert("Validasi Gagal", "Nama Lengkap narahubung wajib diisi.");
+        return;
+      }
+      if (!newUserEmail.trim()) {
+        showAlert("Validasi Gagal", "Email narahubung wajib diisi.");
+        return;
+      }
+      if (!newUserUsername.trim()) {
+        showAlert("Validasi Gagal", "Username narahubung wajib diisi.");
+        return;
+      }
+      if (!newUserPassword || newUserPassword.length < 8) {
+        showAlert("Validasi Gagal", "Kata sandi narahubung minimal 8 karakter.");
+        return;
+      }
+    }
+
     try {
       const companyPayload = {
         name: name.trim(),
@@ -103,14 +131,26 @@ export default function CreateCompanyPage() {
         partnership_status: partnershipStatus
       };
 
-      const contactPayload = selectedUserId ? {
+      const contactPayload = createContactMode === "existing" && selectedUserId ? {
         user_id: Number(selectedUserId),
+        position: contactPosition.trim() || "Supervisor Pusat"
+      } : {
+        position: contactPosition.trim() || "Supervisor Pusat"
+      };
+
+      const newContactUserPayload = createContactMode === "new" ? {
+        username: newUserUsername.trim().toLowerCase(),
+        full_name: newUserFullName.trim(),
+        email: newUserEmail.trim(),
+        phone_number: newUserPhone.trim() || null,
+        password: newUserPassword,
         position: contactPosition.trim() || "Supervisor Pusat"
       } : undefined;
 
       await createCompanyMutation.mutateAsync({
         company: companyPayload,
-        contact: contactPayload
+        contact: contactPayload,
+        newContactUser: newContactUserPayload
       });
 
       sessionStorage.setItem("alert_message_success", `Mitra perusahaan '${name.trim()}' berhasil didaftarkan!`);
@@ -250,46 +290,162 @@ export default function CreateCompanyPage() {
             <div className="flex items-center gap-2 border-b border-zinc-100 pb-2">
               <User size={16} className="text-primary" />
               <h4 className="text-sm font-bold text-zinc-950 uppercase tracking-wider">
-                2. Kontak Hubungan Industri (Supervisor Pusat)
+                2. Narahubung / Admin Perusahaan Mitra
               </h4>
             </div>
 
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              {/* Pilih User Kontak */}
-              <div className="space-y-1.5">
-                <label className="text-sm font-bold text-zinc-950">Pilih User Kontak Perusahaan</label>
-                <select
-                  value={selectedUserId}
-                  onChange={(e) => setSelectedUserId(e.target.value)}
-                  className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer font-medium"
-                >
-                  <option value="">-- Pilih User (Opsional) --</option>
-                  {companyUsers.map((u: any) => (
-                    <option key={u.id} value={u.id}>
-                      {u.full_name} ({u.email || u.username})
-                    </option>
-                  ))}
-                </select>
-                <p className="text-xs text-zinc-500 leading-normal">
-                  User dengan role Industri yang bertindak sebagai narahubung utama.
-                </p>
-              </div>
-
-              {/* Jabatan / Posisi Kontak */}
-              <div className="space-y-1.5">
-                <label className="text-sm font-bold text-zinc-950">Jabatan Kontak <span className="text-red-500">*</span></label>
-                <select
-                  value={contactPosition}
-                  onChange={(e) => setContactPosition(e.target.value)}
-                  disabled={!selectedUserId}
-                  className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer disabled:bg-zinc-50 disabled:text-zinc-400 font-semibold"
-                >
-                  <option value="Supervisor Pusat">Supervisor Pusat</option>
-                  <option value="HRD">HRD</option>
-                  <option value="Direktur">Direktur</option>
-                </select>
-              </div>
+            {/* Segmented Control Toggle Mode */}
+            <div className="bg-zinc-100 p-1 rounded-lg border border-zinc-200 flex max-w-md w-full shadow-inner gap-1 mb-4">
+              <button
+                type="button"
+                onClick={() => setCreateContactMode("existing")}
+                className={`flex-1 py-1.5 text-xs font-bold rounded-md transition flex items-center justify-center gap-1.5 cursor-pointer ${
+                  createContactMode === "existing"
+                    ? "bg-white text-zinc-950 shadow-xs border border-zinc-200/50"
+                    : "text-zinc-500 hover:text-zinc-900"
+                }`}
+              >
+                Pilih User Terdaftar
+              </button>
+              <button
+                type="button"
+                onClick={() => setCreateContactMode("new")}
+                className={`flex-1 py-1.5 text-xs font-bold rounded-md transition flex items-center justify-center gap-1.5 cursor-pointer ${
+                  createContactMode === "new"
+                    ? "bg-white text-zinc-950 shadow-xs border border-zinc-200/50"
+                    : "text-zinc-500 hover:text-zinc-900"
+                }`}
+              >
+                Buat Akun Narahubung Baru
+              </button>
             </div>
+
+            {createContactMode === "existing" ? (
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                {/* Pilih User Kontak */}
+                <div className="space-y-1.5">
+                  <label className="text-sm font-bold text-zinc-950">Pilih User Kontak Perusahaan</label>
+                  <select
+                    value={selectedUserId}
+                    onChange={(e) => setSelectedUserId(e.target.value)}
+                    className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer font-medium"
+                  >
+                    <option value="">-- Pilih User (Opsional) --</option>
+                    {companyUsers.map((u: any) => (
+                      <option key={u.id} value={u.id}>
+                        {u.full_name} ({u.email || u.username})
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-xs text-zinc-500 leading-normal">
+                    Pilih akun pengguna yang sudah terdaftar di sistem dengan role Admin Perusahaan.
+                  </p>
+                </div>
+
+                {/* Jabatan / Posisi Kontak */}
+                <div className="space-y-1.5">
+                  <label className="text-sm font-bold text-zinc-950">Jabatan Kontak <span className="text-red-500">*</span></label>
+                  <select
+                    value={contactPosition}
+                    onChange={(e) => setContactPosition(e.target.value)}
+                    disabled={!selectedUserId}
+                    className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer disabled:bg-zinc-50 disabled:text-zinc-400 font-semibold"
+                  >
+                    <option value="Supervisor Pusat">Supervisor Pusat</option>
+                    <option value="HRD">HRD</option>
+                    <option value="Direktur">Direktur</option>
+                  </select>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="bg-zinc-50 p-4 border border-zinc-200 rounded-lg text-sm text-zinc-600 font-semibold leading-relaxed">
+                  Akun narahubung baru ini akan otomatis dibuat dan diberikan role akses <strong className="text-zinc-900">Admin Pembimbing Perusahaan</strong>.
+                </div>
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                  {/* Nama Lengkap */}
+                  <div className="space-y-1.5">
+                    <label className="text-sm font-bold text-zinc-950">Nama Lengkap Narahubung <span className="text-red-500">*</span></label>
+                    <input
+                      type="text"
+                      value={newUserFullName}
+                      onChange={(e) => {
+                        setNewUserFullName(e.target.value);
+                        // Auto populate email prefix as username suggestion if username is empty
+                        if (!newUserUsername) {
+                          const suggested = e.target.value.toLowerCase().replace(/[^a-z0-9]/g, "").substring(0, 15);
+                          setNewUserUsername(suggested);
+                        }
+                      }}
+                      placeholder="cth. Budi Setiawan"
+                      className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition"
+                    />
+                  </div>
+
+                  {/* Email */}
+                  <div className="space-y-1.5">
+                    <label className="text-sm font-bold text-zinc-950">Email Akun <span className="text-red-500">*</span></label>
+                    <input
+                      type="email"
+                      value={newUserEmail}
+                      onChange={(e) => setNewUserEmail(e.target.value)}
+                      placeholder="cth. budi@perusahaan.com"
+                      className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition font-mono"
+                    />
+                  </div>
+
+                  {/* Username */}
+                  <div className="space-y-1.5">
+                    <label className="text-sm font-bold text-zinc-950">Username Akun <span className="text-red-500">*</span></label>
+                    <input
+                      type="text"
+                      value={newUserUsername}
+                      onChange={(e) => setNewUserUsername(e.target.value.replace(/[^a-zA-Z0-9_.-]/g, "").toLowerCase())}
+                      placeholder="cth. budi_solusindo"
+                      className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition font-semibold"
+                    />
+                  </div>
+
+                  {/* Password */}
+                  <div className="space-y-1.5">
+                    <label className="text-sm font-bold text-zinc-950">Kata Sandi Akun <span className="text-red-500">*</span></label>
+                    <input
+                      type="password"
+                      value={newUserPassword}
+                      onChange={(e) => setNewUserPassword(e.target.value)}
+                      placeholder="Minimal 8 karakter"
+                      className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition"
+                    />
+                  </div>
+
+                  {/* Nomor Telepon */}
+                  <div className="space-y-1.5">
+                    <label className="text-sm font-bold text-zinc-950">Nomor Telepon (Opsional)</label>
+                    <input
+                      type="tel"
+                      value={newUserPhone}
+                      onChange={(e) => setNewUserPhone(e.target.value)}
+                      placeholder="cth. 0812xxxxxxxx"
+                      className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition"
+                    />
+                  </div>
+
+                  {/* Jabatan / Posisi Kontak */}
+                  <div className="space-y-1.5">
+                    <label className="text-sm font-bold text-zinc-950">Jabatan Kontak <span className="text-red-500">*</span></label>
+                    <select
+                      value={contactPosition}
+                      onChange={(e) => setContactPosition(e.target.value)}
+                      className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer font-semibold"
+                    >
+                      <option value="Supervisor Pusat">Supervisor Pusat</option>
+                      <option value="HRD">HRD</option>
+                      <option value="Direktur">Direktur</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Form Actions */}

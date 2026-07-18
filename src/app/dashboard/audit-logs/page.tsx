@@ -5,7 +5,7 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { useAuditLogsQuery, useLoginHistoriesQuery } from "@/hooks/queries/useAuditQueries";
 import { 
   Table, 
   TableHeader, 
@@ -43,19 +43,8 @@ export default function AuditLogsPage() {
   const [errorMsg, setErrorMsg] = useState("");
 
   // Pagination States
-  const [auditPagination, setAuditPagination] = useState<any>({
-    current_page: 1,
-    last_page: 1,
-    total: 0,
-    per_page: 25
-  });
-
-  const [loginPagination, setLoginPagination] = useState<any>({
-    current_page: 1,
-    last_page: 1,
-    total: 0,
-    per_page: 25
-  });
+  const [auditPage, setAuditPage] = useState(1);
+  const [loginPage, setLoginPage] = useState(1);
 
   // Filter States
   const [searchValue, setSearchValue] = useState("");
@@ -97,87 +86,54 @@ export default function AuditLogsPage() {
 
   // 1. Fetch Audit Logs
   const { 
-    data: logs = [], 
+    data: auditQueryResult, 
     isLoading: isAuditLoading,
-    refetch: refetchAuditLogs
-  } = useQuery({
-    queryKey: ["auditLogs", debouncedSearch, filterAction, perPage, auditPagination.current_page],
-    queryFn: async () => {
-      setErrorMsg("");
-      const params: any = {
-        page: auditPagination.current_page,
-        per_page: perPage
-      };
+    refetch: refetchAuditLogs,
+    isError: isAuditError,
+    error: auditQueryError
+  } = useAuditLogsQuery(
+    auditPage,
+    perPage,
+    debouncedSearch,
+    filterAction,
+    !authLoading && activeTab === "audit"
+  );
 
-      if (debouncedSearch.trim()) {
-        const queryTerm = debouncedSearch.trim();
-        if (/^\d+$/.test(queryTerm)) {
-          params.user_id = queryTerm;
-        } else {
-          params.table_name = queryTerm;
-        }
-      }
-
-      if (filterAction) {
-        params.action = filterAction;
-      }
-
-      try {
-        const res = await api.get("/v1/system/audit-logs", { params });
-        setAuditPagination({
-          current_page: res.data.current_page || 1,
-          last_page: res.data.last_page || 1,
-          total: res.data.total || 0,
-          per_page: res.data.per_page || 25
-        });
-        return res.data.data || [];
-      } catch (err: any) {
-        console.error("Gagal memuat audit logs:", err);
-        const errorText = err.response?.data?.message || "Gagal memuat jejak audit dari server (500).";
-        setErrorMsg(
-          `${errorText} Hal ini disebabkan oleh kesalahan izin file (Permission Denied pada laravel.log) di server remote backend saat mencoba menulis log exception.`
-        );
-        return [];
-      }
-    },
-    enabled: !authLoading && activeTab === "audit"
-  });
+  const logs = auditQueryResult?.data || [];
+  const auditPagination = auditQueryResult?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: perPage };
 
   // 2. Fetch Login Histories
   const { 
-    data: loginHistories = [], 
+    data: loginQueryResult, 
     isLoading: isLoginLoading,
-    refetch: refetchLoginHistories
-  } = useQuery({
-    queryKey: ["loginHistories", debouncedSearch, perPage, loginPagination.current_page],
-    queryFn: async () => {
+    refetch: refetchLoginHistories,
+    isError: isLoginError,
+    error: loginQueryError
+  } = useLoginHistoriesQuery(
+    loginPage,
+    perPage,
+    debouncedSearch,
+    !authLoading && activeTab === "login"
+  );
+
+  const loginHistories = loginQueryResult?.data || [];
+  const loginPagination = loginQueryResult?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: perPage };
+
+  useEffect(() => {
+    if (isAuditError && auditQueryError) {
+      const err: any = auditQueryError;
+      const errorText = err.response?.data?.message || "Gagal memuat jejak audit dari server (500).";
+      setErrorMsg(
+        `${errorText} Hal ini disebabkan oleh kesalahan izin file (Permission Denied pada laravel.log) di server remote backend saat mencoba menulis log exception.`
+      );
+    } else if (isLoginError && loginQueryError) {
+      const err: any = loginQueryError;
+      setErrorMsg(err.response?.data?.message || "Gagal memuat riwayat login dari server.");
+    } else {
       setErrorMsg("");
-      const params: any = {
-        page: loginPagination.current_page,
-        per_page: perPage
-      };
+    }
+  }, [isAuditError, auditQueryError, isLoginError, loginQueryError]);
 
-      if (debouncedSearch.trim()) {
-        params.search = debouncedSearch.trim();
-      }
-
-      try {
-        const res = await api.get("/v1/system/login-histories", { params });
-        setLoginPagination({
-          current_page: res.data.current_page || 1,
-          last_page: res.data.last_page || 1,
-          total: res.data.total || 0,
-          per_page: res.data.per_page || 25
-        });
-        return res.data.data || [];
-      } catch (err: any) {
-        console.error("Gagal memuat riwayat login:", err);
-        setErrorMsg(err.response?.data?.message || "Gagal memuat riwayat login dari server.");
-        return [];
-      }
-    },
-    enabled: !authLoading && activeTab === "login"
-  });
 
   const getActionBadgeClass = (action: string) => {
     const act = action.toLowerCase();
@@ -473,7 +429,7 @@ export default function AuditLogsPage() {
                 total={auditPagination.total}
                 per_page={auditPagination.per_page}
                 dataCount={logs.length}
-                onPageChange={(page: number) => setAuditPagination((prev: any) => ({ ...prev, current_page: page }))}
+                onPageChange={setAuditPage}
                 isLoading={isLoading}
               />
             </div>
@@ -590,7 +546,7 @@ export default function AuditLogsPage() {
               total={loginPagination.total}
               per_page={loginPagination.per_page}
               dataCount={loginHistories.length}
-              onPageChange={(page: number) => setLoginPagination((prev: any) => ({ ...prev, current_page: page }))}
+              onPageChange={setLoginPage}
               isLoading={isLoading}
             />
           </div>

@@ -1,0 +1,543 @@
+"use client";
+
+import React, { useState, useEffect, useMemo } from "react";
+import { useAuth } from "@/context/AuthContext";
+import { useLayout } from "@/context/LayoutContext";
+import { useRouter } from "next/navigation";
+import { 
+  FileSpreadsheet, 
+  Printer, 
+  Search, 
+  Calendar, 
+  ChevronLeft, 
+  ChevronRight, 
+  RefreshCw,
+  Info,
+  Filter,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
+  FileText
+} from "lucide-react";
+import { api } from "@/lib/api";
+import { useQueryClient } from "@tanstack/react-query";
+import { useDailyReportReportQuery } from "@/hooks/queries/useReportQueries";
+import { useAllMajorsQuery, useAllClassesQuery } from "@/hooks/queries/useClassQueries";
+import { useDebounce } from "@/hooks/useDebounce";
+import Button from "@/components/ui/Button";
+import Badge from "@/components/ui/Badge";
+import Toast from "@/components/ui/Toast";
+import Select from "@/components/ui/Select";
+
+export default function JournalReportPage() {
+  const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
+  const { setHeaderTitle } = useLayout();
+  const router = useRouter();
+  const queryClient = useQueryClient();
+
+  // Filter States
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [selectedMajorId, setSelectedMajorId] = useState("");
+  const [selectedClassId, setSelectedClassId] = useState("");
+  const [selectedStatus, setSelectedStatus] = useState("");
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 300);
+  const [page, setPage] = useState(1);
+
+  // Toast notifications state
+  const [toast, setToast] = useState({ 
+    open: false, 
+    title: "", 
+    msg: "", 
+    type: "success" as "success" | "info" | "error" 
+  });
+
+  const isAuthorized = !authLoading && (
+    hasRole("Super Admin") || 
+    hasRole("Hubin") || 
+    hasRole("Kaprog/Kaprodi") || 
+    hasRole("Wali Kelas") || 
+    hasRole("Pembimbing Sekolah") || 
+    hasPermission("rekap-daily-reports:read")
+  );
+
+  // Guard access
+  useEffect(() => {
+    if (!authLoading && !isAuthorized) {
+      router.push("/dashboard");
+    }
+  }, [authLoading, isAuthorized, router]);
+
+  // Set page header title
+  useEffect(() => {
+    setHeaderTitle("Rekap Laporan Jurnal Harian");
+    return () => setHeaderTitle("");
+  }, [setHeaderTitle]);
+
+  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
+    setToast({ open: true, title, msg, type });
+  };
+
+  // Fetch static data (Majors, Classes) using TanStack Query
+  const { data: allMajors = [], isLoading: isMajorsLoading } = useAllMajorsQuery(!authLoading);
+  const { data: allClassesResult, isLoading: isClassesLoading } = useAllClassesQuery(!authLoading);
+
+  const allClasses = allClassesResult?.data || allClassesResult || [];
+
+  // Filter classes based on selected major
+  const filteredClassesList = useMemo(() => {
+    if (!selectedMajorId) return allClasses;
+    return allClasses.filter((c: any) => String(c.major?.id) === selectedMajorId);
+  }, [allClasses, selectedMajorId]);
+
+  // Fetch Daily Report List using TanStack Query
+  const apiFilters = useMemo(() => {
+    const filters: any = {};
+    if (startDate) filters.start_date = startDate;
+    if (endDate) filters.end_date = endDate;
+    if (selectedClassId) filters.class_id = selectedClassId;
+    if (selectedMajorId) filters.major_id = selectedMajorId;
+    if (selectedStatus) filters.report_status = selectedStatus;
+    if (debouncedSearch.trim()) filters.search = debouncedSearch.trim();
+    return filters;
+  }, [startDate, endDate, selectedClassId, selectedMajorId, selectedStatus, debouncedSearch]);
+
+  const { 
+    data: reportResult = { data: [], meta: { current_page: 1, last_page: 1, total: 0 } }, 
+    isLoading: isReportLoading, 
+    refetch 
+  } = useDailyReportReportQuery(
+    apiFilters,
+    page,
+    15,
+    !authLoading
+  );
+
+  const reports = reportResult?.data || [];
+  const pagination = reportResult?.meta || { current_page: 1, last_page: 1, total: 0 };
+
+  // Reset page when filters change
+  useEffect(() => {
+    setPage(1);
+  }, [startDate, endDate, selectedMajorId, selectedClassId, selectedStatus, debouncedSearch]);
+
+  const handlePageChange = (newPage: number) => {
+    if (newPage >= 1 && newPage <= pagination.last_page) {
+      setPage(newPage);
+    }
+  };
+
+  // CSV Export Handler
+  const handleExportCSV = () => {
+    if (reports.length === 0) {
+      showToast("Ekspor Gagal", "Tidak ada data jurnal untuk diekspor.", "error");
+      return;
+    }
+
+    // Define columns
+    const headers = [
+      "Tanggal Jurnal",
+      "Nama Siswa",
+      "Kelas",
+      "Kompetensi Keahlian",
+      "Mitra Perusahaan",
+      "Deskripsi Pekerjaan / Aktivitas",
+      "Status Verifikasi"
+    ];
+
+    const rows = reports.map((item: any) => {
+      const placement = item.internship_placement || item.placement || {};
+      const studentName = placement.student?.user?.full_name || item.student?.user?.full_name || "-";
+      const className = placement.student?.class?.name || item.student?.class?.name || "-";
+      const majorName = placement.student?.class?.major?.name || item.student?.class?.major?.name || "-";
+      const companyName = placement.company?.name || item.company?.name || "-";
+
+      return [
+        item.report_date ? new Date(item.report_date).toLocaleDateString("id-ID") : "-",
+        studentName,
+        className,
+        majorName,
+        companyName,
+        item.work_description || "-",
+        item.report_status || "-"
+      ];
+    });
+
+    const csvContent = [
+      headers.join(","),
+      ...rows.map((e: any[]) => e.map((val: any) => `"${String(val).replace(/"/g, '""')}"`).join(","))
+    ].join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `Rekap_Jurnal_Harian_Siswa_${new Date().toISOString().slice(0,10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    showToast("Ekspor Sukses", "Berkas rekapitulasi jurnal harian (.csv) berhasil diunduh.", "success");
+  };
+
+  // Print Handler
+  const handlePrint = () => {
+    window.print();
+  };
+
+  const isLoading = authLoading;
+
+  if (isLoading) {
+    return (
+      <div className="flex h-[50vh] flex-col items-center justify-center space-y-3">
+        <RefreshCw size={28} className="text-zinc-400 animate-spin" />
+        <span className="text-sm font-bold text-zinc-500">Memuat profil...</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6 animate-in fade-in duration-200">
+      <Toast
+        isOpen={toast.open}
+        title={toast.title}
+        message={toast.msg}
+        type={toast.type}
+        onClose={() => setToast(prev => ({ ...prev, open: false }))}
+        duration={2000}
+      />
+
+      {/* CSS print overrides to format full print screen nicely */}
+      <style jsx global>{`
+        @media print {
+          body {
+            background: white !important;
+            color: black !important;
+          }
+          aside, nav, header, button, .no-print {
+            display: none !important;
+          }
+          .print-full-width {
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
+          }
+          table {
+            border-collapse: collapse !important;
+            width: 100% !important;
+          }
+          th, td {
+            border: 1px solid #d4d4d8 !important;
+            padding: 6px !important;
+            font-size: 11px !important;
+          }
+        }
+      `}</style>
+
+      {/* SubpageHeader & Export Actions */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white border border-zinc-200 p-5 rounded-lg shadow-sm print-full-width">
+        <div className="space-y-1">
+          <h2 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
+            <FileText size={24} className="text-primary" />
+            Rekap Jurnal Harian Siswa
+          </h2>
+          <p className="text-sm text-zinc-500 leading-normal">
+            Laporan rekapitulasi massal aktivitas pekerjaan harian siswa magang.
+          </p>
+        </div>
+        <div className="flex items-center gap-2.5 self-start sm:self-auto no-print">
+          <Button
+            variant="outline"
+            onClick={handlePrint}
+            className="flex items-center gap-2"
+          >
+            <Printer size={16} />
+            Cetak PDF
+          </Button>
+          <Button
+            variant="solid"
+            onClick={handleExportCSV}
+            className="flex items-center gap-2"
+          >
+            <FileSpreadsheet size={16} />
+            Ekspor Excel
+          </Button>
+        </div>
+      </div>
+
+      {/* Info Warning Banner */}
+      <div className="bg-zinc-50 border border-zinc-200 p-4 rounded-lg flex items-start gap-3 print-full-width">
+        <Info size={20} className="text-zinc-500 shrink-0 mt-0.5" />
+        <div className="space-y-1">
+          <h4 className="text-sm font-bold text-zinc-900">Catatan Batasan Akses Jurnal</h4>
+          <p className="text-sm text-zinc-600 leading-relaxed">
+            Data pelaporan aktivitas pekerjaan harian ini bersifat rahasia. Hanya civitas sekolah terdaftar serta perwakilan instansi masing-masing yang berhak mengakses guna melakukan pengawasan pelaksanaan PKL.
+          </p>
+        </div>
+      </div>
+
+      {/* Filters Form Card */}
+      <div className="bg-white border border-zinc-200 p-5 rounded-lg shadow-sm space-y-4 no-print">
+        <div className="flex items-center gap-2 border-b border-zinc-100 pb-2">
+          <Filter size={16} className="text-primary" />
+          <h4 className="text-sm font-bold text-zinc-950 uppercase tracking-wider">
+            Filter Data Rekapitulasi Jurnal Harian
+          </h4>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Rentang Tanggal Mulai */}
+          <div className="space-y-1.5">
+            <label className="text-sm font-bold text-zinc-700 flex items-center gap-1"><Calendar size={14} /> Tanggal Awal</label>
+            <input
+              type="date"
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+              className="w-full rounded-md border border-zinc-200 px-3 py-2 text-sm md:text-base text-zinc-900 outline-none focus:border-zinc-500 transition"
+            />
+          </div>
+
+          {/* Rentang Tanggal Akhir */}
+          <div className="space-y-1.5">
+            <label className="text-sm font-bold text-zinc-700 flex items-center gap-1"><Calendar size={14} /> Tanggal Akhir</label>
+            <input
+              type="date"
+              value={endDate}
+              onChange={(e) => setEndDate(e.target.value)}
+              className="w-full rounded-md border border-zinc-200 px-3 py-2 text-sm md:text-base text-zinc-900 outline-none focus:border-zinc-500 transition"
+            />
+          </div>
+
+          {/* Filter Jurusan */}
+          <div className="space-y-1.5">
+            <label className="text-sm font-bold text-zinc-700">Kompetensi Keahlian (Jurusan)</label>
+            <select
+              value={selectedMajorId}
+              onChange={(e) => {
+                setSelectedMajorId(e.target.value);
+                setSelectedClassId(""); // Reset class
+              }}
+              className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2.5 text-sm md:text-base text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer"
+            >
+              <option value="">Semua Jurusan</option>
+              {allMajors.map((m: any) => (
+                <option key={m.id} value={m.id}>{m.name}</option>
+              ))}
+            </select>
+          </div>
+
+          {/* Filter Kelas */}
+          <div className="space-y-1.5">
+            <label className="text-sm font-bold text-zinc-700">Rombel Kelas</label>
+            <select
+              value={selectedClassId}
+              onChange={(e) => setSelectedClassId(e.target.value)}
+              className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2.5 text-sm md:text-base text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer"
+            >
+              <option value="">Semua Kelas</option>
+              {filteredClassesList.map((c: any) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 pt-2">
+          {/* Status Jurnal */}
+          <Select
+            label="Status Verifikasi Jurnal"
+            id="filter_status"
+            value={selectedStatus}
+            onChange={(e) => setSelectedStatus(e.target.value)}
+            options={[
+              { value: "", label: "Semua Status" },
+              { value: "Submitted", label: "Pending Validasi" },
+              { value: "Approved", label: "Disetujui" },
+              { value: "Revision", label: "Perlu Revisi" },
+              { value: "Rejected", label: "Ditolak" }
+            ]}
+          />
+
+          {/* Input Pencarian */}
+          <div className="space-y-1.5">
+            <label className="text-sm font-bold text-zinc-700">Nama Siswa / Deskripsi Pekerjaan</label>
+            <div className="relative">
+              <Search className="absolute left-3 top-3.5 h-4 w-4 text-zinc-400" />
+              <input
+                type="text"
+                placeholder="Cari berdasarkan kata kunci..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full pl-10 pr-4 py-2.5 border border-zinc-200 rounded-lg text-sm md:text-base bg-white placeholder-zinc-400 outline-none focus:border-zinc-500 transition"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Reports Print Header (Visible only when printing) */}
+      <div className="hidden print:block text-center space-y-2 pb-6 border-b border-zinc-200">
+        <h1 className="text-xl font-bold uppercase tracking-tight">LAPORAN REKAPITULASI JURNAL HARIAN SISWA PKL</h1>
+        <p className="text-sm text-zinc-600 font-semibold">
+          Periode: {startDate ? startDate : "Awal"} s/d {endDate ? endDate : "Akhir"}
+        </p>
+      </div>
+
+      {/* Main Table Card */}
+      <div className="bg-white border border-zinc-200 rounded-lg shadow-sm overflow-hidden print-full-width relative">
+        {isReportLoading && (
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[1px] transition-all">
+            <RefreshCw size={24} className="text-zinc-500 animate-spin" />
+          </div>
+        )}
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm md:text-base text-zinc-900">
+            <thead className="bg-zinc-50 border-b border-zinc-200">
+              <tr>
+                <th className="px-5 py-4 font-bold text-zinc-700 text-sm">No</th>
+                <th className="px-5 py-4 font-bold text-zinc-700 text-sm">Siswa</th>
+                <th className="px-5 py-4 font-bold text-zinc-700 text-sm">Perusahaan</th>
+                <th className="px-5 py-4 font-bold text-zinc-700 text-sm">Tanggal Jurnal</th>
+                <th className="px-5 py-4 font-bold text-zinc-700 text-sm">Deskripsi Aktivitas Pekerjaan</th>
+                <th className="px-5 py-4 font-bold text-zinc-700 text-sm text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-200">
+              {reports.map((item: any, index: number) => {
+                const placement = item.internship_placement || item.placement || {};
+                const studentName = placement.student?.user?.full_name || item.student?.user?.full_name || "-";
+                const className = placement.student?.class?.name || item.student?.class?.name || "-";
+                const companyName = placement.company?.name || item.company?.name || "-";
+                
+                const formattedDate = item.report_date 
+                  ? new Date(item.report_date).toLocaleDateString("id-ID", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric"
+                    })
+                  : "-";
+
+                // Format status
+                const statusConfig: any = {
+                  Submitted: { label: "Pending", variant: "warning" },
+                  Approved: { label: "Disetujui", variant: "success" },
+                  Revision: { label: "Revisi", variant: "neutral" },
+                  Rejected: { label: "Ditolak", variant: "danger" }
+                };
+                const statusMeta = statusConfig[item.report_status] || { label: item.report_status || "-", variant: "neutral" };
+
+                return (
+                  <tr key={item.id} className="hover:bg-zinc-50/50 transition">
+                    <td className="px-5 py-4 text-sm font-semibold">{((page - 1) * 15) + index + 1}</td>
+                    <td className="px-5 py-4">
+                      <div className="space-y-0.5">
+                        <div className="text-sm font-bold text-zinc-950">
+                          {studentName}
+                        </div>
+                        <div className="text-sm text-zinc-500 font-semibold">
+                          {className}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-5 py-4 text-sm font-semibold text-zinc-900">
+                      {companyName}
+                    </td>
+                    <td className="px-5 py-4 text-sm font-semibold text-zinc-600">
+                      {formattedDate}
+                    </td>
+                    <td className="px-5 py-4 text-sm text-zinc-700 leading-relaxed max-w-sm whitespace-pre-wrap font-medium">
+                      {item.work_description || "-"}
+                    </td>
+                    <td className="px-5 py-4 text-center">
+                      <Badge variant={statusMeta.variant}>
+                        <span className="flex items-center gap-1">
+                          {item.report_status === "Approved" && <CheckCircle2 size={12} />}
+                          {item.report_status === "Submitted" && <Clock size={12} />}
+                          {item.report_status === "Rejected" && <AlertCircle size={12} />}
+                          {statusMeta.label}
+                        </span>
+                      </Badge>
+                    </td>
+                  </tr>
+                );
+              })}
+              {reports.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="text-center py-10 text-sm text-zinc-500 font-semibold">
+                    Tidak ada data rekapitulasi jurnal harian yang terdeteksi.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Pagination bar */}
+        {pagination.last_page > 1 && (
+          <div className="flex items-center justify-between border-t border-zinc-200 bg-white px-5 py-4 no-print">
+            <div className="flex flex-1 justify-between sm:hidden">
+              <Button
+                variant="outline"
+                disabled={page <= 1}
+                onClick={() => handlePageChange(page - 1)}
+              >
+                Sebelumnya
+              </Button>
+              <Button
+                variant="outline"
+                disabled={page >= pagination.last_page}
+                onClick={() => handlePageChange(page + 1)}
+              >
+                Selanjutnya
+              </Button>
+            </div>
+            <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
+              <div>
+                <p className="text-sm text-zinc-700 font-semibold leading-relaxed">
+                  Menampilkan halaman <span className="font-bold text-zinc-900">{page}</span> dari{" "}
+                  <span className="font-bold text-zinc-900">{pagination.last_page}</span> (Total{" "}
+                  <span className="font-bold text-zinc-900">{pagination.total}</span> data)
+                </p>
+              </div>
+              <div>
+                <nav className="isolate inline-flex -space-x-px rounded-md shadow-xs bg-white" aria-label="Pagination">
+                  <button
+                    onClick={() => handlePageChange(page - 1)}
+                    disabled={page <= 1}
+                    className="relative inline-flex items-center rounded-l-md px-2.5 py-2 text-zinc-400 border border-zinc-200 hover:bg-zinc-50 disabled:bg-zinc-50 disabled:text-zinc-300 transition cursor-pointer"
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+                  {Array.from({ length: pagination.last_page }, (_, i) => i + 1).map((pNum) => (
+                    <button
+                      key={pNum}
+                      onClick={() => handlePageChange(pNum)}
+                      className={`relative inline-flex items-center px-4 py-2 text-sm font-bold border border-zinc-200 cursor-pointer ${
+                        pNum === page
+                          ? "z-10 bg-primary border-primary text-white"
+                          : "text-zinc-600 hover:bg-zinc-50 bg-white"
+                      }`}
+                    >
+                      {pNum}
+                    </button>
+                  ))}
+                  <button
+                    onClick={() => handlePageChange(page + 1)}
+                    disabled={page >= pagination.last_page}
+                    className="relative inline-flex items-center rounded-r-md px-2.5 py-2 text-zinc-400 border border-zinc-200 hover:bg-zinc-50 disabled:bg-zinc-50 disabled:text-zinc-300 transition cursor-pointer"
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                </nav>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

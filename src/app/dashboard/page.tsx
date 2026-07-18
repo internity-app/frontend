@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { 
   Calendar, 
@@ -12,7 +12,12 @@ import {
   MapPin, 
   Clock, 
   RefreshCw,
-  Building2
+  Building2,
+  CheckCircle2,
+  AlertCircle,
+  FileEdit,
+  TrendingUp,
+  Award
 } from "lucide-react";
 import StatCard from "@/components/ui/StatCard";
 import Link from "next/link";
@@ -21,6 +26,8 @@ import Link from "next/link";
 import { useAllAcademicYearsQuery, useAllInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
 import { useAllStudentsQuery, usePlacementsQuery, useAllCompaniesQuery } from "@/hooks/queries/usePlacementQueries";
 import { useSupervisorsQuery, useAllMajorsQuery, useAllClassesQuery } from "@/hooks/queries/useClassQueries";
+import { useDashboardQuery } from "@/hooks/queries/useDashboardQueries";
+import { useDailyReportReportQuery } from "@/hooks/queries/useReportQueries";
 
 // Import Company specific hooks
 import { 
@@ -96,6 +103,120 @@ export default function DashboardPage() {
   const { data: allMajors = [] } = useAllMajorsQuery(!authLoading && !isAdminPerusahaan);
   const { data: allClassesResult } = useAllClassesQuery(!authLoading && !isAdminPerusahaan);
   const allClasses = allClassesResult?.data || allClassesResult || [];
+
+  const isSuperAdmin = hasRole("Super Admin");
+  const isHubin = hasRole("Hubin");
+  const isKepalaSekolah = hasRole("Kepala Sekolah");
+  const isKaprog = hasRole("Kaprog/Kaprodi");
+  const isWaliKelas = hasRole("Wali Kelas");
+  const isPembimbing = hasRole("Pembimbing Sekolah");
+
+  const managedMajor = allMajors.find((m: any) => m.name === user?.profile?.major_name);
+  const managedClass = allClasses.find((c: any) => c.name === user?.profile?.class_name);
+
+  let scopeNote = "";
+  let filteredStudents = allStudents;
+  let filteredPlacements = allPlacements;
+
+  if (isSuperAdmin || isHubin || isKepalaSekolah) {
+    scopeNote = "Seluruh Sekolah";
+    filteredStudents = allStudents;
+    filteredPlacements = allPlacements;
+  } else if (isKaprog) {
+    scopeNote = managedMajor ? `Jurusan: ${managedMajor.name}` : "Jurusan Anda";
+    if (managedMajor) {
+      const managedClassIds = allClasses
+        .filter((c: any) => c.major?.id === managedMajor.id)
+        .map((c: any) => c.id);
+      filteredStudents = allStudents.filter((s: any) => managedClassIds.includes(s.class?.id));
+      filteredPlacements = allPlacements.filter((p: any) => p.student?.class && managedClassIds.includes(p.student.class.id));
+    } else {
+      filteredStudents = [];
+      filteredPlacements = [];
+    }
+  } else if (isWaliKelas) {
+    const className = user?.profile?.class_name;
+    scopeNote = className ? `Kelas: ${className}` : "Kelas Anda";
+    if (className) {
+      filteredStudents = allStudents.filter((s: any) => s.class?.name === className);
+      filteredPlacements = allPlacements.filter((p: any) => p.student?.class?.name === className);
+    } else {
+      filteredStudents = [];
+      filteredPlacements = [];
+    }
+  } else if (isPembimbing) {
+    const loggedInSupervisor = allSupervisors.find(
+      (s: any) =>
+        s.user_id === user?.id ||
+        s.user?.id === user?.id ||
+        (user?.profile?.nip && s.employee_number === user.profile.nip)
+    );
+    scopeNote = "Siswa Bimbingan";
+    if (loggedInSupervisor) {
+      const myPlacements = allPlacements.filter(
+        (p: any) => p.school_supervisor?.id === loggedInSupervisor.id || p.school_supervisor_id === loggedInSupervisor.id
+      );
+      const studentIds = myPlacements.map((p: any) => p.student?.id).filter(Boolean);
+      filteredStudents = allStudents.filter((s: any) => studentIds.includes(s.id));
+      filteredPlacements = myPlacements;
+    } else {
+      filteredStudents = [];
+      filteredPlacements = [];
+    }
+  }
+
+  // 1. Fetch dashboard data (attendance rate, etc.)
+  const { data: dashboardData } = useDashboardQuery(!authLoading && !isAdminPerusahaan);
+  const attendanceRate = dashboardData?.overall_attendance_rate ?? 100.0;
+
+  // 2. Fetch journal counts dynamically based on role
+  const journalFilters: any = {};
+  if (isKaprog && managedMajor) journalFilters.major_id = managedMajor.id;
+  if (isWaliKelas && managedClass) journalFilters.class_id = managedClass.id;
+
+  const isSchoolUser = !authLoading && !isAdminPerusahaan;
+  
+  const { data: pendingJournals } = useDailyReportReportQuery({ ...journalFilters, report_status: "Submitted" }, 1, 1, isSchoolUser);
+  const { data: approvedJournals } = useDailyReportReportQuery({ ...journalFilters, report_status: "Approved" }, 1, 1, isSchoolUser);
+  const { data: revisionJournals } = useDailyReportReportQuery({ ...journalFilters, report_status: "Revision" }, 1, 1, isSchoolUser);
+  const { data: rejectedJournals } = useDailyReportReportQuery({ ...journalFilters, report_status: "Rejected" }, 1, 1, isSchoolUser);
+
+  const pendingCount = pendingJournals?.meta?.total || 0;
+  const approvedCount = approvedJournals?.meta?.total || 0;
+  const revisionCount = revisionJournals?.meta?.total || 0;
+  const rejectedCount = rejectedJournals?.meta?.total || 0;
+  const totalJournalsCount = pendingCount + approvedCount + revisionCount + rejectedCount;
+
+  // 3. Compute top 5 company rankings client-side based on filteredPlacements
+  const companyRankings = useMemo(() => {
+    if (allCompanies.length === 0) return [];
+    
+    // Count placements per company
+    const counts: Record<number, number> = {};
+    filteredPlacements.forEach((p: any) => {
+      if (p.company?.id && p.status === "Active") {
+        counts[p.company.id] = (counts[p.company.id] || 0) + 1;
+      }
+    });
+
+    return allCompanies.map((c: any) => {
+      const activeCount = counts[c.id] || 0;
+      const quota = c.student_quota || 0;
+      const usedPercentage = quota > 0 ? Math.min(100, Math.round((activeCount / quota) * 100)) : 0;
+      return {
+        id: c.id,
+        name: c.name,
+        activeCount,
+        quota,
+        usedPercentage
+      };
+    })
+    .sort((a: any, b: any) => b.activeCount - a.activeCount || b.quota - a.quota)
+    .slice(0, 5); // top 5
+  }, [allCompanies, filteredPlacements]);
+
+  const activeStudentsCount = filteredStudents.filter((s: any) => s.status === "Active").length;
+  const activePlacementsCount = filteredPlacements.filter((p: any) => p.status === "Active").length;
 
   const isLoadingSchoolStats = isYearsLoading || isPeriodsLoading || isStudentsLoading || isCompaniesLoading || isPlacementsLoading;
 
@@ -280,67 +401,7 @@ export default function DashboardPage() {
     ? `${activeYearName} - ${activePeriodName}` 
     : "Tidak ada";
 
-  const isSuperAdmin = hasRole("Super Admin");
-  const isHubin = hasRole("Hubin");
-  const isKepalaSekolah = hasRole("Kepala Sekolah");
-  const isKaprog = hasRole("Kaprog/Kaprodi");
-  const isWaliKelas = hasRole("Wali Kelas");
-  const isPembimbing = hasRole("Pembimbing Sekolah");
-
-  let scopeNote = "";
-  let filteredStudents = allStudents;
-  let filteredPlacements = allPlacements;
-
-  if (isSuperAdmin || isHubin || isKepalaSekolah) {
-    scopeNote = "Seluruh Sekolah";
-    filteredStudents = allStudents;
-    filteredPlacements = allPlacements;
-  } else if (isKaprog) {
-    const managedMajor = allMajors.find((m: any) => m.name === user?.profile?.major_name);
-    scopeNote = managedMajor ? `Jurusan: ${managedMajor.name}` : "Jurusan Anda";
-    if (managedMajor) {
-      const managedClassIds = allClasses
-        .filter((c: any) => c.major?.id === managedMajor.id)
-        .map((c: any) => c.id);
-      filteredStudents = allStudents.filter((s: any) => managedClassIds.includes(s.class?.id));
-      filteredPlacements = allPlacements.filter((p: any) => p.student?.class && managedClassIds.includes(p.student.class.id));
-    } else {
-      filteredStudents = [];
-      filteredPlacements = [];
-    }
-  } else if (isWaliKelas) {
-    const className = user?.profile?.class_name;
-    scopeNote = className ? `Kelas: ${className}` : "Kelas Anda";
-    if (className) {
-      filteredStudents = allStudents.filter((s: any) => s.class?.name === className);
-      filteredPlacements = allPlacements.filter((p: any) => p.student?.class?.name === className);
-    } else {
-      filteredStudents = [];
-      filteredPlacements = [];
-    }
-  } else if (isPembimbing) {
-    const loggedInSupervisor = allSupervisors.find(
-      (s: any) =>
-        s.user_id === user?.id ||
-        s.user?.id === user?.id ||
-        (user?.profile?.nip && s.employee_number === user.profile.nip)
-    );
-    scopeNote = "Siswa Bimbingan";
-    if (loggedInSupervisor) {
-      const myPlacements = allPlacements.filter(
-        (p: any) => p.school_supervisor?.id === loggedInSupervisor.id || p.school_supervisor_id === loggedInSupervisor.id
-      );
-      const studentIds = myPlacements.map((p: any) => p.student?.id).filter(Boolean);
-      filteredStudents = allStudents.filter((s: any) => studentIds.includes(s.id));
-      filteredPlacements = myPlacements;
-    } else {
-      filteredStudents = [];
-      filteredPlacements = [];
-    }
-  }
-
-  const activeStudentsCount = filteredStudents.filter((s: any) => s.status === "Active").length;
-  const activePlacementsCount = filteredPlacements.filter((p: any) => p.status === "Active").length;
+  
 
   return (
     <div className="space-y-6">
@@ -432,6 +493,185 @@ export default function DashboardPage() {
               Rancang kriteria & aspek penilaian PKL spesifik berdasarkan Program Keahlian.
             </p>
           </Link>
+        </div>
+      </div>
+
+      {/* Analitik & Pemantauan Section */}
+      <div className="space-y-4 pt-4">
+        <h2 className="text-base md:text-lg font-bold text-zinc-900 tracking-tight">Analitik & Pemantauan ({scopeNote})</h2>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          {/* Card 1: Persentase Kehadiran */}
+          <div className="bg-white border border-zinc-200 rounded-xl p-5 shadow-xs flex flex-col justify-between">
+            <div className="space-y-1">
+              <h3 className="text-sm font-bold text-zinc-900 uppercase tracking-wider flex items-center gap-1.5">
+                <TrendingUp size={16} className="text-primary" />
+                Rasio Kehadiran Siswa
+              </h3>
+              <p className="text-sm text-zinc-500 leading-normal">
+                Persentase rata-rata kehadiran geofencing siswa aktif.
+              </p>
+            </div>
+            
+            <div className="py-6 flex flex-col items-center justify-center">
+              {/* Sleek Radial Progress representation with Tailwind */}
+              <div className="relative h-28 w-28 flex items-center justify-center rounded-full bg-zinc-50 border-4 border-zinc-100 shadow-inner">
+                <span className="text-2xl font-black text-zinc-950">
+                  {attendanceRate}%
+                </span>
+              </div>
+              <span className="text-sm font-semibold text-zinc-600 mt-3 text-center">
+                {attendanceRate >= 90 ? "Sangat Baik 🌟" : attendanceRate >= 80 ? "Cukup Baik 👍" : "Perlu Evaluasi ⚠️"}
+              </span>
+            </div>
+
+            <div className="pt-3 border-t border-zinc-100">
+              <div className="w-full bg-zinc-100 rounded-full h-2.5 overflow-hidden shadow-inner">
+                <div 
+                  className="bg-primary h-2.5 rounded-full transition-all duration-500" 
+                  style={{ width: `${attendanceRate}%` }}
+                ></div>
+              </div>
+            </div>
+          </div>
+
+          {/* Card 2: Status Jurnal Harian (Bar Chart) */}
+          <div className="bg-white border border-zinc-200 rounded-xl p-5 shadow-xs flex flex-col justify-between">
+            <div className="space-y-1">
+              <h3 className="text-sm font-bold text-zinc-900 uppercase tracking-wider flex items-center gap-1.5">
+                <FileEdit size={16} className="text-primary" />
+                Status Jurnal Harian ({totalJournalsCount})
+              </h3>
+              <p className="text-sm text-zinc-500 leading-normal">
+                Status rekapitulasi verifikasi jurnal harian siswa.
+              </p>
+            </div>
+
+            <div className="space-y-3.5 my-4">
+              {/* Approved row */}
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-sm font-bold text-zinc-700">
+                  <span className="flex items-center gap-1.5"><CheckCircle2 size={14} className="text-emerald-600" /> Disetujui</span>
+                  <span>{approvedCount}</span>
+                </div>
+                <div className="w-full bg-zinc-100 rounded-full h-2 shadow-inner">
+                  <div 
+                    className="bg-emerald-50 h-2 rounded-full transition-all duration-300"
+                    style={{ width: `${totalJournalsCount > 0 ? (approvedCount / totalJournalsCount) * 100 : 0}%` }}
+                  ></div>
+                </div>
+              </div>
+
+              {/* Pending / Submitted row */}
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-sm font-bold text-zinc-700">
+                  <span className="flex items-center gap-1.5"><Clock size={14} className="text-amber-500" /> Pending Validasi</span>
+                  <span>{pendingCount}</span>
+                </div>
+                <div className="w-full bg-zinc-100 rounded-full h-2 shadow-inner">
+                  <div 
+                    className="bg-amber-50 h-2 rounded-full transition-all duration-300"
+                    style={{ width: `${totalJournalsCount > 0 ? (pendingCount / totalJournalsCount) * 100 : 0}%` }}
+                  ></div>
+                </div>
+              </div>
+
+              {/* Revision row */}
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-sm font-bold text-zinc-700">
+                  <span className="flex items-center gap-1.5"><FileEdit size={14} className="text-zinc-600" /> Perlu Revisi</span>
+                  <span>{revisionCount}</span>
+                </div>
+                <div className="w-full bg-zinc-100 rounded-full h-2 shadow-inner">
+                  <div 
+                    className="bg-zinc-600 h-2 rounded-full transition-all duration-300"
+                    style={{ width: `${totalJournalsCount > 0 ? (revisionCount / totalJournalsCount) * 100 : 0}%` }}
+                  ></div>
+                </div>
+              </div>
+
+              {/* Rejected row */}
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-sm font-bold text-zinc-700">
+                  <span className="flex items-center gap-1.5"><AlertCircle size={14} className="text-red-500" /> Ditolak</span>
+                  <span>{rejectedCount}</span>
+                </div>
+                <div className="w-full bg-zinc-100 rounded-full h-2 shadow-inner">
+                  <div 
+                    className="bg-red-500 h-2 rounded-full transition-all duration-300"
+                    style={{ width: `${totalJournalsCount > 0 ? (rejectedCount / totalJournalsCount) * 100 : 0}%` }}
+                  ></div>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-zinc-100 text-sm text-zinc-500 font-semibold leading-relaxed flex items-center justify-between">
+              <span>Rasio Disetujui</span>
+              <span className="font-black text-zinc-800">
+                {totalJournalsCount > 0 ? Math.round((approvedCount / totalJournalsCount) * 100) : 0}%
+              </span>
+            </div>
+          </div>
+
+          {/* Card 3: Ranking Industri / Kuota Mitra */}
+          <div className="bg-white border border-zinc-200 rounded-xl p-5 shadow-xs flex flex-col justify-between">
+            <div className="space-y-1">
+              <h3 className="text-sm font-bold text-zinc-900 uppercase tracking-wider flex items-center gap-1.5">
+                <Award size={16} className="text-primary" />
+                DUDI Teraktif & Kuota
+              </h3>
+              <p className="text-sm text-zinc-500 leading-normal">
+                Peringkat mitra industri berdasarkan jumlah siswa teralokasi.
+              </p>
+            </div>
+
+            <div className="my-3 divide-y divide-zinc-100 flex-1 flex flex-col justify-center">
+              {companyRankings.map((comp: any, idx: number) => (
+                <div key={comp.id} className="py-2.5 flex items-center justify-between">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className={`h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                      idx === 0 ? "bg-amber-100 text-amber-700" : 
+                      idx === 1 ? "bg-zinc-100 text-zinc-600" : 
+                      idx === 2 ? "bg-amber-50 text-amber-900" : 
+                      "bg-zinc-50 text-zinc-400"
+                    }`}>
+                      #{idx + 1}
+                    </span>
+                    <span className="text-sm font-bold text-zinc-900 truncate" title={comp.name}>
+                      {comp.name}
+                    </span>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <span className="text-sm font-extrabold text-zinc-700">
+                      {comp.activeCount} / {comp.quota}
+                    </span>
+                    <div className="w-16 bg-zinc-100 rounded-full h-1 mt-1 shadow-inner">
+                      <div 
+                        className="bg-primary h-1 rounded-full" 
+                        style={{ width: `${comp.usedPercentage}%` }}
+                      ></div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              {companyRankings.length === 0 && (
+                <div className="py-8 text-center text-sm text-zinc-400 font-semibold">
+                  Belum ada perusahaan aktif
+                </div>
+              )}
+            </div>
+
+            <div className="pt-3 border-t border-zinc-100">
+              <Link 
+                href="/dashboard/companies" 
+                className="text-sm font-bold text-primary hover:underline flex items-center justify-center gap-1 cursor-pointer"
+              >
+                Lihat Seluruh Mitra Industri
+                <ArrowRight size={14} />
+              </Link>
+            </div>
+          </div>
+
         </div>
       </div>
     </div>

@@ -141,7 +141,7 @@ export default function CreateClassPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-2xl mx-auto animate-in fade-in duration-200">
+    <div className="space-y-6 w-full animate-in fade-in duration-200">
       
       <Toast
         isOpen={toast.open}

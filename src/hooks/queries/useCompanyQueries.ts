@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { QUERY_KEYS } from "@/constants/queryKeys";
 
 export const useCompanyDetailQuery = (companyId: number | undefined, enabled = true) => {
   return useQuery({
@@ -15,7 +16,7 @@ export const useCompanyDetailQuery = (companyId: number | undefined, enabled = t
 
 export const useCompanyBranchesQuery = (page: number, search: string, companyId?: number, enabled = true) => {
   return useQuery({
-    queryKey: ["companyBranches", search, page, companyId],
+    queryKey: [QUERY_KEYS.COMPANY_BRANCHES, search, page, companyId],
     queryFn: async () => {
       const params: any = { page };
       if (search.trim()) {
@@ -51,7 +52,7 @@ export const useAllCompanyBranchesQuery = (companyId?: number, enabled = true) =
 
 export const useCompanyWorkSchedulesQuery = (page: number, search: string, companyBranchId?: number, enabled = true) => {
   return useQuery({
-    queryKey: ["companyWorkSchedules", search, page, companyBranchId],
+    queryKey: [QUERY_KEYS.WORK_SCHEDULES, search, page, companyBranchId],
     queryFn: async () => {
       const params: any = { page };
       if (search.trim()) {
@@ -135,7 +136,7 @@ export const useAllCompanyWorkSchedulesQuery = (companyId?: number, enabled = tr
 
 export const useCompanyAllocationsQuery = (page: number, status?: string, companyId?: number, enabled = true) => {
   return useQuery({
-    queryKey: ["companyAllocations", status, page, companyId],
+    queryKey: [QUERY_KEYS.COMPANY_ALLOCATIONS, status, page, companyId],
     queryFn: async () => {
       const params: any = { page };
       if (status) {

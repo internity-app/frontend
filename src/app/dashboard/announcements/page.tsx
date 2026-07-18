@@ -52,9 +52,9 @@ export default function AnnouncementsPage() {
 
   const isAuthorized = !authLoading && (
     hasRole("Super Admin") || 
+    hasRole("Kepala Sekolah") || 
     hasRole("Hubin") || 
-    hasRole("Kaprog/Kaprodi") || 
-    hasPermission("announcements:read")
+    hasRole("Kaprog/Kaprodi")
   );
 
   // Guard access: only allowed for school roles

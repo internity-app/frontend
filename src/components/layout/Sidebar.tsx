@@ -37,85 +37,100 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({});
 
-  useEffect(() => {
-    const hasActiveAttendance = pathname === "/dashboard/reports/attendance";
-    const hasActiveJournal = pathname === "/dashboard/reports/journal";
-    if (hasActiveAttendance || hasActiveJournal) {
-      setOpenMenus(prev => ({ ...prev, "Rekapitulasi PKL": true }));
-    }
-  }, [pathname]);
+  const isSuperAdmin = hasRole("Super Admin");
 
   const menuItems: any[] = [
     { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   ];
 
-  const isSuperAdmin = hasRole("Super Admin");
-  const canReadAcademicYears = isSuperAdmin || hasPermission("academic-years:read");
-
-  if (canReadAcademicYears) {
-    menuItems.push({ name: "Periode & Tahun Ajaran", href: "/dashboard/academic-year", icon: CalendarDays });
+  // 1. Group: Konfigurasi Master
+  const masterSubItems = [];
+  if (isSuperAdmin || hasPermission("academic-years:read")) {
+    masterSubItems.push({ name: "Periode & Tahun Ajaran", href: "/dashboard/academic-year" });
+  }
+  if (isSuperAdmin || hasPermission("classes:read")) {
+    masterSubItems.push({ name: "Jurusan & Kelas", href: "/dashboard/major-class" });
+  }
+  if (isSuperAdmin || hasPermission("assessment-templates:read")) {
+    masterSubItems.push({ name: "Template Penilaian", href: "/dashboard/assessment-templates" });
+  }
+  if (isSuperAdmin || hasPermission("questionnaires:read")) {
+    masterSubItems.push({ name: "Setup Kuesioner", href: "/dashboard/questionnaires" });
+  }
+  if (masterSubItems.length > 0) {
+    menuItems.push({
+      name: "Konfigurasi Master",
+      icon: BookOpen,
+      subItems: masterSubItems
+    });
   }
 
-  const canReadClasses = isSuperAdmin || hasPermission("classes:read");
-
-  if (canReadClasses) {
-    menuItems.push({ name: "Jurusan & Kelas", href: "/dashboard/major-class", icon: BookOpen });
+  // 2. Group: Kelola Perusahaan & Placements
+  const companySubItems = [];
+  if (isSuperAdmin || hasPermission("companies:read")) {
+    companySubItems.push({ name: "Kelola Perusahaan", href: "/dashboard/companies" });
+  }
+  if (isSuperAdmin || hasPermission("placements:read")) {
+    companySubItems.push({ name: "Penempatan Siswa", href: "/dashboard/placements" });
+  }
+  if (companySubItems.length > 0) {
+    menuItems.push({
+      name: "Perusahaan & Penempatan",
+      icon: Building2,
+      subItems: companySubItems
+    });
   }
 
-  const canReadTemplates = isSuperAdmin || hasPermission("assessment-templates:read");
-
-  if (canReadTemplates) {
-    menuItems.push({ name: "Template Penilaian", href: "/dashboard/assessment-templates", icon: ClipboardCheck });
-  }
-
-  const canReadQuestionnaires = isSuperAdmin || hasPermission("questionnaires:read");
-
-  if (canReadQuestionnaires) {
-    menuItems.push({ name: "Setup Kuesioner", href: "/dashboard/questionnaires", icon: HelpCircle });
-  }
-
-  const canReadPlacements = isSuperAdmin || hasPermission("placements:read");
-
-  if (canReadPlacements) {
-    menuItems.push({ name: "Penempatan Siswa", href: "/dashboard/placements", icon: MapPin });
-  }
-
-  const canReadCompanies = isSuperAdmin || hasPermission("companies:read");
-
-  if (canReadCompanies) {
-    menuItems.push({ name: "Kelola Perusahaan", href: "/dashboard/companies", icon: Building2 });
-  }
-
-  const canReadAnnouncements = isSuperAdmin || hasPermission("announcements:read") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
-
-  if (canReadAnnouncements) {
-    menuItems.push({ name: "Pengumuman & Lowongan", href: "/dashboard/announcements", icon: Megaphone });
-  }
-
-  // Company Admin Navigation Links - Visible only to Company roles
+  // 3. Group: Operasional Industri (Company users only)
   const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
   if (isCompanyUser) {
+    const opSubItems = [];
     if (hasPermission("company-profile:read")) {
-      menuItems.push({ name: "Profil Perusahaan", href: "/dashboard/company/profile", icon: Building2 });
+      opSubItems.push({ name: "Profil Perusahaan", href: "/dashboard/company/profile" });
     }
     if (hasPermission("company-branches:read")) {
-      menuItems.push({ name: "Cabang & Geofence", href: "/dashboard/company/branches", icon: MapPin });
+      opSubItems.push({ name: "Cabang & Geofence", href: "/dashboard/company/branches" });
     }
     if (hasPermission("work-schedules:read")) {
-      menuItems.push({ name: "Shift Kerja", href: "/dashboard/company/shifts", icon: Calendar });
+      opSubItems.push({ name: "Shift Kerja", href: "/dashboard/company/shifts" });
     }
-    menuItems.push({ name: "Kalender & Libur Cabang", href: "/dashboard/company/schedules", icon: CalendarDays });
+    opSubItems.push({ name: "Kalender & Libur Cabang", href: "/dashboard/company/schedules" });
     if (hasPermission("company-staffs:read")) {
-      menuItems.push({ name: "Kelola Staf", href: "/dashboard/company/staffs", icon: Users });
+      opSubItems.push({ name: "Kelola Staf", href: "/dashboard/company/staffs" });
     }
     if (hasPermission("mentor-allocations:read")) {
-      menuItems.push({ name: "Alokasi Siswa", href: "/dashboard/company/allocations", icon: UserCheck });
+      opSubItems.push({ name: "Alokasi Siswa", href: "/dashboard/company/allocations" });
+    }
+    if (opSubItems.length > 0) {
+      menuItems.push({
+        name: "Operasional Industri",
+        icon: Calendar,
+        subItems: opSubItems
+      });
     }
   }
 
+  // 4. Group: Persetujuan & Validasi (Validasi Harian)
+  const validationSubItems = [];
+  const isSchoolUser = hasRole("Pembimbing Sekolah") || hasRole("Wali Kelas") || hasRole("Kaprog/Kaprodi") || hasRole("Hubin") || hasRole("Kepala Sekolah");
+  if (isCompanyUser || isSuperAdmin) {
+    validationSubItems.push({ name: "Validasi Kehadiran", href: "/dashboard/company/validate-attendance" });
+  }
+  if (isCompanyUser || isSchoolUser || isSuperAdmin) {
+    validationSubItems.push({ name: "Validasi Jurnal", href: "/dashboard/company/validate-journal" });
+    validationSubItems.push({ name: "Persetujuan Mingguan", href: "/dashboard/company/validate-weekly" });
+  }
+  if (validationSubItems.length > 0) {
+    menuItems.push({
+      name: "Persetujuan & Validasi",
+      icon: UserCheck,
+      subItems: validationSubItems
+    });
+  }
+
+  // 5. Group: Rekapitulasi PKL
   const canReadAttendanceReport = isSuperAdmin || hasPermission("rekap-attendances:read") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi") || hasRole("Wali Kelas") || hasRole("Pembimbing Sekolah");
   const canReadJournalReport = isSuperAdmin || hasPermission("rekap-daily-reports:read") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi") || hasRole("Wali Kelas") || hasRole("Pembimbing Sekolah");
-
   const reportSubItems = [];
   if (canReadAttendanceReport) {
     reportSubItems.push({ name: "Rekap Kehadiran", href: "/dashboard/reports/attendance" });
@@ -123,7 +138,6 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   if (canReadJournalReport) {
     reportSubItems.push({ name: "Rekap Jurnal Harian", href: "/dashboard/reports/journal" });
   }
-
   if (reportSubItems.length > 0) {
     menuItems.push({
       name: "Rekapitulasi PKL",
@@ -132,30 +146,59 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     });
   }
 
-  // Setup Pengguna Sekolah is protected by school-users:read
-  const canReadSchoolUsers = isSuperAdmin || hasPermission("school-users:read");
-
-  if (canReadSchoolUsers) {
-    menuItems.push({ name: "Pengguna Sekolah", href: "/dashboard/school-users", icon: Users });
+  // 6. Group: Kelola Informasi (Pengumuman - CRUD)
+  const isAnnouncementsManager = isSuperAdmin || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
+  const infoSubItems = [];
+  if (isAnnouncementsManager) {
+    infoSubItems.push({ name: "Kelola Pengumuman", href: "/dashboard/announcements" });
+  }
+  if (infoSubItems.length > 0) {
+    menuItems.push({
+      name: "Kelola Informasi",
+      icon: Megaphone,
+      subItems: infoSubItems
+    });
   }
 
-  // Manajemen Pengguna (Sistem) is protected by users:read
-  const canReadUsers = isSuperAdmin || hasPermission("users:read");
-
-  if (canReadUsers) {
-    menuItems.push({ name: "Manajemen Pengguna", href: "/dashboard/users", icon: ShieldCheck });
+  // 7. Group: Pengguna & Keanggotaan
+  const userSubItems = [];
+  if (isSuperAdmin || hasPermission("school-users:read")) {
+    userSubItems.push({ name: "Pengguna Sekolah", href: "/dashboard/school-users" });
+  }
+  if (isSuperAdmin || hasPermission("users:read")) {
+    userSubItems.push({ name: "Manajemen Pengguna", href: "/dashboard/users" });
+  }
+  if (userSubItems.length > 0) {
+    menuItems.push({
+      name: "Kelola Pengguna",
+      icon: Users,
+      subItems: userSubItems
+    });
   }
 
-  // Inject Akses Kontrol (RBAC) dynamic link
+  // 8. Group: Sistem & Keamanan
+  const systemSubItems = [];
   if (isSuperAdmin || hasPermission("rbac:read")) {
-    menuItems.push({ name: "Akses Kontrol (RBAC)", href: "/dashboard/rbac", icon: ShieldCheck });
+    systemSubItems.push({ name: "Akses Kontrol (RBAC)", href: "/dashboard/rbac" });
+  }
+  if (isSuperAdmin || hasPermission("audit-logs:read")) {
+    systemSubItems.push({ name: "Jejak Audit", href: "/dashboard/audit-logs" });
+  }
+  if (systemSubItems.length > 0) {
+    menuItems.push({
+      name: "Sistem & Keamanan",
+      icon: ShieldCheck,
+      subItems: systemSubItems
+    });
   }
 
-  const canReadAuditLogs = isSuperAdmin || hasPermission("audit-logs:read");
-
-  if (canReadAuditLogs) {
-    menuItems.push({ name: "Jejak Audit", href: "/dashboard/audit-logs", icon: ClipboardList });
-  }
+  useEffect(() => {
+    // Automatically expand the menu group that contains the current active pathname
+    const activeGroup = menuItems.find(item => item.subItems?.some((sub: any) => pathname === sub.href));
+    if (activeGroup) {
+      setOpenMenus(prev => ({ ...prev, [activeGroup.name]: true }));
+    }
+  }, [pathname]);
 
   const handleSidebarLogout = async () => {
     onClose();
@@ -204,7 +247,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                 <div key={item.name} className="space-y-1">
                   <button
                     onClick={() => setOpenMenus(prev => ({ ...prev, [item.name]: !prev[item.name] }))}
-                    className={`w-full flex items-center justify-between gap-3 rounded-lg px-4 py-2.5 text-sm font-medium transition cursor-pointer ${
+                    className={`w-full flex items-center justify-between gap-3 rounded-lg px-4 py-2.5 text-sm font-medium transition cursor-pointer text-start ${
                       isAnySubActive
                         ? "bg-zinc-100 text-zinc-950 font-bold border border-zinc-200/50"
                         : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900"

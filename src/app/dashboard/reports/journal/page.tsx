@@ -30,7 +30,7 @@ import Toast from "@/components/ui/Toast";
 import Select from "@/components/ui/Select";
 
 export default function JournalReportPage() {
-  const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -85,6 +85,38 @@ export default function JournalReportPage() {
 
   const allClasses = allClassesResult?.data || allClassesResult || [];
 
+  const isWaliKelas = hasRole("Wali Kelas");
+  const isKaprog = hasRole("Kaprog/Kaprodi");
+  const isPembimbing = hasRole("Pembimbing Sekolah");
+
+  const assignmentError = useMemo(() => {
+    if (isWaliKelas && !user?.profile?.class_name) return "Wali Kelas";
+    if (isKaprog && !user?.profile?.major_name) return "Kaprog/Kaprodi";
+    return "";
+  }, [isWaliKelas, isKaprog, user]);
+
+  // Auto-set and lock filters based on role
+  useEffect(() => {
+    if (authLoading) return;
+
+    if (isKaprog && allMajors.length > 0 && user?.profile?.major_name) {
+      const kaprogMajor = allMajors.find((m: any) => m.name === user.profile.major_name);
+      if (kaprogMajor) {
+        setSelectedMajorId(String(kaprogMajor.id));
+      }
+    }
+
+    if (isWaliKelas && allClasses.length > 0 && user?.profile?.class_name) {
+      const wkClass = allClasses.find((c: any) => c.name === user.profile.class_name);
+      if (wkClass) {
+        setSelectedClassId(String(wkClass.id));
+        if (wkClass.major?.id) {
+          setSelectedMajorId(String(wkClass.major.id));
+        }
+      }
+    }
+  }, [allMajors, allClasses, user, isKaprog, isWaliKelas, authLoading]);
+
   // Filter classes based on selected major
   const filteredClassesList = useMemo(() => {
     if (!selectedMajorId) return allClasses;
@@ -111,11 +143,48 @@ export default function JournalReportPage() {
     apiFilters,
     page,
     15,
-    !authLoading
+    !authLoading && !assignmentError
   );
 
-  const reports = reportResult?.data || [];
+  const rawReports = reportResult?.data || [];
   const pagination = reportResult?.meta || { current_page: 1, last_page: 1, total: 0 };
+
+  // Client-side filtering as a robust safety net to ensure data conforms to permissions
+  const reports = useMemo(() => {
+    let list = rawReports;
+
+    // 1. Filter for Pembimbing Sekolah (safety net: only see assigned students)
+    if (isPembimbing) {
+      const teacherId = user?.profile?.id;
+      list = list.filter((item: any) => {
+        const placement = item.internship_placement || item.placement || {};
+        return (
+          placement.school_supervisor_id === teacherId ||
+          placement.school_supervisor?.id === teacherId
+        );
+      });
+    }
+
+    // 2. Filter for Kaprog (safety net: only see own major)
+    if (isKaprog) {
+      list = list.filter((item: any) => {
+        const placement = item.internship_placement || item.placement || {};
+        const studentMajorName = placement.student?.class?.major?.name || item.student?.class?.major?.name;
+        return studentMajorName === user?.profile?.major_name;
+      });
+    }
+
+    // 3. Filter for Wali Kelas (safety net: only see own class)
+    if (isWaliKelas) {
+      list = list.filter((item: any) => {
+        const placement = item.internship_placement || item.placement || {};
+        const studentClassName = placement.student?.class?.name || item.student?.class?.name;
+        return studentClassName === user?.profile?.class_name;
+      });
+    }
+
+    return list;
+  }, [rawReports, user, isPembimbing, isKaprog, isWaliKelas]);
 
   // Reset page when filters change
   useEffect(() => {
@@ -193,6 +262,23 @@ export default function JournalReportPage() {
       <div className="flex h-[50vh] flex-col items-center justify-center space-y-3">
         <RefreshCw size={28} className="text-zinc-400 animate-spin" />
         <span className="text-sm font-bold text-zinc-500">Memuat profil...</span>
+      </div>
+    );
+  }
+
+  if (assignmentError) {
+    return (
+      <div className="space-y-6 animate-in fade-in duration-200">
+        <div className="bg-white border border-zinc-200 p-8 rounded-lg shadow-sm text-center max-w-3xl mx-auto space-y-4">
+          <AlertCircle size={48} className="text-zinc-400 mx-auto" />
+          <h3 className="text-lg font-bold text-zinc-900">Akses Terbatas: Kelas/Jurusan Belum Ditetapkan</h3>
+          <p className="text-sm text-zinc-500 leading-relaxed">
+            Akun Anda terdaftar sebagai <span className="font-bold text-zinc-800">{assignmentError}</span>, namun sekolah belum menetapkan kelas atau jurusan yang Anda kelola pada profil Anda.
+          </p>
+          <p className="text-sm text-zinc-500">
+            Silakan hubungi staf **Hubin** atau **Super Admin** untuk memperbarui data penugasan kelas/jurusan Anda di panel manajemen pengguna.
+          </p>
+        </div>
       </div>
     );
   }
@@ -321,7 +407,8 @@ export default function JournalReportPage() {
                 setSelectedMajorId(e.target.value);
                 setSelectedClassId(""); // Reset class
               }}
-              className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2.5 text-sm md:text-base text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer"
+              disabled={isKaprog || isWaliKelas}
+              className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2.5 text-sm md:text-base text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer disabled:bg-zinc-50 disabled:text-zinc-400 disabled:cursor-not-allowed font-semibold"
             >
               <option value="">Semua Jurusan</option>
               {allMajors.map((m: any) => (
@@ -336,7 +423,8 @@ export default function JournalReportPage() {
             <select
               value={selectedClassId}
               onChange={(e) => setSelectedClassId(e.target.value)}
-              className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2.5 text-sm md:text-base text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer"
+              disabled={isWaliKelas}
+              className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2.5 text-sm md:text-base text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer disabled:bg-zinc-50 disabled:text-zinc-400 disabled:cursor-not-allowed font-semibold"
             >
               <option value="">Semua Kelas</option>
               {filteredClassesList.map((c: any) => (

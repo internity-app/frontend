@@ -20,8 +20,13 @@ import {
   UserCheck,
   Building,
   GraduationCap,
-  Briefcase
+  Briefcase,
+  Trash2,
+  Upload,
+  PenTool
 } from "lucide-react";
+import SignaturePad from "@/components/ui/SignaturePad";
+
 
 export default function PengaturanPage() {
   const { user, refreshProfile } = useAuth();
@@ -37,6 +42,79 @@ export default function PengaturanPage() {
   // Status flags
   const [isUpdating, setIsUpdating] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+
+  // Signature States & Handlers
+  const [signatureData, setSignatureData] = useState<any>(null);
+  const [isFetchingSignature, setIsFetchingSignature] = useState(true);
+
+  const fetchSignature = async () => {
+    try {
+      setIsFetchingSignature(true);
+      const res = await api.get("/v1/auth/signature");
+      // Safe check since interceptor might unwrap response.data directly or keep structure
+      const sig = res?.data !== undefined ? res.data : res;
+      setSignatureData(sig && typeof sig === "object" && sig.file_path ? sig : null);
+    } catch (err) {
+      console.error("Gagal mengambil tanda tangan:", err);
+    } finally {
+      setIsFetchingSignature(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchSignature();
+  }, []);
+
+  const getFileUrl = (path: string) => {
+    if (!path) return "";
+    if (path.startsWith("http")) return path;
+    const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://140.245.108.151";
+    const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+    return `${baseUrl}${normalizedPath}`;
+  };
+
+  const handleSaveCanvasSignature = async (blob: Blob) => {
+    setIsUpdating(true);
+    try {
+      const file = new File([blob], "signature_master.png", { type: "image/png" });
+      const formData = new FormData();
+      formData.append("signature_file", file);
+
+      const res = await api.post("/v1/auth/signature", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+      showToast("Tanda Tangan Disimpan", "Tanda tangan master digital berhasil dibuat.", "success");
+      const sig = res?.data !== undefined ? res.data : res;
+      setSignatureData(sig && typeof sig === "object" && sig.file_path ? sig : null);
+      await refreshProfile();
+    } catch (err: any) {
+      console.error(err);
+      const errMsg = err.response?.data?.message || "Gagal mengunggah tanda tangan.";
+      showToast("Gagal Menyimpan", errMsg, "error");
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  const handleDeleteSignature = async () => {
+    if (!confirm("Apakah Anda yakin ingin menghapus tanda tangan master Anda?")) return;
+
+    setIsUpdating(true);
+    try {
+      await api.delete("/v1/auth/signature");
+      showToast("Tanda Tangan Dihapus", "Tanda tangan master berhasil dihapus.", "success");
+      setSignatureData(null);
+      await refreshProfile();
+    } catch (err: any) {
+      console.error(err);
+      const errMsg = err.response?.data?.message || "Gagal menghapus tanda tangan.";
+      showToast("Gagal Menghapus", errMsg, "error");
+    } finally {
+      setIsUpdating(false);
+    }
+  };
 
   // Toast notifications state
   const [toast, setToast] = useState({ 
@@ -360,6 +438,62 @@ export default function PengaturanPage() {
               </div>
 
             </form>
+          </div>
+
+          {/* Master Digital Signature Management Card */}
+          <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm space-y-6">
+            <div className="border-b border-zinc-100 pb-3 flex items-center gap-2">
+              <PenTool size={18} className="text-zinc-700" />
+              <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wider">
+                Tanda Tangan Master Digital
+              </h3>
+            </div>
+
+            {isFetchingSignature ? (
+              <div className="flex justify-center py-6">
+                <RefreshCw size={24} className="text-zinc-400 animate-spin" />
+              </div>
+            ) : signatureData ? (
+              <div className="space-y-4">
+                <p className="text-sm text-zinc-500">
+                  Tanda tangan master Anda telah didaftarkan di sistem. Tanda tangan ini akan ditempelkan pada dokumen persetujuan laporan mingguan siswa secara otomatis.
+                </p>
+                <div className="flex flex-col items-center justify-center p-6 border border-zinc-200 rounded-lg bg-zinc-50">
+                  <div className="bg-white p-4 border border-zinc-150 rounded shadow-xs max-w-xs overflow-hidden">
+                    <img
+                      src={getFileUrl(signatureData.file_path)}
+                      alt="Tanda Tangan Master"
+                      className="max-h-36 object-contain"
+                    />
+                  </div>
+                  <span className="text-xs text-zinc-400 font-mono mt-3 font-semibold">
+                    {signatureData.file_name || "master_signature.png"}
+                  </span>
+                </div>
+                <div className="flex justify-end pt-3 border-t border-zinc-100">
+                  <Button
+                    type="button"
+                    onClick={handleDeleteSignature}
+                    disabled={isUpdating}
+                    className="bg-red-50 text-red-600 border border-red-100 hover:bg-red-100 hover:text-red-700 flex items-center gap-1.5 font-bold cursor-pointer transition py-2 px-4 rounded-md animate-in fade-in"
+                  >
+                    <Trash2 size={14} />
+                    Hapus Tanda Tangan Master
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4 animate-in fade-in duration-150">
+                <p className="text-sm text-zinc-500">
+                  Gambar tanda tangan master Anda langsung pada pad di bawah ini. Tanda tangan master akan digunakan saat memberikan persetujuan jurnal mingguan siswa secara otomatis.
+                </p>
+
+                <SignaturePad
+                  onSave={handleSaveCanvasSignature}
+                  isSaving={isUpdating}
+                />
+              </div>
+            )}
           </div>
 
           {/* Academic/Employment Profile Metadata ( NIS, NIP, Kelas, dll. ) */}

@@ -125,8 +125,16 @@ export default function CompanyStaffsPage() {
     isLoading: isStaffLoading 
   } = useCompanySupervisorsQuery(currentPage, debouncedSearch, companyId, !authLoading);
 
-  const staffList = staffResult.data;
+  const staffList = staffResult.data || [];
   const pagination = staffResult.pagination;
+
+  const pembimbingList = React.useMemo(() => {
+    return staffList.filter((s: any) => s.role?.name !== "Admin Perusahaan");
+  }, [staffList]);
+
+  const adminList = React.useMemo(() => {
+    return staffList.filter((s: any) => s.role?.name === "Admin Perusahaan");
+  }, [staffList]);
 
   const handleEditStaff = (staff: any) => {
     router.push(isSchoolManagement ? `/dashboard/company/staffs/${staff.id}/edit?company_id=${companyId}` : `/dashboard/company/staffs/${staff.id}/edit`);
@@ -265,6 +273,30 @@ export default function CompanyStaffsPage() {
         </div>
       </div>
 
+      {/* ADMINISTRATOR COMPANY CARD (CONTACT PUSAT) */}
+      {adminList.length > 0 && (
+        <div className="rounded-lg border border-primary/20 bg-primary/5 p-5 space-y-4">
+          <div className="flex items-center gap-2 text-primary font-bold text-sm uppercase tracking-wider">
+            <ShieldCheck size={18} />
+            Administrator Perusahaan (Kontak Pusat / Admin Pusat)
+          </div>
+          <p className="text-sm text-zinc-600 leading-relaxed font-medium">
+            Administrator Perusahaan memiliki otorisasi penuh untuk mengelola pengaturan profil perusahaan, cabang kantor/geofence, shift kerja, dan menugaskan pembimbing lapangan.
+          </p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 pt-1">
+            {adminList.map((adm: any) => (
+              <div key={adm.id} className="bg-white border border-zinc-200/60 rounded-lg p-3 flex flex-col gap-1 shadow-2xs">
+                <span className="font-bold text-zinc-900 text-sm">{adm.full_name}</span>
+                <span className="text-zinc-500 text-xs flex items-center gap-1">
+                  <Mail size={12} className="text-zinc-400" />
+                  {adm.email || "-"}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* DATA TABLE CARD */}
       <div className="rounded-lg border border-zinc-200 bg-white overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
@@ -273,7 +305,7 @@ export default function CompanyStaffsPage() {
               <TableRow>
                 <TableHead>Nama Staf</TableHead>
                 <TableHead>Email</TableHead>
-                <TableHead>Nomor Telepon</TableHead>
+                <TableHead>Penugasan Cabang</TableHead>
                 <TableHead>Jabatan / Posisi</TableHead>
                 <TableHead>Role</TableHead>
                 <TableHead>Status Akses</TableHead>
@@ -281,12 +313,24 @@ export default function CompanyStaffsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {staffList && staffList.length > 0 ? (
-                staffList.map((staff: any) => (
+              {pembimbingList && pembimbingList.length > 0 ? (
+                pembimbingList.map((staff: any) => (
                   <TableRow key={staff.id}>
                     <TableCell className="font-bold text-zinc-950">{staff.full_name}</TableCell>
                     <TableCell className="text-zinc-600">{staff.email || "-"}</TableCell>
-                    <TableCell className="text-zinc-600">{staff.phone_number || "-"}</TableCell>
+                    <TableCell className="text-zinc-700">
+                      {staff.company_branches && staff.company_branches.length > 0 ? (
+                        <div className="flex flex-wrap gap-1 max-w-[240px]">
+                          {staff.company_branches.map((b: any) => (
+                            <span key={b.id} className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
+                              {b.name}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="text-zinc-400 font-medium italic">-</span>
+                      )}
+                    </TableCell>
                     <TableCell className="text-zinc-700">{staff.position || "-"}</TableCell>
                     <TableCell className="text-zinc-700">
                       <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-zinc-100 text-zinc-800 border border-zinc-200">
@@ -335,8 +379,8 @@ export default function CompanyStaffsPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-10 text-zinc-400">
-                    Belum ada data staf/pembimbing terdaftar.
+                  <TableCell colSpan={7} className="text-center py-10 text-zinc-400">
+                    Belum ada data staf pembimbing terdaftar.
                   </TableCell>
                 </TableRow>
               )}

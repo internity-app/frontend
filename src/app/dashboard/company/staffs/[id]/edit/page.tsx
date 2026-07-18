@@ -5,6 +5,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useUpdateSupervisorMutation } from "@/hooks/mutations/useCompanyMutations";
+import { useAllCompanyBranchesQuery } from "@/hooks/queries/useCompanyQueries";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Toast from "@/components/ui/Toast";
@@ -30,6 +31,9 @@ export default function EditStaffPage() {
   // React Query mutation
   const updateSupervisorMutation = useUpdateSupervisorMutation(companyId);
 
+  // Queries
+  const { data: branches = [] } = useAllCompanyBranchesQuery(companyId, !authLoading && !!companyId);
+
   // Form states
   const [userId, setUserId] = useState<number | null>(null);
   const [fullName, setFullName] = useState("");
@@ -39,6 +43,7 @@ export default function EditStaffPage() {
   const [positionSelect, setPositionSelect] = useState("Supervisor");
   const [customPosition, setCustomPosition] = useState("");
   const [roleName, setRoleName] = useState("Pembimbing Perusahaan");
+  const [selectedBranchIds, setSelectedBranchIds] = useState<number[]>([]);
   
   const [isLoading, setIsLoading] = useState(true);
 
@@ -78,6 +83,7 @@ export default function EditStaffPage() {
           setEmail(staff.email || "");
           setPhone(staff.phone_number || "");
           setRoleName(staff.role?.name || "Pembimbing Perusahaan");
+          setSelectedBranchIds(staff.company_branches ? staff.company_branches.map((b: any) => b.id) : []);
           const pos = staff.position || "Supervisor";
           if (pos === "Supervisor" || pos === "Pembimbing Lapangan") {
             setPositionSelect(pos);
@@ -133,13 +139,19 @@ export default function EditStaffPage() {
       return;
     }
 
+    if (roleName === "Pembimbing Perusahaan" && selectedBranchIds.length === 0) {
+      showToast("Validasi Gagal", "Pembimbing Perusahaan wajib ditugaskan ke minimal satu cabang kantor.", "error");
+      return;
+    }
+
     try {
       const payload: any = {
         full_name: fullName.trim(),
         email: email.trim(),
         phone_number: phone.trim() || null,
         position: finalPosition,
-        role_name: roleName
+        role_name: roleName,
+        company_branch_ids: roleName === "Pembimbing Perusahaan" ? selectedBranchIds : []
       };
 
       if (password) {
@@ -286,15 +298,57 @@ export default function EditStaffPage() {
             {/* Role Akses */}
             <div className="space-y-1.5">
               <label className="text-sm font-bold text-zinc-950">Role Akses <span className="text-red-500">*</span></label>
-              <select
-                value={roleName}
-                onChange={(e) => setRoleName(e.target.value)}
-                className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer font-semibold"
-              >
-                <option value="Pembimbing Perusahaan">Pembimbing Perusahaan</option>
-                <option value="Admin Perusahaan">Admin Perusahaan</option>
-              </select>
+              <input
+                type="text"
+                value="Pembimbing Perusahaan"
+                disabled
+                className="w-full rounded-md border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm text-zinc-500 font-semibold cursor-not-allowed"
+              />
             </div>
+
+            {/* Branch Assignment (Visible only for Pembimbing Perusahaan) */}
+            {roleName === "Pembimbing Perusahaan" && (
+              <div className="sm:col-span-2 space-y-2">
+                <label className="text-sm font-bold text-zinc-950 uppercase tracking-wider block">
+                  Penugasan Cabang Kantor <span className="text-red-500">*</span>
+                </label>
+                <p className="text-sm text-zinc-500">
+                  Pilih satu atau lebih cabang kantor tempat pembimbing ini akan ditugaskan.
+                </p>
+                {branches.length === 0 ? (
+                  <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-4 text-center text-sm text-zinc-500">
+                    Belum ada cabang terdaftar untuk perusahaan ini. Silakan buat cabang kantor baru terlebih dahulu.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 max-h-48 overflow-y-auto border border-zinc-200 rounded-lg p-3 bg-zinc-50/50">
+                    {branches.map((b: any) => (
+                      <label
+                        key={b.id}
+                        className={`flex items-center gap-3 rounded-lg border p-3 text-sm font-medium transition cursor-pointer select-none ${
+                          selectedBranchIds.includes(b.id)
+                            ? "bg-primary/5 border-primary text-primary font-semibold"
+                            : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50"
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={selectedBranchIds.includes(b.id)}
+                          onChange={() => {
+                            if (selectedBranchIds.includes(b.id)) {
+                              setSelectedBranchIds(selectedBranchIds.filter(id => id !== b.id));
+                            } else {
+                              setSelectedBranchIds([...selectedBranchIds, b.id]);
+                            }
+                          }}
+                          className="h-4 w-4 rounded border-zinc-300 text-primary focus:ring-primary cursor-pointer"
+                        />
+                        <span>{b.name}</span>
+                      </label>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Jabatan / Posisi Kontak */}
             <div className="space-y-1.5">

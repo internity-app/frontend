@@ -211,7 +211,7 @@ export default function EditAnnouncementPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-2xl mx-auto animate-in fade-in duration-200">
+    <div className="space-y-6 w-full animate-in fade-in duration-200">
       <Toast
         isOpen={toast.open}
         title={toast.title}
@@ -303,7 +303,7 @@ export default function EditAnnouncementPage() {
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="space-y-5">
             <Input
               label="Tanggal Terbit (Opsional)"
               type="datetime-local"

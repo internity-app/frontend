@@ -90,11 +90,11 @@ export default function EditShiftPage() {
         const data = res.data;
         setBranchId(data.company_branch_id ? data.company_branch_id.toString() : "");
         setName(data.name || "");
-        setCheckInStart(data.check_in_start_time ? data.check_in_start_time.substring(0, 5) : "");
-        setCheckInEnd(data.check_in_end_time ? data.check_in_end_time.substring(0, 5) : "");
-        setCheckOutStart(data.check_out_start_time ? data.check_out_start_time.substring(0, 5) : "");
-        setCheckOutEnd(data.check_out_end_time ? data.check_out_end_time.substring(0, 5) : "");
-        setLateAfter(data.late_after_time ? data.late_after_time.substring(0, 5) : "");
+        setCheckInStart(data.check_in_start ? data.check_in_start.substring(0, 5) : "");
+        setCheckInEnd(data.check_in_end ? data.check_in_end.substring(0, 5) : "");
+        setCheckOutStart(data.check_out_start ? data.check_out_start.substring(0, 5) : "");
+        setCheckOutEnd(data.check_out_end ? data.check_out_end.substring(0, 5) : "");
+        setLateAfter(data.late_after ? data.late_after.substring(0, 5) : "");
         setIsActive(data.is_active === 1 || data.is_active === true);
         setDays({
           is_monday: data.is_monday === 1 || data.is_monday === true,
@@ -160,11 +160,11 @@ export default function EditShiftPage() {
       const payload = {
         company_branch_id: Number(branchId),
         name: name.trim(),
-        check_in_start_time: checkInStart,
-        check_in_end_time: checkInEnd,
-        check_out_start_time: checkOutStart,
-        check_out_end_time: checkOutEnd,
-        late_after_time: lateAfter,
+        check_in_start: checkInStart,
+        check_in_end: checkInEnd,
+        check_out_start: checkOutStart,
+        check_out_end: checkOutEnd,
+        late_after: lateAfter,
         is_active: isActive,
         ...days
       };

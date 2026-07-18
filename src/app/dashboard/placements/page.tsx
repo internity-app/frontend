@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -133,6 +133,16 @@ export default function PlacementsPage() {
 
   const supervisorIdToUse = loggedInSupervisor ? String(loggedInSupervisor.id) : filterSupervisor;
 
+  const isWaliKelas = hasRole("Wali Kelas");
+  const isKaprog = hasRole("Kaprog/Kaprodi");
+  const isPembimbing = hasRole("Pembimbing Sekolah");
+
+  const assignmentError = useMemo(() => {
+    if (isWaliKelas && !user?.profile?.class_name) return "Wali Kelas";
+    if (isKaprog && !user?.profile?.major_name) return "Kaprog/Kaprodi";
+    return "";
+  }, [isWaliKelas, isKaprog, user]);
+
   const { 
     data: placementsResult = { data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } }, 
     isLoading: isPlacementsLoading 
@@ -144,11 +154,37 @@ export default function PlacementsPage() {
     filterCompany, 
     supervisorIdToUse, 
     filterStatus, 
-    !authLoading
+    !authLoading && !assignmentError
   );
 
   const placementsList = placementsResult.data;
   const pagination = placementsResult.pagination;
+
+  const filteredPlacementsList = useMemo(() => {
+    let list = placementsList;
+
+    if (isPembimbing) {
+      const teacherId = user?.profile?.id;
+      list = list.filter((item: any) => 
+        item.school_supervisor_id === teacherId || 
+        item.school_supervisor?.id === teacherId
+      );
+    }
+
+    if (isKaprog) {
+      list = list.filter((item: any) => 
+        item.student?.class?.major?.name === user?.profile?.major_name
+      );
+    }
+
+    if (isWaliKelas) {
+      list = list.filter((item: any) => 
+        item.student?.class?.name === user?.profile?.class_name
+      );
+    }
+
+    return list;
+  }, [placementsList, user, isPembimbing, isKaprog, isWaliKelas]);
 
   const handleEditPlacement = (id: number) => {
     router.push(`/dashboard/placements/${id}/edit`);
@@ -184,6 +220,23 @@ export default function PlacementsPage() {
     return (
       <div className="flex h-[50vh] items-center justify-center">
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+      </div>
+    );
+  }
+
+  if (assignmentError) {
+    return (
+      <div className="space-y-6 animate-in fade-in duration-200">
+        <div className="bg-white border border-zinc-200 p-8 rounded-lg shadow-sm text-center max-w-3xl mx-auto space-y-4">
+          <ShieldAlert size={48} className="text-zinc-400 mx-auto" />
+          <h3 className="text-lg font-bold text-zinc-900">Akses Terbatas: Kelas/Jurusan Belum Ditetapkan</h3>
+          <p className="text-sm text-zinc-500 leading-relaxed">
+            Akun Anda terdaftar sebagai <span className="font-bold text-zinc-800">{assignmentError}</span>, namun sekolah belum menetapkan kelas atau jurusan yang Anda kelola pada profil Anda.
+          </p>
+          <p className="text-sm text-zinc-500">
+            Silakan hubungi staf **Hubin** atau **Super Admin** untuk memperbarui data penugasan kelas/jurusan Anda di panel manajemen pengguna.
+          </p>
+        </div>
       </div>
     );
   }
@@ -404,7 +457,7 @@ export default function PlacementsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {placementsList.length === 0 && !isPlacementsLoading ? (
+              {filteredPlacementsList.length === 0 && !isPlacementsLoading ? (
                 <TableRow>
                   <TableCell colSpan={9} className="py-20 text-center text-zinc-400 italic">
                     <div className="flex flex-col items-center justify-center space-y-2">
@@ -414,7 +467,7 @@ export default function PlacementsPage() {
                   </TableCell>
                 </TableRow>
               ) : (
-                placementsList.map((p: any, index: number) => {
+                filteredPlacementsList.map((p: any, index: number) => {
                   const rowNumber = index + 1 + (pagination.current_page - 1) * pagination.per_page;
 
                   const formatDate = (dateStr?: string) => {
@@ -519,7 +572,7 @@ export default function PlacementsPage() {
           last_page={pagination.last_page}
           total={pagination.total}
           per_page={pagination.per_page}
-          dataCount={placementsList.length}
+          dataCount={filteredPlacementsList.length}
           onPageChange={(page) => setCurrentPage(page)}
           isLoading={isPlacementsLoading}
         />

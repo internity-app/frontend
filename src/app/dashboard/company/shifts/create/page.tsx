@@ -124,11 +124,11 @@ export default function CreateShiftPage() {
       const payload = {
         company_branch_id: Number(branchId),
         name: name.trim(),
-        check_in_start_time: checkInStart,
-        check_in_end_time: checkInEnd,
-        check_out_start_time: checkOutStart,
-        check_out_end_time: checkOutEnd,
-        late_after_time: lateAfter,
+        check_in_start: checkInStart,
+        check_in_end: checkInEnd,
+        check_out_start: checkOutStart,
+        check_out_end: checkOutEnd,
+        late_after: lateAfter,
         is_active: isActive,
         ...days
       };

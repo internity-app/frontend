@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
-import { Menu, User, ChevronDown, Settings, LogOut, ChevronRight } from "lucide-react";
+import { Menu, User, ChevronDown, Settings, LogOut, ChevronRight, Megaphone } from "lucide-react";
 
 interface HeaderProps {
   onMenuToggle: () => void;
@@ -12,7 +12,7 @@ interface HeaderProps {
 
 export default function Header({ onMenuToggle, title }: HeaderProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const { user, logout } = useAuth();
+  const { user, logout, hasPermission, hasRole } = useAuth();
 
   const handleLogout = async () => {
     setDropdownOpen(false);
@@ -21,6 +21,9 @@ export default function Header({ onMenuToggle, title }: HeaderProps) {
 
   // Get active role name
   const roleName = user?.roles && user.roles.length > 0 ? user.roles[0].name : "Peran Pengguna";
+
+  // Check announcements read permission
+  const canReadAnnouncements = hasRole("Super Admin") || hasPermission("announcements:read");
 
   // Parse title into breadcrumbs if it contains " > "
   const titleParts = title.split(" > ");
@@ -73,7 +76,22 @@ export default function Header({ onMenuToggle, title }: HeaderProps) {
         )}
       </div>
 
-      <div className="relative ml-auto flex items-center pl-6">
+      <div className="relative ml-auto flex items-center pl-6 gap-4">
+        {/* Creative Announcements & Vacancies Link in Header */}
+        {canReadAnnouncements && (
+          <Link
+            href="/dashboard/announcements/view"
+            className="group relative flex items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-1.5 text-sm font-bold text-zinc-700 hover:bg-zinc-950 hover:text-white hover:border-zinc-950 transition-all duration-300 shadow-xs"
+            title="Lihat Pengumuman & Lowongan PKL"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+            </span>
+            <Megaphone size={16} className="text-zinc-500 group-hover:text-white transition duration-200" />
+            <span className="hidden md:inline select-none">Pengumuman & Lowongan</span>
+          </Link>
+        )}
         
         {dropdownOpen && (
           <div 

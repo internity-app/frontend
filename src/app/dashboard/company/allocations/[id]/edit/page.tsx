@@ -4,10 +4,10 @@ import React, { useEffect, useState } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
+import { useQuery } from "@tanstack/react-query";
 import { 
   useAllCompanyBranchesQuery,
   useAllCompanySupervisorsQuery,
-  useAllCompanyWorkSchedulesQuery,
   useCompanyDetailQuery,
   useCompanyAllocationsQuery
 } from "@/hooks/queries/useCompanyQueries";
@@ -81,8 +81,25 @@ export default function EditAllocationPage() {
     const fetchPlacementDetail = async () => {
       if (!placementId) return;
       try {
-        const res = await api.get(`/v1/company/allocations/${placementId}`);
-        const data = res.data;
+        const res = await api.get(`/v1/school/placements/${placementId}`);
+        let data = res.data?.data || res.data;
+
+        // Fallback: If student or period is missing from detail response, fetch from listing which has eager loaded relations
+        if ((!data?.student || !data?.internship_period) && companyId) {
+          try {
+            const listRes = await api.get("/v1/school/placements", {
+              params: { per_page: 100, company_id: companyId }
+            });
+            const list = listRes.data?.data || listRes.data || [];
+            const found = list.find((item: any) => item.id === placementId);
+            if (found) {
+              data = { ...data, ...found };
+            }
+          } catch (listErr) {
+            console.error("Gagal memuat list fallback penempatan:", listErr);
+          }
+        }
+
         setPlacement(data);
         setBranchId(data.company_branch_id ? data.company_branch_id.toString() : "");
         setSupervisorId(data.company_supervisor_id ? data.company_supervisor_id.toString() : "");
@@ -95,17 +112,29 @@ export default function EditAllocationPage() {
       }
     };
 
-    if (!authLoading) {
+    if (!authLoading && companyId) {
       fetchPlacementDetail();
     }
-  }, [placementId, authLoading]);
+  }, [placementId, authLoading, companyId]);
 
   // Fetch active company branches, supervisors, and schedules
   const { data: companyDetail } = useCompanyDetailQuery(companyId, !authLoading && !!companyId);
   const { data: activeAllocationsResult } = useCompanyAllocationsQuery(1, "Active", companyId, !authLoading && !!companyId);
   const { data: branches = [] } = useAllCompanyBranchesQuery(companyId, !authLoading && !!companyId);
   const { data: supervisors = [] } = useAllCompanySupervisorsQuery(companyId, !authLoading && !!companyId);
-  const { data: schedules = [] } = useAllCompanyWorkSchedulesQuery(companyId, !authLoading && !!companyId);
+
+  // Fetch schedules specifically for selected branch to avoid backend parameter validation error
+  const { data: schedules = [] } = useQuery({
+    queryKey: ["allCompanyWorkSchedules", branchId],
+    queryFn: async () => {
+      if (!branchId) return [];
+      const res = await api.get("/v1/company/work-schedules", {
+        params: { per_page: 100, company_branch_id: Number(branchId) }
+      });
+      return res.data?.data || res.data || [];
+    },
+    enabled: !!branchId
+  });
 
   const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
     setToast({ open: true, title, msg, type });

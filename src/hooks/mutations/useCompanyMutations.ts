@@ -338,7 +338,8 @@ export const useCreateSupervisorMutation = (companyId?: number) => {
         password: payload.password,
         role_ids: [targetRole.id],
         company_id: companyId,
-        position: payload.position
+        position: payload.position,
+        company_branch_ids: payload.company_branch_ids
       };
 
       const res = await api.post("/v1/system/users", userPayload);
@@ -379,7 +380,8 @@ export const useUpdateSupervisorMutation = (companyId?: number) => {
         phone_number: payload.phone_number || null,
         role_ids: [targetRole.id],
         company_id: companyId,
-        position: payload.position
+        position: payload.position,
+        company_branch_ids: payload.company_branch_ids
       };
 
       if (payload.password) {

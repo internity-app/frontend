@@ -41,3 +41,47 @@ export const useAssessmentTemplateDetailQuery = (id: number, enabled = true) => 
     enabled: enabled && !!id
   });
 };
+
+export const useAssessmentsQuery = (filters: { internship_placement_id?: number; assessment_source?: string; search?: string; per_page?: number }, enabled = true) => {
+  return useQuery({
+    queryKey: ["assessments", filters],
+    queryFn: async () => {
+      const res = await api.get("/v1/school/assessments", { params: filters });
+      return res.data?.data || res.data || [];
+    },
+    enabled
+  });
+};
+
+export const useAssessmentDetailQuery = (id: number, enabled = true) => {
+  return useQuery({
+    queryKey: ["assessmentDetail", id],
+    queryFn: async () => {
+      const res = await api.get(`/v1/school/assessments/${id}`);
+      return res.data?.data || res.data || null;
+    },
+    enabled: enabled && !!id
+  });
+};
+
+export const useAssessmentRecapQuery = (placementId: number, enabled = true) => {
+  return useQuery({
+    queryKey: ["assessmentRecap", placementId],
+    queryFn: async () => {
+      const res = await api.get(`/v1/school/placements/${placementId}/assessments/recap`);
+      return res.data?.data || res.data || null;
+    },
+    enabled: enabled && !!placementId
+  });
+};
+
+export const useGradeRulesQuery = (enabled = true) => {
+  return useQuery({
+    queryKey: ["gradeRules"],
+    queryFn: async () => {
+      const res = await api.get("/v1/school/grade-rules");
+      return res.data?.data || res.data || [];
+    },
+    enabled
+  });
+};

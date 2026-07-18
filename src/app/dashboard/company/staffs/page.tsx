@@ -320,7 +320,7 @@ export default function CompanyStaffsPage() {
                     <TableCell className="text-zinc-600">{staff.email || "-"}</TableCell>
                     <TableCell className="text-zinc-700">
                       {staff.company_branches && staff.company_branches.length > 0 ? (
-                        <div className="flex flex-wrap gap-1 max-w-[240px]">
+                        <div className="flex flex-wrap gap-1 max-w-60">
                           {staff.company_branches.map((b: any) => (
                             <span key={b.id} className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
                               {b.name}
@@ -449,14 +449,14 @@ export default function CompanyStaffsPage() {
               <div className="border-t border-zinc-100 pt-3 grid grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Email Kantor</span>
-                  <span className="text-zinc-800 block flex items-center gap-1.5">
+                  <span className="text-zinc-800 block items-center gap-1.5">
                     <Mail size={14} className="text-zinc-400" />
                     {selectedStaffDetail.email || "-"}
                   </span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Nomor Telepon</span>
-                  <span className="text-zinc-800 block flex items-center gap-1.5">
+                  <span className="text-zinc-800 block items-center gap-1.5">
                     <Phone size={14} className="text-zinc-400" />
                     {selectedStaffDetail.phone_number || "-"}
                   </span>
@@ -466,7 +466,7 @@ export default function CompanyStaffsPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Peran Sistem</span>
-                  <span className="text-zinc-800 block flex items-center gap-1.5">
+                  <span className="text-zinc-800 block items-center gap-1.5">
                     <ShieldCheck size={14} className="text-zinc-400" />
                     {selectedStaffDetail.role?.name || "Pembimbing Perusahaan"}
                   </span>

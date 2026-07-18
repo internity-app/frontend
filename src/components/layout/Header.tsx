@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
-import { Menu, User, ChevronDown, Settings, LogOut, ChevronRight, Megaphone } from "lucide-react";
+import { Menu, User, ChevronDown, Settings, LogOut, ChevronRight, Megaphone, MessageSquare } from "lucide-react";
 
 interface HeaderProps {
   onMenuToggle: () => void;
@@ -45,6 +45,16 @@ export default function Header({ onMenuToggle, title }: HeaderProps) {
     return "/dashboard";
   };
 
+  const canAccessChat = 
+    hasRole("Super Admin") ||
+    hasRole("Siswa") ||
+    hasRole("Pembimbing Sekolah") ||
+    hasRole("Guru") ||
+    hasRole("Pembimbing Perusahaan") ||
+    hasRole("Mitra Perusahaan") ||
+    hasRole("Admin Pembimbing Perusahaan") ||
+    hasRole("Admin Perusahaan");
+
   return (
     <header className="relative flex h-20 items-center justify-between border-b border-zinc-200 bg-white px-6">
       {/* Mobile Toggle & Page Title (styled as breadcrumbs) */}
@@ -77,6 +87,22 @@ export default function Header({ onMenuToggle, title }: HeaderProps) {
       </div>
 
       <div className="relative ml-auto flex items-center pl-6 gap-4">
+        {/* Halaman Chat / Konsultasi Link in Header */}
+        {canAccessChat && (
+          <Link
+            href="/dashboard/chats"
+            className="group relative flex items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-1.5 text-sm font-bold text-zinc-700 hover:bg-zinc-950 hover:text-white hover:border-zinc-950 transition-all duration-300 shadow-xs"
+            title="Buka Konsultasi Chat"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-hover/50 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+            </span>
+            <MessageSquare size={16} className="text-zinc-500 group-hover:text-white transition duration-205" />
+            <span className="hidden md:inline select-none">Konsultasi Chat</span>
+          </Link>
+        )}
+
         {/* Creative Announcements & Vacancies Link in Header */}
         {canReadAnnouncements && (
           <Link
@@ -154,7 +180,7 @@ export default function Header({ onMenuToggle, title }: HeaderProps) {
               Pengaturan Profil
             </Link>
             
-            <div className="h-[1px] bg-zinc-100 my-1"></div>
+            <div className="h-px bg-zinc-100 my-1"></div>
 
             <button
               onClick={handleLogout}

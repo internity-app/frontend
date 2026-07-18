@@ -23,7 +23,8 @@ import {
   MapPin,
   UserCheck,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  MessageSquare
 } from "lucide-react";
 
 interface SidebarProps {
@@ -42,6 +43,8 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const menuItems: any[] = [
     { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   ];
+
+
 
   // 1. Group: Konfigurasi Master
   const masterSubItems = [];
@@ -101,6 +104,11 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     if (hasPermission("mentor-allocations:read")) {
       opSubItems.push({ name: "Alokasi Siswa", href: "/dashboard/company/allocations" });
     }
+    
+    // COM301 & COM302
+    opSubItems.push({ name: "Penilaian Siswa", href: "/dashboard/company/assessments" });
+    opSubItems.push({ name: "Sertifikat Kelulusan", href: "/dashboard/company/certificates" });
+
     if (opSubItems.length > 0) {
       menuItems.push({
         name: "Operasional Industri",
@@ -143,6 +151,37 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       name: "Rekapitulasi PKL",
       icon: ClipboardList,
       subItems: reportSubItems
+    });
+  }
+
+  // 5.b. Group: Evaluasi & Kelulusan
+  const evalSubItems = [];
+  const isKaprog = hasRole("Kaprog/Kaprodi");
+  const isKepsek = hasRole("Kepala Sekolah");
+  const isHubin = hasRole("Hubin");
+  const isGuru = hasRole("Pembimbing Sekolah") || hasRole("Guru");
+  
+  if (isSuperAdmin || isKaprog) {
+    evalSubItems.push({ name: "Penilaian Sidang", href: "/dashboard/penilaian/sidang" });
+  }
+  if (isSuperAdmin || isKepsek) {
+    evalSubItems.push({ name: "Validasi Sertifikat", href: "/dashboard/sertifikat" });
+  }
+  if (isSuperAdmin || isHubin || isKaprog || isGuru) {
+    evalSubItems.push({ name: "Catatan Pembinaan", href: "/dashboard/tindak-lanjut" });
+  }
+  if (isSuperAdmin || isSchoolUser) {
+    evalSubItems.push({ name: "Rekap Nilai Akhir", href: "/dashboard/rekap-nilai" });
+  }
+  if (isSuperAdmin || isKepsek) {
+    evalSubItems.push({ name: "Kelulusan & Arsip", href: "/dashboard/kelulusan" });
+  }
+
+  if (evalSubItems.length > 0) {
+    menuItems.push({
+      name: "Evaluasi & Kelulusan",
+      icon: Award,
+      subItems: evalSubItems
     });
   }
 

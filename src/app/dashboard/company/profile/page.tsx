@@ -144,7 +144,7 @@ export default function CompanyProfilePage() {
         <div className="lg:col-span-4 space-y-6">
           <div className="rounded-lg border border-zinc-200 bg-white overflow-hidden shadow-sm flex flex-col items-center">
             {/* Banner gradient */}
-            <div className="w-full h-24 bg-gradient-to-r from-primary to-zinc-950 relative"></div>
+            <div className="w-full h-24 bg-linear-to-r from-primary to-zinc-950 relative"></div>
             
             {/* Avatar / Logo mockup */}
             <div className="relative -mt-12 mb-4">
@@ -170,7 +170,7 @@ export default function CompanyProfilePage() {
                   <Mail size={14} className="text-zinc-400" />
                   Email Kantor:
                 </span>
-                <span className="text-zinc-700 truncate max-w-[180px]" title={company?.email || "-"}>
+                <span className="text-zinc-700 truncate max-w-45" title={company?.email || "-"}>
                   {company?.email || "-"}
                 </span>
               </div>
@@ -179,7 +179,7 @@ export default function CompanyProfilePage() {
                   <Globe size={14} className="text-zinc-400" />
                   Website:
                 </span>
-                <span className="text-zinc-700 truncate max-w-[180px]" title={company?.website || "-"}>
+                <span className="text-zinc-700 truncate max-w-45" title={company?.website || "-"}>
                   {company?.website || "-"}
                 </span>
               </div>

@@ -7,11 +7,11 @@ export default function Home() {
     <div className="relative min-h-screen w-full flex items-center justify-center bg-zinc-950 overflow-hidden font-sans">
       
       {/* Latar belakang kisi dot-matrix premium */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#1f293710_1px,transparent_1px),linear-gradient(to_bottom,#1f293710_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] pointer-events-none" />
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#1f293710_1px,transparent_1px),linear-gradient(to_bottom,#1f293710_1px,transparent_1px)] bg-size-[24px_24px] mask-[radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] pointer-events-none" />
 
       {/* Efek pendaran cahaya radial glow */}
-      <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-zinc-800/10 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute -bottom-40 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-zinc-900/20 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-150 h-87.5 bg-zinc-800/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute -bottom-40 left-1/2 -translate-x-1/2 w-150 h-87.5 bg-zinc-900/20 rounded-full blur-[120px] pointer-events-none" />
 
       <main className="relative z-10 text-center max-w-3xl px-6 py-12 flex flex-col items-center space-y-6">
         

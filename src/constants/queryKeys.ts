@@ -7,5 +7,7 @@ export const QUERY_KEYS = {
   STUDENT_SCHEDULES: "studentSchedules",
   HOLIDAYS: "holidays",
   SIGNATURE: "signature",
-  PROFILE: "profile"
+  PROFILE: "profile",
+  CHAT_ROOMS: "chatRooms",
+  CHAT_MESSAGES: "chatMessages"
 } as const;

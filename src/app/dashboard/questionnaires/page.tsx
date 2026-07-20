@@ -408,7 +408,7 @@ export default function QuestionnairesPage() {
       {selectedQuestionnaireDetail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/40 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="w-full max-w-lg bg-white rounded-lg border border-zinc-200 shadow-xl overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-150 bg-zinc-50">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200 bg-zinc-50">
               <h2 className="text-base font-bold text-zinc-950">Detail Kuesioner Evaluasi</h2>
               <button 
                 onClick={() => setSelectedQuestionnaireDetail(null)}

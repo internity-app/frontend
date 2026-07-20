@@ -65,7 +65,7 @@ export default function EditQuestionnairePage() {
 
   // Sync title
   useEffect(() => {
-    setHeaderTitle("Setup Kuesioner > Sunting");
+    setHeaderTitle("Setup Kuesioner > Edit Kuesioner");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 

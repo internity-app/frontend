@@ -47,7 +47,7 @@ export default function CreatePeriodPage() {
 
   // Set page header title
   useEffect(() => {
-    setHeaderTitle("Tambah Periode PKL");
+    setHeaderTitle("Periode & Tahun Ajaran > Tambah Periode");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 

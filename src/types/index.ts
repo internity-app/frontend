@@ -12,9 +12,9 @@ export interface User {
   avatar: string | null;
   roles: Role[];
   permissions: string[];
-  profile?: any;
+  profile?: Record<string, unknown>;
   signature_file_id?: number | null;
-  signature?: any;
+  signature?: Record<string, unknown>;
 }
 
 // RBAC Module Type Definitions
@@ -25,7 +25,7 @@ export interface RoleAdmin {
   description?: string;
   users_count: number;
   permissions_count: number;
-  permissions?: any[];
+  permissions?: unknown[];
 }
 
 export interface PermissionAction {
@@ -65,17 +65,7 @@ export interface CompanyBranch {
   longitude?: number;
 }
 
-export interface InternshipPlacement {
-  id: number;
-  student_id: number;
-  student: Student;
-  company_id: number;
-  company_branch_id?: number;
-  company_branch?: CompanyBranch;
-  status: "Active" | "Completed" | "Terminated";
-  start_date: string;
-  end_date: string;
-}
+
 
 export interface WorkSchedule {
   id: number;
@@ -141,4 +131,59 @@ export interface ChatRoom {
   members: ChatMember[];
   last_message: ChatRoomLastMessage | null;
   created_at: string;
+}
+
+export interface PaginatedMeta {
+  current_page: number;
+  from: number;
+  last_page: number;
+  per_page: number;
+  to: number;
+  total: number;
+}
+
+export interface PaginatedResponse<T> {
+  data: T[];
+  meta: PaginatedMeta;
+}
+
+export interface ApiResponse<T> {
+  success: boolean;
+  message: string;
+  data: T;
+}
+
+export interface ApiError {
+  message: string;
+  errors?: Record<string, string[]>;
+}
+
+export interface Company {
+  id: number;
+  name: string;
+  sector?: string;
+  description?: string;
+  address?: string;
+  city?: string;
+  province?: string;
+  postal_code?: string;
+  phone?: string;
+  email?: string;
+  website?: string;
+  logo?: string;
+  branches?: CompanyBranch[];
+  is_active?: boolean;
+}
+
+export interface InternshipPlacement {
+  id: number;
+  student_id: number;
+  student: Student;
+  company_id: number;
+  company?: Company;
+  company_branch_id?: number;
+  company_branch?: CompanyBranch;
+  status: "Active" | "Completed" | "Terminated";
+  start_date: string;
+  end_date: string;
 }

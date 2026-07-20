@@ -5,7 +5,7 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { useDebounce } from "@/hooks/useDebounce";
 import { usePlacementsQuery, useAllCompaniesQuery } from "@/hooks/queries/usePlacementQueries";
 import { useAllInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
@@ -121,7 +121,7 @@ export default function PlacementsPage() {
   const { data: allCompanies = [] } = useAllCompaniesQuery(!authLoading);
   const { data: allSupervisors = [] } = useSupervisorsQuery(!authLoading);
 
-  // Match logged in user to school supervisor if role is Pembimbing Sekolah
+  // Match logged in user to school supervisor if role is Pembimbing Sekolah (Though they are routed to my-placements)
   const loggedInSupervisor = hasRole("Pembimbing Sekolah")
     ? allSupervisors.find(
         (s: any) =>
@@ -135,7 +135,23 @@ export default function PlacementsPage() {
 
   const isWaliKelas = hasRole("Wali Kelas");
   const isKaprog = hasRole("Kaprog/Kaprodi");
-  const isPembimbing = hasRole("Pembimbing Sekolah");
+
+  // Fetch students for Kaprog/Wali Kelas to filter placements (since Placement API doesn't return class/major)
+  const { data: profileStudentsData } = useQuery({
+    queryKey: ["profileStudents", isKaprog ? user?.profile?.major_id : user?.profile?.class_id],
+    queryFn: async () => {
+      if (isKaprog && user?.profile?.major_id) {
+        const res = await api.get("/v1/school/students", { params: { major_id: user.profile.major_id, per_page: 1000 } });
+        return res.data?.data?.data || res.data?.data || [];
+      }
+      if (isWaliKelas && user?.profile?.class_id) {
+        const res = await api.get("/v1/school/students", { params: { class_id: user.profile.class_id, per_page: 1000 } });
+        return res.data?.data?.data || res.data?.data || [];
+      }
+      return [];
+    },
+    enabled: !authLoading && (isKaprog || isWaliKelas)
+  });
 
   const assignmentError = useMemo(() => {
     if (isWaliKelas && !user?.profile?.class_name) return "Wali Kelas";
@@ -163,28 +179,17 @@ export default function PlacementsPage() {
   const filteredPlacementsList = useMemo(() => {
     let list = placementsList;
 
-    if (isPembimbing) {
-      const teacherId = user?.profile?.id;
-      list = list.filter((item: any) => 
-        item.school_supervisor_id === teacherId || 
-        item.school_supervisor?.id === teacherId
-      );
-    }
-
-    if (isKaprog) {
-      list = list.filter((item: any) => 
-        item.student?.class?.major?.name === user?.profile?.major_name
-      );
-    }
-
-    if (isWaliKelas) {
-      list = list.filter((item: any) => 
-        item.student?.class?.name === user?.profile?.class_name
-      );
+    if (isKaprog || isWaliKelas) {
+      if (profileStudentsData && profileStudentsData.length > 0) {
+        const studentIds = new Set(profileStudentsData.map((s: any) => s.id));
+        list = list.filter((item: any) => studentIds.has(item.student?.id));
+      } else {
+        list = [];
+      }
     }
 
     return list;
-  }, [placementsList, user, isPembimbing, isKaprog, isWaliKelas]);
+  }, [placementsList, isKaprog, isWaliKelas, profileStudentsData]);
 
   const handleEditPlacement = (id: number) => {
     router.push(`/dashboard/placements/${id}/edit`);
@@ -582,7 +587,7 @@ export default function PlacementsPage() {
       {selectedPlacementDetail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/40 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="w-full max-w-lg bg-white rounded-lg border border-zinc-200 shadow-xl overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-150 bg-zinc-50">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200 bg-zinc-50">
               <h2 className="text-base font-bold text-zinc-950">Detail Penempatan Siswa</h2>
               <button 
                 onClick={() => setSelectedPlacementDetail(null)}
@@ -670,7 +675,7 @@ export default function PlacementsPage() {
                 {selectedPlacementDetail.notes && (
                   <div className="col-span-2 border-t border-zinc-100 pt-3">
                     <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Catatan Penempatan</span>
-                    <p className="mt-1 text-sm text-zinc-600 bg-zinc-50 p-2.5 rounded border border-zinc-150 whitespace-pre-line leading-relaxed">
+                    <p className="mt-1 text-sm text-zinc-600 bg-zinc-50 p-2.5 rounded border border-zinc-200 whitespace-pre-line leading-relaxed">
                       {selectedPlacementDetail.notes}
                     </p>
                   </div>

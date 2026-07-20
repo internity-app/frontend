@@ -14,6 +14,8 @@ import {
   useSupervisorsQuery, 
   useAllMajorsQuery 
 } from "@/hooks/queries/useClassQueries";
+import { MajorDetailModal } from "./_components/MajorDetailModal";
+import { MajorFormModal } from "./_components/MajorFormModal";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
@@ -64,11 +66,7 @@ export default function MajorClassPage() {
   // Modal States untuk Jurusan (Create/Edit)
   const [isMajorModalOpen, setIsMajorModalOpen] = useState(false);
   const [editingMajorId, setEditingMajorId] = useState<number | null>(null);
-  const [majorCode, setMajorCode] = useState("");
-  const [majorName, setMajorName] = useState("");
-  const [majorDescription, setMajorDescription] = useState("");
-  const [majorHeadId, setMajorHeadId] = useState("");
-  const [isMajorsSaving, setIsMajorsSaving] = useState(false);
+
 
   // Modal State untuk Detail Jurusan
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
@@ -160,7 +158,7 @@ export default function MajorClassPage() {
   const { data: allMajors = [] } = useAllMajorsQuery(!authLoading);
 
   // 5. Query All Classes (untuk kalkulasi total kelas global secara akurat dan filter Wali Kelas)
-  const { data: allClassesResult = { data: [] } } = useAllClassesQuery(!authLoading);
+  const { data: allClassesResult = [] } = useAllClassesQuery(!authLoading);
 
   // ==========================================
   //  ROLE BASED FILTERING & AUTO-SELECTION
@@ -169,7 +167,7 @@ export default function MajorClassPage() {
   const supervisorId = currentSupervisor?.id;
 
   // Cari kelas wali dari daftar kelas global
-  const homeroomClass = allClassesResult.data?.find((cls: any) => cls.homeroom_teacher?.id === supervisorId);
+  const homeroomClass = allClassesResult?.find((cls: any) => cls.homeroom_teacher?.id === supervisorId);
   
   // Tentukan Wali Kelas dan Kaprog secara dinamis berdasarkan data penugasan database
   const isWali = !hasRole("Super Admin") && !hasPermission("classes:create") && !!homeroomClass;
@@ -197,7 +195,7 @@ export default function MajorClassPage() {
 
   // Filter Kelas
   const filteredClasses = isWali
-    ? (allClassesResult.data?.filter((cls: any) => cls.homeroom_teacher?.id === supervisorId && cls.major?.id === selectedMajorId) || [])
+    ? (allClassesResult?.filter((cls: any) => cls.homeroom_teacher?.id === supervisorId && cls.major?.id === selectedMajorId) || [])
     : classes;
 
   const showClassesPagination = !isWali;
@@ -206,20 +204,14 @@ export default function MajorClassPage() {
   //  MAJOR FORM SUBMISSIONS (MODAL ACTION)
   // ==========================================
   const handleOpenMajorCreate = () => {
+    setDetailMajor(null);
     setEditingMajorId(null);
-    setMajorCode("");
-    setMajorName("");
-    setMajorDescription("");
-    setMajorHeadId("");
     setIsMajorModalOpen(true);
   };
 
   const handleOpenMajorEdit = (major: any) => {
+    setDetailMajor(major);
     setEditingMajorId(major.id);
-    setMajorCode(major.code);
-    setMajorName(major.name);
-    setMajorDescription(major.description || "");
-    setMajorHeadId(major.head_of_major?.id ? String(major.head_of_major.id) : "");
     setIsMajorModalOpen(true);
   };
 
@@ -228,56 +220,6 @@ export default function MajorClassPage() {
     setIsDetailModalOpen(true);
   };
 
-  const handleSubmitMajorForm = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!majorCode.trim()) {
-      showToast("Kode Wajib", "Silakan masukkan kode jurusan (e.g. RPL).", "error");
-      return;
-    }
-    if (!majorName.trim()) {
-      showToast("Nama Wajib", "Silakan masukkan nama jurusan.", "error");
-      return;
-    }
-
-    setIsMajorsSaving(true);
-    try {
-      const payload = {
-        code: majorCode.trim().toUpperCase(),
-        name: majorName.trim(),
-        description: majorDescription.trim() || null,
-        head_of_major_id: majorHeadId ? parseInt(majorHeadId) : null
-      };
-
-      if (editingMajorId) {
-        await api.put(`/v1/school/majors/${editingMajorId}`, payload);
-        showToast("Jurusan Diperbarui", `Jurusan '${majorName}' berhasil disimpan.`, "success");
-      } else {
-        await api.post("/v1/school/majors", payload);
-        showToast("Jurusan Dibuat", `Jurusan baru '${majorName}' berhasil dibuat.`, "success");
-      }
-
-      setIsMajorModalOpen(false);
-      setMajorCode("");
-      setMajorName("");
-      setMajorDescription("");
-      setMajorHeadId("");
-      setEditingMajorId(null);
-
-      // Invalidate queries
-      queryClient.invalidateQueries({ queryKey: ["majors"] });
-      queryClient.invalidateQueries({ queryKey: ["allMajors"] });
-    } catch (err: any) {
-      console.error("Gagal menyimpan jurusan:", err);
-      const validationErrors = err.response?.data?.errors;
-      const errorText = validationErrors 
-        ? Object.values(validationErrors).flat().join("\n") 
-        : (err.response?.data?.message || "Terjadi kesalahan saat menyimpan data.");
-      showToast("Gagal Menyimpan", errorText, "error");
-    } finally {
-      setIsMajorsSaving(false);
-    }
-  };
 
   const handleDeleteMajorClick = (major: any) => {
     setAlertConfig({
@@ -290,7 +232,7 @@ export default function MajorClassPage() {
           await api.delete(`/v1/school/majors/${major.id}`);
           showToast("Jurusan Dihapus", `Jurusan '${major.name}' berhasil dihapus.`, "success");
           queryClient.invalidateQueries({ queryKey: ["majors"] });
-          queryClient.invalidateQueries({ queryKey: ["allMajors"] });
+          queryClient.invalidateQueries({ queryKey: ["allMajorsGlobal"] });
           if (selectedMajorId === major.id) {
             setSelectedMajorId(null);
           }
@@ -339,8 +281,8 @@ export default function MajorClassPage() {
   const totalClasses = isWali
     ? (homeroomClass ? 1 : 0)
     : (isKaprog 
-        ? allClassesResult.data?.filter((c: any) => c.major?.id === selectedMajorId).length || 0 
-        : allClassesResult.data?.length || 0);
+        ? allClassesResult?.filter((c: any) => c.major?.id === selectedMajorId).length || 0 
+        : allClassesResult?.length || 0);
 
   const selectedMajor = allMajors.find((m: any) => m.id === selectedMajorId);
 
@@ -374,16 +316,17 @@ export default function MajorClassPage() {
         onConfirm={alertConfig.onConfirm}
         onClose={closeAlert}
       />
-
-      {/* Title Header */}
-      <div className="space-y-1">
-        <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-          <BookOpen size={22} className="text-secondary shrink-0" />
-          Setup Jurusan & Kelas
-        </h1>
-        <p className="text-sm md:text-base text-zinc-500">
-          Kelola program keahlian (jurusan) sekolah beserta kelas terkait.
-        </p>
+      {/* Header Halaman */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="space-y-1.5">
+          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
+            <BookOpen size={24} className="text-zinc-500 shrink-0" />
+            Setup Jurusan & Kelas
+          </h1>
+          <p className="text-sm md:text-base text-zinc-500 leading-normal">
+            Kelola program keahlian (jurusan) sekolah beserta kelas terkait.
+          </p>
+        </div>
       </div>
 
       {/* Stat Cards (Dua Kolom) */}
@@ -701,186 +644,23 @@ export default function MajorClassPage() {
 
       </div>
 
-      {/* ========================================================
-          MODAL DETAIL JURUSAN
-         ======================================================== */}
-      {isDetailModalOpen && detailMajor && (
-        <div 
-          onClick={() => setIsDetailModalOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/40 backdrop-blur-sm animate-in fade-in duration-150"
-        >
-          <div 
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white border border-zinc-200 rounded-lg shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
-          >
-            
-            <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-100 bg-zinc-50">
-              <h3 className="text-base md:text-lg font-bold text-zinc-950 flex items-center gap-2">
-                <Layers size={18} className="text-zinc-500" />
-                Detail Program Keahlian
-              </h3>
-              <button
-                onClick={() => setIsDetailModalOpen(false)}
-                className="p-1 text-zinc-400 hover:text-zinc-950 hover:bg-zinc-100 rounded-md transition cursor-pointer"
-              >
-                <X size={16} />
-              </button>
-            </div>
+            <MajorDetailModal
+        isOpen={isDetailModalOpen}
+        onClose={() => setIsDetailModalOpen(false)}
+        detailMajor={detailMajor}
+      />
 
-            <div className="p-6 space-y-4">
-              <div className="space-y-1">
-                <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider block">Kode Jurusan</span>
-                <p className="text-base font-mono font-bold text-zinc-900 bg-zinc-50 border border-zinc-200 px-2 py-1 rounded inline-block">
-                  {detailMajor.code}
-                </p>
-              </div>
-
-              <div className="space-y-1">
-                <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider block">Nama Program Keahlian</span>
-                <p className="text-base font-bold text-zinc-900 leading-normal">
-                  {detailMajor.name}
-                </p>
-              </div>
-
-              <div className="space-y-1">
-                <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider block">Kepala Jurusan</span>
-                {detailMajor.head_of_major ? (
-                  <div className="bg-zinc-50 border border-zinc-100 p-3 rounded-lg flex flex-col">
-                    <span className="text-sm font-bold text-zinc-950">{detailMajor.head_of_major.full_name}</span>
-                    {detailMajor.head_of_major.employee_number && (
-                      <span className="text-xs text-zinc-500 font-mono mt-0.5">NIP. {detailMajor.head_of_major.employee_number}</span>
-                    )}
-                  </div>
-                ) : (
-                  <p className="text-sm text-zinc-400 italic">Belum ada Kepala Jurusan yang ditunjuk.</p>
-                )}
-              </div>
-
-              <div className="space-y-1 border-t border-zinc-100 pt-3">
-                <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider block">Deskripsi</span>
-                <p className="text-sm text-zinc-700 leading-relaxed">
-                  {detailMajor.description || "Tidak ada deskripsi penjelas untuk program keahlian ini."}
-                </p>
-              </div>
-
-              <div className="space-y-1 border-t border-zinc-100 pt-3">
-                <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider block">Tanggal Ditambahkan</span>
-                <p className="text-sm font-mono text-zinc-600">
-                  {formatJoinedDate(detailMajor.created_at)}
-                </p>
-              </div>
-            </div>
-
-            <div className="px-6 py-4 border-t border-zinc-100 bg-zinc-50 flex justify-end">
-              <Button
-                type="button"
-                variant="solid"
-                onClick={() => setIsDetailModalOpen(false)}
-              >
-                Tutup Detail
-              </Button>
-            </div>
-
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================
-          JURUSAN FORM MODAL (CREATE/EDIT)
-         ======================================================== */}
-      {isMajorModalOpen && (
-        <div 
-          onClick={() => setIsMajorModalOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/40 backdrop-blur-sm animate-in fade-in duration-150"
-        >
-          <div 
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white border border-zinc-200 rounded-lg shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
-          >
-            
-            <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-100 bg-zinc-50">
-              <h3 className="text-base md:text-lg font-bold text-zinc-950">
-                {editingMajorId ? "Edit Program Keahlian" : "Tambah Program Keahlian"}
-              </h3>
-              <button
-                onClick={() => setIsMajorModalOpen(false)}
-                className="p-1 text-zinc-400 hover:text-zinc-950 hover:bg-zinc-100 rounded-md transition cursor-pointer"
-              >
-                <X size={16} />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmitMajorForm}>
-              <div className="p-6 space-y-4">
-                
-                <Input
-                  label="Kode Program Keahlian"
-                  required
-                  id="major_code_modal"
-                  value={majorCode}
-                  onChange={(e) => setMajorCode(e.target.value)}
-                  placeholder="Contoh: RPL, TKJ, MM"
-                />
-
-                <Input
-                  label="Nama Program Keahlian"
-                  required
-                  id="major_name_modal"
-                  value={majorName}
-                  onChange={(e) => setMajorName(e.target.value)}
-                  placeholder="Contoh: Rekayasa Perangkat Lunak"
-                />
-
-                <Input
-                  label="Deskripsi Jurusan"
-                  id="major_description_modal"
-                  value={majorDescription}
-                  onChange={(e) => setMajorDescription(e.target.value)}
-                  placeholder="Deskripsi singkat mengenai program keahlian..."
-                />
-
-                <Select
-                  label="Kepala Jurusan"
-                  id="major_head_modal"
-                  value={majorHeadId}
-                  onChange={(e) => setMajorHeadId(e.target.value)}
-                  options={[
-                    { value: "", label: "-- Pilih Kepala Jurusan --" },
-                    ...supervisors.map((s: any) => ({
-                      value: String(s.id),
-                      label: s.employee_number 
-                        ? `${s.full_name} (${s.employee_number})` 
-                        : s.full_name
-                    }))
-                  ]}
-                />
-
-              </div>
-
-              <div className="px-6 py-4 border-t border-zinc-100 bg-zinc-50 flex justify-end gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setIsMajorModalOpen(false)}
-                >
-                  Batal
-                </Button>
-                <Button
-                  type="submit"
-                  variant="solid"
-                  disabled={isMajorsSaving}
-                  isLoading={isMajorsSaving}
-                  className="flex items-center gap-1.5"
-                >
-                  <Save size={14} />
-                  Simpan
-                </Button>
-              </div>
-            </form>
-
-          </div>
-        </div>
-      )}
+      <MajorFormModal
+        isOpen={isMajorModalOpen}
+        onClose={() => setIsMajorModalOpen(false)}
+        initialData={detailMajor}
+        supervisors={supervisors}
+        onSuccess={() => {
+          queryClient.invalidateQueries({ queryKey: ["majors"] });
+          queryClient.invalidateQueries({ queryKey: ["allMajorsGlobal"] });
+        }}
+        showToast={showToast}
+      />
 
     </div>
   );

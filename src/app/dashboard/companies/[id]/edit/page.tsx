@@ -11,9 +11,11 @@ import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { api } from "@/lib/api";
-import { Building2, Save, X, User, RefreshCw } from "lucide-react";
+import { Building2, Save, X, User, RefreshCw, PlusCircle, CheckCircle2 } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function EditCompanyPage() {
+  const queryClient = useQueryClient();
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
@@ -35,6 +37,15 @@ export default function EditCompanyPage() {
   const [selectedUserId, setSelectedUserId] = useState<string>("");
   const [contactPosition, setContactPosition] = useState("Supervisor Pusat");
   const [supervisorRecordId, setSupervisorRecordId] = useState<number | null>(null);
+
+  // Inline User Creation Modal States
+  const [isUserModalOpen, setIsUserModalOpen] = useState(false);
+  const [isCreatingUser, setIsCreatingUser] = useState(false);
+  const [newUserFullName, setNewUserFullName] = useState("");
+  const [newUserEmail, setNewUserEmail] = useState("");
+  const [newUserUsername, setNewUserUsername] = useState("");
+  const [newUserPassword, setNewUserPassword] = useState("");
+  const [newUserPhone, setNewUserPhone] = useState("");
 
   const [alertConfig, setAlertConfig] = useState<any>({
     isOpen: false,
@@ -68,7 +79,7 @@ export default function EditCompanyPage() {
     return u.roles?.some(
       (r: any) => 
         typeof r === "string" && 
-        ["Admin Perusahaan", "Pembimbing Perusahaan"].includes(r)
+        ["Admin Perusahaan"].includes(r)
     );
   });
 
@@ -111,7 +122,7 @@ export default function EditCompanyPage() {
 
   // Sync title
   useEffect(() => {
-    setHeaderTitle("Mitra Perusahaan > Sunting Data");
+    setHeaderTitle("Kelola Perusahaan > Edit Perusahaan");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
@@ -139,6 +150,11 @@ export default function EditCompanyPage() {
 
     if (studentQuota < 0) {
       showAlert("Validasi Gagal", "Kuota penerimaan siswa minimal adalah 0.");
+      return;
+    }
+
+    if (!selectedUserId) {
+      showAlert("Validasi Gagal", "Silakan pilih atau buat akun Admin Perusahaan terlebih dahulu.");
       return;
     }
 
@@ -172,6 +188,67 @@ export default function EditCompanyPage() {
         ? Object.values(validationErrors).flat().join("\n") 
         : (err.response?.data?.message || "Terjadi kesalahan saat memperbarui data.");
       showAlert("Gagal Update", errorText);
+    }
+  };
+
+  const handleCreateNewUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newUserFullName || !newUserEmail || !newUserUsername || !newUserPassword) {
+      showAlert("Validasi Gagal", "Lengkapi semua field wajib.");
+      return;
+    }
+
+    try {
+      setIsCreatingUser(true);
+      const rolesRes = await api.get("/v1/system/roles");
+      const rolesData = rolesRes.data?.data || rolesRes.data || [];
+      const targetRole = rolesData.find((r: any) => r.name === "Admin Perusahaan") || 
+                         rolesData.find((r: any) => r.role_type === "company");
+
+      if (!targetRole) throw new Error("Role Admin Perusahaan tidak ditemukan.");
+
+      const userPayload = {
+        username: newUserUsername.trim().toLowerCase(),
+        full_name: newUserFullName.trim(),
+        email: newUserEmail.trim(),
+        phone_number: newUserPhone.trim() || null,
+        password: newUserPassword,
+        role_ids: [targetRole.id]
+      };
+
+      const userRes = await api.post("/v1/system/users", userPayload);
+      const createdUser = userRes.data?.data || userRes.data;
+
+      // Reset form and close modal
+      setNewUserFullName("");
+      setNewUserEmail("");
+      setNewUserUsername("");
+      setNewUserPassword("");
+      setNewUserPhone("");
+      setIsUserModalOpen(false);
+
+      // Invalidate users list so the new user appears
+      await queryClient.invalidateQueries({ queryKey: ["users"] });
+      await queryClient.invalidateQueries({ queryKey: ["allUsersList"] });
+
+      if (createdUser && createdUser.id) {
+        setSelectedUserId(createdUser.id.toString());
+        setAlertConfig({
+          isOpen: true,
+          title: "Berhasil",
+          message: "Akun Admin Perusahaan berhasil dibuat dan telah dipilih.",
+          type: "success",
+          onConfirm: closeAlert
+        });
+      }
+    } catch (err: any) {
+      const validationErrors = err.response?.data?.errors;
+      const errorText = validationErrors 
+        ? Object.values(validationErrors).flat().join("\n") 
+        : (err.response?.data?.message || "Gagal mendaftarkan akun.");
+      showAlert("Gagal Membuat Akun", errorText);
+    } finally {
+      setIsCreatingUser(false);
     }
   };
 
@@ -309,11 +386,26 @@ export default function EditCompanyPage() {
 
           {/* SEKSI 2: HUBUNGAN KERJA / KONTAK UTAMA (COMPANY CONTACT) */}
           <div className="space-y-4 pt-6 border-t border-zinc-100">
-            <div className="flex items-center gap-2 border-b border-zinc-100 pb-2">
-              <User size={16} className="text-primary" />
-              <h4 className="text-sm font-bold text-zinc-950 uppercase tracking-wider">
-                2. Kontak Hubungan Industri (Supervisor Pusat)
-              </h4>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-100 pb-2">
+              <div className="flex items-center gap-2">
+                <User size={16} className="text-primary" />
+                <h4 className="text-sm font-bold text-zinc-950 uppercase tracking-wider">
+                  2. Kontak Hubungan Industri (Admin / Supervisor)
+                </h4>
+              </div>
+
+              <div className="flex justify-end mt-1">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setIsUserModalOpen(true)}
+                  className="flex items-center gap-1.5 text-xs py-1"
+                >
+                  <PlusCircle size={14} />
+                  Buat Akun Admin Baru
+                </Button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -381,6 +473,119 @@ export default function EditCompanyPage() {
 
         </form>
       </div>
+
+      {/* User Creation Modal */}
+      {isUserModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/40 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="w-full max-w-lg bg-white rounded-lg border border-zinc-200 shadow-xl overflow-hidden animate-in zoom-in-95 duration-200">
+            <form onSubmit={handleCreateNewUser}>
+              <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200 bg-zinc-50">
+                <h2 className="text-base font-bold text-zinc-950">Buat Akun Admin Perusahaan Baru</h2>
+                <button 
+                  type="button"
+                  onClick={() => setIsUserModalOpen(false)}
+                  className="text-zinc-400 hover:text-zinc-800 transition cursor-pointer"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+              <div className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+                <div className="bg-zinc-50 p-3 border border-zinc-200 rounded-md text-xs text-zinc-600 font-medium leading-relaxed">
+                  Akun ini akan terdaftar sebagai pengguna sistem dengan role <strong className="text-zinc-900">Admin Perusahaan</strong> secara independen.
+                </div>
+                
+                <div className="space-y-1.5">
+                  <label className="text-sm font-bold text-zinc-950">Nama Lengkap Narahubung <span className="text-red-500">*</span></label>
+                  <input
+                    type="text"
+                    value={newUserFullName}
+                    onChange={(e) => {
+                      setNewUserFullName(e.target.value);
+                      if (!newUserUsername) {
+                        const suggested = e.target.value.toLowerCase().replace(/[^a-z0-9]/g, "").substring(0, 15);
+                        setNewUserUsername(suggested);
+                      }
+                    }}
+                    placeholder="cth. Budi Setiawan"
+                    required
+                    className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-sm font-bold text-zinc-950">Email Akun <span className="text-red-500">*</span></label>
+                  <input
+                    type="email"
+                    value={newUserEmail}
+                    onChange={(e) => setNewUserEmail(e.target.value)}
+                    placeholder="cth. budi@perusahaan.com"
+                    required
+                    className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition font-mono"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-sm font-bold text-zinc-950">Username <span className="text-red-500">*</span></label>
+                    <input
+                      type="text"
+                      value={newUserUsername}
+                      onChange={(e) => setNewUserUsername(e.target.value.replace(/[^a-zA-Z0-9_.-]/g, "").toLowerCase())}
+                      placeholder="Username unik"
+                      required
+                      className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition font-semibold"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-sm font-bold text-zinc-950">Password <span className="text-red-500">*</span></label>
+                    <input
+                      type="password"
+                      value={newUserPassword}
+                      onChange={(e) => setNewUserPassword(e.target.value)}
+                      placeholder="Min. 8 karakter"
+                      required
+                      className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-sm font-bold text-zinc-950">Nomor Telepon (Opsional)</label>
+                  <input
+                    type="tel"
+                    value={newUserPhone}
+                    onChange={(e) => setNewUserPhone(e.target.value)}
+                    placeholder="cth. 0812xxxxxxxx"
+                    className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition"
+                  />
+                </div>
+              </div>
+              
+              <div className="flex items-center justify-end gap-3 px-5 py-4 border-t border-zinc-100 bg-zinc-50">
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => setIsUserModalOpen(false)}
+                  disabled={isCreatingUser}
+                  className="cursor-pointer"
+                >
+                  Batal
+                </Button>
+                <Button 
+                  type="submit"
+                  variant="solid" 
+                  size="sm" 
+                  disabled={isCreatingUser}
+                  className="cursor-pointer flex items-center gap-1.5 shadow-sm"
+                >
+                  {isCreatingUser ? <RefreshCw size={14} className="animate-spin" /> : <CheckCircle2 size={14} />}
+                  {isCreatingUser ? "Menyimpan..." : "Simpan Akun Baru"}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
     </div>
   );

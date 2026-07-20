@@ -41,7 +41,7 @@ export default function CompanyAllocationsPage() {
 
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
-    : user?.profile?.company_id;
+    : (user?.profile?.company_id as number | undefined);
 
   // Pagination & Filter States
   const [currentPage, setCurrentPage] = useState(1);

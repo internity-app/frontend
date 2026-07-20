@@ -5,7 +5,7 @@ export const useAnnouncementsQuery = (page: number, type: string, search: string
   return useQuery({
     queryKey: ["announcements", type, search, page],
     queryFn: async () => {
-      const params: any = { page };
+      const params: Record<string, unknown> = { page };
       if (type) params.type = type;
       if (search.trim()) params.search = search.trim();
       

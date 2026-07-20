@@ -63,7 +63,7 @@ export default function CreateQuestionnairePage() {
 
   // Sync title
   useEffect(() => {
-    setHeaderTitle("Setup Kuesioner > Rancang");
+    setHeaderTitle("Setup Kuesioner > Tambah Kuesioner");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 

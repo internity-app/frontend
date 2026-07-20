@@ -14,7 +14,7 @@ export const usePlacementsQuery = (
   return useQuery({
     queryKey: ["placements", search, periodId, companyId, supervisorId, status, perPage, page],
     queryFn: async () => {
-      const params: any = { page, per_page: perPage };
+      const params: Record<string, unknown> = { page, per_page: perPage };
       if (search.trim()) {
         params.search = search.trim();
       }
@@ -53,7 +53,7 @@ export const usePlacementDetailQuery = (id: number, enabled = true) => {
         params: { per_page: 1000 }
       });
       const list = res.data?.data || res.data || [];
-      const item = list.find((p: any) => p.id === id);
+      const item = list.find((p: { id: number | string }) => p.id === id);
       return item || null;
     },
     enabled: enabled && !!id

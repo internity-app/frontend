@@ -18,7 +18,7 @@ export const useCompanyBranchesQuery = (page: number, search: string, companyId?
   return useQuery({
     queryKey: [QUERY_KEYS.COMPANY_BRANCHES, search, page, companyId],
     queryFn: async () => {
-      const params: any = { page };
+      const params: Record<string, unknown> = { page };
       if (search.trim()) {
         params.search = search.trim();
       }
@@ -39,7 +39,7 @@ export const useAllCompanyBranchesQuery = (companyId?: number, enabled = true) =
   return useQuery({
     queryKey: ["allCompanyBranches", companyId],
     queryFn: async () => {
-      const params: any = { per_page: 100 };
+      const params: Record<string, unknown> = { per_page: 100 };
       if (companyId) {
         params.company_id = companyId;
       }
@@ -54,7 +54,7 @@ export const useCompanyWorkSchedulesQuery = (page: number, search: string, compa
   return useQuery({
     queryKey: [QUERY_KEYS.WORK_SCHEDULES, search, page, companyBranchId],
     queryFn: async () => {
-      const params: any = { page };
+      const params: Record<string, unknown> = { page };
       if (search.trim()) {
         params.search = search.trim();
       }
@@ -87,7 +87,7 @@ export const useCompanySupervisorsQuery = (page: number, search: string, company
   return useQuery({
     queryKey: ["companySupervisors", search, page, companyId],
     queryFn: async () => {
-      const params: any = { page };
+      const params: Record<string, unknown> = { page };
       if (search.trim()) {
         params.search = search.trim();
       }
@@ -108,7 +108,7 @@ export const useAllCompanySupervisorsQuery = (companyId?: number, enabled = true
   return useQuery({
     queryKey: ["allCompanySupervisors", companyId],
     queryFn: async () => {
-      const params: any = { per_page: 100 };
+      const params: Record<string, unknown> = { per_page: 100 };
       if (companyId) {
         params.company_id = companyId;
       }
@@ -123,7 +123,7 @@ export const useAllCompanyWorkSchedulesQuery = (companyId?: number, enabled = tr
   return useQuery({
     queryKey: ["allCompanyWorkSchedules", companyId],
     queryFn: async () => {
-      const params: any = { per_page: 100 };
+      const params: Record<string, unknown> = { per_page: 100 };
       if (companyId) {
         params.company_id = companyId;
       }
@@ -138,7 +138,7 @@ export const useCompanyAllocationsQuery = (page: number, status?: string, compan
   return useQuery({
     queryKey: [QUERY_KEYS.COMPANY_ALLOCATIONS, status, page, companyId],
     queryFn: async () => {
-      const params: any = { page };
+      const params: Record<string, unknown> = { page };
       if (status) {
         params.status = status;
       }

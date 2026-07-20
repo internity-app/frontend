@@ -148,14 +148,14 @@ export default function RbacPage() {
         onConfirm={alertConfig.onConfirm}
         onClose={closeAlert}
       />
-
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="space-y-1">
+      {/* Header Halaman */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="space-y-1.5">
           <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <Shield size={24} className="text-secondary shrink-0" />
+            <Shield size={24} className="text-zinc-500 shrink-0" />
             Peran Pengguna & Otorisasi
           </h1>
-          <p className="text-sm md:text-base text-zinc-500">
+          <p className="text-sm md:text-base text-zinc-500 leading-normal">
             Kelola peran pengguna dan atur hak perizinan modul otorisasi <b>permissions</b> sistem.
           </p>
         </div>
@@ -164,7 +164,7 @@ export default function RbacPage() {
           variant="solid"
           size="md"
           onClick={() => router.push("/dashboard/rbac/create")}
-          className="flex items-center gap-1.5 shrink-0 self-start md:self-auto"
+          className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
         >
           <Plus size={14} />
           Create Role

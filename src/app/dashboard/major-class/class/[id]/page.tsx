@@ -65,7 +65,7 @@ export default function ClassDetailPage() {
 
   // Set page header title
   useEffect(() => {
-    setHeaderTitle("Detail Kelas");
+    setHeaderTitle("Jurusan & Kelas > Detail Kelas");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
@@ -194,7 +194,7 @@ export default function ClassDetailPage() {
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wider flex items-center gap-1.5">
               <User size={16} className="text-zinc-500" />
-              Daftar Siswa Kelas ({pagination.total} Siswa)
+              Daftar Siswa Kelas
             </h3>
             
             <div className="w-full sm:w-64">

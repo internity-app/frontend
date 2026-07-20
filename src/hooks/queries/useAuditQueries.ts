@@ -5,7 +5,7 @@ export const useAuditLogsQuery = (page: number, perPage: number, search: string,
   return useQuery({
     queryKey: ["auditLogs", search, filterAction, perPage, page],
     queryFn: async () => {
-      const params: any = { page, per_page: perPage };
+      const params: Record<string, unknown> = { page, per_page: perPage };
       if (search.trim()) {
         const queryTerm = search.trim();
         if (/^\d+$/.test(queryTerm)) {
@@ -36,7 +36,7 @@ export const useLoginHistoriesQuery = (page: number, perPage: number, search: st
   return useQuery({
     queryKey: ["loginHistories", search, perPage, page],
     queryFn: async () => {
-      const params: any = { page, per_page: perPage };
+      const params: Record<string, unknown> = { page, per_page: perPage };
       if (search.trim()) {
         params.search = search.trim();
       }

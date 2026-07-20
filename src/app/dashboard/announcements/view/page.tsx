@@ -369,8 +369,8 @@ export default function ViewAnnouncementsPage() {
 
               {/* Attachments list */}
               {selectedAnnouncement.attachments && selectedAnnouncement.attachments.length > 0 && (
-                <div className="border-t border-zinc-150 pt-4 space-y-2">
-                  <span className="text-sm font-bold text-zinc-850 block">Lampiran Dokumen:</span>
+                <div className="border-t border-zinc-200 pt-4 space-y-2">
+                  <span className="text-sm font-bold text-zinc-900 block">Lampiran Dokumen:</span>
                   <div className="space-y-1.5">
                     {selectedAnnouncement.attachments.map((file: any) => (
                       <a

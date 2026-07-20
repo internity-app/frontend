@@ -69,7 +69,7 @@ export default function EditPlacementPage() {
 
   // Sync title
   useEffect(() => {
-    setHeaderTitle("Penempatan > Edit");
+    setHeaderTitle("Penempatan Siswa > Edit Penempatan");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 

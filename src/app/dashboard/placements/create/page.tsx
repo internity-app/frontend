@@ -64,7 +64,7 @@ export default function CreatePlacementPage() {
 
   // Sync title
   useEffect(() => {
-    setHeaderTitle("Penempatan > Plotting");
+    setHeaderTitle("Penempatan Siswa > Tambah Penempatan");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 

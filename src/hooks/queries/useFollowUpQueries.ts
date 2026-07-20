@@ -5,7 +5,7 @@ export const useFollowUpsQuery = (page: number, perPage: number, filters: { inte
   return useQuery({
     queryKey: ["followUps", page, perPage, filters],
     queryFn: async () => {
-      const params: any = { page, per_page: perPage, ...filters };
+      const params: Record<string, unknown> = { page, per_page: perPage, ...filters };
       const res = await api.get("/v1/school/follow-ups", { params });
       return {
         data: res.data?.data || res.data || [],

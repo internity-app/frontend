@@ -8,9 +8,28 @@ interface ModalProps {
   onClose: () => void;
   title: string;
   children: React.ReactNode;
+  size?: "sm" | "md" | "lg" | "xl" | "2xl";
+  closeOnClickOutside?: boolean;
+  className?: string;
 }
 
-export default function Modal({ isOpen, onClose, title, children }: ModalProps) {
+const sizeClasses = {
+  sm: "max-w-sm",
+  md: "max-w-md",
+  lg: "max-w-lg",
+  xl: "max-w-xl",
+  "2xl": "max-w-2xl",
+};
+
+export default function Modal({
+  isOpen,
+  onClose,
+  title,
+  children,
+  size = "lg",
+  closeOnClickOutside = true,
+  className = "",
+}: ModalProps) {
   // Prevent body scroll when modal is open
   useEffect(() => {
     if (isOpen) {
@@ -25,22 +44,28 @@ export default function Modal({ isOpen, onClose, title, children }: ModalProps) 
 
   if (!isOpen) return null;
 
+  const handleBackdropClick = () => {
+    if (closeOnClickOutside) {
+      onClose();
+    }
+  };
+
   return (
-    <div className="fixed top-0 left-0 right-0 bottom-0 w-screen h-screen min-h-screen z-[999] flex items-center justify-center p-4">
+    <div className="fixed inset-0 w-screen h-screen min-h-screen z-[999] flex items-center justify-center p-4 bg-zinc-950/40 backdrop-blur-sm animate-in fade-in duration-200">
       {/* Backdrop overlay */}
       <div 
-        onClick={onClose}
-        className="absolute top-0 left-0 right-0 bottom-0 w-full h-full bg-zinc-950/40 backdrop-blur-sm transition-opacity"
+        onClick={handleBackdropClick}
+        className="absolute inset-0 w-full h-full cursor-pointer"
       ></div>
 
       {/* Modal Dialog Card */}
-      <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-lg border border-zinc-200 bg-white p-6 shadow-2xl transition-all">
+      <div className={`relative z-10 w-full overflow-hidden rounded-lg border border-zinc-200 bg-white p-6 shadow-2xl transition-all animate-in zoom-in-95 duration-200 ${sizeClasses[size]} ${className}`}>
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-zinc-100 pb-4">
           <h3 className="text-lg md:text-xl font-bold text-zinc-950 tracking-tight">{title}</h3>
           <button 
             onClick={onClose}
-            className="rounded-md p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 transition"
+            className="rounded-md p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 transition cursor-pointer"
           >
             <X size={18} />
           </button>

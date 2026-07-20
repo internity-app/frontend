@@ -149,28 +149,27 @@ export default function AnnouncementsPage() {
         cancelText="Batal"
         onConfirm={handleDeleteConfirm}
       />
-
-      {/* Header & Action Bar */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white border border-zinc-200 p-5 rounded-lg shadow-sm">
-        <div className="space-y-1">
-          <h2 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <Megaphone size={24} className="text-primary" />
+      {/* Header Halaman */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="space-y-1.5">
+          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
+            <Megaphone size={24} className="text-zinc-500 shrink-0" />
             Informasi & Lowongan PKL
-          </h2>
-          <p className="text-sm text-zinc-500 leading-normal">
+          </h1>
+          <p className="text-sm md:text-base text-zinc-500 leading-normal">
             Kelola pengumuman sekolah, informasi pelaksanaan PKL, dan lowongan industri untuk siswa.
           </p>
         </div>
         <Button
           variant="solid"
+          size="md"
           onClick={() => router.push("/dashboard/announcements/create")}
-          className="flex items-center gap-2 self-start sm:self-auto"
+          className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
         >
-          <Plus size={16} />
+          <Plus size={14} />
           Buat Informasi Baru
         </Button>
       </div>
-
       {/* Filter and Search Bar */}
       <div className="bg-white border border-zinc-200 p-5 rounded-lg shadow-sm flex flex-col md:flex-row gap-4 items-center justify-between">
         {/* Type Tabs */}
@@ -285,7 +284,7 @@ export default function AnnouncementsPage() {
                       </p>
                     </div>
 
-                    <p className="text-sm text-zinc-650 leading-relaxed line-clamp-3">
+                    <p className="text-sm text-zinc-700 leading-relaxed line-clamp-3">
                       {item.content}
                     </p>
 
@@ -298,7 +297,7 @@ export default function AnnouncementsPage() {
                   </div>
 
                   <div className="border-t border-zinc-100 pt-4 mt-4 flex items-center justify-between">
-                    <span className="text-sm font-bold text-zinc-450 uppercase tracking-wider">
+                    <span className="text-sm font-bold text-zinc-500 uppercase tracking-wider">
                       Target: {item.target_major?.name || "Semua Jurusan"}
                     </span>
                     

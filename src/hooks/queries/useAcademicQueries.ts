@@ -5,7 +5,7 @@ export const useAcademicYearsQuery = (page: number, search: string, enabled = tr
   return useQuery({
     queryKey: ["academicYears", search, page],
     queryFn: async () => {
-      const params: any = { page };
+      const params: Record<string, unknown> = { page };
       if (search.trim()) {
         params.search = search.trim();
       }
@@ -23,7 +23,7 @@ export const useInternshipPeriodsQuery = (page: number, search: string, enabled 
   return useQuery({
     queryKey: ["internshipPeriods", search, page],
     queryFn: async () => {
-      const params: any = { page };
+      const params: Record<string, unknown> = { page };
       if (search.trim()) {
         params.search = search.trim();
       }

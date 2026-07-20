@@ -204,15 +204,14 @@ export default function RekapNilaiPage() {
         type={toast.type}
         onClose={() => setToast(prev => ({ ...prev, isOpen: false }))}
       />
-
-      {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 flex items-center gap-2">
-            <ClipboardList className="text-zinc-900 h-6 w-6" />
+      {/* Header Halaman */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="space-y-1.5">
+          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
+            <ClipboardList size={24} className="text-zinc-500 shrink-0" />
             Rekapitulasi Nilai Akhir PKL
           </h1>
-          <p className="text-sm md:text-base text-zinc-500">
+          <p className="text-sm md:text-base text-zinc-500 leading-normal">
             Kompilasi nilai akhir rapor PKL yang menggabungkan nilai dari pembimbing sekolah dan instruktur industri.
           </p>
         </div>
@@ -221,7 +220,7 @@ export default function RekapNilaiPage() {
         <button
           onClick={handleExportCSV}
           disabled={isLoadingData || filteredRecap.length === 0}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 disabled:opacity-40 text-white px-5 py-2.5 text-sm md:text-base font-bold transition shadow-sm cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 disabled:opacity-40 text-white px-5 py-2.5 text-sm md:text-base font-bold transition shadow-sm cursor-pointer shrink-0 self-start sm:self-auto"
         >
           <FileSpreadsheet size={18} />
           Ekspor CSV / Excel

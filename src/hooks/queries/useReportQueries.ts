@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 
-export const useAttendanceReportQuery = (filters: any, page = 1, perPage = 15, enabled = true) => {
+export const useAttendanceReportQuery = (filters: Record<string, unknown>, page = 1, perPage = 15, enabled = true) => {
   return useQuery({
     queryKey: ["attendanceReport", filters, page, perPage],
     queryFn: async () => {
@@ -17,7 +17,7 @@ export const useAttendanceReportQuery = (filters: any, page = 1, perPage = 15, e
   });
 };
 
-export const useDailyReportReportQuery = (filters: any, page = 1, perPage = 15, enabled = true) => {
+export const useDailyReportReportQuery = (filters: Record<string, unknown>, page = 1, perPage = 15, enabled = true) => {
   return useQuery({
     queryKey: ["dailyReportReport", filters, page, perPage],
     queryFn: async () => {

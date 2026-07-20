@@ -13,6 +13,8 @@ import {
   useAllAcademicYearsQuery, 
   useAllInternshipPeriodsQuery 
 } from "@/hooks/queries/useAcademicQueries";
+import { AcademicYearFormModal } from "./_components/AcademicYearFormModal";
+import { AcademicDetailModal } from "./_components/AcademicDetailModal";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
@@ -65,10 +67,7 @@ export default function AcademicYearPage() {
 
   // Modal States untuk Tahun Ajaran
   const [isYearModalOpen, setIsYearModalOpen] = useState(false);
-  const [editingYearId, setEditingYearId] = useState<number | null>(null);
-  const [yearName, setYearName] = useState("");
-  const [yearIsActive, setYearIsActive] = useState(false);
-  const [isYearsSaving, setIsYearsSaving] = useState(false);
+  const [selectedYearForEdit, setSelectedYearForEdit] = useState<any>(null);
 
   // ==========================================
   //  Periode PKL Page & Filter States
@@ -163,62 +162,16 @@ export default function AcademicYearPage() {
   //  YEAR FORM SUBMISSIONS (MODAL ACTION)
   // ==========================================
   const handleOpenYearCreate = () => {
-    setEditingYearId(null);
-    setYearName("");
-    setYearIsActive(false);
+    setSelectedYearForEdit(null);
     setIsYearModalOpen(true);
   };
 
   const handleOpenYearEdit = (year: any) => {
-    setEditingYearId(year.id);
-    setYearName(year.name);
-    setYearIsActive(!!year.is_active);
+    setSelectedYearForEdit(year);
     setIsYearModalOpen(true);
   };
 
-  const handleSubmitYearForm = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!yearName.trim()) {
-      showToast("Nama Wajib Diisi", "Silakan masukkan nama tahun ajaran.", "error");
-      return;
-    }
-
-    setIsYearsSaving(true);
-    try {
-      if (editingYearId) {
-        await api.put(`/v1/school/academic-years/${editingYearId}`, {
-          name: yearName.trim(),
-          is_active: yearIsActive
-        });
-        showToast("Tahun Ajaran Diperbarui", `Tahun ajaran '${yearName}' berhasil disimpan.`, "success");
-      } else {
-        await api.post("/v1/school/academic-years", {
-          name: yearName.trim(),
-          is_active: yearIsActive
-        });
-        showToast("Tahun Ajaran Dibuat", `Tahun ajaran baru '${yearName}' berhasil dibuat.`, "success");
-      }
-      
-      setIsYearModalOpen(false);
-      setYearName("");
-      setYearIsActive(false);
-      setEditingYearId(null);
-
-      // Invalidate queries untuk auto-refetch data instan di background
-      queryClient.invalidateQueries({ queryKey: ["academicYears"] });
-      queryClient.invalidateQueries({ queryKey: ["allAcademicYears"] });
-    } catch (err: any) {
-      console.error("Gagal menyimpan tahun ajaran:", err);
-      const validationErrors = err.response?.data?.errors;
-      const errorText = validationErrors 
-        ? Object.values(validationErrors).flat().join("\n") 
-        : (err.response?.data?.message || "Terjadi kesalahan saat menyimpan data.");
-      showToast("Gagal Menyimpan", errorText, "error");
-    } finally {
-      setIsYearsSaving(false);
-    }
-  };
+  
 
   const handleDeleteYearClick = (year: any) => {
     setAlertConfig({
@@ -308,16 +261,17 @@ export default function AcademicYearPage() {
         onConfirm={alertConfig.onConfirm}
         onClose={closeAlert}
       />
-
-      {/* Title Header */}
-      <div className="space-y-1">
-        <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-          <Calendar size={22} className="text-zinc-500" />
-          Setup Periode & Tahun Ajaran
-        </h1>
-        <p className="text-sm md:text-base text-zinc-500">
-          Kelola periode tahun ajaran aktif dan tahapan periode PKL untuk penempatan dan bimbingan angkatan siswa.
-        </p>
+      {/* Header Halaman */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="space-y-1.5">
+          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
+            <Calendar size={24} className="text-zinc-500 shrink-0" />
+            Setup Periode & Tahun Ajaran
+          </h1>
+          <p className="text-sm md:text-base text-zinc-500 leading-normal">
+            Kelola periode tahun ajaran aktif dan tahapan periode PKL untuk penempatan dan bimbingan angkatan siswa.
+          </p>
+        </div>
       </div>
 
       {/* Stat Cards */}
@@ -658,170 +612,21 @@ export default function AcademicYearPage() {
         </>
       )}
 
-      {/* ========================================================
-          TAHUN AJARAN FORM MODAL
-         ======================================================== */}
-      {isYearModalOpen && (
-        <div 
-          onClick={() => setIsYearModalOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/40 backdrop-blur-sm animate-in fade-in duration-150"
-        >
-          <div 
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white border border-zinc-200 rounded-lg shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
-          >
-            
-            <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-100 bg-zinc-50">
-              <h3 className="text-base md:text-lg font-bold text-zinc-950">
-                {editingYearId ? "Edit Tahun Ajaran" : "Tambah Tahun Ajaran"}
-              </h3>
-              <button
-                onClick={() => setIsYearModalOpen(false)}
-                className="p-1 text-zinc-400 hover:text-zinc-950 hover:bg-zinc-100 rounded-md transition cursor-pointer"
-              >
-                <X size={16} />
-              </button>
-            </div>
+            <AcademicYearFormModal
+        isOpen={isYearModalOpen}
+        onClose={() => setIsYearModalOpen(false)}
+        initialData={selectedYearForEdit}
+        onSuccess={() => {
+          queryClient.invalidateQueries({ queryKey: ["academicYears"] });
+          queryClient.invalidateQueries({ queryKey: ["allAcademicYears"] });
+        }}
+        showToast={showToast}
+      />
 
-            <form onSubmit={handleSubmitYearForm}>
-              <div className="p-6 space-y-4">
-                <Input
-                  label="Nama Tahun Ajaran"
-                  required
-                  id="year_name_modal"
-                  value={yearName}
-                  onChange={(e) => setYearName(e.target.value)}
-                  placeholder="Contoh: 2025/2026"
-                />
-
-                <div className="flex items-center gap-2.5 pt-2">
-                  <input
-                    type="checkbox"
-                    id="year_is_active_modal"
-                    checked={yearIsActive}
-                    onChange={(e) => setYearIsActive(e.target.checked)}
-                    className="h-4 w-4 rounded border-zinc-300 text-zinc-950 focus:ring-zinc-900 cursor-pointer accent-zinc-900"
-                  />
-                  <label htmlFor="year_is_active_modal" className="text-sm font-semibold text-zinc-700 cursor-pointer select-none">
-                    Setel Sebagai Aktif
-                  </label>
-                </div>
-              </div>
-
-              <div className="px-6 py-4 border-t border-zinc-100 bg-zinc-50 flex justify-end gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setIsYearModalOpen(false)}
-                >
-                  Batal
-                </Button>
-                <Button
-                  type="submit"
-                  variant="solid"
-                  disabled={isYearsSaving}
-                  isLoading={isYearsSaving}
-                  className="flex items-center gap-1.5"
-                >
-                  <Save size={14} />
-                  Simpan
-                </Button>
-              </div>
-            </form>
-
-          </div>
-        </div>
-      )}
-
-      {/* Detail Modal */}
-      {selectedDetail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/40 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-md bg-white rounded-lg border border-zinc-200 shadow-xl overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-150 bg-zinc-50">
-              <h2 className="text-base font-bold text-zinc-950">
-                {selectedDetail.type === "year" ? "Detail Tahun Ajaran" : "Detail Periode PKL"}
-              </h2>
-              <button 
-                onClick={() => setSelectedDetail(null)}
-                className="text-zinc-400 hover:text-zinc-800 transition cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <div className="p-6 space-y-4 text-sm">
-              {selectedDetail.type === "year" ? (
-                <>
-                  <div>
-                    <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Nama Tahun Ajaran</span>
-                    <span className="text-base font-bold text-zinc-950 block mt-0.5">{selectedDetail.data.name}</span>
-                  </div>
-                  <div>
-                    <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Status Keaktifan</span>
-                    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 mt-1 text-xs font-bold border ${
-                      selectedDetail.data.is_active 
-                        ? "bg-emerald-50 border-emerald-200 text-emerald-700" 
-                        : "bg-zinc-100 border-zinc-200 text-zinc-500"
-                    }`}>
-                      {selectedDetail.data.is_active ? "Aktif" : "Nonaktif"}
-                    </span>
-                  </div>
-                  <div className="border-t border-zinc-100 pt-3">
-                    <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Tanggal Dibuat</span>
-                    <span className="font-semibold text-zinc-800 font-mono mt-0.5 block">{formatJoinedDate(selectedDetail.data.created_at)}</span>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div>
-                    <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Nama Periode PKL</span>
-                    <span className="text-base font-bold text-zinc-950 block mt-0.5">{selectedDetail.data.name}</span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3 border-t border-zinc-100 pt-3">
-                    <div>
-                      <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Tahun Ajaran</span>
-                      <span className="font-semibold text-zinc-800 mt-0.5 block">{selectedDetail.data.academic_year?.name || "-"}</span>
-                    </div>
-                    <div>
-                      <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Status Keaktifan</span>
-                      <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 mt-1 text-xs font-bold border ${
-                        selectedDetail.data.is_active 
-                          ? "bg-emerald-50 border-emerald-200 text-emerald-700" 
-                          : "bg-zinc-100 border-zinc-200 text-zinc-500"
-                      }`}>
-                        {selectedDetail.data.is_active ? "Aktif" : "Nonaktif"}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3 border-t border-zinc-100 pt-3">
-                    <div>
-                      <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Tanggal Mulai PKL</span>
-                      <span className="font-semibold text-zinc-800 font-mono mt-0.5 block">{formatJoinedDate(selectedDetail.data.start_date)}</span>
-                    </div>
-                    <div>
-                      <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Tanggal Selesai PKL</span>
-                      <span className="font-semibold text-zinc-800 font-mono mt-0.5 block">{formatJoinedDate(selectedDetail.data.end_date)}</span>
-                    </div>
-                  </div>
-                  <div className="border-t border-zinc-100 pt-3">
-                    <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Tanggal Konfigurasi</span>
-                    <span className="font-semibold text-zinc-800 font-mono mt-0.5 block">{formatJoinedDate(selectedDetail.data.created_at)}</span>
-                  </div>
-                </>
-              )}
-            </div>
-            <div className="flex items-center justify-end px-5 py-4 border-t border-zinc-100 bg-zinc-50">
-              <Button 
-                variant="outline" 
-                size="sm" 
-                onClick={() => setSelectedDetail(null)}
-                className="cursor-pointer"
-              >
-                Tutup
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+      <AcademicDetailModal
+        selectedDetail={selectedDetail}
+        onClose={() => setSelectedDetail(null)}
+      />
 
     </div>
   );

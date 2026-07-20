@@ -2,11 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 
-export const useAttendancesQuery = (filters: any, page = 1, perPage = 15, enabled = true) => {
+export const useAttendancesQuery = (filters: Record<string, unknown>, page = 1, perPage = 15, enabled = true) => {
   return useQuery({
     queryKey: [QUERY_KEYS.ATTENDANCES, filters, page, perPage],
     queryFn: async () => {
-      const params: any = { ...filters, page, per_page: perPage };
+      const params: Record<string, unknown> = { ...filters, page, per_page: perPage };
       const res = await api.get("/v1/student/attendance", { params });
       
       // Handle standard paginated structure

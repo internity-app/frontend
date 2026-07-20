@@ -66,7 +66,7 @@ export default function EditAssessmentTemplatePage() {
 
   // Sync title
   useEffect(() => {
-    setHeaderTitle("Template Penilaian > Sunting");
+    setHeaderTitle("Template Penilaian > Edit Template");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
@@ -315,7 +315,7 @@ export default function EditAssessmentTemplatePage() {
         <form onSubmit={handleSubmit} className="space-y-6">
           
           {/* Bagian Induk Template */}
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 pb-6 border-b border-zinc-150">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 pb-6 border-b border-zinc-200">
             <div className="space-y-1.5">
               <label className="text-sm font-bold text-zinc-950">Nama Template Penilaian <span className="text-red-500">*</span></label>
               <input
@@ -377,7 +377,7 @@ export default function EditAssessmentTemplatePage() {
               {items.map((item, index) => (
                 <div 
                   key={index} 
-                  className="grid grid-cols-1 sm:grid-cols-12 gap-3 p-3 bg-zinc-50 rounded-lg border border-zinc-150 items-center"
+                  className="grid grid-cols-1 sm:grid-cols-12 gap-3 p-3 bg-zinc-50 rounded-lg border border-zinc-200 items-center"
                 >
                   {/* Tampilan Urutan */}
                   <div className="sm:col-span-1 flex items-center justify-center font-mono font-bold text-zinc-400 text-xs sm:text-sm">

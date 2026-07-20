@@ -1,16 +1,19 @@
 import React from "react";
 import { cn } from "@/lib/utils";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 // Table Wrapper
 export const Table = React.forwardRef<
   HTMLTableElement,
   React.HTMLAttributes<HTMLTableElement>
 >(({ className, ...props }, ref) => (
-  <table
-    ref={ref}
-    className={cn("w-full caption-bottom text-sm md:text-base border-collapse", className)}
-    {...props}
-  />
+  <div className="relative w-full overflow-auto">
+    <table
+      ref={ref}
+      className={cn("w-full caption-bottom text-sm", className)}
+      {...props}
+    />
+  </div>
 ));
 Table.displayName = "Table";
 
@@ -21,7 +24,7 @@ export const TableHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <thead
     ref={ref}
-    className={cn("bg-zinc-50 border-b border-zinc-200 [&_tr]:border-b", className)}
+    className={cn("[&_tr]:border-b", className)}
     {...props}
   />
 ));
@@ -34,7 +37,7 @@ export const TableBody = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <tbody
     ref={ref}
-    className={cn("divide-y divide-zinc-200 [&_tr:last-child]:border-0", className)}
+    className={cn("[&_tr:last-child]:border-0", className)}
     {...props}
   />
 ));
@@ -48,7 +51,7 @@ export const TableRow = React.forwardRef<
   <tr
     ref={ref}
     className={cn(
-      "border-b border-zinc-200 transition-colors hover:bg-zinc-50/40 data-[state=selected]:bg-zinc-100",
+      "border-b border-zinc-100 transition-colors hover:bg-zinc-50/50 data-[state=selected]:bg-zinc-50",
       className
     )}
     {...props}
@@ -64,7 +67,7 @@ export const TableHead = React.forwardRef<
   <th
     ref={ref}
     className={cn(
-      "h-10 px-5 text-left align-middle text-sm md:text-base font-bold text-zinc-500 uppercase tracking-wider select-text [&:has([role=checkbox])]:pr-0",
+      "h-10 px-4 text-left align-middle text-xs font-semibold text-zinc-500 uppercase tracking-wider [&:has([role=checkbox])]:pr-0",
       className
     )}
     {...props}
@@ -80,7 +83,7 @@ export const TableCell = React.forwardRef<
   <td
     ref={ref}
     className={cn(
-      "p-4 px-5 align-middle text-sm md:text-base text-zinc-700 [&:has([role=checkbox])]:pr-0",
+      "p-4 align-middle text-sm text-zinc-700 [&:has([role=checkbox])]:pr-0",
       className
     )}
     {...props}
@@ -95,7 +98,7 @@ export const TableCaption = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <caption
     ref={ref}
-    className={cn("mt-4 text-sm md:text-base text-zinc-500", className)}
+    className={cn("mt-4 text-sm text-zinc-500", className)}
     {...props}
   />
 ));
@@ -121,30 +124,36 @@ export function TablePagination({
   onPageChange,
   isLoading = false
 }: TablePaginationProps) {
+  if (total === 0) return null;
+  
   return (
-    <div className="flex items-center justify-between border-t border-zinc-200 bg-zinc-50 px-5 py-2 select-text">
-      <span className="text-zinc-500 font-semibold text-xs md:text-base">
-        Showing <span className="font-bold text-zinc-800">{dataCount}</span> of <span className="font-bold text-zinc-800">{total}</span> results
-      </span>
+    <div className="flex items-center justify-between px-4 py-3 border-t border-zinc-100 bg-white">
+      <div className="flex-1 text-sm text-zinc-500">
+        Menampilkan <span className="font-medium text-zinc-900">{dataCount}</span> dari <span className="font-medium text-zinc-900">{total}</span> data
+      </div>
       
       <div className="flex items-center gap-2">
-        <button
-          onClick={() => onPageChange(current_page - 1)}
-          disabled={current_page === 1 || isLoading}
-          className="px-3.5 py-1.5 rounded bg-zinc-950 text-white font-bold text-xs md:text-base shadow-sm hover:bg-zinc-800 disabled:bg-zinc-200 disabled:text-zinc-400 disabled:border-transparent transition duration-200 cursor-pointer disabled:cursor-not-allowed select-text"
-        >
-          Prev
-        </button>
-        <span className="font-bold text-zinc-800 px-2 text-xs md:text-base">
-          {current_page} / {last_page}
-        </span>
-        <button
-          onClick={() => onPageChange(current_page + 1)}
-          disabled={current_page === last_page || isLoading}
-          className="px-3.5 py-1.5 rounded bg-zinc-950 text-white font-bold text-xs md:text-base shadow-sm hover:bg-zinc-800 disabled:bg-zinc-200 disabled:text-zinc-400 disabled:border-transparent transition duration-200 cursor-pointer disabled:cursor-not-allowed select-text"
-        >
-          Next
-        </button>
+        <div className="flex items-center justify-center text-sm font-medium text-zinc-900">
+          Halaman {current_page} dari {last_page}
+        </div>
+        <div className="flex items-center space-x-1.5">
+          <button
+            onClick={() => onPageChange(current_page - 1)}
+            disabled={current_page === 1 || isLoading}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-zinc-200 bg-transparent p-0 text-zinc-900 hover:bg-zinc-50 hover:text-zinc-900 disabled:pointer-events-none disabled:opacity-50 transition-colors cursor-pointer"
+          >
+            <span className="sr-only">Halaman sebelumnya</span>
+            <ChevronLeft size={16} />
+          </button>
+          <button
+            onClick={() => onPageChange(current_page + 1)}
+            disabled={current_page === last_page || isLoading}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-zinc-200 bg-transparent p-0 text-zinc-900 hover:bg-zinc-50 hover:text-zinc-900 disabled:pointer-events-none disabled:opacity-50 transition-colors cursor-pointer"
+          >
+            <span className="sr-only">Halaman selanjutnya</span>
+            <ChevronRight size={16} />
+          </button>
+        </div>
       </div>
     </div>
   );

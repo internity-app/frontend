@@ -67,7 +67,7 @@ export default function CreateAssessmentTemplatePage() {
 
   // Sync title
   useEffect(() => {
-    setHeaderTitle("Template Penilaian > Desain");
+    setHeaderTitle("Template Penilaian > Tambah Template");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
@@ -285,7 +285,7 @@ export default function CreateAssessmentTemplatePage() {
         <form onSubmit={handleSubmit} className="space-y-6">
           
           {/* Bagian Induk Template */}
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 pb-6 border-b border-zinc-150">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 pb-6 border-b border-zinc-200">
             <div className="space-y-1.5">
               <label className="text-sm font-bold text-zinc-950">Nama Template Penilaian <span className="text-red-500">*</span></label>
               <input
@@ -347,7 +347,7 @@ export default function CreateAssessmentTemplatePage() {
               {items.map((item, index) => (
                 <div 
                   key={index} 
-                  className="grid grid-cols-1 sm:grid-cols-12 gap-3 p-3 bg-zinc-50 rounded-lg border border-zinc-150 items-center animate-in slide-in-from-top-1 duration-150"
+                  className="grid grid-cols-1 sm:grid-cols-12 gap-3 p-3 bg-zinc-50 rounded-lg border border-zinc-200 items-center animate-in slide-in-from-top-1 duration-150"
                 >
                   {/* Tampilan Urutan */}
                   <div className="sm:col-span-1 flex items-center justify-center font-mono font-bold text-zinc-400 text-xs sm:text-sm">

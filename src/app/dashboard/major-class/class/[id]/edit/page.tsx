@@ -48,7 +48,7 @@ export default function EditClassPage() {
 
   // Set page header title
   useEffect(() => {
-    setHeaderTitle("Edit Rombel Kelas");
+    setHeaderTitle("Jurusan & Kelas > Edit Kelas");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
@@ -156,6 +156,7 @@ export default function EditClassPage() {
       // Invalidate classes list & detail query cache
       queryClient.invalidateQueries({ queryKey: ["classes"] });
       queryClient.invalidateQueries({ queryKey: ["classDetail", classId] });
+      queryClient.invalidateQueries({ queryKey: ["allClassesGlobal"] });
 
       // Redirect back after short delay
       setTimeout(() => {

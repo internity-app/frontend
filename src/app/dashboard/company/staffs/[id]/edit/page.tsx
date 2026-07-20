@@ -26,13 +26,13 @@ export default function EditStaffPage() {
 
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
-    : user?.profile?.company_id;
+    : (user?.profile?.company_id as number | undefined);
 
   // React Query mutation
   const updateSupervisorMutation = useUpdateSupervisorMutation(companyId);
 
   // Queries
-  const { data: branches = [] } = useAllCompanyBranchesQuery(companyId, !authLoading && !!companyId);
+  const { data: branches = [] } = useAllCompanyBranchesQuery(companyId as number, !authLoading && !!companyId);
 
   // Form states
   const [userId, setUserId] = useState<number | null>(null);
@@ -66,7 +66,7 @@ export default function EditStaffPage() {
 
   // Sync title
   useEffect(() => {
-    setHeaderTitle("Edit Profil Staf");
+    setHeaderTitle("Kelola Staf > Edit Staf");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
@@ -401,3 +401,5 @@ export default function EditStaffPage() {
     </div>
   );
 }
+
+

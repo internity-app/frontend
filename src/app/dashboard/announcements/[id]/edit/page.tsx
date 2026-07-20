@@ -49,7 +49,7 @@ export default function EditAnnouncementPage() {
 
   // Set Header Title
   useEffect(() => {
-    setHeaderTitle("Edit Informasi Pengumuman");
+    setHeaderTitle("Kelola Pengumuman > Edit Pengumuman");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
@@ -285,7 +285,7 @@ export default function EditAnnouncementPage() {
             </select>
             {isKaprog && (
               <p className="text-sm text-zinc-500 font-semibold leading-relaxed">
-                * Akun Kaprog dibatasi memposting hanya untuk siswa di jurusan sendiri ({user?.profile?.major_name}).
+                Broadcasting hanya untuk siswa di jurusan sendiri ({user?.profile?.major_name as string}).
               </p>
             )}
           </div>

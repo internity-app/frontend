@@ -35,7 +35,7 @@ export default function EditAllocationPage() {
     : user?.profile?.company_id;
 
   // React Query mutation
-  const updateAllocationMutation = useUpdateAllocationMutation(companyId);
+  const updateAllocationMutation = useUpdateAllocationMutation(companyId as number);
 
   // Form states
   const [branchId, setBranchId] = useState("");
@@ -72,7 +72,7 @@ export default function EditAllocationPage() {
 
   // Sync title
   useEffect(() => {
-    setHeaderTitle("Alokasikan Siswa");
+    setHeaderTitle("Alokasi Siswa > Edit Alokasi");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
@@ -118,10 +118,10 @@ export default function EditAllocationPage() {
   }, [placementId, authLoading, companyId]);
 
   // Fetch active company branches, supervisors, and schedules
-  const { data: companyDetail } = useCompanyDetailQuery(companyId, !authLoading && !!companyId);
-  const { data: activeAllocationsResult } = useCompanyAllocationsQuery(1, "Active", companyId, !authLoading && !!companyId);
-  const { data: branches = [] } = useAllCompanyBranchesQuery(companyId, !authLoading && !!companyId);
-  const { data: supervisors = [] } = useAllCompanySupervisorsQuery(companyId, !authLoading && !!companyId);
+  const { data: companyDetail } = useCompanyDetailQuery(companyId as number, !authLoading && !!companyId);
+  const { data: activeAllocationsResult } = useCompanyAllocationsQuery(1, "Active", companyId as number, !authLoading && !!companyId);
+  const { data: branches = [] } = useAllCompanyBranchesQuery(companyId as number, !authLoading && !!companyId);
+  const { data: supervisors = [] } = useAllCompanySupervisorsQuery(companyId as number, !authLoading && !!companyId);
 
   // Fetch schedules specifically for selected branch to avoid backend parameter validation error
   const { data: schedules = [] } = useQuery({

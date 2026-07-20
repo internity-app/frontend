@@ -23,7 +23,7 @@ export default function CreateShiftPage() {
 
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
-    : user?.profile?.company_id;
+    : (user?.profile?.company_id as number | undefined);
 
   // React Query mutation
   const createShiftMutation = useCreateShiftMutation(companyId);
@@ -68,12 +68,12 @@ export default function CreateShiftPage() {
 
   // Sync title
   useEffect(() => {
-    setHeaderTitle("Tambah Shift Kerja");
+    setHeaderTitle("Shift Kerja > Tambah Shift");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
   // Fetch branches
-  const { data: branches = [] } = useAllCompanyBranchesQuery(companyId, !authLoading && !!companyId);
+  const { data: branches = [] } = useAllCompanyBranchesQuery(companyId as number, !authLoading && !!companyId);
 
   // Auto-select first branch
   useEffect(() => {
@@ -374,3 +374,4 @@ export default function CreateShiftPage() {
     </div>
   );
 }
+

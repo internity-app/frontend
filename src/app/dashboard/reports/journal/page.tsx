@@ -100,14 +100,14 @@ export default function JournalReportPage() {
     if (authLoading) return;
 
     if (isKaprog && allMajors.length > 0 && user?.profile?.major_name) {
-      const kaprogMajor = allMajors.find((m: any) => m.name === user.profile.major_name);
+      const kaprogMajor = allMajors.find((m: any) => m.name === user?.profile?.major_name);
       if (kaprogMajor) {
         setSelectedMajorId(String(kaprogMajor.id));
       }
     }
 
     if (isWaliKelas && allClasses.length > 0 && user?.profile?.class_name) {
-      const wkClass = allClasses.find((c: any) => c.name === user.profile.class_name);
+      const wkClass = allClasses.find((c: any) => c.name === user?.profile?.class_name);
       if (wkClass) {
         setSelectedClassId(String(wkClass.id));
         if (wkClass.major?.id) {
@@ -324,14 +324,14 @@ export default function JournalReportPage() {
         }
       `}</style>
 
-      {/* SubpageHeader & Export Actions */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white border border-zinc-200 p-5 rounded-lg shadow-sm print-full-width">
-        <div className="space-y-1">
-          <h2 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <FileText size={24} className="text-primary" />
+      {/* Header Halaman */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 print-full-width">
+        <div className="space-y-1.5">
+          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
+            <FileText size={24} className="text-zinc-500 shrink-0" />
             Rekap Jurnal Harian Siswa
-          </h2>
-          <p className="text-sm text-zinc-500 leading-normal">
+          </h1>
+          <p className="text-sm md:text-base text-zinc-500 leading-normal">
             Laporan rekapitulasi massal aktivitas pekerjaan harian siswa magang.
           </p>
         </div>
@@ -629,3 +629,5 @@ export default function JournalReportPage() {
     </div>
   );
 }
+
+

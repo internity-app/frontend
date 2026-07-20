@@ -5,7 +5,7 @@ export const useQuestionnairesQuery = (page: number, perPage: number, search: st
   return useQuery({
     queryKey: ["questionnaires", search, targetRole, perPage, page],
     queryFn: async () => {
-      const params: any = { page, per_page: perPage };
+      const params: Record<string, unknown> = { page, per_page: perPage };
       if (search.trim()) {
         params.search = search.trim();
       }
@@ -35,7 +35,7 @@ export const useQuestionnaireDetailQuery = (id: number, enabled = true) => {
         params: { per_page: 1000 }
       });
       const list = res.data?.data || res.data || [];
-      const item = list.find((q: any) => q.id === id);
+      const item = list.find((q: { id: number | string }) => q.id === id);
       return item || null;
     },
     enabled: enabled && !!id

@@ -198,16 +198,17 @@ export default function TindakLanjutPage() {
         type={toast.type}
         onClose={() => setToast(prev => ({ ...prev, isOpen: false }))}
       />
-
-      {/* Page Header */}
-      <div className="space-y-1">
-        <h1 className="text-xl md:text-2xl font-bold text-zinc-950 flex items-center gap-2">
-          <ClipboardList className="text-zinc-900 h-6 w-6" />
-          Tindak Lanjut & Pembinaan Siswa
-        </h1>
-        <p className="text-sm md:text-base text-zinc-500">
-          Kelola bimbingan, pembinaan, rekomendasi pemutusan, atau catatan khusus penempatan magang siswa.
-        </p>
+      {/* Header Halaman */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="space-y-1.5">
+          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
+            <ClipboardList size={24} className="text-zinc-500 shrink-0" />
+            Tindak Lanjut & Pembinaan Siswa
+          </h1>
+          <p className="text-sm md:text-base text-zinc-500 leading-normal">
+            Kelola bimbingan, pembinaan, rekomendasi pemutusan, atau catatan khusus penempatan magang siswa.
+          </p>
+        </div>
       </div>
 
       {/* Search & Filter Bar */}
@@ -309,7 +310,7 @@ export default function TindakLanjutPage() {
                   <div className="flex items-center gap-2 self-end md:self-start">
                     <button
                       onClick={() => handleEditClick(item)}
-                      className="p-2 text-zinc-500 hover:text-zinc-800 hover:bg-zinc-150 rounded-lg transition cursor-pointer"
+                      className="p-2 text-zinc-500 hover:text-zinc-800 hover:bg-zinc-200 rounded-lg transition cursor-pointer"
                       title="Edit Catatan"
                     >
                       <Edit size={16} />

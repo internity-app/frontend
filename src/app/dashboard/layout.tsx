@@ -47,7 +47,7 @@ export default function DashboardLayout({
       case "/dashboard":
         return "Dashboard Ringkasan";
       case "/dashboard/academic-year":
-        return "Kelola Tahun Ajaran";
+        return "Periode & Tahun Ajaran";
       case "/dashboard/rbac":
         return "Akses Kontrol (RBAC)";
       case "/dashboard/absensi":
@@ -57,9 +57,45 @@ export default function DashboardLayout({
       case "/dashboard/penilaian":
         return "Nilai Akhir Magang";
       case "/dashboard/pengaturan":
-        return "Pengaturan Sistem";
+        return "Pengaturan";
       case "/dashboard/audit-logs":
-        return "Jejak Audit & Log";
+        return "Jejak Audit";
+      case "/dashboard/chats":
+        return "Konsultasi Chat";
+      case "/dashboard/company/assessments":
+        return "Penilaian Siswa";
+      case "/dashboard/company/certificates":
+        return "Sertifikat Kelulusan";
+      case "/dashboard/kelulusan":
+        return "Kelulusan & Arsip";
+      case "/dashboard/penilaian/sidang":
+        return "Penilaian Sidang";
+      case "/dashboard/rekap-nilai":
+        return "Rekap Nilai Akhir";
+      case "/dashboard/sertifikat":
+        return "Validasi Sertifikat";
+      case "/dashboard/tindak-lanjut":
+        return "Catatan Pembinaan";
+      case "/dashboard/major-class":
+        return "Jurusan & Kelas";
+      case "/dashboard/companies":
+        return "Kelola Perusahaan";
+      case "/dashboard/placements":
+        return "Penempatan Siswa";
+      case "/dashboard/questionnaires":
+        return "Setup Kuesioner";
+      case "/dashboard/announcements":
+        return "Kelola Pengumuman";
+      case "/dashboard/assessment-templates":
+        return "Template Penilaian";
+      case "/dashboard/company/branches":
+        return "Cabang Perusahaan";
+      case "/dashboard/company/shifts":
+        return "Shift Kerja";
+      case "/dashboard/company/staffs":
+        return "Kelola Staf";
+      case "/dashboard/company/allocations":
+        return "Alokasi Siswa";
       default:
         return "Portal PKL";
     }
@@ -126,15 +162,10 @@ export default function DashboardLayout({
       {showChatWidget && (
         <Link
           href="/dashboard/chats"
-          className="fixed bottom-6 right-6 z-40 flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-4 py-3 text-zinc-700 shadow-xl hover:bg-zinc-950 hover:text-white hover:border-zinc-950 hover:scale-105 active:scale-95 transition-all duration-300 group cursor-pointer"
+          className="fixed bottom-6 right-6 z-40 flex items-center gap-2 rounded-full border border-zinc-200 bg-white p-4 text-zinc-700 shadow-xl hover:bg-zinc-950 hover:text-white hover:border-zinc-950 hover:scale-105 active:scale-95 transition-all duration-300 group cursor-pointer"
           title="Buka Konsultasi Chat"
         >
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-          </span>
           <MessageSquare size={18} className="text-zinc-500 group-hover:text-white transition duration-200" />
-          <span className="text-sm font-bold select-none">Konsultasi Chat</span>
         </Link>
       )}
     </div>

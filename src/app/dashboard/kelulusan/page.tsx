@@ -125,16 +125,17 @@ export default function KelulusanPage() {
         type={toast.type}
         onClose={() => setToast(prev => ({ ...prev, isOpen: false }))}
       />
-
-      {/* Page Header */}
-      <div className="space-y-1">
-        <h1 className="text-xl md:text-2xl font-bold text-zinc-950 flex items-center gap-2">
-          <GraduationCap className="text-zinc-900 h-6 w-6" />
-          Kelulusan & Pengarsipan Alumni
-        </h1>
-        <p className="text-sm md:text-base text-zinc-500">
-          Proses akhir penempatan magang siswa. Finalisasi kelulusan PKL, nonaktifkan akun pengguna, cabut sesi token, dan kunci data arsip secara permanen.
-        </p>
+      {/* Header Halaman */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="space-y-1.5">
+          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
+            <GraduationCap size={24} className="text-zinc-500 shrink-0" />
+            Kelulusan & Pengarsipan Alumni
+          </h1>
+          <p className="text-sm md:text-base text-zinc-500 leading-normal">
+            Proses akhir penempatan magang siswa. Finalisasi kelulusan PKL, nonaktifkan akun pengguna, cabut sesi token, dan kunci data arsip secara permanen.
+          </p>
+        </div>
       </div>
 
       {/* Search & Filter bar */}

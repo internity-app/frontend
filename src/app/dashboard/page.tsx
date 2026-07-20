@@ -51,7 +51,7 @@ import { useCompanyDetailQuery } from "@/hooks/queries/useClassQueries";
 export default function DashboardPage() {
   const { user, hasRole, isLoading: authLoading } = useAuth();
 
-  const companyId = user?.profile?.company_id;
+  const companyId = (user?.profile?.company_id as number) || 0;
   const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
   const isAdminPerusahaan = hasRole("Admin Perusahaan");
   const isPembimbingPerusahaan = hasRole("Pembimbing Perusahaan");

@@ -27,7 +27,7 @@ export default function EditShiftPage() {
 
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
-    : user?.profile?.company_id;
+    : (user?.profile?.company_id as number | undefined);
 
   // React Query mutation
   const updateShiftMutation = useUpdateShiftMutation(companyId);
@@ -74,12 +74,12 @@ export default function EditShiftPage() {
 
   // Sync title
   useEffect(() => {
-    setHeaderTitle("Edit Shift Kerja");
+    setHeaderTitle("Shift Kerja > Edit Shift");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
   // Fetch branches
-  const { data: branches = [] } = useAllCompanyBranchesQuery(companyId, !authLoading && !!companyId);
+  const { data: branches = [] } = useAllCompanyBranchesQuery(companyId as number, !authLoading && !!companyId);
 
   // Fetch shift details
   useEffect(() => {
@@ -410,3 +410,5 @@ export default function EditShiftPage() {
     </div>
   );
 }
+
+

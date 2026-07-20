@@ -505,7 +505,7 @@ export default function CompaniesPage() {
 
                       <TableCell className="font-mono text-sm text-zinc-900">
                         {c.email ? (
-                          <a href={`mailto:${c.email}`} className="flex items-center gap-1 hover:text-zinc-650 transition">
+                          <a href={`mailto:${c.email}`} className="flex items-center gap-1 hover:text-zinc-700 transition">
                             <Mail size={12} className="text-zinc-400" />
                             {c.email}
                           </a>
@@ -601,7 +601,7 @@ export default function CompaniesPage() {
       {selectedCompanyDetail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/40 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="w-full max-w-lg bg-white rounded-lg border border-zinc-200 shadow-xl overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-150 bg-zinc-50">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200 bg-zinc-50">
               <h2 className="text-base font-bold text-zinc-950">Detail Mitra Industri</h2>
               <button 
                 onClick={() => setSelectedCompanyDetail(null)}
@@ -658,7 +658,7 @@ export default function CompaniesPage() {
                     <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Cabang Perusahaan ({selectedCompanyDetail.branches.length})</span>
                     <div className="space-y-1.5 max-h-32 overflow-y-auto pr-1">
                       {selectedCompanyDetail.branches.map((b: any) => (
-                        <div key={b.id} className="p-2 bg-zinc-50 border border-zinc-150 rounded flex justify-between items-center text-xs">
+                        <div key={b.id} className="p-2 bg-zinc-50 border border-zinc-200 rounded flex justify-between items-center text-xs">
                           <span className="font-bold text-zinc-800">{b.name}</span>
                           <span className="text-zinc-500 font-mono">{b.address || "Tidak ada detail alamat"}</span>
                         </div>
@@ -672,7 +672,7 @@ export default function CompaniesPage() {
                     <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Pembimbing Lapangan (DUDI) ({selectedCompanyDetail.supervisors.length})</span>
                     <div className="space-y-1.5 max-h-32 overflow-y-auto pr-1">
                       {selectedCompanyDetail.supervisors.map((s: any) => (
-                        <div key={s.id} className="p-2 bg-zinc-50 border border-zinc-150 rounded flex justify-between items-center text-xs">
+                        <div key={s.id} className="p-2 bg-zinc-50 border border-zinc-200 rounded flex justify-between items-center text-xs">
                           <span className="font-bold text-zinc-800">{s.full_name || s.user?.full_name || "Pembimbing"}</span>
                           <span className="text-zinc-500 font-mono">{s.position || "Staff"}</span>
                         </div>

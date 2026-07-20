@@ -195,18 +195,18 @@ export default function ValidateJournalPage() {
         onClose={() => setToast(prev => ({ ...prev, open: false }))}
         duration={4000}
       />
-
-      {/* Header section */}
-      <div className="space-y-1">
-        <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-          <ClipboardCheck size={22} className="text-zinc-500 shrink-0" />
-          Validasi Jurnal Harian Siswa
-        </h1>
-        <p className="text-sm md:text-base text-zinc-500">
-          Tinjau laporan aktivitas siswa, minta revisi jika kurang sesuai, dan berikan persetujuan berparaf digital.
-        </p>
+      {/* Header Halaman */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="space-y-1.5">
+          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
+            <ClipboardCheck size={24} className="text-zinc-500 shrink-0" />
+            Validasi Jurnal Harian Siswa
+          </h1>
+          <p className="text-sm md:text-base text-zinc-500 leading-normal">
+            Tinjau laporan aktivitas siswa, minta revisi jika kurang sesuai, dan berikan persetujuan berparaf digital.
+          </p>
+        </div>
       </div>
-
 
       {/* Filter panel */}
       <div className="flex flex-col md:flex-row gap-4 bg-white border border-zinc-200 p-4 rounded-lg shadow-sm">
@@ -295,7 +295,7 @@ export default function ValidateJournalPage() {
                         <div className="flex justify-end items-center gap-2">
                           <button
                             onClick={() => handleOpenDetail(journal)}
-                            className="px-2 py-1.5 rounded border border-zinc-200 bg-zinc-50 hover:bg-zinc-150 transition cursor-pointer font-bold text-sm"
+                            className="px-2 py-1.5 rounded border border-zinc-200 bg-zinc-50 hover:bg-zinc-200 transition cursor-pointer font-bold text-sm"
                             title="Lihat Detail Jurnal"
                           >
                             <Eye size={14} />

@@ -420,7 +420,7 @@ export default function AssessmentTemplatesPage() {
       {selectedTemplateDetail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/40 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="w-full max-w-lg bg-white rounded-lg border border-zinc-200 shadow-xl overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-150 bg-zinc-50">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200 bg-zinc-50">
               <h2 className="text-base font-bold text-zinc-950">Detail Template Penilaian</h2>
               <button 
                 onClick={() => setSelectedTemplateDetail(null)}
@@ -455,7 +455,7 @@ export default function AssessmentTemplatesPage() {
 
               <div className="space-y-2">
                 <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Komponen Penilaian</span>
-                <div className="overflow-hidden border border-zinc-150 rounded-lg">
+                <div className="overflow-hidden border border-zinc-200 rounded-lg">
                   <table className="min-w-full divide-y divide-zinc-200 text-sm">
                     <thead className="bg-zinc-50">
                       <tr>

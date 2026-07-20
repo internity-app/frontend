@@ -111,7 +111,20 @@ export default function UsersPage() {
   // ==========================================
   //  TANSTACK QUERY INTEGRATION
   // ==========================================
-  const { data: roles = [] } = useRolesListQuery(!authLoading);
+  const { data: rolesData = [] } = useRolesListQuery(!authLoading);
+
+  // Hierarchy role filtering logic
+  const roles = React.useMemo(() => {
+    if (hasRole("Super Admin")) return rolesData;
+    let allowedRolesList: string[] = [];
+    if (hasRole("Kepala Sekolah")) {
+      allowedRolesList = ["hubin", "kaprog/kaprodi", "wali kelas", "pembimbing sekolah", "siswa", "admin perusahaan", "pembimbing lapangan / industri"];
+    } else if (hasRole("Hubin") || hasRole("Kaprog/Kaprodi")) {
+      allowedRolesList = ["wali kelas", "pembimbing sekolah", "siswa", "admin perusahaan", "pembimbing lapangan / industri"];
+    }
+    return rolesData.filter((r: any) => allowedRolesList.includes(r.name.toLowerCase()));
+  }, [rolesData, hasRole]);
+
   const { 
     data: usersResult = { data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } }, 
     isLoading: isUsersLoading 
@@ -136,6 +149,10 @@ export default function UsersPage() {
           await api.delete(`/v1/system/users/${targetUser.id}`);
           showToast("Pengguna Dihapus", "Akun pengguna berhasil dinonaktifkan.", "success");
           queryClient.invalidateQueries({ queryKey: ["users"] });
+          queryClient.invalidateQueries({ queryKey: ["allUsersList"] });
+          queryClient.invalidateQueries({ queryKey: ["assignableRoles"] });
+          queryClient.invalidateQueries({ queryKey: ["allGuardiansGlobal"] });
+          queryClient.invalidateQueries({ queryKey: ["companySupervisors"] });
         } catch (err: any) {
           console.error("Failed to delete user:", err);
           const errorMsg = err.response?.data?.message || "Gagal menghapus pengguna dari sistem.";
@@ -451,7 +468,7 @@ export default function UsersPage() {
       {selectedUserDetail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/40 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="w-full max-w-lg bg-white rounded-lg border border-zinc-200 shadow-xl overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-150 bg-zinc-50">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200 bg-zinc-50">
               <h2 className="text-base font-bold text-zinc-950">Detail Pengguna Sistem</h2>
               <button 
                 onClick={() => setSelectedUserDetail(null)}

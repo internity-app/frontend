@@ -160,11 +160,11 @@ export default function PenilaianSidangPage() {
       });
 
       // Clear selection after short delay
-      setTimeout(() => {
+      
         setSelectedPlacementId(null);
         setScores({});
         setOverallNotes("");
-      }, 1500);
+      
 
     } catch (err: any) {
       const errMsg = err?.response?.data?.message || err?.message || "Gagal menyimpan penilaian.";
@@ -186,16 +186,17 @@ export default function PenilaianSidangPage() {
         type={toast.type}
         onClose={() => setToast(prev => ({ ...prev, isOpen: false }))}
       />
-
-      {/* Page Header */}
-      <div className="flex flex-col gap-2">
-        <h1 className="text-xl md:text-2xl font-bold text-zinc-950 flex items-center gap-2">
-          <Award className="text-zinc-900 h-6 w-6" />
-          Penilaian Sidang PKL
-        </h1>
-        <p className="text-sm md:text-base text-zinc-500">
-          Gunakan halaman ini untuk melakukan penilaian ujian sidang/evaluasi internal sekolah oleh Guru Penguji (Kaprog).
-        </p>
+      {/* Header Halaman */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="space-y-1.5">
+          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
+            <Award size={24} className="text-zinc-500 shrink-0" />
+            Penilaian Sidang PKL
+          </h1>
+          <p className="text-sm md:text-base text-zinc-500 leading-normal">
+            Gunakan halaman ini untuk melakukan penilaian ujian sidang/evaluasi internal sekolah oleh Guru Penguji (Kaprog).
+          </p>
+        </div>
       </div>
 
       {/* Select Student Placement Card */}

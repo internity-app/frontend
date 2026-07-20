@@ -46,7 +46,7 @@ export default function CompanyShiftsPage() {
 
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
-    : user?.profile?.company_id;
+    : (user?.profile?.company_id as number | undefined);
 
   // React Query mutation
   const deleteShiftMutation = useDeleteShiftMutation(companyId);
@@ -120,7 +120,7 @@ export default function CompanyShiftsPage() {
   };
 
   // Fetch branches for the branch filter
-  const { data: branches = [], isLoading: isBranchesLoading } = useAllCompanyBranchesQuery(companyId, !authLoading && !!companyId);
+  const { data: branches = [], isLoading: isBranchesLoading } = useAllCompanyBranchesQuery(companyId as number, !authLoading && !!companyId);
 
   // Auto-select first branch if not yet selected
   useEffect(() => {
@@ -288,6 +288,30 @@ export default function CompanyShiftsPage() {
         onConfirm={alertConfig.onConfirm}
       />
 
+      {/* Header Halaman */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="space-y-1.5">
+          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
+            <Clock size={24} className="text-zinc-500 shrink-0" />
+            Pengaturan Shift Kerja
+          </h1>
+          <p className="text-sm md:text-base text-zinc-500 leading-normal">
+            Atur jam kerja harian, toleransi batas keterlambatan, serta aturan hari kerja operasional untuk siswa magang.
+          </p>
+        </div>
+        {hasPermission("work-schedules:create") && (
+          <Button
+            variant="solid"
+            size="md"
+            onClick={() => router.push(isSchoolManagement ? `/dashboard/company/shifts/create?company_id=${companyId}` : "/dashboard/company/shifts/create")}
+            className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
+          >
+            <PlusCircle size={14} />
+            Tambah Shift Baru
+          </Button>
+        )}
+      </div>
+
       {/* SEARCH / FILTER CARD */}
       <div className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -317,17 +341,6 @@ export default function CompanyShiftsPage() {
                 ))}
               </select>
             </div>
-          )}
-          
-          {hasPermission("work-schedules:create") && (
-            <Button
-              variant="solid"
-              onClick={() => router.push(isSchoolManagement ? `/dashboard/company/shifts/create?company_id=${companyId}` : "/dashboard/company/shifts/create")}
-              className="bg-primary hover:bg-primary-hover text-white flex items-center justify-center gap-1.5 shrink-0"
-            >
-              <PlusCircle size={14} />
-              Tambah Shift Baru
-            </Button>
           )}
         </div>
       </div>
@@ -537,3 +550,4 @@ export default function CompanyShiftsPage() {
     </div>
   );
 }
+

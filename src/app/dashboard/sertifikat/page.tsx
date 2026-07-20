@@ -6,7 +6,6 @@ import { useSchoolCertificatesQuery } from "@/hooks/queries/useCertificateQuerie
 import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
 import { useAssessmentRecapQuery } from "@/hooks/queries/useAssessmentQueries";
 import { 
-  useGenerateCertificateMutation, 
   useSignCertificateMutation, 
   useDeleteCertificateMutation 
 } from "@/hooks/mutations/useCertificateMutations";
@@ -23,8 +22,7 @@ import {
   User, 
   Building2, 
   ShieldAlert,
-  ChevronRight,
-  Plus
+  ChevronRight
 } from "lucide-react";
 
 export default function SertifikatPage() {
@@ -75,10 +73,6 @@ export default function SertifikatPage() {
     !!selectedCert
   );
 
-  // States for generating draft modal
-  const [showGenerateModal, setShowGenerateModal] = useState(false);
-  const [selectedPlacementId, setSelectedPlacementId] = useState<number | null>(null);
-
   // Toast Alert State
   const [toast, setToast] = useState<{ isOpen: boolean; title: string; message: string; type: "success" | "error" }>({
     isOpen: false,
@@ -88,34 +82,8 @@ export default function SertifikatPage() {
   });
 
   // Mutations
-  const generateMutation = useGenerateCertificateMutation();
   const signMutation = useSignCertificateMutation();
   const deleteMutation = useDeleteCertificateMutation();
-
-  const handleGenerateDraft = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedPlacementId) return;
-
-    try {
-      await generateMutation.mutateAsync({ internship_placement_id: selectedPlacementId });
-      setToast({
-        isOpen: true,
-        title: "Draf Dibuat",
-        message: "Draf sertifikat sekolah berhasil di-generate.",
-        type: "success"
-      });
-      setShowGenerateModal(false);
-      setSelectedPlacementId(null);
-    } catch (err: any) {
-      const errMsg = err?.response?.data?.message || err?.message || "Gagal membuat draf sertifikat.";
-      setToast({
-        isOpen: true,
-        title: "Gagal Membuat Draf",
-        message: errMsg,
-        type: "error"
-      });
-    }
-  };
 
   const handleSignCertificate = async (certId: number) => {
     if (!currentUser?.signature_file_id) {
@@ -180,27 +148,17 @@ export default function SertifikatPage() {
         type={toast.type}
         onClose={() => setToast(prev => ({ ...prev, isOpen: false }))}
       />
-
-      {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 flex items-center gap-2">
-            <Award className="text-zinc-900 h-6 w-6" />
-            Validasi & Sertifikat Sekolah
+      {/* Header Halaman */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="space-y-1.5">
+          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
+            <Award size={24} className="text-zinc-500 shrink-0" />
+            Validasi Sertifikat Sekolah
           </h1>
-          <p className="text-sm md:text-base text-zinc-500">
-            Kelola penerbitan sertifikat penyelesaian PKL dan bubuhkan tanda tangan digital elektronik Kepala Sekolah.
+          <p className="text-sm md:text-base text-zinc-500 leading-normal">
+            Periksa draf sertifikat penyelesaian PKL dan bubuhkan tanda tangan digital elektronik Kepala Sekolah.
           </p>
         </div>
-
-        {/* Generate Draft Button */}
-        <button
-          onClick={() => setShowGenerateModal(true)}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white px-4 py-2.5 text-sm md:text-base font-semibold transition shadow-sm cursor-pointer"
-        >
-          <Plus size={18} />
-          Buat Draf Sertifikat
-        </button>
       </div>
 
       {/* Search & Filter bar */}
@@ -465,72 +423,6 @@ export default function SertifikatPage() {
         </div>
       </div>
 
-      {/* GENERATE DRAFT MODAL */}
-      {showGenerateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/40 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-2xl bg-white border border-zinc-200 p-6 shadow-xl space-y-6">
-            <div className="flex justify-between items-start gap-4">
-              <h2 className="text-base md:text-lg font-bold text-zinc-950">Buat Draf Sertifikat Baru</h2>
-              <button
-                onClick={() => setShowGenerateModal(false)}
-                className="p-1 rounded-full text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 transition"
-              >
-                ✕
-              </button>
-            </div>
-
-            <form onSubmit={handleGenerateDraft} className="space-y-4">
-              <div>
-                <label className="block text-sm md:text-base font-semibold text-zinc-700 mb-1.5">
-                  Pilih Penempatan Siswa
-                </label>
-                <select
-                  required
-                  value={selectedPlacementId || ""}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setSelectedPlacementId(val ? Number(val) : null);
-                  }}
-                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm md:text-base text-zinc-900 focus:border-zinc-400 focus:bg-white focus:outline-none transition"
-                >
-                  <option value="">-- Pilih Siswa Magang Aktif --</option>
-                  {activePlacements.map((p: any) => (
-                    <option key={p.id} value={p.id}>
-                      {p.student?.full_name} - {p.company?.name || "Wirausaha Mandiri"}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex justify-end gap-3 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowGenerateModal(false)}
-                  className="rounded-xl border border-zinc-200 hover:bg-zinc-50 text-zinc-700 px-5 py-2.5 text-sm font-semibold transition cursor-pointer"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={generateMutation.isPending || !selectedPlacementId}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 disabled:opacity-40 text-white px-6 py-2.5 text-sm font-bold transition shadow-sm cursor-pointer"
-                >
-                  {generateMutation.isPending ? (
-                    <>
-                      <Loader2 className="h-5 w-5 animate-spin" />
-                      Memproses...
-                    </>
-                  ) : (
-                    <>
-                      Buat Draf
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

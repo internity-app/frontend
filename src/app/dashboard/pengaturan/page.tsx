@@ -227,7 +227,7 @@ export default function PengaturanPage() {
   const roleName = user?.roles && user.roles.length > 0 
     ? (typeof user.roles[0] === "string" ? user.roles[0] : user.roles[0].name)
     : "Peran Pengguna";
-  const profileMeta = user?.profile || {};
+  const profileMeta: any = user?.profile || {};
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
@@ -241,8 +241,20 @@ export default function PengaturanPage() {
         duration={2000}
       />
 
+      {/* Header Halaman */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="space-y-1.5">
+          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
+            <Settings size={24} className="text-zinc-500 shrink-0" />
+            Pengaturan Profil
+          </h1>
+          <p className="text-sm md:text-base text-zinc-500 leading-normal">
+            Kelola data profil personal, kontak telepon, pas foto, serta master tanda tangan digital Anda.
+          </p>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        
         {/* Left Column: Premium Profile Card */}
         <div className="lg:col-span-4 space-y-6">
           <div className="rounded-lg border border-zinc-200 bg-white overflow-hidden shadow-sm flex flex-col items-center">
@@ -459,7 +471,7 @@ export default function PengaturanPage() {
                   Tanda tangan master Anda telah didaftarkan di sistem. Tanda tangan ini akan ditempelkan pada dokumen persetujuan laporan mingguan siswa secara otomatis.
                 </p>
                 <div className="flex flex-col items-center justify-center p-6 border border-zinc-200 rounded-lg bg-zinc-50">
-                  <div className="bg-white p-4 border border-zinc-150 rounded shadow-xs max-w-xs overflow-hidden">
+                  <div className="bg-white p-4 border border-zinc-200 rounded shadow-xs max-w-xs overflow-hidden">
                     <img
                       src={getFileUrl(signatureData.file_path)}
                       alt="Tanda Tangan Master"
@@ -590,3 +602,4 @@ export default function PengaturanPage() {
     </div>
   );
 }
+

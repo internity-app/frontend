@@ -25,7 +25,7 @@ export default function EditBranchPage() {
 
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
-    : user?.profile?.company_id;
+    : (user?.profile?.company_id as number | undefined);
 
   // React Query mutation
   const updateBranchMutation = useUpdateBranchMutation(companyId);
@@ -58,7 +58,7 @@ export default function EditBranchPage() {
 
   // Sync title
   useEffect(() => {
-    setHeaderTitle("Edit Kantor Cabang");
+    setHeaderTitle("Cabang Perusahaan > Edit Cabang");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
@@ -316,3 +316,4 @@ export default function EditBranchPage() {
     </div>
   );
 }
+

@@ -39,8 +39,38 @@ export default function Header({ onMenuToggle, title }: HeaderProps) {
     if (text.includes("jejak audit") || text.includes("log")) {
       return "/dashboard/audit-logs";
     }
-    if (text.includes("tahun ajaran") || text.includes("academic")) {
+    if (text.includes("tahun ajaran") || text.includes("academic") || text.includes("periode")) {
       return "/dashboard/academic-year";
+    }
+    if (text.includes("pengumuman") || text.includes("announcement")) {
+      return "/dashboard/announcements";
+    }
+    if (text.includes("template penilaian") || text.includes("assessment-template")) {
+      return "/dashboard/assessment-templates";
+    }
+    if (text.includes("cabang") || text.includes("geofence") || text.includes("branch")) {
+      return "/dashboard/company/branches";
+    }
+    if (text.includes("shift") || text.includes("work-schedule")) {
+      return "/dashboard/company/shifts";
+    }
+    if (text.includes("staf") || text.includes("staff")) {
+      return "/dashboard/company/staffs";
+    }
+    if (text.includes("alokasi") || text.includes("allocation")) {
+      return "/dashboard/company/allocations";
+    }
+    if (text.includes("perusahaan") || text.includes("mitra") || text.includes("company")) {
+      return "/dashboard/companies";
+    }
+    if (text.includes("penempatan") || text.includes("placement")) {
+      return "/dashboard/placements";
+    }
+    if (text.includes("setup kuesioner") || text.includes("kuesioner") || text.includes("questionnaire")) {
+      return "/dashboard/questionnaires";
+    }
+    if (text.includes("jurusan") || text.includes("kelas") || text.includes("major")) {
+      return "/dashboard/major-class";
     }
     return "/dashboard";
   };

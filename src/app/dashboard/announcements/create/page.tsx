@@ -45,7 +45,7 @@ export default function CreateAnnouncementPage() {
 
   // Set Header Title
   useEffect(() => {
-    setHeaderTitle("Buat Informasi Baru");
+    setHeaderTitle("Kelola Pengumuman > Tambah Pengumuman");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
@@ -126,9 +126,9 @@ export default function CreateAnnouncementPage() {
 
       showToast("Pengumuman Dibuat", `Informasi '${title}' berhasil diterbitkan dan notifikasi terkirim.`, "success");
 
-      setTimeout(() => {
+      
         router.push("/dashboard/announcements");
-      }, 1000);
+      
     } catch (err: any) {
       console.error(err);
       const validationErrors = err.response?.data?.errors;
@@ -227,7 +227,7 @@ export default function CreateAnnouncementPage() {
             </select>
             {isKaprog && (
               <p className="text-sm text-zinc-500 font-semibold leading-relaxed">
-                * Akun Kaprog dibatasi memposting hanya untuk siswa di jurusan sendiri ({user?.profile?.major_name}).
+                Broadcasting hanya untuk siswa di jurusan sendiri ({user?.profile?.major_name as string}).
               </p>
             )}
           </div>

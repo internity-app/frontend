@@ -48,7 +48,7 @@ export default function CompanyStaffsPage() {
 
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
-    : user?.profile?.company_id;
+    : (user?.profile?.company_id as number | undefined);
 
   // React Query mutation
   const deleteSupervisorMutation = useDeleteSupervisorMutation(companyId);
@@ -249,27 +249,40 @@ export default function CompanyStaffsPage() {
         onConfirm={alertConfig.onConfirm}
       />
 
+      {/* Header Halaman */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="space-y-1.5">
+          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
+            <Users size={24} className="text-zinc-500 shrink-0" />
+            Kelola Staf & Pembimbing Lapangan
+          </h1>
+          <p className="text-sm md:text-base text-zinc-500 leading-normal">
+            Daftarkan rekan pembimbing lapangan (industri) baru dan kelola hak akses atau jabatan operasional mereka.
+          </p>
+        </div>
+        {hasPermission("company-staffs:create") && (
+          <Button
+            variant="solid"
+            size="md"
+            onClick={() => router.push(isSchoolManagement ? `/dashboard/company/staffs/create?company_id=${companyId}` : "/dashboard/company/staffs/create")}
+            className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
+          >
+            <PlusCircle size={14} />
+            Tambah Staf Baru
+          </Button>
+        )}
+      </div>
+
       {/* SEARCH / FILTER CARD */}
       <div className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="w-full sm:max-w-md">
+          <div className="w-full">
             <SearchInput
               placeholder="Cari nama staf atau email..."
               value={searchTerm}
               onChange={setSearchTerm}
             />
           </div>
-          
-          {hasPermission("company-staffs:create") && (
-            <Button
-              variant="solid"
-              onClick={() => router.push(isSchoolManagement ? `/dashboard/company/staffs/create?company_id=${companyId}` : "/dashboard/company/staffs/create")}
-              className="bg-primary hover:bg-primary-hover text-white flex items-center justify-center gap-1.5 shrink-0"
-            >
-              <PlusCircle size={14} />
-              Tambah Staf Baru
-            </Button>
-          )}
         </div>
       </div>
 

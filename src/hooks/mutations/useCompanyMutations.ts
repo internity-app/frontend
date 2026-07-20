@@ -8,7 +8,7 @@ import { api } from "@/lib/api";
 export const useCreateCompanyMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (payload: { company: any; contact?: any; newContactUser?: any }) => {
+    mutationFn: async (payload: { company: Record<string, unknown>; contact?: Record<string, unknown>; newContactUser?: Record<string, unknown> }) => {
       // 1. Create company first
       const res = await api.post("/v1/school/companies", payload.company);
       const newCompany = res.data?.data || res.data;
@@ -18,34 +18,7 @@ export const useCreateCompanyMutation = () => {
 
       let userId = payload.contact?.user_id;
 
-      // 2. If new user needs to be created inline
-      if (payload.newContactUser) {
-        // Fetch roles to get Admin Perusahaan ID
-        const rolesRes = await api.get("/v1/system/roles");
-        const roles = rolesRes.data?.data || rolesRes.data || [];
-        const targetRole = roles.find((r: any) => r.name === "Admin Perusahaan") || 
-                           roles.find((r: any) => r.role_type === "company");
-        
-        if (!targetRole) {
-          throw new Error("Role 'Admin Perusahaan' tidak ditemukan di database.");
-        }
-
-        const userPayload = {
-          ...payload.newContactUser,
-          role_ids: [targetRole.id],
-          company_id: newCompany.id
-        };
-
-        const userRes = await api.post("/v1/system/users", userPayload);
-        const newUser = userRes.data?.data || userRes.data;
-        if (newUser && newUser.id) {
-          userId = newUser.id;
-        } else {
-          throw new Error("Gagal mendaftarkan akun narahubung baru.");
-        }
-      }
-
-      // 3. Create company supervisor contact mapping
+      // 2. Create company supervisor contact mapping
       if (userId) {
         await api.post("/v1/company/supervisors", {
           user_id: Number(userId),
@@ -65,7 +38,7 @@ export const useCreateCompanyMutation = () => {
 export const useUpdateCompanyMutation = (id: number) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (payload: { company: any; contact?: { selectedUserId?: string; supervisorRecordId?: number; contactPosition: string } }) => {
+    mutationFn: async (payload: { company: Record<string, unknown>; contact?: { selectedUserId?: string; supervisorRecordId?: number; contactPosition: string } }) => {
       const res = await api.put(`/v1/school/companies/${id}`, payload.company);
       const updatedCompany = res.data;
 
@@ -133,7 +106,7 @@ export const useUpdateCompanyQuotaMutation = () => {
 export const useUpdateCompanyProfileMutation = (companyId: number) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (payload: any) => {
+    mutationFn: async (payload: Record<string, unknown>) => {
       const res = await api.put(`/v1/school/companies/${companyId}`, payload);
       return res.data;
     },
@@ -150,7 +123,7 @@ export const useUpdateCompanyProfileMutation = (companyId: number) => {
 export const useCreateBranchMutation = (companyId?: number) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (payload: any) => {
+    mutationFn: async (payload: Record<string, unknown>) => {
       const res = await api.post("/v1/company/branches", payload);
       const newBranch = res.data;
       if (newBranch && newBranch.id && newBranch.latitude && newBranch.longitude && newBranch.geofence_radius) {
@@ -166,13 +139,8 @@ export const useCreateBranchMutation = (companyId?: number) => {
       return newBranch;
     },
     onSuccess: () => {
-      if (companyId) {
-        queryClient.invalidateQueries({ queryKey: ["companyBranches", "", 1, companyId] });
-        queryClient.invalidateQueries({ queryKey: ["allCompanyBranches", companyId] });
-      } else {
-        queryClient.invalidateQueries({ queryKey: ["companyBranches"] });
-        queryClient.invalidateQueries({ queryKey: ["allCompanyBranches"] });
-      }
+      queryClient.invalidateQueries({ queryKey: ["companyBranches"] });
+      queryClient.invalidateQueries({ queryKey: ["allCompanyBranches"] });
     }
   });
 };
@@ -180,7 +148,7 @@ export const useCreateBranchMutation = (companyId?: number) => {
 export const useUpdateBranchMutation = (companyId?: number) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, payload }: { id: number; payload: any }) => {
+    mutationFn: async ({ id, payload }: { id: number; payload: Record<string, unknown> }) => {
       const res = await api.put(`/v1/company/branches/${id}`, payload);
       const updatedBranch = res.data;
 
@@ -217,13 +185,8 @@ export const useUpdateBranchMutation = (companyId?: number) => {
       return updatedBranch;
     },
     onSuccess: () => {
-      if (companyId) {
-        queryClient.invalidateQueries({ queryKey: ["companyBranches", "", 1, companyId] });
-        queryClient.invalidateQueries({ queryKey: ["allCompanyBranches", companyId] });
-      } else {
-        queryClient.invalidateQueries({ queryKey: ["companyBranches"] });
-        queryClient.invalidateQueries({ queryKey: ["allCompanyBranches"] });
-      }
+      queryClient.invalidateQueries({ queryKey: ["companyBranches"] });
+      queryClient.invalidateQueries({ queryKey: ["allCompanyBranches"] });
     }
   });
 };
@@ -247,13 +210,8 @@ export const useDeleteBranchMutation = (companyId?: number) => {
       return res.data;
     },
     onSuccess: () => {
-      if (companyId) {
-        queryClient.invalidateQueries({ queryKey: ["companyBranches", "", 1, companyId] });
-        queryClient.invalidateQueries({ queryKey: ["allCompanyBranches", companyId] });
-      } else {
-        queryClient.invalidateQueries({ queryKey: ["companyBranches"] });
-        queryClient.invalidateQueries({ queryKey: ["allCompanyBranches"] });
-      }
+      queryClient.invalidateQueries({ queryKey: ["companyBranches"] });
+      queryClient.invalidateQueries({ queryKey: ["allCompanyBranches"] });
     }
   });
 };
@@ -265,7 +223,7 @@ export const useDeleteBranchMutation = (companyId?: number) => {
 export const useCreateShiftMutation = (companyId?: number) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (payload: any) => {
+    mutationFn: async (payload: Record<string, unknown>) => {
       const res = await api.post("/v1/company/work-schedules", payload);
       return res.data;
     },
@@ -281,7 +239,7 @@ export const useCreateShiftMutation = (companyId?: number) => {
 export const useUpdateShiftMutation = (companyId?: number) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, payload }: { id: number; payload: any }) => {
+    mutationFn: async ({ id, payload }: { id: number; payload: Record<string, unknown> }) => {
       const res = await api.put(`/v1/company/work-schedules/${id}`, payload);
       return res.data;
     },
@@ -317,13 +275,13 @@ export const useDeleteShiftMutation = (companyId?: number) => {
 export const useCreateSupervisorMutation = (companyId?: number) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (payload: any) => {
+    mutationFn: async (payload: Record<string, unknown>) => {
       // 1. Fetch roles to find the selected role ID
       const rolesRes = await api.get("/v1/system/roles");
       const roles = rolesRes.data?.data || rolesRes.data || [];
-      const targetRole = roles.find((r: any) => r.name === payload.role_name) || 
-                         roles.find((r: any) => r.name === "Pembimbing Perusahaan") || 
-                         roles.find((r: any) => r.role_type === "company");
+      const targetRole = roles.find((r: { name?: string; role_type?: string; id?: number }) => r.name === payload.role_name) || 
+                         roles.find((r: { name?: string; role_type?: string; id?: number }) => r.name === "Pembimbing Perusahaan") || 
+                         roles.find((r: { name?: string; role_type?: string; id?: number }) => r.role_type === "company");
       
       if (!targetRole) {
         throw new Error(`Role '${payload.role_name || "Pembimbing Perusahaan"}' tidak ditemukan.`);
@@ -346,13 +304,8 @@ export const useCreateSupervisorMutation = (companyId?: number) => {
       return res.data;
     },
     onSuccess: () => {
-      if (companyId) {
-        queryClient.invalidateQueries({ queryKey: ["companySupervisors", "", 1, companyId] });
-        queryClient.invalidateQueries({ queryKey: ["allCompanySupervisors", companyId] });
-      } else {
-        queryClient.invalidateQueries({ queryKey: ["companySupervisors"] });
-        queryClient.invalidateQueries({ queryKey: ["allCompanySupervisors"] });
-      }
+      queryClient.invalidateQueries({ queryKey: ["companySupervisors"] });
+      queryClient.invalidateQueries({ queryKey: ["allCompanySupervisors"] });
     }
   });
 };
@@ -360,20 +313,20 @@ export const useCreateSupervisorMutation = (companyId?: number) => {
 export const useUpdateSupervisorMutation = (companyId?: number) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, userId, payload }: { id: number; userId: number; payload: any }) => {
+    mutationFn: async ({ id, userId, payload }: { id: number; userId: number; payload: Record<string, unknown> }) => {
       // 1. Fetch roles to find the selected role ID
       const rolesRes = await api.get("/v1/system/roles");
       const roles = rolesRes.data?.data || rolesRes.data || [];
-      const targetRole = roles.find((r: any) => r.name === payload.role_name) || 
-                         roles.find((r: any) => r.name === "Pembimbing Perusahaan") || 
-                         roles.find((r: any) => r.role_type === "company");
+      const targetRole = roles.find((r: { name?: string; role_type?: string; id?: number }) => r.name === payload.role_name) || 
+                         roles.find((r: { name?: string; role_type?: string; id?: number }) => r.name === "Pembimbing Perusahaan") || 
+                         roles.find((r: { name?: string; role_type?: string; id?: number }) => r.role_type === "company");
       
       if (!targetRole) {
         throw new Error(`Role '${payload.role_name || "Pembimbing Perusahaan"}' tidak ditemukan.`);
       }
 
       // 2. Submit to user update endpoint
-      const userPayload: any = {
+      const userPayload: Record<string, unknown> = {
         username: payload.username,
         full_name: payload.full_name,
         email: payload.email,
@@ -392,13 +345,8 @@ export const useUpdateSupervisorMutation = (companyId?: number) => {
       return res.data;
     },
     onSuccess: () => {
-      if (companyId) {
-        queryClient.invalidateQueries({ queryKey: ["companySupervisors", "", 1, companyId] });
-        queryClient.invalidateQueries({ queryKey: ["allCompanySupervisors", companyId] });
-      } else {
-        queryClient.invalidateQueries({ queryKey: ["companySupervisors"] });
-        queryClient.invalidateQueries({ queryKey: ["allCompanySupervisors"] });
-      }
+      queryClient.invalidateQueries({ queryKey: ["companySupervisors"] });
+      queryClient.invalidateQueries({ queryKey: ["allCompanySupervisors"] });
     }
   });
 };
@@ -411,13 +359,8 @@ export const useDeleteSupervisorMutation = (companyId?: number) => {
       return res.data;
     },
     onSuccess: () => {
-      if (companyId) {
-        queryClient.invalidateQueries({ queryKey: ["companySupervisors", "", 1, companyId] });
-        queryClient.invalidateQueries({ queryKey: ["allCompanySupervisors", companyId] });
-      } else {
-        queryClient.invalidateQueries({ queryKey: ["companySupervisors"] });
-        queryClient.invalidateQueries({ queryKey: ["allCompanySupervisors"] });
-      }
+      queryClient.invalidateQueries({ queryKey: ["companySupervisors"] });
+      queryClient.invalidateQueries({ queryKey: ["allCompanySupervisors"] });
     }
   });
 };
@@ -429,16 +372,12 @@ export const useDeleteSupervisorMutation = (companyId?: number) => {
 export const useUpdateAllocationMutation = (companyId?: number) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, payload }: { id: number; payload: any }) => {
+    mutationFn: async ({ id, payload }: { id: number; payload: Record<string, unknown> }) => {
       const res = await api.put(`/v1/company/allocations/${id}`, payload);
       return res.data;
     },
     onSuccess: () => {
-      if (companyId) {
-        queryClient.invalidateQueries({ queryKey: ["companyAllocations", companyId] });
-      } else {
-        queryClient.invalidateQueries({ queryKey: ["companyAllocations"] });
-      }
+      queryClient.invalidateQueries({ queryKey: ["companyAllocations"] });
     }
   });
 };

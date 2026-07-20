@@ -5,7 +5,7 @@ export const useSchoolCertificatesQuery = (page: number, perPage: number, search
   return useQuery({
     queryKey: ["schoolCertificates", page, perPage, search, status],
     queryFn: async () => {
-      const params: any = { page, per_page: perPage };
+      const params: Record<string, unknown> = { page, per_page: perPage };
       if (search.trim()) params.search = search.trim();
       if (status) params.status = status;
       const res = await api.get("/v1/school/certificates", { params });

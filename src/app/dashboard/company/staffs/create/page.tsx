@@ -23,13 +23,13 @@ export default function CreateStaffPage() {
 
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
-    : user?.profile?.company_id;
+    : (user?.profile?.company_id as number | undefined);
 
   // React Query mutation
   const createSupervisorMutation = useCreateSupervisorMutation(companyId);
 
   // Queries
-  const { data: branches = [] } = useAllCompanyBranchesQuery(companyId, !authLoading && !!companyId);
+  const { data: branches = [] } = useAllCompanyBranchesQuery(companyId as number, !authLoading && !!companyId);
 
   // Form states
   const [fullName, setFullName] = useState("");
@@ -60,7 +60,7 @@ export default function CreateStaffPage() {
 
   // Sync title
   useEffect(() => {
-    setHeaderTitle("Tambah Staf Baru");
+    setHeaderTitle("Kelola Staf > Tambah Staf");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
@@ -366,3 +366,4 @@ export default function CreateStaffPage() {
     </div>
   );
 }
+

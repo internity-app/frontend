@@ -5,7 +5,7 @@ export const useAssessmentTemplatesQuery = (page: number, perPage: number, searc
   return useQuery({
     queryKey: ["assessmentTemplates", search, majorId, perPage, page],
     queryFn: async () => {
-      const params: any = { page, per_page: perPage };
+      const params: Record<string, unknown> = { page, per_page: perPage };
       if (search.trim()) {
         params.search = search.trim();
       }
@@ -35,7 +35,7 @@ export const useAssessmentTemplateDetailQuery = (id: number, enabled = true) => 
         params: { per_page: 1000 }
       });
       const list = res.data?.data || res.data || [];
-      const item = list.find((t: any) => t.id === id);
+      const item = list.find((t: { id: number | string }) => t.id === id);
       return item || null;
     },
     enabled: enabled && !!id

@@ -263,11 +263,11 @@ export default function CompanyAssessmentsPage() {
         type: "success"
       });
 
-      setTimeout(() => {
+      
         setSelectedPlacementId(null);
         setScores({});
         setOverallNotes("");
-      }, 1500);
+      
 
     } catch (err: any) {
       const errMsg = err?.response?.data?.message || err?.message || "Gagal menyimpan penilaian.";
@@ -289,16 +289,17 @@ export default function CompanyAssessmentsPage() {
         type={toast.type}
         onClose={() => setToast(prev => ({ ...prev, isOpen: false }))}
       />
-
-      {/* Page Header */}
-      <div className="flex flex-col gap-2">
-        <h1 className="text-xl md:text-2xl font-bold text-zinc-950 flex items-center gap-2">
-          <Award className="text-zinc-900 h-6 w-6" />
-          Input Nilai Kinerja Lapangan (Perusahaan)
-        </h1>
-        <p className="text-sm md:text-base text-zinc-500">
-          Evaluasi kinerja magang siswa di perusahaan Anda. Anda dapat menginput nilai secara manual atau mengimpor file CSV rubrik.
-        </p>
+      {/* Header Halaman */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="space-y-1.5">
+          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
+            <Award size={24} className="text-zinc-500 shrink-0" />
+            Input Nilai Kinerja Lapangan (Perusahaan)
+          </h1>
+          <p className="text-sm md:text-base text-zinc-500 leading-normal">
+            Evaluasi kinerja magang siswa di perusahaan Anda. Anda dapat menginput nilai secara manual atau mengimpor file CSV rubrik.
+          </p>
+        </div>
       </div>
 
       {/* Select Student Placement Card */}

@@ -46,7 +46,7 @@ export default function CreateClassPage() {
 
   // Set page header title
   useEffect(() => {
-    setHeaderTitle("Tambah Rombel Kelas");
+    setHeaderTitle("Jurusan & Kelas > Tambah Kelas");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
@@ -113,11 +113,12 @@ export default function CreateClassPage() {
       
       // Invalidate classes list cache
       queryClient.invalidateQueries({ queryKey: ["classes"] });
+      queryClient.invalidateQueries({ queryKey: ["allClassesGlobal"] });
 
       // Redirect back after short delay
-      setTimeout(() => {
+      
         router.push("/dashboard/major-class");
-      }, 1000);
+      
     } catch (err: any) {
       console.error("Gagal menyimpan kelas:", err);
       const validationErrors = err.response?.data?.errors;

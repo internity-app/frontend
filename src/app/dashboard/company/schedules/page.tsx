@@ -47,7 +47,7 @@ export default function CompanySchedulesPage() {
   const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
-    : user?.profile?.company_id;
+    : (user?.profile?.company_id as number | undefined);
 
   // Utilize our newly structured custom state hook
   const {
@@ -538,7 +538,7 @@ export default function CompanySchedulesPage() {
               const status = getDateStatus(cell.dateStr);
               const isSelected = cell.dateStr === selectedDateStr;
               
-              let bgClass = "bg-white border border-zinc-150 text-zinc-950 hover:border-zinc-400";
+              let bgClass = "bg-white border border-zinc-200 text-zinc-950 hover:border-zinc-400";
               let badge = null;
 
               if (!cell.isCurrentMonth) {
@@ -606,7 +606,7 @@ export default function CompanySchedulesPage() {
 
               <div className="space-y-2">
                 <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider block">Keterangan Kalender</span>
-                <p className="text-sm font-semibold text-zinc-800 leading-normal bg-zinc-50/50 p-3 rounded-lg border border-zinc-150">
+                <p className="text-sm font-semibold text-zinc-800 leading-normal bg-zinc-50/50 p-3 rounded-lg border border-zinc-200">
                   {selectedDateDetails.statusLabel}
                 </p>
               </div>

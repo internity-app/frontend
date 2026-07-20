@@ -19,13 +19,12 @@ export default function CompanyProfilePage() {
   const companyId = user?.profile?.company_id;
 
   // React Query fetch
-  const { data: company, isLoading: isCompanyLoading } = useCompanyDetailQuery(
-    companyId,
+  const { data: company, isLoading: isCompanyLoading } = useCompanyDetailQuery(companyId as number,
     !authLoading && !!companyId
   );
 
   // React Query mutation
-  const profileMutation = useUpdateCompanyProfileMutation(companyId || 0);
+  const profileMutation = useUpdateCompanyProfileMutation(companyId as number);
 
   // Form states
   const [name, setName] = useState("");
@@ -272,3 +271,5 @@ export default function CompanyProfilePage() {
     </div>
   );
 }
+
+

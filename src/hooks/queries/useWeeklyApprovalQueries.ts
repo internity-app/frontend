@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 
-export const useWeeklyApprovalsQuery = (filters: any, page = 1, perPage = 15, enabled = true) => {
+export const useWeeklyApprovalsQuery = (filters: Record<string, unknown>, page = 1, perPage = 15, enabled = true) => {
   return useQuery({
     queryKey: ["weeklyApprovals", filters, page, perPage],
     queryFn: async () => {

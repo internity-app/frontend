@@ -120,7 +120,7 @@ export default function EditPlacementPage() {
       setPlacementType(placementDetail.placement_type || "Industry");
       setCompanyId(placementDetail.company?.id ? String(placementDetail.company.id) : "");
       setSchoolSupervisorId(placementDetail.school_supervisor?.id ? String(placementDetail.school_supervisor.id) : "");
-      setAssessmentTemplateId(placementDetail.assessment_template?.id ? String(placementDetail.assessment_template.id) : "");
+      setAssessmentTemplateId(placementDetail.school_assessment_template?.id ? String(placementDetail.school_assessment_template.id) : (placementDetail.school_assessment_template_id ? String(placementDetail.school_assessment_template_id) : ""));
       setStartDate(placementDetail.start_date || "");
       setEndDate(placementDetail.end_date || "");
       setStatus(placementDetail.status || "Pending");
@@ -183,7 +183,7 @@ export default function EditPlacementPage() {
         internship_period_id: parseInt(periodId),
         placement_type: placementType,
         school_supervisor_id: parseInt(schoolSupervisorId),
-        assessment_template_id: parseInt(assessmentTemplateId),
+        school_assessment_template_id: parseInt(assessmentTemplateId),
         start_date: startDate,
         end_date: endDate,
         status: status,
@@ -370,22 +370,25 @@ export default function EditPlacementPage() {
               </select>
             </div>
 
-            {/* Template Penilaian */}
+            {/* Template Penilaian Sidang Sekolah */}
             <div className="space-y-1.5">
-              <label className="text-sm font-bold text-zinc-950">Template Penilaian PKL <span className="text-red-500">*</span></label>
+              <label className="text-sm font-bold text-zinc-950">Template Penilaian Sidang (Sekolah) <span className="text-red-500">*</span></label>
               <select
                 value={assessmentTemplateId}
                 onChange={(e) => setAssessmentTemplateId(e.target.value)}
                 required
                 className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2.5 text-base text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer font-semibold"
               >
-                <option value="">Pilih Template Penilaian</option>
+                <option value="">Pilih Template Penilaian Sidang</option>
                 {filteredTemplates.map((t: any) => (
                   <option key={t.id} value={t.id}>
                     {t.name}
                   </option>
                 ))}
               </select>
+              <p className="text-[11px] text-zinc-500">
+                Template ujian sidang sekolah. Kriteria aspek industri dipilih langsung oleh Pembimbing Perusahaan saat memberikan nilai.
+              </p>
             </div>
 
             {/* Tanggal Mulai */}

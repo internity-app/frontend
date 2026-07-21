@@ -10,7 +10,9 @@ export const useFinalizePlacementMutation = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["placements"] });
+      queryClient.invalidateQueries({ queryKey: ["allStudentsForPlacement"] });
       queryClient.invalidateQueries({ queryKey: ["schoolCertificates"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
     }
   });
 };

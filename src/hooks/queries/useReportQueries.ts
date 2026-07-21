@@ -8,9 +8,18 @@ export const useAttendanceReportQuery = (filters: Record<string, unknown>, page 
       const res = await api.get("/v1/school/reports/attendances", {
         params: { ...filters, page, per_page: perPage }
       });
-      const responseData = res.data?.data || res.data || {};
-      const data = responseData.data || [];
-      const meta = responseData.meta || { current_page: 1, last_page: 1, total: 0 };
+      const resObj = res.data?.data || res.data || {};
+      const data = Array.isArray(resObj) 
+        ? resObj 
+        : (Array.isArray(resObj.data) ? resObj.data : []);
+
+      const meta = {
+        current_page: resObj.current_page || resObj.meta?.current_page || 1,
+        last_page: resObj.last_page || resObj.meta?.last_page || 1,
+        total: typeof resObj.total === "number" ? resObj.total : (resObj.meta?.total || data.length || 0),
+        per_page: resObj.per_page || resObj.meta?.per_page || perPage
+      };
+
       return { data, meta };
     },
     enabled
@@ -24,9 +33,18 @@ export const useDailyReportReportQuery = (filters: Record<string, unknown>, page
       const res = await api.get("/v1/school/reports/daily-reports", {
         params: { ...filters, page, per_page: perPage }
       });
-      const responseData = res.data?.data || res.data || {};
-      const data = responseData.data || [];
-      const meta = responseData.meta || { current_page: 1, last_page: 1, total: 0 };
+      const resObj = res.data?.data || res.data || {};
+      const data = Array.isArray(resObj) 
+        ? resObj 
+        : (Array.isArray(resObj.data) ? resObj.data : []);
+
+      const meta = {
+        current_page: resObj.current_page || resObj.meta?.current_page || 1,
+        last_page: resObj.last_page || resObj.meta?.last_page || 1,
+        total: typeof resObj.total === "number" ? resObj.total : (resObj.meta?.total || data.length || 0),
+        per_page: resObj.per_page || resObj.meta?.per_page || perPage
+      };
+
       return { data, meta };
     },
     enabled

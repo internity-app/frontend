@@ -1,426 +1,363 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
-import { useAssessmentTemplateDetailQuery } from "@/hooks/queries/useAssessmentQueries";
-import { useSubmitAssessmentMutation } from "@/hooks/mutations/useAssessmentMutations";
-import Toast from "@/components/ui/Toast";
-import { Loader2, Award, ClipboardCheck, AlertTriangle, BookOpen, User, CheckCircle2 } from "lucide-react";
+import { 
+  useSchoolAssessmentTemplateDetailQuery, 
+  useSchoolAssessmentsQuery 
+} from "@/hooks/queries/useSchoolAssessmentQueries";
+import { useSubmitSchoolAssessmentMutation } from "@/hooks/mutations/useSchoolAssessmentMutations";
 
-export default function PenilaianSidangPage() {
-  const { user: currentUser, hasRole } = useAuth();
-  
-  // Placements list query (only active or completed placements)
-  const { data: placementsRes, isLoading: isLoadingPlacements } = usePlacementsQuery(
-    1,
-    1000,
-    "",
-    "",
-    "",
-    "",
-    "" // all statuses to allow grading
-  );
+import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
+import Modal from "@/components/ui/Modal";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
+import AlertModal from "@/components/ui/AlertModal";
 
-  const placements = useMemo(() => {
-    return placementsRes?.data || [];
-  }, [placementsRes]);
+import { 
+  Award, 
+  Search, 
+  CheckCircle2, 
+  Lock, 
+  User, 
+  Save, 
+  FileText, 
+  BookOpen, 
+  AlertCircle 
+} from "lucide-react";
 
-  // Selected placement state
-  const [selectedPlacementId, setSelectedPlacementId] = useState<number | null>(null);
+export default function SchoolSidangAssessmentsPage() {
+  const { user, isLoading: authLoading, hasRole, hasPermission } = useAuth();
 
-  // Active placement details
-  const activePlacement = useMemo(() => {
-    if (!selectedPlacementId) return null;
-    return placements.find((p: any) => p.id === selectedPlacementId) || null;
-  }, [selectedPlacementId, placements]);
+  // Search State
+  const [search, setSearch] = useState("");
 
-  // Fetch assessment template items for the placement
-  const templateId = activePlacement?.assessment_template?.id;
-  const { data: templateData, isLoading: isLoadingTemplate } = useAssessmentTemplateDetailQuery(
-    templateId,
-    !!templateId
-  );
+  // Scoring Modal State
+  const [selectedPlacement, setSelectedPlacement] = useState<any>(null);
+  const [scoresMap, setScoresMap] = useState<Record<number, number>>({});
 
-  // Form State
-  const [scores, setScores] = useState<Record<number, { score: string; notes: string }>>({});
-  const [overallNotes, setOverallNotes] = useState("");
-  
-  // Toast Alert State
-  const [toast, setToast] = useState<{ isOpen: boolean; title: string; message: string; type: "success" | "error" }>({
+  // Alert State
+  const [alertConfig, setAlertConfig] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    variant: "success" | "error" | "warning" | "info";
+  }>({
     isOpen: false,
     title: "",
     message: "",
-    type: "success"
+    variant: "info"
   });
 
-  const submitMutation = useSubmitAssessmentMutation();
-
-  // Reset/Initialize scores when template items load
-  useEffect(() => {
-    if (templateData?.items) {
-      const initial: Record<number, { score: string; notes: string }> = {};
-      templateData.items.forEach((item: any) => {
-        initial[item.id] = { score: "", notes: "" };
-      });
-      setScores(initial);
-      setOverallNotes("");
-    }
-  }, [templateData]);
-
-  // Check if today is before the internship period end date
-  const isLockedByDate = useMemo(() => {
-    if (!activePlacement?.end_date) return false;
-    const today = new Date().toISOString().split("T")[0];
-    return today < activePlacement.end_date;
-  }, [activePlacement]);
-
-  const handleScoreChange = (itemId: number, value: string, maxScore: number) => {
-    // Sanitization: Allow empty or valid number
-    if (value !== "" && isNaN(Number(value))) return;
-    
-    setScores(prev => ({
-      ...prev,
-      [itemId]: {
-        ...prev[itemId],
-        score: value
-      }
-    }));
+  const showAlert = (title: string, message: string, variant: "success" | "error" | "warning" | "info" = "info") => {
+    setAlertConfig({ isOpen: true, title, message, variant });
   };
 
-  const handleNoteChange = (itemId: number, value: string) => {
-    setScores(prev => ({
-      ...prev,
-      [itemId]: {
-        ...prev[itemId],
-        notes: value
-      }
-    }));
+  const closeAlert = () => {
+    setAlertConfig(prev => ({ ...prev, isOpen: false }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // Check Permissions
+  const canAssessSidang = hasRole("Super Admin") || hasRole("Kaprog/Kaprodi") || hasRole("Pembimbing Sekolah") || hasRole("Guru") || hasPermission("school-assessment-templates:read");
+
+  // Fetch active placements
+  const { data: placementsRes, isLoading: isLoadingPlacements } = usePlacementsQuery(
+    1,
+    1000,
+    search,
+    "",
+    "",
+    "",
+    "Active",
+    !authLoading && canAssessSidang
+  );
+
+  const placementsList = placementsRes?.data || [];
+
+  // Fetch completed school assessments history
+  const { data: schoolAssessmentsList = [], refetch: refetchAssessments } = useSchoolAssessmentsQuery(
+    {},
+    !authLoading && canAssessSidang
+  );
+
+  // Template Detail query for selected placement
+  const templateId = selectedPlacement?.school_assessment_template?.id || selectedPlacement?.school_assessment_template_id;
+  const { data: templateDetail, isLoading: isLoadingTemplateDetail } = useSchoolAssessmentTemplateDetailQuery(
+    templateId,
+    Boolean(selectedPlacement && templateId)
+  );
+
+  const submitMutation = useSubmitSchoolAssessmentMutation();
+
+  const handleOpenScoringModal = (placement: any) => {
+    setSelectedPlacement(placement);
+    setScoresMap({});
+  };
+
+  const handleScoreChange = (itemId: number, value: string) => {
+    const num = Math.min(100, Math.max(0, Number(value) || 0));
+    setScoresMap(prev => ({ ...prev, [itemId]: num }));
+  };
+
+  const handleSubmitScore = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedPlacementId || !templateData?.items) return;
-
-    // Validate date lock
-    if (isLockedByDate) {
-      setToast({
-        isOpen: true,
-        title: "Penilaian Dikunci",
-        message: "Pengisian nilai PKL hanya diperbolehkan setelah periode PKL resmi berakhir.",
-        type: "error"
-      });
+    if (!selectedPlacement || !templateId) {
+      showAlert("Validasi Gagal", "Placement siswa tidak memiliki Template Penilaian Sidang yang valid.", "warning");
       return;
     }
 
-    // Validate that all items are filled and valid
-    const formattedScores = [];
-    for (const item of templateData.items) {
-      const entry = scores[item.id];
-      if (!entry || entry.score === "") {
-        setToast({
-          isOpen: true,
-          title: "Formulir Belum Lengkap",
-          message: `Nilai komponen "${item.component_name}" wajib diisi.`,
-          type: "error"
-        });
-        return;
-      }
-      
-      const numScore = Number(entry.score);
-      if (numScore < 0 || numScore > Number(item.maximum_score)) {
-        setToast({
-          isOpen: true,
-          title: "Skor Melebihi Batas",
-          message: `Nilai "${item.component_name}" tidak boleh melebihi batas maksimum (${item.maximum_score}).`,
-          type: "error"
-        });
-        return;
-      }
-
-      formattedScores.push({
-        template_item_id: item.id,
-        score: numScore,
-        notes: entry.notes || undefined
-      });
+    const items = templateDetail?.items || [];
+    if (items.length === 0) {
+      showAlert("Validasi Gagal", "Template sidang belum memiliki kriteria aspek.", "warning");
+      return;
     }
 
+    for (const item of items) {
+      if (scoresMap[item.id] === undefined || scoresMap[item.id] === null) {
+        showAlert("Validasi Gagal", `Skor untuk aspek '${item.aspect || item.name}' wajib diisi.`, "warning");
+        return;
+      }
+    }
+
+    const payload = {
+      internship_placement_id: selectedPlacement.id,
+      school_assessment_template_id: Number(templateId),
+      scores: items.map((i: any) => ({
+        school_assessment_template_item_id: i.id,
+        score: Number(scoresMap[i.id]) || 0
+      }))
+    };
+
     try {
-      await submitMutation.mutateAsync({
-        internship_placement_id: selectedPlacementId,
-        scores: formattedScores,
-        notes: overallNotes || undefined
-      });
-
-      setToast({
-        isOpen: true,
-        title: "Berhasil Menyimpan",
-        message: "Penilaian sidang internal sekolah berhasil disimpan.",
-        type: "success"
-      });
-
-      // Clear selection after short delay
-      
-        setSelectedPlacementId(null);
-        setScores({});
-        setOverallNotes("");
-      
-
+      await submitMutation.mutateAsync(payload);
+      showAlert("Penilaian Berhasil", `Nilai ujian sidang untuk ${selectedPlacement.student?.full_name} berhasil disimpan!`, "success");
+      setSelectedPlacement(null);
+      refetchAssessments();
     } catch (err: any) {
-      const errMsg = err?.response?.data?.message || err?.message || "Gagal menyimpan penilaian.";
-      setToast({
-        isOpen: true,
-        title: "Gagal Menyimpan",
-        message: errMsg,
-        type: "error"
-      });
+      showAlert("Gagal Menyimpan", err.response?.data?.message || "Terjadi kesalahan saat menyimpan nilai sidang.", "error");
     }
   };
 
+  if (!canAssessSidang) {
+    return (
+      <div className="p-8 text-center bg-white rounded-lg border border-zinc-200">
+        <Lock size={40} className="mx-auto text-red-500 mb-3" />
+        <h3 className="font-bold text-zinc-900 text-lg">Akses Ditolak</h3>
+        <p className="text-sm text-zinc-500 mt-1">Anda tidak memiliki izin untuk menginput Nilai Ujian Sidang PKL.</p>
+      </div>
+    );
+  }
+
   return (
-    <div className="w-full space-y-6">
-      <Toast
-        isOpen={toast.isOpen}
-        title={toast.title}
-        message={toast.message}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, isOpen: false }))}
-      />
-      {/* Header Halaman */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1.5">
-          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <Award size={24} className="text-zinc-500 shrink-0" />
-            Penilaian Sidang PKL
-          </h1>
-          <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Gunakan halaman ini untuk melakukan penilaian ujian sidang/evaluasi internal sekolah oleh Guru Penguji (Kaprog).
+    <div className="space-y-6">
+      {/* Top Header */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-lg border border-zinc-200 shadow-xs">
+        <div>
+          <h2 className="text-lg font-bold text-zinc-950 flex items-center gap-2">
+            <BookOpen size={20} className="text-blue-600" />
+            Penilaian Ujian Sidang PKL (Sekolah)
+          </h2>
+          <p className="text-xs text-zinc-500 mt-0.5">
+            Input skor ujian sidang presentasi & laporan PKL siswa oleh penguji/guru sekolah.
           </p>
         </div>
       </div>
 
-      {/* Select Student Placement Card */}
-      <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
-        <h2 className="text-base md:text-lg font-bold text-zinc-950 mb-4 flex items-center gap-2">
-          <User className="text-zinc-500 h-5 w-5" />
-          Pilih Siswa & Penempatan Magang
-        </h2>
-
-        {isLoadingPlacements ? (
-          <div className="flex items-center justify-center py-6 text-zinc-500">
-            <Loader2 className="h-6 w-6 animate-spin mr-2" />
-            <span className="text-sm md:text-base">Memuat data penempatan...</span>
-          </div>
-        ) : placements.length === 0 ? (
-          <div className="text-center py-6 text-sm md:text-base text-zinc-500">
-            Tidak ada data penempatan aktif yang tersedia.
-          </div>
-        ) : (
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm md:text-base font-semibold text-zinc-700 mb-1.5">
-                Nama Siswa / Lokasi PKL
-              </label>
-              <select
-                value={selectedPlacementId || ""}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setSelectedPlacementId(val ? Number(val) : null);
-                }}
-                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm md:text-base text-zinc-900 focus:border-zinc-400 focus:bg-white focus:outline-none transition"
-              >
-                <option value="">-- Pilih Siswa Penempatan --</option>
-                {placements.map((p: any) => (
-                  <option key={p.id} value={p.id}>
-                    {p.student?.full_name} ({p.student?.student_number}) - {p.company?.name || "Wirausaha Mandiri"} [{p.status}]
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        )}
+      {/* Filter Search */}
+      <div className="flex items-center justify-between bg-zinc-50/60 p-3 rounded-lg border border-zinc-200">
+        <div className="relative w-full md:w-80">
+          <Search size={16} className="absolute left-3 top-2.5 text-zinc-400" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari nama siswa atau NIS..."
+            className="pl-9 bg-white"
+          />
+        </div>
       </div>
 
-      {/* Scoring Form */}
-      {selectedPlacementId && activePlacement && (
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
-          {/* Date Lock Notice */}
-          {isLockedByDate ? (
-            <div className="mb-6 rounded-xl bg-amber-50 border border-amber-200 p-4 flex gap-3 text-amber-800">
-              <AlertTriangle className="h-5 w-5 shrink-0 text-amber-500" />
-              <div>
-                <p className="text-sm md:text-base font-bold">Pengisian Nilai Dikunci Sementara</p>
-                <p className="text-sm text-amber-700 mt-0.5">
-                  Berdasarkan aturan bisnis, pengisian nilai PKL hanya diperbolehkan setelah tanggal selesai masa PKL ({activePlacement.end_date}). Penilaian akan otomatis terbuka setelah tanggal tersebut.
-                </p>
-              </div>
-            </div>
-          ) : (
-            <div className="mb-6 rounded-xl bg-zinc-50 border border-zinc-200 p-4 flex gap-3 text-zinc-800">
-              <ClipboardCheck className="h-5 w-5 shrink-0 text-zinc-700" />
-              <div>
-                <p className="text-sm md:text-base font-bold">Ketentuan Penilaian Internal Sekolah</p>
-                <p className="text-sm text-zinc-500 mt-0.5">
-                  Sumber penilaian ini diset otomatis sebagai <strong>Sekolah</strong>. Pastikan skor yang dimasukkan tidak melebihi nilai maksimal per komponen template penilaian.
-                </p>
-              </div>
-            </div>
-          )}
+      {/* Table Placements for Sidang */}
+      <div className="bg-white rounded-lg border border-zinc-200 overflow-hidden shadow-xs">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>NAMA SISWA</TableHead>
+              <TableHead>JURUSAN</TableHead>
+              <TableHead>TEMPLATE SIDANG</TableHead>
+              <TableHead>STATUS PENILAIAN</TableHead>
+              <TableHead className="text-right">AKSI</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {isLoadingPlacements ? (
+              <TableRow>
+                <TableCell colSpan={5} className="text-center py-8 text-zinc-400 text-xs">
+                  Memuat data penempatan siswa...
+                </TableCell>
+              </TableRow>
+            ) : placementsList.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={5} className="text-center py-8 text-zinc-400 text-xs">
+                  Belum ada siswa penempatan aktif.
+                </TableCell>
+              </TableRow>
+            ) : (
+              placementsList.map((p: any) => {
+                const existingAssessment = schoolAssessmentsList.find((a: any) => a.internship_placement_id === p.id);
+                const isEvaluated = Boolean(existingAssessment);
+                const templateName = p.school_assessment_template?.name || p.assessment_template?.name || "-";
 
-          {/* Placement Details Review */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 pb-6 border-b border-zinc-100 text-sm md:text-base">
-            <div>
-              <p className="text-zinc-500">Nama Siswa</p>
-              <p className="font-semibold text-zinc-900">{activePlacement.student?.full_name}</p>
-            </div>
-            <div>
-              <p className="text-zinc-500">NIS / Nomor Induk</p>
-              <p className="font-semibold text-zinc-900">{activePlacement.student?.student_number}</p>
-            </div>
-            <div>
-              <p className="text-zinc-500">Lokasi Penempatan Magang</p>
-              <p className="font-semibold text-zinc-900">{activePlacement.company?.name || "Wirausaha Mandiri"}</p>
-            </div>
-            <div>
-              <p className="text-zinc-500">Template Penilaian Jurusan</p>
-              <p className="font-semibold text-zinc-900">{activePlacement.assessment_template?.name || "-"}</p>
-            </div>
-            <div>
-              <p className="text-zinc-500">Periode Pelaksanaan PKL</p>
-              <p className="font-semibold text-zinc-900">{activePlacement.start_date} s.d. {activePlacement.end_date}</p>
-            </div>
-            <div>
-              <p className="text-zinc-500">Guru Pembimbing Sekolah</p>
-              <p className="font-semibold text-zinc-900">{activePlacement.school_supervisor?.full_name}</p>
-            </div>
+                return (
+                  <TableRow key={p.id}>
+                    <TableCell className="font-bold text-zinc-900">
+                      <div className="flex items-center gap-2">
+                        <div className="p-1.5 rounded-full bg-blue-50 text-blue-600 shrink-0">
+                          <User size={16} />
+                        </div>
+                        <div>
+                          <span>{p.student?.full_name || "Siswa"}</span>
+                          <span className="block text-[11px] font-mono font-normal text-zinc-500">
+                            NIS: {p.student?.student_number || "-"}
+                          </span>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-xs text-zinc-700 font-medium">
+                      {p.student?.major?.name || "Program Keahlian"}
+                    </TableCell>
+                    <TableCell className="text-xs font-semibold text-zinc-800">
+                      {templateName}
+                    </TableCell>
+                    <TableCell className="text-xs">
+                      {isEvaluated ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 border border-emerald-200">
+                          <CheckCircle2 size={12} /> Sudah Dinilai (Skor: {existingAssessment?.total_score || "-"})
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-bold text-zinc-600 border border-zinc-200">
+                          Belum Dinilai
+                        </span>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-xs">
+                      <div className="flex justify-end">
+                        <Button
+                          variant={isEvaluated ? "outline" : "solid"}
+                          size="sm"
+                          onClick={() => handleOpenScoringModal(p)}
+                          className="flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Award size={14} />
+                          {isEvaluated ? "Sunting Nilai" : "Beri Nilai Sidang"}
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      {/* Modal Scoring Sidang */}
+      <Modal
+        isOpen={Boolean(selectedPlacement)}
+        onClose={() => setSelectedPlacement(null)}
+        title={`Input Nilai Sidang PKL: ${selectedPlacement?.student?.full_name || "Siswa"}`}
+        size="lg"
+      >
+        <form onSubmit={handleSubmitScore} className="space-y-4">
+          <div className="p-3.5 rounded-lg bg-zinc-50 border border-zinc-200 text-xs space-y-1">
+            <span className="font-bold text-zinc-900 block">
+              Template Penilaian Sidang: {selectedPlacement?.school_assessment_template?.name || selectedPlacement?.assessment_template?.name || "Standard Sekolah"}
+            </span>
+            <span className="text-zinc-500 block">
+              Program Keahlian: {selectedPlacement?.student?.major?.name || "-"}
+            </span>
           </div>
 
-          {/* Template Loading or Form Display */}
-          {isLoadingTemplate ? (
-            <div className="flex items-center justify-center py-6 text-zinc-500">
-              <Loader2 className="h-6 w-6 animate-spin mr-2" />
-              <span className="text-sm">Memuat komponen penilaian...</span>
+          {isLoadingTemplateDetail ? (
+            <div className="py-8 text-center text-xs text-zinc-400">
+              Memuat item kriteria sidang...
             </div>
-          ) : !templateData?.items || templateData.items.length === 0 ? (
-            <div className="text-center py-6 text-sm text-zinc-500">
-              Komponen penilaian untuk template magang ini tidak ditemukan. Silakan hubungi admin sekolah untuk mengonfigurasi.
+          ) : templateDetail?.items ? (
+            <div className="space-y-3 pt-1">
+              <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
+                <span className="text-xs font-bold text-zinc-900 uppercase tracking-wider">
+                  Kriteria Aspek Sidang ({templateDetail.items.length} Aspek)
+                </span>
+                <span className="text-xs font-semibold text-zinc-500">Rentang Skor: 0 - 100</span>
+              </div>
+
+              <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
+                {templateDetail.items.map((item: any, idx: number) => (
+                  <div key={item.id} className="p-3 bg-zinc-50 rounded-lg border border-zinc-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div className="space-y-0.5">
+                      <span className="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
+                        <span className="text-blue-600">#{idx + 1}</span> {item.aspect || item.name}
+                      </span>
+                      <span className="text-[11px] text-zinc-500 block">
+                        Bobot Persentase: <strong className="text-zinc-700">{item.weight}%</strong>
+                      </span>
+                    </div>
+
+                    <div className="w-full md:w-32 flex items-center gap-2 shrink-0">
+                      <Input
+                        type="number"
+                        min="0"
+                        max="100"
+                        value={scoresMap[item.id] !== undefined ? scoresMap[item.id] : ""}
+                        onChange={(e) => handleScoreChange(item.id, e.target.value)}
+                        placeholder="Nilai (0-100)"
+                        className="bg-white font-bold text-center text-sm"
+                        required
+                      />
+                      <span className="text-xs font-bold text-zinc-400">/ 100</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <h3 className="text-base md:text-lg font-bold text-zinc-950 flex items-center gap-2 border-b border-zinc-100 pb-2">
-                <BookOpen className="text-zinc-700 h-5 w-5" />
-                Komponen Penilaian Sidang
-              </h3>
-
-              <div className="space-y-4">
-                {templateData.items.map((item: any) => {
-                  const entry = scores[item.id] || { score: "", notes: "" };
-                  const maxVal = Number(item.maximum_score);
-                  const isExceeded = entry.score !== "" && Number(entry.score) > maxVal;
-
-                  return (
-                    <div
-                      key={item.id}
-                      className="p-4 rounded-xl border border-zinc-200 bg-zinc-50/50 flex flex-col md:flex-row md:items-start justify-between gap-4 transition hover:bg-zinc-50"
-                    >
-                      <div className="flex-1 space-y-1">
-                        <span className="text-sm md:text-base font-bold text-zinc-900">
-                          {item.component_name}
-                        </span>
-                        <div className="flex flex-wrap gap-2 text-xs md:text-sm text-zinc-500">
-                          <span>Bobot: <strong>{item.weight}%</strong></span>
-                          <span>|</span>
-                          <span>Batas Maksimal: <strong className="text-zinc-800">{item.maximum_score}</strong></span>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-col gap-2 w-full md:w-80 shrink-0">
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="text"
-                            placeholder="Skor"
-                            value={entry.score}
-                            disabled={isLockedByDate}
-                            onChange={(e) => handleScoreChange(item.id, e.target.value, maxVal)}
-                            className={`w-28 rounded-lg border px-3 py-2 text-center text-sm md:text-base font-bold transition focus:outline-none ${
-                              isExceeded 
-                                ? "border-red-500 bg-red-50 text-red-700 focus:border-red-500" 
-                                : "border-zinc-200 bg-white text-zinc-900 focus:border-zinc-400"
-                            }`}
-                          />
-                          <span className="text-sm text-zinc-400">/ {item.maximum_score}</span>
-                        </div>
-
-                        <input
-                          type="text"
-                          placeholder="Catatan kecil (opsional)"
-                          value={entry.notes}
-                          disabled={isLockedByDate}
-                          onChange={(e) => handleNoteChange(item.id, e.target.value)}
-                          className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm text-zinc-900 focus:border-zinc-400 focus:outline-none transition"
-                        />
-
-                        {isExceeded && (
-                          <span className="text-sm text-red-600 font-medium">
-                            Skor tidak boleh melebihi {item.maximum_score}!
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Overall Notes */}
-              <div className="space-y-1.5 pt-4">
-                <label className="block text-sm md:text-base font-semibold text-zinc-700">
-                  Catatan Keseluruhan (Evaluasi Sidang)
-                </label>
-                <textarea
-                  placeholder="Ketik catatan evaluasi keseluruhan ujian sidang di sini..."
-                  rows={4}
-                  value={overallNotes}
-                  disabled={isLockedByDate}
-                  onChange={(e) => setOverallNotes(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm md:text-base text-zinc-900 placeholder-zinc-400 focus:border-zinc-400 focus:outline-none transition"
-                />
-              </div>
-
-              {/* Submit Buttons */}
-              <div className="flex justify-end gap-3 pt-4 border-t border-zinc-100">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedPlacementId(null);
-                    setScores({});
-                    setOverallNotes("");
-                  }}
-                  className="rounded-xl border border-zinc-200 hover:bg-zinc-50 text-zinc-700 px-5 py-2.5 text-sm md:text-base font-semibold transition cursor-pointer"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={isLockedByDate || submitMutation.isPending}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 disabled:opacity-40 text-white px-6 py-2.5 text-sm md:text-base font-bold transition shadow-sm cursor-pointer"
-                >
-                  {submitMutation.isPending ? (
-                    <>
-                      <Loader2 className="h-5 w-5 animate-spin" />
-                      Menyimpan...
-                    </>
-                  ) : (
-                    <>
-                      <CheckCircle2 size={18} />
-                      Simpan Nilai Sidang
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
+            <div className="py-8 text-center text-xs text-red-500">
+              Gagal memuat kriteria aspek template sidang.
+            </div>
           )}
-        </div>
-      )}
+
+          <div className="flex items-center justify-end mt-6 pt-4 border-t border-zinc-100 gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setSelectedPlacement(null)}
+              disabled={submitMutation.isPending}
+            >
+              Batal
+            </Button>
+            <Button
+              type="submit"
+              variant="solid"
+              size="sm"
+              disabled={submitMutation.isPending || !templateDetail}
+              className="flex items-center gap-1.5 cursor-pointer"
+            >
+              <Save size={14} />
+              {submitMutation.isPending ? "Menyimpan..." : "Simpan Nilai Sidang"}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Alert Modal */}
+      <AlertModal
+        isOpen={alertConfig.isOpen}
+        onClose={closeAlert}
+        title={alertConfig.title}
+        message={alertConfig.message}
+        type={alertConfig.variant}
+      />
     </div>
   );
 }

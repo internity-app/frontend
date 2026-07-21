@@ -7,6 +7,7 @@ import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
 import { api } from "@/lib/api";
+import { getStorageUrl } from "@/lib/utils";
 import { 
   User as UserIcon, 
   Settings, 
@@ -66,11 +67,7 @@ export default function PengaturanPage() {
   }, []);
 
   const getFileUrl = (path: string) => {
-    if (!path) return "";
-    if (path.startsWith("http")) return path;
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://140.245.108.151";
-    const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-    return `${baseUrl}${normalizedPath}`;
+    return getStorageUrl(path);
   };
 
   const handleSaveCanvasSignature = async (blob: Blob) => {

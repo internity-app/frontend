@@ -86,14 +86,14 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkPerm("classes:read"),
         },
         {
-          name: "Template Penilaian",
-          href: "/dashboard/assessment-templates",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkPerm("assessment-templates:read"),
+          name: "Template Penilaian Sidang",
+          href: "/dashboard/school-assessment-templates",
+          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkPerm("school-assessment-templates:read"),
         },
         {
-          name: "Setup Kuesioner",
-          href: "/dashboard/questionnaires",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkPerm("questionnaires:read"),
+          name: "Template Penilaian Industri",
+          href: "/dashboard/company/assessment-templates",
+          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkPerm("company-assessment-templates:read"),
         }
       ]
     },
@@ -116,7 +116,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     {
       name: "Operasional Industri",
       icon: Calendar,
-      show: (isSA: boolean, checkRole: any, checkPerm: any) => checkRole("Admin Perusahaan") || checkRole("Pembimbing Perusahaan"),
+      show: (isSA: boolean, checkRole: any, checkPerm: any) => checkRole("Admin Perusahaan") || checkRole("Pembimbing Perusahaan") || checkRole("Admin Pembimbing Perusahaan"),
       subItems: [
         {
           name: "Profil Perusahaan",
@@ -148,8 +148,14 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           show: (isSA: boolean, checkRole: any, checkPerm: any) => checkPerm("mentor-allocations:read"),
         },
         {
-          name: "Penilaian Siswa",
-          href: "/dashboard/company/assessments"
+          name: "Template Penilaian Industri",
+          href: "/dashboard/company/assessment-templates",
+          show: (isSA: boolean, checkRole: any, checkPerm: any) => checkRole("Admin Perusahaan") || checkRole("Admin Pembimbing Perusahaan") || checkPerm("company-assessment-templates:read"),
+        },
+        {
+          name: "Penilaian Siswa PKL",
+          href: "/dashboard/company/assessments",
+          show: (isSA: boolean, checkRole: any, checkPerm: any) => checkRole("Admin Perusahaan") || checkRole("Pembimbing Perusahaan"),
         },
         {
           name: "Sertifikat Kelulusan",
@@ -199,19 +205,19 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       icon: Award,
       subItems: [
         {
-          name: "Penilaian Sidang",
+          name: "Penilaian Siswa PKL",
+          href: "/dashboard/company/assessments",
+          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || isSchoolUser,
+        },
+        {
+          name: "Penilaian Sidang PKL",
           href: "/dashboard/penilaian/sidang",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkRole("Kaprog/Kaprodi"),
+          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkRole("Kaprog/Kaprodi") || checkRole("Pembimbing Sekolah") || checkRole("Guru"),
         },
         {
           name: "Validasi Sertifikat",
           href: "/dashboard/sertifikat",
           show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkRole("Kepala Sekolah"),
-        },
-        {
-          name: "Catatan Pembinaan",
-          href: "/dashboard/tindak-lanjut",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkRole("Hubin") || checkRole("Kaprog/Kaprodi") || checkRole("Pembimbing Sekolah") || checkRole("Guru"),
         },
         {
           name: "Rekap Nilai Akhir",

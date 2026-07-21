@@ -31,6 +31,7 @@ import {
 import { useAllUsersQuery } from "@/hooks/queries/useUserQueries";
 import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
 import { getEcho } from "@/lib/echo";
+import { getStorageUrl } from "@/lib/utils";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 import { ChatRoom, ChatMessage, ChatMember, User } from "@/types";
 import NewChatModal from "./_components/NewChatModal";
@@ -286,9 +287,7 @@ export default function ChatsPage() {
 
   // File URL parser helper
   const getFileUrl = (filePath: string) => {
-    if (filePath.startsWith("http")) return filePath;
-    const baseUrl = "http://140.245.108.151";
-    return `${baseUrl}/storage/${filePath}`;
+    return getStorageUrl(filePath);
   };
 
   // File attachment selection

@@ -23,6 +23,7 @@ import {
   Calendar,
   Layers
 } from "lucide-react";
+import { getStorageUrl } from "@/lib/utils";
 
 export default function CompanyCertificatesPage() {
   const { user: currentUser } = useAuth();
@@ -430,7 +431,7 @@ export default function CompanyCertificatesPage() {
                       <td className="p-3">
                         {cert.file_entry?.path && (
                           <a
-                            href={`${process.env.NEXT_PUBLIC_API_URL || "http://140.245.108.151"}/storage/${cert.file_entry.path}`}
+                            href={getStorageUrl(cert.file_entry.path)}
                             target="_blank"
                             rel="noreferrer"
                             className="inline-flex items-center gap-1 text-xs md:text-sm text-emerald-700 hover:text-emerald-800 font-bold transition"

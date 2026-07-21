@@ -522,7 +522,7 @@ export default function PlacementsPage() {
                       </TableCell>
 
                       <TableCell className="font-semibold text-zinc-800 text-sm">
-                        {p.assessment_template?.name || "-"}
+                        {p.school_assessment_template?.name || p.assessment_template?.name || "-"}
                       </TableCell>
 
                       <TableCell className="font-mono text-zinc-600 text-sm">
@@ -641,8 +641,8 @@ export default function PlacementsPage() {
                     <span className="font-semibold text-zinc-800">{selectedPlacementDetail.internship_period?.name || "-"}</span>
                   </div>
                   <div>
-                    <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Template Penilaian</span>
-                    <span className="font-semibold text-zinc-800">{selectedPlacementDetail.assessment_template?.name || "-"}</span>
+                    <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Template Sidang (Sekolah)</span>
+                    <span className="font-semibold text-zinc-800">{selectedPlacementDetail.school_assessment_template?.name || selectedPlacementDetail.assessment_template?.name || "-"}</span>
                   </div>
                 </div>
 

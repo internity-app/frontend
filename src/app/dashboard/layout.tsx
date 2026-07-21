@@ -62,32 +62,22 @@ export default function DashboardLayout({
         return "Jejak Audit";
       case "/dashboard/chats":
         return "Konsultasi Chat";
-      case "/dashboard/company/assessments":
-        return "Penilaian Siswa";
       case "/dashboard/company/certificates":
         return "Sertifikat Kelulusan";
       case "/dashboard/kelulusan":
         return "Kelulusan & Arsip";
-      case "/dashboard/penilaian/sidang":
-        return "Penilaian Sidang";
       case "/dashboard/rekap-nilai":
         return "Rekap Nilai Akhir";
       case "/dashboard/sertifikat":
         return "Validasi Sertifikat";
-      case "/dashboard/tindak-lanjut":
-        return "Catatan Pembinaan";
       case "/dashboard/major-class":
         return "Jurusan & Kelas";
       case "/dashboard/companies":
         return "Kelola Perusahaan";
       case "/dashboard/placements":
         return "Penempatan Siswa";
-      case "/dashboard/questionnaires":
-        return "Setup Kuesioner";
       case "/dashboard/announcements":
         return "Kelola Pengumuman";
-      case "/dashboard/assessment-templates":
-        return "Template Penilaian";
       case "/dashboard/company/branches":
         return "Cabang Perusahaan";
       case "/dashboard/company/shifts":
@@ -96,6 +86,14 @@ export default function DashboardLayout({
         return "Kelola Staf";
       case "/dashboard/company/allocations":
         return "Alokasi Siswa";
+      case "/dashboard/school-assessment-templates":
+        return "Template Penilaian Sidang";
+      case "/dashboard/company/assessment-templates":
+        return "Template Penilaian Industri";
+      case "/dashboard/company/assessments":
+        return "Penilaian Siswa PKL";
+      case "/dashboard/penilaian/sidang":
+        return "Penilaian Sidang PKL";
       default:
         return "Portal PKL";
     }

@@ -49,12 +49,8 @@ export const usePlacementDetailQuery = (id: number, enabled = true) => {
   return useQuery({
     queryKey: ["placementDetail", id],
     queryFn: async () => {
-      const res = await api.get("/v1/school/placements", {
-        params: { per_page: 1000 }
-      });
-      const list = res.data?.data || res.data || [];
-      const item = list.find((p: { id: number | string }) => p.id === id);
-      return item || null;
+      const res = await api.get(`/v1/school/placements/${id}`);
+      return res.data?.data || res.data || null;
     },
     enabled: enabled && !!id
   });
@@ -98,3 +94,5 @@ export const useAllAssessmentTemplatesQuery = (enabled = true) => {
     enabled
   });
 };
+
+export const useAllSchoolAssessmentTemplatesQuery = useAllAssessmentTemplatesQuery;

@@ -1,550 +1,415 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
-import { useAssessmentTemplateDetailQuery } from "@/hooks/queries/useAssessmentQueries";
-import { useSubmitCompanyAssessmentMutation } from "@/hooks/mutations/useCompanyAssessmentMutations";
-import Toast from "@/components/ui/Toast";
 import { 
-  Loader2, 
-  Award, 
-  ClipboardCheck, 
-  AlertTriangle, 
-  BookOpen, 
-  User, 
+  useCompanyAssessmentTemplatesQuery, 
+  useCompanyAssessmentsQuery 
+} from "@/hooks/queries/useCompanyAssessmentQueries";
+import { useSubmitCompanyAssessmentMutation } from "@/hooks/mutations/useCompanyAssessmentMutations";
+
+import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
+import Modal from "@/components/ui/Modal";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
+import AlertModal from "@/components/ui/AlertModal";
+
+import { 
+  Building2, 
+  Search, 
   CheckCircle2, 
-  Download, 
-  Upload,
-  FileText
+  AlertTriangle, 
+  Lock, 
+  Award, 
+  User, 
+  Calendar, 
+  Save, 
+  Percent, 
+  FileText, 
+  Layers 
 } from "lucide-react";
 
 export default function CompanyAssessmentsPage() {
-  const { user: currentUser } = useAuth();
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { user, isLoading: authLoading, hasRole } = useAuth();
+  const companyId = user?.company_id || undefined;
 
-  // Placements query (only active placements under the company)
-  const { data: placementsRes, isLoading: isLoadingPlacements } = usePlacementsQuery(
-    1,
-    1000,
-    "",
-    "",
-    "",
-    "",
-    "Active"
-  );
+  // Search & Filter State
+  const [search, setSearch] = useState("");
 
-  const placements = useMemo(() => {
-    return placementsRes?.data || [];
-  }, [placementsRes]);
+  // Scoring Modal State
+  const [selectedPlacement, setSelectedPlacement] = useState<any>(null);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>("");
+  const [scoresMap, setScoresMap] = useState<Record<number, number>>({});
 
-  // Selected placement state
-  const [selectedPlacementId, setSelectedPlacementId] = useState<number | null>(null);
-
-  // Active placement details
-  const activePlacement = useMemo(() => {
-    if (!selectedPlacementId) return null;
-    return placements.find((p: any) => p.id === selectedPlacementId) || null;
-  }, [selectedPlacementId, placements]);
-
-  // Fetch assessment template items for the placement
-  const templateId = activePlacement?.assessment_template?.id;
-  const { data: templateData, isLoading: isLoadingTemplate } = useAssessmentTemplateDetailQuery(
-    templateId,
-    !!templateId
-  );
-
-  // Form State
-  const [scores, setScores] = useState<Record<number, { score: string; notes: string }>>({});
-  const [overallNotes, setOverallNotes] = useState("");
-  
-  // Toast Alert State
-  const [toast, setToast] = useState<{ isOpen: boolean; title: string; message: string; type: "success" | "error" }>({
+  // Alert State
+  const [alertConfig, setAlertConfig] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    variant: "success" | "error" | "warning" | "info";
+  }>({
     isOpen: false,
     title: "",
     message: "",
-    type: "success"
+    variant: "info"
   });
+
+  const showAlert = (title: string, message: string, variant: "success" | "error" | "warning" | "info" = "info") => {
+    setAlertConfig({ isOpen: true, title, message, variant });
+  };
+
+  const closeAlert = () => {
+    setAlertConfig(prev => ({ ...prev, isOpen: false }));
+  };
+
+  // Queries
+  const isMentor = hasRole("Super Admin") || hasRole("Admin Perusahaan") || hasRole("Admin Pembimbing Perusahaan") || hasRole("Pembimbing Perusahaan");
+
+  // Fetch active placements for this company
+  const { data: placementsRes, isLoading: isLoadingPlacements } = usePlacementsQuery(
+    1,
+    1000,
+    search,
+    "",
+    companyId ? String(companyId) : "",
+    "",
+    "Active",
+    !authLoading && isMentor
+  );
+
+  const placementsList = placementsRes?.data || [];
+
+  // Fetch company's templates
+  const { data: templatesRes, isLoading: isLoadingTemplates } = useCompanyAssessmentTemplatesQuery(
+    1,
+    1000,
+    "",
+    companyId,
+    !authLoading && isMentor
+  );
+
+  const templatesList = templatesRes?.data || [];
+
+  // Fetch completed assessments history
+  const { data: companyAssessmentsList = [], refetch: refetchAssessments } = useCompanyAssessmentsQuery(
+    {},
+    !authLoading && isMentor
+  );
 
   const submitMutation = useSubmitCompanyAssessmentMutation();
 
-  // Reset/Initialize scores when template items load
-  useEffect(() => {
-    if (templateData?.items) {
-      const initial: Record<number, { score: string; notes: string }> = {};
-      templateData.items.forEach((item: any) => {
-        initial[item.id] = { score: "", notes: "" };
-      });
-      setScores(initial);
-      setOverallNotes("");
+  // Handle open modal scoring for a placement
+  const handleOpenScoringModal = (placement: any) => {
+    setSelectedPlacement(placement);
+    // If company has exactly 1 template, pre-select it
+    if (templatesList.length === 1) {
+      setSelectedTemplateId(String(templatesList[0].id));
+    } else {
+      setSelectedTemplateId("");
     }
-  }, [templateData]);
-
-  // Check if today is before the internship period end date (Global Period Lock)
-  const isLockedByDate = useMemo(() => {
-    if (!activePlacement?.end_date) return false;
-    const today = new Date().toISOString().split("T")[0];
-    return today < activePlacement.end_date;
-  }, [activePlacement]);
-
-  const handleScoreChange = (itemId: number, value: string, maxScore: number) => {
-    if (value !== "" && isNaN(Number(value))) return;
-    setScores(prev => ({
-      ...prev,
-      [itemId]: {
-        ...prev[itemId],
-        score: value
-      }
-    }));
+    setScoresMap({});
   };
 
-  const handleNoteChange = (itemId: number, value: string) => {
-    setScores(prev => ({
-      ...prev,
-      [itemId]: {
-        ...prev[itemId],
-        notes: value
-      }
-    }));
+  const selectedTemplate = templatesList.find((t: any) => String(t.id) === selectedTemplateId);
+
+  const handleScoreChange = (itemId: number, value: string) => {
+    const num = Math.min(100, Math.max(0, Number(value) || 0));
+    setScoresMap(prev => ({ ...prev, [itemId]: num }));
   };
 
-  // CSV Download template handler
-  const handleDownloadTemplate = () => {
-    if (!templateData?.items) return;
-    let csv = "\uFEFF"; // UTF-8 BOM
-    csv += "Item ID,Nama Komponen,Nilai Maksimum,Skor (Wajib Diisi),Catatan (Opsional)\n";
-    templateData.items.forEach((item: any) => {
-      csv += `${item.id},"${item.component_name}",${item.maximum_score},,\n`;
-    });
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.setAttribute("href", url);
-    link.setAttribute("download", `Template_Nilai_${activePlacement?.student?.full_name || "Siswa"}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
-    setToast({
-      isOpen: true,
-      title: "Template Diunduh",
-      message: "Template penilaian industri berhasil dibuat dan diunduh.",
-      type: "success"
-    });
-  };
-
-  // CSV Import file handler
-  const handleCsvUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      try {
-        const text = event.target?.result as string;
-        const lines = text.split("\n");
-        const newScores = { ...scores };
-        let loadedCount = 0;
-        let hasErrors = false;
-
-        for (let i = 1; i < lines.length; i++) {
-          const line = lines[i].trim();
-          if (!line) continue;
-          
-          // Split by comma ignoring commas inside quotes
-          const columns = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
-          if (columns.length >= 4) {
-            const itemId = Number(columns[0].replace(/"/g, ''));
-            const maxValStr = columns[2].replace(/"/g, '');
-            const scoreStr = columns[3].replace(/"/g, '').trim();
-            const noteStr = columns[4]?.replace(/"/g, '').trim() || "";
-
-            if (itemId && scoreStr !== "") {
-              const scoreNum = Number(scoreStr);
-              const maxVal = Number(maxValStr);
-              if (isNaN(scoreNum) || scoreNum < 0 || scoreNum > maxVal) {
-                hasErrors = true;
-                continue;
-              }
-              newScores[itemId] = {
-                score: scoreStr,
-                notes: noteStr
-              };
-              loadedCount++;
-            }
-          }
-        }
-
-        if (loadedCount > 0) {
-          setScores(newScores);
-          setToast({
-            isOpen: true,
-            title: "Impor Sukses",
-            message: `Berhasil mengimpor ${loadedCount} nilai dari file CSV.${hasErrors ? " Beberapa baris dengan nilai tidak valid dilewati." : ""}`,
-            type: hasErrors ? "error" : "success"
-          });
-        } else {
-          setToast({
-            isOpen: true,
-            title: "Gagal Impor",
-            message: "Tidak ada baris nilai valid yang berhasil dibaca dari CSV.",
-            type: "error"
-          });
-        }
-      } catch (err) {
-        setToast({
-          isOpen: true,
-          title: "Gagal Membaca File",
-          message: "Format CSV tidak valid atau rusak.",
-          type: "error"
-        });
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = ""; // Reset input file
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmitScore = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedPlacementId || !templateData?.items) return;
+    if (!selectedPlacement) return;
 
-    if (isLockedByDate) {
-      setToast({
-        isOpen: true,
-        title: "Penilaian Dikunci",
-        message: "Pengisian nilai kinerja magang hanya diperbolehkan setelah periode PKL resmi berakhir.",
-        type: "error"
-      });
+    if (!selectedTemplateId || !selectedTemplate) {
+      showAlert("Validasi Gagal", "Silakan pilih standar template penilaian PKL terlebih dahulu.", "warning");
       return;
     }
 
-    const formattedScores = [];
-    for (const item of templateData.items) {
-      const entry = scores[item.id];
-      if (!entry || entry.score === "") {
-        setToast({
-          isOpen: true,
-          title: "Formulir Belum Lengkap",
-          message: `Nilai komponen "${item.component_name}" wajib diisi.`,
-          type: "error"
-        });
-        return;
-      }
-      
-      const numScore = Number(entry.score);
-      if (numScore < 0 || numScore > Number(item.maximum_score)) {
-        setToast({
-          isOpen: true,
-          title: "Skor Melebihi Batas",
-          message: `Nilai "${item.component_name}" tidak boleh melebihi batas maksimum (${item.maximum_score}).`,
-          type: "error"
-        });
-        return;
-      }
-
-      formattedScores.push({
-        template_item_id: item.id,
-        score: numScore,
-        notes: entry.notes || undefined
-      });
+    const items = selectedTemplate.items || [];
+    if (items.length === 0) {
+      showAlert("Validasi Gagal", "Template yang dipilih belum memiliki item kriteria aspek.", "warning");
+      return;
     }
 
+    // Check all scores entered
+    for (const item of items) {
+      if (scoresMap[item.id] === undefined || scoresMap[item.id] === null) {
+        showAlert("Validasi Gagal", `Skor untuk aspek '${item.aspect || item.name}' wajib diisi.`, "warning");
+        return;
+      }
+    }
+
+    const payload = {
+      internship_placement_id: selectedPlacement.id,
+      company_assessment_template_id: Number(selectedTemplateId),
+      scores: items.map((i: any) => ({
+        company_assessment_template_item_id: i.id,
+        score: Number(scoresMap[i.id]) || 0
+      }))
+    };
+
     try {
-      await submitMutation.mutateAsync({
-        internship_placement_id: selectedPlacementId,
-        scores: formattedScores,
-        notes: overallNotes || undefined
-      });
-
-      setToast({
-        isOpen: true,
-        title: "Berhasil Menyimpan",
-        message: "Penilaian kinerja industri berhasil disimpan.",
-        type: "success"
-      });
-
-      
-        setSelectedPlacementId(null);
-        setScores({});
-        setOverallNotes("");
-      
-
+      await submitMutation.mutateAsync(payload);
+      showAlert("Penilaian Berhasil", `Nilai evaluasi PKL untuk ${selectedPlacement.student?.full_name} berhasil disimpan!`, "success");
+      setSelectedPlacement(null);
+      refetchAssessments();
     } catch (err: any) {
-      const errMsg = err?.response?.data?.message || err?.message || "Gagal menyimpan penilaian.";
-      setToast({
-        isOpen: true,
-        title: "Gagal Menyimpan",
-        message: errMsg,
-        type: "error"
-      });
+      showAlert("Gagal Menyimpan", err.response?.data?.message || "Terjadi kesalahan saat menyimpan nilai industri.", "error");
     }
   };
 
+  if (!isMentor) {
+    return (
+      <div className="p-8 text-center bg-white rounded-lg border border-zinc-200">
+        <Lock size={40} className="mx-auto text-red-500 mb-3" />
+        <h3 className="font-bold text-zinc-900 text-lg">Akses Ditolak</h3>
+        <p className="text-sm text-zinc-500 mt-1">Halaman ini khusus untuk Pembimbing dan Admin Perusahaan Mitra.</p>
+      </div>
+    );
+  }
+
   return (
-    <div className="w-full space-y-6">
-      <Toast
-        isOpen={toast.isOpen}
-        title={toast.title}
-        message={toast.message}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, isOpen: false }))}
-      />
-      {/* Header Halaman */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1.5">
-          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <Award size={24} className="text-zinc-500 shrink-0" />
-            Input Nilai Kinerja Lapangan (Perusahaan)
-          </h1>
-          <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Evaluasi kinerja magang siswa di perusahaan Anda. Anda dapat menginput nilai secara manual atau mengimpor file CSV rubrik.
+    <div className="space-y-6">
+      {/* Header Info */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-lg border border-zinc-200 shadow-xs">
+        <div>
+          <h2 className="text-lg font-bold text-zinc-950 flex items-center gap-2">
+            <Award size={20} className="text-blue-600" />
+            Penilaian Siswa PKL (Industri)
+          </h2>
+          <p className="text-xs text-zinc-500 mt-0.5">
+            Berikan nilai evaluasi kinerja, disiplin, dan keahlian teknis siswa PKL menggunakan kriteria standar perusahaan Anda.
           </p>
         </div>
       </div>
 
-      {/* Select Student Placement Card */}
-      <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
-        <h2 className="text-base md:text-lg font-bold text-zinc-950 mb-4 flex items-center gap-2">
-          <User className="text-zinc-500 h-5 w-5" />
-          Pilih Siswa Magang Aktif
-        </h2>
+      {/* Kasus A: Jika Perusahaan Belum Memiliki Template Penilaian (0 Template) */}
+      {!isLoadingTemplates && templatesList.length === 0 && (
+        <div className="p-4 rounded-lg bg-amber-50 border border-amber-200 flex items-start gap-3 text-amber-800">
+          <AlertTriangle size={20} className="text-amber-600 shrink-0 mt-0.5" />
+          <div className="text-xs space-y-1">
+            <p className="font-bold text-sm text-amber-900">Perusahaan Anda Belum Mengatur Standar Template Penilaian</p>
+            <p className="leading-relaxed">
+              Perusahaan Anda belum mengatur standar kriteria nilai. Minta Admin Pembimbing Anda untuk membuat minimal 1 Template Penilaian di menu <strong>Template Penilaian Industri</strong> agar fitur pemberian nilai terbuka.
+            </p>
+          </div>
+        </div>
+      )}
 
-        {isLoadingPlacements ? (
-          <div className="flex items-center justify-center py-6 text-zinc-500">
-            <Loader2 className="h-6 w-6 animate-spin mr-2" />
-            <span className="text-sm md:text-base">Memuat data siswa...</span>
-          </div>
-        ) : placements.length === 0 ? (
-          <div className="text-center py-6 text-sm md:text-base text-zinc-500">
-            Tidak ada siswa magang aktif yang terdaftar di perusahaan Anda.
-          </div>
-        ) : (
-          <div>
-            <label className="block text-sm md:text-base font-semibold text-zinc-700 mb-1.5">
-              Nama Siswa Magang
+      {/* Filter Search */}
+      <div className="flex items-center justify-between bg-zinc-50/60 p-3 rounded-lg border border-zinc-200">
+        <div className="relative w-full md:w-80">
+          <Search size={16} className="absolute left-3 top-2.5 text-zinc-400" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari nama siswa atau NIS..."
+            className="pl-9 bg-white"
+          />
+        </div>
+      </div>
+
+      {/* Table Placements for Scoring */}
+      <div className="bg-white rounded-lg border border-zinc-200 overflow-hidden shadow-xs">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>NAMA SISWA</TableHead>
+              <TableHead>SEKOLAH / SISWA</TableHead>
+              <TableHead>PERIODE PKL</TableHead>
+              <TableHead>STATUS PENILAIAN</TableHead>
+              <TableHead className="text-right">AKSI</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {isLoadingPlacements ? (
+              <TableRow>
+                <TableCell colSpan={5} className="text-center py-8 text-zinc-400 text-xs">
+                  Memuat data penempatan siswa...
+                </TableCell>
+              </TableRow>
+            ) : placementsList.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={5} className="text-center py-8 text-zinc-400 text-xs">
+                  Belum ada siswa magang yang ditempatkan di perusahaan Anda.
+                </TableCell>
+              </TableRow>
+            ) : (
+              placementsList.map((p: any) => {
+                const existingAssessment = companyAssessmentsList.find((a: any) => a.internship_placement_id === p.id);
+                const isEvaluated = Boolean(existingAssessment);
+
+                return (
+                  <TableRow key={p.id}>
+                    <TableCell className="font-bold text-zinc-900">
+                      <div className="flex items-center gap-2">
+                        <div className="p-1.5 rounded-full bg-blue-50 text-blue-600 shrink-0">
+                          <User size={16} />
+                        </div>
+                        <div>
+                          <span>{p.student?.full_name || "Siswa"}</span>
+                          <span className="block text-[11px] font-mono font-normal text-zinc-500">
+                            NIS: {p.student?.student_number || "-"}
+                          </span>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-xs text-zinc-700 font-medium">
+                      {p.student?.school?.name || "SMK Mitra"}
+                    </TableCell>
+                    <TableCell className="text-xs text-zinc-600">
+                      <span className="font-semibold text-zinc-800">{p.internship_period?.name || "-"}</span>
+                    </TableCell>
+                    <TableCell className="text-xs">
+                      {isEvaluated ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 border border-emerald-200">
+                          <CheckCircle2 size={12} /> Sudah Dinilai (Skor: {existingAssessment?.total_score || "-"})
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-bold text-zinc-600 border border-zinc-200">
+                          Belum Dinilai
+                        </span>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-xs">
+                      <div className="flex justify-end">
+                        <Button
+                          variant={isEvaluated ? "outline" : "solid"}
+                          size="sm"
+                          disabled={templatesList.length === 0}
+                          onClick={() => handleOpenScoringModal(p)}
+                          className="flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Award size={14} />
+                          {isEvaluated ? "Sunting Nilai" : "Beri Nilai Siswa"}
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      {/* Modal Selection & Scoring On-The-Fly */}
+      <Modal
+        isOpen={Boolean(selectedPlacement)}
+        onClose={() => setSelectedPlacement(null)}
+        title={`Penilaian Evaluasi PKL: ${selectedPlacement?.student?.full_name || "Siswa"}`}
+        size="lg"
+      >
+        <form onSubmit={handleSubmitScore} className="space-y-5">
+          {/* Section 1: Template Selection Dropdown On-The-Fly */}
+          <div className="p-4 rounded-lg bg-blue-50/60 border border-blue-100 space-y-2">
+            <label className="block text-xs font-bold text-blue-900 uppercase tracking-wider">
+              Pilih Standar Template PKL untuk Siswa ini <span className="text-red-500">*</span>
             </label>
             <select
-              value={selectedPlacementId || ""}
+              value={selectedTemplateId}
               onChange={(e) => {
-                const val = e.target.value;
-                setSelectedPlacementId(val ? Number(val) : null);
+                setSelectedTemplateId(e.target.value);
+                setScoresMap({});
               }}
-              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm md:text-base text-zinc-900 focus:border-zinc-400 focus:bg-white focus:outline-none transition"
+              required
+              className="w-full rounded-md border text-zinc-900 border-zinc-300 bg-white px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-blue-500 transition cursor-pointer shadow-xs"
             >
-              <option value="">-- Pilih Siswa Magang --</option>
-              {placements.map((p: any) => (
-                <option key={p.id} value={p.id}>
-                  {p.student?.full_name} ({p.student?.student_number}) - Periode PKL Selesai: {p.end_date}
+              <option value="">-- Pilih Template Kriteria Industri --</option>
+              {templatesList.map((t: any) => (
+                <option key={t.id} value={t.id}>
+                  {t.name} ({t.items?.length || 0} Aspek Kriteria)
                 </option>
               ))}
             </select>
-          </div>
-        )}
-      </div>
-
-      {/* Scoring Form */}
-      {selectedPlacementId && activePlacement && (
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm space-y-6">
-          {/* Global Date Period Lock Notice */}
-          {isLockedByDate ? (
-            <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 flex gap-3 text-amber-800">
-              <AlertTriangle className="h-5 w-5 shrink-0 text-amber-500" />
-              <div>
-                <p className="text-sm md:text-base font-bold">Penilaian Belum Tersedia (Kunci Periode Global)</p>
-                <p className="text-sm text-amber-700 mt-0.5">
-                  Berdasarkan aturan bisnis, pengisian nilai PKL akhir hanya diperbolehkan setelah tanggal selesai periode PKL resmi berakhir ({activePlacement.end_date}). Hal ini untuk mencegah manipulasi nilai di tengah masa magang yang berjalan aktif.
-                </p>
-              </div>
-            </div>
-          ) : (
-            <div className="rounded-xl bg-zinc-50 border border-zinc-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex gap-3 text-zinc-800">
-                <ClipboardCheck className="h-5 w-5 shrink-0 text-zinc-700" />
-                <div>
-                  <p className="text-sm md:text-base font-bold">Opsi Penginputan Nilai</p>
-                  <p className="text-sm text-zinc-500 mt-0.5">
-                    Silakan isi secara langsung pada kolom di bawah atau gunakan berkas Excel/CSV template untuk proses impor.
-                  </p>
-                </div>
-              </div>
-
-              {/* Import/Export buttons */}
-              <div className="flex flex-wrap gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={handleDownloadTemplate}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 px-3.5 py-2 text-sm font-semibold text-zinc-700 transition"
-                >
-                  <Download size={16} />
-                  Unduh Template CSV
-                </button>
-
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  accept=".csv"
-                  onChange={handleCsvUpload}
-                  className="hidden"
-                />
-
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white px-3.5 py-2 text-sm font-semibold transition"
-                >
-                  <Upload size={16} />
-                  Unggah File CSV
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Student Overview details */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pb-6 border-b border-zinc-100 text-sm md:text-base">
-            <div>
-              <p className="text-zinc-500">Nama Siswa Magang</p>
-              <p className="font-semibold text-zinc-900">{activePlacement.student?.full_name}</p>
-            </div>
-            <div>
-              <p className="text-zinc-500">Nomor Induk Siswa (NIS)</p>
-              <p className="font-semibold text-zinc-900">{activePlacement.student?.student_number}</p>
-            </div>
-            <div>
-              <p className="text-zinc-500">Periode Magang Aktif</p>
-              <p className="font-semibold text-zinc-900">{activePlacement.start_date} s.d. {activePlacement.end_date}</p>
-            </div>
-            <div>
-              <p className="text-zinc-500">Jurusan Keahlian</p>
-              <p className="font-semibold text-zinc-900">{activePlacement.student?.class?.major?.name || "-"}</p>
-            </div>
+            <p className="text-[11px] text-zinc-500">
+              Template ini akan direkam langsung ke riwayat nilai evaluasi industri siswa.
+            </p>
           </div>
 
-          {/* Dynamic rubrics list */}
-          {isLoadingTemplate ? (
-            <div className="flex items-center justify-center py-6 text-zinc-500">
-              <Loader2 className="h-6 w-6 animate-spin mr-2" />
-              <span className="text-sm">Memuat komponen penilaian...</span>
-            </div>
-          ) : !templateData?.items || templateData.items.length === 0 ? (
-            <div className="text-center py-6 text-sm text-zinc-500 border border-dashed border-zinc-200 rounded-xl">
-              Komponen penilaian industri tidak tersedia. Silakan hubungi koordinator sekolah.
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <h3 className="text-base md:text-lg font-bold text-zinc-950 flex items-center gap-2 border-b border-zinc-100 pb-2">
-                <BookOpen className="text-zinc-700 h-5 w-5" />
-                Komponen Rubrik Penilaian Industri
-              </h3>
+          {/* Section 2: Items Aspect Input Scores */}
+          {selectedTemplate ? (
+            <div className="space-y-3 pt-2">
+              <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
+                <span className="text-xs font-bold text-zinc-900 uppercase tracking-wider">
+                  Kriteria Aspek Penilaian ({selectedTemplate.items?.length || 0} Aspek)
+                </span>
+                <span className="text-xs font-semibold text-zinc-500">
+                  Rentang Skor: 0 - 100
+                </span>
+              </div>
 
-              <div className="space-y-4">
-                {templateData.items.map((item: any) => {
-                  const entry = scores[item.id] || { score: "", notes: "" };
-                  const maxVal = Number(item.maximum_score);
-                  const isExceeded = entry.score !== "" && Number(entry.score) > maxVal;
-
-                  return (
-                    <div
-                      key={item.id}
-                      className="p-4 rounded-xl border border-zinc-200 bg-zinc-50/50 flex flex-col md:flex-row md:items-start justify-between gap-4 transition hover:bg-zinc-50"
-                    >
-                      <div className="flex-1 space-y-1">
-                        <span className="text-sm md:text-base font-bold text-zinc-900">
-                          {item.component_name}
-                        </span>
-                        <div className="flex flex-wrap gap-2 text-xs md:text-sm text-zinc-500">
-                          <span>Bobot Penilaian: <strong>{item.weight}%</strong></span>
-                          <span>|</span>
-                          <span>Skor Maksimal: <strong className="text-zinc-800">{item.maximum_score}</strong></span>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-col gap-2 w-full md:w-80 shrink-0">
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="text"
-                            placeholder="Skor"
-                            value={entry.score}
-                            disabled={isLockedByDate}
-                            onChange={(e) => handleScoreChange(item.id, e.target.value, maxVal)}
-                            className={`w-28 rounded-lg border px-3 py-2 text-center text-sm md:text-base font-bold transition focus:outline-none ${
-                              isExceeded 
-                                ? "border-red-500 bg-red-50 text-red-700 focus:border-red-500" 
-                                : "border-zinc-200 bg-white text-zinc-900 focus:border-zinc-400"
-                            }`}
-                          />
-                          <span className="text-sm text-zinc-400">/ {item.maximum_score}</span>
-                        </div>
-
-                        <input
-                          type="text"
-                          placeholder="Catatan kecil (opsional)"
-                          value={entry.notes}
-                          disabled={isLockedByDate}
-                          onChange={(e) => handleNoteChange(item.id, e.target.value)}
-                          className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm text-zinc-900 focus:border-zinc-400 focus:outline-none transition"
-                        />
-
-                        {isExceeded && (
-                          <span className="text-sm text-red-600 font-medium">
-                            Skor tidak boleh melebihi {item.maximum_score}!
-                          </span>
-                        )}
-                      </div>
+              <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
+                {selectedTemplate.items?.map((item: any, idx: number) => (
+                  <div key={item.id} className="p-3 bg-zinc-50 rounded-lg border border-zinc-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div className="space-y-0.5">
+                      <span className="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
+                        <span className="text-blue-600">#{idx + 1}</span> {item.aspect || item.name}
+                      </span>
+                      <span className="text-[11px] text-zinc-500 block">
+                        Bobot Persentase: <strong className="text-zinc-700">{item.weight}%</strong>
+                      </span>
                     </div>
-                  );
-                })}
-              </div>
 
-              {/* Overall Notes */}
-              <div className="space-y-1.5 pt-4">
-                <label className="block text-sm md:text-base font-semibold text-zinc-700">
-                  Evaluasi & Umpan Balik Keseluruhan Perusahaan
-                </label>
-                <textarea
-                  placeholder="Ketik catatan evaluasi perkembangan siswa secara keseluruhan selama magang..."
-                  rows={4}
-                  value={overallNotes}
-                  disabled={isLockedByDate}
-                  onChange={(e) => setOverallNotes(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm md:text-base text-zinc-900 placeholder-zinc-400 focus:border-zinc-400 focus:outline-none transition"
-                />
+                    <div className="w-full md:w-32 flex items-center gap-2 shrink-0">
+                      <Input
+                        type="number"
+                        min="0"
+                        max="100"
+                        value={scoresMap[item.id] !== undefined ? scoresMap[item.id] : ""}
+                        onChange={(e) => handleScoreChange(item.id, e.target.value)}
+                        placeholder="Nilai (0-100)"
+                        className="bg-white font-bold text-center text-sm"
+                        required
+                      />
+                      <span className="text-xs font-bold text-zinc-400">/ 100</span>
+                    </div>
+                  </div>
+                ))}
               </div>
-
-              {/* Action buttons */}
-              <div className="flex justify-end gap-3 pt-4 border-t border-zinc-100">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedPlacementId(null);
-                    setScores({});
-                    setOverallNotes("");
-                  }}
-                  className="rounded-xl border border-zinc-200 hover:bg-zinc-50 text-zinc-700 px-5 py-2.5 text-sm md:text-base font-semibold transition cursor-pointer"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={isLockedByDate || submitMutation.isPending}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 disabled:opacity-40 text-white px-6 py-2.5 text-sm md:text-base font-bold transition shadow-sm cursor-pointer"
-                >
-                  {submitMutation.isPending ? (
-                    <>
-                      <Loader2 className="h-5 w-5 animate-spin" />
-                      Menyimpan...
-                    </>
-                  ) : (
-                    <>
-                      <CheckCircle2 size={18} />
-                      Simpan Nilai Industri
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
+            </div>
+          ) : (
+            <div className="py-8 text-center border-2 border-dashed border-zinc-200 rounded-lg text-zinc-400 text-xs">
+              <Layers size={28} className="mx-auto mb-2 opacity-50" />
+              Silakan pilih salah satu template kriteria di atas untuk memunculkan form nilai.
+            </div>
           )}
-        </div>
-      )}
+
+          {/* Action Footer */}
+          <div className="flex items-center justify-end mt-6 pt-4 border-t border-zinc-100 gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setSelectedPlacement(null)}
+              disabled={submitMutation.isPending}
+            >
+              Batal
+            </Button>
+            <Button
+              type="submit"
+              variant="solid"
+              size="sm"
+              disabled={submitMutation.isPending || !selectedTemplateId}
+              className="flex items-center gap-1.5 cursor-pointer"
+            >
+              <Save size={14} />
+              {submitMutation.isPending ? "Menyimpan Nilai..." : "Simpan Nilai Evaluasi PKL"}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Alert Modal */}
+      <AlertModal
+        isOpen={alertConfig.isOpen}
+        onClose={closeAlert}
+        title={alertConfig.title}
+        message={alertConfig.message}
+        type={alertConfig.variant}
+      />
     </div>
   );
 }

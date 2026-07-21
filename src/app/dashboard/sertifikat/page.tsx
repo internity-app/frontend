@@ -24,6 +24,7 @@ import {
   ShieldAlert,
   ChevronRight
 } from "lucide-react";
+import { getStorageUrl } from "@/lib/utils";
 
 export default function SertifikatPage() {
   const { user: currentUser, hasRole } = useAuth();
@@ -394,7 +395,7 @@ export default function SertifikatPage() {
 
                 {selectedCert.status === "active" && selectedCert.file_entry?.path && (
                   <a
-                    href={`${process.env.NEXT_PUBLIC_API_URL || "http://140.245.108.151"}/storage/${selectedCert.file_entry.path}`}
+                    href={getStorageUrl(selectedCert.file_entry.path)}
                     target="_blank"
                     rel="noreferrer"
                     className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white px-5 py-3 text-sm md:text-base font-bold transition shadow-sm cursor-pointer"

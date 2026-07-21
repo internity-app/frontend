@@ -12,6 +12,7 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Toast from "@/components/ui/Toast";
 import Select from "@/components/ui/Select";
+import { getStorageUrl } from "@/lib/utils";
 
 export default function EditAnnouncementPage() {
   const { user, hasRole, hasPermission, isLoading: authLoading } = useAuth();
@@ -336,7 +337,7 @@ export default function EditAnnouncementPage() {
                 <div className="flex items-center gap-1 mt-1 text-zinc-500 font-semibold text-sm">
                   <FileText size={14} />
                   <a 
-                    href={`${process.env.NEXT_PUBLIC_API_URL || "http://140.245.108.151"}/storage/${existingAttachmentPath}`}
+                    href={getStorageUrl(existingAttachmentPath)}
                     target="_blank"
                     rel="noreferrer"
                     className="text-primary hover:underline"

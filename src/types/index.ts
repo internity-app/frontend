@@ -12,6 +12,8 @@ export interface User {
   avatar: string | null;
   roles: Role[];
   permissions: string[];
+  company_id?: number | null;
+  company?: Record<string, unknown> | null;
   profile?: Record<string, unknown>;
   signature_file_id?: number | null;
   signature?: Record<string, unknown>;

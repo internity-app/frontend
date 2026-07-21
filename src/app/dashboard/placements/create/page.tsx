@@ -15,6 +15,8 @@ import {
   usePlacementsQuery
 } from "@/hooks/queries/usePlacementQueries";
 import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
+import Select from "@/components/ui/Select";
 import AlertModal from "@/components/ui/AlertModal";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { 
@@ -229,20 +231,19 @@ export default function CreatePlacementPage() {
             
             {/* Pilihan Siswa */}
             <div className="space-y-1.5">
-              <label className="text-sm font-bold text-zinc-950">Siswa PKL <span className="text-red-500">*</span></label>
-              <select
+              <Select
+                label="Siswa PKL *"
                 value={studentId}
                 onChange={(e) => setStudentId(e.target.value)}
                 required
-                className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2.5 text-base text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer font-semibold"
-              >
-                <option value="">Pilih Siswa</option>
-                {filteredStudents.map((s: any) => (
-                  <option key={s.id} value={s.id}>
-                    {s.full_name || s.user?.full_name || "Siswa"}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: "", label: "Pilih Siswa" },
+                  ...filteredStudents.map((s: any) => ({
+                    value: s.id.toString(),
+                    label: s.full_name || s.user?.full_name || "Siswa"
+                  }))
+                ]}
+              />
               {studentId && allPlacements.some((p: any) => String(p.student?.id) === studentId && ["Active", "Pending"].includes(p.status)) && (
                 <p className="text-xs text-amber-600 font-semibold leading-relaxed">
                   ⚠️ Siswa ini sudah memiliki penempatan aktif/pending. Penggandaan hanya diperbolehkan untuk PKL Paralel (DKV/Paralel) di cabang industri yang berbeda.
@@ -251,140 +252,134 @@ export default function CreatePlacementPage() {
             </div>
             
             {/* Pilihan Periode */}
-            <div className="space-y-1.5">
-              <label className="text-sm font-bold text-zinc-950">Periode Pelaksanaan PKL <span className="text-red-500">*</span></label>
-              <select
+            <div>
+              <Select
+                label="Periode Pelaksanaan PKL *"
                 value={periodId}
                 onChange={(e) => setPeriodId(e.target.value)}
                 required
-                className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2.5 text-base text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer font-semibold"
-              >
-                <option value="">Pilih Periode</option>
-                {allPeriods.map((p: any) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: "", label: "Pilih Periode" },
+                  ...allPeriods.map((p: any) => ({
+                    value: p.id.toString(),
+                    label: p.name
+                  }))
+                ]}
+              />
             </div>
 
             {/* Tipe Penempatan */}
-            <div className="space-y-1.5">
-              <label className="text-sm font-bold text-zinc-950">Tipe Penempatan <span className="text-red-500">*</span></label>
-              <select
+            <div>
+              <Select
+                label="Tipe Penempatan *"
                 value={placementType}
                 onChange={(e) => setPlacementType(e.target.value)}
                 required
-                className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2.5 text-base text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer font-semibold"
-              >
-                <option value="Industry">Kemitraan Industri (DUDI)</option>
-                <option value="Entrepreneurship">Wirausaha / Mandiri</option>
-              </select>
+                options={[
+                  { value: "Industry", label: "Kemitraan Industri (DUDI)" },
+                  { value: "Entrepreneurship", label: "Wirausaha / Mandiri" }
+                ]}
+              />
             </div>
 
             {/* Pilihan Perusahaan (Hanya tampil jika tipe Industri) */}
             {placementType === "Industry" ? (
-              <div className="space-y-1.5">
-                <label className="text-sm font-bold text-zinc-950">Perusahaan Mitra (DUDI) <span className="text-red-500">*</span></label>
-                <select
+              <div>
+                <Select
+                  label="Perusahaan Mitra (DUDI) *"
                   value={companyId}
                   onChange={(e) => setCompanyId(e.target.value)}
                   required
-                  className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2.5 text-base text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer font-semibold"
-                >
-                  <option value="">Pilih Perusahaan Mitra</option>
-                  {allCompanies.map((c: any) => {
-                    const activeCount = allPlacements.filter(
-                      (p: any) => p.company?.id === c.id && ["Active", "Pending", "Completed"].includes(p.status)
-                    ).length;
-                    const quotaRemaining = Math.max(0, (c.student_quota || 0) - activeCount);
-                    return (
-                      <option key={c.id} value={c.id}>
-                        {c.name} (Kuota: {quotaRemaining} Tersisa)
-                      </option>
-                    );
-                  })}
-                </select>
+                  options={[
+                    { value: "", label: "Pilih Perusahaan Mitra" },
+                    ...allCompanies.map((c: any) => {
+                      const activeCount = allPlacements.filter(
+                        (p: any) => p.company?.id === c.id && ["Active", "Pending", "Completed"].includes(p.status)
+                      ).length;
+                      const quotaRemaining = Math.max(0, (c.student_quota || 0) - activeCount);
+                      return {
+                        value: c.id.toString(),
+                        label: `${c.name} (Kuota: ${quotaRemaining} Tersisa)`
+                      };
+                    })
+                  ]}
+                />
               </div>
             ) : (
               <div className="hidden"></div>
             )}
 
             {/* Guru Pembimbing */}
-            <div className="space-y-1.5">
-              <label className="text-sm font-bold text-zinc-950">Guru Pembimbing Sekolah <span className="text-red-500">*</span></label>
-              <select
+            <div>
+              <Select
+                label="Guru Pembimbing Sekolah *"
                 value={schoolSupervisorId}
                 onChange={(e) => setSchoolSupervisorId(e.target.value)}
                 required
-                className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2.5 text-base text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer font-semibold"
-              >
-                <option value="">Pilih Guru Pembimbing</option>
-                {allSupervisors.map((s: any) => (
-                  <option key={s.id} value={s.id}>
-                    {s.full_name || s.user?.full_name || s.employee_number || "Guru"}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: "", label: "Pilih Guru Pembimbing" },
+                  ...allSupervisors.map((s: any) => ({
+                    value: s.id.toString(),
+                    label: s.full_name || s.user?.full_name || s.employee_number || "Guru"
+                  }))
+                ]}
+              />
             </div>
 
             {/* Template Penilaian Sidang Sekolah */}
             <div className="space-y-1.5">
-              <label className="text-sm font-bold text-zinc-950">Template Penilaian Sidang (Sekolah) <span className="text-red-500">*</span></label>
-              <select
+              <Select
+                label="Template Penilaian Sidang (Sekolah) *"
                 value={assessmentTemplateId}
                 onChange={(e) => setAssessmentTemplateId(e.target.value)}
                 required
-                className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2.5 text-base text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer font-semibold"
-              >
-                <option value="">Pilih Template Penilaian Sidang</option>
-                {filteredTemplates.map((t: any) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: "", label: "Pilih Template Penilaian Sidang" },
+                  ...filteredTemplates.map((t: any) => ({
+                    value: t.id.toString(),
+                    label: t.name
+                  }))
+                ]}
+              />
               <p className="text-[11px] text-zinc-500">
                 Plotting tidak terblokir meskipun perusahaan belum memiliki template (template industri dipilih langsung oleh Pembimbing Perusahaan saat memasukkan nilai).
               </p>
             </div>
 
             {/* Tanggal Mulai */}
-            <div className="space-y-1.5">
-              <label className="text-sm font-bold text-zinc-950">Tanggal Mulai PKL <span className="text-red-500">*</span></label>
-              <input
+            <div>
+              <Input
+                label="Tanggal Mulai PKL *"
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
                 required
-                className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-base text-zinc-900 outline-none focus:border-zinc-500 transition"
               />
             </div>
 
             {/* Tanggal Selesai */}
-            <div className="space-y-1.5">
-              <label className="text-sm font-bold text-zinc-950">Tanggal Selesai PKL <span className="text-red-500">*</span></label>
-              <input
+            <div>
+              <Input
+                label="Tanggal Selesai PKL *"
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
                 required
-                className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-base text-zinc-900 outline-none focus:border-zinc-500 transition"
               />
             </div>
 
             {/* Status Penempatan */}
-            <div className="space-y-1.5">
-              <label className="text-sm font-bold text-zinc-950">Status Awal Penempatan <span className="text-red-500">*</span></label>
-              <select
+            <div>
+              <Select
+                label="Status Awal Penempatan *"
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
                 required
-                className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2.5 text-base text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer font-semibold text-zinc-800"
-              >
-                <option value="Pending">Menunggu Persetujuan (Pending)</option>
-                <option value="Draft">Draft Internal (Draft)</option>
-              </select>
+                options={[
+                  { value: "Pending", label: "Menunggu Persetujuan (Pending)" },
+                  { value: "Draft", label: "Draft Internal (Draft)" }
+                ]}
+              />
             </div>
 
             {/* Catatan / Keterangan */}

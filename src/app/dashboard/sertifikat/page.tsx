@@ -10,6 +10,8 @@ import {
   useDeleteCertificateMutation 
 } from "@/hooks/mutations/useCertificateMutations";
 import Toast from "@/components/ui/Toast";
+import SearchInput from "@/components/ui/SearchInput";
+import Select from "@/components/ui/Select";
 import { 
   Loader2, 
   Award, 
@@ -163,27 +165,26 @@ export default function SertifikatPage() {
       </div>
 
       {/* Search & Filter bar */}
-      <div className="flex flex-wrap gap-4 items-center bg-white border border-zinc-200 rounded-2xl p-4 shadow-xs">
-        <div className="relative flex-1 min-w-[240px]">
-          <Search className="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-zinc-400" />
-          <input
-            type="text"
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-white border border-zinc-200 rounded-2xl p-4 shadow-xs">
+        <div className="md:col-span-2">
+          <SearchInput
             placeholder="Cari nomor sertifikat, siswa, sekolah..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-10 pr-4 py-2.5 text-sm md:text-base text-zinc-900 placeholder-zinc-400 focus:border-zinc-400 focus:bg-white focus:outline-none transition"
+            onChange={setSearch}
           />
         </div>
 
-        <select
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-          className="rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-sm md:text-base text-zinc-900 focus:border-zinc-400 focus:bg-white focus:outline-none transition"
-        >
-          <option value="">Semua Status</option>
-          <option value="draft">Draf (Menunggu Tanda Tangan)</option>
-          <option value="active">Aktif (Telah Ditandatangani)</option>
-        </select>
+        <div>
+          <Select
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+            options={[
+              { value: "", label: "Semua Status" },
+              { value: "draft", label: "Draf (Menunggu Tanda Tangan)" },
+              { value: "active", label: "Aktif (Telah Ditandatangani)" }
+            ]}
+          />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">

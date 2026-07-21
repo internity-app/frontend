@@ -12,6 +12,7 @@ interface AuthContextType {
   logout: () => Promise<void>;
   hasPermission: (permission: string) => boolean;
   hasRole: (roleName: string) => boolean;
+  hasRoleType: (roleType: string) => boolean;
   refreshProfile: () => Promise<void>;
 }
 
@@ -248,6 +249,50 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
+  const hasRoleType = (roleType: string) => {
+    if (!user || !user.roles || user.roles.length === 0) return false;
+    const targetType = roleType.toLowerCase();
+
+    // 1. Cek dari properti role_type/type/roleType pada objek role
+    const hasMatchingRoleTypeObj = user.roles.some((r: any) => {
+      if (typeof r === "object" && r !== null) {
+        const type = r.role_type || r.type || r.roleType;
+        if (type && type.toLowerCase() === targetType) return true;
+      }
+      return false;
+    });
+
+    if (hasMatchingRoleTypeObj) return true;
+
+    // 2. Fallback mapping berdasarkan nama peran
+    const userRoleNames = user.roles.map((r: any) =>
+      typeof r === "string" ? r.toLowerCase() : (r.name ? r.name.toLowerCase() : "")
+    );
+
+    if (targetType === "company") {
+      return userRoleNames.some((name: string) =>
+        ["admin perusahaan", "pembimbing perusahaan", "admin pembimbing perusahaan"].includes(name) ||
+        name.includes("perusahaan")
+      );
+    }
+
+    if (targetType === "school") {
+      return userRoleNames.some((name: string) =>
+        ["kepala sekolah", "kepsek", "hubin", "kaprog", "kaprog/kaprodi", "wali kelas", "pembimbing sekolah", "guru"].includes(name)
+      );
+    }
+
+    if (targetType === "student") {
+      return userRoleNames.some((name: string) => name === "siswa");
+    }
+
+    if (targetType === "guardian") {
+      return userRoleNames.some((name: string) => name === "orang tua" || name === "orangtua");
+    }
+
+    return false;
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -258,6 +303,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         logout,
         hasPermission,
         hasRole,
+        hasRoleType,
         refreshProfile,
       }}
     >

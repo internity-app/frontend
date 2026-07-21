@@ -39,7 +39,7 @@ export default function LoadingScreen() {
 
   return (
     <div
-      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-white transition-transform duration-700 ease-in-out ${
+      className={`fixed inset-0 z-9999 flex flex-col items-center justify-center bg-white transition-transform duration-700 ease-in-out ${
         isExiting ? "-translate-y-full" : "translate-y-0"
       }`}
     >

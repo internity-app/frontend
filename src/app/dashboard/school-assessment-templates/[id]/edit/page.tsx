@@ -13,6 +13,7 @@ import {
 } from "@/hooks/mutations/useSchoolAssessmentMutations";
 
 import Input from "@/components/ui/Input";
+import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 import SubpageHeader from "@/components/ui/SubpageHeader";
@@ -189,19 +190,15 @@ export default function EditSchoolAssessmentTemplatePage({ params }: { params: P
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1.5">
-              Program Keahlian (Jurusan)
-            </label>
-            <select
+            <Select
+              label="Program Keahlian (Jurusan)"
               value={selectedMajorId}
               onChange={(e) => setSelectedMajorId(e.target.value)}
-              className="w-full rounded-md border text-zinc-800 border-zinc-300 bg-white px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-zinc-500 transition cursor-pointer"
-            >
-              <option value="">-- Umum / Semua Jurusan --</option>
-              {majorsList.map((m: any) => (
-                <option key={m.id} value={m.id}>{m.name} ({m.code})</option>
-              ))}
-            </select>
+              options={[
+                { value: "", label: "-- Umum / Semua Jurusan --" },
+                ...majorsList.map((m: any) => ({ value: m.id.toString(), label: `${m.name} (${m.code})` }))
+              ]}
+            />
           </div>
         </div>
 

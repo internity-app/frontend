@@ -36,7 +36,7 @@ interface SidebarProps {
 
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
-  const { hasPermission, hasRole, logout } = useAuth();
+  const { hasPermission, hasRole, hasRoleType, logout } = useAuth();
 
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({});
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -63,7 +63,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
   const isSuperAdmin = hasRole("Super Admin");
 
-  const isSchoolUser = hasRole("Pembimbing Sekolah") || hasRole("Wali Kelas") || hasRole("Kaprog/Kaprodi") || hasRole("Hubin") || hasRole("Kepala Sekolah");
+  const isSchoolUser = hasRoleType("school") || hasRole("Pembimbing Sekolah") || hasRole("Wali Kelas") || hasRole("Kaprog/Kaprodi") || hasRole("Hubin") || hasRole("Kepala Sekolah");
 
   const MENU_CONFIG: any[] = [
     {
@@ -110,13 +110,18 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           name: "Penempatan Siswa",
           href: "/dashboard/placements",
           show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkPerm("placements:read"),
+        },
+        {
+          name: "Kuesioner Perusahaan",
+          href: "/dashboard/company/questionnaires",
+          show: (isSA: boolean) => isSA,
         }
       ]
     },
     {
       name: "Operasional Industri",
       icon: Calendar,
-      show: (isSA: boolean, checkRole: any, checkPerm: any) => checkRole("Admin Perusahaan") || checkRole("Pembimbing Perusahaan") || checkRole("Admin Pembimbing Perusahaan"),
+      show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkRoleType("company"),
       subItems: [
         {
           name: "Profil Perusahaan",
@@ -150,12 +155,17 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         {
           name: "Template Penilaian Industri",
           href: "/dashboard/company/assessment-templates",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => checkRole("Admin Perusahaan") || checkRole("Admin Pembimbing Perusahaan") || checkPerm("company-assessment-templates:read"),
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkRoleType("company") || checkPerm("company-assessment-templates:read"),
+        },
+        {
+          name: "Kuesioner Perusahaan",
+          href: "/dashboard/company/questionnaires",
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkRoleType("company") || checkPerm("questionnaires:read"),
         },
         {
           name: "Penilaian Siswa PKL",
           href: "/dashboard/company/assessments",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => checkRole("Admin Perusahaan") || checkRole("Pembimbing Perusahaan"),
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkRoleType("company"),
         },
         {
           name: "Sertifikat Kelulusan",
@@ -170,17 +180,17 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         {
           name: "Validasi Kehadiran",
           href: "/dashboard/company/validate-attendance",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkRole("Admin Perusahaan") || checkRole("Pembimbing Perusahaan"),
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || checkRoleType("company"),
         },
         {
           name: "Validasi Jurnal",
           href: "/dashboard/company/validate-journal",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkRole("Admin Perusahaan") || checkRole("Pembimbing Perusahaan") || isSchoolUser,
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || checkRoleType("company") || isSchoolUser,
         },
         {
           name: "Persetujuan Mingguan",
           href: "/dashboard/company/validate-weekly",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkRole("Admin Perusahaan") || checkRole("Pembimbing Perusahaan") || isSchoolUser,
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || checkRoleType("company") || isSchoolUser,
         }
       ]
     },
@@ -276,13 +286,13 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     const computed: any[] = [];
 
     MENU_CONFIG.forEach(group => {
-      if (group.show && !group.show(isSuperAdmin, hasRole, hasPermission)) {
+      if (group.show && !group.show(isSuperAdmin, hasRole, hasPermission, hasRoleType)) {
         return;
       }
 
       if (group.subItems) {
         const visibleSubs = group.subItems.filter((sub: any) =>
-          !sub.show || sub.show(isSuperAdmin, hasRole, hasPermission)
+          !sub.show || sub.show(isSuperAdmin, hasRole, hasPermission, hasRoleType)
         );
 
         if (visibleSubs.length > 1) {
@@ -299,14 +309,14 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           });
         }
       } else {
-        if (!group.show || group.show(isSuperAdmin, hasRole, hasPermission)) {
+        if (!group.show || group.show(isSuperAdmin, hasRole, hasPermission, hasRoleType)) {
           computed.push(group);
         }
       }
     });
 
     return computed;
-  }, [isSuperAdmin, hasRole, hasPermission]);
+  }, [isSuperAdmin, hasRole, hasPermission, hasRoleType]);
 
   useEffect(() => {
     // Automatically expand the menu group that contains the current active pathname

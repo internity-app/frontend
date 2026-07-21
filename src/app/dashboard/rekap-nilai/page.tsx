@@ -6,6 +6,8 @@ import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
 import { useAssessmentsQuery, useGradeRulesQuery } from "@/hooks/queries/useAssessmentQueries";
 import { useAllMajorsQuery, useAllClassesQuery } from "@/hooks/queries/useClassQueries";
 import Toast from "@/components/ui/Toast";
+import SearchInput from "@/components/ui/SearchInput";
+import Select from "@/components/ui/Select";
 import { 
   Loader2, 
   ClipboardList, 
@@ -230,46 +232,39 @@ export default function RekapNilaiPage() {
       {/* Advanced Filters */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 bg-white border border-zinc-200 rounded-2xl p-4 shadow-xs">
         {/* Search */}
-        <div className="relative">
-          <Search className="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-zinc-400" />
-          <input
-            type="text"
+        <div>
+          <SearchInput
             placeholder="Cari siswa, NIS, perusahaan..."
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-10 pr-4 py-2 text-sm md:text-base text-zinc-900 placeholder-zinc-400 focus:border-zinc-400 focus:bg-white focus:outline-none transition"
+            onChange={setSearchTerm}
           />
         </div>
 
         {/* Filter Major */}
         <div>
-          <select
+          <Select
             value={selectedMajorId}
             onChange={(e) => {
               setSelectedMajorId(e.target.value);
               setSelectedClassId(""); // reset class filter on major change
             }}
-            className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-2 text-sm md:text-base text-zinc-900 focus:border-zinc-400 focus:bg-white focus:outline-none transition"
-          >
-            <option value="">Semua Jurusan</option>
-            {majorsList?.map((m: any) => (
-              <option key={m.id} value={m.id}>{m.name}</option>
-            ))}
-          </select>
+            options={[
+              { value: "", label: "Semua Jurusan" },
+              ...(majorsList?.map((m: any) => ({ value: m.id.toString(), label: m.name })) || [])
+            ]}
+          />
         </div>
 
         {/* Filter Class */}
         <div>
-          <select
+          <Select
             value={selectedClassId}
             onChange={(e) => setSelectedClassId(e.target.value)}
-            className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-2 text-sm md:text-base text-zinc-900 focus:border-zinc-400 focus:bg-white focus:outline-none transition"
-          >
-            <option value="">Semua Kelas</option>
-            {filteredClasses.map((c: any) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
-          </select>
+            options={[
+              { value: "", label: "Semua Kelas" },
+              ...filteredClasses.map((c: any) => ({ value: c.id.toString(), label: c.name }))
+            ]}
+          />
         </div>
 
         {/* Stats Summary Counter */}

@@ -25,6 +25,7 @@ import { useDailyReportReportQuery } from "@/hooks/queries/useReportQueries";
 import { useAllMajorsQuery, useAllClassesQuery } from "@/hooks/queries/useClassQueries";
 import { useDebounce } from "@/hooks/useDebounce";
 import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
 import Badge from "@/components/ui/Badge";
 import Toast from "@/components/ui/Toast";
 import Select from "@/components/ui/Select";
@@ -377,60 +378,54 @@ export default function JournalReportPage() {
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {/* Rentang Tanggal Mulai */}
-          <div className="space-y-1.5">
-            <label className="text-sm font-bold text-zinc-700 flex items-center gap-1"><Calendar size={14} /> Tanggal Awal</label>
-            <input
+          <div>
+            <Input
+              label="Tanggal Awal"
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="w-full rounded-md border border-zinc-200 px-3 py-2 text-sm md:text-base text-zinc-900 outline-none focus:border-zinc-500 transition"
             />
           </div>
 
           {/* Rentang Tanggal Akhir */}
-          <div className="space-y-1.5">
-            <label className="text-sm font-bold text-zinc-700 flex items-center gap-1"><Calendar size={14} /> Tanggal Akhir</label>
-            <input
+          <div>
+            <Input
+              label="Tanggal Akhir"
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="w-full rounded-md border border-zinc-200 px-3 py-2 text-sm md:text-base text-zinc-900 outline-none focus:border-zinc-500 transition"
             />
           </div>
 
           {/* Filter Jurusan */}
-          <div className="space-y-1.5">
-            <label className="text-sm font-bold text-zinc-700">Kompetensi Keahlian (Jurusan)</label>
-            <select
+          <div>
+            <Select
+              label="Kompetensi Keahlian (Jurusan)"
               value={selectedMajorId}
               onChange={(e) => {
                 setSelectedMajorId(e.target.value);
                 setSelectedClassId(""); // Reset class
               }}
               disabled={isKaprog || isWaliKelas}
-              className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2.5 text-sm md:text-base text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer disabled:bg-zinc-50 disabled:text-zinc-400 disabled:cursor-not-allowed font-semibold"
-            >
-              <option value="">Semua Jurusan</option>
-              {allMajors.map((m: any) => (
-                <option key={m.id} value={m.id}>{m.name}</option>
-              ))}
-            </select>
+              options={[
+                { value: "", label: "Semua Jurusan" },
+                ...allMajors.map((m: any) => ({ value: m.id.toString(), label: m.name }))
+              ]}
+            />
           </div>
 
           {/* Filter Kelas */}
-          <div className="space-y-1.5">
-            <label className="text-sm font-bold text-zinc-700">Rombel Kelas</label>
-            <select
+          <div>
+            <Select
+              label="Rombel Kelas"
               value={selectedClassId}
               onChange={(e) => setSelectedClassId(e.target.value)}
               disabled={isWaliKelas}
-              className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2.5 text-sm md:text-base text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer disabled:bg-zinc-50 disabled:text-zinc-400 disabled:cursor-not-allowed font-semibold"
-            >
-              <option value="">Semua Kelas</option>
-              {filteredClassesList.map((c: any) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
+              options={[
+                { value: "", label: "Semua Kelas" },
+                ...filteredClassesList.map((c: any) => ({ value: c.id.toString(), label: c.name }))
+              ]}
+            />
           </div>
         </div>
 

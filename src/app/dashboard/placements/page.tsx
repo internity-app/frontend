@@ -11,6 +11,7 @@ import { usePlacementsQuery, useAllCompaniesQuery } from "@/hooks/queries/usePla
 import { useAllInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
 import { useSupervisorsQuery } from "@/hooks/queries/useClassQueries";
 import Button from "@/components/ui/Button";
+import Select from "@/components/ui/Select";
 import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
@@ -360,45 +361,41 @@ export default function PlacementsPage() {
           </div>
 
           <div>
-            <select
+            <Select
               value={filterPeriod}
               onChange={(e) => setFilterPeriod(e.target.value)}
-              className="rounded-md border w-full border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-700 outline-none focus:border-zinc-500 transition cursor-pointer font-medium"
-            >
-              <option value="">Semua Periode PKL</option>
-              {allPeriods.map((p: any) => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
-            </select>
+              options={[
+                { value: "", label: "Semua Periode PKL" },
+                ...allPeriods.map((p: any) => ({ value: p.id.toString(), label: p.name }))
+              ]}
+            />
           </div>
 
           <div>
-            <select
+            <Select
               value={filterCompany}
               onChange={(e) => setFilterCompany(e.target.value)}
-              className="rounded-md border w-full border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-700 outline-none focus:border-zinc-500 transition cursor-pointer font-medium"
-            >
-              <option value="">Semua Perusahaan</option>
-              {allCompanies.map((c: any) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
+              options={[
+                { value: "", label: "Semua Perusahaan" },
+                ...allCompanies.map((c: any) => ({ value: c.id.toString(), label: c.name }))
+              ]}
+            />
           </div>
 
           <div>
-            <select
+            <Select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="rounded-md border w-full border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-700 outline-none focus:border-zinc-500 transition cursor-pointer font-medium"
-            >
-              <option value="">Semua Status</option>
-              <option value="Draft">Draft</option>
-              <option value="Pending">Menunggu</option>
-              <option value="Active">Aktif</option>
-              <option value="Completed">Selesai</option>
-              <option value="Cancelled">Dibatalkan</option>
-              <option value="Dropped">Dropped</option>
-            </select>
+              options={[
+                { value: "", label: "Semua Status" },
+                { value: "Draft", label: "Draft" },
+                { value: "Pending", label: "Menunggu" },
+                { value: "Active", label: "Aktif" },
+                { value: "Completed", label: "Selesai" },
+                { value: "Cancelled", label: "Dibatalkan" },
+                { value: "Dropped", label: "Dropped" }
+              ]}
+            />
           </div>
 
         </div>
@@ -406,34 +403,33 @@ export default function PlacementsPage() {
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 pt-1">
           {!hasRole("Pembimbing Sekolah") && (
             <div>
-              <select
+              <Select
                 value={filterSupervisor}
                 onChange={(e) => setFilterSupervisor(e.target.value)}
-                className="rounded-md border w-full border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-700 outline-none focus:border-zinc-500 transition cursor-pointer font-medium"
-              >
-                <option value="">Semua Guru Pembimbing</option>
-                {allSupervisors.map((s: any) => (
-                  <option key={s.id} value={s.id}>
-                    {s.full_name || s.user?.full_name || s.employee_number || "Guru"}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: "", label: "Semua Guru Pembimbing" },
+                  ...allSupervisors.map((s: any) => ({
+                    value: s.id.toString(),
+                    label: s.full_name || s.user?.full_name || s.employee_number || "Guru"
+                  }))
+                ]}
+              />
             </div>
           )}
 
           <div>
-            <select
-              value={perPage}
+            <Select
+              value={perPage.toString()}
               onChange={(e) => {
                 setPerPage(parseInt(e.target.value));
                 setCurrentPage(1);
               }}
-              className="rounded-md border w-full border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-700 outline-none focus:border-zinc-500 transition cursor-pointer font-medium"
-            >
-              <option value={10}>10 per halaman</option>
-              <option value={25}>25 per halaman</option>
-              <option value={50}>50 per halaman</option>
-            </select>
+              options={[
+                { value: "10", label: "10 per halaman" },
+                { value: "25", label: "25 per halaman" },
+                { value: "50", label: "50 per halaman" }
+              ]}
+            />
           </div>
         </div>
       </div>

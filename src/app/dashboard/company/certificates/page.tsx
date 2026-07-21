@@ -9,6 +9,8 @@ import {
   useDeleteCompanyCertificateMutation 
 } from "@/hooks/mutations/useCompanyCertificateMutations";
 import Toast from "@/components/ui/Toast";
+import Select from "@/components/ui/Select";
+import Input from "@/components/ui/Input";
 import { 
   Loader2, 
   Award, 
@@ -240,9 +242,6 @@ export default function CompanyCertificatesPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Student selection */}
             <div>
-              <label className="block text-sm md:text-base font-semibold text-zinc-700 mb-1.5">
-                Siswa Magang
-              </label>
               {isLoadingPlacements ? (
                 <div className="flex items-center text-zinc-500 py-2 text-sm">
                   <Loader2 className="h-4 w-4 animate-spin mr-1.5" />
@@ -251,19 +250,19 @@ export default function CompanyCertificatesPage() {
               ) : placements.length === 0 ? (
                 <div className="text-sm text-zinc-500">Tidak ada siswa magang aktif.</div>
               ) : (
-                <select
+                <Select
+                  label="Siswa Magang *"
                   required
                   value={selectedPlacementId}
                   onChange={(e) => setSelectedPlacementId(e.target.value ? Number(e.target.value) : "")}
-                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm md:text-base text-zinc-900 focus:border-zinc-400 focus:bg-white focus:outline-none transition"
-                >
-                  <option value="">-- Pilih Siswa Magang --</option>
-                  {placements.map((p: any) => (
-                    <option key={p.id} value={p.id}>
-                      {p.student?.full_name} ({p.student?.student_number})
-                    </option>
-                  ))}
-                </select>
+                  options={[
+                    { value: "", label: "-- Pilih Siswa Magang --" },
+                    ...placements.map((p: any) => ({
+                      value: p.id.toString(),
+                      label: `${p.student?.full_name} (${p.student?.student_number})`
+                    }))
+                  ]}
+                />
               )}
             </div>
 
@@ -278,15 +277,11 @@ export default function CompanyCertificatesPage() {
               </p>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-600 mb-1">
-                  Nomor Sertifikat Resmi (Optional)
-                </label>
-                <input
-                  type="text"
+                <Input
+                  label="Nomor Sertifikat Resmi (Optional)"
                   placeholder="Contoh: CERT-IND-2026-0098"
                   value={certNumberInput}
                   onChange={(e) => setCertNumberInput(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs md:text-sm text-zinc-900 focus:border-zinc-400 focus:outline-none transition"
                 />
               </div>
 

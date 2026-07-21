@@ -17,6 +17,7 @@ import {
 } from "@/hooks/queries/useClassQueries";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
+import Select from "@/components/ui/Select";
 import AlertModal from "@/components/ui/AlertModal";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { UserPlus, RefreshCw, Plus, Camera, User } from "lucide-react";
@@ -385,66 +386,57 @@ export default function CreateUserPage() {
                   )}
 
                   {showClassField && (
-                    <div className="space-y-1">
-                      <label className="block text-sm font-semibold uppercase tracking-wider text-zinc-600 mb-2">
-                        Pilih Kelas <span className="text-red-500">*</span>
-                      </label>
-                      <select
+                    <div>
+                      <Select
+                        label="Pilih Kelas *"
                         required
                         value={classId}
                         onChange={(e) => setClassId(e.target.value)}
-                        className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition disabled:bg-zinc-50 disabled:text-zinc-400"
-                      >
-                        <option value="">-- Pilih Kelas --</option>
-                        {classesList.map((cls: any) => (
-                          <option key={cls.id} value={cls.id}>
-                            Kelas {cls.level} - {cls.name}
-                          </option>
-                        ))}
-                      </select>
+                        options={[
+                          { value: "", label: "-- Pilih Kelas --" },
+                          ...classesList.map((cls: any) => ({
+                            value: cls.id.toString(),
+                            label: `Kelas ${cls.level} - ${cls.name}`
+                          }))
+                        ]}
+                      />
                     </div>
                   )}
 
                   {showMajorField && (
-                    <div className="space-y-1">
-                      <label className="block text-sm font-semibold uppercase tracking-wider text-zinc-600 mb-2">
-                        Pilih Jurusan <span className="text-red-500">*</span>
-                      </label>
-                      <select
+                    <div>
+                      <Select
+                        label="Pilih Jurusan *"
                         required
                         value={majorId}
                         onChange={(e) => setMajorId(e.target.value)}
-                        className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition disabled:bg-zinc-50 disabled:text-zinc-400"
-                      >
-                        <option value="">-- Pilih Jurusan --</option>
-                        {majors.map((mj: any) => (
-                          <option key={mj.id} value={mj.id}>
-                            {mj.code} - {mj.name}
-                          </option>
-                        ))}
-                      </select>
+                        options={[
+                          { value: "", label: "-- Pilih Jurusan --" },
+                          ...majors.map((mj: any) => ({
+                            value: mj.id.toString(),
+                            label: `${mj.code} - ${mj.name}`
+                          }))
+                        ]}
+                      />
                     </div>
                   )}
 
                   {showCompanyField && (
                     <>
-                      <div className="space-y-1">
-                        <label className="block text-sm font-semibold uppercase tracking-wider text-zinc-600 mb-2">
-                          Pilih Perusahaan <span className="text-red-500">*</span>
-                        </label>
-                        <select
+                      <div>
+                        <Select
+                          label="Pilih Perusahaan *"
                           required
                           value={companyId}
                           onChange={(e) => setCompanyId(e.target.value)}
-                          className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition disabled:bg-zinc-50 disabled:text-zinc-400"
-                        >
-                          <option value="">-- Pilih Perusahaan --</option>
-                          {companies.map((cp: any) => (
-                            <option key={cp.id} value={cp.id}>
-                              {cp.name}
-                            </option>
-                          ))}
-                        </select>
+                          options={[
+                            { value: "", label: "-- Pilih Perusahaan --" },
+                            ...companies.map((cp: any) => ({
+                              value: cp.id.toString(),
+                              label: cp.name
+                            }))
+                          ]}
+                        />
                       </div>
 
                       <Input
@@ -459,57 +451,50 @@ export default function CreateUserPage() {
 
                   {isSiswa && (
                     <>
-                      <div className="space-y-1">
-                        <label className="block text-sm font-semibold uppercase tracking-wider text-zinc-600 mb-2">
-                          Pilih Orang Tua / Wali
-                        </label>
-                        <select
+                      <div>
+                        <Select
+                          label="Pilih Orang Tua / Wali"
                           value={studentGuardianId}
                           onChange={(e) => setStudentGuardianId(e.target.value)}
-                          className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition disabled:bg-zinc-50 disabled:text-zinc-400"
-                        >
-                          <option value="">-- Tanpa Orang Tua/Wali --</option>
-                          {guardians.map((gd: any) => (
-                            <option key={gd.id} value={gd.id}>
-                              {gd.full_name} ({gd.relationship || "Wali"})
-                            </option>
-                          ))}
-                        </select>
+                          options={[
+                            { value: "", label: "-- Tanpa Orang Tua/Wali --" },
+                            ...guardians.map((gd: any) => ({
+                              value: gd.id.toString(),
+                              label: `${gd.full_name} (${gd.relationship || "Wali"})`
+                            }))
+                          ]}
+                        />
                       </div>
 
-                      <div className="space-y-1">
-                        <label className="block text-sm font-semibold uppercase tracking-wider text-zinc-600 mb-2">
-                          Status Siswa
-                        </label>
-                        <select
+                      <div>
+                        <Select
+                          label="Status Siswa"
                           value={studentStatus}
                           onChange={(e) => setStudentStatus(e.target.value)}
-                          className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition disabled:bg-zinc-50 disabled:text-zinc-400"
-                        >
-                          <option value="Active">Aktif</option>
-                          <option value="Alumni">Alumni</option>
-                          <option value="Inactive">Tidak Aktif</option>
-                        </select>
+                          options={[
+                            { value: "Active", label: "Aktif" },
+                            { value: "Alumni", label: "Alumni" },
+                            { value: "Inactive", label: "Tidak Aktif" }
+                          ]}
+                        />
                       </div>
                     </>
                   )}
 
                   {isOrangTua && (
                     <>
-                      <div className="space-y-1">
-                        <label className="block text-sm font-semibold uppercase tracking-wider text-zinc-600 mb-2">
-                          Hubungan Keluarga <span className="text-red-500">*</span>
-                        </label>
-                        <select
+                      <div>
+                        <Select
+                          label="Hubungan Keluarga *"
                           value={guardianRelationship}
                           onChange={(e) => setGuardianRelationship(e.target.value)}
-                          className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition disabled:bg-zinc-50 disabled:text-zinc-400"
-                        >
-                          <option value="Orang Tua/Wali">Orang Tua/Wali</option>
-                          <option value="Ayah">Ayah</option>
-                          <option value="Ibu">Ibu</option>
-                          <option value="Wali">Wali</option>
-                        </select>
+                          options={[
+                            { value: "Orang Tua/Wali", label: "Orang Tua/Wali" },
+                            { value: "Ayah", label: "Ayah" },
+                            { value: "Ibu", label: "Ibu" },
+                            { value: "Wali", label: "Wali" }
+                          ]}
+                        />
                       </div>
 
                       <div className="space-y-1 col-span-1 sm:col-span-2">

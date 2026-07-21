@@ -13,6 +13,7 @@ import { useAllMajorsQuery } from "@/hooks/queries/useClassQueries";
 
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
+import Select from "@/components/ui/Select";
 import StatCard from "@/components/ui/StatCard";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import AlertModal from "@/components/ui/AlertModal";
@@ -170,28 +171,26 @@ export default function SchoolAssessmentTemplatesPage() {
           />
 
           <div>
-            <select
+            <Select
               value={selectedMajorFilter}
               onChange={(e) => { setSelectedMajorFilter(e.target.value); setPage(1); }}
-              className="rounded-md border w-full border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-700 outline-none focus:border-zinc-500 transition cursor-pointer font-medium"
-            >
-              <option value="">Semua Jurusan</option>
-              {majorsList.map((m: any) => (
-                <option key={m.id} value={m.id}>{m.name} ({m.code})</option>
-              ))}
-            </select>
+              options={[
+                { value: "", label: "Semua Jurusan" },
+                ...majorsList.map((m: any) => ({ value: m.id.toString(), label: `${m.name} (${m.code})` }))
+              ]}
+            />
           </div>
 
           <div>
-            <select
-              value={perPage}
+            <Select
+              value={perPage.toString()}
               onChange={(e) => { setPerPage(parseInt(e.target.value)); setPage(1); }}
-              className="rounded-md border w-full border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-700 outline-none focus:border-zinc-500 transition cursor-pointer font-medium"
-            >
-              <option value={10}>10 per halaman</option>
-              <option value={25}>25 per halaman</option>
-              <option value={50}>50 per halaman</option>
-            </select>
+              options={[
+                { value: "10", label: "10 per halaman" },
+                { value: "25", label: "25 per halaman" },
+                { value: "50", label: "50 per halaman" }
+              ]}
+            />
           </div>
         </div>
       </div>

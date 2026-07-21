@@ -9,6 +9,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useUsersQuery, useRolesListQuery } from "@/hooks/queries/useUserQueries";
 import Button from "@/components/ui/Button";
+import Select from "@/components/ui/Select";
 import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
@@ -272,36 +273,32 @@ export default function UsersPage() {
           />
 
           <div>
-            <select
+            <Select
               value={filterRoleId}
               onChange={(e) => {
                 setFilterRoleId(e.target.value);
                 setCurrentPage(1);
               }}
-              className="rounded-md border w-full border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-700 outline-none focus:border-zinc-500 transition cursor-pointer font-medium"
-            >
-              <option value="">Semua Peran / Role</option>
-              {roles.map((r: any) => (
-                <option key={r.id} value={r.id}>
-                  {r.name}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: "", label: "Semua Peran / Role" },
+                ...roles.map((r: any) => ({ value: r.id.toString(), label: r.name }))
+              ]}
+            />
           </div>
 
           <div>
-            <select
-              value={perPage}
+            <Select
+              value={perPage.toString()}
               onChange={(e) => {
                 setPerPage(parseInt(e.target.value));
                 setCurrentPage(1);
               }}
-              className="rounded-md border w-full border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-700 outline-none focus:border-zinc-500 transition cursor-pointer font-medium"
-            >
-              <option value={10}>10 per halaman</option>
-              <option value={25}>25 per halaman</option>
-              <option value={50}>50 per halaman</option>
-            </select>
+              options={[
+                { value: "10", label: "10 per halaman" },
+                { value: "25", label: "25 per halaman" },
+                { value: "50", label: "50 per halaman" }
+              ]}
+            />
           </div>
         </div>
       </div>

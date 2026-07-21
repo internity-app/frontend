@@ -189,3 +189,42 @@ export interface InternshipPlacement {
   start_date: string;
   end_date: string;
 }
+
+// Questionnaire Domain Types
+export interface CompanyQuestionnaireQuestion {
+  id?: number;
+  question_text: string;
+  type: "Options" | "Essay" | "Scale";
+  options?: string[];
+  is_required?: boolean;
+  display_order?: number;
+}
+
+export interface CompanyQuestionnaire {
+  id: number;
+  company_id: number;
+  company?: Company;
+  title: string;
+  is_active: boolean;
+  questions?: CompanyQuestionnaireQuestion[];
+  created_at?: string;
+}
+
+export interface CompanyQuestionnaireAnswer {
+  id: number;
+  response_id: number;
+  question_id: number;
+  question_text?: string;
+  answer_text: string;
+  created_at?: string;
+}
+
+export interface CompanyQuestionnaireResponse {
+  id: number;
+  company_questionnaire_id: number;
+  internship_placement_id: number;
+  student_id: number;
+  student?: Student;
+  submitted_at?: string;
+  answers?: CompanyQuestionnaireAnswer[];
+}

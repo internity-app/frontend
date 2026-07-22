@@ -4,15 +4,13 @@ import React, { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useParams } from "next/navigation";
-import { useAllMajorsQuery } from "@/hooks/queries/useClassQueries";
-import { useAnnouncementDetailQuery } from "@/hooks/queries/useAnnouncementQueries";
-import { useUpdateAnnouncementMutation } from "@/hooks/mutations/useAnnouncementMutations";
 import { Megaphone, Save, ArrowLeft, RefreshCw, Upload, FileText } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Toast from "@/components/ui/Toast";
 import Select from "@/components/ui/Select";
 import { getStorageUrl } from "@/lib/utils";
+import { api } from "@/lib/api";
 
 export default function EditAnnouncementPage() {
   const { user, hasRole, hasPermission, isLoading: authLoading } = useAuth();
@@ -27,7 +25,10 @@ export default function EditAnnouncementPage() {
   const [content, setContent] = useState("");
   const [publishedAt, setPublishedAt] = useState("");
   const [attachmentFile, setAttachmentFile] = useState<File | null>(null);
-  const [targetMajorId, setTargetMajorId] = useState("");
+
+  // Target Scope states
+  const [targetType, setTargetType] = useState<"all_school" | "specific_majors">("all_school");
+  const [selectedMajorIds, setSelectedMajorIds] = useState<number[]>([]);
   const [existingAttachmentPath, setExistingAttachmentPath] = useState<string | null>(null);
   
   const [isSaving, setIsSaving] = useState(false);
@@ -54,14 +55,62 @@ export default function EditAnnouncementPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  // Fetch majors for targeting
-  const { data: allMajors = [], isLoading: isMajorsLoading } = useAllMajorsQuery(!authLoading);
+  const [allMajors, setAllMajors] = useState<any[]>([]);
+  const [isMajorsLoading, setIsMajorsLoading] = useState(true);
 
-  // Fetch specific announcement detail
-  const { data: targetAnnouncement, isLoading: isDetailLoading, error } = useAnnouncementDetailQuery(
-    announcementId,
-    !authLoading && !!announcementId
-  );
+  const [targetAnnouncement, setTargetAnnouncement] = useState<any>(null);
+  const [isDetailLoading, setIsDetailLoading] = useState(true);
+  const [error, setError] = useState<any>(null);
+
+  // 1. Fetch majors
+  useEffect(() => {
+    if (authLoading) return;
+    let isMounted = true;
+    const fetchMajors = async () => {
+      try {
+        setIsMajorsLoading(true);
+        const res = await api.get("/v1/school/majors", { params: { per_page: 100 } });
+        if (isMounted) {
+          setAllMajors(res.data?.data?.data || res.data?.data || []);
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (isMounted) {
+          setIsMajorsLoading(false);
+        }
+      }
+    };
+    fetchMajors();
+    return () => { isMounted = false; };
+  }, [authLoading]);
+
+  // 2. Fetch specific announcement detail
+  useEffect(() => {
+    if (authLoading || !announcementId) return;
+    let isMounted = true;
+    const fetchDetail = async () => {
+      try {
+        setIsDetailLoading(true);
+        setError(null);
+        const res = await api.get(`/v1/school/announcements/${announcementId}`);
+        if (isMounted) {
+          setTargetAnnouncement(res.data?.data || res.data || null);
+        }
+      } catch (err) {
+        console.error(err);
+        if (isMounted) {
+          setError(err);
+        }
+      } finally {
+        if (isMounted) {
+          setIsDetailLoading(false);
+        }
+      }
+    };
+    fetchDetail();
+    return () => { isMounted = false; };
+  }, [announcementId, authLoading]);
 
   const formatDateTimeLocal = (isoString?: string) => {
     if (!isoString) return "";
@@ -77,33 +126,36 @@ export default function EditAnnouncementPage() {
       const rawTitle = targetAnnouncement.title || "";
       setTitle(rawTitle.replace(/^\[LOWONGAN\]\s*/i, ""));
       
-      const isVac = rawTitle.toUpperCase().includes("[LOWONGAN]") || 
+      const isVac = (targetAnnouncement.type === "vacancy") ||
+                    rawTitle.toUpperCase().includes("[LOWONGAN]") || 
                     rawTitle.toUpperCase().includes("LOWONGAN") ||
                     (targetAnnouncement.content || "").toLowerCase().includes("lowongan");
       setContentType(isVac ? "vacancy" : "announcement");
 
-      // 2. Sync Content and parse Target Jurusan
+      // 2. Target Scope
+      const currentTargetType = targetAnnouncement.target_type || (targetAnnouncement.majors && targetAnnouncement.majors.length > 0 ? "specific_majors" : "all_school");
+      setTargetType(currentTargetType as "all_school" | "specific_majors");
+
+      if (targetAnnouncement.majors && targetAnnouncement.majors.length > 0) {
+        const ids = targetAnnouncement.majors.map((m: any) => typeof m === "object" ? m.id : m);
+        setSelectedMajorIds(ids);
+      }
+
+      // 3. Sync Content
       let rawContent = targetAnnouncement.content || "";
       const targetRegex = /\n\nTarget Jurusan: \[(.*?)\]/;
       const match = rawContent.match(targetRegex);
-      
       if (match) {
-        const majorName = match[1];
-        const matchingMajorObj = allMajors.find((m: any) => m.name === majorName);
-        if (matchingMajorObj) {
-          setTargetMajorId(String(matchingMajorObj.id));
-        }
-        // Strip the target metadata footer from content edit textarea
         rawContent = rawContent.replace(targetRegex, "");
       }
       setContent(rawContent);
 
-      // 3. Sync Date
+      // 4. Sync Date
       if (targetAnnouncement.published_at) {
         setPublishedAt(formatDateTimeLocal(targetAnnouncement.published_at));
       }
 
-      // 4. Sync Attachment
+      // 5. Sync Attachment
       if (targetAnnouncement.attachment) {
         setExistingAttachmentPath(targetAnnouncement.attachment.file_path || targetAnnouncement.attachment);
       }
@@ -127,8 +179,6 @@ export default function EditAnnouncementPage() {
     }
   };
 
-  const updateMutation = useUpdateAnnouncementMutation(announcementId);
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -141,33 +191,54 @@ export default function EditAnnouncementPage() {
       return;
     }
 
+    if (targetType === "specific_majors" && selectedMajorIds.length === 0) {
+      showToast("Validasi Gagal", "Silakan pilih minimal satu Jurusan Sasaran.", "error");
+      return;
+    }
+
     setIsSaving(true);
     try {
-      // Format title: prepend [LOWONGAN] if type is vacancy
       let finalTitle = title.trim();
       if (contentType === "vacancy" && !finalTitle.toUpperCase().includes("[LOWONGAN]")) {
         finalTitle = `[LOWONGAN] ${finalTitle}`;
       }
 
-      // Format content to include target major metadata
       let finalContent = content.trim();
-      if (targetMajorId) {
-        const majorObj = allMajors.find((m: any) => String(m.id) === targetMajorId);
-        if (majorObj) {
-          finalContent = `${finalContent}\n\nTarget Jurusan: [${majorObj.name}]`;
-        }
+      if (targetType === "specific_majors" && selectedMajorIds.length > 0) {
+        const selectedNames = allMajors
+          .filter((m: any) => selectedMajorIds.includes(m.id))
+          .map((m: any) => m.name)
+          .join(", ");
+        finalContent = `${finalContent}\n\nTarget Jurusan: [${selectedNames}]`;
       } else {
         finalContent = `${finalContent}\n\nTarget Jurusan: [Semua Jurusan]`;
       }
 
-      const payload = {
-        title: finalTitle,
-        content: finalContent,
-        published_at: publishedAt ? new Date(publishedAt).toISOString() : undefined,
-        attachment_file: attachmentFile || undefined
-      };
+      const formData = new FormData();
+      formData.append("_method", "PUT");
+      formData.append("title", finalTitle);
+      formData.append("content", finalContent);
+      formData.append("type", contentType.toLowerCase());
+      formData.append("target_type", targetType);
+      
+      if (targetType === "specific_majors") {
+        selectedMajorIds.forEach(id => {
+          formData.append("major_ids[]", String(id));
+        });
+      }
 
-      await updateMutation.mutateAsync(payload);
+      if (publishedAt) {
+        formData.append("published_at", new Date(publishedAt).toISOString());
+      }
+      if (attachmentFile instanceof File) {
+        formData.append("attachment_file", attachmentFile);
+      }
+
+      await api.post(`/v1/school/announcements/${announcementId}`, formData, {
+        headers: {
+          "Content-Type": "multipart/form-data"
+        }
+      });
 
       showToast("Pengumuman Diperbarui", `Informasi '${title}' berhasil disimpan.`, "success");
 
@@ -267,29 +338,84 @@ export default function EditAnnouncementPage() {
             placeholder={contentType === "vacancy" ? "Contoh: PT. Solusi IT - Backend Developer" : "Contoh: Pembekalan Prakerin Tahap 1"}
           />
 
-          {/* Sasaran Target Jurusan */}
-          <div className="space-y-1.5">
-            <label className="text-sm font-bold text-zinc-950">Target Sasaran Jurusan <span className="text-red-500">*</span></label>
-            <select
-              value={targetMajorId}
-              onChange={(e) => setTargetMajorId(e.target.value)}
-              disabled={isKaprog}
-              required
-              className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer disabled:bg-zinc-50 disabled:text-zinc-400 font-semibold"
-            >
-              <option value="">Semua Jurusan (Lintas Kompetensi)</option>
-              {allMajors.map((m: any) => (
-                <option key={m.id} value={m.id}>
-                  {m.name} ({m.code})
-                </option>
-              ))}
-            </select>
-            {isKaprog && (
-              <p className="text-sm text-zinc-500 font-semibold leading-relaxed">
-                Broadcasting hanya untuk siswa di jurusan sendiri ({user?.profile?.major_name as string}).
-              </p>
-            )}
+          {/* Scope Target Type Selection */}
+          <div className="space-y-2">
+            <label className="text-sm font-bold text-zinc-950">Target Sasaran Penerima <span className="text-red-500">*</span></label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className={`flex items-center gap-3 rounded-lg border p-3 cursor-pointer transition ${targetType === "all_school" ? "bg-primary/5 border-primary font-bold text-primary" : "border-zinc-200 bg-white hover:bg-zinc-50"}`}>
+                <input
+                  type="radio"
+                  name="target_type"
+                  checked={targetType === "all_school"}
+                  onChange={() => {
+                    if (!isKaprog) {
+                      setTargetType("all_school");
+                      setSelectedMajorIds([]);
+                    }
+                  }}
+                  disabled={isKaprog}
+                  className="h-4 w-4 text-primary focus:ring-primary"
+                />
+                <div>
+                  <p className="text-sm text-zinc-800">Semua Jurusan (Lintas Sekolah)</p>
+                  <p className="text-xs text-zinc-500 font-normal">Informasi ditujukan untuk seluruh siswa tanpa batasan jurusan</p>
+                </div>
+              </label>
+
+              <label className={`flex items-center gap-3 rounded-lg border p-3 cursor-pointer transition ${targetType === "specific_majors" ? "bg-primary/5 border-primary font-bold text-primary" : "border-zinc-200 bg-white hover:bg-zinc-50"}`}>
+                <input
+                  type="radio"
+                  name="target_type"
+                  checked={targetType === "specific_majors"}
+                  onChange={() => setTargetType("specific_majors")}
+                  className="h-4 w-4 text-primary focus:ring-primary"
+                />
+                <div>
+                  <p className="text-sm text-zinc-800">Jurusan Spesifik</p>
+                  <p className="text-xs text-zinc-500 font-normal">Informasi hanya dikirim ke jurusan kompetensi tertentu</p>
+                </div>
+              </label>
+            </div>
           </div>
+
+          {/* Major Checkboxes (Tampil jika specific_majors dipilih) */}
+          {targetType === "specific_majors" && (
+            <div className="space-y-2 pt-1">
+              <label className="text-xs font-bold uppercase tracking-wider text-zinc-600 block">
+                Pilih Jurusan Sasaran <span className="text-red-500">*</span>
+              </label>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 max-h-48 overflow-y-auto border border-zinc-200 rounded-lg p-3 bg-zinc-50/50">
+                {allMajors.map((m: any) => {
+                  const isChecked = selectedMajorIds.includes(m.id);
+                  return (
+                    <label
+                      key={m.id}
+                      className={`flex items-center gap-2.5 rounded-md border p-2 text-xs font-semibold transition cursor-pointer select-none ${
+                        isChecked
+                          ? "bg-primary text-white border-primary"
+                          : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50"
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        disabled={isKaprog && m.name !== user?.profile?.major_name}
+                        onChange={() => {
+                          if (isChecked) {
+                            setSelectedMajorIds(selectedMajorIds.filter(id => id !== m.id));
+                          } else {
+                            setSelectedMajorIds([...selectedMajorIds, m.id]);
+                          }
+                        }}
+                        className="h-3.5 w-3.5 rounded border-zinc-300 text-primary focus:ring-primary cursor-pointer"
+                      />
+                      <span>{m.name} ({m.code})</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           <div className="space-y-1.5">
             <label className="text-sm font-bold text-zinc-950">Isi Pengumuman / Detail Informasi <span className="text-red-500">*</span></label>
@@ -317,7 +443,7 @@ export default function EditAnnouncementPage() {
             <div className="space-y-1.5">
               <label className="text-sm font-bold text-zinc-950">Berkas Lampiran Pendukung (Maks 5MB)</label>
               <div className="relative border border-zinc-200 rounded-md p-2 flex items-center justify-between bg-white">
-                <span className="text-sm text-zinc-500 truncate max-w-50 font-semibold leading-relaxed">
+                <span className="text-sm text-zinc-500 truncate max-w-[200px] font-semibold leading-relaxed">
                   {attachmentFile 
                     ? attachmentFile.name 
                     : (existingAttachmentPath ? "Dokumen Terlampir Saat Ini" : "Pilih dokumen (PDF, Docx, JPEG)...")}

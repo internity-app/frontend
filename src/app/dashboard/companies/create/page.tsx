@@ -4,23 +4,16 @@ import React, { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
-import { useAllUsersQuery } from "@/hooks/queries/useUserQueries";
-import { useCreateCompanyMutation } from "@/hooks/mutations/useCompanyMutations";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { Building2, Save, X, User, RefreshCw, PlusCircle, CheckCircle2 } from "lucide-react";
+import { Building2, Save, X, User, RefreshCw, PlusCircle, CheckCircle2, Eye, EyeOff } from "lucide-react";
 import { api } from "@/lib/api";
-import { useQueryClient } from "@tanstack/react-query";
 
 export default function CreateCompanyPage() {
-  const queryClient = useQueryClient();
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-
-  // Mutation
-  const createCompanyMutation = useCreateCompanyMutation();
 
   // Company Form Fields
   const [name, setName] = useState("");
@@ -42,6 +35,8 @@ export default function CreateCompanyPage() {
   const [newUserUsername, setNewUserUsername] = useState("");
   const [newUserPassword, setNewUserPassword] = useState("");
   const [newUserPhone, setNewUserPhone] = useState("");
+  const [pendingNewUser, setPendingNewUser] = useState<any>(null);
+  const [showNewUserPassword, setShowNewUserPassword] = useState(false);
 
   const [alertConfig, setAlertConfig] = useState<any>({
     isOpen: false,
@@ -68,14 +63,34 @@ export default function CreateCompanyPage() {
   }, [setHeaderTitle]);
 
   // Fetch all system users
-  const { data: usersList = [], isLoading: isUsersLoading } = useAllUsersQuery(!authLoading);
+  const [usersList, setUsersList] = useState<any[]>([]);
+  const [isUsersLoading, setIsUsersLoading] = useState(true);
+
+  const fetchUsers = async () => {
+    if (authLoading) return;
+    try {
+      setIsUsersLoading(true);
+      const res = await api.get("/v1/system/users", { params: { per_page: 1000 } });
+      setUsersList(res.data?.data || res.data || []);
+    } catch (err) {
+      console.error("Gagal mengambil data user:", err);
+    } finally {
+      setIsUsersLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchUsers();
+  }, [authLoading]);
 
   const companyUsers = usersList.filter((u: any) => {
-    return u.roles?.some(
+    const isCompanyRole = u.roles?.some(
       (r: any) =>
         typeof r === "string" &&
         ["Admin Perusahaan"].includes(r)
     );
+    const alreadyAssigned = !!(u.profile?.company_id || u.company_supervisor?.company_id || u.company_supervisor_id || u.company_id);
+    return isCompanyRole && !alreadyAssigned;
   });
 
   const showAlert = (title: string, message: string, type: "error" | "warning" = "error") => {
@@ -91,6 +106,8 @@ export default function CreateCompanyPage() {
   const closeAlert = () => {
     setAlertConfig((prev: any) => ({ ...prev, isOpen: false }));
   };
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -112,6 +129,7 @@ export default function CreateCompanyPage() {
     }
 
     try {
+      setIsSubmitting(true);
       const companyPayload = {
         name: name.trim(),
         description: description.trim() || null,
@@ -121,15 +139,49 @@ export default function CreateCompanyPage() {
         partnership_status: partnershipStatus
       };
 
-      const contactPayload = {
-        user_id: Number(selectedUserId),
-        position: contactPosition.trim() || "Supervisor Pusat"
-      };
+      const res = await api.post("/v1/school/companies", companyPayload);
+      const newCompany = res.data?.data || res.data;
+      if (!newCompany || !newCompany.id) {
+        throw new Error("Gagal membuat data instansi perusahaan.");
+      }
 
-      await createCompanyMutation.mutateAsync({
-        company: companyPayload,
-        contact: contactPayload
-      });
+      let finalUserId: number;
+
+      if (selectedUserId === "pending" && pendingNewUser) {
+        const rolesRes = await api.get("/v1/system/roles");
+        const rolesData = rolesRes.data?.data || rolesRes.data || [];
+        const targetRole = rolesData.find((r: any) => r.name === "Admin Perusahaan") || 
+                           rolesData.find((r: any) => r.role_type === "company");
+
+        if (!targetRole) throw new Error("Role Admin Perusahaan tidak ditemukan.");
+
+        const userPayload = {
+          ...pendingNewUser,
+          company_id: newCompany.id,
+          role_ids: [targetRole.id]
+        };
+
+        const userRes = await api.post("/v1/system/users", userPayload);
+        const createdUser = userRes.data?.data || userRes.data;
+        if (!createdUser || !createdUser.id) {
+          throw new Error("Gagal membuat akun admin perusahaan.");
+        }
+        finalUserId = Number(createdUser.id);
+      } else {
+        finalUserId = Number(selectedUserId);
+      }
+
+      if (selectedUserId !== "pending" && finalUserId) {
+        try {
+          await api.post("/v1/company/supervisors", {
+            user_id: finalUserId,
+            company_id: newCompany.id,
+            position: contactPosition.trim() || "Supervisor Pusat"
+          });
+        } catch (err: any) {
+          console.warn("Supervisor assignment warning:", err);
+        }
+      }
 
       sessionStorage.setItem("alert_message_success", `Mitra perusahaan '${name.trim()}' berhasil didaftarkan!`);
       router.push("/dashboard/companies");
@@ -140,6 +192,8 @@ export default function CreateCompanyPage() {
         ? Object.values(validationErrors).flat().join("\n") 
         : (err.response?.data?.message || "Terjadi kesalahan saat menyimpan data.");
       showAlert("Gagal Registrasi", errorText);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -150,61 +204,26 @@ export default function CreateCompanyPage() {
       return;
     }
 
-    try {
-      setIsCreatingUser(true);
-      const rolesRes = await api.get("/v1/system/roles");
-      const rolesData = rolesRes.data?.data || rolesRes.data || [];
-      const targetRole = rolesData.find((r: any) => r.name === "Admin Perusahaan") || 
-                         rolesData.find((r: any) => r.role_type === "company");
+    // Save locally to be created with company
+    setPendingNewUser({
+      username: newUserUsername.trim().toLowerCase(),
+      full_name: newUserFullName.trim(),
+      email: newUserEmail.trim(),
+      phone_number: newUserPhone.trim() || null,
+      password: newUserPassword,
+    });
 
-      if (!targetRole) throw new Error("Role Admin Perusahaan tidak ditemukan.");
+    setSelectedUserId("pending");
+    setIsUserModalOpen(false);
 
-      const userPayload = {
-        username: newUserUsername.trim().toLowerCase(),
-        full_name: newUserFullName.trim(),
-        email: newUserEmail.trim(),
-        phone_number: newUserPhone.trim() || null,
-        password: newUserPassword,
-        role_ids: [targetRole.id]
-      };
-
-      const userRes = await api.post("/v1/system/users", userPayload);
-      const createdUser = userRes.data?.data || userRes.data;
-
-      // Reset form and close modal
-      setNewUserFullName("");
-      setNewUserEmail("");
-      setNewUserUsername("");
-      setNewUserPassword("");
-      setNewUserPhone("");
-      setIsUserModalOpen(false);
-
-      // Invalidate users list so the new user appears
-      await queryClient.invalidateQueries({ queryKey: ["users"] });
-      await queryClient.invalidateQueries({ queryKey: ["allUsersList"] });
-
-      if (createdUser && createdUser.id) {
-        setSelectedUserId(createdUser.id.toString());
-        setAlertConfig({
-          isOpen: true,
-          title: "Berhasil",
-          message: "Akun Admin Perusahaan berhasil dibuat dan telah dipilih.",
-          type: "success",
-          onConfirm: closeAlert
-        });
-      }
-    } catch (err: any) {
-      const validationErrors = err.response?.data?.errors;
-      const errorText = validationErrors 
-        ? Object.values(validationErrors).flat().join("\n") 
-        : (err.response?.data?.message || "Gagal mendaftarkan akun.");
-      showAlert("Gagal Membuat Akun", errorText);
-    } finally {
-      setIsCreatingUser(false);
-    }
+    setAlertConfig({
+      isOpen: true,
+      title: "Konfigurasi Berhasil",
+      message: `Akun baru '${newUserFullName.trim()}' dikonfigurasi. Akun ini akan dibuat secara otomatis setelah mitra perusahaan didaftarkan.`,
+      type: "success",
+      onConfirm: closeAlert
+    });
   };
-
-  const isSubmitting = createCompanyMutation.isPending;
 
   if (authLoading || isUsersLoading) {
     return (
@@ -358,6 +377,11 @@ export default function CreateCompanyPage() {
                   className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer font-medium"
                 >
                   <option value="">-- Pilih Akun Terdaftar --</option>
+                  {selectedUserId === "pending" && pendingNewUser && (
+                    <option value="pending">
+                      [Akun Baru] {pendingNewUser.full_name} ({pendingNewUser.username})
+                    </option>
+                  )}
                   {companyUsers.map((u: any) => (
                     <option key={u.id} value={u.id}>
                       {u.full_name} ({u.email || u.username})
@@ -478,14 +502,23 @@ export default function CreateCompanyPage() {
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-sm font-bold text-zinc-950">Password <span className="text-red-500">*</span></label>
-                    <input
-                      type="password"
-                      value={newUserPassword}
-                      onChange={(e) => setNewUserPassword(e.target.value)}
-                      placeholder="Min. 8 karakter"
-                      required
-                      className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition"
-                    />
+                    <div className="relative">
+                      <input
+                        type={showNewUserPassword ? "text" : "password"}
+                        value={newUserPassword}
+                        onChange={(e) => setNewUserPassword(e.target.value)}
+                        placeholder="Min. 8 karakter"
+                        required
+                        className="w-full rounded-md border border-zinc-200 pl-3.5 pr-10 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowNewUserPassword(!showNewUserPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 focus:outline-none"
+                      >
+                        {showNewUserPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                      </button>
+                    </div>
                   </div>
                 </div>
 

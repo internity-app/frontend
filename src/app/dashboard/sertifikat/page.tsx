@@ -1,14 +1,7 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useSchoolCertificatesQuery } from "@/hooks/queries/useCertificateQueries";
-import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
-import { useAssessmentRecapQuery } from "@/hooks/queries/useAssessmentQueries";
-import { 
-  useSignCertificateMutation, 
-  useDeleteCertificateMutation 
-} from "@/hooks/mutations/useCertificateMutations";
 import Toast from "@/components/ui/Toast";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
@@ -28,6 +21,8 @@ import {
 } from "lucide-react";
 import { getStorageUrl } from "@/lib/utils";
 
+import { api } from "@/lib/api";
+
 export default function SertifikatPage() {
   const { user: currentUser, hasRole } = useAuth();
   const isKepsek = hasRole("Kepala Sekolah") || hasRole("Super Admin");
@@ -36,45 +31,8 @@ export default function SertifikatPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   
-  // Fetch certificates list
-  const { data: certsRes, isLoading: isLoadingCerts } = useSchoolCertificatesQuery(
-    page,
-    15,
-    search,
-    status
-  );
-
-  const certificates = useMemo(() => {
-    return certsRes?.data || [];
-  }, [certsRes]);
-
-  const pagination = useMemo(() => {
-    return certsRes?.pagination || { current_page: 1, last_page: 1, total: 0 };
-  }, [certsRes]);
-
-  // Placements with completed grades but no certificates (for generating draft)
-  const { data: placementsRes, isLoading: isLoadingPlacements } = usePlacementsQuery(
-    1,
-    1000,
-    "",
-    "",
-    "",
-    "",
-    "Active"
-  );
-
-  const activePlacements = useMemo(() => {
-    return placementsRes?.data || [];
-  }, [placementsRes]);
-
   // Selected certificate for detail review
   const [selectedCert, setSelectedCert] = useState<any | null>(null);
-
-  // Load placement recap for details view
-  const { data: recapData, isLoading: isLoadingRecap } = useAssessmentRecapQuery(
-    selectedCert?.internship_placement_id || selectedCert?.internship_placement?.id || 0,
-    !!selectedCert
-  );
 
   // Toast Alert State
   const [toast, setToast] = useState<{ isOpen: boolean; title: string; message: string; type: "success" | "error" }>({
@@ -84,9 +42,115 @@ export default function SertifikatPage() {
     type: "success"
   });
 
-  // Mutations
-  const signMutation = useSignCertificateMutation();
-  const deleteMutation = useDeleteCertificateMutation();
+  const [isSignPending, setIsSignPending] = useState(false);
+  const [isDeletePending, setIsDeletePending] = useState(false);
+
+  // ==========================================
+  //  MANUAL FETCHING STATE
+  // ==========================================
+  const [certsRes, setCertsRes] = useState<any>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0 } });
+  const [isLoadingCerts, setIsLoadingCerts] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+
+  const [placementsRes, setPlacementsRes] = useState<any>({ data: [] });
+  const [isLoadingPlacements, setIsLoadingPlacements] = useState(true);
+
+  const [recapData, setRecapData] = useState<any>(null);
+  const [isLoadingRecap, setIsLoadingRecap] = useState(false);
+
+  // 1. Fetch certificates list
+  const fetchCertificates = async () => {
+    try {
+      setIsLoadingCerts(true);
+      const params: Record<string, unknown> = {
+        per_page: 15
+      };
+      if (page > 1) params.page = page;
+      if (search.trim()) params.search = search.trim();
+      if (status) params.status = status;
+
+      const res = await api.get("/v1/school/certificates", { params });
+      setCertsRes({
+        data: res.data?.data?.data || res.data?.data || [],
+        pagination: {
+          current_page: res.data?.data?.current_page || res.data?.current_page || 1,
+          last_page: res.data?.data?.last_page || res.data?.last_page || 1,
+          total: res.data?.data?.total || res.data?.total || 0,
+        }
+      });
+    } catch (err: any) {
+      console.error("Gagal mengambil data sertifikat:", err);
+      const errMsg = err?.response?.data?.message || err?.message || "Terjadi kesalahan pada server (HTTP 500).";
+      setFetchError(`Gagal mengambil data sertifikat: ${errMsg}`);
+      setCertsRes({ data: [], pagination: { current_page: 1, last_page: 1, total: 0 } });
+    } finally {
+      setIsLoadingCerts(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchCertificates();
+  }, [page, search, status]);
+
+  // 2. Fetch Placements
+  const fetchPlacements = async () => {
+    try {
+      setIsLoadingPlacements(true);
+      const res = await api.get("/v1/school/placements", {
+        params: { page: 1, per_page: 1000, status: "Active" }
+      });
+      setPlacementsRes({
+        data: res.data?.data?.data || res.data?.data || []
+      });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsLoadingPlacements(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPlacements();
+  }, []);
+
+  // 3. Load placement recap when selectedCert changes
+  useEffect(() => {
+    const placementId = selectedCert?.internship_placement_id || selectedCert?.internship_placement?.id;
+    if (!selectedCert || !placementId) {
+      setRecapData(null);
+      return;
+    }
+
+    let isMounted = true;
+    const fetchRecap = async () => {
+      try {
+        setIsLoadingRecap(true);
+        const res = await api.get(`/v1/school/placements/${placementId}/assessments/recap`);
+        if (isMounted) {
+          setRecapData(res.data?.data || res.data || null);
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (isMounted) setIsLoadingRecap(false);
+      }
+    };
+
+    fetchRecap();
+    return () => { isMounted = false; };
+  }, [selectedCert]);
+
+  const certificates = useMemo(() => {
+    return certsRes?.data || [];
+  }, [certsRes]);
+
+  const pagination = useMemo(() => {
+    return certsRes?.pagination || { current_page: 1, last_page: 1, total: 0 };
+  }, [certsRes]);
+
+  const activePlacements = useMemo(() => {
+    return placementsRes?.data || [];
+  }, [placementsRes]);
 
   const handleSignCertificate = async (certId: number) => {
     if (!currentUser?.signature_file_id) {
@@ -100,7 +164,8 @@ export default function SertifikatPage() {
     }
 
     try {
-      await signMutation.mutateAsync(certId);
+      setIsSignPending(true);
+      await api.post(`/v1/school/certificates/${certId}/sign`);
       setToast({
         isOpen: true,
         title: "Sertifikat Ditandatangani",
@@ -108,6 +173,7 @@ export default function SertifikatPage() {
         type: "success"
       });
       setSelectedCert(null);
+      fetchCertificates();
     } catch (err: any) {
       const errMsg = err?.response?.data?.message || err?.message || "Gagal menandatangani sertifikat.";
       setToast({
@@ -116,6 +182,8 @@ export default function SertifikatPage() {
         message: errMsg,
         type: "error"
       });
+    } finally {
+      setIsSignPending(false);
     }
   };
 
@@ -123,7 +191,7 @@ export default function SertifikatPage() {
     if (!confirm("Apakah Anda yakin ingin menghapus/membatalkan sertifikat ini? Tindakan ini tidak dapat dibatalkan.")) return;
 
     try {
-      await deleteMutation.mutateAsync(certId);
+      await api.delete(`/v1/school/certificates/${certId}`);
       setToast({
         isOpen: true,
         title: "Sertifikat Dihapus",
@@ -131,6 +199,7 @@ export default function SertifikatPage() {
         type: "success"
       });
       setSelectedCert(null);
+      fetchCertificates();
     } catch (err: any) {
       const errMsg = err?.response?.data?.message || err?.message || "Gagal menghapus sertifikat.";
       setToast({
@@ -186,6 +255,13 @@ export default function SertifikatPage() {
           />
         </div>
       </div>
+
+      {fetchError && (
+        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-800 text-sm font-semibold flex items-center gap-2">
+          <AlertCircle size={20} className="text-red-600 shrink-0" />
+          <span>{fetchError}</span>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         {/* Left Side: Table List of Certificates */}
@@ -377,10 +453,10 @@ export default function SertifikatPage() {
                 {selectedCert.status === "draft" && isKepsek && (
                   <button
                     onClick={() => handleSignCertificate(selectedCert.id)}
-                    disabled={signMutation.isPending || !recapData?.is_complete}
+                    disabled={isSignPending || !recapData?.is_complete}
                     className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 disabled:opacity-40 text-white px-5 py-3 text-sm md:text-base font-bold transition shadow-sm cursor-pointer"
                   >
-                    {signMutation.isPending ? (
+                    {isSignPending ? (
                       <>
                         <Loader2 className="h-5 w-5 animate-spin" />
                         Menandatangani...
@@ -408,7 +484,6 @@ export default function SertifikatPage() {
 
                 <button
                   onClick={() => handleDeleteCertificate(selectedCert.id)}
-                  disabled={deleteMutation.isPending}
                   className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 hover:bg-red-50 text-red-700 px-5 py-2.5 text-sm md:text-base font-semibold transition cursor-pointer"
                 >
                   <Trash2 size={16} />

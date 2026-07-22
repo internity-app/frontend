@@ -5,7 +5,6 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
@@ -16,7 +15,6 @@ export default function CreateClassPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-  const queryClient = useQueryClient();
 
   // Form States
   const [level, setLevel] = useState("");
@@ -55,32 +53,40 @@ export default function CreateClassPage() {
   };
 
   // ==========================================
-  //  TANSTACK QUERY INTEGRATION
+  //  MANUAL FETCHING STATE
   // ==========================================
+  const [majors, setMajors] = useState<any[]>([]);
+  const [supervisors, setSupervisors] = useState<any[]>([]);
+  const [isMajorsLoading, setIsMajorsLoading] = useState(true);
+  const [isSupervisorsLoading, setIsSupervisorsLoading] = useState(true);
 
-  // 1. Fetch all majors for dropdown (cached)
-  const { data: majors = [], isLoading: isMajorsLoading } = useQuery({
-    queryKey: ["allMajors"],
-    queryFn: async () => {
-      const res = await api.get("/v1/school/majors", {
-        params: { per_page: 100 }
-      });
-      return res.data.data || [];
-    },
-    enabled: !authLoading
-  });
-
-  // 2. Fetch all school supervisors (teachers) for homeroom dropdown (cached)
-  const { data: supervisors = [], isLoading: isSupervisorsLoading } = useQuery({
-    queryKey: ["allSupervisors"],
-    queryFn: async () => {
-      const res = await api.get("/v1/school/supervisors", {
-        params: { per_page: 100 }
-      });
-      return res.data.data || [];
-    },
-    enabled: !authLoading
-  });
+  useEffect(() => {
+    if (authLoading) return;
+    let isMounted = true;
+    const fetchMetadata = async () => {
+      try {
+        setIsMajorsLoading(true);
+        setIsSupervisorsLoading(true);
+        const [majorsRes, supervisorsRes] = await Promise.all([
+          api.get("/v1/school/majors", { params: { per_page: 100 } }),
+          api.get("/v1/school/supervisors", { params: { per_page: 1000 } })
+        ]);
+        if (isMounted) {
+          setMajors(majorsRes.data?.data?.data || majorsRes.data?.data || []);
+          setSupervisors(supervisorsRes.data?.data || []);
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (isMounted) {
+          setIsMajorsLoading(false);
+          setIsSupervisorsLoading(false);
+        }
+      }
+    };
+    fetchMetadata();
+    return () => { isMounted = false; };
+  }, [authLoading]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -111,14 +117,7 @@ export default function CreateClassPage() {
       
       showToast("Kelas Berhasil Dibuat", `Kelompok kelas '${name}' berhasil didaftarkan.`, "success");
       
-      // Invalidate classes list cache
-      queryClient.invalidateQueries({ queryKey: ["classes"] });
-      queryClient.invalidateQueries({ queryKey: ["allClassesGlobal"] });
-
-      // Redirect back after short delay
-      
-        router.push("/dashboard/major-class");
-      
+      router.push("/dashboard/major-class");
     } catch (err: any) {
       console.error("Gagal menyimpan kelas:", err);
       const validationErrors = err.response?.data?.errors;

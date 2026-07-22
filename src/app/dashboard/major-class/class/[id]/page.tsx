@@ -4,12 +4,12 @@ import React, { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useParams } from "next/navigation";
-import { useClassDetailQuery, useClassStudentsQuery } from "@/hooks/queries/useClassQueries";
 import { useDebounce } from "@/hooks/useDebounce";
 import Toast from "@/components/ui/Toast";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import SubpageHeader from "@/components/ui/SubpageHeader";
+import { api } from "@/lib/api";
 import { 
   Table, 
   TableHeader, 
@@ -74,17 +74,95 @@ export default function ClassDetailPage() {
   };
 
   // ==========================================
-  //  TANSTACK QUERY INTEGRATION
+  //  MANUAL FETCHING STATE
   // ==========================================
+  const [targetClass, setTargetClass] = useState<any>(null);
+  const [isClassLoading, setIsClassLoading] = useState(true);
+  const [classError, setClassError] = useState<any>(null);
+
+  const [studentsResult, setStudentsResult] = useState<any>({
+    data: [],
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 }
+  });
+  const [isStudentsLoading, setIsStudentsLoading] = useState(true);
 
   // 1. Fetch Class Detail
-  const { data: targetClass = null, isLoading: isClassLoading, error: classError } = useClassDetailQuery(classId, !authLoading);
+  useEffect(() => {
+    if (authLoading || !classId) return;
+    let isMounted = true;
+    const fetchClassDetail = async () => {
+      try {
+        setIsClassLoading(true);
+        setClassError(null);
+        let found = null;
+        try {
+          const res = await api.get("/v1/school/classes", { params: { per_page: 1000 } });
+          const classes = res.data?.data?.data || res.data?.data || [];
+          found = classes.find((c: { id: number | string }) => String(c.id) === String(classId));
+        } catch (e) {
+          console.error(e);
+        }
+
+        if (!found) {
+          const fallbackRes = await api.get(`/v1/school/classes/${classId}`);
+          found = fallbackRes.data?.data || fallbackRes.data || null;
+        }
+
+        if (isMounted) {
+          setTargetClass(found);
+          if (!found) {
+            setClassError(new Error("Class not found"));
+          }
+        }
+      } catch (err) {
+        console.error(err);
+        if (isMounted) {
+          setClassError(err);
+        }
+      } finally {
+        if (isMounted) {
+          setIsClassLoading(false);
+        }
+      }
+    };
+    fetchClassDetail();
+    return () => { isMounted = false; };
+  }, [classId, authLoading]);
 
   // 2. Fetch Students in Class (Filtered by classId + Search + Paginated)
-  const { 
-    data: studentsResult = { data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } }, 
-    isLoading: isStudentsLoading 
-  } = useClassStudentsQuery(classId, studentsPage, studentsDebouncedSearch, !authLoading);
+  useEffect(() => {
+    if (authLoading || !classId) return;
+    let isMounted = true;
+    const fetchStudents = async () => {
+      try {
+        setIsStudentsLoading(true);
+        const params: Record<string, unknown> = { page: studentsPage, class_id: classId };
+        if (studentsDebouncedSearch.trim()) {
+          params.search = studentsDebouncedSearch.trim();
+        }
+        const res = await api.get("/v1/school/students", { params });
+        if (isMounted) {
+          setStudentsResult({
+            data: res.data?.data?.data || res.data?.data || [],
+            pagination: {
+              current_page: res.data?.current_page || 1,
+              last_page: res.data?.last_page || 1,
+              total: res.data?.total || 0,
+              per_page: res.data?.per_page || 10
+            }
+          });
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (isMounted) {
+          setIsStudentsLoading(false);
+        }
+      }
+    };
+    fetchStudents();
+    return () => { isMounted = false; };
+  }, [classId, studentsPage, studentsDebouncedSearch, authLoading]);
 
   const studentsList = studentsResult.data;
   const pagination = studentsResult.pagination;

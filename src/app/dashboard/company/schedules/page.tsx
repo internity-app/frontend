@@ -1,15 +1,10 @@
 "use client";
 
-import React, { useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import { 
-  useCompanyAllocationsQuery, 
-  useAllCompanyBranchesQuery 
-} from "@/hooks/queries/useCompanyQueries";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
 import { 
@@ -91,22 +86,86 @@ export default function CompanySchedulesPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  // Fetch placements (students)
-  const { 
-    data: allocationsResult = { data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } }
-  } = useCompanyAllocationsQuery(
-    1,
-    "Active",
-    companyId,
-    !authLoading && !!companyId
-  );
-  const activePlacements = allocationsResult?.data || [];
+  // ==========================================
+  //  MANUAL FETCHING STATE
+  // ==========================================
+  const [allocationsResult, setAllocationsResult] = useState<any>({ data: [] });
+  const [branches, setBranches] = useState<any[]>([]);
+  const [workSchedules, setWorkSchedules] = useState<any[]>([]);
+  const [nationalHolidays, setNationalHolidays] = useState<any[]>([]);
 
-  // Fetch branches
-  const { data: branches = [] } = useAllCompanyBranchesQuery(
-    companyId,
-    !authLoading && !!companyId
-  );
+  // 1. Fetch Placements & Branches
+  useEffect(() => {
+    if (authLoading || !companyId) return;
+    let isMounted = true;
+
+    const fetchInitialData = async () => {
+      try {
+        const [allocRes, branchesRes] = await Promise.all([
+          api.get("/v1/company/allocations", { params: { page: 1, status: "Active", company_id: companyId } }),
+          api.get("/v1/company/branches", { params: { per_page: 100, company_id: companyId } })
+        ]);
+
+        if (!isMounted) return;
+
+        setAllocationsResult({
+          data: allocRes.data?.data?.data || allocRes.data?.data || []
+        });
+        setBranches(branchesRes.data?.data || branchesRes.data || []);
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    fetchInitialData();
+    return () => { isMounted = false; };
+  }, [companyId, authLoading]);
+
+  // 2. Fetch Work Schedules when selectedBranchId changes
+  useEffect(() => {
+    if (!selectedBranchId) {
+      setWorkSchedules([]);
+      return;
+    }
+    let isMounted = true;
+
+    const fetchWorkSchedules = async () => {
+      try {
+        const res = await api.get("/v1/company/work-schedules", {
+          params: { per_page: 100, company_branch_id: Number(selectedBranchId) }
+        });
+        if (isMounted) {
+          setWorkSchedules(res.data?.data || res.data || []);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    fetchWorkSchedules();
+    return () => { isMounted = false; };
+  }, [selectedBranchId]);
+
+  // 3. Fetch National Holidays when currentYear changes
+  useEffect(() => {
+    let isMounted = true;
+    const fetchHolidays = async () => {
+      try {
+        const res = await fetch(`https://tanggalmerah.upset.dev/api/holidays?year=${currentYear}`);
+        const data = await res.json();
+        if (isMounted) {
+          setNationalHolidays(data.success ? data.data : []);
+        }
+      } catch (e) {
+        console.error("Gagal memuat libur nasional:", e);
+      }
+    };
+
+    fetchHolidays();
+    return () => { isMounted = false; };
+  }, [currentYear]);
+
+  const activePlacements = allocationsResult?.data || [];
 
   const selectedPlacement = useMemo(() => {
     return activePlacements.find((p: any) => String(p.id) === selectedPlacementId);
@@ -125,35 +184,6 @@ export default function CompanySchedulesPage() {
   const targetBranch = useMemo(() => {
     return branches.find((b: any) => String(b.id) === selectedBranchId);
   }, [branches, selectedBranchId]);
-
-  // Fetch work schedules for the branch
-  const { data: workSchedules = [] } = useQuery({
-    queryKey: ["allCompanyWorkSchedules", selectedBranchId],
-    queryFn: async () => {
-      if (!selectedBranchId) return [];
-      const res = await api.get("/v1/company/work-schedules", { 
-        params: { per_page: 100, company_branch_id: Number(selectedBranchId) } 
-      });
-      return res.data?.data || res.data || [];
-    },
-    enabled: !!selectedBranchId
-  });
-
-  // Fetch national holidays for current year from external API
-  const { data: nationalHolidays = [] } = useQuery({
-    queryKey: ["nationalHolidays", currentYear],
-    queryFn: async () => {
-      try {
-        const res = await fetch(`https://tanggalmerah.upset.dev/api/holidays?year=${currentYear}`);
-        const data = await res.json();
-        return data.success ? data.data : [];
-      } catch (e) {
-        console.error("Gagal memuat libur nasional:", e);
-        return [];
-      }
-    },
-    staleTime: 24 * 60 * 60 * 1000,
-  });
 
   const holidayMap = useMemo(() => {
     const map = new Map<string, any>();

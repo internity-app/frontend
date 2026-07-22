@@ -16,12 +16,10 @@ import {
   Filter,
   CheckCircle,
   Clock,
-  AlertCircle
+  AlertCircle,
+  Download
 } from "lucide-react";
 import { api } from "@/lib/api";
-import { useQueryClient } from "@tanstack/react-query";
-import { useAttendanceReportQuery } from "@/hooks/queries/useReportQueries";
-import { useAllMajorsQuery, useAllClassesQuery, useAllCompaniesQuery } from "@/hooks/queries/useClassQueries";
 import { useDebounce } from "@/hooks/useDebounce";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -33,7 +31,6 @@ export default function AttendanceReportPage() {
   const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-  const queryClient = useQueryClient();
 
   // Filter States
   const [startDate, setStartDate] = useState("");
@@ -79,13 +76,6 @@ export default function AttendanceReportPage() {
     setToast({ open: true, title, msg, type });
   };
 
-  // Fetch static data (Majors, Classes, Companies) using TanStack Query
-  const { data: allMajors = [], isLoading: isMajorsLoading } = useAllMajorsQuery(!authLoading);
-  const { data: allClassesResult, isLoading: isClassesLoading } = useAllClassesQuery(!authLoading);
-  const { data: allCompanies = [], isLoading: isCompaniesLoading } = useAllCompaniesQuery(!authLoading);
-
-  const allClasses = allClassesResult?.data || allClassesResult || [];
-
   const isWaliKelas = hasRole("Wali Kelas");
   const isKaprog = hasRole("Kaprog/Kaprodi");
   const isPembimbing = hasRole("Pembimbing Sekolah");
@@ -95,6 +85,59 @@ export default function AttendanceReportPage() {
     if (isKaprog && !user?.profile?.major_name) return "Kaprog/Kaprodi";
     return "";
   }, [isWaliKelas, isKaprog, user]);
+
+  // ==========================================
+  //  MANUAL FETCHING STATE
+  // ==========================================
+  const [allMajors, setAllMajors] = useState<any[]>([]);
+  const [isMajorsLoading, setIsMajorsLoading] = useState(true);
+
+  const [allClasses, setAllClasses] = useState<any[]>([]);
+  const [isClassesLoading, setIsClassesLoading] = useState(true);
+
+  const [allCompanies, setAllCompanies] = useState<any[]>([]);
+  const [isCompaniesLoading, setIsCompaniesLoading] = useState(true);
+
+  const [reportResult, setReportResult] = useState<any>({ data: [], meta: { current_page: 1, last_page: 1, total: 0 } });
+  const [isReportLoading, setIsReportLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+
+  // 1. Fetch static data (Majors, Classes, Companies)
+  useEffect(() => {
+    if (authLoading) return;
+    let isMounted = true;
+
+    const fetchStaticData = async () => {
+      try {
+        setIsMajorsLoading(true);
+        setIsClassesLoading(true);
+        setIsCompaniesLoading(true);
+
+        const [majorsRes, classesRes, companiesRes] = await Promise.all([
+          api.get("/v1/school/majors", { params: { per_page: 100 } }),
+          api.get("/v1/school/classes", { params: { per_page: 500 } }),
+          api.get("/v1/school/companies", { params: { per_page: 500 } })
+        ]);
+
+        if (!isMounted) return;
+
+        setAllMajors(majorsRes.data?.data?.data || majorsRes.data?.data || []);
+        setAllClasses(classesRes.data?.data?.data || classesRes.data?.data || []);
+        setAllCompanies(companiesRes.data?.data?.data || companiesRes.data?.data || []);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (isMounted) {
+          setIsMajorsLoading(false);
+          setIsClassesLoading(false);
+          setIsCompaniesLoading(false);
+        }
+      }
+    };
+
+    fetchStaticData();
+    return () => { isMounted = false; };
+  }, [authLoading]);
 
   // Auto-set and lock filters based on role
   useEffect(() => {
@@ -124,27 +167,48 @@ export default function AttendanceReportPage() {
     return allClasses.filter((c: any) => String(c.major?.id) === selectedMajorId);
   }, [allClasses, selectedMajorId]);
 
-  // Fetch Attendance Report using TanStack Query
-  const apiFilters = useMemo(() => {
-    const filters: any = {};
-    if (startDate) filters.start_date = startDate;
-    if (endDate) filters.end_date = endDate;
-    if (selectedClassId) filters.class_id = selectedClassId;
-    if (selectedMajorId) filters.major_id = selectedMajorId;
-    if (debouncedSearch.trim()) filters.search = debouncedSearch.trim();
-    return filters;
-  }, [startDate, endDate, selectedClassId, selectedMajorId, debouncedSearch]);
+  // 2. Fetch Attendance Report
+  const fetchAttendanceReport = async () => {
+    if (authLoading || assignmentError) return;
+    try {
+      setIsReportLoading(true);
+      const params: Record<string, unknown> = {
+        page,
+        per_page: 15
+      };
+      if (startDate) params.start_date = startDate;
+      if (endDate) params.end_date = endDate;
+      if (selectedClassId) params.class_id = selectedClassId;
+      if (selectedMajorId) params.major_id = selectedMajorId;
+      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
 
-  const { 
-    data: reportResult = { data: [], meta: { current_page: 1, last_page: 1, total: 0 } }, 
-    isLoading: isReportLoading, 
-    refetch 
-  } = useAttendanceReportQuery(
-    apiFilters,
-    page,
-    15,
-    !authLoading && !assignmentError
-  );
+      const res = await api.get("/v1/school/reports/attendances", { params });
+      const resObj = res.data?.data || res.data || {};
+      const data = Array.isArray(resObj) 
+        ? resObj 
+        : (Array.isArray(resObj.data) ? resObj.data : []);
+
+      const meta = {
+        current_page: resObj.current_page || resObj.meta?.current_page || 1,
+        last_page: resObj.last_page || resObj.meta?.last_page || 1,
+        total: typeof resObj.total === "number" ? resObj.total : (resObj.meta?.total || data.length || 0),
+        per_page: resObj.per_page || resObj.meta?.per_page || 15
+      };
+
+      setReportResult({ data, meta });
+    } catch (err: any) {
+      console.error("Gagal mengambil laporan kehadiran:", err);
+      const errMsg = err?.response?.data?.message || err?.message || "Terjadi kesalahan pada server (HTTP 500).";
+      setFetchError(`Gagal mengambil data presensi: ${errMsg}`);
+      setReportResult({ data: [], meta: { current_page: 1, last_page: 1, total: 0 } });
+    } finally {
+      setIsReportLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchAttendanceReport();
+  }, [startDate, endDate, selectedClassId, selectedMajorId, debouncedSearch, page, authLoading, assignmentError]);
 
   const rawReports = reportResult?.data || [];
   const pagination = reportResult?.meta || { current_page: 1, last_page: 1, total: 0 };
@@ -353,13 +417,20 @@ export default function AttendanceReportPage() {
           <Button
             variant="solid"
             onClick={handleExportCSV}
-            className="flex items-center gap-2"
+            className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white"
           >
-            <FileSpreadsheet size={16} />
-            Ekspor Excel
+            <Download size={16} />
+            Ekspor CSV
           </Button>
         </div>
       </div>
+
+      {fetchError && (
+        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-800 text-sm font-semibold flex items-center gap-2">
+          <AlertCircle size={20} className="text-red-600 shrink-0" />
+          <span>{fetchError}</span>
+        </div>
+      )}
 
       {/* Info Warning Banner */}
       <div className="bg-zinc-50 border border-zinc-200 p-4 rounded-lg flex items-start gap-3 print-full-width">

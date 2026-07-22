@@ -4,10 +4,8 @@ import React, { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
 import { useDebounce } from "@/hooks/useDebounce";
-import { useDailyReportsQuery } from "@/hooks/queries/useDailyReportQueries";
-import { useVerifyDailyReportMutation } from "@/hooks/mutations/useDailyReportMutations";
+import { api } from "@/lib/api";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
@@ -45,7 +43,6 @@ export default function ValidateJournalPage() {
   const { user, hasRole, hasPermission, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-  const queryClient = useQueryClient();
 
   // Filters State
   const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().split("T")[0]);
@@ -60,7 +57,6 @@ export default function ValidateJournalPage() {
   const [reportStatus, setReportStatus] = useState<string>("Approved");
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState<boolean>(false);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState<boolean>(false);
-  // States
 
   const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
     setToast({ open: true, title, msg, type });
@@ -86,32 +82,53 @@ export default function ValidateJournalPage() {
     }
   }, [authLoading, hasReadPermission, router]);
 
-  // Mutations
-  const verifyMutation = useVerifyDailyReportMutation();
-
   // Resolve filters based on company/school role
   const userCompanyId = (user as any)?.company_id || (user as any)?.profile?.company_id || (user as any)?.companySupervisor?.company_id || null;
 
-  const journalFilters: any = {
-    start_date: selectedDate,
-    end_date: selectedDate,
+  // ==========================================
+  //  MANUAL FETCHING STATE
+  // ==========================================
+  const [reportData, setReportData] = useState<any>({
+    data: [],
+    meta: { current_page: 1, last_page: 1, total: 0, per_page: 15 }
+  });
+  const [isReportLoading, setIsReportLoading] = useState(true);
+
+  const fetchDailyReports = async () => {
+    if (authLoading) return;
+    try {
+      setIsReportLoading(true);
+      const params: Record<string, unknown> = {
+        start_date: selectedDate,
+        end_date: selectedDate,
+        page: currentPage,
+        per_page: 15
+      };
+
+      if (isCompanyUser && userCompanyId) {
+        params.company_id = userCompanyId;
+      }
+
+      if (debouncedSearch.trim()) {
+        params.search = debouncedSearch.trim();
+      }
+
+      const res = await api.get("/v1/student/daily-reports", { params });
+      
+      const responseData = res.data?.data || res.data || {};
+      const data = responseData.data || [];
+      const meta = responseData.meta || { current_page: 1, last_page: 1, total: 0, per_page: 15 };
+      setReportData({ data, meta });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsReportLoading(false);
+    }
   };
 
-  if (isCompanyUser && userCompanyId) {
-    journalFilters.company_id = userCompanyId;
-  }
-
-  if (debouncedSearch.trim()) {
-    journalFilters.search = debouncedSearch.trim();
-  }
-
-  // Fetch Daily Reports
-  const { data: reportData = { data: [], meta: { current_page: 1, last_page: 1, total: 0, per_page: 15 } }, isLoading: isReportLoading } = useDailyReportsQuery(
-    journalFilters,
-    currentPage,
-    15,
-    !authLoading
-  );
+  useEffect(() => {
+    fetchDailyReports();
+  }, [selectedDate, debouncedSearch, currentPage, userCompanyId, authLoading, isCompanyUser]);
 
   const journals = reportData.data;
   const pagination = reportData.meta;
@@ -128,25 +145,28 @@ export default function ValidateJournalPage() {
     setIsDetailModalOpen(true);
   };
 
+  const [isSubmitPending, setIsSubmitPending] = useState(false);
+
   const handleVerifySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedJournal) return;
 
     try {
-      await verifyMutation.mutateAsync({
-        id: selectedJournal.id,
-        payload: {
-          report_status: reportStatus,
-          feedback: feedback.trim() || undefined
-        }
+      setIsSubmitPending(true);
+      await api.post(`/v1/student/daily-reports/${selectedJournal.id}/verify`, {
+        report_status: reportStatus,
+        feedback: feedback.trim() || undefined
       });
 
       showToast("Jurnal Diverifikasi", "Status jurnal harian berhasil diperbarui.", "success");
       setIsVerifyModalOpen(false);
       setSelectedJournal(null);
+      fetchDailyReports();
     } catch (err: any) {
       console.error(err);
       showToast("Gagal Memvalidasi", err.response?.data?.message || "Terjadi kesalahan saat memproses.", "error");
+    } finally {
+      setIsSubmitPending(false);
     }
   };
 
@@ -494,8 +514,8 @@ export default function ValidateJournalPage() {
                 <Button
                   type="submit"
                   variant="solid"
-                  disabled={verifyMutation.isPending}
-                  isLoading={verifyMutation.isPending}
+                  disabled={isSubmitPending}
+                  isLoading={isSubmitPending}
                 >
                   Simpan Validasi
                 </Button>

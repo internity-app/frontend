@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useUpdateBranchMutation } from "@/hooks/mutations/useCompanyMutations";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
@@ -27,9 +26,6 @@ export default function EditBranchPage() {
     ? Number(queryCompanyId)
     : (user?.profile?.company_id as number | undefined);
 
-  // React Query mutation
-  const updateBranchMutation = useUpdateBranchMutation(companyId);
-
   // Form states
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
@@ -38,6 +34,7 @@ export default function EditBranchPage() {
   const [radius, setRadius] = useState<number | "">("");
   const [holidayPolicy, setHolidayPolicy] = useState("AllHolidays");
   const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
 
   const [toast, setToast] = useState({ 
     open: false, 
@@ -68,12 +65,12 @@ export default function EditBranchPage() {
       if (!branchId) return;
       try {
         const res = await api.get(`/v1/company/branches/${branchId}`);
-        const data = res.data;
+        const data = res.data?.data || res.data;
         setName(data.name || "");
         setAddress(data.address || "");
         setLatitude(data.latitude ? data.latitude.toString() : "");
         setLongitude(data.longitude ? data.longitude.toString() : "");
-        setRadius(data.geofence_radius !== null ? data.geofence_radius : "");
+        setRadius(data.geofence_radius !== null && data.geofence_radius !== undefined ? data.geofence_radius : "");
         setHolidayPolicy(data.holiday_policy || "AllHolidays");
       } catch (err) {
         console.error("Gagal memuat detail cabang:", err);
@@ -106,6 +103,7 @@ export default function EditBranchPage() {
     }
 
     try {
+      setIsSaving(true);
       const payload: any = {
         company_id: companyId,
         name: name.trim(),
@@ -117,7 +115,7 @@ export default function EditBranchPage() {
       if (longitude) payload.longitude = Number(longitude);
       if (radius !== "") payload.geofence_radius = Number(radius);
 
-      await updateBranchMutation.mutateAsync({ id: branchId!, payload });
+      await api.put(`/v1/company/branches/${branchId}`, payload);
 
       if (typeof window !== "undefined") {
         sessionStorage.setItem("alert_message_success", `Kantor cabang '${name.trim()}' berhasil diperbarui.`);
@@ -131,10 +129,10 @@ export default function EditBranchPage() {
         ? Object.values(validationErrors).flat().join("\n")
         : (err.response?.data?.message || "Terjadi kesalahan saat memperbarui cabang.");
       showToast("Gagal Menyimpan", errorText, "error");
+    } finally {
+      setIsSaving(false);
     }
   };
-
-  const isSaving = updateBranchMutation.isPending;
 
   if (authLoading || isLoading) {
     return (

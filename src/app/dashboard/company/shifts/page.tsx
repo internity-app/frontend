@@ -5,8 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
-import { useCompanyWorkSchedulesQuery, useAllCompanyBranchesQuery } from "@/hooks/queries/useCompanyQueries";
-import { useDeleteShiftMutation } from "@/hooks/mutations/useCompanyMutations";
+import { api } from "@/lib/api";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
@@ -47,9 +46,6 @@ export default function CompanyShiftsPage() {
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
     : (user?.profile?.company_id as number | undefined);
-
-  // React Query mutation
-  const deleteShiftMutation = useDeleteShiftMutation(companyId);
 
   // Branch filter state
   const [selectedBranchId, setSelectedBranchId] = useState<number | "">("");
@@ -119,28 +115,65 @@ export default function CompanyShiftsPage() {
     setAlertConfig((prev: any) => ({ ...prev, isOpen: false }));
   };
 
-  // Fetch branches for the branch filter
-  const { data: branches = [], isLoading: isBranchesLoading } = useAllCompanyBranchesQuery(companyId as number, !authLoading && !!companyId);
+  // ==========================================
+  //  MANUAL FETCHING STATE
+  // ==========================================
+  const [branches, setBranches] = useState<any[]>([]);
+  const [isBranchesLoading, setIsBranchesLoading] = useState(true);
 
-  // Auto-select first branch if not yet selected
+  const [shiftsResult, setShiftsResult] = useState<any>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 15 } });
+  const [isShiftsLoading, setIsShiftsLoading] = useState(true);
+
+  // 1. Fetch branches
   useEffect(() => {
-    if (branches.length > 0 && selectedBranchId === "") {
-      setSelectedBranchId(branches[0].id);
-    }
-  }, [branches, selectedBranchId]);
+    if (authLoading || !companyId) return;
+    let isMounted = true;
 
-  // ==========================================
-  //  TANSTACK QUERY INTEGRATION
-  // ==========================================
-  const { 
-    data: shiftsResult = { data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 15 } }, 
-    isLoading: isShiftsLoading 
-  } = useCompanyWorkSchedulesQuery(
-    currentPage, 
-    debouncedSearch, 
-    selectedBranchId ? Number(selectedBranchId) : undefined, 
-    !authLoading && !!selectedBranchId
-  );
+    const fetchBranches = async () => {
+      try {
+        setIsBranchesLoading(true);
+        const res = await api.get("/v1/company/branches", { params: { per_page: 100, company_id: companyId } });
+        const list = res.data?.data || res.data || [];
+        if (isMounted) {
+          setBranches(list);
+          if (list.length > 0 && selectedBranchId === "") {
+            setSelectedBranchId(list[0].id);
+          }
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (isMounted) setIsBranchesLoading(false);
+      }
+    };
+
+    fetchBranches();
+    return () => { isMounted = false; };
+  }, [companyId, authLoading]);
+
+  // 2. Fetch shifts
+  const fetchShifts = async () => {
+    if (authLoading || !selectedBranchId) return;
+    try {
+      setIsShiftsLoading(true);
+      const params: Record<string, unknown> = { page: currentPage, company_branch_id: Number(selectedBranchId) };
+      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
+
+      const res = await api.get("/v1/company/work-schedules", { params });
+      setShiftsResult({
+        data: res.data.data || [],
+        pagination: res.data || { current_page: 1, last_page: 1, total: 0, per_page: 15 }
+      });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsShiftsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchShifts();
+  }, [currentPage, debouncedSearch, selectedBranchId, authLoading]);
 
   const shiftsList = shiftsResult.data;
   const pagination = shiftsResult.pagination;
@@ -161,8 +194,9 @@ export default function CompanyShiftsPage() {
       onConfirm: async () => {
         closeAlert();
         try {
-          await deleteShiftMutation.mutateAsync(targetShift.id);
+          await api.delete(`/v1/company/work-schedules/${targetShift.id}`);
           showToast("Berhasil Dihapus", `Pola shift kerja '${targetShift.name}' berhasil dihapus.`, "success");
+          fetchShifts();
         } catch (err: any) {
           console.error("Gagal menghapus shift:", err);
           showToast(

@@ -16,7 +16,7 @@ import {
   Eye,
   X
 } from "lucide-react";
-import { useAnnouncementsQuery } from "@/hooks/queries/useAnnouncementQueries";
+import { api } from "@/lib/api";
 import { useDebounce } from "@/hooks/useDebounce";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
@@ -55,16 +55,41 @@ export default function ViewAnnouncementsPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  // Fetch Announcements via TanStack Query
-  const { 
-    data: announcementsData = { data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 15 } }, 
-    isLoading: isQueryLoading 
-  } = useAnnouncementsQuery(
-    page,
-    filterType,
-    debouncedSearch,
-    !authLoading && isAuthorized
-  );
+  // Fetch Announcements via manual useEffect
+  const [announcementsData, setAnnouncementsData] = useState<any>({
+    data: [],
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 15 }
+  });
+  const [isQueryLoading, setIsQueryLoading] = useState(true);
+
+  useEffect(() => {
+    if (authLoading || !isAuthorized) return;
+    let isMounted = true;
+
+    const fetchAnnouncements = async () => {
+      try {
+        setIsQueryLoading(true);
+        const params: Record<string, unknown> = { page, per_page: 15 };
+        if (filterType) params.type = filterType;
+        if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
+
+        const res = await api.get("/v1/school/announcements", { params });
+        if (isMounted) {
+          setAnnouncementsData({
+            data: res.data?.data?.data || res.data?.data || [],
+            pagination: res.data?.data || res.data || { current_page: 1, last_page: 1, total: 0, per_page: 15 }
+          });
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (isMounted) setIsQueryLoading(false);
+      }
+    };
+
+    fetchAnnouncements();
+    return () => { isMounted = false; };
+  }, [page, filterType, debouncedSearch, isAuthorized, authLoading]);
 
   const announcements = announcementsData?.data || [];
   const pagination = announcementsData?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: 15 };

@@ -1,12 +1,9 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { 
-  useCompanyQuestionnaireDetailQuery, 
-  useCompanyQuestionnaireResponsesQuery 
-} from "@/hooks/queries/useQuestionnaireQueries";
+import { api } from "@/lib/api";
 
 import Button from "@/components/ui/Button";
 import SubpageHeader from "@/components/ui/SubpageHeader";
@@ -37,14 +34,46 @@ export default function QuestionnaireDetailPage() {
   const isSuperAdmin = useMemo(() => hasRole("Super Admin"), [hasRole]);
   const canRead = isSuperAdmin || hasPermission("questionnaires:read");
 
-  // Queries
-  const { data: questionnaire, isLoading: isDetailLoading } = useCompanyQuestionnaireDetailQuery(id, canRead);
-  const { data: responsesList, isLoading: isResponsesLoading } = useCompanyQuestionnaireResponsesQuery(id, canRead);
+  // Manual Fetching States
+  const [questionnaire, setQuestionnaire] = useState<any>(null);
+  const [responses, setResponses] = useState<CompanyQuestionnaireResponse[]>([]);
 
-  const responses = useMemo(() => responsesList || [], [responsesList]);
+  const [isDetailLoading, setIsDetailLoading] = useState(true);
 
   // Selected response for viewing answer details modal
   const [selectedResponse, setSelectedResponse] = useState<CompanyQuestionnaireResponse | null>(null);
+
+  useEffect(() => {
+    if (authLoading || !id || !canRead) return;
+    let isMounted = true;
+
+    const fetchDetailAndResponses = async () => {
+      try {
+        setIsDetailLoading(true);
+        const qRes = await api.get(`/v1/company/questionnaires/${id}`);
+
+        if (!isMounted) return;
+        setQuestionnaire(qRes.data?.data || qRes.data);
+
+        // TODO: Backend belum memiliki endpoint GET /v1/company/questionnaires/{id}/responses
+        // Perlu dibuat endpoint tersebut di backend agar respon siswa bisa ditampilkan.
+        try {
+          const respRes = await api.get(`/v1/company/questionnaires/${id}/responses`);
+          if (isMounted) setResponses(respRes.data?.data || respRes.data || []);
+        } catch {
+          console.warn(`Endpoint /v1/company/questionnaires/${id}/responses belum tersedia di backend.`);
+          if (isMounted) setResponses([]);
+        }
+      } catch (err) {
+        console.error("Gagal mengambil detail kuesioner:", err);
+      } finally {
+        if (isMounted) setIsDetailLoading(false);
+      }
+    };
+
+    fetchDetailAndResponses();
+    return () => { isMounted = false; };
+  }, [authLoading, id, canRead]);
 
   if (authLoading || isDetailLoading) {
     return (
@@ -125,7 +154,7 @@ export default function QuestionnaireDetailPage() {
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {questionnaire.questions?.map((q, idx) => (
+          {questionnaire.questions?.map((q: any, idx: number) => (
             <div key={idx} className="p-4 rounded-xl border border-zinc-200 bg-zinc-50/60 space-y-2">
               <div className="flex items-start justify-between gap-2">
                 <span className="text-xs font-bold font-mono text-zinc-600 bg-zinc-200 px-2 py-0.5 rounded">
@@ -140,7 +169,7 @@ export default function QuestionnaireDetailPage() {
               </p>
               {q.options && q.options.length > 0 && (
                 <div className="text-xs text-zinc-500 pt-1 flex flex-wrap gap-1">
-                  {q.options.map((opt, oIdx) => (
+                  {q.options.map((opt: any, oIdx: number) => (
                     <span key={oIdx} className="bg-white px-2 py-0.5 rounded border border-zinc-200 font-medium">
                       • {opt}
                     </span>
@@ -161,7 +190,7 @@ export default function QuestionnaireDetailPage() {
           </h2>
         </div>
 
-        {isResponsesLoading ? (
+        {isDetailLoading ? (
           <div className="py-12 text-center text-sm text-zinc-500">
             Memuat riwayat pengisian siswa...
           </div>

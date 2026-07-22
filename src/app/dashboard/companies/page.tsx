@@ -5,11 +5,10 @@ import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
-import { useCompaniesQuery } from "@/hooks/queries/useClassQueries";
-import { useDeleteCompanyMutation, useUpdateCompanyQuotaMutation } from "@/hooks/mutations/useCompanyMutations";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
+import Modal from "@/components/ui/Modal";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 import { 
@@ -38,15 +37,12 @@ import {
   MapPin,
   Calendar
 } from "lucide-react";
+import { api } from "@/lib/api";
 
 export default function CompaniesPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-
-  // Mutations
-  const deleteCompanyMutation = useDeleteCompanyMutation();
-  const updateQuotaMutation = useUpdateCompanyQuotaMutation();
 
   const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
 
@@ -124,12 +120,45 @@ export default function CompaniesPage() {
   };
 
   // ==========================================
-  //  TANSTACK QUERY INTEGRATION
+  //  MANUAL FETCHING STATE
   // ==========================================
-  const { 
-    data: companiesResult = { data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } }, 
-    isLoading: isCompaniesLoading 
-  } = useCompaniesQuery(currentPage, perPage, debouncedSearch, filterStatus, !authLoading);
+  const [companiesResult, setCompaniesResult] = useState<any>({
+    data: [],
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 }
+  });
+  const [isCompaniesLoading, setIsCompaniesLoading] = useState(true);
+
+  const fetchCompanies = async () => {
+    if (authLoading) return;
+    try {
+      setIsCompaniesLoading(true);
+      const params: Record<string, unknown> = { page: currentPage, per_page: perPage };
+      if (debouncedSearch.trim()) {
+        params.search = debouncedSearch.trim();
+      }
+      if (filterStatus) {
+        params.partnership_status = filterStatus;
+      }
+      const res = await api.get("/v1/school/companies", { params });
+      setCompaniesResult({
+        data: res.data?.data || [],
+        pagination: {
+          current_page: res.data?.current_page || 1,
+          last_page: res.data?.last_page || 1,
+          total: res.data?.total || 0,
+          per_page: res.data?.per_page || perPage
+        }
+      });
+    } catch (err) {
+      console.error("Gagal mengambil data mitra industri:", err);
+    } finally {
+      setIsCompaniesLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchCompanies();
+  }, [currentPage, perPage, debouncedSearch, filterStatus, authLoading]);
 
   const companiesList = companiesResult.data;
   const pagination = companiesResult.pagination;
@@ -147,8 +176,9 @@ export default function CompaniesPage() {
       showCancel: true,
       onConfirm: async () => {
         try {
-          await deleteCompanyMutation.mutateAsync(targetCompany.id);
+          await api.delete(`/v1/school/companies/${targetCompany.id}`);
           showToast("Berhasil", "Kemitraan perusahaan berhasil dihapus.", "success");
+          fetchCompanies();
         } catch (err: any) {
           console.error("Failed to delete company:", err);
           const errorMsg = err.response?.data?.message || "Gagal menghapus data kemitraan perusahaan.";
@@ -170,25 +200,27 @@ export default function CompaniesPage() {
   };
 
   // Save student quota update
+  const [isSubmittingQuota, setIsSubmittingQuota] = useState(false);
   const handleSaveQuota = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!quotaModal.company) return;
 
     try {
-      await updateQuotaMutation.mutateAsync({
-        id: quotaModal.company.id,
-        quota: quotaModal.quota
+      setIsSubmittingQuota(true);
+      await api.put(`/v1/school/companies/${quotaModal.company.id}`, {
+        student_quota: quotaModal.quota
       });
       showToast("Berhasil", `Kuota penerimaan siswa untuk ${quotaModal.company.name} berhasil diperbarui menjadi ${quotaModal.quota}.`, "success");
       setQuotaModal({ isOpen: false, company: null, quota: 0 });
+      fetchCompanies();
     } catch (err: any) {
       console.error("Failed to update quota:", err);
       const errorMsg = err.response?.data?.message || "Gagal memperbarui kuota penerimaan.";
       showToast("Gagal", errorMsg, "error");
+    } finally {
+      setIsSubmittingQuota(false);
     }
   };
-
-  const isSubmittingQuota = updateQuotaMutation.isPending;
 
   const getStatusBadge = (status?: string) => {
     const st = status || "Pending";
@@ -245,90 +277,79 @@ export default function CompaniesPage() {
       />
 
       {/* Modal Quick Update Kuota */}
-      {quotaModal.isOpen && (
-        <div 
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-in fade-in duration-200" 
-          onClick={() => setQuotaModal({ isOpen: false, company: null, quota: 0 })}
-        >
-          <div 
-            className="w-full max-w-md rounded-lg border border-zinc-200 bg-white p-6 shadow-xl animate-in zoom-in-95 duration-200" 
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="space-y-1.5 pb-4 border-b border-zinc-100">
-              <h2 className="text-base md:text-lg font-bold text-zinc-950 flex items-center gap-2">
-                <Users2 size={20} className="text-zinc-500" />
-                Update Kuota Penerimaan
-              </h2>
-              <p className="text-sm text-zinc-500">
-                Atur kapasitas kuota penempatan siswa PKL untuk <span className="font-semibold text-zinc-800">{quotaModal.company?.name}</span>.
-              </p>
-            </div>
-
-            <form onSubmit={handleSaveQuota} className="space-y-4 pt-4">
-              <div className="space-y-1.5">
-                <label className="text-sm font-bold text-zinc-950">Kuota Penerimaan Siswa</label>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setQuotaModal(prev => ({ ...prev, quota: Math.max(0, prev.quota - 1) }))}
-                    className="h-10 w-10 border border-zinc-200 rounded-md bg-zinc-50 hover:bg-zinc-100 font-bold text-zinc-700 text-lg transition flex items-center justify-center select-none"
-                  >
-                    -
-                  </button>
-                  <input
-                    type="number"
-                    min={0}
-                    value={quotaModal.quota}
-                    onChange={(e) => setQuotaModal(prev => ({ ...prev, quota: Math.max(0, parseInt(e.target.value) || 0) }))}
-                    className="flex-1 h-10 rounded-md border border-zinc-200 px-3 py-2 text-center text-sm text-zinc-900 font-bold outline-none focus:border-zinc-500 transition"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setQuotaModal(prev => ({ ...prev, quota: prev.quota + 1 }))}
-                    className="h-10 w-10 border border-zinc-200 rounded-md bg-zinc-50 hover:bg-zinc-100 font-bold text-zinc-700 text-lg transition flex items-center justify-center select-none"
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-
-              {/* Quick increment buttons */}
-              <div className="flex gap-2">
-                {[5, 10, 25].map(val => (
-                  <button
-                    key={val}
-                    type="button"
-                    onClick={() => setQuotaModal(prev => ({ ...prev, quota: prev.quota + val }))}
-                    className="flex-1 text-xs font-bold text-zinc-600 bg-zinc-50 border border-zinc-200 rounded py-1.5 hover:bg-zinc-100 hover:text-zinc-900 transition cursor-pointer"
-                  >
-                    +{val} Kuota
-                  </button>
-                ))}
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-100">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setQuotaModal({ isOpen: false, company: null, quota: 0 })}
-                  disabled={isSubmittingQuota}
-                >
-                  Batal
-                </Button>
-                <Button
-                  type="submit"
-                  variant="solid"
-                  size="sm"
-                  disabled={isSubmittingQuota}
-                >
-                  {isSubmittingQuota ? "Menyimpan..." : "Simpan Kuota"}
-                </Button>
-              </div>
-            </form>
-          </div>
+      <Modal
+        isOpen={quotaModal.isOpen}
+        onClose={() => setQuotaModal({ isOpen: false, company: null, quota: 0 })}
+        title="Update Kuota Penerimaan"
+        size="md"
+      >
+        <div className="space-y-1.5 pb-2 text-sm text-zinc-500">
+          Atur kapasitas kuota penempatan siswa PKL untuk <span className="font-semibold text-zinc-800">{quotaModal.company?.name}</span>.
         </div>
-      )}
+
+        <form onSubmit={handleSaveQuota} className="space-y-4 pt-2">
+          <div className="space-y-1.5">
+            <label className="text-sm font-bold text-zinc-950">Kuota Penerimaan Siswa</label>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setQuotaModal(prev => ({ ...prev, quota: Math.max(0, prev.quota - 1) }))}
+                className="h-10 w-10 border border-zinc-200 rounded-md bg-zinc-50 hover:bg-zinc-100 font-bold text-zinc-700 text-lg transition flex items-center justify-center select-none"
+              >
+                -
+              </button>
+              <input
+                type="number"
+                min={0}
+                value={quotaModal.quota}
+                onChange={(e) => setQuotaModal(prev => ({ ...prev, quota: Math.max(0, parseInt(e.target.value) || 0) }))}
+                className="flex-1 h-10 rounded-md border border-zinc-200 px-3 py-2 text-center text-sm text-zinc-900 font-bold outline-none focus:border-zinc-500 transition"
+              />
+              <button
+                type="button"
+                onClick={() => setQuotaModal(prev => ({ ...prev, quota: prev.quota + 1 }))}
+                className="h-10 w-10 border border-zinc-200 rounded-md bg-zinc-50 hover:bg-zinc-100 font-bold text-zinc-700 text-lg transition flex items-center justify-center select-none"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          {/* Quick increment buttons */}
+          <div className="flex gap-2">
+            {[5, 10, 25].map(val => (
+              <button
+                key={val}
+                type="button"
+                onClick={() => setQuotaModal(prev => ({ ...prev, quota: prev.quota + val }))}
+                className="flex-1 text-xs font-bold text-zinc-600 bg-zinc-50 border border-zinc-200 rounded py-1.5 hover:bg-zinc-100 hover:text-zinc-900 transition cursor-pointer"
+              >
+                +{val} Kuota
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-100">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setQuotaModal({ isOpen: false, company: null, quota: 0 })}
+              disabled={isSubmittingQuota}
+            >
+              Batal
+            </Button>
+            <Button
+              type="submit"
+              variant="solid"
+              size="sm"
+              disabled={isSubmittingQuota}
+            >
+              {isSubmittingQuota ? "Menyimpan..." : "Simpan Kuota"}
+            </Button>
+          </div>
+        </form>
+      </Modal>
 
       {/* Header Halaman */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -598,104 +619,97 @@ export default function CompaniesPage() {
       </div>
 
       {/* Detail Mitra Perusahaan Modal */}
-      {selectedCompanyDetail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/40 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-lg bg-white rounded-lg border border-zinc-200 shadow-xl overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200 bg-zinc-50">
-              <h2 className="text-base font-bold text-zinc-950">Detail Mitra Industri</h2>
-              <button 
-                onClick={() => setSelectedCompanyDetail(null)}
-                className="text-zinc-400 hover:text-zinc-800 transition cursor-pointer"
-              >
-                <X size={18} />
-              </button>
+      <Modal
+        isOpen={selectedCompanyDetail !== null}
+        onClose={() => setSelectedCompanyDetail(null)}
+        title="Detail Mitra Industri"
+        size="lg"
+      >
+        {selectedCompanyDetail && (
+          <div className="space-y-4 max-h-[70vh] overflow-y-auto">
+            <div className="border-b border-zinc-100 pb-3">
+              <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Nama Perusahaan</span>
+              <h3 className="text-lg font-bold text-zinc-950">{selectedCompanyDetail.name}</h3>
             </div>
-            <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
-              <div className="border-b border-zinc-100 pb-4">
-                <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Nama Perusahaan</span>
-                <h3 className="text-lg font-bold text-zinc-950">{selectedCompanyDetail.name}</h3>
+
+            <div className="grid grid-cols-2 gap-y-3.5 gap-x-4 text-sm">
+              <div>
+                <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Email Kantor Pusat</span>
+                <span className="font-semibold text-zinc-800 font-mono truncate block" title={selectedCompanyDetail.email}>
+                  {selectedCompanyDetail.email || "-"}
+                </span>
+              </div>
+              <div>
+                <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Situs Web Resmi</span>
+                {selectedCompanyDetail.website ? (
+                  <a 
+                    href={selectedCompanyDetail.website.startsWith("http") ? selectedCompanyDetail.website : `https://${selectedCompanyDetail.website}`} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="font-semibold text-zinc-800 hover:underline flex items-center gap-1 mt-0.5"
+                  >
+                    <Globe size={13} className="text-zinc-400" />
+                    {selectedCompanyDetail.website}
+                  </a>
+                ) : (
+                  <span className="text-zinc-400 italic mt-0.5 block">-</span>
+                )}
               </div>
 
-              <div className="grid grid-cols-2 gap-y-3.5 gap-x-4 text-sm">
-                <div>
-                  <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Email Kantor Pusat</span>
-                  <span className="font-semibold text-zinc-800 font-mono truncate block" title={selectedCompanyDetail.email}>
-                    {selectedCompanyDetail.email || "-"}
-                  </span>
-                </div>
-                <div>
-                  <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Situs Web Resmi</span>
-                  {selectedCompanyDetail.website ? (
-                    <a 
-                      href={selectedCompanyDetail.website.startsWith("http") ? selectedCompanyDetail.website : `https://${selectedCompanyDetail.website}`} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="font-semibold text-zinc-800 hover:underline flex items-center gap-1 mt-0.5"
-                    >
-                      <Globe size={13} className="text-zinc-400" />
-                      {selectedCompanyDetail.website}
-                    </a>
-                  ) : (
-                    <span className="text-zinc-400 italic mt-0.5 block">-</span>
-                  )}
-                </div>
-
-                <div>
-                  <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Kuota Penerimaan</span>
-                  <span className="font-bold text-zinc-800 text-sm block mt-0.5">
-                    {selectedCompanyDetail.student_quota} Siswa ({selectedCompanyDetail.quota_remaining ?? selectedCompanyDetail.student_quota} Tersisa)
-                  </span>
-                </div>
-                <div>
-                  <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Status Kemitraan</span>
-                  <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 mt-1 text-xs font-bold border ${getStatusBadge(selectedCompanyDetail.partnership_status)}`}>
-                    {getStatusLabel(selectedCompanyDetail.partnership_status)}
-                  </span>
-                </div>
-
-                {selectedCompanyDetail.branches && selectedCompanyDetail.branches.length > 0 && (
-                  <div className="col-span-2 border-t border-zinc-100 pt-3">
-                    <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Cabang Perusahaan ({selectedCompanyDetail.branches.length})</span>
-                    <div className="space-y-1.5 max-h-32 overflow-y-auto pr-1">
-                      {selectedCompanyDetail.branches.map((b: any) => (
-                        <div key={b.id} className="p-2 bg-zinc-50 border border-zinc-200 rounded flex justify-between items-center text-xs">
-                          <span className="font-bold text-zinc-800">{b.name}</span>
-                          <span className="text-zinc-500 font-mono">{b.address || "Tidak ada detail alamat"}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {selectedCompanyDetail.supervisors && selectedCompanyDetail.supervisors.length > 0 && (
-                  <div className="col-span-2 border-t border-zinc-100 pt-3">
-                    <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Pembimbing Lapangan (DUDI) ({selectedCompanyDetail.supervisors.length})</span>
-                    <div className="space-y-1.5 max-h-32 overflow-y-auto pr-1">
-                      {selectedCompanyDetail.supervisors.map((s: any) => (
-                        <div key={s.id} className="p-2 bg-zinc-50 border border-zinc-200 rounded flex justify-between items-center text-xs">
-                          <span className="font-bold text-zinc-800">{s.full_name || s.user?.full_name || "Pembimbing"}</span>
-                          <span className="text-zinc-500 font-mono">{s.position || "Staff"}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
+              <div>
+                <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Kuota Penerimaan</span>
+                <span className="font-bold text-zinc-800 text-sm block mt-0.5">
+                  {selectedCompanyDetail.student_quota} Siswa ({selectedCompanyDetail.quota_remaining ?? selectedCompanyDetail.student_quota} Tersisa)
+                </span>
               </div>
+              <div>
+                <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Status Kemitraan</span>
+                <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 mt-1 text-xs font-bold border ${getStatusBadge(selectedCompanyDetail.partnership_status)}`}>
+                  {getStatusLabel(selectedCompanyDetail.partnership_status)}
+                </span>
+              </div>
+
+              {selectedCompanyDetail.branches && selectedCompanyDetail.branches.length > 0 && (
+                <div className="col-span-2 border-t border-zinc-100 pt-3">
+                  <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Cabang Perusahaan ({selectedCompanyDetail.branches.length})</span>
+                  <div className="space-y-1.5 max-h-32 overflow-y-auto pr-1">
+                    {selectedCompanyDetail.branches.map((b: any) => (
+                      <div key={b.id} className="p-2 bg-zinc-50 border border-zinc-200 rounded flex justify-between items-center text-xs">
+                        <span className="font-bold text-zinc-800">{b.name}</span>
+                        <span className="text-zinc-500 font-mono">{b.address || "Tidak ada detail alamat"}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {selectedCompanyDetail.supervisors && selectedCompanyDetail.supervisors.length > 0 && (
+                <div className="col-span-2 border-t border-zinc-100 pt-3">
+                  <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Pembimbing Lapangan (DUDI) ({selectedCompanyDetail.supervisors.length})</span>
+                  <div className="space-y-1.5 max-h-32 overflow-y-auto pr-1">
+                    {selectedCompanyDetail.supervisors.map((s: any) => (
+                      <div key={s.id} className="p-2 bg-zinc-50 border border-zinc-200 rounded flex justify-between items-center text-xs">
+                        <span className="font-bold text-zinc-800">{s.full_name || s.user?.full_name || "Pembimbing"}</span>
+                        <span className="text-zinc-500 font-mono">{s.position || "Staff"}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
-            <div className="flex items-center justify-end px-5 py-4 border-t border-zinc-100 bg-zinc-50">
+
+            <div className="flex items-center justify-end pt-4 border-t border-zinc-100">
               <Button 
                 variant="outline" 
                 size="sm" 
                 onClick={() => setSelectedCompanyDetail(null)}
-                className="cursor-pointer"
               >
                 Tutup
               </Button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
 
     </div>
   );

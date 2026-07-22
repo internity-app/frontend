@@ -5,7 +5,6 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useParams } from "next/navigation";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
@@ -17,7 +16,6 @@ export default function EditClassPage() {
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const params = useParams();
-  const queryClient = useQueryClient();
   const classId = params.id as string;
 
   // Form States
@@ -57,72 +55,70 @@ export default function EditClassPage() {
   };
 
   // ==========================================
-  //  TANSTACK QUERY INTEGRATION
+  //  MANUAL FETCHING STATE
   // ==========================================
+  const [majors, setMajors] = useState<any[]>([]);
+  const [supervisors, setSupervisors] = useState<any[]>([]);
+  const [targetClass, setTargetClass] = useState<any>(null);
+  const [classesListForRelation, setClassesListForRelation] = useState<any[]>([]);
 
-  // 1. Fetch all majors for dropdown (cached)
-  const { data: majors = [], isLoading: isMajorsLoading } = useQuery({
-    queryKey: ["allMajors"],
-    queryFn: async () => {
-      const res = await api.get("/v1/school/majors", {
-        params: { per_page: 100 }
-      });
-      return res.data.data || [];
-    },
-    enabled: !authLoading
-  });
+  const [isMajorsLoading, setIsMajorsLoading] = useState(true);
+  const [isSupervisorsLoading, setIsSupervisorsLoading] = useState(true);
+  const [isClassLoading, setIsClassLoading] = useState(true);
 
-  // 2. Fetch all school supervisors (teachers) for homeroom dropdown (cached)
-  const { data: supervisors = [], isLoading: isSupervisorsLoading } = useQuery({
-    queryKey: ["allSupervisors"],
-    queryFn: async () => {
-      const res = await api.get("/v1/school/supervisors", {
-        params: { per_page: 100 }
-      });
-      return res.data.data || [];
-    },
-    enabled: !authLoading
-  });
-
-  // 3. Fetch specific class detail
-  const { data: targetClass = null, isLoading: isClassLoading } = useQuery({
-    queryKey: ["classDetail", classId],
-    queryFn: async () => {
-      if (!classId) return null;
-      const res = await api.get(`/v1/school/classes/${classId}`);
-      return res.data || null;
-    },
-    enabled: !authLoading && !!classId
-  });
-
-  // 4. Fetch classes list to get loaded relations as fallback
-  const { data: classesListForRelation = [] } = useQuery({
-    queryKey: ["classesForRelation"],
-    queryFn: async () => {
-      const res = await api.get("/v1/school/classes", {
-        params: { per_page: 500 }
-      });
-      return res.data?.data || res.data || [];
-    },
-    enabled: !authLoading
-  });
-
-  // Sync form states from class query data
   useEffect(() => {
-    if (targetClass) {
-      setLevel(String(targetClass.level || ""));
-      setName(targetClass.name || "");
-      
-      const foundClass = classesListForRelation.find((c: any) => String(c.id) === String(classId));
-      if (foundClass) {
-        setMajorId(foundClass.major?.id ? String(foundClass.major.id) : "");
-        setHomeroomTeacherId(foundClass.homeroom_teacher?.id ? String(foundClass.homeroom_teacher.id) : "");
-      } else {
-        setMajorId(targetClass.major?.id ? String(targetClass.major.id) : "");
-        setHomeroomTeacherId(targetClass.homeroom_teacher?.id ? String(targetClass.homeroom_teacher.id) : "");
+    if (authLoading || !classId) return;
+    let isMounted = true;
+    const fetchMetadataAndClass = async () => {
+      try {
+        setIsMajorsLoading(true);
+        setIsSupervisorsLoading(true);
+        setIsClassLoading(true);
+
+        const [majorsRes, supervisorsRes, classRes, relationClassesRes] = await Promise.all([
+          api.get("/v1/school/majors", { params: { per_page: 100 } }),
+          api.get("/v1/school/supervisors", { params: { per_page: 1000 } }),
+          api.get(`/v1/school/classes/${classId}`),
+          api.get("/v1/school/classes", { params: { per_page: 500 } })
+        ]);
+
+        if (!isMounted) return;
+
+        setMajors(majorsRes.data?.data?.data || majorsRes.data?.data || []);
+        setSupervisors(supervisorsRes.data?.data || []);
+        
+        const resolvedClass = classRes.data || null;
+        setTargetClass(resolvedClass);
+
+        const relationClasses = relationClassesRes.data?.data?.data || relationClassesRes.data?.data || [];
+        setClassesListForRelation(relationClasses);
+
+        if (resolvedClass) {
+          setLevel(String(resolvedClass.level || ""));
+          setName(resolvedClass.name || "");
+          
+          const foundClass = relationClasses.find((c: any) => String(c.id) === String(classId));
+          if (foundClass) {
+            setMajorId(foundClass.major?.id ? String(foundClass.major.id) : "");
+            setHomeroomTeacherId(foundClass.homeroom_teacher?.id ? String(foundClass.homeroom_teacher.id) : "");
+          } else {
+            setMajorId(resolvedClass.major?.id ? String(resolvedClass.major.id) : "");
+            setHomeroomTeacherId(resolvedClass.homeroom_teacher?.id ? String(resolvedClass.homeroom_teacher.id) : "");
+          }
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (isMounted) {
+          setIsMajorsLoading(false);
+          setIsSupervisorsLoading(false);
+          setIsClassLoading(false);
+        }
       }
-    }
-  }, [targetClass, classesListForRelation, classId]);
+    };
+    fetchMetadataAndClass();
+    return () => { isMounted = false; };
+  }, [classId, authLoading]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -153,11 +149,6 @@ export default function EditClassPage() {
       
       showToast("Kelas Diperbarui", `Kelompok kelas '${name}' berhasil disimpan.`, "success");
       
-      // Invalidate classes list & detail query cache
-      queryClient.invalidateQueries({ queryKey: ["classes"] });
-      queryClient.invalidateQueries({ queryKey: ["classDetail", classId] });
-      queryClient.invalidateQueries({ queryKey: ["allClassesGlobal"] });
-
       // Redirect back after short delay
       setTimeout(() => {
         router.push("/dashboard/major-class");

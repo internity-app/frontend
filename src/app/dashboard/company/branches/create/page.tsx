@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useCreateBranchMutation } from "@/hooks/mutations/useCompanyMutations";
+import { api } from "@/lib/api";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
@@ -24,9 +24,6 @@ export default function CreateBranchPage() {
     ? Number(queryCompanyId)
     : (user?.profile?.company_id as number | undefined);
 
-  // React Query mutation
-  const createBranchMutation = useCreateBranchMutation(companyId);
-
   // Form states
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
@@ -34,6 +31,8 @@ export default function CreateBranchPage() {
   const [longitude, setLongitude] = useState("");
   const [radius, setRadius] = useState<number | "">("");
   const [holidayPolicy, setHolidayPolicy] = useState("AllHolidays");
+
+  const [isSaving, setIsSaving] = useState(false);
 
   const [toast, setToast] = useState({ 
     open: false, 
@@ -81,6 +80,7 @@ export default function CreateBranchPage() {
     }
 
     try {
+      setIsSaving(true);
       const payload: any = {
         company_id: companyId,
         name: name.trim(),
@@ -92,10 +92,11 @@ export default function CreateBranchPage() {
       if (longitude) payload.longitude = Number(longitude);
       if (radius !== "") payload.geofence_radius = Number(radius);
 
-      const newBranch = await createBranchMutation.mutateAsync(payload);
+      const res = await api.post("/v1/company/branches", payload);
+      const newBranch = res.data?.data || res.data;
 
       if (typeof window !== "undefined") {
-        sessionStorage.setItem("alert_message_success", `Kantor cabang '${newBranch.name}' dan titik geofence berhasil didaftarkan.`);
+        sessionStorage.setItem("alert_message_success", `Kantor cabang '${newBranch.name || name}' dan titik geofence berhasil didaftarkan.`);
       }
       
       router.push(isSchoolManagement ? `/dashboard/company/branches?company_id=${companyId}` : "/dashboard/company/branches");
@@ -106,10 +107,10 @@ export default function CreateBranchPage() {
         ? Object.values(validationErrors).flat().join("\n")
         : (err.response?.data?.message || "Terjadi kesalahan saat mendaftarkan cabang.");
       showToast("Gagal Menyimpan", errorText, "error");
+    } finally {
+      setIsSaving(false);
     }
   };
-
-  const isSaving = createBranchMutation.isPending;
 
   if (authLoading) {
     return (

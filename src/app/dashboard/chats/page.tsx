@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
 import { 
   MessageSquare, 
   Plus, 
@@ -20,26 +19,15 @@ import {
   AlertCircle
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { 
-  useChatRoomsQuery, 
-  useChatMessagesQuery 
-} from "@/hooks/queries/useChatQueries";
-import { 
-  useCreatePrivateRoomMutation, 
-  useSendMessageMutation 
-} from "@/hooks/mutations/useChatMutations";
-import { useAllUsersQuery } from "@/hooks/queries/useUserQueries";
-import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
+import { api } from "@/lib/api";
 import { getEcho } from "@/lib/echo";
 import { getStorageUrl } from "@/lib/utils";
-import { QUERY_KEYS } from "@/constants/queryKeys";
 import { ChatRoom, ChatMessage, ChatMember, User } from "@/types";
 import NewChatModal from "./_components/NewChatModal";
 import ChatSidebar from "./_components/ChatSidebar";
 import ChatWindow from "./_components/ChatWindow";
 
 export default function ChatsPage() {
-  const queryClient = useQueryClient();
   const router = useRouter();
   const { user: currentUser, hasRole, isLoading: authLoading } = useAuth();
 
@@ -75,39 +63,123 @@ export default function ChatsPage() {
   const [isNewChatModalOpen, setIsNewChatModalOpen] = useState(false);
   const [contactSearchQuery, setContactSearchQuery] = useState("");
   const [isWsActive, setIsWsActive] = useState(false);
+
+  const [isCreating, setIsCreating] = useState(false);
+  const [isSendingMessage, setIsSendingMessage] = useState(false);
   
   // Scroll reference for chat feed
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Queries
-  const { 
-    data: roomsData, 
-    isLoading: isLoadingRooms 
-  } = useChatRoomsQuery(1, 100, {
-    refetchInterval: isWsActive ? 30000 : 5000 // slower fallback if WS is active
-  });
+  // ==========================================
+  //  MANUAL FETCHING STATE
+  // ==========================================
+  const [roomsData, setRoomsData] = useState<{ data: ChatRoom[]; meta: any }>({ data: [], meta: {} });
+  const [isLoadingRooms, setIsLoadingRooms] = useState(true);
 
-  const { 
-    data: messagesData, 
-    isLoading: isLoadingMessages 
-  } = useChatMessagesQuery(activeRoomId, 1, 50, {
-    refetchInterval: isWsActive ? false : 5000,
-    enabled: activeRoomId !== null
-  });
+  const [messagesData, setMessagesData] = useState<{ data: ChatMessage[]; meta: any }>({ data: [], meta: {} });
+  const [isLoadingMessages, setIsLoadingMessages] = useState(false);
 
-  const { 
-    data: allUsers, 
-    isLoading: isLoadingUsers 
-  } = useAllUsersQuery(isNewChatModalOpen);
+  const [allUsers, setAllUsers] = useState<User[]>([]);
+  const [isLoadingUsers, setIsLoadingUsers] = useState(false);
 
-  const {
-    data: placementsData
-  } = usePlacementsQuery(1, 1000, "", "", "", "", "", isNewChatModalOpen);
+  const [placementsData, setPlacementsData] = useState<any>({ data: [] });
 
-  // Mutations
-  const createPrivateRoomMutation = useCreatePrivateRoomMutation();
-  const sendMessageMutation = useSendMessageMutation();
+  // 1. Fetch Chat Rooms
+  const fetchRooms = async () => {
+    if (authLoading || !currentUser) return;
+    try {
+      const res = await api.get("/v1/chats/rooms", {
+        params: { page: 1, per_page: 100 },
+      });
+      const responseData = res.data?.data || res.data || {};
+      const data: ChatRoom[] = responseData.data || [];
+      const meta = {
+        current_page: responseData.current_page || 1,
+        last_page: responseData.last_page || 1,
+        total: responseData.total || 0,
+        per_page: responseData.per_page || 100,
+      };
+      setRoomsData({ data, meta });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsLoadingRooms(false);
+    }
+  };
+
+  // 2. Fetch Messages for active room
+  const fetchMessages = async (roomId: number) => {
+    if (!roomId) return;
+    try {
+      const res = await api.get(`/v1/chats/rooms/${roomId}/messages`, {
+        params: { page: 1, per_page: 50 },
+      });
+      const responseData = res.data?.data || res.data || {};
+      const data: ChatMessage[] = responseData.data || [];
+      const meta = {
+        current_page: responseData.current_page || 1,
+        last_page: responseData.last_page || 1,
+        total: responseData.total || 0,
+        per_page: responseData.per_page || 50,
+      };
+      setMessagesData({ data, meta });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsLoadingMessages(false);
+    }
+  };
+
+  // Initial fetch and polling for rooms
+  useEffect(() => {
+    fetchRooms();
+    const interval = setInterval(() => {
+      fetchRooms();
+    }, isWsActive ? 30000 : 5000);
+    return () => clearInterval(interval);
+  }, [authLoading, currentUser, isWsActive]);
+
+  // Initial fetch and polling for active room messages
+  useEffect(() => {
+    if (!activeRoomId) return;
+    setIsLoadingMessages(true);
+    fetchMessages(activeRoomId);
+
+    if (!isWsActive) {
+      const interval = setInterval(() => {
+        fetchMessages(activeRoomId);
+      }, 5000);
+      return () => clearInterval(interval);
+    }
+  }, [activeRoomId, isWsActive]);
+
+  // Fetch users & placements when new chat modal opens
+  useEffect(() => {
+    if (!isNewChatModalOpen) return;
+    let isMounted = true;
+
+    const fetchContacts = async () => {
+      try {
+        setIsLoadingUsers(true);
+        const [usersRes, placementsRes] = await Promise.all([
+          api.get("/v1/system/users", { params: { per_page: 1000 } }),
+          api.get("/v1/school/placements", { params: { page: 1, per_page: 1000 } })
+        ]);
+        if (!isMounted) return;
+        setAllUsers(usersRes.data?.data || usersRes.data || []);
+        const pData = placementsRes.data?.data || placementsRes.data || [];
+        setPlacementsData({ data: Array.isArray(pData) ? pData : pData.data || [] });
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (isMounted) setIsLoadingUsers(false);
+      }
+    };
+
+    fetchContacts();
+    return () => { isMounted = false; };
+  }, [isNewChatModalOpen]);
 
   // Initialize Laravel Echo WebSocket listener
   useEffect(() => {
@@ -129,19 +201,18 @@ export default function ChatsPage() {
     // Subscribing to the private channel defined in Laravel
     const channel = echo.private(`chat.room.${activeRoomId}`)
       .listen(".App.Events.MessageSent", (e: any) => {
-        // Optimistically update / invalidate cache on message arrival
-        queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.CHAT_MESSAGES, activeRoomId] });
-        queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.CHAT_ROOMS] });
+        fetchMessages(activeRoomId);
+        fetchRooms();
       })
       .listen("MessageSent", (e: any) => {
-        queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.CHAT_MESSAGES, activeRoomId] });
-        queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.CHAT_ROOMS] });
+        fetchMessages(activeRoomId);
+        fetchRooms();
       });
 
     return () => {
       echo.leave(`chat.room.${activeRoomId}`);
     };
-  }, [activeRoomId, queryClient]);
+  }, [activeRoomId]);
 
   // Auto scroll to bottom when messages update
   useEffect(() => {
@@ -171,16 +242,16 @@ export default function ChatsPage() {
     if (!allUsers) return [];
     const placements = placementsData?.data || [];
 
-    const hasRole = (roleName: string) => {
+    const checkRole = (roleName: string) => {
       return currentUser?.roles?.some((r: any) => {
         const name = typeof r === "string" ? r : r.name;
         return name?.toLowerCase() === roleName.toLowerCase();
       });
     };
 
-    const isStudent = hasRole("Siswa");
-    const isSchoolSupervisor = hasRole("Pembimbing Sekolah");
-    const isCompanySupervisor = hasRole("Pembimbing Perusahaan") || hasRole("Mitra Perusahaan") || hasRole("Admin Perusahaan");
+    const isStudent = checkRole("Siswa");
+    const isSchoolSupervisor = checkRole("Pembimbing Sekolah");
+    const isCompanySupervisor = checkRole("Pembimbing Perusahaan") || checkRole("Mitra Perusahaan") || checkRole("Admin Perusahaan");
 
     return allUsers.filter((u: User) => {
       // Exclude self
@@ -275,14 +346,23 @@ export default function ChatsPage() {
   };
 
   // Start new private room chat
-  const handleStartChat = (recipientId: number) => {
-    createPrivateRoomMutation.mutate(recipientId, {
-      onSuccess: (room: ChatRoom) => {
-        setActiveRoomId(room.id);
-        setIsNewChatModalOpen(false);
-        setContactSearchQuery("");
-      }
-    });
+  const handleStartChat = async (recipientId: number) => {
+    try {
+      setIsCreating(true);
+      const res = await api.post("/v1/chats/rooms/private", {
+        recipient_id: recipientId,
+      });
+      const room: ChatRoom = res.data?.data || res.data;
+      setActiveRoomId(room.id);
+      setIsNewChatModalOpen(false);
+      setContactSearchQuery("");
+      fetchRooms();
+    } catch (err) {
+      console.error(err);
+      alert("Gagal membuat percakapan.");
+    } finally {
+      setIsCreating(false);
+    }
   };
 
   // File URL parser helper
@@ -322,17 +402,23 @@ export default function ChatsPage() {
     setMessageText("");
     setSelectedFile(null);
 
-    sendMessageMutation.mutate(
-      { roomId: activeRoomId, payload: formData },
-      {
-        onError: () => {
-          // Restore inputs if sending failed
-          setMessageText(prevText);
-          setSelectedFile(prevFile);
-          alert("Gagal mengirim pesan. Silakan coba lagi.");
-        }
-      }
-    );
+    try {
+      setIsSendingMessage(true);
+      await api.post(`/v1/chats/rooms/${activeRoomId}/messages`, formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+      fetchMessages(activeRoomId);
+      fetchRooms();
+    } catch (err) {
+      console.error(err);
+      setMessageText(prevText);
+      setSelectedFile(prevFile);
+      alert("Gagal mengirim pesan. Silakan coba lagi.");
+    } finally {
+      setIsSendingMessage(false);
+    }
   };
 
   // Render role type badge
@@ -414,7 +500,7 @@ export default function ChatsPage() {
         handleFileChange={handleFileChange}
         messageText={messageText}
         setMessageText={setMessageText}
-        isSendingMessage={sendMessageMutation.isPending}
+        isSendingMessage={isSendingMessage}
         renderRoleBadge={renderRoleBadge}
       />
 
@@ -427,7 +513,7 @@ export default function ChatsPage() {
         isLoadingUsers={isLoadingUsers}
         filteredContacts={filteredContacts}
         onStartChat={handleStartChat}
-        isCreating={createPrivateRoomMutation.isPending}
+        isCreating={isCreating}
         renderRoleBadge={renderRoleBadge}
       />
     </div>

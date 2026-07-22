@@ -4,17 +4,9 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
-import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { useDebounce } from "@/hooks/useDebounce";
 import { api } from "@/lib/api";
 
-// Import Custom Hooks
-import { 
-  useWeeklyApprovalsQuery, 
-  useWeeklyApprovalDetailQuery 
-} from "@/hooks/queries/useWeeklyApprovalQueries";
-import { useSignWeeklyApprovalMutation } from "@/hooks/mutations/useWeeklyApprovalMutations";
-import { useAllMajorsQuery, useAllClassesQuery } from "@/hooks/queries/useClassQueries";
 import { WeeklyDetailModal } from "./_components/WeeklyDetailModal";
 import { WeeklyVerifyModal } from "./_components/WeeklyVerifyModal";
 
@@ -61,7 +53,6 @@ export default function ValidateWeeklyPage() {
   const { user, hasRole, hasPermission, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-  const queryClient = useQueryClient();
 
   // Filters State
   const [searchQuery, setSearchQuery] = useState("");
@@ -77,11 +68,6 @@ export default function ValidateWeeklyPage() {
   const [selectedApproval, setSelectedApproval] = useState<any>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
-
-
-  
-  // Verify mutation
-  const signMutation = useSignWeeklyApprovalMutation();
 
   const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
     setToast({ open: true, title, msg, type });
@@ -107,10 +93,102 @@ export default function ValidateWeeklyPage() {
     }
   }, [authLoading, hasReadPermission, router]);
 
-  // Fetch static data (Majors, Classes) using TanStack Query
-  const { data: allMajors = [] } = useAllMajorsQuery(!authLoading);
-  const { data: allClassesResult } = useAllClassesQuery(!authLoading);
-  const allClasses = allClassesResult?.data || allClassesResult || [];
+  // Resolve company ID
+  const userCompanyId = user?.profile?.company_id || (user as any)?.companySupervisor?.company_id || null;
+
+  // ==========================================
+  //  MANUAL FETCHING STATE
+  // ==========================================
+  const [allMajors, setAllMajors] = useState<any[]>([]);
+  const [allClasses, setAllClasses] = useState<any[]>([]);
+  
+  const [schoolPlacements, setSchoolPlacements] = useState<any[]>([]);
+  const [companyPlacements, setCompanyPlacements] = useState<any[]>([]);
+  const [isPlacementsLoading, setIsPlacementsLoading] = useState(true);
+
+  const [approvalsData, setApprovalsData] = useState<any>({
+    data: [],
+    meta: { current_page: 1, last_page: 1, total: 0, per_page: 15 }
+  });
+  const [isApprovalsLoading, setIsApprovalsLoading] = useState(true);
+
+  // 1. Fetch metadata and placements
+  useEffect(() => {
+    if (authLoading || !hasReadPermission) return;
+    let isMounted = true;
+    
+    const fetchStaticAndPlacements = async () => {
+      try {
+        setIsPlacementsLoading(true);
+        const [majorsRes, classesRes] = await Promise.all([
+          api.get("/v1/school/majors", { params: { per_page: 100 } }),
+          api.get("/v1/school/classes", { params: { per_page: 500 } })
+        ]);
+
+        if (!isMounted) return;
+        setAllMajors(majorsRes.data?.data?.data || majorsRes.data?.data || []);
+        const classList = classesRes.data?.data?.data || classesRes.data?.data || [];
+        setAllClasses(classList);
+
+        if (isCompanyUser) {
+          if (userCompanyId) {
+            const res = await api.get("/v1/company/allocations", {
+              params: { status: "Active", per_page: 1000, company_id: userCompanyId }
+            });
+            if (isMounted) setCompanyPlacements(res.data?.data || res.data || []);
+          }
+        } else {
+          const res = await api.get("/v1/school/placements", {
+            params: { status: "Active", per_page: 1000 }
+          });
+          if (isMounted) setSchoolPlacements(res.data?.data || res.data || []);
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (isMounted) {
+          setIsPlacementsLoading(false);
+        }
+      }
+    };
+
+    fetchStaticAndPlacements();
+    return () => { isMounted = false; };
+  }, [authLoading, hasReadPermission, isCompanyUser, userCompanyId]);
+
+  // 2. Fetch weekly approvals
+  const fetchWeeklyApprovals = async () => {
+    if (authLoading || !hasReadPermission) return;
+    try {
+      setIsApprovalsLoading(true);
+      const params: any = {
+        page: currentPage,
+        per_page: 15
+      };
+      if (selectedClassId) params.class_id = selectedClassId;
+      if (selectedMajorId) params.major_id = selectedMajorId;
+      if (schoolStatus) params.school_status = schoolStatus;
+      if (companyStatus) params.company_status = companyStatus;
+      if (isCompanyUser && userCompanyId) {
+        params.company_id = userCompanyId;
+      }
+
+      const res = await api.get("/v1/student/weekly-approvals", { params });
+      
+      const responseData = res.data?.data || res.data || {};
+      const data = responseData.data || [];
+      const meta = responseData.meta || { current_page: 1, last_page: 1, total: 0, per_page: 15 };
+      setApprovalsData({ data, meta });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsApprovalsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchWeeklyApprovals();
+  }, [currentPage, selectedClassId, selectedMajorId, schoolStatus, companyStatus, userCompanyId, authLoading, hasReadPermission, isCompanyUser]);
 
   // Filter classes based on selected major
   const filteredClassesList = useMemo(() => {
@@ -118,60 +196,9 @@ export default function ValidateWeeklyPage() {
     return allClasses.filter((c: any) => String(c.major?.id) === selectedMajorId);
   }, [allClasses, selectedMajorId]);
 
-  // Resolve company ID
-  const userCompanyId = user?.profile?.company_id || (user as any)?.companySupervisor?.company_id || null;
-
-  // -------------------------------------------------------------
-  //  CLIENT-SIDE JOIN: FETCH ALL ACTIVE PLACEMENTS
-  // -------------------------------------------------------------
-  const { data: schoolPlacements = [], isLoading: isSchoolPlacementsLoading } = useQuery({
-    queryKey: ["schoolPlacementsAllForWeekly"],
-    queryFn: async () => {
-      const res = await api.get("/v1/school/placements", {
-        params: { status: "Active", per_page: 1000 }
-      });
-      return res.data?.data || res.data || [];
-    },
-    enabled: !authLoading && !isCompanyUser && hasReadPermission
-  });
-
-  const { data: companyPlacements = [], isLoading: isCompanyPlacementsLoading } = useQuery({
-    queryKey: ["companyPlacementsAllForWeekly", userCompanyId],
-    queryFn: async () => {
-      const res = await api.get("/v1/company/allocations", {
-        params: { status: "Active", per_page: 1000, company_id: userCompanyId }
-      });
-      return res.data?.data || res.data || [];
-    },
-    enabled: !authLoading && isCompanyUser && !!userCompanyId && hasReadPermission
-  });
-
   const activePlacements = useMemo(() => {
     return isCompanyUser ? companyPlacements : schoolPlacements;
   }, [isCompanyUser, companyPlacements, schoolPlacements]);
-
-  // Fetch Weekly Approvals
-  const apiFilters = useMemo(() => {
-    const filters: any = {};
-    if (selectedClassId) filters.class_id = selectedClassId;
-    if (selectedMajorId) filters.major_id = selectedMajorId;
-    if (schoolStatus) filters.school_status = schoolStatus;
-    if (companyStatus) filters.company_status = companyStatus;
-    if (isCompanyUser && userCompanyId) {
-      filters.company_id = userCompanyId;
-    }
-    return filters;
-  }, [selectedClassId, selectedMajorId, schoolStatus, companyStatus, isCompanyUser, userCompanyId]);
-
-  const { 
-    data: approvalsData = { data: [], meta: { current_page: 1, last_page: 1, total: 0, per_page: 15 } }, 
-    isLoading: isApprovalsLoading 
-  } = useWeeklyApprovalsQuery(
-    apiFilters,
-    currentPage,
-    15,
-    !authLoading && hasReadPermission
-  );
 
   const rawApprovals = approvalsData.data;
   const pagination = approvalsData.meta;
@@ -386,7 +413,7 @@ export default function ValidateWeeklyPage() {
 
       {/* Approvals Table */}
       <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
-        {(isApprovalsLoading || isSchoolPlacementsLoading || isCompanyPlacementsLoading) && (
+        {(isApprovalsLoading || isPlacementsLoading) && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[1px] transition-all">
             <RefreshCw size={24} className="text-zinc-500 animate-spin" />
           </div>
@@ -518,7 +545,7 @@ export default function ValidateWeeklyPage() {
         selectedApproval={selectedApproval}
         getWeekDateRange={getWeekDateRange}
         isCompanyUser={isCompanyUser}
-        signMutation={signMutation}
+        onSuccess={fetchWeeklyApprovals}
         showToast={showToast}
       />
 

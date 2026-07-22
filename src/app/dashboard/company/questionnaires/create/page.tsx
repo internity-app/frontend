@@ -1,10 +1,9 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { useCreateCompanyQuestionnaireMutation } from "@/hooks/mutations/useQuestionnaireMutations";
-import { useCompaniesQuery } from "@/hooks/queries/useClassQueries";
+import { api } from "@/lib/api";
 import { useAlertModal } from "@/hooks/useAlertModal";
 
 import Button from "@/components/ui/Button";
@@ -39,9 +38,28 @@ export default function CreateCompanyQuestionnairePage() {
   const isSuperAdmin = useMemo(() => hasRole("Super Admin"), [hasRole]);
   const canCreate = isSuperAdmin || hasPermission("questionnaires:create");
 
-  // Companies Query (for Super Admin)
-  const { data: companiesData } = useCompaniesQuery(1, 1000, "", "", isSuperAdmin);
-  const companiesList = useMemo(() => companiesData?.data || [], [companiesData]);
+  // Companies (for Super Admin)
+  const [companiesList, setCompaniesList] = useState<any[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (authLoading || !isSuperAdmin) return;
+    let isMounted = true;
+
+    const fetchCompanies = async () => {
+      try {
+        const res = await api.get("/v1/school/companies", { params: { per_page: 1000 } });
+        if (isMounted) {
+          setCompaniesList(res.data?.data?.data || res.data?.data || []);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    fetchCompanies();
+    return () => { isMounted = false; };
+  }, [isSuperAdmin, authLoading]);
 
   // Form State
   const [selectedCompanyId, setSelectedCompanyId] = useState<string>("");
@@ -52,8 +70,6 @@ export default function CreateCompanyQuestionnairePage() {
   const [questions, setQuestions] = useState<QuestionInput[]>([
     { question_text: "", type: "Essay", options: [""], is_required: true }
   ]);
-
-  const createMutation = useCreateCompanyQuestionnaireMutation();
 
   // Handlers for questions array
   const handleAddQuestion = () => {
@@ -135,6 +151,7 @@ export default function CreateCompanyQuestionnairePage() {
     }
 
     try {
+      setIsSubmitting(true);
       const payload = {
         company_id: selectedCompanyId ? Number(selectedCompanyId) : undefined,
         title: title.trim(),
@@ -147,7 +164,7 @@ export default function CreateCompanyQuestionnairePage() {
         }))
       };
 
-      await createMutation.mutateAsync(payload);
+      await api.post("/v1/company/questionnaires", payload);
       showAlert({
         title: "Berhasil",
         message: "Formulir kuesioner perusahaan berhasil dibuat.",
@@ -159,6 +176,8 @@ export default function CreateCompanyQuestionnairePage() {
     } catch (err: any) {
       const errMsg = err?.response?.data?.message || err?.message || "Gagal membuat kuesioner.";
       showAlert({ title: "Gagal Simpan", message: errMsg, variant: "danger" });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -391,11 +410,11 @@ export default function CreateCompanyQuestionnairePage() {
             type="submit"
             variant="solid"
             size="sm"
-            disabled={createMutation.isPending}
+            disabled={isSubmitting}
             className="flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
           >
             <Save size={14} />
-            {createMutation.isPending ? "Menyimpan..." : "Simpan Kuesioner"}
+            {isSubmitting ? "Menyimpan..." : "Simpan Kuesioner"}
           </Button>
         </div>
       </form>

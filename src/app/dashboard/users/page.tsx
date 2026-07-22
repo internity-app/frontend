@@ -5,9 +5,7 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
 import { useDebounce } from "@/hooks/useDebounce";
-import { useUsersQuery, useRolesListQuery } from "@/hooks/queries/useUserQueries";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import Toast from "@/components/ui/Toast";
@@ -40,7 +38,6 @@ export default function UsersPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-  const queryClient = useQueryClient();
 
   // Pagination & Filter States
   const [currentPage, setCurrentPage] = useState(1);
@@ -110,9 +107,32 @@ export default function UsersPage() {
   };
 
   // ==========================================
-  //  TANSTACK QUERY INTEGRATION
+  //  MANUAL FETCHING STATE
   // ==========================================
-  const { data: rolesData = [] } = useRolesListQuery(!authLoading);
+  const [rolesData, setRolesData] = useState<any[]>([]);
+  const [usersResult, setUsersResult] = useState<any>({
+    data: [],
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 }
+  });
+  const [isUsersLoading, setIsUsersLoading] = useState(true);
+
+  // 1. Fetch Roles on mount
+  useEffect(() => {
+    if (authLoading) return;
+    let isMounted = true;
+    const fetchRoles = async () => {
+      try {
+        const res = await api.get("/v1/system/roles");
+        if (isMounted) {
+          setRolesData(res.data || []);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    fetchRoles();
+    return () => { isMounted = false; };
+  }, [authLoading]);
 
   // Hierarchy role filtering logic
   const roles = React.useMemo(() => {
@@ -126,10 +146,38 @@ export default function UsersPage() {
     return rolesData.filter((r: any) => allowedRolesList.includes(r.name.toLowerCase()));
   }, [rolesData, hasRole]);
 
-  const { 
-    data: usersResult = { data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } }, 
-    isLoading: isUsersLoading 
-  } = useUsersQuery(currentPage, perPage, debouncedSearch, filterRoleId, !authLoading);
+  // 2. Fetch Users on parameters change
+  const fetchUsers = async () => {
+    if (authLoading) return;
+    try {
+      setIsUsersLoading(true);
+      const params: Record<string, unknown> = { page: currentPage, per_page: perPage };
+      if (debouncedSearch.trim()) {
+        params.search = debouncedSearch.trim();
+      }
+      if (filterRoleId) {
+        params.role_id = filterRoleId;
+      }
+      const res = await api.get("/v1/system/users", { params });
+      setUsersResult({
+        data: res.data?.data || [],
+        pagination: {
+          current_page: res.data?.current_page || 1,
+          last_page: res.data?.last_page || 1,
+          total: res.data?.total || 0,
+          per_page: res.data?.per_page || perPage
+        }
+      });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsUsersLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchUsers();
+  }, [currentPage, perPage, debouncedSearch, filterRoleId, authLoading]);
 
   const usersList = usersResult.data;
   const pagination = usersResult.pagination;
@@ -149,11 +197,7 @@ export default function UsersPage() {
         try {
           await api.delete(`/v1/system/users/${targetUser.id}`);
           showToast("Pengguna Dihapus", "Akun pengguna berhasil dinonaktifkan.", "success");
-          queryClient.invalidateQueries({ queryKey: ["users"] });
-          queryClient.invalidateQueries({ queryKey: ["allUsersList"] });
-          queryClient.invalidateQueries({ queryKey: ["assignableRoles"] });
-          queryClient.invalidateQueries({ queryKey: ["allGuardiansGlobal"] });
-          queryClient.invalidateQueries({ queryKey: ["companySupervisors"] });
+          fetchUsers();
         } catch (err: any) {
           console.error("Failed to delete user:", err);
           const errorMsg = err.response?.data?.message || "Gagal menghapus pengguna dari sistem.";

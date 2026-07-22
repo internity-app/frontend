@@ -5,14 +5,7 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
 import { useDebounce } from "@/hooks/useDebounce";
-import { 
-  useAcademicYearsQuery, 
-  useInternshipPeriodsQuery, 
-  useAllAcademicYearsQuery, 
-  useAllInternshipPeriodsQuery 
-} from "@/hooks/queries/useAcademicQueries";
 import { AcademicYearFormModal } from "./_components/AcademicYearFormModal";
 import { AcademicDetailModal } from "./_components/AcademicDetailModal";
 import Input from "@/components/ui/Input";
@@ -50,7 +43,6 @@ export default function AcademicYearPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-  const queryClient = useQueryClient();
 
   // Tab State: "year" (Tahun Ajaran) atau "period" (Periode PKL)
   const [activeTab, setActiveTab] = useState<"year" | "period">("year");
@@ -137,30 +129,104 @@ export default function AcademicYearPage() {
   };
 
   // ==========================================
-  //  TANSTACK QUERY INTEGRATION (SERVER STATE)
+  //  MANUAL FETCHING STATE
   // ==========================================
+  const [yearsResult, setYearsResult] = useState<any>({
+    data: [],
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 }
+  });
+  const [isYearsLoading, setIsYearsLoading] = useState(true);
 
-  // 1. Query Data Tahun Ajaran (Paginated + Searched)
-  const { 
-    data: yearsResult = { data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } }, 
-    isLoading: isYearsLoading 
-  } = useAcademicYearsQuery(yearsPage, yearsDebouncedSearch, !authLoading);
+  const [periodsResult, setPeriodsResult] = useState<any>({
+    data: [],
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 }
+  });
+  const [isPeriodsLoading, setIsPeriodsLoading] = useState(true);
 
-  // 2. Query Data Periode PKL (Paginated + Searched)
-  const { 
-    data: periodsResult = { data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } }, 
-    isLoading: isPeriodsLoading 
-  } = useInternshipPeriodsQuery(periodsPage, periodsDebouncedSearch, !authLoading);
+  const [allYears, setAllYears] = useState<any[]>([]);
+  const [allPeriods, setAllPeriods] = useState<any[]>([]);
 
-  // 3. Query All Years (Untuk dropdown dan perhitungan status aktif instan)
-  const { data: allYears = [] } = useAllAcademicYearsQuery(!authLoading);
+  const fetchYearsMetadata = async () => {
+    try {
+      const res = await api.get("/v1/school/academic-years", { params: { per_page: 100 } });
+      setAllYears(res.data?.data || []);
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
-  // 4. Query All Periods (Untuk perhitungan status aktif instan)
-  const { data: allPeriods = [] } = useAllInternshipPeriodsQuery(!authLoading);
+  const fetchPeriodsMetadata = async () => {
+    try {
+      const res = await api.get("/v1/school/internship-periods", { params: { per_page: 100 } });
+      setAllPeriods(res.data?.data || []);
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
-  // ==========================================
-  //  YEAR FORM SUBMISSIONS (MODAL ACTION)
-  // ==========================================
+  const fetchYears = async () => {
+    if (authLoading) return;
+    try {
+      setIsYearsLoading(true);
+      const params: Record<string, unknown> = { page: yearsPage, per_page: 10 };
+      if (yearsDebouncedSearch.trim()) {
+        params.search = yearsDebouncedSearch.trim();
+      }
+      const res = await api.get("/v1/school/academic-years", { params });
+      setYearsResult({
+        data: res.data?.data || [],
+        pagination: {
+          current_page: res.data?.current_page || 1,
+          last_page: res.data?.last_page || 1,
+          total: res.data?.total || 0,
+          per_page: res.data?.per_page || 10
+        }
+      });
+    } catch (err) {
+      console.error("Gagal mengambil tahun ajaran:", err);
+    } finally {
+      setIsYearsLoading(false);
+    }
+  };
+
+  const fetchPeriods = async () => {
+    if (authLoading) return;
+    try {
+      setIsPeriodsLoading(true);
+      const params: Record<string, unknown> = { page: periodsPage, per_page: 10 };
+      if (periodsDebouncedSearch.trim()) {
+        params.search = periodsDebouncedSearch.trim();
+      }
+      const res = await api.get("/v1/school/internship-periods", { params });
+      setPeriodsResult({
+        data: res.data?.data || [],
+        pagination: {
+          current_page: res.data?.current_page || 1,
+          last_page: res.data?.last_page || 1,
+          total: res.data?.total || 0,
+          per_page: res.data?.per_page || 10
+        }
+      });
+    } catch (err) {
+      console.error("Gagal mengambil periode:", err);
+    } finally {
+      setIsPeriodsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchYearsMetadata();
+    fetchPeriodsMetadata();
+  }, [authLoading]);
+
+  useEffect(() => {
+    fetchYears();
+  }, [yearsPage, yearsDebouncedSearch, authLoading]);
+
+  useEffect(() => {
+    fetchPeriods();
+  }, [periodsPage, periodsDebouncedSearch, authLoading]);
+
   const handleOpenYearCreate = () => {
     setSelectedYearForEdit(null);
     setIsYearModalOpen(true);
@@ -170,8 +236,6 @@ export default function AcademicYearPage() {
     setSelectedYearForEdit(year);
     setIsYearModalOpen(true);
   };
-
-  
 
   const handleDeleteYearClick = (year: any) => {
     setAlertConfig({
@@ -183,8 +247,8 @@ export default function AcademicYearPage() {
         try {
           await api.delete(`/v1/school/academic-years/${year.id}`);
           showToast("Tahun Ajaran Hapus", `Tahun ajaran '${year.name}' berhasil dihapus.`, "success");
-          queryClient.invalidateQueries({ queryKey: ["academicYears"] });
-          queryClient.invalidateQueries({ queryKey: ["allAcademicYears"] });
+          fetchYears();
+          fetchYearsMetadata();
         } catch (err: any) {
           console.error("Gagal menghapus tahun ajaran:", err);
           showToast("Gagal Menghapus", err.response?.data?.message || "Terjadi kesalahan saat menghapus data.", "error");
@@ -205,8 +269,8 @@ export default function AcademicYearPage() {
         try {
           await api.delete(`/v1/school/internship-periods/${period.id}`);
           showToast("Periode PKL Dihapus", `Periode PKL '${period.name}' berhasil dihapus.`, "success");
-          queryClient.invalidateQueries({ queryKey: ["internshipPeriods"] });
-          queryClient.invalidateQueries({ queryKey: ["allInternshipPeriods"] });
+          fetchPeriods();
+          fetchPeriodsMetadata();
         } catch (err: any) {
           console.error("Gagal menghapus periode PKL:", err);
           showToast("Gagal Menghapus", err.response?.data?.message || "Terjadi kesalahan saat menghapus data.", "error");
@@ -612,13 +676,13 @@ export default function AcademicYearPage() {
         </>
       )}
 
-            <AcademicYearFormModal
+      <AcademicYearFormModal
         isOpen={isYearModalOpen}
         onClose={() => setIsYearModalOpen(false)}
         initialData={selectedYearForEdit}
         onSuccess={() => {
-          queryClient.invalidateQueries({ queryKey: ["academicYears"] });
-          queryClient.invalidateQueries({ queryKey: ["allAcademicYears"] });
+          fetchYears();
+          fetchYearsMetadata();
         }}
         showToast={showToast}
       />

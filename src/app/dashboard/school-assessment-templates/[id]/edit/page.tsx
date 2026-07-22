@@ -4,26 +4,21 @@ import React, { useEffect, useState, use } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useAllMajorsQuery } from "@/hooks/queries/useClassQueries";
-import { 
-  useSchoolAssessmentTemplateDetailQuery 
-} from "@/hooks/queries/useSchoolAssessmentQueries";
-import { 
-  useUpdateSchoolAssessmentTemplateMutation 
-} from "@/hooks/mutations/useSchoolAssessmentMutations";
 
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 import SubpageHeader from "@/components/ui/SubpageHeader";
+import { api } from "@/lib/api";
 
 import { 
   Save, 
   Plus, 
   Trash2, 
   BookOpen, 
-  Layers 
+  Layers,
+  RefreshCw
 } from "lucide-react";
 
 export default function EditSchoolAssessmentTemplatePage({ params }: { params: Promise<{ id: string }> }) {
@@ -76,30 +71,64 @@ export default function EditSchoolAssessmentTemplatePage({ params }: { params: P
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const { data: templateDetail, isLoading: isDetailLoading } = useSchoolAssessmentTemplateDetailQuery(
-    templateId,
-    !authLoading && !!templateId
-  );
+  const [majorsList, setMajorsList] = useState<any[]>([]);
+  const [templateDetail, setTemplateDetail] = useState<any>(null);
+  const [isDetailLoading, setIsDetailLoading] = useState(true);
 
-  const { data: majorsList = [] } = useAllMajorsQuery(!authLoading);
-  const updateMutation = useUpdateSchoolAssessmentTemplateMutation();
-
-  // Populate data
   useEffect(() => {
-    if (templateDetail) {
-      setTemplateName(templateDetail.name || "");
-      setSelectedMajorId(templateDetail.major_id ? String(templateDetail.major_id) : "");
-      if (templateDetail.items && templateDetail.items.length > 0) {
-        setItems(templateDetail.items.map((i: any) => ({
-          id: i.id,
-          aspect: i.aspect || i.name || "",
-          weight: Number(i.weight) || 0
-        })));
-      } else {
-        setItems([{ aspect: "Kriteria Penilaian", weight: 100 }]);
+    if (authLoading || !templateId) return;
+    let isMounted = true;
+    const fetchTemplateAndMajors = async () => {
+      try {
+        setIsDetailLoading(true);
+        const [majorsRes, templateRes, listRes] = await Promise.all([
+          api.get("/v1/school/majors", { params: { per_page: 100 } }),
+          api.get(`/v1/school/assessment-templates/${templateId}`),
+          api.get("/v1/school/assessment-templates", { params: { per_page: 1000 } })
+        ]);
+
+        if (!isMounted) return;
+
+        setMajorsList(majorsRes.data?.data?.data || majorsRes.data?.data || []);
+        const rawDetail = templateRes.data?.data || templateRes.data || null;
+        const listData = listRes.data?.data?.data || listRes.data?.data || [];
+        const matchFromList = listData.find((t: any) => t.id === templateId);
+
+        const detail = {
+          ...matchFromList,
+          ...rawDetail,
+          major: rawDetail?.major || matchFromList?.major,
+          items: (rawDetail?.items && rawDetail.items.length > 0) ? rawDetail.items : (matchFromList?.items || [])
+        };
+
+        setTemplateDetail(detail);
+
+        if (detail) {
+          setTemplateName(detail.name || "");
+          const majorIdVal = detail.major?.id || detail.major_id;
+          setSelectedMajorId(majorIdVal ? String(majorIdVal) : "");
+          if (detail.items && detail.items.length > 0) {
+            setItems(detail.items.map((i: any) => ({
+              id: i.id,
+              aspect: i.aspect || i.component_name || i.name || "",
+              weight: Number(i.weight) || 0
+            })));
+          } else {
+            setItems([{ aspect: "Kriteria Penilaian", weight: 100 }]);
+          }
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (isMounted) {
+          setIsDetailLoading(false);
+        }
       }
-    }
-  }, [templateDetail]);
+    };
+
+    fetchTemplateAndMajors();
+    return () => { isMounted = false; };
+  }, [templateId, authLoading]);
 
   const handleAddItem = () => {
     setItems(prev => [...prev, { aspect: "", weight: 10 }]);
@@ -119,11 +148,18 @@ export default function EditSchoolAssessmentTemplatePage({ params }: { params: P
 
   const totalWeight = items.reduce((acc, curr) => acc + (Number(curr.weight) || 0), 0);
 
+  const [isSaving, setIsSaving] = useState(false);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!templateName.trim()) {
       showAlert("Validasi Gagal", "Nama template wajib diisi.", "warning");
+      return;
+    }
+
+    if (!selectedMajorId) {
+      showAlert("Validasi Gagal", "Silakan pilih Program Keahlian (Jurusan) pemilik template.", "warning");
       return;
     }
 
@@ -139,26 +175,30 @@ export default function EditSchoolAssessmentTemplatePage({ params }: { params: P
 
     const payload = {
       name: templateName.trim(),
-      major_id: selectedMajorId ? Number(selectedMajorId) : null,
+      major_id: Number(selectedMajorId),
       items: items.map(i => ({
-        id: i.id,
-        aspect: i.aspect.trim(),
+        ...(i.id ? { id: i.id } : {}),
+        component_name: i.aspect.trim(),
         weight: Number(i.weight)
       }))
     };
 
     try {
-      await updateMutation.mutateAsync({ id: templateId, payload });
+      setIsSaving(true);
+      await api.put(`/v1/school/assessment-templates/${templateId}`, payload);
       router.push("/dashboard/school-assessment-templates");
     } catch (err: any) {
       showAlert("Gagal", err.response?.data?.message || "Terjadi kesalahan saat memperbarui template.", "error");
+    } finally {
+      setIsSaving(false);
     }
   };
 
   if (isDetailLoading) {
     return (
-      <div className="p-12 text-center text-xs text-zinc-400">
-        Memuat data template sidang...
+      <div className="flex h-[50vh] flex-col items-center justify-center space-y-3">
+        <RefreshCw size={32} className="text-primary animate-spin" />
+        <span className="text-sm font-bold text-zinc-500">Memuat data template sidang...</span>
       </div>
     );
   }
@@ -273,7 +313,7 @@ export default function EditSchoolAssessmentTemplatePage({ params }: { params: P
             variant="outline"
             size="sm"
             onClick={() => router.push("/dashboard/school-assessment-templates")}
-            disabled={updateMutation.isPending}
+            disabled={isSaving}
           >
             Batal
           </Button>
@@ -281,11 +321,11 @@ export default function EditSchoolAssessmentTemplatePage({ params }: { params: P
             type="submit"
             variant="solid"
             size="sm"
-            disabled={updateMutation.isPending}
+            disabled={isSaving}
             className="flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
           >
             <Save size={14} />
-            {updateMutation.isPending ? "Menyimpan..." : "Simpan Perubahan"}
+            {isSaving ? "Menyimpan..." : "Simpan Perubahan"}
           </Button>
         </div>
       </form>

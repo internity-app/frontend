@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useMemo, useState, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { 
   Calendar, 
@@ -27,12 +26,6 @@ import {
   TableCell 
 } from "@/components/ui/Table";
 
-import { 
-  useAllCompanyBranchesQuery, 
-  useAllCompanySupervisorsQuery 
-} from "@/hooks/queries/useCompanyQueries";
-import { useCompanyDetailQuery } from "@/hooks/queries/useClassQueries";
-
 interface CompanyDashboardViewProps {
   user: any;
   hasRole: (role: string) => boolean;
@@ -47,23 +40,70 @@ export default function CompanyDashboardView({ user, hasRole, authLoading }: Com
 
   const hasValidCompany = !authLoading && isCompanyUser && !!companyId && companyId !== 0;
 
-  const { data: companyDetail, isLoading: isCompLoading } = useCompanyDetailQuery(
-    companyId, 
-    hasValidCompany
-  );
-  
-  const { data: branches = [], isLoading: isBranchesLoading } = useAllCompanyBranchesQuery(
-    companyId, 
-    hasValidCompany
-  );
-  
-  const { data: supervisors = [], isLoading: isSupervisorsLoading } = useAllCompanySupervisorsQuery(
-    companyId, 
-    hasValidCompany
-  );
+  const [companyDetail, setCompanyDetail] = useState<any>(null);
+  const [branches, setBranches] = useState<any[]>([]);
+  const [supervisors, setSupervisors] = useState<any[]>([]);
+  const [companyAllocations, setCompanyAllocations] = useState<any[]>([]);
+  const [companyReports, setCompanyReports] = useState<any[]>([]);
+  const [companyAttendances, setCompanyAttendances] = useState<any[]>([]);
+  const [companyLeaves, setCompanyLeaves] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   const [selectedBranchId, setSelectedBranchId] = useState("");
   const [selectedSupervisorId, setSelectedSupervisorId] = useState("");
+
+  useEffect(() => {
+    if (!hasValidCompany) {
+      setIsLoading(false);
+      return;
+    }
+
+    let isMounted = true;
+    const fetchCompanyData = async () => {
+      try {
+        setIsLoading(true);
+        const [
+          compRes,
+          branchRes,
+          superRes,
+          allocRes,
+          reportRes,
+          attendRes,
+          leaveRes
+        ] = await Promise.all([
+          api.get(`/v1/school/companies/${companyId}`),
+          api.get("/v1/company/branches", { params: { per_page: 100, company_id: companyId } }),
+          api.get("/v1/company/supervisors", { params: { per_page: 100, company_id: companyId } }),
+          api.get("/v1/company/allocations", { params: { status: "Active", per_page: 1000, company_id: companyId } }),
+          api.get("/v1/student/daily-reports", { params: { company_id: companyId, per_page: 1000 } }),
+          api.get("/v1/student/attendance", { params: { company_id: companyId, per_page: 1000 } }),
+          api.get("/v1/student/leaves", { params: { company_id: companyId, per_page: 1000 } })
+        ]);
+
+        if (!isMounted) return;
+
+        setCompanyDetail(compRes.data?.data || compRes.data || null);
+        setBranches(branchRes.data?.data || []);
+        setSupervisors(superRes.data?.data || []);
+        setCompanyAllocations(allocRes.data?.data || allocRes.data || []);
+        setCompanyReports(reportRes.data?.data || reportRes.data || []);
+        setCompanyAttendances(attendRes.data?.data || attendRes.data || []);
+        setCompanyLeaves(leaveRes.data?.data || leaveRes.data || []);
+      } catch (err) {
+        console.error("Gagal memuat data dashboard industri:", err);
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    fetchCompanyData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [hasValidCompany, companyId]);
 
   useEffect(() => {
     if (isPembimbingPerusahaan && supervisors.length > 0 && user) {
@@ -73,54 +113,6 @@ export default function CompanyDashboardView({ user, hasRole, authLoading }: Com
       }
     }
   }, [isPembimbingPerusahaan, supervisors, user]);
-
-  const { data: companyAllocations = [], isLoading: isAllocationsLoading } = useQuery({
-    queryKey: ["companyAllocationsAll", companyId],
-    queryFn: async () => {
-      if (!companyId) return [];
-      const res = await api.get("/v1/company/allocations", {
-        params: { status: "Active", per_page: 1000, company_id: companyId }
-      });
-      return res.data?.data || res.data || [];
-    },
-    enabled: hasValidCompany
-  });
-
-  const { data: companyReports = [], isLoading: isReportsLoading } = useQuery({
-    queryKey: ["companyReportsAll", companyId],
-    queryFn: async () => {
-      if (!companyId) return [];
-      const res = await api.get("/v1/student/daily-reports", {
-        params: { company_id: companyId, per_page: 1000 }
-      });
-      return res.data?.data || res.data || [];
-    },
-    enabled: hasValidCompany
-  });
-
-  const { data: companyAttendances = [], isLoading: isAttendancesLoading } = useQuery({
-    queryKey: ["companyAttendancesAll", companyId],
-    queryFn: async () => {
-      if (!companyId) return [];
-      const res = await api.get("/v1/student/attendance", {
-        params: { company_id: companyId, per_page: 1000 }
-      });
-      return res.data?.data || res.data || [];
-    },
-    enabled: hasValidCompany
-  });
-
-  const { data: companyLeaves = [], isLoading: isLeavesLoading } = useQuery({
-    queryKey: ["companyLeavesAll", companyId],
-    queryFn: async () => {
-      if (!companyId) return [];
-      const res = await api.get("/v1/student/leaves", {
-        params: { company_id: companyId, per_page: 1000 }
-      });
-      return res.data?.data || res.data || [];
-    },
-    enabled: hasValidCompany
-  });
 
   const filteredAllocations = useMemo(() => {
     let list = companyAllocations;
@@ -228,9 +220,7 @@ export default function CompanyDashboardView({ user, hasRole, authLoading }: Com
     });
   }, [filteredAllocations, companyAttendances]);
 
-  const isLoadingCompanyStats = isCompLoading || isBranchesLoading || isSupervisorsLoading || isAllocationsLoading || isReportsLoading || isAttendancesLoading || isLeavesLoading;
-
-  if (authLoading || (companyId > 0 && isLoadingCompanyStats)) {
+  if (authLoading || (companyId > 0 && isLoading)) {
     return (
       <div className="flex h-[50vh] flex-col items-center justify-center space-y-3">
         <RefreshCw size={32} className="text-primary animate-spin" />

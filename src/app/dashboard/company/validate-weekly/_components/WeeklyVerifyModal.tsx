@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { X, CheckCircle2, ShieldCheck, PenTool, AlertTriangle, Loader2 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import SignaturePad from "@/components/ui/SignaturePad";
+import { api } from "@/lib/api";
 
 interface WeeklyVerifyModalProps {
   isOpen: boolean;
@@ -11,7 +12,7 @@ interface WeeklyVerifyModalProps {
   selectedApproval: any;
   getWeekDateRange: (placement: any, weekNumber: number) => { text: string; start: string; end: string };
   isCompanyUser: boolean;
-  signMutation: any;
+  onSuccess: () => void;
   showToast: (title: string, msg: string, type: any) => void;
 }
 
@@ -21,11 +22,12 @@ export function WeeklyVerifyModal({
   selectedApproval,
   getWeekDateRange,
   isCompanyUser,
-  signMutation,
+  onSuccess,
   showToast,
 }: WeeklyVerifyModalProps) {
   const [useMasterSignature, setUseMasterSignature] = useState(true);
   const [signatureFile, setSignatureFile] = useState<File | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!isOpen || !selectedApproval) return null;
 
@@ -44,17 +46,28 @@ export function WeeklyVerifyModal({
         finalSignatureFile = signatureFile;
       }
 
-      await signMutation.mutateAsync({
-        id: selectedApproval.id,
-        signatureFile: finalSignatureFile,
-      });
+      setIsSubmitting(true);
+      if (finalSignatureFile) {
+        const formData = new FormData();
+        formData.append("signature_file", finalSignatureFile);
+        await api.post(`/v1/student/weekly-approvals/${selectedApproval.id}/sign`, formData, {
+          headers: {
+            "Content-Type": "multipart/form-data"
+          }
+        });
+      } else {
+        await api.post(`/v1/student/weekly-approvals/${selectedApproval.id}/sign`, {});
+      }
 
       showToast("Berhasil", "Jurnal mingguan berhasil divalidasi dan ditandatangani.", "success");
+      onSuccess();
       onClose();
     } catch (err: any) {
       console.error(err);
       const msg = err.response?.data?.message || "Gagal memvalidasi jurnal mingguan.";
       showToast("Gagal Validasi", msg, "error");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -124,24 +137,24 @@ export function WeeklyVerifyModal({
                     setSignatureFile(file);
                     showToast("Berhasil", "Paraf berhasil direkam. Silakan klik 'Setujui & Paraf' di bawah.", "success");
                   }}
-                  isSaving={signMutation.isPending}
+                  isSaving={isSubmitting}
                 />
               </div>
             </div>
           )}
         </div>
         <div className="flex items-center justify-end px-5 py-4 border-t border-zinc-100 bg-zinc-50 gap-2">
-          <Button variant="outline" size="sm" onClick={onClose} disabled={signMutation.isPending}>
+          <Button variant="outline" size="sm" onClick={onClose} disabled={isSubmitting}>
             Batal
           </Button>
           <Button
             variant="solid"
             size="sm"
             onClick={handleVerifySubmit}
-            disabled={signMutation.isPending}
+            disabled={isSubmitting}
             className="flex items-center gap-1.5"
           >
-            {signMutation.isPending ? (
+            {isSubmitting ? (
               <>
                 <Loader2 size={14} className="animate-spin" />
                 <span>Memproses...</span>

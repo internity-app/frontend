@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import { 
   Calendar, 
   Users, 
@@ -26,12 +26,7 @@ import {
   TableHead, 
   TableCell 
 } from "@/components/ui/Table";
-
-import { useAllAcademicYearsQuery, useAllInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
-import { useAllStudentsQuery, usePlacementsQuery, useAllCompaniesQuery } from "@/hooks/queries/usePlacementQueries";
-import { useSupervisorsQuery, useAllMajorsQuery, useAllClassesQuery } from "@/hooks/queries/useClassQueries";
-import { useDashboardQuery } from "@/hooks/queries/useDashboardQueries";
-import { useDailyReportReportQuery } from "@/hooks/queries/useReportQueries";
+import { api } from "@/lib/api";
 
 interface SchoolDashboardViewProps {
   user: any;
@@ -41,20 +36,128 @@ interface SchoolDashboardViewProps {
 }
 
 export default function SchoolDashboardView({ user, hasRole, hasPermission, authLoading }: SchoolDashboardViewProps) {
-  const { data: allYears = [], isLoading: isYearsLoading } = useAllAcademicYearsQuery(!authLoading);
-  const { data: allPeriods = [], isLoading: isPeriodsLoading } = useAllInternshipPeriodsQuery(!authLoading);
-  const { data: allStudents = [], isLoading: isStudentsLoading } = useAllStudentsQuery(!authLoading);
-  const { data: allCompanies = [], isLoading: isCompaniesLoading } = useAllCompaniesQuery(!authLoading);
-  
-  const { data: placementsResult, isLoading: isPlacementsLoading } = usePlacementsQuery(
-    1, 1000, "", "", "", "", "", !authLoading
-  );
-  const allPlacements = placementsResult?.data || [];
+  const [allYears, setAllYears] = useState<any[]>([]);
+  const [allPeriods, setAllPeriods] = useState<any[]>([]);
+  const [allStudents, setAllStudents] = useState<any[]>([]);
+  const [allCompanies, setAllCompanies] = useState<any[]>([]);
+  const [allPlacements, setAllPlacements] = useState<any[]>([]);
+  const [allSupervisors, setAllSupervisors] = useState<any[]>([]);
+  const [allMajors, setAllMajors] = useState<any[]>([]);
+  const [allClasses, setAllClasses] = useState<any[]>([]);
+  const [dashboardData, setDashboardData] = useState<any>(null);
 
-  const { data: allSupervisors = [] } = useSupervisorsQuery(!authLoading);
-  const { data: allMajors = [] } = useAllMajorsQuery(!authLoading);
-  const { data: allClassesResult } = useAllClassesQuery(!authLoading);
-  const allClasses = allClassesResult?.data || allClassesResult || [];
+  const [pendingCount, setPendingCount] = useState(0);
+  const [approvedCount, setApprovedCount] = useState(0);
+  const [revisionCount, setRevisionCount] = useState(0);
+  const [rejectedCount, setRejectedCount] = useState(0);
+
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    if (authLoading) return;
+
+    let isMounted = true;
+    const fetchDashboardData = async () => {
+      try {
+        setIsLoading(true);
+        
+        const [
+          yearsRes,
+          periodsRes,
+          studentsRes,
+          companiesRes,
+          placementsRes,
+          supervisorsRes,
+          majorsRes,
+          classesRes,
+          dashboardRes
+        ] = await Promise.all([
+          api.get("/v1/school/academic-years", { params: { per_page: 100 } }),
+          api.get("/v1/school/internship-periods", { params: { per_page: 100 } }),
+          api.get("/v1/school/students", { params: { per_page: 1000 } }),
+          api.get("/v1/school/companies", { params: { per_page: 1000 } }),
+          api.get("/v1/school/placements", { params: { per_page: 1000 } }),
+          api.get("/v1/school/supervisors", { params: { per_page: 200 } }),
+          api.get("/v1/school/majors", { params: { per_page: 100 } }),
+          api.get("/v1/school/classes", { params: { per_page: 1000 } }),
+          api.get("/v1/dashboard")
+        ]);
+
+        if (!isMounted) return;
+
+        const resolvedYears = yearsRes.data?.data || [];
+        const resolvedPeriods = periodsRes.data?.data || [];
+        const resolvedStudents = studentsRes.data?.data || [];
+        const resolvedCompanies = companiesRes.data?.data || [];
+        const resolvedPlacements = placementsRes.data?.data || [];
+        const resolvedSupervisors = supervisorsRes.data?.data?.data || supervisorsRes.data?.data || [];
+        const resolvedMajors = majorsRes.data?.data?.data || majorsRes.data?.data || [];
+        const resolvedClasses = classesRes.data?.data?.data || classesRes.data?.data || [];
+        const resolvedDashboard = dashboardRes.data?.data || dashboardRes.data || null;
+
+        setAllYears(resolvedYears);
+        setAllPeriods(resolvedPeriods);
+        setAllStudents(resolvedStudents);
+        setAllCompanies(resolvedCompanies);
+        setAllPlacements(resolvedPlacements);
+        setAllSupervisors(resolvedSupervisors);
+        setAllMajors(resolvedMajors);
+        setAllClasses(resolvedClasses);
+        setDashboardData(resolvedDashboard);
+
+        const isSchoolUser = hasRole("Super Admin") || hasRole("Hubin") || hasRole("Kepala Sekolah") || hasRole("Kaprog/Kaprodi") || hasRole("Wali Kelas") || hasRole("Pembimbing Sekolah");
+        if (isSchoolUser) {
+          const managedMajor = resolvedMajors.find((m: any) => m.name === user?.profile?.major_name);
+          const managedClass = resolvedClasses.find((c: any) => c.name === user?.profile?.class_name);
+          
+          const isKaprog = hasRole("Kaprog/Kaprodi");
+          const isWaliKelas = hasRole("Wali Kelas");
+          
+          const journalFilters: any = {};
+          if (isKaprog && managedMajor) journalFilters.major_id = managedMajor.id;
+          if (isWaliKelas && managedClass) journalFilters.class_id = managedClass.id;
+
+          const fetchCountSafe = async (status: string) => {
+            try {
+              const res = await api.get("/v1/school/reports/daily-reports", {
+                params: { ...journalFilters, report_status: status, per_page: 15 }
+              });
+              return res.data?.data?.meta?.total || res.data?.meta?.total || res.data?.total || 0;
+            } catch (err) {
+              console.warn(`Failed to fetch daily report count for status ${status}:`, err);
+              return 0;
+            }
+          };
+
+          const [pendingTotal, approvedTotal, revisionTotal, rejectedTotal] = await Promise.all([
+            fetchCountSafe("Submitted"),
+            fetchCountSafe("Approved"),
+            fetchCountSafe("Revision"),
+            fetchCountSafe("Rejected")
+          ]);
+
+          if (isMounted) {
+            setPendingCount(pendingTotal);
+            setApprovedCount(approvedTotal);
+            setRevisionCount(revisionTotal);
+            setRejectedCount(rejectedTotal);
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load school dashboard data:", err);
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    fetchDashboardData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [authLoading, user]);
 
   const isSuperAdmin = hasRole("Super Admin");
   const isHubin = hasRole("Hubin");
@@ -117,24 +220,7 @@ export default function SchoolDashboardView({ user, hasRole, hasPermission, auth
     }
   }
 
-  const { data: dashboardData } = useDashboardQuery(!authLoading);
   const attendanceRate = dashboardData?.overall_attendance_rate ?? 100.0;
-
-  const journalFilters: any = {};
-  if (isKaprog && managedMajor) journalFilters.major_id = managedMajor.id;
-  if (isWaliKelas && managedClass) journalFilters.class_id = managedClass.id;
-
-  const canReadReports = !authLoading && (isSuperAdmin || isHubin || isKaprog || isWaliKelas || isPembimbing || hasPermission("rekap-daily-reports:read"));
-  
-  const { data: pendingJournals } = useDailyReportReportQuery({ ...journalFilters, report_status: "Submitted" }, 1, 1, canReadReports);
-  const { data: approvedJournals } = useDailyReportReportQuery({ ...journalFilters, report_status: "Approved" }, 1, 1, canReadReports);
-  const { data: revisionJournals } = useDailyReportReportQuery({ ...journalFilters, report_status: "Revision" }, 1, 1, canReadReports);
-  const { data: rejectedJournals } = useDailyReportReportQuery({ ...journalFilters, report_status: "Rejected" }, 1, 1, canReadReports);
-
-  const pendingCount = pendingJournals?.meta?.total || 0;
-  const approvedCount = approvedJournals?.meta?.total || 0;
-  const revisionCount = revisionJournals?.meta?.total || 0;
-  const rejectedCount = rejectedJournals?.meta?.total || 0;
   const totalJournalsCount = pendingCount + approvedCount + revisionCount + rejectedCount;
 
   const companyRankings = useMemo(() => {
@@ -166,9 +252,7 @@ export default function SchoolDashboardView({ user, hasRole, hasPermission, auth
   const activeStudentsCount = filteredStudents.filter((s: any) => s.status === "Active").length;
   const activePlacementsCount = filteredPlacements.filter((p: any) => p.status === "Active").length;
 
-  const isLoadingSchoolStats = isYearsLoading || isPeriodsLoading || isStudentsLoading || isCompaniesLoading || isPlacementsLoading;
-
-  if (authLoading || isLoadingSchoolStats) {
+  if (authLoading || isLoading) {
     return (
       <div className="flex h-[50vh] flex-col items-center justify-center space-y-3">
         <RefreshCw size={32} className="text-primary animate-spin" />

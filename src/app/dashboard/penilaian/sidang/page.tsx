@@ -1,19 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
-import { 
-  useSchoolAssessmentTemplateDetailQuery, 
-  useSchoolAssessmentsQuery 
-} from "@/hooks/queries/useSchoolAssessmentQueries";
-import { useSubmitSchoolAssessmentMutation } from "@/hooks/mutations/useSchoolAssessmentMutations";
-
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Modal from "@/components/ui/Modal";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import AlertModal from "@/components/ui/AlertModal";
+import { api } from "@/lib/api";
 
 import { 
   Award, 
@@ -61,34 +55,86 @@ export default function SchoolSidangAssessmentsPage() {
   // Check Permissions
   const canAssessSidang = hasRole("Super Admin") || hasRole("Kaprog/Kaprodi") || hasRole("Pembimbing Sekolah") || hasRole("Guru") || hasPermission("school-assessment-templates:read");
 
-  // Fetch active placements
-  const { data: placementsRes, isLoading: isLoadingPlacements } = usePlacementsQuery(
-    1,
-    1000,
-    search,
-    "",
-    "",
-    "",
-    "Active",
-    !authLoading && canAssessSidang
-  );
+  // ==========================================
+  //  MANUAL FETCHING STATE
+  // ==========================================
+  const [placementsList, setPlacementsList] = useState<any[]>([]);
+  const [isLoadingPlacements, setIsLoadingPlacements] = useState(true);
 
-  const placementsList = placementsRes?.data || [];
+  const [schoolAssessmentsList, setSchoolAssessmentsList] = useState<any[]>([]);
+  
+  const [templateDetail, setTemplateDetail] = useState<any>(null);
+  const [isLoadingTemplateDetail, setIsLoadingTemplateDetail] = useState(false);
 
-  // Fetch completed school assessments history
-  const { data: schoolAssessmentsList = [], refetch: refetchAssessments } = useSchoolAssessmentsQuery(
-    {},
-    !authLoading && canAssessSidang
-  );
+  const [isSubmitPending, setIsSubmitPending] = useState(false);
 
-  // Template Detail query for selected placement
+  // 1. Fetch active placements
+  const fetchPlacements = async () => {
+    if (authLoading || !canAssessSidang) return;
+    try {
+      setIsLoadingPlacements(true);
+      const params: Record<string, unknown> = {
+        page: 1,
+        per_page: 1000,
+        status: "Active"
+      };
+      if (search.trim()) params.search = search.trim();
+      const res = await api.get("/v1/school/placements", { params });
+      setPlacementsList(res.data?.data?.data || res.data?.data || []);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsLoadingPlacements(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPlacements();
+  }, [search, authLoading, canAssessSidang]);
+
+  // 2. Fetch completed school assessments history
+  const fetchAssessments = async () => {
+    if (authLoading || !canAssessSidang) return;
+    try {
+      const res = await api.get("/v1/school/assessments", { params: {} });
+      setSchoolAssessmentsList(res.data?.data || res.data || []);
+    } catch (err) {
+      console.error("Gagal mengambil daftar penilaian sidang:", err);
+      setSchoolAssessmentsList([]);
+    }
+  };
+
+  useEffect(() => {
+    fetchAssessments();
+  }, [authLoading, canAssessSidang]);
+
+  // 3. Template Detail query for selected placement
   const templateId = selectedPlacement?.school_assessment_template?.id || selectedPlacement?.school_assessment_template_id;
-  const { data: templateDetail, isLoading: isLoadingTemplateDetail } = useSchoolAssessmentTemplateDetailQuery(
-    templateId,
-    Boolean(selectedPlacement && templateId)
-  );
 
-  const submitMutation = useSubmitSchoolAssessmentMutation();
+  useEffect(() => {
+    if (!selectedPlacement || !templateId) {
+      setTemplateDetail(null);
+      return;
+    }
+
+    let isMounted = true;
+    const fetchTemplateDetail = async () => {
+      try {
+        setIsLoadingTemplateDetail(true);
+        const res = await api.get(`/v1/school/assessment-templates/${templateId}`);
+        if (isMounted) {
+          setTemplateDetail(res.data?.data || res.data || null);
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (isMounted) setIsLoadingTemplateDetail(false);
+      }
+    };
+
+    fetchTemplateDetail();
+    return () => { isMounted = false; };
+  }, [selectedPlacement, templateId]);
 
   const handleOpenScoringModal = (placement: any) => {
     setSelectedPlacement(placement);
@@ -130,12 +176,16 @@ export default function SchoolSidangAssessmentsPage() {
     };
 
     try {
-      await submitMutation.mutateAsync(payload);
+      setIsSubmitPending(true);
+      await api.post("/v1/school/assessments", payload);
       showAlert("Penilaian Berhasil", `Nilai ujian sidang untuk ${selectedPlacement.student?.full_name} berhasil disimpan!`, "success");
       setSelectedPlacement(null);
-      refetchAssessments();
+      fetchAssessments();
+      fetchPlacements();
     } catch (err: any) {
       showAlert("Gagal Menyimpan", err.response?.data?.message || "Terjadi kesalahan saat menyimpan nilai sidang.", "error");
+    } finally {
+      setIsSubmitPending(false);
     }
   };
 
@@ -332,7 +382,7 @@ export default function SchoolSidangAssessmentsPage() {
               variant="outline"
               size="sm"
               onClick={() => setSelectedPlacement(null)}
-              disabled={submitMutation.isPending}
+              disabled={isSubmitPending}
             >
               Batal
             </Button>
@@ -340,11 +390,11 @@ export default function SchoolSidangAssessmentsPage() {
               type="submit"
               variant="solid"
               size="sm"
-              disabled={submitMutation.isPending || !templateDetail}
+              disabled={isSubmitPending || !templateDetail}
               className="flex items-center gap-1.5 cursor-pointer"
             >
               <Save size={14} />
-              {submitMutation.isPending ? "Menyimpan..." : "Simpan Nilai Sidang"}
+              {isSubmitPending ? "Menyimpan..." : "Simpan Nilai Sidang"}
             </Button>
           </div>
         </form>

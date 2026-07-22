@@ -4,8 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useAllCompanyBranchesQuery } from "@/hooks/queries/useCompanyQueries";
-import { useCreateShiftMutation } from "@/hooks/mutations/useCompanyMutations";
+import { api } from "@/lib/api";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
@@ -24,9 +23,6 @@ export default function CreateShiftPage() {
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
     : (user?.profile?.company_id as number | undefined);
-
-  // React Query mutation
-  const createShiftMutation = useCreateShiftMutation(companyId);
 
   // Form states
   const [branchId, setBranchId] = useState("");
@@ -48,6 +44,9 @@ export default function CreateShiftPage() {
     is_saturday: false,
     is_sunday: false,
   });
+
+  const [branches, setBranches] = useState<any[]>([]);
+  const [isSaving, setIsSaving] = useState(false);
 
   const [toast, setToast] = useState({ 
     open: false, 
@@ -73,14 +72,28 @@ export default function CreateShiftPage() {
   }, [setHeaderTitle]);
 
   // Fetch branches
-  const { data: branches = [] } = useAllCompanyBranchesQuery(companyId as number, !authLoading && !!companyId);
-
-  // Auto-select first branch
   useEffect(() => {
-    if (branches && branches.length > 0 && !branchId) {
-      setBranchId(branches[0].id.toString());
-    }
-  }, [branches, branchId]);
+    if (authLoading || !companyId) return;
+    let isMounted = true;
+
+    const fetchBranches = async () => {
+      try {
+        const res = await api.get("/v1/company/branches", { params: { per_page: 100, company_id: companyId } });
+        const list = res.data?.data || res.data || [];
+        if (isMounted) {
+          setBranches(list);
+          if (list.length > 0 && !branchId) {
+            setBranchId(list[0].id.toString());
+          }
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    fetchBranches();
+    return () => { isMounted = false; };
+  }, [companyId, authLoading]);
 
   const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
     setToast({ open: true, title, msg, type });
@@ -121,6 +134,7 @@ export default function CreateShiftPage() {
     }
 
     try {
+      setIsSaving(true);
       const payload = {
         company_branch_id: Number(branchId),
         name: name.trim(),
@@ -133,10 +147,11 @@ export default function CreateShiftPage() {
         ...days
       };
 
-      const newShift = await createShiftMutation.mutateAsync(payload);
+      const res = await api.post("/v1/company/work-schedules", payload);
+      const newShift = res.data?.data || res.data;
 
       if (typeof window !== "undefined") {
-        sessionStorage.setItem("alert_message_success", `Pola shift kerja '${newShift.name}' berhasil ditambahkan.`);
+        sessionStorage.setItem("alert_message_success", `Pola shift kerja '${newShift.name || name}' berhasil ditambahkan.`);
       }
       
       router.push(isSchoolManagement ? `/dashboard/company/shifts?company_id=${companyId}` : "/dashboard/company/shifts");
@@ -147,10 +162,10 @@ export default function CreateShiftPage() {
         ? Object.values(validationErrors).flat().join("\n")
         : (err.response?.data?.message || "Terjadi kesalahan saat menambahkan shift kerja.");
       showToast("Gagal Menyimpan", errorText, "error");
+    } finally {
+      setIsSaving(false);
     }
   };
-
-  const isSaving = createShiftMutation.isPending;
 
   if (authLoading) {
     return (

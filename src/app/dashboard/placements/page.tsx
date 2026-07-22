@@ -5,11 +5,7 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
-import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { useDebounce } from "@/hooks/useDebounce";
-import { usePlacementsQuery, useAllCompaniesQuery } from "@/hooks/queries/usePlacementQueries";
-import { useAllInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
-import { useSupervisorsQuery } from "@/hooks/queries/useClassQueries";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import Toast from "@/components/ui/Toast";
@@ -44,7 +40,6 @@ export default function PlacementsPage() {
   const { user, hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-  const queryClient = useQueryClient();
 
   // Pagination & Filter States
   const [currentPage, setCurrentPage] = useState(1);
@@ -116,43 +111,53 @@ export default function PlacementsPage() {
   };
 
   // ==========================================
-  //  TANSTACK QUERY INTEGRATION
+  //  MANUAL FETCHING STATE
   // ==========================================
-  const { data: allPeriods = [] } = useAllInternshipPeriodsQuery(!authLoading);
-  const { data: allCompanies = [] } = useAllCompaniesQuery(!authLoading);
-  const { data: allSupervisors = [] } = useSupervisorsQuery(!authLoading);
+  const [allPeriods, setAllPeriods] = useState<any[]>([]);
+  const [allCompanies, setAllCompanies] = useState<any[]>([]);
+  const [allSupervisors, setAllSupervisors] = useState<any[]>([]);
+  const [profileStudentsData, setProfileStudentsData] = useState<any[]>([]);
+  const [placementsResult, setPlacementsResult] = useState<any>({
+    data: [],
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 }
+  });
+  const [isPlacementsLoading, setIsPlacementsLoading] = useState(true);
 
-  // Match logged in user to school supervisor if role is Pembimbing Sekolah (Though they are routed to my-placements)
-  const loggedInSupervisor = hasRole("Pembimbing Sekolah")
-    ? allSupervisors.find(
-        (s: any) =>
-          s.user_id === user?.id ||
-          s.user?.id === user?.id ||
-          (user?.profile?.nip && s.employee_number === user.profile.nip)
-      )
-    : null;
+  // Fetch metadata on mount
+  useEffect(() => {
+    if (authLoading) return;
+    let isMounted = true;
+    const fetchMetadata = async () => {
+      try {
+        const [periodsRes, companiesRes, supervisorsRes] = await Promise.all([
+          api.get("/v1/school/internship-periods", { params: { per_page: 100 } }),
+          api.get("/v1/school/companies", { params: { per_page: 1000 } }),
+          api.get("/v1/school/supervisors", { params: { per_page: 200 } })
+        ]);
+        if (!isMounted) return;
+        setAllPeriods(periodsRes.data?.data || []);
+        setAllCompanies(companiesRes.data?.data || []);
+        setAllSupervisors(supervisorsRes.data?.data?.data || supervisorsRes.data?.data || []);
 
-  const supervisorIdToUse = loggedInSupervisor ? String(loggedInSupervisor.id) : filterSupervisor;
+        const isWaliKelas = hasRole("Wali Kelas");
+        const isKaprog = hasRole("Kaprog/Kaprodi");
+        if (isKaprog && user?.profile?.major_id) {
+          const res = await api.get("/v1/school/students", { params: { major_id: user.profile.major_id, per_page: 1000 } });
+          if (isMounted) setProfileStudentsData(res.data?.data?.data || res.data?.data || []);
+        } else if (isWaliKelas && user?.profile?.class_id) {
+          const res = await api.get("/v1/school/students", { params: { class_id: user.profile.class_id, per_page: 1000 } });
+          if (isMounted) setProfileStudentsData(res.data?.data?.data || res.data?.data || []);
+        }
+      } catch (err) {
+        console.error("Gagal mengambil metadata:", err);
+      }
+    };
+    fetchMetadata();
+    return () => { isMounted = false; };
+  }, [authLoading, user]);
 
   const isWaliKelas = hasRole("Wali Kelas");
   const isKaprog = hasRole("Kaprog/Kaprodi");
-
-  // Fetch students for Kaprog/Wali Kelas to filter placements (since Placement API doesn't return class/major)
-  const { data: profileStudentsData } = useQuery({
-    queryKey: ["profileStudents", isKaprog ? user?.profile?.major_id : user?.profile?.class_id],
-    queryFn: async () => {
-      if (isKaprog && user?.profile?.major_id) {
-        const res = await api.get("/v1/school/students", { params: { major_id: user.profile.major_id, per_page: 1000 } });
-        return res.data?.data?.data || res.data?.data || [];
-      }
-      if (isWaliKelas && user?.profile?.class_id) {
-        const res = await api.get("/v1/school/students", { params: { class_id: user.profile.class_id, per_page: 1000 } });
-        return res.data?.data?.data || res.data?.data || [];
-      }
-      return [];
-    },
-    enabled: !authLoading && (isKaprog || isWaliKelas)
-  });
 
   const assignmentError = useMemo(() => {
     if (isWaliKelas && !user?.profile?.class_name) return "Wali Kelas";
@@ -160,19 +165,62 @@ export default function PlacementsPage() {
     return "";
   }, [isWaliKelas, isKaprog, user]);
 
-  const { 
-    data: placementsResult = { data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } }, 
-    isLoading: isPlacementsLoading 
-  } = usePlacementsQuery(
-    currentPage, 
-    perPage, 
-    debouncedSearch, 
-    filterPeriod, 
-    filterCompany, 
-    supervisorIdToUse, 
-    filterStatus, 
-    !authLoading && !assignmentError
-  );
+  const fetchPlacements = async () => {
+    if (authLoading) return;
+    if (assignmentError) {
+      setIsPlacementsLoading(false);
+      return;
+    }
+
+    try {
+      setIsPlacementsLoading(true);
+      const loggedInSupervisor = hasRole("Pembimbing Sekolah")
+        ? allSupervisors.find(
+            (s: any) =>
+              s.user_id === user?.id ||
+              s.user?.id === user?.id ||
+              (user?.profile?.nip && s.employee_number === user.profile.nip)
+          )
+        : null;
+
+      const supervisorIdToUse = loggedInSupervisor ? String(loggedInSupervisor.id) : filterSupervisor;
+
+      const params: Record<string, unknown> = { page: currentPage, per_page: perPage };
+      if (debouncedSearch.trim()) {
+        params.search = debouncedSearch.trim();
+      }
+      if (filterPeriod) {
+        params.internship_period_id = filterPeriod;
+      }
+      if (filterCompany) {
+        params.company_id = filterCompany;
+      }
+      if (supervisorIdToUse) {
+        params.school_supervisor_id = supervisorIdToUse;
+      }
+      if (filterStatus) {
+        params.status = filterStatus;
+      }
+      const res = await api.get("/v1/school/placements", { params });
+      setPlacementsResult({
+        data: res.data?.data || [],
+        pagination: {
+          current_page: res.data?.current_page || 1,
+          last_page: res.data?.last_page || 1,
+          total: res.data?.total || 0,
+          per_page: res.data?.per_page || perPage
+        }
+      });
+    } catch (err) {
+      console.error("Gagal mengambil penempatan:", err);
+    } finally {
+      setIsPlacementsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPlacements();
+  }, [currentPage, perPage, debouncedSearch, filterPeriod, filterCompany, filterSupervisor, filterStatus, allSupervisors, authLoading, user]);
 
   const placementsList = placementsResult.data;
   const pagination = placementsResult.pagination;
@@ -207,7 +255,7 @@ export default function PlacementsPage() {
         try {
           await api.delete(`/v1/school/placements/${targetPlacement.id}`);
           showToast("Berhasil", "Plotting penempatan siswa berhasil dihapus.", "success");
-          queryClient.invalidateQueries({ queryKey: ["placements"] });
+          fetchPlacements();
         } catch (err: any) {
           console.error("Failed to delete placement:", err);
           const errorMsg = err.response?.data?.message || "Gagal menghapus penempatan siswa.";

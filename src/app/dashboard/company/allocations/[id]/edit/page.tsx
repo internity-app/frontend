@@ -4,14 +4,6 @@ import React, { useEffect, useState } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useQuery } from "@tanstack/react-query";
-import { 
-  useAllCompanyBranchesQuery,
-  useAllCompanySupervisorsQuery,
-  useCompanyDetailQuery,
-  useCompanyAllocationsQuery
-} from "@/hooks/queries/useCompanyQueries";
-import { useUpdateAllocationMutation } from "@/hooks/mutations/useCompanyMutations";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
@@ -33,9 +25,6 @@ export default function EditAllocationPage() {
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
     : user?.profile?.company_id;
-
-  // React Query mutation
-  const updateAllocationMutation = useUpdateAllocationMutation(companyId as number);
 
   // Form states
   const [branchId, setBranchId] = useState("");
@@ -75,6 +64,14 @@ export default function EditAllocationPage() {
     setHeaderTitle("Alokasi Siswa > Edit Alokasi");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
+
+  // Load manual metadata states
+  const [companyDetail, setCompanyDetail] = useState<any>(null);
+  const [activeAllocationsCount, setActiveAllocationsCount] = useState(0);
+  const [branches, setBranches] = useState<any[]>([]);
+  const [supervisors, setSupervisors] = useState<any[]>([]);
+  const [schedules, setSchedules] = useState<any[]>([]);
+  const [isMetadataLoading, setIsMetadataLoading] = useState(true);
 
   // Fetch placement details
   useEffect(() => {
@@ -117,24 +114,60 @@ export default function EditAllocationPage() {
     }
   }, [placementId, authLoading, companyId]);
 
-  // Fetch active company branches, supervisors, and schedules
-  const { data: companyDetail } = useCompanyDetailQuery(companyId as number, !authLoading && !!companyId);
-  const { data: activeAllocationsResult } = useCompanyAllocationsQuery(1, "Active", companyId as number, !authLoading && !!companyId);
-  const { data: branches = [] } = useAllCompanyBranchesQuery(companyId as number, !authLoading && !!companyId);
-  const { data: supervisors = [] } = useAllCompanySupervisorsQuery(companyId as number, !authLoading && !!companyId);
+  // Fetch company details, active allocations, branches, and supervisors
+  useEffect(() => {
+    if (authLoading || !companyId) return;
+    let isMounted = true;
+    const fetchMetadata = async () => {
+      try {
+        setIsMetadataLoading(true);
+        const [detailRes, activeAllocRes, branchesRes, supervisorsRes] = await Promise.all([
+          api.get(`/v1/school/companies/${companyId}`),
+          api.get("/v1/company/allocations", { params: { page: 1, status: "Active", company_id: companyId } }),
+          api.get("/v1/company/branches", { params: { per_page: 100, company_id: companyId } }),
+          api.get("/v1/company/supervisors", { params: { per_page: 100, company_id: companyId } })
+        ]);
 
-  // Fetch schedules specifically for selected branch to avoid backend parameter validation error
-  const { data: schedules = [] } = useQuery({
-    queryKey: ["allCompanyWorkSchedules", branchId],
-    queryFn: async () => {
-      if (!branchId) return [];
-      const res = await api.get("/v1/company/work-schedules", {
-        params: { per_page: 100, company_branch_id: Number(branchId) }
-      });
-      return res.data?.data || res.data || [];
-    },
-    enabled: !!branchId
-  });
+        if (!isMounted) return;
+
+        setCompanyDetail(detailRes.data?.data || detailRes.data || null);
+        setActiveAllocationsCount(activeAllocRes.data?.total || activeAllocRes.data?.data?.length || 0);
+        setBranches(branchesRes.data?.data || []);
+        setSupervisors(supervisorsRes.data?.data || []);
+      } catch (err) {
+        console.error("Gagal memuat metadata alokasi:", err);
+      } finally {
+        if (isMounted) {
+          setIsMetadataLoading(false);
+        }
+      }
+    };
+    fetchMetadata();
+    return () => { isMounted = false; };
+  }, [companyId, authLoading]);
+
+  // Fetch schedules for the selected branch
+  useEffect(() => {
+    if (!branchId) {
+      setSchedules([]);
+      return;
+    }
+    let isMounted = true;
+    const fetchSchedules = async () => {
+      try {
+        const res = await api.get("/v1/company/work-schedules", {
+          params: { per_page: 100, company_branch_id: Number(branchId) }
+        });
+        if (isMounted) {
+          setSchedules(res.data?.data || res.data || []);
+        }
+      } catch (err) {
+        console.error("Gagal memuat shift kerja cabang:", err);
+      }
+    };
+    fetchSchedules();
+    return () => { isMounted = false; };
+  }, [branchId]);
 
   const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
     setToast({ open: true, title, msg, type });
@@ -149,6 +182,8 @@ export default function EditAllocationPage() {
       onConfirm: () => setAlertConfig((prev: any) => ({ ...prev, isOpen: false }))
     });
   };
+
+  const [isSaving, setIsSaving] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -166,7 +201,7 @@ export default function EditAllocationPage() {
     // Quota capacity validation: moving from Pending -> Active
     const isTransitioningToActive = placement.status !== "Active";
     if (isTransitioningToActive) {
-      const activeCount = activeAllocationsResult?.pagination?.total || 0;
+      const activeCount = activeAllocationsCount;
       const quota = companyDetail?.student_quota || 0;
 
       if (activeCount >= quota) {
@@ -179,6 +214,7 @@ export default function EditAllocationPage() {
     }
 
     try {
+      setIsSaving(true);
       const payload = {
         company_branch_id: Number(branchId),
         company_supervisor_id: Number(supervisorId),
@@ -187,7 +223,7 @@ export default function EditAllocationPage() {
         status_reason: "Alokasi penempatan cabang dan pembimbing lapangan selesai dikonfigurasi."
       };
 
-      await updateAllocationMutation.mutateAsync({ id: placementId!, payload });
+      await api.put(`/v1/company/allocations/${placementId}`, payload);
 
       if (typeof window !== "undefined") {
         sessionStorage.setItem(
@@ -204,12 +240,12 @@ export default function EditAllocationPage() {
         ? Object.values(validationErrors).flat().join("\n")
         : (err.response?.data?.message || "Terjadi kesalahan saat mengalokasikan siswa.");
       showToast("Gagal Menyimpan", errorText, "error");
+    } finally {
+      setIsSaving(false);
     }
   };
 
-  const isSaving = updateAllocationMutation.isPending;
-
-  if (authLoading || isDataLoading) {
+  if (authLoading || isDataLoading || isMetadataLoading) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>

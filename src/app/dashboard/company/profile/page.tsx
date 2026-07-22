@@ -4,8 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useCompanyDetailQuery } from "@/hooks/queries/useCompanyQueries";
-import { useUpdateCompanyProfileMutation } from "@/hooks/mutations/useCompanyMutations";
+import { api } from "@/lib/api";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
@@ -18,15 +17,11 @@ export default function CompanyProfilePage() {
 
   const companyId = user?.profile?.company_id;
 
-  // React Query fetch
-  const { data: company, isLoading: isCompanyLoading } = useCompanyDetailQuery(companyId as number,
-    !authLoading && !!companyId
-  );
-
-  // React Query mutation
-  const profileMutation = useUpdateCompanyProfileMutation(companyId as number);
-
   // Form states
+  const [company, setCompany] = useState<any>(null);
+  const [isCompanyLoading, setIsCompanyLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState("");
@@ -56,15 +51,30 @@ export default function CompanyProfilePage() {
     }
   }, [authLoading, hasPermission, router]);
 
-  // Sync form state when query fetches data
-  useEffect(() => {
-    if (company) {
-      setName(company.name || "");
-      setEmail(company.email || "");
-      setWebsite(company.website || "");
-      setQuota(company.student_quota !== undefined ? company.student_quota : "");
+  // Fetch company detail
+  const fetchCompanyDetail = async () => {
+    if (authLoading || !companyId) return;
+    try {
+      setIsCompanyLoading(true);
+      const res = await api.get(`/v1/school/companies/${companyId}`);
+      const data = res.data?.data || res.data;
+      setCompany(data);
+      if (data) {
+        setName(data.name || "");
+        setEmail(data.email || "");
+        setWebsite(data.website || "");
+        setQuota(data.student_quota !== undefined ? data.student_quota : "");
+      }
+    } catch (err) {
+      console.error("Gagal memuat detail perusahaan:", err);
+    } finally {
+      setIsCompanyLoading(false);
     }
-  }, [company]);
+  };
+
+  useEffect(() => {
+    fetchCompanyDetail();
+  }, [companyId, authLoading]);
 
   const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
     setToast({ open: true, title, msg, type });
@@ -84,6 +94,7 @@ export default function CompanyProfilePage() {
     }
 
     try {
+      setIsSaving(true);
       const payload = {
         name: name.trim(),
         email: email.trim() || null,
@@ -91,8 +102,9 @@ export default function CompanyProfilePage() {
         student_quota: quota === "" ? 0 : Number(quota),
       };
 
-      await profileMutation.mutateAsync(payload);
+      await api.put(`/v1/school/companies/${companyId}`, payload);
       showToast("Berhasil", "Profil perusahaan berhasil diperbarui.", "success");
+      fetchCompanyDetail();
     } catch (err: any) {
       console.error("Gagal mengupdate profil perusahaan:", err);
       const validationErrors = err.response?.data?.errors;
@@ -100,10 +112,10 @@ export default function CompanyProfilePage() {
         ? Object.values(validationErrors).flat().join("\n")
         : (err.response?.data?.message || "Terjadi kesalahan saat menyimpan data.");
       showToast("Gagal Menyimpan", errorText, "error");
+    } finally {
+      setIsSaving(false);
     }
   };
-
-  const isSaving = profileMutation.isPending;
 
   if (authLoading || isCompanyLoading) {
     return (

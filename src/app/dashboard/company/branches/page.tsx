@@ -5,8 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
-import { useCompanyBranchesQuery } from "@/hooks/queries/useCompanyQueries";
-import { useDeleteBranchMutation } from "@/hooks/mutations/useCompanyMutations";
+import { api } from "@/lib/api";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
@@ -46,9 +45,6 @@ export default function CompanyBranchesPage() {
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
     : (user?.profile?.company_id as number | undefined);
-
-  // React Query mutation
-  const deleteBranchMutation = useDeleteBranchMutation(companyId);
 
   // Pagination & Filter States
   const [currentPage, setCurrentPage] = useState(1);
@@ -116,12 +112,34 @@ export default function CompanyBranchesPage() {
   };
 
   // ==========================================
-  //  TANSTACK QUERY INTEGRATION
+  //  MANUAL FETCHING STATE
   // ==========================================
-  const { 
-    data: branchesResult = { data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 15 } }, 
-    isLoading: isBranchesLoading 
-  } = useCompanyBranchesQuery(currentPage, debouncedSearch, companyId, !authLoading);
+  const [branchesResult, setBranchesResult] = useState<any>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 15 } });
+  const [isBranchesLoading, setIsBranchesLoading] = useState(true);
+
+  const fetchBranches = async () => {
+    if (authLoading) return;
+    try {
+      setIsBranchesLoading(true);
+      const params: Record<string, unknown> = { page: currentPage };
+      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
+      if (companyId) params.company_id = companyId;
+
+      const res = await api.get("/v1/company/branches", { params });
+      setBranchesResult({
+        data: res.data.data || [],
+        pagination: res.data || { current_page: 1, last_page: 1, total: 0, per_page: 15 }
+      });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsBranchesLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchBranches();
+  }, [currentPage, debouncedSearch, companyId, authLoading]);
 
   const branchesList = branchesResult.data;
   const pagination = branchesResult.pagination;
@@ -142,8 +160,9 @@ export default function CompanyBranchesPage() {
       onConfirm: async () => {
         closeAlert();
         try {
-          await deleteBranchMutation.mutateAsync(targetBranch.id);
+          await api.delete(`/v1/company/branches/${targetBranch.id}`);
           showToast("Berhasil Dihapus", `Kantor cabang '${targetBranch.name}' berhasil dihapus dari sistem.`, "success");
+          fetchBranches();
         } catch (err: any) {
           console.error("Gagal menghapus cabang:", err);
           showToast(

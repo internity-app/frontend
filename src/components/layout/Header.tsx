@@ -1,10 +1,8 @@
-"use client";
-
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { Menu, User, ChevronDown, Settings, LogOut, ChevronRight, Megaphone, MessageSquare, ArrowRight } from "lucide-react";
-import { useAnnouncementsQuery } from "@/hooks/queries/useAnnouncementQueries";
+import { api } from "@/lib/api";
 
 interface HeaderProps {
   onMenuToggle: () => void;
@@ -32,13 +30,34 @@ export default function Header({ onMenuToggle, title }: HeaderProps) {
   const canReadAnnouncements = hasRole("Super Admin") || hasPermission("announcements:read");
 
   // Fetch recent announcements for dropdown preview
-  const { data: announcementsData, isLoading: isLoadingAnnouncements } = useAnnouncementsQuery(
-    1,
-    "",
-    "",
-    canReadAnnouncements && announcementsOpen
-  );
-  const recentAnnouncements = announcementsData?.data?.slice(0, 4) || [];
+  const [recentAnnouncements, setRecentAnnouncements] = useState<any[]>([]);
+  const [isLoadingAnnouncements, setIsLoadingAnnouncements] = useState(false);
+
+  useEffect(() => {
+    if (!canReadAnnouncements || !announcementsOpen) return;
+
+    let isMounted = true;
+    const fetchAnnouncements = async () => {
+      try {
+        setIsLoadingAnnouncements(true);
+        const res = await api.get("/v1/school/announcements", { params: { page: 1 } });
+        if (!isMounted) return;
+        const responseData = res.data?.data || res.data || {};
+        const data = Array.isArray(responseData) ? responseData : (responseData.data || []);
+        setRecentAnnouncements(data.slice(0, 4));
+      } catch (err) {
+        console.error("Gagal mengambil pengumuman:", err);
+      } finally {
+        if (isMounted) setIsLoadingAnnouncements(false);
+      }
+    };
+
+    fetchAnnouncements();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [canReadAnnouncements, announcementsOpen]);
 
   // Parse title into breadcrumbs if it contains " > "
   const titleParts = title.split(" > ");

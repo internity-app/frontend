@@ -20,19 +20,17 @@ import {
   Info
 } from "lucide-react";
 import { api } from "@/lib/api";
-import { useQueryClient } from "@tanstack/react-query";
-import { useAnnouncementsQuery } from "@/hooks/queries/useAnnouncementQueries";
 import { useDebounce } from "@/hooks/useDebounce";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
+import SearchInput from "@/components/ui/SearchInput";
 
 export default function AnnouncementsPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-  const queryClient = useQueryClient();
 
   // Search & Filters State
   const [search, setSearch] = useState("");
@@ -70,16 +68,45 @@ export default function AnnouncementsPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  // Fetch Announcements via TanStack Query
-  const { 
-    data: announcementsData = { data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 15 } }, 
-    isLoading: isQueryLoading 
-  } = useAnnouncementsQuery(
-    page,
-    filterType,
-    debouncedSearch,
-    !authLoading
-  );
+  // ==========================================
+  //  MANUAL FETCHING STATE
+  // ==========================================
+  const [announcementsData, setAnnouncementsData] = useState<any>({
+    data: [],
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 15 }
+  });
+  const [isQueryLoading, setIsQueryLoading] = useState(true);
+
+  const fetchAnnouncements = async () => {
+    if (authLoading || !isAuthorized) return;
+    try {
+      setIsQueryLoading(true);
+      const params: Record<string, unknown> = { page };
+      if (filterType) params.type = filterType;
+      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
+
+      const res = await api.get("/v1/school/announcements", { params });
+
+      const responseData = res.data?.data || res.data || {};
+      const data = Array.isArray(responseData) ? responseData : (responseData.data || []);
+      const meta = res.data?.meta || responseData.meta || {
+        current_page: responseData.current_page || 1,
+        last_page: responseData.last_page || 1,
+        total: responseData.total || 0,
+        per_page: responseData.per_page || 15
+      };
+
+      setAnnouncementsData({ data, pagination: meta });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsQueryLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchAnnouncements();
+  }, [page, filterType, debouncedSearch, authLoading, isAuthorized]);
 
   const announcements = announcementsData?.data || [];
   const pagination = announcementsData?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: 15 };
@@ -95,7 +122,7 @@ export default function AnnouncementsPage() {
         msg: "Pengumuman berhasil dihapus.",
         type: "success"
       });
-      queryClient.invalidateQueries({ queryKey: ["announcements"] });
+      fetchAnnouncements();
     } catch (err: any) {
       console.error(err);
       setToast({
@@ -207,14 +234,11 @@ export default function AnnouncementsPage() {
         </div>
 
         {/* Search */}
-        <div className="relative w-full md:w-80">
-          <Search className="absolute left-3.5 top-3 h-4 w-4 text-zinc-400" />
-          <input
-            type="text"
+        <div className="w-full md:w-80">
+          <SearchInput
             placeholder="Cari pengumuman..."
             value={search}
-            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            className="w-full pl-10 pr-4 py-2 border border-zinc-200 rounded-lg text-sm md:text-base bg-white placeholder-zinc-400 outline-none focus:border-zinc-500 transition font-medium"
+            onChange={(val) => { setSearch(val); setPage(1); }}
           />
         </div>
       </div>

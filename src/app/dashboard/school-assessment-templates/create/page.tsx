@@ -4,21 +4,21 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useAllMajorsQuery } from "@/hooks/queries/useClassQueries";
-import { useCreateSchoolAssessmentTemplateMutation } from "@/hooks/mutations/useSchoolAssessmentMutations";
 
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 import SubpageHeader from "@/components/ui/SubpageHeader";
+import { api } from "@/lib/api";
 
 import { 
   Save, 
   Plus, 
   Trash2, 
   BookOpen, 
-  Layers 
+  Layers,
+  RefreshCw
 } from "lucide-react";
 
 export default function CreateSchoolAssessmentTemplatePage() {
@@ -72,8 +72,30 @@ export default function CreateSchoolAssessmentTemplatePage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const { data: majorsList = [], isLoading: isMajorsLoading } = useAllMajorsQuery(!authLoading);
-  const createMutation = useCreateSchoolAssessmentTemplateMutation();
+  const [majorsList, setMajorsList] = useState<any[]>([]);
+  const [isMajorsLoading, setIsMajorsLoading] = useState(true);
+
+  useEffect(() => {
+    if (authLoading) return;
+    let isMounted = true;
+    const fetchMajors = async () => {
+      try {
+        setIsMajorsLoading(true);
+        const res = await api.get("/v1/school/majors", { params: { per_page: 100 } });
+        if (isMounted) {
+          setMajorsList(res.data?.data?.data || res.data?.data || []);
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (isMounted) {
+          setIsMajorsLoading(false);
+        }
+      }
+    };
+    fetchMajors();
+    return () => { isMounted = false; };
+  }, [authLoading]);
 
   const handleAddItem = () => {
     setItems(prev => [...prev, { aspect: "", weight: 10 }]);
@@ -93,11 +115,18 @@ export default function CreateSchoolAssessmentTemplatePage() {
 
   const totalWeight = items.reduce((acc, curr) => acc + (Number(curr.weight) || 0), 0);
 
+  const [isSaving, setIsSaving] = useState(false);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!templateName.trim()) {
       showAlert("Validasi Gagal", "Nama template wajib diisi.", "warning");
+      return;
+    }
+
+    if (!selectedMajorId) {
+      showAlert("Validasi Gagal", "Silakan pilih Program Keahlian (Jurusan) pemilik template.", "warning");
       return;
     }
 
@@ -113,18 +142,21 @@ export default function CreateSchoolAssessmentTemplatePage() {
 
     const payload = {
       name: templateName.trim(),
-      major_id: selectedMajorId ? Number(selectedMajorId) : null,
+      major_id: Number(selectedMajorId),
       items: items.map(i => ({
-        aspect: i.aspect.trim(),
+        component_name: i.aspect.trim(),
         weight: Number(i.weight)
       }))
     };
 
     try {
-      await createMutation.mutateAsync(payload);
+      setIsSaving(true);
+      await api.post("/v1/school/assessment-templates", payload);
       router.push("/dashboard/school-assessment-templates");
     } catch (err: any) {
       showAlert("Gagal", err.response?.data?.message || "Terjadi kesalahan saat membuat template.", "error");
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -238,7 +270,7 @@ export default function CreateSchoolAssessmentTemplatePage() {
             variant="outline"
             size="sm"
             onClick={() => router.push("/dashboard/school-assessment-templates")}
-            disabled={createMutation.isPending}
+            disabled={isSaving}
           >
             Batal
           </Button>
@@ -246,11 +278,11 @@ export default function CreateSchoolAssessmentTemplatePage() {
             type="submit"
             variant="solid"
             size="sm"
-            disabled={createMutation.isPending}
+            disabled={isSaving}
             className="flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
           >
             <Save size={14} />
-            {createMutation.isPending ? "Menyimpan..." : "Simpan Template Sidang"}
+            {isSaving ? "Menyimpan..." : "Simpan Template Sidang"}
           </Button>
         </div>
       </form>

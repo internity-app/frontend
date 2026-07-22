@@ -6,7 +6,6 @@ import { api } from "@/lib/api";
 import { useLayout } from "@/context/LayoutContext";
 import { RoleAdmin, PermissionGroup } from "@/types";
 import { useAuth } from "@/context/AuthContext";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 import { 
@@ -77,7 +76,6 @@ export default function RoleDetailPage() {
   const { setHeaderTitle } = useLayout();
   const params = useParams();
   const router = useRouter();
-  const queryClient = useQueryClient();
   
   const roleId = params.id as string;
 
@@ -118,61 +116,52 @@ export default function RoleDetailPage() {
   }, [setHeaderTitle]);
 
   // ==========================================
-  //  TANSTACK QUERY INTEGRATION
+  //  MANUAL FETCHING STATE
   // ==========================================
+  const [roles, setRoles] = useState<RoleAdmin[]>([]);
+  const [permissionGroups, setPermissionGroups] = useState<PermissionGroup[]>([]);
+  const [activePermsData, setActivePermsData] = useState<number[]>([]);
 
-  // 1. Query Roles list (cached)
-  const { data: roles = [], isLoading: isRolesLoading } = useQuery({
-    queryKey: ["roles"],
-    queryFn: async () => {
-      const res = await api.get("/v1/system/roles");
-      return res.data || [];
-    },
-    enabled: !authLoading && hasRole("Super Admin")
-  });
+  const [isRolesLoading, setIsRolesLoading] = useState(true);
+  const [isPermsLoading, setIsPermsLoading] = useState(true);
+  const [isActiveLoading, setIsActiveLoading] = useState(true);
 
-  // 2. Query System Permissions
-  const { data: permissionGroups = [], isLoading: isPermsLoading } = useQuery({
-    queryKey: ["permissionGroups"],
-    queryFn: async () => {
-      const res = await api.get("/v1/system/permissions");
-      return groupPermissions(res.data || []);
-    },
-    enabled: !authLoading && hasRole("Super Admin")
-  });
+  const fetchRoleDataAndPermissions = async () => {
+    if (authLoading || !hasRole("Super Admin") || !roleId) return;
+    try {
+      setIsRolesLoading(true);
+      setIsPermsLoading(true);
+      setIsActiveLoading(true);
 
-  // 3. Query Active Role Permissions
-  const { data: activePermsData, isLoading: isActiveLoading, isSuccess: isActiveSuccess } = useQuery({
-    queryKey: ["activePermissions", roleId],
-    queryFn: async () => {
-      if (!roleId) return [];
-      const res = await api.get(`/v1/system/roles/${roleId}/permissions`);
-      return res.data || [];
-    },
-    enabled: !authLoading && hasRole("Super Admin") && !!roleId
-  });
+      const [rolesRes, permsRes, activePermsRes] = await Promise.all([
+        api.get("/v1/system/roles"),
+        api.get("/v1/system/permissions"),
+        api.get(`/v1/system/roles/${roleId}/permissions`)
+      ]);
 
-  // Sync state from query responses
-  useEffect(() => {
-    if (roles.length > 0 && roleId) {
-      const currentRole = roles.find((r: RoleAdmin) => r.id === parseInt(roleId));
-      if (currentRole && (!role || role.id !== currentRole.id)) {
-        setRole(currentRole);
-      }
-    }
-  }, [roles, roleId, role]);
+      const fetchedRoles = rolesRes.data || [];
+      setRoles(fetchedRoles);
+      const currentRole = fetchedRoles.find((r: RoleAdmin) => r.id === parseInt(roleId));
+      if (currentRole) setRole(currentRole);
 
-  // Reset initialization status when roleId changes
-  useEffect(() => {
-    setIsInitialized(false);
-  }, [roleId]);
+      setPermissionGroups(groupPermissions(permsRes.data || []));
 
-  useEffect(() => {
-    if (isActiveSuccess && activePermsData && !isInitialized) {
-      setRolePermissions(activePermsData);
+      const activePerms = activePermsRes.data || [];
+      setActivePermsData(activePerms);
+      setRolePermissions(activePerms);
       setIsInitialized(true);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsRolesLoading(false);
+      setIsPermsLoading(false);
+      setIsActiveLoading(false);
     }
-  }, [isActiveSuccess, activePermsData, isInitialized]);
+  };
+
+  useEffect(() => {
+    fetchRoleDataAndPermissions();
+  }, [roleId, authLoading]);
 
   // Ubah status pilihan izin modul
   const handleCheckboxChange = (permissionId: number) => {
@@ -235,7 +224,6 @@ export default function RoleDetailPage() {
       });
       
       sessionStorage.setItem("alert_message_success", "Hak akses peran berhasil diperbarui!");
-      queryClient.invalidateQueries({ queryKey: ["activePermissions", roleId] });
       router.push("/dashboard/rbac");
     } catch (err) {
       console.error("Failed to sync permissions:", err);

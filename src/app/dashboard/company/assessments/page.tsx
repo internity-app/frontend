@@ -1,19 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
-import { 
-  useCompanyAssessmentTemplatesQuery, 
-  useCompanyAssessmentsQuery 
-} from "@/hooks/queries/useCompanyAssessmentQueries";
-import { useSubmitCompanyAssessmentMutation } from "@/hooks/mutations/useCompanyAssessmentMutations";
-
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Modal from "@/components/ui/Modal";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import AlertModal from "@/components/ui/AlertModal";
+import { api } from "@/lib/api";
 
 import { 
   Building2, 
@@ -66,38 +60,85 @@ export default function CompanyAssessmentsPage() {
   // Queries
   const isMentor = hasRole("Super Admin") || hasRole("Admin Perusahaan") || hasRole("Admin Pembimbing Perusahaan") || hasRole("Pembimbing Perusahaan");
 
-  // Fetch active placements for this company
-  const { data: placementsRes, isLoading: isLoadingPlacements } = usePlacementsQuery(
-    1,
-    1000,
-    search,
-    "",
-    companyId ? String(companyId) : "",
-    "",
-    "Active",
-    !authLoading && isMentor
-  );
+  // Manual States
+  const [placementsList, setPlacementsList] = useState<any[]>([]);
+  const [isLoadingPlacements, setIsLoadingPlacements] = useState(true);
 
-  const placementsList = placementsRes?.data || [];
+  const [templatesList, setTemplatesList] = useState<any[]>([]);
+  const [isLoadingTemplates, setIsLoadingTemplates] = useState(true);
 
-  // Fetch company's templates
-  const { data: templatesRes, isLoading: isLoadingTemplates } = useCompanyAssessmentTemplatesQuery(
-    1,
-    1000,
-    "",
-    companyId,
-    !authLoading && isMentor
-  );
+  const [companyAssessmentsList, setCompanyAssessmentsList] = useState<any[]>([]);
+  const [isSubmitPending, setIsSubmitPending] = useState(false);
 
-  const templatesList = templatesRes?.data || [];
+  // 1. Fetch Placements
+  const fetchPlacements = async () => {
+    if (authLoading || !isMentor) return;
+    try {
+      setIsLoadingPlacements(true);
+      const params: Record<string, unknown> = {
+        page: 1,
+        per_page: 1000,
+        status: "Active"
+      };
+      if (search.trim()) {
+        params.search = search.trim();
+      }
+      if (companyId) {
+        params.company_id = String(companyId);
+      }
+      const res = await api.get("/v1/school/placements", { params });
+      setPlacementsList(res.data?.data || []);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsLoadingPlacements(false);
+    }
+  };
 
-  // Fetch completed assessments history
-  const { data: companyAssessmentsList = [], refetch: refetchAssessments } = useCompanyAssessmentsQuery(
-    {},
-    !authLoading && isMentor
-  );
+  useEffect(() => {
+    fetchPlacements();
+  }, [search, companyId, authLoading, isMentor]);
 
-  const submitMutation = useSubmitCompanyAssessmentMutation();
+  // 2. Fetch Templates
+  const fetchTemplates = async () => {
+    if (authLoading || !isMentor) return;
+    try {
+      setIsLoadingTemplates(true);
+      const params: Record<string, unknown> = {
+        page: 1,
+        per_page: 1000
+      };
+      if (companyId) {
+        params.company_id = companyId;
+      }
+      const res = await api.get("/v1/company/assessment-templates", { params });
+      setTemplatesList(res.data?.data || []);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsLoadingTemplates(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchTemplates();
+  }, [companyId, authLoading, isMentor]);
+
+  // 3. Fetch Completed Assessments History
+  const fetchAssessments = async () => {
+    if (authLoading || !isMentor) return;
+    try {
+      const res = await api.get("/v1/company/assessments", { params: {} });
+      setCompanyAssessmentsList(res.data?.data || res.data || []);
+    } catch (err) {
+      console.error("Gagal mengambil data penilaian industri:", err);
+      setCompanyAssessmentsList([]);
+    }
+  };
+
+  useEffect(() => {
+    fetchAssessments();
+  }, [authLoading, isMentor]);
 
   // Handle open modal scoring for a placement
   const handleOpenScoringModal = (placement: any) => {
@@ -151,12 +192,16 @@ export default function CompanyAssessmentsPage() {
     };
 
     try {
-      await submitMutation.mutateAsync(payload);
+      setIsSubmitPending(true);
+      await api.post("/v1/company/assessments", payload);
       showAlert("Penilaian Berhasil", `Nilai evaluasi PKL untuk ${selectedPlacement.student?.full_name} berhasil disimpan!`, "success");
       setSelectedPlacement(null);
-      refetchAssessments();
+      fetchAssessments();
+      fetchPlacements();
     } catch (err: any) {
       showAlert("Gagal Menyimpan", err.response?.data?.message || "Terjadi kesalahan saat menyimpan nilai industri.", "error");
+    } finally {
+      setIsSubmitPending(false);
     }
   };
 
@@ -384,7 +429,7 @@ export default function CompanyAssessmentsPage() {
               variant="outline"
               size="sm"
               onClick={() => setSelectedPlacement(null)}
-              disabled={submitMutation.isPending}
+              disabled={isSubmitPending}
             >
               Batal
             </Button>
@@ -392,11 +437,11 @@ export default function CompanyAssessmentsPage() {
               type="submit"
               variant="solid"
               size="sm"
-              disabled={submitMutation.isPending || !selectedTemplateId}
+              disabled={isSubmitPending || !selectedTemplateId}
               className="flex items-center gap-1.5 cursor-pointer"
             >
               <Save size={14} />
-              {submitMutation.isPending ? "Menyimpan Nilai..." : "Simpan Nilai Evaluasi PKL"}
+              {isSubmitPending ? "Menyimpan Nilai..." : "Simpan Nilai Evaluasi PKL"}
             </Button>
           </div>
         </form>

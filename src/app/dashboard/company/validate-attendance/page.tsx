@@ -1,13 +1,10 @@
 "use client";
 
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
-import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { useDebounce } from "@/hooks/useDebounce";
-import { useAttendancesQuery } from "@/hooks/queries/useAttendanceQueries";
-import { useVerifyAttendanceMutation } from "@/hooks/mutations/useAttendanceMutations";
 import { api } from "@/lib/api";
 import { Student, Attendance, InternshipPlacement } from "@/types";
 import Toast from "@/components/ui/Toast";
@@ -46,7 +43,6 @@ export default function ValidateAttendancePage() {
   const { user, hasRole, hasPermission, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-  const queryClient = useQueryClient();
 
   // Custom State Hook
   const {
@@ -86,44 +82,72 @@ export default function ValidateAttendancePage() {
     }
   }, [authLoading, hasRole, hasPermission, router]);
 
-  // Mutations
-  const verifyMutation = useVerifyAttendanceMutation();
-
   // Resolve filters based on company role
   const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
   const userCompanyId = (user as any)?.company_id || (user as any)?.profile?.company_id || (user as any)?.companySupervisor?.company_id || null;
 
-  const attendanceFilters: any = {
-    start_date: selectedDate,
-    end_date: selectedDate,
-    per_page: 500
-  };
+  // ==========================================
+  //  MANUAL FETCHING STATE
+  // ==========================================
+  const [attendanceData, setAttendanceData] = useState<any>({ data: [] });
+  const [allocations, setAllocations] = useState<InternshipPlacement[]>([]);
+  const [isAttendanceLoading, setIsAttendanceLoading] = useState(true);
+  const [isAllocationsLoading, setIsAllocationsLoading] = useState(true);
 
-  if (isCompanyUser && userCompanyId) {
-    attendanceFilters.company_id = userCompanyId;
-  }
-
-  // Fetch Attendance Records for selected date
-  const { data: attendanceData = { data: [] }, isLoading: isAttendanceLoading } = useAttendancesQuery(
-    attendanceFilters,
-    1,
-    500,
-    !authLoading
-  );
-  const attendances: Attendance[] = attendanceData.data || [];
-
-  // Fetch all company allocations (active students) to cross-reference absent students
-  const { data: allocations = [], isLoading: isAllocationsLoading } = useQuery<InternshipPlacement[]>({
-    queryKey: ["companyActiveStudentsForValidation", userCompanyId],
-    queryFn: async () => {
-      if (!userCompanyId) return [];
+  // 1. Fetch Allocations (Active Students)
+  const fetchAllocations = async () => {
+    if (authLoading || !isCompanyUser || !userCompanyId) {
+      setAllocations([]);
+      setIsAllocationsLoading(false);
+      return;
+    }
+    try {
+      setIsAllocationsLoading(true);
       const res = await api.get("/v1/company/allocations", {
         params: { status: "Active", company_id: userCompanyId, per_page: 500 }
       });
-      return res.data?.data || res.data || [];
-    },
-    enabled: !authLoading && isCompanyUser && !!userCompanyId
-  });
+      setAllocations(res.data?.data || res.data || []);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsAllocationsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchAllocations();
+  }, [userCompanyId, authLoading, isCompanyUser]);
+
+  // 2. Fetch Attendances for selected date
+  const fetchAttendances = async () => {
+    if (authLoading) return;
+    try {
+      setIsAttendanceLoading(true);
+      const params: Record<string, unknown> = {
+        start_date: selectedDate,
+        end_date: selectedDate,
+        per_page: 500
+      };
+      if (isCompanyUser && userCompanyId) {
+        params.company_id = userCompanyId;
+      }
+      const res = await api.get("/v1/student/attendance", { params });
+      
+      const responseData = res.data?.data || res.data || {};
+      const data = responseData.data || [];
+      setAttendanceData({ data });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsAttendanceLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchAttendances();
+  }, [selectedDate, userCompanyId, authLoading, isCompanyUser]);
+
+  const attendances: Attendance[] = attendanceData.data || [];
 
   // Client-side merging allocations & attendances
   const mergedData = useMemo<MergedAttendanceItem[]>(() => {
@@ -189,25 +213,28 @@ export default function ValidateAttendancePage() {
     setIsVerifyModalOpen(true);
   };
 
+  const [isSubmitPending, setIsSubmitPending] = useState(false);
+
   const handleVerifySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedAttendance) return;
 
     try {
-      await verifyMutation.mutateAsync({
-        id: selectedAttendance.id,
-        payload: {
-          verification_status: verificationStatus,
-          is_overtime: isOvertime,
-          notes: notes.trim() || undefined
-        }
+      setIsSubmitPending(true);
+      await api.post(`/v1/student/attendance/${selectedAttendance.id}/verify`, {
+        verification_status: verificationStatus,
+        is_overtime: isOvertime,
+        notes: notes.trim() || undefined
       });
       showToast("Kehadiran Diverifikasi", "Status absensi berhasil diperbarui.", "success");
       setIsVerifyModalOpen(false);
       setSelectedAttendance(null);
+      fetchAttendances();
     } catch (err: any) {
       console.error(err);
       showToast("Gagal Memvalidasi", err.response?.data?.message || "Terjadi kesalahan saat memproses.", "error");
+    } finally {
+      setIsSubmitPending(false);
     }
   };
 
@@ -222,14 +249,12 @@ export default function ValidateAttendancePage() {
     if (!selectedAttendance) return;
 
     try {
-      await verifyMutation.mutateAsync({
-        id: selectedAttendance.id,
-        payload: {
-          verification_status: "Approved",
-          is_overtime: false,
-          check_out_time: forceCheckoutTime,
-          notes: notes.trim() || undefined
-        }
+      setIsSubmitPending(true);
+      await api.post(`/v1/student/attendance/${selectedAttendance.id}/verify`, {
+        verification_status: "Approved",
+        is_overtime: false,
+        check_out_time: forceCheckoutTime,
+        notes: notes.trim() || undefined
       });
       
       showToast(
@@ -239,8 +264,11 @@ export default function ValidateAttendancePage() {
       );
       setIsForceCheckoutOpen(false);
       setSelectedAttendance(null);
+      fetchAttendances();
     } catch (err: any) {
       showToast("Gagal Memproses", err.response?.data?.message || "Terjadi kesalahan.", "error");
+    } finally {
+      setIsSubmitPending(false);
     }
   };
 
@@ -263,7 +291,7 @@ export default function ValidateAttendancePage() {
       showToast("Absensi Manual Berhasil", `Kehadiran manual untuk ${selectedStudentForManual.user?.full_name || "Siswa"} berhasil disimpan dan disetujui otomatis.`, "success");
       setIsManualAbsenOpen(false);
       setSelectedStudentForManual(null);
-      queryClient.invalidateQueries({ queryKey: ["attendances"] });
+      fetchAttendances();
     } catch (err: any) {
       console.error(err);
       const errMsg = err.response?.data?.message || err.message || "Gagal menyimpan absensi manual.";
@@ -550,7 +578,7 @@ export default function ValidateAttendancePage() {
         setIsOvertime={setIsOvertime}
         notes={notes}
         setNotes={setNotes}
-        isPending={verifyMutation.isPending}
+        isPending={isSubmitPending}
       />
 
       {/* ========================================================
@@ -565,7 +593,7 @@ export default function ValidateAttendancePage() {
         setForceCheckoutTime={setForceCheckoutTime}
         notes={notes}
         setNotes={setNotes}
-        isPending={verifyMutation.isPending}
+        isPending={isSubmitPending}
       />
 
       {/* ========================================================

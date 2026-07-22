@@ -6,7 +6,6 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
-import { useAuditLogsQuery, useLoginHistoriesQuery } from "@/hooks/queries/useAuditQueries";
 import { 
   Table, 
   TableHeader, 
@@ -71,58 +70,100 @@ export default function AuditLogsPage() {
   }, [setHeaderTitle]);
 
   // ==========================================
-  //  TANSTACK QUERY INTEGRATION
+  //  MANUAL FETCHING STATE
   // ==========================================
+  const [auditQueryResult, setAuditQueryResult] = useState<any>({
+    data: [],
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: perPage }
+  });
+  const [isAuditLoading, setIsAuditLoading] = useState(true);
+
+  const [loginQueryResult, setLoginQueryResult] = useState<any>({
+    data: [],
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: perPage }
+  });
+  const [isLoginLoading, setIsLoginLoading] = useState(true);
 
   // 1. Fetch Audit Logs
-  const { 
-    data: auditQueryResult, 
-    isLoading: isAuditLoading,
-    refetch: refetchAuditLogs,
-    isError: isAuditError,
-    error: auditQueryError
-  } = useAuditLogsQuery(
-    auditPage,
-    perPage,
-    debouncedSearch,
-    filterAction,
-    !authLoading && activeTab === "audit"
-  );
-
-  const logs = auditQueryResult?.data || [];
-  const auditPagination = auditQueryResult?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: perPage };
-
-  // 2. Fetch Login Histories
-  const { 
-    data: loginQueryResult, 
-    isLoading: isLoginLoading,
-    refetch: refetchLoginHistories,
-    isError: isLoginError,
-    error: loginQueryError
-  } = useLoginHistoriesQuery(
-    loginPage,
-    perPage,
-    debouncedSearch,
-    !authLoading && activeTab === "login"
-  );
-
-  const loginHistories = loginQueryResult?.data || [];
-  const loginPagination = loginQueryResult?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: perPage };
-
-  useEffect(() => {
-    if (isAuditError && auditQueryError) {
-      const err: any = auditQueryError;
+  const fetchAuditLogs = async () => {
+    if (authLoading || activeTab !== "audit") return;
+    try {
+      setIsAuditLoading(true);
+      setErrorMsg("");
+      const params: Record<string, unknown> = { page: auditPage, per_page: perPage };
+      if (debouncedSearch.trim()) {
+        const queryTerm = debouncedSearch.trim();
+        if (/^\d+$/.test(queryTerm)) {
+          params.user_id = queryTerm;
+        } else {
+          params.table_name = queryTerm;
+        }
+      }
+      if (filterAction) {
+        params.action = filterAction;
+      }
+      const res = await api.get("/v1/system/audit-logs", { params });
+      setAuditQueryResult({
+        data: res.data.data || [],
+        pagination: {
+          current_page: res.data.current_page || 1,
+          last_page: res.data.last_page || 1,
+          total: res.data.total || 0,
+          per_page: res.data.per_page || perPage
+        }
+      });
+    } catch (err: any) {
+      console.error(err);
       const errorText = err.response?.data?.message || "Gagal memuat jejak audit dari server (500).";
       setErrorMsg(
         `${errorText} Hal ini disebabkan oleh kesalahan izin file (Permission Denied pada laravel.log) di server remote backend saat mencoba menulis log exception.`
       );
-    } else if (isLoginError && loginQueryError) {
-      const err: any = loginQueryError;
-      setErrorMsg(err.response?.data?.message || "Gagal memuat riwayat login dari server.");
-    } else {
-      setErrorMsg("");
+    } finally {
+      setIsAuditLoading(false);
     }
-  }, [isAuditError, auditQueryError, isLoginError, loginQueryError]);
+  };
+
+  useEffect(() => {
+    fetchAuditLogs();
+  }, [auditPage, perPage, debouncedSearch, filterAction, activeTab, authLoading]);
+
+  // 2. Fetch Login Histories
+  const fetchLoginHistories = async () => {
+    if (authLoading || activeTab !== "login") return;
+    try {
+      setIsLoginLoading(true);
+      setErrorMsg("");
+      const params: Record<string, unknown> = { page: loginPage, per_page: perPage };
+      if (debouncedSearch.trim()) {
+        params.search = debouncedSearch.trim();
+      }
+      const res = await api.get("/v1/system/login-histories", { params });
+      setLoginQueryResult({
+        data: res.data.data || [],
+        pagination: {
+          current_page: res.data.current_page || 1,
+          last_page: res.data.last_page || 1,
+          total: res.data.total || 0,
+          per_page: res.data.per_page || perPage
+        }
+      });
+    } catch (err: any) {
+      console.error(err);
+      setErrorMsg(err.response?.data?.message || "Gagal memuat riwayat login dari server.");
+    } finally {
+      setIsLoginLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchLoginHistories();
+  }, [loginPage, perPage, debouncedSearch, activeTab, authLoading]);
+
+  const logs = auditQueryResult?.data || [];
+  const auditPagination = auditQueryResult?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: perPage };
+
+  const loginHistories = loginQueryResult?.data || [];
+  const loginPagination = loginQueryResult?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: perPage };
 
 
   const getActionBadgeClass = (action: string) => {
@@ -292,7 +333,7 @@ export default function AuditLogsPage() {
           </select>
 
           <button
-            onClick={() => activeTab === "audit" ? refetchAuditLogs() : refetchLoginHistories()}
+            onClick={() => activeTab === "audit" ? fetchAuditLogs() : fetchLoginHistories()}
             className="p-2 rounded bg-zinc-50 border border-zinc-200 hover:bg-zinc-100 transition text-zinc-500 cursor-pointer"
             title="Refresh Data"
           >

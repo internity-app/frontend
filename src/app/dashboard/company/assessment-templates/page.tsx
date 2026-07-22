@@ -1,14 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { 
-  useCompanyAssessmentTemplatesQuery 
-} from "@/hooks/queries/useCompanyAssessmentQueries";
-import { 
-  useDeleteCompanyAssessmentTemplateMutation 
-} from "@/hooks/mutations/useCompanyAssessmentMutations";
+import { api } from "@/lib/api";
 
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
@@ -25,7 +20,8 @@ import {
   Percent, 
   AlertCircle,
   Briefcase,
-  CheckCircle2
+  CheckCircle2,
+  RefreshCw
 } from "lucide-react";
 
 export default function CompanyAssessmentTemplatesPage() {
@@ -68,15 +64,41 @@ export default function CompanyAssessmentTemplatesPage() {
 
   const companyId = isSuperAdmin ? undefined : (user?.company_id || undefined);
 
-  const { data: templatesRes, isLoading } = useCompanyAssessmentTemplatesQuery(
-    page,
-    perPage,
-    search,
-    companyId,
-    !authLoading && canRead
-  );
+  const [templatesRes, setTemplatesRes] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const deleteMutation = useDeleteCompanyAssessmentTemplateMutation();
+  // Fetch templates on parameter changes
+  const fetchTemplates = async () => {
+    if (authLoading || !canRead) return;
+    try {
+      setIsLoading(true);
+      const params: Record<string, unknown> = { page, per_page: perPage };
+      if (search.trim()) {
+        params.search = search.trim();
+      }
+      if (companyId) {
+        params.company_id = companyId;
+      }
+      const res = await api.get("/v1/company/assessment-templates", { params });
+      setTemplatesRes({
+        data: res.data?.data || [],
+        pagination: {
+          current_page: res.data?.current_page || 1,
+          last_page: res.data?.last_page || 1,
+          total: res.data?.total || 0,
+          per_page: res.data?.per_page || perPage
+        }
+      });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchTemplates();
+  }, [page, perPage, search, companyId, authLoading]);
 
   const templatesList = templatesRes?.data || [];
   const pagination = templatesRes?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: 10 };
@@ -95,8 +117,9 @@ export default function CompanyAssessmentTemplatesPage() {
       "warning",
       async () => {
         try {
-          await deleteMutation.mutateAsync(template.id);
+          await api.delete(`/v1/company/assessment-templates/${template.id}`);
           showAlert("Dihapus", "Template penilaian industri berhasil dihapus.", "success");
+          fetchTemplates();
         } catch (err: any) {
           showAlert("Gagal Hapus", err.response?.data?.message || "Gagal menghapus template.", "error");
         }
@@ -108,8 +131,17 @@ export default function CompanyAssessmentTemplatesPage() {
     return (
       <div className="p-8 text-center bg-white rounded-lg border border-zinc-200">
         <AlertCircle size={40} className="mx-auto text-red-500 mb-3" />
-        <h3 className="font-bold text-zinc-900 text-lg">Akses Ditolak</h3>
-        <p className="text-sm text-zinc-500 mt-1">Anda tidak memiliki izin untuk mengelola Template Penilaian Industri Perusahaan.</p>
+        <h3 className="font-bold text-zinc-950 text-lg">Akses Ditolak</h3>
+        <p className="text-sm text-zinc-500 mt-1">Anda tidak memiliki izin untuk mengelola Template Penilaian Jurnal & Kinerja Industri.</p>
+      </div>
+    );
+  }
+
+  if (isLoading && !templatesRes) {
+    return (
+      <div className="flex h-[50vh] flex-col items-center justify-center space-y-3">
+        <RefreshCw size={32} className="text-primary animate-spin" />
+        <span className="text-sm font-bold text-zinc-500">Memuat template penilaian...</span>
       </div>
     );
   }

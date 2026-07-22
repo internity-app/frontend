@@ -4,26 +4,18 @@ import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useCompanyDetailQuery } from "@/hooks/queries/useClassQueries";
-import { useAllUsersQuery } from "@/hooks/queries/useUserQueries";
-import { useUpdateCompanyMutation } from "@/hooks/mutations/useCompanyMutations";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { api } from "@/lib/api";
-import { Building2, Save, X, User, RefreshCw, PlusCircle, CheckCircle2 } from "lucide-react";
-import { useQueryClient } from "@tanstack/react-query";
+import { Building2, Save, X, User, RefreshCw, PlusCircle, CheckCircle2, Eye, EyeOff } from "lucide-react";
 
 export default function EditCompanyPage() {
-  const queryClient = useQueryClient();
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const params = useParams();
   const id = params?.id ? Number(params.id) : 0;
-
-  // Mutation
-  const updateCompanyMutation = useUpdateCompanyMutation(id);
 
   // Company Form Fields
   const [name, setName] = useState("");
@@ -46,6 +38,7 @@ export default function EditCompanyPage() {
   const [newUserUsername, setNewUserUsername] = useState("");
   const [newUserPassword, setNewUserPassword] = useState("");
   const [newUserPhone, setNewUserPhone] = useState("");
+  const [showNewUserPassword, setShowNewUserPassword] = useState(false);
 
   const [alertConfig, setAlertConfig] = useState<any>({
     isOpen: false,
@@ -56,44 +49,62 @@ export default function EditCompanyPage() {
   });
 
   const [isSupervisorLoading, setIsSupervisorLoading] = useState(false);
-
-  // React Query Fetch Detail
-  const { data: companyDetail, isLoading: isDetailLoading, isError } = useCompanyDetailQuery(id, !authLoading && !!id);
-
-  // Sync state when details load
-  useEffect(() => {
-    if (companyDetail) {
-      setName(companyDetail.name || "");
-      setDescription(companyDetail.description || "");
-      setEmail(companyDetail.email || "");
-      setWebsite(companyDetail.website || "");
-      setStudentQuota(companyDetail.student_quota || 0);
-      setPartnershipStatus(companyDetail.partnership_status || "Active");
-    }
-  }, [companyDetail]);
+  const [isDetailLoading, setIsDetailLoading] = useState(true);
+  const [isError, setIsError] = useState(false);
+  const [companyDetail, setCompanyDetail] = useState<any>(null);
 
   // Fetch all users
-  const { data: usersList = [], isLoading: isUsersLoading } = useAllUsersQuery(!authLoading);
+  const [usersList, setUsersList] = useState<any[]>([]);
+  const [isUsersLoading, setIsUsersLoading] = useState(true);
 
-  const companyUsers = usersList.filter((u: any) => {
-    return u.roles?.some(
-      (r: any) => 
-        typeof r === "string" && 
-        ["Admin Perusahaan"].includes(r)
-    );
-  });
+  const fetchUsers = async () => {
+    if (authLoading) return;
+    try {
+      setIsUsersLoading(true);
+      const res = await api.get("/v1/system/users", { params: { per_page: 1000 } });
+      setUsersList(res.data?.data || res.data || []);
+    } catch (err) {
+      console.error("Gagal mengambil data user:", err);
+    } finally {
+      setIsUsersLoading(false);
+    }
+  };
 
-  // Fetch company contact (supervisor) details
   useEffect(() => {
-    async function fetchCompanySupervisor() {
-      if (!id || authLoading) return;
-      try {
-        setIsSupervisorLoading(true);
-        const res = await api.get("/v1/company/supervisors", {
-          params: { company_id: id }
-        });
-        const supervisorsList = res.data?.data || res.data || [];
+    fetchUsers();
+  }, [authLoading]);
 
+  // Fetch detail & supervisor contact on mount
+  useEffect(() => {
+    if (authLoading || !id) return;
+
+    let isMounted = true;
+    const fetchDetailAndSupervisor = async () => {
+      try {
+        setIsDetailLoading(true);
+        setIsSupervisorLoading(true);
+        setIsError(false);
+
+        const [compRes, superRes] = await Promise.all([
+          api.get(`/v1/school/companies/${id}`),
+          api.get("/v1/company/supervisors", { params: { company_id: id } })
+        ]);
+
+        if (!isMounted) return;
+
+        const resolvedComp = compRes.data?.data || compRes.data || null;
+        if (!resolvedComp) {
+          throw new Error("Data tidak ditemukan");
+        }
+        setCompanyDetail(resolvedComp);
+        setName(resolvedComp.name || "");
+        setDescription(resolvedComp.description || "");
+        setEmail(resolvedComp.email || "");
+        setWebsite(resolvedComp.website || "");
+        setStudentQuota(resolvedComp.student_quota || 0);
+        setPartnershipStatus(resolvedComp.partnership_status || "Active");
+
+        const supervisorsList = superRes.data?.data || superRes.data || [];
         if (supervisorsList.length > 0) {
           const supervisor = supervisorsList[0];
           setSupervisorRecordId(supervisor.id);
@@ -101,14 +112,35 @@ export default function EditCompanyPage() {
           setContactPosition(supervisor.position || "Supervisor Pusat");
         }
       } catch (err) {
-        console.error("Gagal memuat kontak supervisor perusahaan:", err);
+        console.error("Gagal memuat data perusahaan:", err);
+        if (isMounted) {
+          setIsError(true);
+        }
       } finally {
-        setIsSupervisorLoading(false);
+        if (isMounted) {
+          setIsDetailLoading(false);
+          setIsSupervisorLoading(false);
+        }
       }
-    }
+    };
 
-    fetchCompanySupervisor();
+    fetchDetailAndSupervisor();
+
+    return () => {
+      isMounted = false;
+    };
   }, [id, authLoading]);
+
+  const companyUsers = usersList.filter((u: any) => {
+    const isCompanyRole = u.roles?.some(
+      (r: any) => 
+        typeof r === "string" && 
+        ["Admin Perusahaan"].includes(r)
+    );
+    const isThisCompany = Number(u.profile?.company_id) === Number(id);
+    const alreadyAssigned = !!(u.profile?.company_id && Number(u.profile?.company_id) !== Number(id));
+    return isCompanyRole && (!alreadyAssigned || isThisCompany);
+  });
 
   // Guard access
   useEffect(() => {
@@ -140,6 +172,8 @@ export default function EditCompanyPage() {
     setAlertConfig((prev: any) => ({ ...prev, isOpen: false }));
   };
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -159,6 +193,7 @@ export default function EditCompanyPage() {
     }
 
     try {
+      setIsSubmitting(true);
       const companyPayload = {
         name: name.trim(),
         description: description.trim() || null,
@@ -168,16 +203,25 @@ export default function EditCompanyPage() {
         partnership_status: partnershipStatus
       };
 
-      const contactPayload = {
-        selectedUserId: selectedUserId || undefined,
-        supervisorRecordId: supervisorRecordId || undefined,
-        contactPosition: contactPosition
-      };
+      await api.put(`/v1/school/companies/${id}`, companyPayload);
 
-      await updateCompanyMutation.mutateAsync({
-        company: companyPayload,
-        contact: contactPayload
-      });
+      if (selectedUserId) {
+        const supervisorPayload = {
+          user_id: Number(selectedUserId),
+          company_id: id,
+          position: contactPosition.trim() || "Supervisor Pusat"
+        };
+
+        if (supervisorRecordId) {
+          await api.put(`/v1/company/supervisors/${supervisorRecordId}`, supervisorPayload);
+        } else {
+          await api.post("/v1/company/supervisors", supervisorPayload);
+        }
+      } else {
+        if (supervisorRecordId) {
+          await api.delete(`/v1/company/supervisors/${supervisorRecordId}`);
+        }
+      }
 
       sessionStorage.setItem("alert_message_success", "Data kemitraan perusahaan dan kontak berhasil diperbarui!");
       router.push("/dashboard/companies");
@@ -188,6 +232,8 @@ export default function EditCompanyPage() {
         ? Object.values(validationErrors).flat().join("\n") 
         : (err.response?.data?.message || "Terjadi kesalahan saat memperbarui data.");
       showAlert("Gagal Update", errorText);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -213,7 +259,8 @@ export default function EditCompanyPage() {
         email: newUserEmail.trim(),
         phone_number: newUserPhone.trim() || null,
         password: newUserPassword,
-        role_ids: [targetRole.id]
+        role_ids: [targetRole.id],
+        company_id: id
       };
 
       const userRes = await api.post("/v1/system/users", userPayload);
@@ -227,9 +274,8 @@ export default function EditCompanyPage() {
       setNewUserPhone("");
       setIsUserModalOpen(false);
 
-      // Invalidate users list so the new user appears
-      await queryClient.invalidateQueries({ queryKey: ["users"] });
-      await queryClient.invalidateQueries({ queryKey: ["allUsersList"] });
+      // Refresh users list so the new user appears
+      await fetchUsers();
 
       if (createdUser && createdUser.id) {
         setSelectedUserId(createdUser.id.toString());
@@ -251,8 +297,6 @@ export default function EditCompanyPage() {
       setIsCreatingUser(false);
     }
   };
-
-  const isSubmitting = updateCompanyMutation.isPending;
 
   if (authLoading || isDetailLoading || isUsersLoading || isSupervisorLoading) {
     return (
@@ -538,14 +582,23 @@ export default function EditCompanyPage() {
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-sm font-bold text-zinc-950">Password <span className="text-red-500">*</span></label>
-                    <input
-                      type="password"
-                      value={newUserPassword}
-                      onChange={(e) => setNewUserPassword(e.target.value)}
-                      placeholder="Min. 8 karakter"
-                      required
-                      className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition"
-                    />
+                    <div className="relative">
+                      <input
+                        type={showNewUserPassword ? "text" : "password"}
+                        value={newUserPassword}
+                        onChange={(e) => setNewUserPassword(e.target.value)}
+                        placeholder="Min. 8 karakter"
+                        required
+                        className="w-full rounded-md border border-zinc-200 pl-3.5 pr-10 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowNewUserPassword(!showNewUserPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 focus:outline-none"
+                      >
+                        {showNewUserPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                      </button>
+                    </div>
                   </div>
                 </div>
 

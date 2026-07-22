@@ -5,7 +5,6 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useParams } from "next/navigation";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
@@ -17,7 +16,6 @@ export default function EditPeriodPage() {
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const params = useParams();
-  const queryClient = useQueryClient();
   const periodId = params.id as string;
 
   // Form States
@@ -58,42 +56,49 @@ export default function EditPeriodPage() {
   };
 
   // ==========================================
-  //  TANSTACK QUERY INTEGRATION
+  //  MANUAL FETCHING STATE
   // ==========================================
+  const [academicYears, setAcademicYears] = useState<any[]>([]);
+  const [targetPeriod, setTargetPeriod] = useState<any>(null);
+  const [isYearsLoading, setIsYearsLoading] = useState(true);
+  const [isPeriodLoading, setIsPeriodLoading] = useState(true);
 
-  // 1. Fetch academic years list (cached)
-  const { data: academicYears = [], isLoading: isYearsLoading } = useQuery({
-    queryKey: ["allAcademicYears"],
-    queryFn: async () => {
-      const res = await api.get("/v1/school/academic-years", {
-        params: { per_page: 100 }
-      });
-      return res.data.data || [];
-    },
-    enabled: !authLoading
-  });
-
-  // 2. Fetch specific period details
-  const { data: targetPeriod = null, isLoading: isPeriodLoading } = useQuery({
-    queryKey: ["internshipPeriodDetail", periodId],
-    queryFn: async () => {
-      if (!periodId) return null;
-      const res = await api.get(`/v1/school/internship-periods/${periodId}`);
-      return res.data || null;
-    },
-    enabled: !authLoading && !!periodId
-  });
-
-  // Sync form states from query data
   useEffect(() => {
-    if (targetPeriod) {
-      setAcademicYearId(String(targetPeriod.academic_year?.id || ""));
-      setName(targetPeriod.name || "");
-      setStartDate(targetPeriod.start_date || "");
-      setEndDate(targetPeriod.end_date || "");
-      setIsActive(!!targetPeriod.is_active);
-    }
-  }, [targetPeriod]);
+    if (authLoading || !periodId) return;
+    let isMounted = true;
+    const fetchData = async () => {
+      try {
+        setIsYearsLoading(true);
+        setIsPeriodLoading(true);
+        const [yearsRes, periodRes] = await Promise.all([
+          api.get("/v1/school/academic-years", { params: { per_page: 100 } }),
+          api.get(`/v1/school/internship-periods/${periodId}`)
+        ]);
+
+        if (!isMounted) return;
+
+        setAcademicYears(yearsRes.data?.data || []);
+        const resolvedPeriod = periodRes.data || null;
+        setTargetPeriod(resolvedPeriod);
+        if (resolvedPeriod) {
+          setAcademicYearId(String(resolvedPeriod.academic_year?.id || ""));
+          setName(resolvedPeriod.name || "");
+          setStartDate(resolvedPeriod.start_date || "");
+          setEndDate(resolvedPeriod.end_date || "");
+          setIsActive(!!resolvedPeriod.is_active);
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (isMounted) {
+          setIsYearsLoading(false);
+          setIsPeriodLoading(false);
+        }
+      }
+    };
+    fetchData();
+    return () => { isMounted = false; };
+  }, [periodId, authLoading]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -135,11 +140,6 @@ export default function EditPeriodPage() {
       
       showToast("Periode PKL Diperbarui", `Periode '${name}' berhasil disimpan.`, "success");
       
-      // Invalidate internship period query caches
-      queryClient.invalidateQueries({ queryKey: ["internshipPeriods"] });
-      queryClient.invalidateQueries({ queryKey: ["allInternshipPeriods"] });
-      queryClient.invalidateQueries({ queryKey: ["internshipPeriodDetail", periodId] });
-
       // Redirect back after short delay
       setTimeout(() => {
         router.push("/dashboard/academic-year");

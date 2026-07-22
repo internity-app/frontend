@@ -5,7 +5,6 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
@@ -16,7 +15,6 @@ export default function CreatePeriodPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-  const queryClient = useQueryClient();
 
   // Form States
   const [academicYearId, setAcademicYearId] = useState("");
@@ -56,20 +54,32 @@ export default function CreatePeriodPage() {
   };
 
   // ==========================================
-  //  TANSTACK QUERY INTEGRATION
+  //  MANUAL FETCHING STATE
   // ==========================================
+  const [academicYears, setAcademicYears] = useState<any[]>([]);
+  const [isYearsLoading, setIsYearsLoading] = useState(true);
 
-  // Query academic years list for select dropdown (cached)
-  const { data: academicYears = [], isLoading: isYearsLoading } = useQuery({
-    queryKey: ["allAcademicYears"],
-    queryFn: async () => {
-      const res = await api.get("/v1/school/academic-years", {
-        params: { per_page: 100 }
-      });
-      return res.data.data || [];
-    },
-    enabled: !authLoading
-  });
+  useEffect(() => {
+    if (authLoading) return;
+    let isMounted = true;
+    const fetchYears = async () => {
+      try {
+        setIsYearsLoading(true);
+        const res = await api.get("/v1/school/academic-years", { params: { per_page: 100 } });
+        if (isMounted) {
+          setAcademicYears(res.data?.data || []);
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (isMounted) {
+          setIsYearsLoading(false);
+        }
+      }
+    };
+    fetchYears();
+    return () => { isMounted = false; };
+  }, [authLoading]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -111,10 +121,6 @@ export default function CreatePeriodPage() {
       
       showToast("Periode PKL Dibuat", `Periode '${name}' berhasil didaftarkan.`, "success");
       
-      // Invalidate internship period query caches
-      queryClient.invalidateQueries({ queryKey: ["internshipPeriods"] });
-      queryClient.invalidateQueries({ queryKey: ["allInternshipPeriods"] });
-
       // Redirect back to listing page after short delay
       setTimeout(() => {
         router.push("/dashboard/academic-year");

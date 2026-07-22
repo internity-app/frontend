@@ -1,13 +1,11 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
-import { useAssessmentsQuery, useGradeRulesQuery } from "@/hooks/queries/useAssessmentQueries";
-import { useAllMajorsQuery, useAllClassesQuery } from "@/hooks/queries/useClassQueries";
 import Toast from "@/components/ui/Toast";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
+import { api } from "@/lib/api";
 import { 
   Loader2, 
   ClipboardList, 
@@ -29,12 +27,86 @@ export default function RekapNilaiPage() {
   const [selectedClassId, setSelectedClassId] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState("");
 
-  // Fetch majors & classes for filters
-  const { data: majorsList, isLoading: isLoadingMajors } = useAllMajorsQuery();
-  const { data: classesRes, isLoading: isLoadingClasses } = useAllClassesQuery();
+  // Toast Alert State
+  const [toast, setToast] = useState<{ isOpen: boolean; title: string; message: string; type: "success" | "error" }>({
+    isOpen: false,
+    title: "",
+    message: "",
+    type: "success"
+  });
+
+  // ==========================================
+  //  MANUAL FETCHING STATE
+  // ==========================================
+  const [majorsList, setMajorsList] = useState<any[]>([]);
+  const [isLoadingMajors, setIsLoadingMajors] = useState(true);
+
+  const [classesRes, setClassesRes] = useState<any[]>([]);
+  const [isLoadingClasses, setIsLoadingClasses] = useState(true);
+
+  const [placementsRes, setPlacementsRes] = useState<any[]>([]);
+  const [isLoadingPlacements, setIsLoadingPlacements] = useState(true);
+
+  const [assessmentsList, setAssessmentsList] = useState<any[]>([]);
+  const [isLoadingAssessments, setIsLoadingAssessments] = useState(true);
+
+  const [gradeRules, setGradeRules] = useState<any[]>([]);
+  const [isLoadingRules, setIsLoadingRules] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+    const fetchAllData = async () => {
+      try {
+        setIsLoadingMajors(true);
+        setIsLoadingClasses(true);
+        setIsLoadingPlacements(true);
+        setIsLoadingAssessments(true);
+        setIsLoadingRules(true);
+
+        const fetchSafe = async (url: string, params: any = {}) => {
+          try {
+            const res = await api.get(url, { params });
+            return res.data?.data?.data || res.data?.data || res.data || [];
+          } catch (err) {
+            console.warn(`Fetch safe failed for ${url}:`, err);
+            return [];
+          }
+        };
+
+        const [majorsData, classesData, placementsData, assessmentsData, rulesData] = await Promise.all([
+          fetchSafe("/v1/school/majors", { per_page: 100 }),
+          fetchSafe("/v1/school/classes", { per_page: 500 }),
+          fetchSafe("/v1/school/placements", { per_page: 1000 }),
+          fetchSafe("/v1/school/assessments", { per_page: 2000 }),
+          fetchSafe("/v1/school/grade-rules")
+        ]);
+
+        if (!isMounted) return;
+
+        setMajorsList(majorsData);
+        setClassesRes(classesData);
+        setPlacementsRes(placementsData);
+        setAssessmentsList(assessmentsData);
+        setGradeRules(rulesData);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (isMounted) {
+          setIsLoadingMajors(false);
+          setIsLoadingClasses(false);
+          setIsLoadingPlacements(false);
+          setIsLoadingAssessments(false);
+          setIsLoadingRules(false);
+        }
+      }
+    };
+
+    fetchAllData();
+    return () => { isMounted = false; };
+  }, []);
 
   const classes = useMemo(() => {
-    return classesRes?.data || classesRes || [];
+    return classesRes || [];
   }, [classesRes]);
 
   // Filter classes based on selected major
@@ -46,40 +118,13 @@ export default function RekapNilaiPage() {
     });
   }, [selectedMajorId, classes]);
 
-  // Fetch placements list (loads all placements to build recap)
-  const { data: placementsRes, isLoading: isLoadingPlacements } = usePlacementsQuery(
-    1,
-    1000,
-    "", // search query handled in client for speed & flexibility
-    "",
-    "",
-    "",
-    "" // load all placements
-  );
-
   const placements = useMemo(() => {
-    return placementsRes?.data || [];
+    return placementsRes || [];
   }, [placementsRes]);
-
-  // Fetch all school assessments
-  const { data: assessmentsList, isLoading: isLoadingAssessments } = useAssessmentsQuery({
-    per_page: 2000
-  });
 
   const assessments = useMemo(() => {
     return assessmentsList || [];
   }, [assessmentsList]);
-
-  // Fetch grade rules for predicate mapping
-  const { data: gradeRules, isLoading: isLoadingRules } = useGradeRulesQuery();
-
-  // Toast Alert State
-  const [toast, setToast] = useState<{ isOpen: boolean; title: string; message: string; type: "success" | "error" }>({
-    isOpen: false,
-    title: "",
-    message: "",
-    type: "success"
-  });
 
   // Client-side compilation of grades recap
   const compiledRecap = useMemo(() => {

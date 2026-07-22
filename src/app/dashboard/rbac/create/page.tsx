@@ -6,7 +6,6 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { PermissionGroup } from "@/types";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import AlertModal from "@/components/ui/AlertModal";
@@ -76,7 +75,6 @@ export default function CreateRolePage() {
   const { hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-  const queryClient = useQueryClient();
 
   const [roleName, setRoleName] = useState("");
   const [roleDescription, setRoleDescription] = useState("");
@@ -116,18 +114,30 @@ export default function CreateRolePage() {
   }, [setHeaderTitle]);
 
   // ==========================================
-  //  TANSTACK QUERY INTEGRATION
+  //  MANUAL FETCHING STATE
   // ==========================================
+  const [permissionGroups, setPermissionGroups] = useState<PermissionGroup[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  // Query System Permissions
-  const { data: permissionGroups = [], isLoading } = useQuery({
-    queryKey: ["permissionGroups"],
-    queryFn: async () => {
-      const res = await api.get("/v1/system/permissions");
-      return groupPermissions(res.data || []);
-    },
-    enabled: !authLoading && hasRole("Super Admin")
-  });
+  useEffect(() => {
+    if (authLoading || !hasRole("Super Admin")) return;
+    let isMounted = true;
+    const fetchPermissions = async () => {
+      try {
+        setIsLoading(true);
+        const res = await api.get("/v1/system/permissions");
+        if (isMounted) {
+          setPermissionGroups(groupPermissions(res.data || []));
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (isMounted) setIsLoading(false);
+      }
+    };
+    fetchPermissions();
+    return () => { isMounted = false; };
+  }, [authLoading]);
 
   // Ubah status pilihan izin tunggal
   const handleCheckboxChange = (id: number) => {
@@ -201,9 +211,6 @@ export default function CreateRolePage() {
       }
 
       sessionStorage.setItem("alert_message_success", `Peran '${roleName}' beserta otorisasi modul terpilih berhasil dibuat!`);
-      
-      // Invalidate roles query cache
-      queryClient.invalidateQueries({ queryKey: ["roles"] });
       
       router.push("/dashboard/rbac");
     } catch (err: any) {

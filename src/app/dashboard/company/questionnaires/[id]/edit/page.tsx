@@ -3,9 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { useCompanyQuestionnaireDetailQuery } from "@/hooks/queries/useQuestionnaireQueries";
-import { useUpdateCompanyQuestionnaireMutation } from "@/hooks/mutations/useQuestionnaireMutations";
-import { useCompaniesQuery } from "@/hooks/queries/useClassQueries";
+import { api } from "@/lib/api";
 import { useAlertModal } from "@/hooks/useAlertModal";
 
 import Button from "@/components/ui/Button";
@@ -45,12 +43,8 @@ export default function EditCompanyQuestionnairePage() {
   const isSuperAdmin = useMemo(() => hasRole("Super Admin"), [hasRole]);
   const canUpdate = isSuperAdmin || hasPermission("questionnaires:update");
 
-  // Companies Query (for Super Admin)
-  const { data: companiesData } = useCompaniesQuery(1, 1000, "", "", isSuperAdmin);
-  const companiesList = useMemo(() => companiesData?.data || [], [companiesData]);
-
-  // Query Detail
-  const { data: questionnaire, isLoading: isDetailLoading } = useCompanyQuestionnaireDetailQuery(id, canUpdate);
+  // Companies (for Super Admin)
+  const [companiesList, setCompaniesList] = useState<any[]>([]);
 
   // Form State
   const [selectedCompanyId, setSelectedCompanyId] = useState<string>("");
@@ -60,28 +54,64 @@ export default function EditCompanyQuestionnairePage() {
   // Dynamic Questions
   const [questions, setQuestions] = useState<QuestionInput[]>([]);
 
-  // Populate data when fetched
+  const [isDetailLoading, setIsDetailLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Fetch Companies & Questionnaire Detail
   useEffect(() => {
-    if (questionnaire) {
-      setTitle(questionnaire.title || "");
-      setIsActive(questionnaire.is_active ?? true);
-      setSelectedCompanyId(questionnaire.company_id ? questionnaire.company_id.toString() : "");
+    if (authLoading || !id) return;
+    let isMounted = true;
 
-      if (questionnaire.questions && questionnaire.questions.length > 0) {
-        setQuestions(questionnaire.questions.map(q => ({
-          id: q.id,
-          question_text: q.question_text || (q as any).question || "",
-          type: (q.type || (q as any).question_type || "Essay") as "Options" | "Essay" | "Scale",
-          options: Array.isArray(q.options) && q.options.length > 0 ? q.options : [""],
-          is_required: q.is_required ?? true
-        })));
-      } else {
-        setQuestions([{ question_text: "", type: "Essay", options: [""], is_required: true }]);
+    const fetchInitialData = async () => {
+      try {
+        setIsDetailLoading(true);
+        const promises: Promise<any>[] = [api.get(`/v1/company/questionnaires/${id}`)];
+        if (isSuperAdmin) {
+          promises.push(api.get("/v1/school/companies", { params: { per_page: 1000 } }));
+        }
+
+        const results = await Promise.all(promises);
+        if (!isMounted) return;
+
+        const qRes = results[0];
+        const questionnaire = qRes.data?.data || qRes.data;
+
+        if (questionnaire) {
+          setTitle(questionnaire.title || "");
+          setIsActive(questionnaire.is_active ?? true);
+          setSelectedCompanyId(questionnaire.company_id ? questionnaire.company_id.toString() : "");
+
+          const rawQuestions = (questionnaire.questions && questionnaire.questions.length > 0)
+            ? questionnaire.questions
+            : (questionnaire.company_questionnaire_questions || questionnaire.companyQuestionnaireQuestions || []);
+
+          if (rawQuestions && rawQuestions.length > 0) {
+            setQuestions(rawQuestions.map((q: any) => ({
+              id: q.id,
+              question_text: q.question_text || q.question || "",
+              type: (q.type || q.question_type || "Essay") as "Options" | "Essay" | "Scale",
+              options: Array.isArray(q.options) && q.options.length > 0 ? q.options : [""],
+              is_required: q.is_required ?? true
+            })));
+          } else {
+            setQuestions([{ question_text: "", type: "Essay", options: [""], is_required: true }]);
+          }
+        }
+
+        if (isSuperAdmin && results[1]) {
+          setCompaniesList(results[1].data?.data?.data || results[1].data?.data || []);
+        }
+      } catch (err: any) {
+        console.error("Gagal mengambil detail kuesioner:", err);
+        showAlert({ title: "Error", message: err.response?.data?.message || "Data kuesioner tidak ditemukan.", variant: "danger" });
+      } finally {
+        if (isMounted) setIsDetailLoading(false);
       }
-    }
-  }, [questionnaire]);
+    };
 
-  const updateMutation = useUpdateCompanyQuestionnaireMutation();
+    fetchInitialData();
+    return () => { isMounted = false; };
+  }, [id, isSuperAdmin, authLoading]);
 
   // Handlers for questions array
   const handleAddQuestion = () => {
@@ -163,6 +193,7 @@ export default function EditCompanyQuestionnairePage() {
     }
 
     try {
+      setIsSubmitting(true);
       const payload = {
         company_id: selectedCompanyId ? Number(selectedCompanyId) : undefined,
         title: title.trim(),
@@ -175,7 +206,7 @@ export default function EditCompanyQuestionnairePage() {
         }))
       };
 
-      await updateMutation.mutateAsync({ id, payload });
+      await api.put(`/v1/company/questionnaires/${id}`, payload);
       showAlert({
         title: "Berhasil",
         message: "Kuesioner perusahaan berhasil diperbarui.",
@@ -187,6 +218,8 @@ export default function EditCompanyQuestionnairePage() {
     } catch (err: any) {
       const errMsg = err?.response?.data?.message || err?.message || "Gagal memperbarui kuesioner.";
       showAlert({ title: "Gagal Simpan", message: errMsg, variant: "danger" });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -426,11 +459,11 @@ export default function EditCompanyQuestionnairePage() {
             type="submit"
             variant="solid"
             size="sm"
-            disabled={updateMutation.isPending}
+            disabled={isSubmitting}
             className="flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
           >
             <Save size={14} />
-            {updateMutation.isPending ? "Menyimpan..." : "Simpan Perubahan"}
+            {isSubmitting ? "Menyimpan..." : "Simpan Perubahan"}
           </Button>
         </div>
       </form>

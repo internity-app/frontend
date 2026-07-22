@@ -1,13 +1,8 @@
 "use client";
 
-import React, { useState, useMemo, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
-import { useCompanyCertificatesListQuery } from "@/hooks/queries/useCompanyCertificateQueries";
-import { 
-  useUploadCompanyCertificateMutation, 
-  useDeleteCompanyCertificateMutation 
-} from "@/hooks/mutations/useCompanyCertificateMutations";
+import { api } from "@/lib/api";
 import Toast from "@/components/ui/Toast";
 import Select from "@/components/ui/Select";
 import Input from "@/components/ui/Input";
@@ -49,33 +44,63 @@ export default function CompanyCertificatesPage() {
     type: "success"
   });
 
-  // Placements query (active placements)
-  const { data: placementsRes, isLoading: isLoadingPlacements } = usePlacementsQuery(
-    1,
-    1000,
-    "",
-    "",
-    "",
-    "",
-    "Active"
-  );
+  const [isUploadPending, setIsUploadPending] = useState(false);
+  const [isDeletePending, setIsDeletePending] = useState(false);
+
+  // ==========================================
+  //  MANUAL FETCHING STATE
+  // ==========================================
+  const [placementsRes, setPlacementsRes] = useState<any>({ data: [] });
+  const [isLoadingPlacements, setIsLoadingPlacements] = useState(true);
+
+  const [certsRes, setCertsRes] = useState<any>({ data: [] });
+  const [isLoadingCerts, setIsLoadingCerts] = useState(true);
+
+  // 1. Placements list
+  const fetchPlacements = async () => {
+    try {
+      setIsLoadingPlacements(true);
+      const res = await api.get("/v1/school/placements", {
+        params: { page: 1, per_page: 1000, status: "Active" }
+      });
+      setPlacementsRes({ data: res.data?.data?.data || res.data?.data || [] });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsLoadingPlacements(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPlacements();
+  }, []);
+
+  // 2. Certificates list
+  const fetchCertificates = async () => {
+    try {
+      setIsLoadingCerts(true);
+      const params: Record<string, unknown> = { per_page: 15 };
+      if (search.trim()) params.search = search.trim();
+      const res = await api.get("/v1/company/certificates", { params });
+      setCertsRes({ data: res.data?.data?.data || res.data?.data || [] });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsLoadingCerts(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchCertificates();
+  }, [search]);
 
   const placements = useMemo(() => {
     return placementsRes?.data || [];
   }, [placementsRes]);
 
-  // Certificates list query
-  const { data: certsRes, isLoading: isLoadingCerts } = useCompanyCertificatesListQuery({
-    search: search.trim() || undefined
-  });
-
   const certificates = useMemo(() => {
     return certsRes?.data || [];
   }, [certsRes]);
-
-  // Mutations
-  const uploadMutation = useUploadCompanyCertificateMutation();
-  const deleteMutation = useDeleteCompanyCertificateMutation();
 
   // Reset form
   const handleResetForm = () => {
@@ -163,9 +188,13 @@ export default function CompanyCertificatesPage() {
     }
 
     try {
-      await uploadMutation.mutateAsync({
-        internship_placement_id: Number(selectedPlacementId),
-        certificate_file: selectedFile
+      setIsUploadPending(true);
+      const formData = new FormData();
+      formData.append("internship_placement_id", String(selectedPlacementId));
+      formData.append("certificate_file", selectedFile);
+
+      await api.post("/v1/company/certificates", formData, {
+        headers: { "Content-Type": "multipart/form-data" }
       });
 
       setToast({
@@ -176,6 +205,7 @@ export default function CompanyCertificatesPage() {
       });
 
       handleResetForm();
+      fetchCertificates();
     } catch (err: any) {
       const errMsg = err?.response?.data?.message || err?.message || "Gagal mengunggah sertifikat.";
       setToast({
@@ -184,19 +214,23 @@ export default function CompanyCertificatesPage() {
         message: errMsg,
         type: "error"
       });
+    } finally {
+      setIsUploadPending(false);
     }
   };
 
   const handleDelete = async (id: number) => {
     if (!confirm("Apakah Anda yakin ingin menghapus/membatalkan sertifikat industri ini?")) return;
     try {
-      await deleteMutation.mutateAsync(id);
+      setIsDeletePending(true);
+      await api.delete(`/v1/company/certificates/${id}`);
       setToast({
         isOpen: true,
         title: "Berhasil Dihapus",
         message: "Sertifikat industri berhasil dihapus dari sistem.",
         type: "success"
       });
+      fetchCertificates();
     } catch (err: any) {
       const errMsg = err?.response?.data?.message || err?.message || "Gagal menghapus sertifikat.";
       setToast({
@@ -205,6 +239,8 @@ export default function CompanyCertificatesPage() {
         message: errMsg,
         type: "error"
       });
+    } finally {
+      setIsDeletePending(false);
     }
   };
 
@@ -337,10 +373,10 @@ export default function CompanyCertificatesPage() {
             <div className="flex gap-2 pt-2">
               <button
                 type="submit"
-                disabled={uploadMutation.isPending}
+                disabled={isUploadPending}
                 className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 disabled:opacity-40 text-white px-4 py-2.5 text-sm md:text-base font-bold transition shadow-sm cursor-pointer"
               >
-                {uploadMutation.isPending ? (
+                {isUploadPending ? (
                   <>
                     <Loader2 className="h-5 w-5 animate-spin" />
                     Mengunggah...

@@ -1,22 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { 
-  useSchoolAssessmentTemplatesQuery 
-} from "@/hooks/queries/useSchoolAssessmentQueries";
-import { 
-  useDeleteSchoolAssessmentTemplateMutation 
-} from "@/hooks/mutations/useSchoolAssessmentMutations";
-import { useAllMajorsQuery } from "@/hooks/queries/useClassQueries";
-
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
 import StatCard from "@/components/ui/StatCard";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import AlertModal from "@/components/ui/AlertModal";
+import { api } from "@/lib/api";
 
 import { 
   Plus, 
@@ -27,7 +20,8 @@ import {
   Percent, 
   AlertCircle,
   GraduationCap,
-  CheckCircle2
+  CheckCircle2,
+  RefreshCw
 } from "lucide-react";
 
 export default function SchoolAssessmentTemplatesPage() {
@@ -68,16 +62,60 @@ export default function SchoolAssessmentTemplatesPage() {
   const canUpdate = hasRole("Super Admin") || hasPermission("school-assessment-templates:update");
   const canDelete = hasRole("Super Admin") || hasPermission("school-assessment-templates:delete");
 
-  const { data: templatesRes, isLoading } = useSchoolAssessmentTemplatesQuery(
-    page,
-    perPage,
-    search,
-    selectedMajorFilter,
-    !authLoading && canRead
-  );
+  const [majorsList, setMajorsList] = useState<any[]>([]);
+  const [templatesRes, setTemplatesRes] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const { data: majorsList = [] } = useAllMajorsQuery(!authLoading);
-  const deleteMutation = useDeleteSchoolAssessmentTemplateMutation();
+  // 1. Fetch majors on mount
+  useEffect(() => {
+    if (authLoading) return;
+    let isMounted = true;
+    const fetchMajors = async () => {
+      try {
+        const res = await api.get("/v1/school/majors", { params: { per_page: 100 } });
+        if (isMounted) {
+          setMajorsList(res.data?.data?.data || res.data?.data || []);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    fetchMajors();
+    return () => { isMounted = false; };
+  }, [authLoading]);
+
+  // 2. Fetch templates on parameter changes
+  const fetchTemplates = async () => {
+    if (authLoading || !canRead) return;
+    try {
+      setIsLoading(true);
+      const params: Record<string, unknown> = { page, per_page: perPage };
+      if (search.trim()) {
+        params.search = search.trim();
+      }
+      if (selectedMajorFilter) {
+        params.major_id = selectedMajorFilter;
+      }
+      const res = await api.get("/v1/school/assessment-templates", { params });
+      setTemplatesRes({
+        data: res.data?.data || [],
+        pagination: {
+          current_page: res.data?.current_page || 1,
+          last_page: res.data?.last_page || 1,
+          total: res.data?.total || 0,
+          per_page: res.data?.per_page || perPage
+        }
+      });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchTemplates();
+  }, [page, perPage, search, selectedMajorFilter, authLoading]);
 
   const templatesList = templatesRes?.data || [];
   const pagination = templatesRes?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: 10 };
@@ -96,8 +134,9 @@ export default function SchoolAssessmentTemplatesPage() {
       "warning",
       async () => {
         try {
-          await deleteMutation.mutateAsync(template.id);
+          await api.delete(`/v1/school/assessment-templates/${template.id}`);
           showAlert("Dihapus", "Template penilaian sidang berhasil dihapus.", "success");
+          fetchTemplates();
         } catch (err: any) {
           showAlert("Gagal Hapus", err.response?.data?.message || "Gagal menghapus template.", "error");
         }
@@ -109,8 +148,17 @@ export default function SchoolAssessmentTemplatesPage() {
     return (
       <div className="p-8 text-center bg-white rounded-lg border border-zinc-200">
         <AlertCircle size={40} className="mx-auto text-red-500 mb-3" />
-        <h3 className="font-bold text-zinc-900 text-lg">Akses Ditolak</h3>
+        <h3 className="font-bold text-zinc-950 text-lg">Akses Ditolak</h3>
         <p className="text-sm text-zinc-500 mt-1">Anda tidak memiliki izin untuk mengelola Template Penilaian Sidang Sekolah.</p>
+      </div>
+    );
+  }
+
+  if (isLoading && !templatesRes) {
+    return (
+      <div className="flex h-[50vh] flex-col items-center justify-center space-y-3">
+        <RefreshCw size={32} className="text-primary animate-spin" />
+        <span className="text-sm font-bold text-zinc-500">Memuat template penilaian...</span>
       </div>
     );
   }

@@ -1,26 +1,16 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useQueryClient } from "@tanstack/react-query";
-import { 
-  useAssignableRolesQuery, 
-  useAllGuardiansQuery 
-} from "@/hooks/queries/useUserQueries";
-import { 
-  useAllClassesQuery, 
-  useAllCompaniesQuery, 
-  useAllMajorsQuery 
-} from "@/hooks/queries/useClassQueries";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import AlertModal from "@/components/ui/AlertModal";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { UserPlus, RefreshCw, Plus, Camera, User } from "lucide-react";
+import { UserPlus, RefreshCw, Plus } from "lucide-react";
 
 const getRoleCategory = (roleName: string): string => {
   const name = roleName.toLowerCase();
@@ -41,7 +31,6 @@ export default function CreateUserPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-  const queryClient = useQueryClient();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -52,7 +41,6 @@ export default function CreateUserPage() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([]);
-  
 
   // Relasi / Profil Spesifik
   const [nis, setNis] = useState("");
@@ -60,6 +48,8 @@ export default function CreateUserPage() {
   const [classId, setClassId] = useState("");
   const [majorId, setMajorId] = useState("");
   const [companyId, setCompanyId] = useState("");
+  const [companyBranchId, setCompanyBranchId] = useState("");
+  const [companyBranches, setCompanyBranches] = useState<any[]>([]);
   const [position, setPosition] = useState("");
   
   // Siswa Spesifik
@@ -94,14 +84,57 @@ export default function CreateUserPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  // Load queries terisolasi
-  const { data: assignableRoles = [], isLoading: isRolesLoading } = useAssignableRolesQuery(!authLoading);
-  const { data: classesResult = { data: [] } } = useAllClassesQuery(!authLoading);
-  const { data: guardians = [] } = useAllGuardiansQuery(!authLoading);
-  const { data: companies = [] } = useAllCompaniesQuery(!authLoading);
-  const { data: majors = [] } = useAllMajorsQuery(!authLoading);
+  // Load metadata manual states
+  const [assignableRoles, setAssignableRoles] = useState<any[]>([]);
+  const [classesList, setClassesList] = useState<any[]>([]);
+  const [guardians, setGuardians] = useState<any[]>([]);
+  const [companies, setCompanies] = useState<any[]>([]);
+  const [majors, setMajors] = useState<any[]>([]);
+  const [isMetadataLoading, setIsMetadataLoading] = useState(true);
 
-  const classesList = classesResult.data || classesResult || [];
+  useEffect(() => {
+    if (authLoading) return;
+    let isMounted = true;
+    const fetchMetadata = async () => {
+      try {
+        setIsMetadataLoading(true);
+
+        const fetchRolesPromise = (async () => {
+          try {
+            const res = await api.get("/v1/system/assignable-roles");
+            return res.data?.data || res.data || [];
+          } catch (err) {
+            const fallbackRes = await api.get("/v1/system/roles");
+            return fallbackRes.data?.data || fallbackRes.data || [];
+          }
+        })();
+
+        const [roles, classesRes, guardiansRes, companiesRes, majorsRes] = await Promise.all([
+          fetchRolesPromise,
+          api.get("/v1/school/classes", { params: { per_page: 1000 } }),
+          api.get("/v1/school/guardians", { params: { per_page: 1000 } }),
+          api.get("/v1/school/companies", { params: { per_page: 1000 } }),
+          api.get("/v1/school/majors", { params: { per_page: 100 } })
+        ]);
+
+        if (!isMounted) return;
+
+        setAssignableRoles(roles);
+        setClassesList(classesRes.data?.data?.data || classesRes.data?.data || []);
+        setGuardians(guardiansRes.data?.data || guardiansRes.data || []);
+        setCompanies(companiesRes.data?.data || []);
+        setMajors(majorsRes.data?.data?.data || majorsRes.data?.data || []);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (isMounted) {
+          setIsMetadataLoading(false);
+        }
+      }
+    };
+    fetchMetadata();
+    return () => { isMounted = false; };
+  }, [authLoading]);
 
   // Cari nama & tipe peran berdasarkan ID yang dipilih
   const selectedRoles = assignableRoles.filter((r: any) => selectedRoleIds.includes(r.id));
@@ -119,7 +152,26 @@ export default function CreateUserPage() {
   const showMajorField = selectedRoleNames.some((name: string) => name.toLowerCase().includes("kaprog") || name.toLowerCase().includes("kaprodi"));
   const showCompanyField = isCompanyStaff;
 
-
+  useEffect(() => {
+    if (!companyId) {
+      setCompanyBranches([]);
+      setCompanyBranchId("");
+      return;
+    }
+    let isMounted = true;
+    const fetchBranches = async () => {
+      try {
+        const res = await api.get("/v1/company/branches", { params: { company_id: companyId, per_page: 100 } });
+        if (isMounted) {
+          setCompanyBranches(res.data?.data?.data || res.data?.data || []);
+        }
+      } catch (err) {
+        console.error("Gagal mengambil cabang perusahaan:", err);
+      }
+    };
+    fetchBranches();
+    return () => { isMounted = false; };
+  }, [companyId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -185,28 +237,24 @@ export default function CreateUserPage() {
         if (showMajorField) payload.major_id = majorId ? parseInt(majorId) : null;
         if (showCompanyField) {
           payload.company_id = companyId ? parseInt(companyId) : null;
+          if (companyBranchId) {
+            payload.company_branch_id = parseInt(companyBranchId);
+          }
           payload.position = position || null;
         }
 
         const res = await api.post("/v1/system/users", payload);
         createdUserId = res.data?.data?.id || res.data?.id || null;
-
-
       }
 
       sessionStorage.setItem("alert_message_success", "Akun pengguna baru berhasil didaftarkan!");
-      
-      // Invalidate cache
-      queryClient.invalidateQueries({ queryKey: ["users"] });
-      queryClient.invalidateQueries({ queryKey: ["classStudents"] });
-
       router.push("/dashboard/users");
     } catch (err: any) {
-      console.error("Failed to create user:", err);
+      console.error("Gagal mendaftarkan pengguna:", err);
       const validationErrors = err.response?.data?.errors;
       const errorText = validationErrors 
         ? Object.values(validationErrors).flat().join("\n") 
-        : (err.response?.data?.message || "Terjadi kesalahan pada server.");
+        : (err.response?.data?.message || "Terjadi kesalahan saat memproses registrasi.");
       showErrorAlert(errorText);
     } finally {
       setIsSubmitting(false);
@@ -226,8 +274,7 @@ export default function CreateUserPage() {
   const closeAlert = () => {
     setAlertConfig((prev: any) => ({ ...prev, isOpen: false }));
   };
-
-  const isLoading = isRolesLoading;
+  const isLoading = isMetadataLoading;
 
   if (authLoading || isLoading) {
     return (
@@ -438,6 +485,23 @@ export default function CreateUserPage() {
                           ]}
                         />
                       </div>
+
+                      {companyId && (
+                        <div>
+                          <Select
+                            label="Pilih Cabang Perusahaan (Opsional)"
+                            value={companyBranchId}
+                            onChange={(e) => setCompanyBranchId(e.target.value)}
+                            options={[
+                              { value: "", label: "-- Kantor Pusat / Semua Cabang --" },
+                              ...companyBranches.map((cb: any) => ({
+                                value: cb.id.toString(),
+                                label: cb.name || cb.branch_name || cb.address || `Cabang #${cb.id}`
+                              }))
+                            ]}
+                          />
+                        </div>
+                      )}
 
                       <Input
                         label="Jabatan"

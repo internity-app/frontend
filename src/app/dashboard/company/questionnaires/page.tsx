@@ -1,11 +1,9 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { useCompanyQuestionnairesQuery } from "@/hooks/queries/useQuestionnaireQueries";
-import { useDeleteCompanyQuestionnaireMutation } from "@/hooks/mutations/useQuestionnaireMutations";
-import { useCompaniesQuery } from "@/hooks/queries/useClassQueries";
+import { api } from "@/lib/api";
 import { useAlertModal } from "@/hooks/useAlertModal";
 
 import Button from "@/components/ui/Button";
@@ -44,23 +42,71 @@ export default function CompanyQuestionnairesPage() {
   const [search, setSearch] = useState("");
   const [selectedCompanyId, setSelectedCompanyId] = useState<string>("");
 
-  // Queries
-  const { data: companiesData } = useCompaniesQuery(1, 1000, "", "", isSuperAdmin);
-  const companiesList = useMemo(() => companiesData?.data || [], [companiesData]);
+  // Manual Fetching States
+  const [companiesList, setCompaniesList] = useState<any[]>([]);
 
-  const { data: questionnairesRes, isLoading: isQueryLoading } = useCompanyQuestionnairesQuery(
-    page,
-    perPage,
-    search,
-    selectedCompanyId || undefined,
-    canRead
-  );
+  const [questionnairesRes, setQuestionnairesRes] = useState<any>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } });
+  const [isQueryLoading, setIsQueryLoading] = useState(true);
 
-  const questionnaires = useMemo(() => questionnairesRes?.data || [], [questionnairesRes]);
-  const pagination = useMemo(() => questionnairesRes?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: 10 }, [questionnairesRes]);
+  // 1. Fetch Companies (if Super Admin)
+  useEffect(() => {
+    if (authLoading || !isSuperAdmin) return;
+    let isMounted = true;
+    const fetchCompanies = async () => {
+      try {
+        const res = await api.get("/v1/school/companies", { params: { per_page: 1000 } });
+        if (isMounted) {
+          setCompaniesList(res.data?.data?.data || res.data?.data || []);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    };
 
-  // Mutations
-  const deleteMutation = useDeleteCompanyQuestionnaireMutation();
+    fetchCompanies();
+    return () => { isMounted = false; };
+  }, [isSuperAdmin, authLoading]);
+
+  // 2. Fetch Questionnaires
+  const fetchQuestionnaires = async () => {
+    if (authLoading || !canRead) return;
+    try {
+      setIsQueryLoading(true);
+      const params: Record<string, unknown> = { page, per_page: perPage };
+      if (search.trim()) params.search = search.trim();
+      if (selectedCompanyId) params.company_id = selectedCompanyId;
+
+      const res = await api.get("/v1/company/questionnaires", { params });
+      const rawData = res.data?.data?.data || res.data?.data || res.data || [];
+      const data = Array.isArray(rawData) ? rawData : [];
+      const totalCount = typeof res.data?.data?.total === "number"
+        ? res.data.data.total
+        : (typeof res.data?.meta?.total === "number"
+          ? res.data.meta.total
+          : data.length);
+
+      setQuestionnairesRes({
+        data: data,
+        pagination: {
+          current_page: res.data?.data?.current_page || res.data?.meta?.current_page || 1,
+          last_page: res.data?.data?.last_page || res.data?.meta?.last_page || 1,
+          total: totalCount,
+          per_page: perPage
+        }
+      });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsQueryLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchQuestionnaires();
+  }, [page, perPage, search, selectedCompanyId, canRead, authLoading]);
+
+  const questionnaires: any[] = questionnairesRes.data || [];
+  const pagination = questionnairesRes.pagination || { current_page: 1, last_page: 1, total: 0, per_page: 10 };
 
   const handleDelete = (id: number, title: string) => {
     showAlert({
@@ -70,8 +116,9 @@ export default function CompanyQuestionnairesPage() {
       showCancel: true,
       onConfirm: async () => {
         try {
-          await deleteMutation.mutateAsync(id);
+          await api.delete(`/v1/company/questionnaires/${id}`);
           showAlert({ title: "Berhasil", message: "Kuesioner berhasil dihapus dari sistem.", variant: "success" });
+          fetchQuestionnaires();
         } catch (err: any) {
           const errMsg = err?.response?.data?.message || err?.message || "Gagal menghapus kuesioner.";
           showAlert({ title: "Gagal Hapus", message: errMsg, variant: "danger" });
@@ -114,13 +161,13 @@ export default function CompanyQuestionnairesPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <StatCard
           title="Total Kuesioner"
-          value={pagination.total.toString()}
+          value={(pagination?.total ?? 0).toString()}
           icon={HelpCircle}
           scopeNote="Eksklusif Perusahaan"
         />
         <StatCard
           title="Kuesioner Aktif"
-          value={activeCount.toString()}
+          value={(activeCount ?? 0).toString()}
           icon={CheckCircle2}
           scopeNote="Siap Diisi Siswa"
         />
@@ -182,8 +229,8 @@ export default function CompanyQuestionnairesPage() {
                 options={[
                   { value: "", label: "-- Semua Perusahaan --" },
                   ...companiesList.map((c: any) => ({
-                    value: c.id.toString(),
-                    label: c.name
+                    value: c.id ? c.id.toString() : "",
+                    label: c.name || "Perusahaan"
                   }))
                 ]}
               />
@@ -226,7 +273,7 @@ export default function CompanyQuestionnairesPage() {
                     </TableCell>
                     {isSuperAdmin && (
                       <TableCell className="text-xs text-zinc-600 font-medium">
-                        {q.company?.name || `Perusahaan ID #${q.company_id}`}
+                        {q.company?.name || companiesList.find((c: any) => String(c.id) === String(q.company_id))?.name || (q.company_id ? "Kantor Pusat / Industri" : "Semua Perusahaan")}
                       </TableCell>
                     )}
                     <TableCell>

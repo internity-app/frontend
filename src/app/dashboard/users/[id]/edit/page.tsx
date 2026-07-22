@@ -5,19 +5,6 @@ import { useParams, useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useQueryClient } from "@tanstack/react-query";
-import { 
-  useAssignableRolesQuery, 
-  useAllGuardiansQuery,
-  useUserDetailQuery,
-  useGuardianProfileSearchQuery
-} from "@/hooks/queries/useUserQueries";
-import { 
-  useAllClassesQuery, 
-  useAllCompaniesQuery, 
-  useAllMajorsQuery,
-  useStudentProfileSearchQuery
-} from "@/hooks/queries/useClassQueries";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
@@ -45,7 +32,6 @@ export default function EditUserPage() {
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const params = useParams();
-  const queryClient = useQueryClient();
   const userId = params?.id as string;
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -65,6 +51,8 @@ export default function EditUserPage() {
   const [majorId, setMajorId] = useState("");
   const [companyId, setCompanyId] = useState("");
   const [position, setPosition] = useState("");
+  const [companyBranchIds, setCompanyBranchIds] = useState<number[]>([]);
+  const [companyBranchesList, setCompanyBranchesList] = useState<any[]>([]);
   
   // Siswa Spesifik
   const [studentGuardianId, setStudentGuardianId] = useState("");
@@ -98,74 +86,151 @@ export default function EditUserPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  // Load queries terisolasi
-  const { data: assignableRoles = [], isLoading: isRolesLoading } = useAssignableRolesQuery(!authLoading);
-  const { data: targetUser = null, isLoading: isUserLoading } = useUserDetailQuery(userId, !authLoading);
-  const { data: classesResult = { data: [] } } = useAllClassesQuery(!authLoading);
-  const { data: guardians = [] } = useAllGuardiansQuery(!authLoading);
-  const { data: companies = [] } = useAllCompaniesQuery(!authLoading);
-  const { data: majors = [] } = useAllMajorsQuery(!authLoading);
+  // Load metadata manual states
+  const [assignableRoles, setAssignableRoles] = useState<any[]>([]);
+  const [targetUser, setTargetUser] = useState<any>(null);
+  const [classesList, setClassesList] = useState<any[]>([]);
+  const [guardians, setGuardians] = useState<any[]>([]);
+  const [companies, setCompanies] = useState<any[]>([]);
+  const [majors, setMajors] = useState<any[]>([]);
+  const [studentProfile, setStudentProfile] = useState<any>(null);
+  const [guardianProfile, setGuardianProfile] = useState<any>(null);
+  const [isMetadataLoading, setIsMetadataLoading] = useState(true);
 
-  const classesList = classesResult.data || classesResult || [];
-
-  // Cari data detail profile siswa / wali secara dinamis
-  const { data: studentSearchList = [] } = useStudentProfileSearchQuery(targetUser?.username || "", !!targetUser);
-  const { data: guardianSearchList = [] } = useGuardianProfileSearchQuery(targetUser?.username || "", !!targetUser);
-
-  const studentProfile = studentSearchList.find((s: any) => s.user_id === targetUser?.id);
-  const studentProfileId = studentProfile?.id || null;
-
-  const guardianProfile = guardianSearchList.find((g: any) => g.user_id === targetUser?.id);
-  const guardianProfileId = guardianProfile?.id || null;
-
-  // Sync states from query responses
   useEffect(() => {
-    if (targetUser) {
-      setFullName(targetUser.full_name || "");
-      setUsername(targetUser.username || "");
-      setEmail(targetUser.email || "");
-      setPhone(targetUser.phone_number || "");
-      setIsActive(targetUser.is_active);
+    if (authLoading || !userId) return;
+    let isMounted = true;
+    const fetchUserDataAndMetadata = async () => {
+      try {
+        setIsMetadataLoading(true);
 
-      if (targetUser.roles && assignableRoles.length > 0) {
-        const mappedIds = targetUser.roles.map((roleVal: any) => {
-          if (typeof roleVal === "string") {
-            const found = assignableRoles.find((r: any) => r.name.toLowerCase() === roleVal.toLowerCase());
-            return found ? found.id : null;
-          } else if (roleVal && typeof roleVal === "object") {
-            return roleVal.id;
+        const fetchRolesPromise = (async () => {
+          try {
+            const res = await api.get("/v1/system/assignable-roles");
+            return res.data?.data || res.data || [];
+          } catch (err) {
+            const fallbackRes = await api.get("/v1/system/roles");
+            return fallbackRes.data?.data || fallbackRes.data || [];
           }
-          return null;
-        }).filter((id: any) => id !== null);
-        setSelectedRoleIds(mappedIds);
-      }
+        })();
 
-      // Populate base relational properties dari targetUser.profile
-      const profile = targetUser.profile || {};
-      if (profile.type === "Siswa") {
-        setNis(profile.nis || "");
-        setClassId(profile.class_id || "");
-        setStudentStatus(profile.status || "Active");
-      } else if (profile.type === "Guru") {
-        setNip(profile.nip || "");
-        setClassId(targetUser.school_supervisor?.homeroom_class?.id || "");
-        setMajorId(targetUser.school_supervisor?.homeroom_class?.major_id || "");
-      } else if (profile.type === "Mitra Perusahaan") {
-        setCompanyId(profile.company_id || "");
-        setPosition(profile.position || "");
-      } else if (profile.type === "Orang Tua/Wali") {
-        setGuardianRelationship(profile.relationship || "Orang Tua/Wali");
-        setGuardianAddress(profile.address || "");
-      }
-    }
-  }, [targetUser, assignableRoles]);
+        const [userRes, roles, classesRes, guardiansRes, companiesRes, majorsRes] = await Promise.all([
+          api.get(`/v1/system/users/${userId}`),
+          fetchRolesPromise,
+          api.get("/v1/school/classes", { params: { per_page: 1000 } }),
+          api.get("/v1/school/guardians", { params: { per_page: 1000 } }),
+          api.get("/v1/school/companies", { params: { per_page: 1000 } }),
+          api.get("/v1/school/majors", { params: { per_page: 100 } })
+        ]);
 
-  // Sync guardian_id dari data pencarian profile siswa
+        if (!isMounted) return;
+
+        const resolvedUser = userRes.data || null;
+        setTargetUser(resolvedUser);
+        setAssignableRoles(roles);
+        setClassesList(classesRes.data?.data?.data || classesRes.data?.data || []);
+        setGuardians(guardiansRes.data?.data || guardiansRes.data || []);
+        setCompanies(companiesRes.data?.data || []);
+        setMajors(majorsRes.data?.data?.data || majorsRes.data?.data || []);
+
+        if (resolvedUser) {
+          setFullName(resolvedUser.full_name || "");
+          setUsername(resolvedUser.username || "");
+          setEmail(resolvedUser.email || "");
+          setPhone(resolvedUser.phone_number || "");
+          setIsActive(resolvedUser.is_active);
+
+          // Populate roles
+          if (resolvedUser.roles && roles.length > 0) {
+            const mappedIds = resolvedUser.roles.map((roleVal: any) => {
+              if (typeof roleVal === "string") {
+                const found = roles.find((r: any) => r.name.toLowerCase() === roleVal.toLowerCase());
+                return found ? found.id : null;
+              } else if (roleVal && typeof roleVal === "object") {
+                return roleVal.id;
+              }
+              return null;
+            }).filter((id: any) => id !== null);
+            setSelectedRoleIds(mappedIds);
+          }
+
+          // Populate profile details
+          const profile = resolvedUser.profile || {};
+          if (profile.type === "Siswa") {
+            setNis(profile.nis || "");
+            setClassId(profile.class_id || "");
+            setStudentStatus(profile.status || "Active");
+          } else if (profile.type === "Guru") {
+            setNip(profile.nip || "");
+            setClassId(resolvedUser.school_supervisor?.homeroom_class?.id || "");
+            setMajorId(resolvedUser.school_supervisor?.homeroom_class?.major_id || "");
+          } else if (profile.type === "Mitra Perusahaan") {
+            setCompanyId(profile.company_id ? String(profile.company_id) : "");
+            setPosition(profile.position || "");
+            if (resolvedUser.company_supervisor?.company_branches) {
+              setCompanyBranchIds(resolvedUser.company_supervisor.company_branches.map((b: any) => b.id));
+            } else if (profile.company_branch_ids) {
+              setCompanyBranchIds(profile.company_branch_ids);
+            }
+          } else if (profile.type === "Orang Tua/Wali") {
+            setGuardianRelationship(profile.relationship || "Orang Tua/Wali");
+            setGuardianAddress(profile.address || "");
+          }
+
+          // Fetch student/guardian profile search based on username
+          const [studentSearchRes, guardianSearchRes] = await Promise.all([
+            api.get("/v1/school/students", { params: { search: resolvedUser.username, per_page: 10 } }),
+            api.get("/v1/school/guardians", { params: { search: resolvedUser.username, per_page: 10 } })
+          ]);
+
+          if (isMounted) {
+            const studentSearchList = studentSearchRes.data?.data || [];
+            const foundStudent = studentSearchList.find((s: any) => s.user_id === resolvedUser.id);
+            setStudentProfile(foundStudent || null);
+            if (foundStudent) {
+              setStudentGuardianId(foundStudent.guardian?.id || "");
+            }
+
+            const guardianSearchList = guardianSearchRes.data?.data || [];
+            const foundGuardian = guardianSearchList.find((g: any) => g.user_id === resolvedUser.id);
+            setGuardianProfile(foundGuardian || null);
+          }
+        }
+      } catch (err) {
+        console.error("Gagal memuat detail pengguna:", err);
+      } finally {
+        if (isMounted) {
+          setIsMetadataLoading(false);
+        }
+      }
+    };
+
+    fetchUserDataAndMetadata();
+  }, [userId, authLoading]);
+
+  // Fetch branches when companyId changes
   useEffect(() => {
-    if (studentProfile) {
-      setStudentGuardianId(studentProfile.guardian?.id || "");
+    if (!companyId) {
+      setCompanyBranchesList([]);
+      return;
     }
-  }, [studentProfile]);
+    let isMounted = true;
+    const fetchBranches = async () => {
+      try {
+        const res = await api.get("/v1/company/branches", { params: { company_id: companyId, per_page: 100 } });
+        if (isMounted) {
+          setCompanyBranchesList(res.data?.data?.data || res.data?.data || res.data || []);
+        }
+      } catch (err) {
+        console.error("Gagal memuat cabang perusahaan:", err);
+      }
+    };
+    fetchBranches();
+    return () => { isMounted = false; };
+  }, [companyId]);
+
+  const studentProfileId = studentProfile?.id || null;
+  const guardianProfileId = guardianProfile?.id || null;
 
   // Cari nama & tipe peran berdasarkan ID yang dipilih
   const selectedRoles = assignableRoles.filter((r: any) => selectedRoleIds.includes(r.id));
@@ -246,6 +311,7 @@ export default function EditUserPage() {
         if (showMajorField) payload.major_id = majorId ? parseInt(majorId) : null;
         if (showCompanyField) {
           payload.company_id = companyId ? parseInt(companyId) : null;
+          payload.company_branch_ids = companyBranchIds;
           payload.position = position || null;
         }
 
@@ -253,12 +319,6 @@ export default function EditUserPage() {
       }
 
       sessionStorage.setItem("alert_message_success", "Profil pengguna berhasil diperbarui!");
-      
-      // Invalidate cache
-      queryClient.invalidateQueries({ queryKey: ["users"] });
-      queryClient.invalidateQueries({ queryKey: ["userDetail", userId] });
-      queryClient.invalidateQueries({ queryKey: ["classStudents"] });
-
       router.push("/dashboard/users");
     } catch (err: any) {
       console.error("Failed to update user:", err);
@@ -286,7 +346,7 @@ export default function EditUserPage() {
     setAlertConfig((prev: any) => ({ ...prev, isOpen: false }));
   };
 
-  const isLoading = isRolesLoading || isUserLoading;
+  const isLoading = isMetadataLoading;
 
   if (authLoading || isLoading) {
     return (
@@ -514,6 +574,50 @@ export default function EditUserPage() {
                         onChange={(e) => setPosition(e.target.value)}
                         placeholder="Contoh: Pembimbing Lapangan"
                       />
+
+                      {/* Dynamic Company Branches Selection */}
+                      {companyId && (
+                        <div className="col-span-1 sm:col-span-2 space-y-2">
+                          <label className="block text-sm font-semibold uppercase tracking-wider text-zinc-600">
+                            Penugasan Cabang Kantor Perusahaan (Pilih Minimal Satu)
+                          </label>
+                          {companyBranchesList.length === 0 ? (
+                            <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-500">
+                              Belum ada cabang terdaftar untuk perusahaan ini.
+                            </div>
+                          ) : (
+                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 max-h-40 overflow-y-auto border border-zinc-200 rounded-lg p-3 bg-zinc-50/50">
+                              {companyBranchesList.map((branch: any) => {
+                                const isChecked = companyBranchIds.includes(branch.id);
+                                return (
+                                  <label
+                                    key={branch.id}
+                                    className={`flex items-center gap-2.5 rounded-md border p-2 text-xs font-semibold transition cursor-pointer select-none ${
+                                      isChecked
+                                        ? "bg-zinc-950 border-zinc-950 text-white"
+                                        : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50"
+                                    }`}
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={isChecked}
+                                      onChange={() => {
+                                        if (isChecked) {
+                                          setCompanyBranchIds(companyBranchIds.filter(id => id !== branch.id));
+                                        } else {
+                                          setCompanyBranchIds([...companyBranchIds, branch.id]);
+                                        }
+                                      }}
+                                      className="h-3.5 w-3.5 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900 cursor-pointer"
+                                    />
+                                    <span>{branch.name}</span>
+                                  </label>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </>
                   )}
 

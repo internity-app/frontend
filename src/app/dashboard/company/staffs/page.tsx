@@ -5,8 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
-import { useCompanySupervisorsQuery } from "@/hooks/queries/useCompanyQueries";
-import { useDeleteSupervisorMutation } from "@/hooks/mutations/useCompanyMutations";
+import { api } from "@/lib/api";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
@@ -49,9 +48,6 @@ export default function CompanyStaffsPage() {
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
     : (user?.profile?.company_id as number | undefined);
-
-  // React Query mutation
-  const deleteSupervisorMutation = useDeleteSupervisorMutation(companyId);
 
   // Pagination & Filter States
   const [currentPage, setCurrentPage] = useState(1);
@@ -118,12 +114,34 @@ export default function CompanyStaffsPage() {
   };
 
   // ==========================================
-  //  TANSTACK QUERY INTEGRATION
+  //  MANUAL FETCHING STATE
   // ==========================================
-  const { 
-    data: staffResult = { data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 15 } }, 
-    isLoading: isStaffLoading 
-  } = useCompanySupervisorsQuery(currentPage, debouncedSearch, companyId, !authLoading);
+  const [staffResult, setStaffResult] = useState<any>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 15 } });
+  const [isStaffLoading, setIsStaffLoading] = useState(true);
+
+  const fetchStaffs = async () => {
+    if (authLoading) return;
+    try {
+      setIsStaffLoading(true);
+      const params: Record<string, unknown> = { page: currentPage };
+      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
+      if (companyId) params.company_id = companyId;
+
+      const res = await api.get("/v1/company/supervisors", { params });
+      setStaffResult({
+        data: res.data?.data?.data || res.data?.data || [],
+        pagination: res.data?.data || res.data || { current_page: 1, last_page: 1, total: 0, per_page: 15 }
+      });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsStaffLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchStaffs();
+  }, [currentPage, debouncedSearch, companyId, authLoading]);
 
   const staffList = staffResult.data || [];
   const pagination = staffResult.pagination;
@@ -152,8 +170,9 @@ export default function CompanyStaffsPage() {
       onConfirm: async () => {
         closeAlert();
         try {
-          await deleteSupervisorMutation.mutateAsync(targetStaff.id);
+          await api.delete(`/v1/company/supervisors/${targetStaff.id}`);
           showToast("Berhasil Dihapus", `'${targetStaff.full_name}' berhasil dihapus dari daftar staf pembimbing.`, "success");
+          fetchStaffs();
         } catch (err: any) {
           console.error("Gagal menghapus supervisor:", err);
           showToast(
@@ -332,17 +351,20 @@ export default function CompanyStaffsPage() {
                     <TableCell className="font-bold text-zinc-950">{staff.full_name}</TableCell>
                     <TableCell className="text-zinc-600">{staff.email || "-"}</TableCell>
                     <TableCell className="text-zinc-700">
-                      {staff.company_branches && staff.company_branches.length > 0 ? (
-                        <div className="flex flex-wrap gap-1 max-w-60">
-                          {staff.company_branches.map((b: any) => (
-                            <span key={b.id} className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
-                              {b.name}
-                            </span>
-                          ))}
-                        </div>
-                      ) : (
-                        <span className="text-zinc-400 font-medium italic">-</span>
-                      )}
+                      {(() => {
+                        const bList = staff.company_branches || staff.companyBranches || staff.branches || staff.user?.company_branches || staff.user?.companyBranches || [];
+                        return bList && bList.length > 0 ? (
+                          <div className="flex flex-wrap gap-1 max-w-60">
+                            {bList.map((b: any) => (
+                              <span key={b.id || b.name} className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
+                                {b.name}
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="text-zinc-400 font-medium italic">-</span>
+                        );
+                      })()}
                     </TableCell>
                     <TableCell className="text-zinc-700">{staff.position || "-"}</TableCell>
                     <TableCell className="text-zinc-700">

@@ -6,7 +6,6 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { RoleAdmin } from "@/types";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 import Toast from "@/components/ui/Toast";
@@ -16,7 +15,6 @@ export default function RbacPage() {
   const { hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-  const queryClient = useQueryClient();
   
   const [errorMsg, setErrorMsg] = useState("");
   
@@ -71,20 +69,29 @@ export default function RbacPage() {
   };
 
   // ==========================================
-  //  TANSTACK QUERY INTEGRATION
+  //  MANUAL FETCHING STATE
   // ==========================================
-  const { 
-    data: roles = [], 
-    isLoading: isLoadingRoles 
-  } = useQuery({
-    queryKey: ["roles"],
-    queryFn: async () => {
+  const [roles, setRoles] = useState<RoleAdmin[]>([]);
+  const [isLoadingRoles, setIsLoadingRoles] = useState(true);
+
+  const fetchRoles = async () => {
+    if (authLoading || !hasRole("Super Admin")) return;
+    try {
+      setIsLoadingRoles(true);
       setErrorMsg("");
       const res = await api.get("/v1/system/roles");
-      return res.data || [];
-    },
-    enabled: !authLoading && hasRole("Super Admin")
-  });
+      setRoles(res.data || []);
+    } catch (err: any) {
+      console.error(err);
+      setErrorMsg(err.response?.data?.message || "Gagal memuat peran pengguna.");
+    } finally {
+      setIsLoadingRoles(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchRoles();
+  }, [authLoading]);
 
   // Aksi hapus peran pengguna
   const handleDeleteRole = (role: RoleAdmin) => {
@@ -104,7 +111,7 @@ export default function RbacPage() {
         try {
           await api.delete(`/v1/system/roles/${role.id}`);
           showToast("Peran Dihapus", "Peran pengguna berhasil dihapus dari sistem.", "success");
-          queryClient.invalidateQueries({ queryKey: ["roles"] });
+          fetchRoles();
         } catch (err: any) {
           console.error("Failed to delete role:", err);
           showToast("Gagal Menghapus", "Gagal menghapus peran. Pastikan tidak ada pengguna yang sedang aktif menggunakan peran ini.", "error");

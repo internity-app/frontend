@@ -4,25 +4,20 @@ import React, { useEffect, useState, use } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { 
-  useCompanyAssessmentTemplateDetailQuery 
-} from "@/hooks/queries/useCompanyAssessmentQueries";
-import { 
-  useUpdateCompanyAssessmentTemplateMutation 
-} from "@/hooks/mutations/useCompanyAssessmentMutations";
-import { useAllCompaniesQuery } from "@/hooks/queries/usePlacementQueries";
 
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 import SubpageHeader from "@/components/ui/SubpageHeader";
+import { api } from "@/lib/api";
 
 import { 
   Save, 
   Plus, 
   Trash2, 
   Building2, 
-  Layers 
+  Layers,
+  RefreshCw
 } from "lucide-react";
 
 export default function EditCompanyAssessmentTemplatePage({ params }: { params: Promise<{ id: string }> }) {
@@ -34,7 +29,7 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
   const router = useRouter();
 
   const isSuperAdmin = hasRole("Super Admin");
-  const userCompanyId = user?.company_id ? String(user.company_id) : "";
+  const userCompanyId = user?.profile?.company_id ? String(user.profile.company_id) : (user?.company_id ? String(user.company_id) : "");
 
   // Form States
   const [templateName, setTemplateName] = useState("");
@@ -78,31 +73,63 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const { data: templateDetail, isLoading: isDetailLoading } = useCompanyAssessmentTemplateDetailQuery(
-    templateId,
-    !authLoading && !!templateId
-  );
+  const [companiesList, setCompaniesList] = useState<any[]>([]);
+  const [templateDetail, setTemplateDetail] = useState<any>(null);
+  const [isDetailLoading, setIsDetailLoading] = useState(true);
 
-  const { data: companiesList = [] } = useAllCompaniesQuery(!authLoading && isSuperAdmin);
-  const updateMutation = useUpdateCompanyAssessmentTemplateMutation();
-
-  // Populate data
   useEffect(() => {
-    if (templateDetail) {
-      setTemplateName(templateDetail.name || "");
-      const cid = templateDetail.company_id || templateDetail.company?.id;
-      setSelectedCompanyId(cid ? String(cid) : userCompanyId);
-      if (templateDetail.items && templateDetail.items.length > 0) {
-        setItems(templateDetail.items.map((i: any) => ({
-          id: i.id,
-          aspect: i.aspect || i.name || "",
-          weight: Number(i.weight) || 0
-        })));
-      } else {
-        setItems([{ aspect: "Kriteria Aspek Teknis", weight: 100 }]);
+    if (authLoading || !templateId) return;
+    let isMounted = true;
+    const fetchData = async () => {
+      try {
+        setIsDetailLoading(true);
+
+        const fetchCompaniesPromise = (async () => {
+          if (!isSuperAdmin) return [];
+          const res = await api.get("/v1/school/companies", { params: { per_page: 1000 } });
+          return res.data?.data || [];
+        })();
+
+        const [companies, templateRes] = await Promise.all([
+          fetchCompaniesPromise,
+          api.get(`/v1/company/assessment-templates/${templateId}`)
+        ]);
+
+        if (!isMounted) return;
+
+        setCompaniesList(companies);
+        const detail = templateRes.data?.data || templateRes.data || null;
+        setTemplateDetail(detail);
+
+        if (detail) {
+          setTemplateName(detail.name || "");
+          const cid = detail.company_id || detail.company?.id;
+          setSelectedCompanyId(cid ? String(cid) : userCompanyId);
+          const rawItems = (detail.items && detail.items.length > 0) 
+            ? detail.items 
+            : (detail.company_assessment_template_items || detail.assessment_template_items || []);
+          if (rawItems && rawItems.length > 0) {
+            setItems(rawItems.map((i: any) => ({
+              id: i.id,
+              aspect: i.component_name || i.aspect || i.name || "",
+              weight: Number(i.weight) || 0
+            })));
+          } else {
+            setItems([{ aspect: "Kriteria Aspek Teknis", weight: 100 }]);
+          }
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (isMounted) {
+          setIsDetailLoading(false);
+        }
       }
-    }
-  }, [templateDetail, userCompanyId]);
+    };
+
+    fetchData();
+    return () => { isMounted = false; };
+  }, [templateId, authLoading, isSuperAdmin, userCompanyId]);
 
   const handleAddItem = () => {
     setItems(prev => [...prev, { aspect: "", weight: 10 }]);
@@ -122,6 +149,8 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
 
   const totalWeight = items.reduce((acc, curr) => acc + (Number(curr.weight) || 0), 0);
 
+  const [isSaving, setIsSaving] = useState(false);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -132,7 +161,7 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
 
     const finalCompanyId = isSuperAdmin ? selectedCompanyId : userCompanyId;
 
-    if (isSuperAdmin && !finalCompanyId) {
+    if (!finalCompanyId) {
       showAlert("Validasi Gagal", "Silakan pilih Perusahaan Mitra pemilik template.", "warning");
       return;
     }
@@ -149,26 +178,30 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
 
     const payload = {
       name: templateName.trim(),
-      company_id: finalCompanyId ? Number(finalCompanyId) : null,
+      company_id: Number(finalCompanyId),
       items: items.map(i => ({
-        id: i.id,
-        aspect: i.aspect.trim(),
+        ...(i.id ? { id: i.id } : {}),
+        component_name: i.aspect.trim(),
         weight: Number(i.weight)
       }))
     };
 
     try {
-      await updateMutation.mutateAsync({ id: templateId, payload });
+      setIsSaving(true);
+      await api.put(`/v1/company/assessment-templates/${templateId}`, payload);
       router.push("/dashboard/company/assessment-templates");
     } catch (err: any) {
       showAlert("Gagal", err.response?.data?.message || "Terjadi kesalahan saat memperbarui template.", "error");
+    } finally {
+      setIsSaving(false);
     }
   };
 
   if (isDetailLoading) {
     return (
-      <div className="p-12 text-center text-xs text-zinc-400">
-        Memuat data template industri...
+      <div className="flex h-[50vh] flex-col items-center justify-center space-y-3">
+        <RefreshCw size={32} className="text-primary animate-spin" />
+        <span className="text-sm font-bold text-zinc-500">Memuat data template industri...</span>
       </div>
     );
   }
@@ -290,7 +323,7 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
             variant="outline"
             size="sm"
             onClick={() => router.push("/dashboard/company/assessment-templates")}
-            disabled={updateMutation.isPending}
+            disabled={isSaving}
           >
             Batal
           </Button>
@@ -298,11 +331,11 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
             type="submit"
             variant="solid"
             size="sm"
-            disabled={updateMutation.isPending}
+            disabled={isSaving}
             className="flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
           >
             <Save size={14} />
-            {updateMutation.isPending ? "Menyimpan..." : "Simpan Perubahan"}
+            {isSaving ? "Menyimpan..." : "Simpan Perubahan"}
           </Button>
         </div>
       </form>

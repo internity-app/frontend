@@ -4,8 +4,6 @@ import React, { useEffect, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useAllCompanyBranchesQuery } from "@/hooks/queries/useCompanyQueries";
-import { useUpdateShiftMutation } from "@/hooks/mutations/useCompanyMutations";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
@@ -29,9 +27,6 @@ export default function EditShiftPage() {
     ? Number(queryCompanyId)
     : (user?.profile?.company_id as number | undefined);
 
-  // React Query mutation
-  const updateShiftMutation = useUpdateShiftMutation(companyId);
-
   // Form states
   const [branchId, setBranchId] = useState("");
   const [name, setName] = useState("");
@@ -53,7 +48,9 @@ export default function EditShiftPage() {
     is_sunday: false,
   });
 
+  const [branches, setBranches] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
 
   const [toast, setToast] = useState({ 
     open: false, 
@@ -78,16 +75,24 @@ export default function EditShiftPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  // Fetch branches
-  const { data: branches = [] } = useAllCompanyBranchesQuery(companyId as number, !authLoading && !!companyId);
-
-  // Fetch shift details
+  // Fetch branches and shift details
   useEffect(() => {
-    const fetchShiftDetail = async () => {
-      if (!shiftId) return;
+    if (authLoading || !shiftId) return;
+    let isMounted = true;
+
+    const fetchBranchesAndDetail = async () => {
       try {
-        const res = await api.get(`/v1/company/work-schedules/${shiftId}`);
-        const data = res.data;
+        setIsLoading(true);
+        const [branchesRes, shiftRes] = await Promise.all([
+          api.get("/v1/company/branches", { params: { per_page: 100, company_id: companyId } }),
+          api.get(`/v1/company/work-schedules/${shiftId}`)
+        ]);
+
+        if (!isMounted) return;
+
+        setBranches(branchesRes.data?.data || branchesRes.data || []);
+        const data = shiftRes.data?.data || shiftRes.data;
+
         setBranchId(data.company_branch_id ? data.company_branch_id.toString() : "");
         setName(data.name || "");
         setCheckInStart(data.check_in_start ? data.check_in_start.substring(0, 5) : "");
@@ -109,14 +114,13 @@ export default function EditShiftPage() {
         console.error("Gagal memuat detail shift:", err);
         showToast("Error", "Gagal memuat data shift kerja.", "error");
       } finally {
-        setIsLoading(false);
+        if (isMounted) setIsLoading(false);
       }
     };
 
-    if (!authLoading) {
-      fetchShiftDetail();
-    }
-  }, [shiftId, authLoading]);
+    fetchBranchesAndDetail();
+    return () => { isMounted = false; };
+  }, [shiftId, companyId, authLoading]);
 
   const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
     setToast({ open: true, title, msg, type });
@@ -157,6 +161,7 @@ export default function EditShiftPage() {
     }
 
     try {
+      setIsSaving(true);
       const payload = {
         company_branch_id: Number(branchId),
         name: name.trim(),
@@ -169,7 +174,7 @@ export default function EditShiftPage() {
         ...days
       };
 
-      await updateShiftMutation.mutateAsync({ id: shiftId!, payload });
+      await api.put(`/v1/company/work-schedules/${shiftId}`, payload);
 
       if (typeof window !== "undefined") {
         sessionStorage.setItem("alert_message_success", `Pola shift kerja '${name.trim()}' berhasil diperbarui.`);
@@ -183,10 +188,10 @@ export default function EditShiftPage() {
         ? Object.values(validationErrors).flat().join("\n")
         : (err.response?.data?.message || "Terjadi kesalahan saat memperbarui shift kerja.");
       showToast("Gagal Menyimpan", errorText, "error");
+    } finally {
+      setIsSaving(false);
     }
   };
-
-  const isSaving = updateShiftMutation.isPending;
 
   if (authLoading || isLoading) {
     return (

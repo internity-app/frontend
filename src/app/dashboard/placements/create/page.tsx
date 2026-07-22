@@ -5,15 +5,6 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
-import { useAllInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
-import { useSupervisorsQuery, useAllClassesQuery, useAllMajorsQuery } from "@/hooks/queries/useClassQueries";
-import { 
-  useAllStudentsQuery, 
-  useAllCompaniesQuery, 
-  useAllAssessmentTemplatesQuery,
-  usePlacementsQuery
-} from "@/hooks/queries/usePlacementQueries";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
@@ -30,7 +21,6 @@ export default function CreatePlacementPage() {
   const { user, hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-  const queryClient = useQueryClient();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -71,17 +61,64 @@ export default function CreatePlacementPage() {
   }, [setHeaderTitle]);
 
   // Load Dropdown Options
-  const { data: allPeriods = [] } = useAllInternshipPeriodsQuery(!authLoading);
-  const { data: allStudents = [] } = useAllStudentsQuery(!authLoading);
-  const { data: allCompanies = [] } = useAllCompaniesQuery(!authLoading);
-  const { data: placementsResult } = usePlacementsQuery(1, 1000, "", "", "", "", "", !authLoading);
-  const allPlacements = placementsResult?.data || [];
-  const { data: allSupervisors = [] } = useSupervisorsQuery(!authLoading);
-  const { data: allTemplates = [] } = useAllAssessmentTemplatesQuery(!authLoading);
-  const { data: classesResult = { data: [] } } = useAllClassesQuery(!authLoading);
-  const { data: allMajors = [] } = useAllMajorsQuery(!authLoading);
+  const [allPeriods, setAllPeriods] = useState<any[]>([]);
+  const [allStudents, setAllStudents] = useState<any[]>([]);
+  const [allCompanies, setAllCompanies] = useState<any[]>([]);
+  const [allPlacements, setAllPlacements] = useState<any[]>([]);
+  const [allSupervisors, setAllSupervisors] = useState<any[]>([]);
+  const [allTemplates, setAllTemplates] = useState<any[]>([]);
+  const [classesList, setClassesList] = useState<any[]>([]);
+  const [allMajors, setAllMajors] = useState<any[]>([]);
+  const [isLoadingMetadata, setIsLoadingMetadata] = useState(true);
 
-  const classesList = classesResult.data || classesResult || [];
+  useEffect(() => {
+    if (authLoading) return;
+    let isMounted = true;
+    const fetchMetadata = async () => {
+      try {
+        setIsLoadingMetadata(true);
+        const [
+          periodsRes,
+          studentsRes,
+          companiesRes,
+          placementsRes,
+          supervisorsRes,
+          templatesRes,
+          classesRes,
+          majorsRes
+        ] = await Promise.all([
+          api.get("/v1/school/internship-periods", { params: { per_page: 100 } }),
+          api.get("/v1/school/students", { params: { per_page: 1000 } }),
+          api.get("/v1/school/companies", { params: { per_page: 1000 } }),
+          api.get("/v1/school/placements", { params: { per_page: 1000 } }),
+          api.get("/v1/school/supervisors", { params: { per_page: 200 } }),
+          api.get("/v1/school/assessment-templates", { params: { per_page: 1000 } }),
+          api.get("/v1/school/classes", { params: { per_page: 1000 } }),
+          api.get("/v1/school/majors", { params: { per_page: 100 } })
+        ]);
+
+        if (!isMounted) return;
+
+        setAllPeriods(periodsRes.data?.data || []);
+        setAllStudents(studentsRes.data?.data || []);
+        setAllCompanies(companiesRes.data?.data || []);
+        setAllPlacements(placementsRes.data?.data || []);
+        setAllSupervisors(supervisorsRes.data?.data?.data || supervisorsRes.data?.data || []);
+        setAllTemplates(templatesRes.data?.data || []);
+        setClassesList(classesRes.data?.data?.data || classesRes.data?.data || []);
+        setAllMajors(majorsRes.data?.data?.data || majorsRes.data?.data || []);
+      } catch (err) {
+        console.error("Gagal memuat dropdown penempatan:", err);
+      } finally {
+        if (isMounted) {
+          setIsLoadingMetadata(false);
+        }
+      }
+    };
+
+    fetchMetadata();
+    return () => { isMounted = false; };
+  }, [authLoading]);
 
   // Filter students & templates based on role (Kaprog / Wali Kelas)
   const isKaprog = hasRole("Kaprog/Kaprodi");
@@ -159,6 +196,7 @@ export default function CreatePlacementPage() {
         placement_type: placementType,
         school_supervisor_id: parseInt(schoolSupervisorId),
         school_assessment_template_id: parseInt(assessmentTemplateId),
+        assessment_template_id: parseInt(assessmentTemplateId),
         start_date: startDate,
         end_date: endDate,
         status: status,
@@ -172,8 +210,6 @@ export default function CreatePlacementPage() {
       await api.post("/v1/school/placements", payload);
 
       sessionStorage.setItem("alert_message_success", "Plotting penempatan siswa berhasil diinisialisasi!");
-      queryClient.invalidateQueries({ queryKey: ["placements"] });
-      
       router.push("/dashboard/placements");
     } catch (err: any) {
       console.error("Failed to create placement:", err);
@@ -187,7 +223,7 @@ export default function CreatePlacementPage() {
     }
   };
 
-  if (authLoading) {
+  if (authLoading || isLoadingMetadata) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
         <MapPin size={28} className="text-zinc-400 animate-spin" />

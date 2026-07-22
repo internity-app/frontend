@@ -5,15 +5,7 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
 import { useDebounce } from "@/hooks/useDebounce";
-import { 
-  useMajorsQuery, 
-  useClassesQuery, 
-  useAllClassesQuery, 
-  useSupervisorsQuery, 
-  useAllMajorsQuery 
-} from "@/hooks/queries/useClassQueries";
 import { MajorDetailModal } from "./_components/MajorDetailModal";
 import { MajorFormModal } from "./_components/MajorFormModal";
 import Input from "@/components/ui/Input";
@@ -51,7 +43,6 @@ export default function MajorClassPage() {
   const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-  const queryClient = useQueryClient();
 
   // Selection State: Menyimpan ID Jurusan yang sedang diklik/dipilih
   const [selectedMajorId, setSelectedMajorId] = useState<number | null>(null);
@@ -66,7 +57,6 @@ export default function MajorClassPage() {
   // Modal States untuk Jurusan (Create/Edit)
   const [isMajorModalOpen, setIsMajorModalOpen] = useState(false);
   const [editingMajorId, setEditingMajorId] = useState<number | null>(null);
-
 
   // Modal State untuk Detail Jurusan
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
@@ -130,35 +120,111 @@ export default function MajorClassPage() {
   };
 
   // ==========================================
-  //  TANSTACK QUERY INTEGRATION (SERVER STATE)
+  //  MANUAL FETCHING SYSTEM
   // ==========================================
+  const [majorsResult, setMajorsResult] = useState<any>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } });
+  const [isMajorsLoading, setIsMajorsLoading] = useState(true);
 
-  // 1. Query Data Jurusan (Paginated + Searched)
-  const { 
-    data: majorsResult = { data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } }, 
-    isLoading: isMajorsLoading 
-  } = useMajorsQuery(majorsPage, majorsDebouncedSearch, !authLoading);
+  const [classesResult, setClassesResult] = useState<any>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } });
+  const [isClassesLoading, setIsClassesLoading] = useState(false);
+
+  const [supervisors, setSupervisors] = useState<any[]>([]);
+  const [allMajors, setAllMajors] = useState<any[]>([]);
+  const [allClassesResult, setAllClassesResult] = useState<any[]>([]);
+
+  // 1. Fetch static dependencies on mount
+  const fetchStaticDependencies = async () => {
+    if (authLoading) return;
+    try {
+      const [supervisorsRes, allMajorsRes, allClassesRes] = await Promise.all([
+        api.get("/v1/school/supervisors", { params: { per_page: 1000 } }),
+        api.get("/v1/school/majors", { params: { per_page: 100 } }),
+        api.get("/v1/school/classes", { params: { per_page: 1000 } })
+      ]);
+      setSupervisors(supervisorsRes.data?.data || []);
+      setAllMajors(allMajorsRes.data?.data?.data || allMajorsRes.data?.data || []);
+      setAllClassesResult(allClassesRes.data?.data?.data || allClassesRes.data?.data || []);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  useEffect(() => {
+    fetchStaticDependencies();
+  }, [authLoading]);
+
+  // 2. Fetch majors paginated/searched
+  const fetchMajors = async () => {
+    if (authLoading) return;
+    try {
+      setIsMajorsLoading(true);
+      const params: Record<string, unknown> = { page: majorsPage, per_page: 10 };
+      if (majorsDebouncedSearch.trim()) {
+        params.search = majorsDebouncedSearch.trim();
+      }
+      const res = await api.get("/v1/school/majors", { params });
+      setMajorsResult({
+        data: res.data?.data?.data || res.data?.data || [],
+        pagination: {
+          current_page: res.data?.current_page || 1,
+          last_page: res.data?.last_page || 1,
+          total: res.data?.total || 0,
+          per_page: res.data?.per_page || 10
+        }
+      });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsMajorsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchMajors();
+  }, [majorsPage, majorsDebouncedSearch, authLoading]);
+
+  // 3. Fetch classes paginated/searched/filtered
+  const fetchClasses = async () => {
+    if (authLoading || selectedMajorId === null) {
+      setClassesResult({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } });
+      return;
+    }
+    try {
+      setIsClassesLoading(true);
+      const params: Record<string, unknown> = { 
+        page: classesPage, 
+        per_page: 10,
+        major_id: selectedMajorId
+      };
+      if (classesDebouncedSearch.trim()) {
+        params.search = classesDebouncedSearch.trim();
+      }
+      const res = await api.get("/v1/school/classes", { params });
+      setClassesResult({
+        data: res.data?.data?.data || res.data?.data || [],
+        pagination: {
+          current_page: res.data?.current_page || 1,
+          last_page: res.data?.last_page || 1,
+          total: res.data?.total || 0,
+          per_page: res.data?.per_page || 10
+        }
+      });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsClassesLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchClasses();
+  }, [selectedMajorId, classesPage, classesDebouncedSearch, authLoading]);
 
   const majors = majorsResult.data;
   const majorsPagination = majorsResult.pagination;
 
-  // 2. Query Data Kelas (Paginated + Searched + Filtered by selectedMajorId)
-  const { 
-    data: classesResult = { data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } }, 
-    isLoading: isClassesLoading 
-  } = useClassesQuery(selectedMajorId, classesPage, classesDebouncedSearch, !authLoading);
-
   const classes = classesResult.data;
   const classesPagination = classesResult.pagination;
-
-  // 3. Query All Supervisors (pembimbing sekolah) for dropdown (flat list)
-  const { data: supervisors = [] } = useSupervisorsQuery(!authLoading);
-
-  // 4. Query All Majors (untuk dropdown/flat list dan stats total)
-  const { data: allMajors = [] } = useAllMajorsQuery(!authLoading);
-
-  // 5. Query All Classes (untuk kalkulasi total kelas global secara akurat dan filter Wali Kelas)
-  const { data: allClassesResult = [] } = useAllClassesQuery(!authLoading);
 
   // ==========================================
   //  ROLE BASED FILTERING & AUTO-SELECTION
@@ -231,8 +297,8 @@ export default function MajorClassPage() {
         try {
           await api.delete(`/v1/school/majors/${major.id}`);
           showToast("Jurusan Dihapus", `Jurusan '${major.name}' berhasil dihapus.`, "success");
-          queryClient.invalidateQueries({ queryKey: ["majors"] });
-          queryClient.invalidateQueries({ queryKey: ["allMajorsGlobal"] });
+          fetchMajors();
+          fetchStaticDependencies();
           if (selectedMajorId === major.id) {
             setSelectedMajorId(null);
           }
@@ -256,8 +322,8 @@ export default function MajorClassPage() {
         try {
           await api.delete(`/v1/school/classes/${targetClass.id}`);
           showToast("Kelas Dihapus", `Kelas '${targetClass.name}' berhasil dihapus.`, "success");
-          queryClient.invalidateQueries({ queryKey: ["classes"] });
-          queryClient.invalidateQueries({ queryKey: ["allClassesGlobal"] });
+          fetchClasses();
+          fetchStaticDependencies();
         } catch (err: any) {
           console.error("Gagal menghapus kelas:", err);
           showToast("Gagal Menghapus", err.response?.data?.message || "Terjadi kesalahan saat menghapus data.", "error");
@@ -656,8 +722,8 @@ export default function MajorClassPage() {
         initialData={detailMajor}
         supervisors={supervisors}
         onSuccess={() => {
-          queryClient.invalidateQueries({ queryKey: ["majors"] });
-          queryClient.invalidateQueries({ queryKey: ["allMajorsGlobal"] });
+          fetchMajors();
+          fetchStaticDependencies();
         }}
         showToast={showToast}
       />

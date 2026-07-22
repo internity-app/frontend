@@ -1,11 +1,9 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
-import { useSchoolCertificatesQuery } from "@/hooks/queries/useCertificateQueries";
-import { useFinalizePlacementMutation } from "@/hooks/mutations/usePlacementMutations";
 import Toast from "@/components/ui/Toast";
+import { api } from "@/lib/api";
 import { 
   Loader2, 
   Award, 
@@ -31,16 +29,79 @@ export default function KelulusanPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("Active"); // Default to show active placements needing finalization
 
-  // Fetch placements list
-  const { data: placementsRes, isLoading: isLoadingPlacements } = usePlacementsQuery(
-    page,
-    15,
-    search,
-    "",
-    "",
-    "",
-    statusFilter
-  );
+  // Selected placement for finalization review
+  const [selectedPlacement, setSelectedPlacement] = useState<any | null>(null);
+
+  // Toast Alert State
+  const [toast, setToast] = useState<{ isOpen: boolean; title: string; message: string; type: "success" | "error" }>({
+    isOpen: false,
+    title: "",
+    message: "",
+    type: "success"
+  });
+
+  const [isFinalizePending, setIsFinalizePending] = useState(false);
+
+  // ==========================================
+  //  MANUAL FETCHING STATE
+  // ==========================================
+  const [placementsRes, setPlacementsRes] = useState<any>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0 } });
+  const [isLoadingPlacements, setIsLoadingPlacements] = useState(true);
+
+  const [certsRes, setCertsRes] = useState<any>({ data: [] });
+  const [isLoadingCerts, setIsLoadingCerts] = useState(true);
+
+  // 1. Fetch Placements List
+  const fetchPlacements = async () => {
+    try {
+      setIsLoadingPlacements(true);
+      const params: Record<string, unknown> = {
+        page,
+        per_page: 15,
+        status: statusFilter
+      };
+      if (search.trim()) params.search = search.trim();
+      const res = await api.get("/v1/school/placements", { params });
+      setPlacementsRes({
+        data: res.data?.data?.data || res.data?.data || [],
+        pagination: {
+          current_page: res.data?.data?.current_page || res.data?.current_page || 1,
+          last_page: res.data?.data?.last_page || res.data?.last_page || 1,
+          total: res.data?.data?.total || res.data?.total || 0,
+        }
+      });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsLoadingPlacements(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPlacements();
+  }, [page, search, statusFilter]);
+
+  // 2. Fetch School Certificates
+  const fetchCertificates = async () => {
+    try {
+      setIsLoadingCerts(true);
+      const res = await api.get("/v1/school/certificates", {
+        params: { per_page: 15 }
+      });
+      setCertsRes({
+        data: res.data?.data?.data || res.data?.data || []
+      });
+    } catch (err) {
+      console.error("Gagal mengambil data sertifikat kelulusan:", err);
+      setCertsRes({ data: [] });
+    } finally {
+      setIsLoadingCerts(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchCertificates();
+  }, []);
 
   const placements = useMemo(() => {
     return placementsRes?.data || [];
@@ -50,20 +111,9 @@ export default function KelulusanPage() {
     return placementsRes?.pagination || { current_page: 1, last_page: 1, total: 0 };
   }, [placementsRes]);
 
-  // Fetch all certificates to match signed status
-  const { data: certsRes, isLoading: isLoadingCerts } = useSchoolCertificatesQuery(
-    1,
-    2000,
-    "",
-    ""
-  );
-
   const certificates = useMemo(() => {
     return certsRes?.data || [];
   }, [certsRes]);
-
-  // Selected placement for finalization review
-  const [selectedPlacement, setSelectedPlacement] = useState<any | null>(null);
 
   // Match certificate for selected placement
   const matchedCertificate = useMemo(() => {
@@ -79,17 +129,6 @@ export default function KelulusanPage() {
     return matchedCertificate.status === "active";
   }, [selectedPlacement, matchedCertificate]);
 
-  // Toast Alert State
-  const [toast, setToast] = useState<{ isOpen: boolean; title: string; message: string; type: "success" | "error" }>({
-    isOpen: false,
-    title: "",
-    message: "",
-    type: "success"
-  });
-
-  // Finalize Mutation
-  const finalizeMutation = useFinalizePlacementMutation();
-
   const handleFinalize = async () => {
     if (!selectedPlacement || !isEligibleToFinalize) return;
 
@@ -98,7 +137,8 @@ export default function KelulusanPage() {
     }
 
     try {
-      await finalizeMutation.mutateAsync(selectedPlacement.id);
+      setIsFinalizePending(true);
+      await api.post(`/v1/school/placements/${selectedPlacement.id}/finalize`);
       setToast({
         isOpen: true,
         title: "Siswa Berhasil Lulus",
@@ -106,6 +146,7 @@ export default function KelulusanPage() {
         type: "success"
       });
       setSelectedPlacement(null);
+      fetchPlacements();
     } catch (err: any) {
       setToast({
         isOpen: true,
@@ -113,6 +154,8 @@ export default function KelulusanPage() {
         message: err?.response?.data?.message || err?.message || "Gagal memfinalisasi kelulusan.",
         type: "error"
       });
+    } finally {
+      setIsFinalizePending(false);
     }
   };
 
@@ -356,10 +399,10 @@ export default function KelulusanPage() {
               {selectedPlacement.status !== "Completed" && isKepsek && (
                 <button
                   onClick={handleFinalize}
-                  disabled={finalizeMutation.isPending || !isEligibleToFinalize}
+                  disabled={isFinalizePending || !isEligibleToFinalize}
                   className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 disabled:opacity-40 text-white px-5 py-3 text-sm md:text-base font-bold transition shadow-sm cursor-pointer"
                 >
-                  {finalizeMutation.isPending ? (
+                  {isFinalizePending ? (
                     <>
                       <Loader2 className="h-5 w-5 animate-spin mr-2" />
                       Memproses Kelulusan...

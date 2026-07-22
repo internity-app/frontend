@@ -4,10 +4,10 @@ import React, { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useCompanyAllocationsQuery } from "@/hooks/queries/useCompanyQueries";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
+import { api } from "@/lib/api";
 import { 
   Table, 
   TableHeader, 
@@ -90,12 +90,50 @@ export default function CompanyAllocationsPage() {
   };
 
   // ==========================================
-  //  TANSTACK QUERY INTEGRATION
+  //  MANUAL FETCHING STATE
   // ==========================================
-  const { 
-    data: allocationsResult = { data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } }, 
-    isLoading: isAllocationsLoading 
-  } = useCompanyAllocationsQuery(currentPage, statusFilter, companyId, !authLoading && !!companyId);
+  const [allocationsResult, setAllocationsResult] = useState<any>({
+    data: [],
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 }
+  });
+  const [isAllocationsLoading, setIsAllocationsLoading] = useState(true);
+
+  useEffect(() => {
+    if (authLoading || !companyId) return;
+    let isMounted = true;
+    const fetchAllocations = async () => {
+      try {
+        setIsAllocationsLoading(true);
+        const params: Record<string, unknown> = { page: currentPage };
+        if (statusFilter) {
+          params.status = statusFilter;
+        }
+        if (companyId) {
+          params.company_id = companyId;
+        }
+        const res = await api.get("/v1/company/allocations", { params });
+        if (isMounted) {
+          setAllocationsResult({
+            data: res.data?.data || [],
+            pagination: {
+              current_page: res.data?.current_page || 1,
+              last_page: res.data?.last_page || 1,
+              total: res.data?.total || 0,
+              per_page: res.data?.per_page || 10
+            }
+          });
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (isMounted) {
+          setIsAllocationsLoading(false);
+        }
+      }
+    };
+    fetchAllocations();
+    return () => { isMounted = false; };
+  }, [currentPage, statusFilter, companyId, authLoading]);
 
   const allocationsList = allocationsResult.data;
   const pagination = allocationsResult.pagination;
@@ -134,7 +172,7 @@ export default function CompanyAllocationsPage() {
     }
   };
 
-  if (authLoading || isAllocationsLoading) {
+  if (authLoading || (isAllocationsLoading && !!companyId)) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>

@@ -77,15 +77,17 @@ export default function CompanyBranchesPage() {
     onConfirm: () => {}
   });
 
+  const canRead = hasRole("Super Admin") || hasPermission("company-branches:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("company-branches:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("company-branches:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("company-branches:delete");
+
   // Guard access
   useEffect(() => {
-    if (!authLoading) {
-      const allowed = hasRole("Super Admin") || hasPermission("company-branches:read");
-      if (!allowed) {
-        router.push("/dashboard");
-      }
+    if (!authLoading && !canRead) {
+      router.push("/dashboard");
     }
-  }, [authLoading, hasPermission, hasRole, router]);
+  }, [authLoading, canRead, router]);
 
   // Sync title
   useEffect(() => {
@@ -282,7 +284,7 @@ export default function CompanyBranchesPage() {
             Kelola data alamat operasional kantor cabang mitra industri beserta area radius koordinat (geofencing) presensi siswa.
           </p>
         </div>
-        {hasPermission("company-branches:create") && (
+        {canCreate && (
           <Button
             variant="solid"
             size="md"
@@ -350,7 +352,7 @@ export default function CompanyBranchesPage() {
                         >
                           <Eye size={14} />
                         </button>
-                        {hasPermission("company-branches:update") && (
+                        {canUpdate && (
                           <button
                             onClick={() => handleEditBranch(branch.id)}
                             className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
@@ -359,7 +361,7 @@ export default function CompanyBranchesPage() {
                             <Edit2 size={14} />
                           </button>
                         )}
-                        {hasPermission("company-branches:delete") && (
+                        {canDelete && (
                           <button
                             onClick={() => handleDeleteBranch(branch)}
                             className="p-1.5 rounded-md bg-red-50 border border-transparent text-red-600 hover:bg-red-100 hover:border-red-200 transition cursor-pointer"

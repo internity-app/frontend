@@ -53,15 +53,17 @@ export default function ClassDetailPage() {
     setStudentsPage(1);
   }, [studentsDebouncedSearch]);
 
+  const canRead = hasRole("Super Admin") || hasPermission("classes:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("classes:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("classes:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("classes:delete");
+
   // Check read access
   useEffect(() => {
-    if (!authLoading) {
-      const allowed = hasRole("Super Admin") || hasPermission("classes:read");
-      if (!allowed) {
-        router.push("/dashboard/major-class");
-      }
+    if (!authLoading && !canRead) {
+      router.push("/dashboard/major-class");
     }
-  }, [authLoading, hasPermission, hasRole, router]);
+  }, [authLoading, canRead, router]);
 
   // Set page header title
   useEffect(() => {

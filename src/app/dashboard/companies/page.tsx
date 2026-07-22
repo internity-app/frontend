@@ -85,15 +85,17 @@ export default function CompaniesPage() {
     quota: 0
   });
 
+  const canRead = hasRole("Super Admin") || hasPermission("companies:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("companies:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("companies:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("companies:delete");
+
   // Guard access
   useEffect(() => {
-    if (!authLoading) {
-      const allowed = hasRole("Super Admin") || hasPermission("companies:read");
-      if (!allowed) {
-        router.push("/dashboard");
-      }
+    if (!authLoading && !canRead) {
+      router.push("/dashboard");
     }
-  }, [authLoading, hasPermission, hasRole, router]);
+  }, [authLoading, canRead, router]);
 
   // Sync title
   useEffect(() => {
@@ -362,7 +364,7 @@ export default function CompaniesPage() {
             Daftarkan profil induk industri/instansi, kuota penerimaan siswa, serta kelola status hubungan kemitraan aktif.
           </p>
         </div>
-        {(hasRole("Super Admin") || hasPermission("companies:create")) && (
+        { canCreate && (
           <Button
             variant="solid"
             size="md"
@@ -452,7 +454,7 @@ export default function CompaniesPage() {
                 <TableHead className="text-center w-12">No</TableHead>
                 <TableHead>Nama Perusahaan</TableHead>
                 {isSchoolManagement && (
-                  <TableHead className="text-center w-[360px]">Kelola Operasional</TableHead>
+                  <TableHead className="text-center w-90">Kelola Operasional</TableHead>
                 )}
                 <TableHead>Email Kantor</TableHead>
                 <TableHead>Website</TableHead>
@@ -570,7 +572,7 @@ export default function CompaniesPage() {
                           >
                             <Eye size={13} />
                           </button>
-                          {(hasRole("Super Admin") || hasPermission("companies:update")) && (
+                          {canUpdate && (
                             <>
                               <button
                                 onClick={() => handleManageQuota(c)}
@@ -588,7 +590,7 @@ export default function CompaniesPage() {
                               </button>
                             </>
                           )}
-                          {(hasRole("Super Admin") || hasPermission("companies:delete")) && (
+                          {canDelete && (
                             <button
                               onClick={() => handleDeleteCompany(c)}
                               className="p-1.5 rounded-md bg-red-50 text-red-600 border border-red-100 hover:bg-red-100 hover:text-red-700 transition cursor-pointer"

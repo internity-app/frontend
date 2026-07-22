@@ -12,7 +12,7 @@ import Toast from "@/components/ui/Toast";
 import { Shield, Users, RefreshCw, ChevronRight, AlertCircle, Plus, Trash2, GraduationCap, Briefcase, User, KeyRound } from "lucide-react";
 
 export default function RbacPage() {
-  const { hasRole, isLoading: authLoading } = useAuth();
+  const { hasRole, hasPermission, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   
@@ -35,14 +35,17 @@ export default function RbacPage() {
     onConfirm: () => {}
   });
 
-  // Cek hak akses: Hanya Super Admin yang diperbolehkan masuk halaman ini
+  const canRead = hasRole("Super Admin") || hasPermission("rbac:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("rbac:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("rbac:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("rbac:delete");
+
+  // Cek hak akses
   useEffect(() => {
-    if (!authLoading) {
-      if (!hasRole("Super Admin")) {
-        router.push("/dashboard");
-      }
+    if (!authLoading && !canRead) {
+      router.push("/dashboard");
     }
-  }, [authLoading, hasRole, router]);
+  }, [authLoading, canRead, router]);
 
   // Sinkronisasi judul header halaman
   useEffect(() => {
@@ -75,7 +78,7 @@ export default function RbacPage() {
   const [isLoadingRoles, setIsLoadingRoles] = useState(true);
 
   const fetchRoles = async () => {
-    if (authLoading || !hasRole("Super Admin")) return;
+    if (authLoading || !canRead) return;
     try {
       setIsLoadingRoles(true);
       setErrorMsg("");
@@ -128,10 +131,6 @@ export default function RbacPage() {
         <RefreshCw size={28} className="text-zinc-400 animate-spin" />
       </div>
     );
-  }
-
-  if (!hasRole("Super Admin")) {
-    return null;
   }
 
   return (

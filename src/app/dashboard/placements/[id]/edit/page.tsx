@@ -48,15 +48,17 @@ export default function EditPlacementPage() {
     onConfirm: () => {}
   });
 
+  const canRead = hasRole("Super Admin") || hasPermission("placements:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("placements:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("placements:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("placements:delete");
+
   // Guard access
   useEffect(() => {
-    if (!authLoading) {
-      const allowed = hasRole("Super Admin") || hasPermission("placements:update");
-      if (!allowed) {
-        router.push("/dashboard");
-      }
+    if (!authLoading && !canUpdate) {
+      router.push("/dashboard");
     }
-  }, [authLoading, hasPermission, hasRole, router]);
+  }, [authLoading, canUpdate, router]);
 
   // Sync title
   useEffect(() => {

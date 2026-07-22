@@ -35,10 +35,10 @@ export default function CreateAnnouncementPage() {
     type: "success" as "success" | "info" | "error"
   });
 
-  // Guard access: only allowed for school roles
+  // Guard access: require announcements:create permission or Super Admin
   useEffect(() => {
     if (!authLoading) {
-      const allowed = hasRole("Super Admin") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi") || hasPermission("announcements:create");
+      const allowed = hasRole("Super Admin") || hasPermission("announcements:create");
       if (!allowed) {
         router.push("/dashboard/announcements");
       }
@@ -352,7 +352,7 @@ export default function CreateAnnouncementPage() {
             <div className="space-y-1.5">
               <label className="text-sm font-bold text-zinc-950">Berkas Lampiran Pendukung (Maks 5MB)</label>
               <div className="relative border border-zinc-200 rounded-md p-2 flex items-center justify-between bg-white">
-                <span className="text-sm text-zinc-500 truncate max-w-[200px] font-semibold leading-relaxed">
+                <span className="text-sm text-zinc-500 truncate max-w-50 font-semibold leading-relaxed">
                   {attachmentFile ? attachmentFile.name : "Pilih dokumen (PDF, Docx, JPEG)..."}
                 </span>
                 <label className="bg-zinc-100 border border-zinc-200 text-zinc-700 hover:bg-zinc-200 px-3 py-1.5 rounded-md text-sm font-bold cursor-pointer transition flex items-center gap-1.5">

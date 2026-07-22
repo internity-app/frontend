@@ -79,15 +79,17 @@ export default function CompanyStaffsPage() {
     onConfirm: () => {}
   });
 
+  const canRead = hasRole("Super Admin") || hasPermission("company-staffs:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("company-staffs:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("company-staffs:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("company-staffs:delete");
+
   // Guard access
   useEffect(() => {
-    if (!authLoading) {
-      const allowed = hasRole("Super Admin") || hasPermission("company-staffs:read");
-      if (!allowed) {
-        router.push("/dashboard");
-      }
+    if (!authLoading && !canRead) {
+      router.push("/dashboard");
     }
-  }, [authLoading, hasPermission, hasRole, router]);
+  }, [authLoading, canRead, router]);
 
   // Sync title
   useEffect(() => {
@@ -279,7 +281,7 @@ export default function CompanyStaffsPage() {
             Daftarkan rekan pembimbing lapangan (industri) baru dan kelola hak akses atau jabatan operasional mereka.
           </p>
         </div>
-        {hasPermission("company-staffs:create") && (
+        {(hasRole("Super Admin") || hasPermission("company-staffs:create")) && (
           <Button
             variant="solid"
             size="md"
@@ -390,7 +392,7 @@ export default function CompanyStaffsPage() {
                         >
                           <Eye size={14} />
                         </button>
-                        {hasPermission("company-staffs:update") && (
+                        {(hasRole("Super Admin") || hasPermission("company-staffs:update")) && (
                           <button
                             onClick={() => handleEditStaff(staff)}
                             className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
@@ -399,7 +401,7 @@ export default function CompanyStaffsPage() {
                             <Edit2 size={14} />
                           </button>
                         )}
-                        {hasPermission("company-staffs:delete") && (
+                        {(hasRole("Super Admin") || hasPermission("company-staffs:delete")) && (
                           <button
                             onClick={() => handleDeleteStaff(staff)}
                             className="p-1.5 rounded-md bg-red-50 border border-transparent text-red-600 hover:bg-red-100 hover:border-red-200 transition cursor-pointer"

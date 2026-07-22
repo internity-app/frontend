@@ -142,15 +142,17 @@ export default function EditCompanyPage() {
     return isCompanyRole && (!alreadyAssigned || isThisCompany);
   });
 
+  const canRead = hasRole("Super Admin") || hasPermission("companies:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("companies:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("companies:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("companies:delete");
+
   // Guard access
   useEffect(() => {
-    if (!authLoading) {
-      const allowed = hasRole("Super Admin") || hasPermission("companies:update");
-      if (!allowed) {
-        router.push("/dashboard");
-      }
+    if (!authLoading && !canUpdate) {
+      router.push("/dashboard");
     }
-  }, [authLoading, hasPermission, hasRole, router]);
+  }, [authLoading, canUpdate, router]);
 
   // Sync title
   useEffect(() => {
@@ -246,8 +248,14 @@ export default function EditCompanyPage() {
 
     try {
       setIsCreatingUser(true);
-      const rolesRes = await api.get("/v1/system/roles");
-      const rolesData = rolesRes.data?.data || rolesRes.data || [];
+      let rolesData = [];
+      try {
+        const rolesRes = await api.get("/v1/system/assignable-roles");
+        rolesData = rolesRes.data?.data || rolesRes.data || [];
+      } catch (e) {
+        const fallbackRes = await api.get("/v1/system/roles");
+        rolesData = fallbackRes.data?.data || fallbackRes.data || [];
+      }
       const targetRole = rolesData.find((r: any) => r.name === "Admin Perusahaan") || 
                          rolesData.find((r: any) => r.role_type === "company");
 

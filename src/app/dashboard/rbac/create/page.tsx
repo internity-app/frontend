@@ -72,7 +72,7 @@ function groupPermissions(flatPermissions: any[]): PermissionGroup[] {
 }
 
 export default function CreateRolePage() {
-  const { hasRole, isLoading: authLoading } = useAuth();
+  const { hasRole, hasPermission, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
@@ -98,14 +98,17 @@ export default function CreateRolePage() {
     onConfirm: () => {}
   });
 
-  // Cek hak akses: Hanya Super Admin yang diperbolehkan masuk
+  const canRead = hasRole("Super Admin") || hasPermission("rbac:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("rbac:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("rbac:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("rbac:delete");
+
+  // Cek hak akses
   useEffect(() => {
-    if (!authLoading) {
-      if (!hasRole("Super Admin")) {
-        router.push("/dashboard");
-      }
+    if (!authLoading && !canCreate) {
+      router.push("/dashboard");
     }
-  }, [authLoading, hasRole, router]);
+  }, [authLoading, canCreate, router]);
 
   // Sinkronisasi judul header halaman
   useEffect(() => {
@@ -120,7 +123,7 @@ export default function CreateRolePage() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    if (authLoading || !hasRole("Super Admin")) return;
+    if (authLoading || !canCreate) return;
     let isMounted = true;
     const fetchPermissions = async () => {
       try {
@@ -245,10 +248,6 @@ export default function CreateRolePage() {
         <RefreshCw size={28} className="text-zinc-400 animate-spin" />
       </div>
     );
-  }
-
-  if (!hasRole("Super Admin")) {
-    return null;
   }
 
   return (

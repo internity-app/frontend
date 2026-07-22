@@ -156,6 +156,31 @@ export default function ValidateWeeklyPage() {
     return () => { isMounted = false; };
   }, [authLoading, hasReadPermission, isCompanyUser, userCompanyId]);
 
+  // Auto-set and lock filters based on role
+  const isWaliKelas = hasRole("Wali Kelas");
+  const isKaprog = hasRole("Kaprog/Kaprodi");
+
+  useEffect(() => {
+    if (authLoading) return;
+
+    if (isKaprog && allMajors.length > 0 && user?.profile?.major_name) {
+      const kaprogMajor = allMajors.find((m: any) => m.name === user?.profile?.major_name);
+      if (kaprogMajor) {
+        setSelectedMajorId(String(kaprogMajor.id));
+      }
+    }
+
+    if (isWaliKelas && allClasses.length > 0 && user?.profile?.class_name) {
+      const wkClass = allClasses.find((c: any) => c.name === user?.profile?.class_name);
+      if (wkClass) {
+        setSelectedClassId(String(wkClass.id));
+        if (wkClass.major?.id) {
+          setSelectedMajorId(String(wkClass.major.id));
+        }
+      }
+    }
+  }, [allMajors, allClasses, user, isKaprog, isWaliKelas, authLoading]);
+
   // 2. Fetch weekly approvals
   const fetchWeeklyApprovals = async () => {
     if (authLoading || !hasReadPermission) return;

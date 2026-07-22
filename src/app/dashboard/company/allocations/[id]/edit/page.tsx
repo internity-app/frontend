@@ -49,15 +49,17 @@ export default function EditAllocationPage() {
     onConfirm: () => {}
   });
 
+  const canRead = hasRole("Super Admin") || hasPermission("mentor-allocations:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("mentor-allocations:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("mentor-allocations:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("mentor-allocations:delete");
+
   // Guard access
   useEffect(() => {
-    if (!authLoading) {
-      const allowed = hasPermission("mentor-allocations:update");
-      if (!allowed) {
-        router.push("/dashboard");
-      }
+    if (!authLoading && !canUpdate) {
+      router.push("/dashboard");
     }
-  }, [authLoading, hasPermission, isSuperAdmin, router]);
+  }, [authLoading, canUpdate, router]);
 
   // Sync title
   useEffect(() => {

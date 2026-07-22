@@ -17,10 +17,12 @@ import {
   CheckCircle,
   Clock,
   AlertCircle,
-  Download
+  Download,
+  Loader2
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { useDebounce } from "@/hooks/useDebounce";
+import { handleAsyncExport } from "@/lib/exportUtils";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
@@ -50,21 +52,17 @@ export default function AttendanceReportPage() {
     type: "success" as "success" | "info" | "error" 
   });
 
-  const isAuthorized = !authLoading && (
-    hasRole("Super Admin") || 
-    hasRole("Hubin") || 
-    hasRole("Kaprog/Kaprodi") || 
-    hasRole("Wali Kelas") || 
-    hasRole("Pembimbing Sekolah") || 
-    hasPermission("rekap-attendances:read")
-  );
+  const canRead = hasRole("Super Admin") || hasPermission("rekap-attendances:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("rekap-attendances:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("rekap-attendances:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("rekap-attendances:delete");
 
   // Guard access
   useEffect(() => {
-    if (!authLoading && !isAuthorized) {
+    if (!authLoading && !canRead) {
       router.push("/dashboard");
     }
-  }, [authLoading, isAuthorized, router]);
+  }, [authLoading, canRead, router]);
 
   // Set page header title
   useEffect(() => {
@@ -79,6 +77,8 @@ export default function AttendanceReportPage() {
   const isWaliKelas = hasRole("Wali Kelas");
   const isKaprog = hasRole("Kaprog/Kaprodi");
   const isPembimbing = hasRole("Pembimbing Sekolah");
+  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
+  const userCompanyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id || null;
 
   const assignmentError = useMemo(() => {
     if (isWaliKelas && !user?.profile?.class_name) return "Wali Kelas";
@@ -143,6 +143,10 @@ export default function AttendanceReportPage() {
   useEffect(() => {
     if (authLoading) return;
 
+    if (isCompanyUser && userCompanyId) {
+      setSelectedCompanyId(String(userCompanyId));
+    }
+
     if (isKaprog && allMajors.length > 0 && user?.profile?.major_name) {
       const kaprogMajor = allMajors.find((m: any) => m.name === user?.profile?.major_name);
       if (kaprogMajor) {
@@ -159,7 +163,7 @@ export default function AttendanceReportPage() {
         }
       }
     }
-  }, [allMajors, allClasses, user, isKaprog, isWaliKelas, authLoading]);
+  }, [allMajors, allClasses, user, isKaprog, isWaliKelas, isCompanyUser, userCompanyId, authLoading]);
 
   // Filter classes based on selected major
   const filteredClassesList = useMemo(() => {
@@ -259,70 +263,33 @@ export default function AttendanceReportPage() {
     }
   };
 
-  // CSV Export Handler
-  const handleExportCSV = () => {
-    if (reports.length === 0) {
-      showToast("Ekspor Gagal", "Tidak ada data rekap untuk diekspor.", "error");
-      return;
+  const [isExportingFormat, setIsExportingFormat] = useState<string | null>(null);
+
+  const handleExportAttendanceBackend = async (format: "excel" | "pdf") => {
+    try {
+      setIsExportingFormat(format);
+      const params: Record<string, any> = { format };
+      if (startDate) params.start_date = startDate;
+      if (endDate) params.end_date = endDate;
+      if (selectedClassId) params.class_id = selectedClassId;
+      if (selectedMajorId) params.major_id = selectedMajorId;
+      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
+
+      const response = await api.get("/v1/school/reports/attendances/export", { params });
+      const downloadUrl = await handleAsyncExport(response, {
+        onStatusChange: (status) => {
+          showToast("Proses Ekspor", `Status ekspor ${format.toUpperCase()}: ${status}...`, "info");
+        }
+      });
+
+      window.open(downloadUrl, "_blank");
+      showToast("Ekspor Berhasil", `Berkas rekapitulasi kehadiran (${format.toUpperCase()}) berhasil diunduh.`, "success");
+    } catch (err: any) {
+      console.error(err);
+      showToast("Ekspor Gagal", err?.message || "Gagal mengekspor data rekapitulasi kehadiran.", "error");
+    } finally {
+      setIsExportingFormat(null);
     }
-
-    // Define columns
-    const headers = [
-      "Nama Siswa",
-      "Kelas",
-      "Kompetensi Keahlian (Jurusan)",
-      "Guru Pembimbing",
-      "Perusahaan Mitra DUDI",
-      "Hadir",
-      "Terlambat",
-      "Sakit",
-      "Izin",
-      "Dispensasi",
-      "Alfa",
-      "Rasio Kehadiran (%)"
-    ];
-
-    const rows = reports.map((item: any) => {
-      const present = (item.present_count || 0) + (item.late_count || 0);
-      const total = present + (item.sick_count || 0) + (item.permission_count || 0) + (item.dispensation_count || 0) + (item.alfa_count || 0);
-      const percentage = total > 0 ? Math.round((present / total) * 100) : 100;
-
-      return [
-        item.student?.user?.full_name || "-",
-        item.student?.class?.name || "-",
-        item.student?.class?.major?.name || "-",
-        item.school_supervisor?.user?.full_name || "-",
-        item.company?.name || "-",
-        item.present_count || 0,
-        item.late_count || 0,
-        item.sick_count || 0,
-        item.permission_count || 0,
-        item.dispensation_count || 0,
-        item.alfa_count || 0,
-        `${percentage}%`
-      ];
-    });
-
-    const csvContent = [
-      headers.join(","),
-      ...rows.map((e: any[]) => e.map((val: any) => `"${String(val).replace(/"/g, '""')}"`).join(","))
-    ].join("\n");
-
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.setAttribute("href", url);
-    link.setAttribute("download", `Rekap_Kehadiran_Siswa_${new Date().toISOString().slice(0,10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    
-    showToast("Ekspor Sukses", "Berkas rekapitulasi kehadiran (.csv) berhasil diunduh.", "success");
-  };
-
-  // Print Handler
-  const handlePrint = () => {
-    window.print();
   };
 
   const isLoading = authLoading;
@@ -407,20 +374,22 @@ export default function AttendanceReportPage() {
         </div>
         <div className="flex items-center gap-2.5 self-start sm:self-auto no-print">
           <Button
-            variant="outline"
-            onClick={handlePrint}
-            className="flex items-center gap-2"
+            variant="solid"
+            onClick={() => handleExportAttendanceBackend("excel")}
+            disabled={isExportingFormat !== null}
+            className="flex items-center gap-2 bg-emerald-700 hover:bg-emerald-600 text-white border-none"
           >
-            <Printer size={16} />
-            Cetak PDF
+            {isExportingFormat === "excel" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+            Ekspor Excel
           </Button>
           <Button
-            variant="solid"
-            onClick={handleExportCSV}
-            className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white"
+            variant="outline"
+            onClick={() => handleExportAttendanceBackend("pdf")}
+            disabled={isExportingFormat !== null}
+            className="flex items-center gap-2"
           >
-            <Download size={16} />
-            Ekspor CSV
+            {isExportingFormat === "pdf" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+            Ekspor PDF
           </Button>
         </div>
       </div>
@@ -512,6 +481,7 @@ export default function AttendanceReportPage() {
               label="Perusahaan Mitra DUDI"
               value={selectedCompanyId}
               onChange={(e) => setSelectedCompanyId(e.target.value)}
+              disabled={isCompanyUser && !!userCompanyId}
               options={[
                 { value: "", label: "Semua Perusahaan" },
                 ...allCompanies.map((c: any) => ({ value: c.id.toString(), label: c.name }))
@@ -570,9 +540,17 @@ export default function AttendanceReportPage() {
             </thead>
             <tbody className="divide-y divide-zinc-200">
               {reports.map((item: any, index: number) => {
-                const present = (item.present_count || 0) + (item.late_count || 0);
-                const total = present + (item.sick_count || 0) + (item.permission_count || 0) + (item.dispensation_count || 0) + (item.alfa_count || 0);
-                const percentage = total > 0 ? Math.round((present / total) * 100) : 100;
+                const summary = item.attendance_summary || {};
+                const presentVal = summary.present ?? item.present_count ?? 0;
+                const lateVal = summary.late ?? item.late_count ?? 0;
+                const sickVal = summary.sick ?? item.sick_count ?? 0;
+                const permissionVal = summary.permission ?? item.permission_count ?? 0;
+                const dispensationVal = summary.dispensation ?? item.dispensation_count ?? 0;
+                const alfaVal = summary.alfa ?? item.alfa_count ?? 0;
+
+                const presentTotal = presentVal + lateVal;
+                const grandTotal = presentTotal + sickVal + permissionVal + dispensationVal + alfaVal;
+                const percentage = grandTotal > 0 ? Math.round((presentTotal / grandTotal) * 100) : 100;
 
                 return (
                   <tr key={item.id} className="hover:bg-zinc-50/50 transition">
@@ -580,36 +558,36 @@ export default function AttendanceReportPage() {
                     <td className="px-5 py-4">
                       <div className="space-y-0.5">
                         <div className="text-sm font-bold text-zinc-950">
-                          {item.student?.user?.full_name || "-"}
+                          {item.student_name || item.student?.user?.full_name || "-"}
                         </div>
                         <div className="text-sm text-zinc-500 font-semibold">
-                          {item.student?.class?.name || "-"} • {item.student?.class?.major?.name || "-"}
+                          {item.class_name || item.student?.class?.name || "-"} • {item.major_name || item.student?.class?.major?.name || "-"}
                         </div>
                       </div>
                     </td>
                     <td className="px-5 py-4 text-sm font-semibold text-zinc-600">
-                      {item.school_supervisor?.user?.full_name || "-"}
+                      {item.school_supervisor_name || item.school_supervisor?.user?.full_name || "-"}
                     </td>
                     <td className="px-5 py-4 text-sm font-semibold text-zinc-900">
-                      {item.company?.name || "-"}
+                      {item.company_name || item.company?.name || "-"}
                     </td>
                     <td className="px-3 py-4 text-sm font-bold text-center text-emerald-600">
-                      {item.present_count || 0}
+                      {presentVal}
                     </td>
                     <td className="px-3 py-4 text-sm font-bold text-center text-amber-600">
-                      {item.late_count || 0}
+                      {lateVal}
                     </td>
                     <td className="px-3 py-4 text-sm font-bold text-center text-zinc-500">
-                      {item.sick_count || 0}
+                      {sickVal}
                     </td>
                     <td className="px-3 py-4 text-sm font-bold text-center text-zinc-500">
-                      {item.permission_count || 0}
+                      {permissionVal}
                     </td>
                     <td className="px-3 py-4 text-sm font-bold text-center text-zinc-500">
-                      {item.dispensation_count || 0}
+                      {dispensationVal}
                     </td>
                     <td className="px-3 py-4 text-sm font-bold text-center text-red-600">
-                      {item.alfa_count || 0}
+                      {alfaVal}
                     </td>
                     <td className="px-5 py-4 text-center">
                       <Badge variant={percentage >= 90 ? "success" : percentage >= 75 ? "warning" : "danger"}>

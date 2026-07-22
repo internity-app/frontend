@@ -59,15 +59,17 @@ export default function EditShiftPage() {
     type: "success" as "success" | "info" | "error" 
   });
 
+  const canRead = hasRole("Super Admin") || hasPermission("work-schedules:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("work-schedules:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("work-schedules:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("work-schedules:delete");
+
   // Guard access
   useEffect(() => {
-    if (!authLoading) {
-      const allowed = hasRole("Super Admin") || hasPermission("work-schedules:update");
-      if (!allowed) {
-        router.push("/dashboard");
-      }
+    if (!authLoading && !canUpdate) {
+      router.push("/dashboard");
     }
-  }, [authLoading, hasPermission, hasRole, router, isSuperAdmin]);
+  }, [authLoading, canUpdate, router]);
 
   // Sync title
   useEffect(() => {

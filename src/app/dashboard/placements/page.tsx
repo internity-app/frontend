@@ -33,7 +33,9 @@ import {
   CheckCircle,
   Eye,
   X,
-  ShieldAlert
+  ShieldAlert,
+  Download,
+  Loader2
 } from "lucide-react";
 
 export default function PlacementsPage() {
@@ -49,6 +51,7 @@ export default function PlacementsPage() {
   const [filterSupervisor, setFilterSupervisor] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
   const [perPage, setPerPage] = useState(10);
+  const [isExporting, setIsExporting] = useState(false);
   
   const debouncedSearch = useDebounce(searchTerm, 400);
 
@@ -76,15 +79,17 @@ export default function PlacementsPage() {
     onConfirm: () => {}
   });
 
+  const canRead = hasRole("Super Admin") || hasPermission("placements:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("placements:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("placements:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("placements:delete");
+
   // Guard access
   useEffect(() => {
-    if (!authLoading) {
-      const allowed = hasRole("Super Admin") || hasPermission("placements:read");
-      if (!allowed) {
-        router.push("/dashboard");
-      }
+    if (!authLoading && !canRead) {
+      router.push("/dashboard");
     }
-  }, [authLoading, hasPermission, hasRole, router]);
+  }, [authLoading, canRead, router]);
 
   // Sync title
   useEffect(() => {
@@ -369,17 +374,101 @@ export default function PlacementsPage() {
             Kelola penempatan magang siswa SMK ke mitra industri (DUDI) dan plot guru pembimbing sekolah.
           </p>
         </div>
-        {(hasRole("Super Admin") || hasPermission("placements:create")) && (
+        <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
           <Button
             variant="solid"
             size="md"
-            onClick={() => router.push("/dashboard/placements/create")}
-            className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
+            onClick={async () => {
+              try {
+                setIsExporting(true);
+                const params: Record<string, any> = { format: "excel" };
+                if (filterCompany) params.company_id = filterCompany;
+                if (filterStatus) params.status = filterStatus;
+                if (searchTerm.trim()) params.search = searchTerm.trim();
+
+                const response = await api.get("/v1/school/reports/placements/export", {
+                  params,
+                  responseType: "blob",
+                });
+
+                const blob = new Blob([response.data], {
+                  type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                });
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.setAttribute("download", `Rekap_Penempatan_Magang_${new Date().toISOString().split("T")[0]}.xlsx`);
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.URL.revokeObjectURL(url);
+
+                showToast("Berhasil", "Data penempatan magang berhasil diekspor ke Excel.", "success");
+              } catch (err: any) {
+                console.error(err);
+                showToast("Gagal", err?.response?.data?.message || "Gagal mengekspor data penempatan.", "error");
+              } finally {
+                setIsExporting(false);
+              }
+            }}
+            disabled={isExporting || isPlacementsLoading}
+            className="flex items-center gap-2 shadow-sm bg-emerald-700 hover:bg-emerald-600 border-none"
           >
-            <PlusCircle size={14} />
-            Plot Penempatan
+            {isExporting ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+            Ekspor Excel
           </Button>
-        )}
+          <Button
+            variant="outline"
+            size="md"
+            onClick={async () => {
+              try {
+                setIsExporting(true);
+                const params: Record<string, any> = { format: "pdf" };
+                if (filterCompany) params.company_id = filterCompany;
+                if (filterStatus) params.status = filterStatus;
+                if (searchTerm.trim()) params.search = searchTerm.trim();
+
+                const response = await api.get("/v1/school/reports/placements/export", {
+                  params,
+                  responseType: "blob",
+                });
+
+                const blob = new Blob([response.data], { type: "application/pdf" });
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.setAttribute("download", `Rekap_Penempatan_Magang_${new Date().toISOString().split("T")[0]}.pdf`);
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.URL.revokeObjectURL(url);
+
+                showToast("Berhasil", "Data penempatan magang berhasil diekspor ke PDF.", "success");
+              } catch (err: any) {
+                console.error(err);
+                showToast("Gagal", err?.response?.data?.message || "Gagal mengekspor data penempatan ke PDF.", "error");
+              } finally {
+                setIsExporting(false);
+              }
+            }}
+            disabled={isExporting || isPlacementsLoading}
+            className="flex items-center gap-2"
+          >
+            {isExporting ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+            Ekspor PDF
+          </Button>
+          {canCreate && (
+            <Button
+              variant="solid"
+              size="md"
+              onClick={() => router.push("/dashboard/placements/create")}
+              className="flex items-center gap-1.5 shadow-sm"
+            >
+              <PlusCircle size={14} />
+              Plot Penempatan
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Grid Statistik */}
@@ -588,7 +677,7 @@ export default function PlacementsPage() {
                           >
                             <Eye size={13} />
                           </button>
-                          {(hasRole("Super Admin") || hasPermission("placements:update")) && (
+                          {canUpdate && (
                             <button
                               onClick={() => handleEditPlacement(p.id)}
                               className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
@@ -597,7 +686,7 @@ export default function PlacementsPage() {
                               <Edit2 size={13} />
                             </button>
                           )}
-                          {(hasRole("Super Admin") || hasPermission("placements:delete")) && (
+                          {canDelete && (
                             <button
                               onClick={() => handleDeletePlacement(p)}
                               className="p-1.5 rounded-md bg-red-50 text-red-600 border border-red-100 hover:bg-red-100 hover:text-red-700 transition cursor-pointer"

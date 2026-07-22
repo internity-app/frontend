@@ -37,17 +37,10 @@ export default function ViewAnnouncementsPage() {
   const [selectedAnnouncement, setSelectedAnnouncement] = useState<any>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
 
-  const isAuthorized = !authLoading && (
-    hasRole("Super Admin") || 
-    hasPermission("announcements:read")
-  );
-
-  // Guard access: only allowed for roles with read permission
+  // View announcements page is accessible to all authenticated users (general public view)
   useEffect(() => {
-    if (!authLoading && !isAuthorized) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, isAuthorized, router]);
+    // No restrictive redirect for view page
+  }, [authLoading]);
 
   // Set Header Title
   useEffect(() => {
@@ -63,7 +56,7 @@ export default function ViewAnnouncementsPage() {
   const [isQueryLoading, setIsQueryLoading] = useState(true);
 
   useEffect(() => {
-    if (authLoading || !isAuthorized) return;
+    if (authLoading) return;
     let isMounted = true;
 
     const fetchAnnouncements = async () => {
@@ -89,7 +82,7 @@ export default function ViewAnnouncementsPage() {
 
     fetchAnnouncements();
     return () => { isMounted = false; };
-  }, [page, filterType, debouncedSearch, isAuthorized, authLoading]);
+  }, [page, filterType, debouncedSearch, authLoading]);
 
   const announcements = announcementsData?.data || [];
   const pagination = announcementsData?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: 15 };
@@ -187,7 +180,7 @@ export default function ViewAnnouncementsPage() {
       </div>
 
       {/* Cards List Grid */}
-      <div className="relative w-full min-h-[250px]">
+      <div className="relative w-full min-h-62.5">
         {isQueryLoading && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[0.5px] rounded-lg">
             <RefreshCw size={24} className="text-zinc-500 animate-spin" />

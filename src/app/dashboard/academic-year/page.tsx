@@ -94,15 +94,17 @@ export default function AcademicYearPage() {
     setPeriodsPage(1);
   }, [periodsDebouncedSearch]);
 
+  const canRead = hasRole("Super Admin") || hasPermission("academic-years:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("academic-years:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("academic-years:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("academic-years:delete");
+
   // Cek otorisasi baca halaman
   useEffect(() => {
-    if (!authLoading) {
-      const allowed = hasRole("Super Admin") || hasPermission("academic-years:read");
-      if (!allowed) {
-        router.push("/dashboard");
-      }
+    if (!authLoading && !canRead) {
+      router.push("/dashboard");
     }
-  }, [authLoading, hasPermission, hasRole, router]);
+  }, [authLoading, canRead, router]);
 
   // Sinkronisasi judul header halaman
   useEffect(() => {
@@ -416,7 +418,7 @@ export default function AcademicYearPage() {
                 />
               </div>
 
-              {hasWriteAccess && (
+              {(hasRole("Super Admin") || hasPermission("academic-years:create")) && (
                 <Button
                   variant="solid"
                   onClick={handleOpenYearCreate}
@@ -491,23 +493,23 @@ export default function AcademicYearPage() {
                               >
                                 <Eye size={13} />
                               </button>
-                              {hasWriteAccess && (
-                                <>
-                                  <button
-                                    onClick={() => handleOpenYearEdit(year)}
-                                    className="p-1 rounded text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 transition cursor-pointer"
-                                    title="Edit tahun ajaran"
-                                  >
-                                    <Edit2 size={13} />
-                                  </button>
-                                  <button
-                                    onClick={() => handleDeleteYearClick(year)}
-                                    className="p-1 rounded hover:bg-red-100 bg-red-50 text-red-600 hover:border-red-600 border border-transparent transition cursor-pointer"
-                                    title="Hapus tahun ajaran"
-                                  >
-                                    <Trash2 size={13} />
-                                  </button>
-                                </>
+                              {(hasRole("Super Admin") || hasPermission("academic-years:update")) && (
+                                <button
+                                  onClick={() => handleOpenYearEdit(year)}
+                                  className="p-1 rounded text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 transition cursor-pointer"
+                                  title="Edit tahun ajaran"
+                                >
+                                  <Edit2 size={13} />
+                                </button>
+                              )}
+                              {(hasRole("Super Admin") || hasPermission("academic-years:delete")) && (
+                                <button
+                                  onClick={() => handleDeleteYearClick(year)}
+                                  className="p-1 rounded hover:bg-red-100 bg-red-50 text-red-600 hover:border-red-600 border border-transparent transition cursor-pointer"
+                                  title="Hapus tahun ajaran"
+                                >
+                                  <Trash2 size={13} />
+                                </button>
                               )}
                             </div>
                           </TableCell>
@@ -552,7 +554,7 @@ export default function AcademicYearPage() {
                 />
               </div>
 
-              {hasWriteAccess && (
+              {(hasRole("Super Admin") || hasPermission("academic-years:create")) && (
                 <Button
                   variant="solid"
                   onClick={() => router.push("/dashboard/academic-year/period/create")}
@@ -635,23 +637,23 @@ export default function AcademicYearPage() {
                               >
                                 <Eye size={13} />
                               </button>
-                              {hasWriteAccess && (
-                                <>
-                                  <button
-                                    onClick={() => router.push(`/dashboard/academic-year/period/${period.id}/edit`)}
-                                    className="p-1 rounded text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 transition cursor-pointer"
-                                    title="Edit periode PKL"
-                                  >
-                                    <Edit2 size={13} />
-                                  </button>
-                                  <button
-                                    onClick={() => handleDeletePeriodClick(period)}
-                                    className="p-1 rounded hover:bg-red-100 bg-red-50 text-red-600 hover:border-red-600 border border-transparent transition cursor-pointer"
-                                    title="Hapus periode"
-                                  >
-                                    <Trash2 size={13} />
-                                  </button>
-                                </>
+                              {(hasRole("Super Admin") || hasPermission("academic-years:update")) && (
+                                <button
+                                  onClick={() => router.push(`/dashboard/academic-year/period/${period.id}/edit`)}
+                                  className="p-1 rounded text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 transition cursor-pointer"
+                                  title="Edit periode PKL"
+                                >
+                                  <Edit2 size={13} />
+                                </button>
+                              )}
+                              {(hasRole("Super Admin") || hasPermission("academic-years:delete")) && (
+                                <button
+                                  onClick={() => handleDeletePeriodClick(period)}
+                                  className="p-1 rounded hover:bg-red-100 bg-red-50 text-red-600 hover:border-red-600 border border-transparent transition cursor-pointer"
+                                  title="Hapus periode PKL"
+                                >
+                                  <Trash2 size={13} />
+                                </button>
                               )}
                             </div>
                           </TableCell>

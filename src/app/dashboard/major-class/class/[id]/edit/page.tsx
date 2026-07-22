@@ -34,15 +34,17 @@ export default function EditClassPage() {
     type: "success" as "success" | "info" | "error" 
   });
 
+  const canRead = hasRole("Super Admin") || hasPermission("classes:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("classes:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("classes:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("classes:delete");
+
   // Check write access
   useEffect(() => {
-    if (!authLoading) {
-      const allowed = hasRole("Super Admin") || hasPermission("classes:create");
-      if (!allowed) {
-        router.push("/dashboard/major-class");
-      }
+    if (!authLoading && !canUpdate && !canCreate) {
+      router.push("/dashboard/major-class");
     }
-  }, [authLoading, hasPermission, hasRole, router]);
+  }, [authLoading, canUpdate, canCreate, router]);
 
   // Set page header title
   useEffect(() => {

@@ -57,15 +57,17 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
     setAlertConfig(prev => ({ ...prev, isOpen: false }));
   };
 
+  const canRead = hasRole("Super Admin") || hasPermission("industry-assessments:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("industry-assessments:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("industry-assessments:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("industry-assessments:delete");
+
   // Check Write Access
   useEffect(() => {
-    if (!authLoading) {
-      const allowed = isSuperAdmin || hasRole("Admin Perusahaan") || hasRole("Admin Pembimbing Perusahaan") || hasPermission("company-assessment-templates:update");
-      if (!allowed) {
-        router.push("/dashboard/company/assessment-templates");
-      }
+    if (!authLoading && !canUpdate) {
+      router.push("/dashboard/company/assessment-templates");
     }
-  }, [authLoading, hasPermission, hasRole, isSuperAdmin, router]);
+  }, [authLoading, canUpdate, router]);
 
   // Set Header Title
   useEffect(() => {

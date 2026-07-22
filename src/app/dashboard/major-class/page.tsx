@@ -95,15 +95,17 @@ export default function MajorClassPage() {
     setClassesPage(1);
   }, [classesDebouncedSearch]);
 
+  const canRead = hasRole("Super Admin") || hasPermission("classes:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("classes:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("classes:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("classes:delete");
+
   // Cek otorisasi baca halaman
   useEffect(() => {
-    if (!authLoading) {
-      const allowed = hasRole("Super Admin") || hasPermission("classes:read");
-      if (!allowed) {
-        router.push("/dashboard");
-      }
+    if (!authLoading && !canRead) {
+      router.push("/dashboard");
     }
-  }, [authLoading, hasPermission, hasRole, router]);
+  }, [authLoading, canRead, router]);
 
   // Sinkronisasi judul header
   useEffect(() => {
@@ -334,11 +336,6 @@ export default function MajorClassPage() {
     });
   };
 
-  const hasWriteAccess = hasRole("Super Admin") || hasPermission("classes:create");
-  const canCreate = hasRole("Super Admin") || hasPermission("classes:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("classes:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("classes:delete");
-
   // Dynamic calculations
   const totalMajors = isWali 
     ? (homeroomClassMajorId ? 1 : 0) 
@@ -520,7 +517,6 @@ export default function MajorClassPage() {
                               >
                                 <Eye size={12} />
                               </button>
-                              {(canUpdate || canDelete) && (
                                 <>
                                   {canUpdate && (
                                     <button
@@ -541,7 +537,6 @@ export default function MajorClassPage() {
                                     </button>
                                   )}
                                 </>
-                              )}
                             </div>
                           </TableCell>
                         </TableRow>
@@ -662,7 +657,6 @@ export default function MajorClassPage() {
                               >
                                 <Eye size={12} />
                               </button>
-                              {(canUpdate || canDelete) && (
                                 <>
                                   {canUpdate && (
                                     <button
@@ -683,7 +677,6 @@ export default function MajorClassPage() {
                                     </button>
                                   )}
                                 </>
-                              )}
                             </div>
                           </TableCell>
                         </TableRow>

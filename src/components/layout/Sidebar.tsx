@@ -93,7 +93,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         {
           name: "Template Penilaian Industri",
           href: "/dashboard/company/assessment-templates",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkPerm("company-assessment-templates:read"),
+          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkPerm("industry-assessments:read"),
         }
       ]
     },
@@ -155,7 +155,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         {
           name: "Template Penilaian Industri",
           href: "/dashboard/company/assessment-templates",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkRoleType("company") || checkPerm("company-assessment-templates:read"),
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkRoleType("company") || checkPerm("industry-assessments:read"),
         },
         {
           name: "Kuesioner Perusahaan",
@@ -378,7 +378,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           />
           <span className={`text-2xl font-extrabold text-zinc-950 tracking-tight transition-all duration-300 ${
             isCollapsed 
-              ? "opacity-100 md:opacity-0 group-hover/sidebar:md:opacity-100 md:w-auto md:max-w-[200px] overflow-hidden whitespace-nowrap" 
+              ? "opacity-100 md:opacity-0 group-hover/sidebar:md:opacity-100 md:w-auto md:max-w-50 overflow-hidden whitespace-nowrap" 
               : "w-auto"
           }`}>
             Internity
@@ -447,7 +447,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                   {isSubOpen && (
                     <div className={`pl-4 space-y-1 transition-all duration-200 ${
                       isCollapsed 
-                        ? "md:max-h-0 md:opacity-0 md:overflow-hidden group-hover/sidebar:md:opacity-100 group-hover/sidebar:md:max-h-[500px] group-hover/sidebar:md:overflow-visible" 
+                        ? "md:max-h-0 md:opacity-0 md:overflow-hidden group-hover/sidebar:md:opacity-100 group-hover/sidebar:md:max-h-125 group-hover/sidebar:md:overflow-visible" 
                         : ""
                     }`}>
                       {item.subItems.map((sub: any) => {

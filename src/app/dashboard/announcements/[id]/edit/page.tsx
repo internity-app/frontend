@@ -39,10 +39,10 @@ export default function EditAnnouncementPage() {
     type: "success" as "success" | "info" | "error"
   });
 
-  // Guard access: only allowed for school roles
+  // Guard access: require announcements:update permission or Super Admin
   useEffect(() => {
     if (!authLoading) {
-      const allowed = hasRole("Super Admin") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi") || hasPermission("announcements:create");
+      const allowed = hasRole("Super Admin") || hasPermission("announcements:update") || hasPermission("announcements:create");
       if (!allowed) {
         router.push("/dashboard/announcements");
       }
@@ -443,7 +443,7 @@ export default function EditAnnouncementPage() {
             <div className="space-y-1.5">
               <label className="text-sm font-bold text-zinc-950">Berkas Lampiran Pendukung (Maks 5MB)</label>
               <div className="relative border border-zinc-200 rounded-md p-2 flex items-center justify-between bg-white">
-                <span className="text-sm text-zinc-500 truncate max-w-[200px] font-semibold leading-relaxed">
+                <span className="text-sm text-zinc-500 truncate max-w-50 font-semibold leading-relaxed">
                   {attachmentFile 
                     ? attachmentFile.name 
                     : (existingAttachmentPath ? "Dokumen Terlampir Saat Ini" : "Pilih dokumen (PDF, Docx, JPEG)...")}

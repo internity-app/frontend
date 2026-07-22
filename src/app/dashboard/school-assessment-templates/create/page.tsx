@@ -56,15 +56,17 @@ export default function CreateSchoolAssessmentTemplatePage() {
     setAlertConfig(prev => ({ ...prev, isOpen: false }));
   };
 
+  const canRead = hasRole("Super Admin") || hasPermission("school-assessment-templates:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("school-assessment-templates:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("school-assessment-templates:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("school-assessment-templates:delete");
+
   // Check Write Access
   useEffect(() => {
-    if (!authLoading) {
-      const allowed = hasRole("Super Admin") || hasPermission("school-assessment-templates:create");
-      if (!allowed) {
-        router.push("/dashboard/school-assessment-templates");
-      }
+    if (!authLoading && !canCreate) {
+      router.push("/dashboard/school-assessment-templates");
     }
-  }, [authLoading, hasPermission, hasRole, router]);
+  }, [authLoading, canCreate, router]);
 
   // Set Header Title
   useEffect(() => {

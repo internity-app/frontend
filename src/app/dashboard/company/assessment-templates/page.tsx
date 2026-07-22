@@ -57,10 +57,10 @@ export default function CompanyAssessmentTemplatesPage() {
 
   // Check Permissions & Roles
   const isSuperAdmin = hasRole("Super Admin");
-  const canRead = isSuperAdmin || hasRole("Admin Perusahaan") || hasRole("Admin Pembimbing Perusahaan") || hasRole("Pembimbing Perusahaan") || hasPermission("company-assessment-templates:read");
-  const canCreate = isSuperAdmin || hasRole("Admin Perusahaan") || hasRole("Admin Pembimbing Perusahaan") || hasPermission("company-assessment-templates:create");
-  const canUpdate = isSuperAdmin || hasRole("Admin Perusahaan") || hasRole("Admin Pembimbing Perusahaan") || hasPermission("company-assessment-templates:update");
-  const canDelete = isSuperAdmin || hasRole("Admin Perusahaan") || hasRole("Admin Pembimbing Perusahaan") || hasPermission("company-assessment-templates:delete");
+  const canRead = isSuperAdmin || hasPermission("industry-assessments:read");
+  const canCreate = isSuperAdmin || hasPermission("industry-assessments:create");
+  const canUpdate = isSuperAdmin || hasPermission("industry-assessments:update");
+  const canDelete = isSuperAdmin || hasPermission("industry-assessments:delete");
 
   const companyId = isSuperAdmin ? undefined : (user?.company_id || undefined);
 

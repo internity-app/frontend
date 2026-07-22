@@ -2,7 +2,9 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { useRouter } from "next/navigation";
 import Toast from "@/components/ui/Toast";
+import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
 import { api } from "@/lib/api";
@@ -20,7 +22,20 @@ import {
 } from "lucide-react";
 
 export default function RekapNilaiPage() {
-  const { user: currentUser } = useAuth();
+  const { user: currentUser, hasRole, hasPermission, isLoading: authLoading } = useAuth();
+  const router = useRouter();
+
+  const canRead = hasRole("Super Admin") || hasPermission("final-scores:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("final-scores:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("final-scores:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("final-scores:delete");
+
+  // Guard access
+  useEffect(() => {
+    if (!authLoading && !canRead) {
+      router.push("/dashboard");
+    }
+  }, [authLoading, canRead, router]);
 
   // Filters state
   const [selectedMajorId, setSelectedMajorId] = useState<string>("");
@@ -104,6 +119,31 @@ export default function RekapNilaiPage() {
     fetchAllData();
     return () => { isMounted = false; };
   }, []);
+
+  // Auto-set and lock filters based on role
+  const isWaliKelas = hasRole("Wali Kelas");
+  const isKaprog = hasRole("Kaprog/Kaprodi");
+
+  useEffect(() => {
+    if (authLoading) return;
+
+    if (isKaprog && majorsList.length > 0 && currentUser?.profile?.major_name) {
+      const kaprogMajor = majorsList.find((m: any) => m.name === currentUser?.profile?.major_name);
+      if (kaprogMajor) {
+        setSelectedMajorId(String(kaprogMajor.id));
+      }
+    }
+
+    if (isWaliKelas && classesRes.length > 0 && currentUser?.profile?.class_name) {
+      const wkClass = classesRes.find((c: any) => c.name === currentUser?.profile?.class_name);
+      if (wkClass) {
+        setSelectedClassId(String(wkClass.id));
+        if (wkClass.major?.id) {
+          setSelectedMajorId(String(wkClass.major.id));
+        }
+      }
+    }
+  }, [majorsList, classesRes, currentUser, isKaprog, isWaliKelas, authLoading]);
 
   const classes = useMemo(() => {
     return classesRes || [];
@@ -204,40 +244,50 @@ export default function RekapNilaiPage() {
     });
   }, [compiledRecap, selectedMajorId, selectedClassId, searchTerm]);
 
-  // Export recap as CSV file (fully supporting Excel UTF-8 BOM)
-  const handleExportCSV = () => {
-    if (filteredRecap.length === 0) {
+  const [isExportingFormat, setIsExportingFormat] = useState<string | null>(null);
+
+  const handleExportAssessmentBackend = async (format: "excel" | "pdf") => {
+    try {
+      setIsExportingFormat(format);
+      const params: Record<string, any> = { format };
+      if (selectedMajorId) params.major_id = selectedMajorId;
+      if (selectedClassId) params.class_id = selectedClassId;
+
+      const response = await api.get("/v1/school/reports/assessments/export", {
+        params,
+        responseType: "blob",
+      });
+
+      const mimeType = format === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+      const extension = format === "pdf" ? "pdf" : "xlsx";
+      
+      const blob = new Blob([response.data], { type: mimeType });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `Rekap_Nilai_Akhir_${new Date().toISOString().split("T")[0]}.${extension}`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+
+      setToast({
+        isOpen: true,
+        title: "Ekspor Berhasil",
+        message: `Berkas rekap nilai (${format.toUpperCase()}) berhasil diunduh.`,
+        type: "success",
+      });
+    } catch (err: any) {
+      console.error(err);
       setToast({
         isOpen: true,
         title: "Ekspor Gagal",
-        message: "Tidak ada data untuk diekspor.",
-        type: "error"
+        message: err?.response?.data?.message || "Gagal mengekspor data rekap nilai.",
+        type: "error",
       });
-      return;
+    } finally {
+      setIsExportingFormat(null);
     }
-
-    let csvContent = "\uFEFF"; // UTF-8 BOM
-    csvContent += "No,Nama Siswa,NIS,Kelas,Jurusan,Tempat Magang,Nilai Sekolah (Sidang),Nilai Industri (PM),Nilai Akhir,Predikat,Status Penempatan\n";
-
-    filteredRecap.forEach((row: any, index: number) => {
-      csvContent += `${index + 1},"${row.studentName}","${row.studentNumber}","${row.className}","${row.majorName}","${row.companyName}",${row.schoolScore !== null ? row.schoolScore.toFixed(2) : "-"},${row.companyScore !== null ? row.companyScore.toFixed(2) : "-"},${row.finalScore !== null ? row.finalScore.toFixed(2) : "-"},"${row.predicate}","${row.status}"\n`;
-    });
-
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.setAttribute("href", url);
-    link.setAttribute("download", `Rekap_Nilai_PKL_${new Date().getFullYear()}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
-    setToast({
-      isOpen: true,
-      title: "Ekspor Berhasil",
-      message: "Berkas rekap nilai PKL berhasil diunduh dalam format CSV.",
-      type: "success"
-    });
   };
 
   const isLoadingData = isLoadingPlacements || isLoadingAssessments || isLoadingMajors || isLoadingClasses;
@@ -259,19 +309,33 @@ export default function RekapNilaiPage() {
             Rekapitulasi Nilai Akhir PKL
           </h1>
           <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Kompilasi nilai akhir rapor PKL yang menggabungkan nilai dari pembimbing sekolah dan instruktur industri.
+            Penyatuan nilai industri dari pembimbing perusahaan dan nilai ujian sidang dari penguji sekolah.
           </p>
         </div>
 
-        {/* Export Button */}
-        <button
-          onClick={handleExportCSV}
-          disabled={isLoadingData || filteredRecap.length === 0}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 disabled:opacity-40 text-white px-5 py-2.5 text-sm md:text-base font-bold transition shadow-sm cursor-pointer shrink-0 self-start sm:self-auto"
-        >
-          <FileSpreadsheet size={18} />
-          Ekspor CSV / Excel
-        </button>
+        {/* Export Buttons */}
+        <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
+          <Button
+            variant="solid"
+            size="md"
+            onClick={() => handleExportAssessmentBackend("excel")}
+            disabled={isLoadingData || isExportingFormat !== null}
+            className="flex items-center gap-2 shadow-sm bg-emerald-700 hover:bg-emerald-600 border-none"
+          >
+            {isExportingFormat === "excel" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+            Ekspor Excel
+          </Button>
+          <Button
+            variant="outline"
+            size="md"
+            onClick={() => handleExportAssessmentBackend("pdf")}
+            disabled={isLoadingData || isExportingFormat !== null}
+            className="flex items-center gap-2"
+          >
+            {isExportingFormat === "pdf" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+            Ekspor PDF
+          </Button>
+        </div>
       </div>
 
       {/* Advanced Filters */}

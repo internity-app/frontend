@@ -43,15 +43,17 @@ export default function EditBranchPage() {
     type: "success" as "success" | "info" | "error" 
   });
 
+  const canRead = hasRole("Super Admin") || hasPermission("company-branches:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("company-branches:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("company-branches:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("company-branches:delete");
+
   // Guard access
   useEffect(() => {
-    if (!authLoading) {
-      const allowed = hasRole("Super Admin") || hasPermission("company-branches:update");
-      if (!allowed) {
-        router.push("/dashboard");
-      }
+    if (!authLoading && !canUpdate) {
+      router.push("/dashboard");
     }
-  }, [authLoading, hasPermission, hasRole, router, isSuperAdmin]);
+  }, [authLoading, canUpdate, router]);
 
   // Sync title
   useEffect(() => {

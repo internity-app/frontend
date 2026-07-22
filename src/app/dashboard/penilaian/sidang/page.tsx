@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -9,6 +9,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@
 import AlertModal from "@/components/ui/AlertModal";
 import { api } from "@/lib/api";
 
+import { useRouter } from "next/navigation";
 import { 
   Award, 
   Search, 
@@ -23,6 +24,7 @@ import {
 
 export default function SchoolSidangAssessmentsPage() {
   const { user, isLoading: authLoading, hasRole, hasPermission } = useAuth();
+  const router = useRouter();
 
   // Search State
   const [search, setSearch] = useState("");
@@ -53,7 +55,17 @@ export default function SchoolSidangAssessmentsPage() {
   };
 
   // Check Permissions
-  const canAssessSidang = hasRole("Super Admin") || hasRole("Kaprog/Kaprodi") || hasRole("Pembimbing Sekolah") || hasRole("Guru") || hasPermission("school-assessment-templates:read");
+  const canRead = hasRole("Super Admin") || hasPermission("sidang-assessments:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("sidang-assessments:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("sidang-assessments:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("sidang-assessments:delete");
+
+  // Guard access
+  useEffect(() => {
+    if (!authLoading && !canRead) {
+      router.push("/dashboard");
+    }
+  }, [authLoading, canRead, router]);
 
   // ==========================================
   //  MANUAL FETCHING STATE
@@ -70,7 +82,7 @@ export default function SchoolSidangAssessmentsPage() {
 
   // 1. Fetch active placements
   const fetchPlacements = async () => {
-    if (authLoading || !canAssessSidang) return;
+    if (authLoading || !canRead) return;
     try {
       setIsLoadingPlacements(true);
       const params: Record<string, unknown> = {
@@ -88,13 +100,31 @@ export default function SchoolSidangAssessmentsPage() {
     }
   };
 
+  const isWaliKelas = hasRole("Wali Kelas");
+  const isKaprog = hasRole("Kaprog/Kaprodi");
+  const isPembimbing = hasRole("Pembimbing Sekolah");
+
+  const filteredPlacementsList = useMemo(() => {
+    let list = placementsList;
+    if (isWaliKelas && user?.profile?.class_name) {
+      list = list.filter((p: any) => p.student?.class?.name === user?.profile?.class_name);
+    }
+    if (isKaprog && user?.profile?.major_name) {
+      list = list.filter((p: any) => p.student?.class?.major?.name === user?.profile?.major_name);
+    }
+    if (isPembimbing && user?.profile?.id) {
+      list = list.filter((p: any) => p.school_supervisor_id === user?.profile?.id || p.school_supervisor?.id === user?.profile?.id);
+    }
+    return list;
+  }, [placementsList, isWaliKelas, isKaprog, isPembimbing, user]);
+
   useEffect(() => {
     fetchPlacements();
-  }, [search, authLoading, canAssessSidang]);
+  }, [search, authLoading, canRead]);
 
   // 2. Fetch completed school assessments history
   const fetchAssessments = async () => {
-    if (authLoading || !canAssessSidang) return;
+    if (authLoading || !canRead) return;
     try {
       const res = await api.get("/v1/school/assessments", { params: {} });
       setSchoolAssessmentsList(res.data?.data || res.data || []);
@@ -106,7 +136,7 @@ export default function SchoolSidangAssessmentsPage() {
 
   useEffect(() => {
     fetchAssessments();
-  }, [authLoading, canAssessSidang]);
+  }, [authLoading, canRead]);
 
   // 3. Template Detail query for selected placement
   const templateId = selectedPlacement?.school_assessment_template?.id || selectedPlacement?.school_assessment_template_id;
@@ -189,7 +219,7 @@ export default function SchoolSidangAssessmentsPage() {
     }
   };
 
-  if (!canAssessSidang) {
+  if (!canRead) {
     return (
       <div className="p-8 text-center bg-white rounded-lg border border-zinc-200">
         <Lock size={40} className="mx-auto text-red-500 mb-3" />
@@ -246,14 +276,14 @@ export default function SchoolSidangAssessmentsPage() {
                   Memuat data penempatan siswa...
                 </TableCell>
               </TableRow>
-            ) : placementsList.length === 0 ? (
+            ) : filteredPlacementsList.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={5} className="text-center py-8 text-zinc-400 text-xs">
                   Belum ada siswa penempatan aktif.
                 </TableCell>
               </TableRow>
             ) : (
-              placementsList.map((p: any) => {
+              filteredPlacementsList.map((p: any) => {
                 const existingAssessment = schoolAssessmentsList.find((a: any) => a.internship_placement_id === p.id);
                 const isEvaluated = Boolean(existingAssessment);
                 const templateName = p.school_assessment_template?.name || p.assessment_template?.name || "-";

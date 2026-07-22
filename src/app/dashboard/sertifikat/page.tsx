@@ -20,12 +20,25 @@ import {
   ChevronRight
 } from "lucide-react";
 import { getStorageUrl } from "@/lib/utils";
-
 import { api } from "@/lib/api";
 
+import { useRouter } from "next/navigation";
+
 export default function SertifikatPage() {
-  const { user: currentUser, hasRole } = useAuth();
-  const isKepsek = hasRole("Kepala Sekolah") || hasRole("Super Admin");
+  const { user: currentUser, hasRole, hasPermission, isLoading: authLoading } = useAuth();
+  const router = useRouter();
+
+  const canRead = hasRole("Super Admin") || hasPermission("certificates:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("certificates:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("certificates:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("certificates:delete");
+
+  // Guard access
+  useEffect(() => {
+    if (!authLoading && !canRead) {
+      router.push("/dashboard");
+    }
+  }, [authLoading, canRead, router]);
 
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
@@ -450,7 +463,7 @@ export default function SertifikatPage() {
 
               {/* Action Buttons Panel */}
               <div className="space-y-2.5 pt-2">
-                {selectedCert.status === "draft" && isKepsek && (
+                {selectedCert.status === "draft" && canUpdate && (
                   <button
                     onClick={() => handleSignCertificate(selectedCert.id)}
                     disabled={isSignPending || !recapData?.is_complete}
@@ -482,13 +495,15 @@ export default function SertifikatPage() {
                   </a>
                 )}
 
-                <button
-                  onClick={() => handleDeleteCertificate(selectedCert.id)}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 hover:bg-red-50 text-red-700 px-5 py-2.5 text-sm md:text-base font-semibold transition cursor-pointer"
-                >
-                  <Trash2 size={16} />
-                  Hapus / Revoke Sertifikat
-                </button>
+                {canDelete && (
+                  <button
+                    onClick={() => handleDeleteCertificate(selectedCert.id)}
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 hover:bg-red-50 text-red-700 px-5 py-2.5 text-sm md:text-base font-semibold transition cursor-pointer"
+                  >
+                    <Trash2 size={16} />
+                    Hapus / Revoke Sertifikat
+                  </button>
+                )}
               </div>
             </div>
           ) : (

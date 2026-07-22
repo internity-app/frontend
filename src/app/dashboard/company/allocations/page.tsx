@@ -59,15 +59,17 @@ export default function CompanyAllocationsPage() {
     type: "success" as "success" | "info" | "error" 
   });
 
+  const canRead = hasRole("Super Admin") || hasPermission("mentor-allocations:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("mentor-allocations:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("mentor-allocations:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("mentor-allocations:delete");
+
   // Guard access
   useEffect(() => {
-    if (!authLoading) {
-      const allowed = hasRole("Super Admin") || hasPermission("mentor-allocations:read");
-      if (!allowed) {
-        router.push("/dashboard");
-      }
+    if (!authLoading && !canRead) {
+      router.push("/dashboard");
     }
-  }, [authLoading, hasPermission, hasRole, router]);
+  }, [authLoading, canRead, router]);
 
   // Sync title
   useEffect(() => {

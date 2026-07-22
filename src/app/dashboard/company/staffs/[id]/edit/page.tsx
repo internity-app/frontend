@@ -58,15 +58,17 @@ export default function EditStaffPage() {
     type: "success" as "success" | "info" | "error" 
   });
 
+  const canRead = hasRole("Super Admin") || hasPermission("company-staffs:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("company-staffs:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("company-staffs:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("company-staffs:delete");
+
   // Guard access
   useEffect(() => {
-    if (!authLoading) {
-      const allowed = hasRole("Super Admin") || hasPermission("company-staffs:update");
-      if (!allowed) {
-        router.push("/dashboard");
-      }
+    if (!authLoading && !canUpdate) {
+      router.push("/dashboard");
     }
-  }, [authLoading, hasPermission, hasRole, router, isSuperAdmin]);
+  }, [authLoading, canUpdate, router]);
 
   // Sync title
   useEffect(() => {
@@ -82,27 +84,27 @@ export default function EditStaffPage() {
     async function fetchData() {
       try {
         setIsLoading(true);
-        const [branchesRes, usersRes, staffRes] = await Promise.all([
+        const [branchesRes, supervisorsRes, staffRes] = await Promise.all([
           api.get("/v1/company/branches", { params: { per_page: 100, company_id: companyId } }),
-          api.get("/v1/system/users", { params: { per_page: 100 } }),
+          api.get("/v1/company/supervisors", { params: { per_page: 100, company_id: companyId } }),
           api.get(`/v1/company/supervisors/${staffId}`)
         ]);
 
         if (!isMounted) return;
 
         setBranches(branchesRes.data?.data || branchesRes.data || []);
-        const rawUsers = usersRes.data?.data?.data || usersRes.data?.data || usersRes.data || [];
         
-        // Filter users with role_type 'company' AND role name 'Pembimbing Perusahaan'
-        const filtered = rawUsers.filter((u: any) => {
-          const roles = u.roles || (u.role ? [u.role] : []);
-          return roles.some((r: any) => {
-            const rName = typeof r === "object" ? r.name : r;
-            const rType = typeof r === "object" ? r.role_type : "";
-            return rName === "Pembimbing Perusahaan" || rType === "company";
-          });
-        });
-        setAvailableUsers(filtered);
+        const rawSupervisors = supervisorsRes.data?.data?.data || supervisorsRes.data?.data || [];
+
+        const options = rawSupervisors
+          .map((item: any) => ({
+            id: String(item.user_id || item.user?.id || item.id),
+            full_name: item.full_name || item.user?.full_name || item.username,
+            email: item.email || item.user?.email || item.username
+          }))
+          .filter((v: any, idx: number, self: any[]) => v.id && v.id !== "undefined" && self.findIndex(t => t.id === v.id) === idx);
+
+        setAvailableUsers(options);
 
         const staff = staffRes.data?.data || staffRes.data;
 
@@ -149,8 +151,14 @@ export default function EditStaffPage() {
 
     try {
       setIsCreatingUser(true);
-      const rolesRes = await api.get("/v1/system/roles");
-      const rolesData = rolesRes.data?.data || rolesRes.data || [];
+      let rolesData = [];
+      try {
+        const rolesRes = await api.get("/v1/system/assignable-roles");
+        rolesData = rolesRes.data?.data || rolesRes.data || [];
+      } catch (e) {
+        const fallbackRes = await api.get("/v1/system/roles");
+        rolesData = fallbackRes.data?.data || fallbackRes.data || [];
+      }
       const targetRole = rolesData.find((r: any) => r.name === "Pembimbing Perusahaan") || 
                          rolesData.find((r: any) => r.role_type === "company");
 
@@ -170,8 +178,13 @@ export default function EditStaffPage() {
       const createdUser = res.data?.data || res.data;
 
       if (createdUser && createdUser.id) {
-        setAvailableUsers(prev => [createdUser, ...prev]);
-        setSelectedUserId(String(createdUser.id));
+        const newUserObj = {
+          id: String(createdUser.id),
+          full_name: createdUser.full_name || newFullName.trim(),
+          email: createdUser.email || newEmail.trim()
+        };
+        setAvailableUsers(prev => [newUserObj, ...prev]);
+        setSelectedUserId(newUserObj.id);
         showToast("Berhasil", `Akun pembimbing '${newFullName}' berhasil dibuat & dipilih!`, "success");
         setIsCreateUserModalOpen(false);
         // Reset form
@@ -182,7 +195,7 @@ export default function EditStaffPage() {
         setNewPassword("");
       }
     } catch (err: any) {
-      console.error("Failed to create user:", err);
+      console.error("Failed to create supervisor user:", err);
       const validationErrors = err.response?.data?.errors;
       const errorText = validationErrors 
         ? Object.values(validationErrors).flat().join("\n") 
@@ -220,9 +233,9 @@ export default function EditStaffPage() {
     try {
       setIsSaving(true);
       
-      // Update user system profile to sync company_id, position and branches cleanly
-      await api.put(`/v1/system/users/${selectedUserId}`, {
+      await api.put(`/v1/company/supervisors/${staffId}`, {
         company_id: Number(companyId),
+        user_id: Number(selectedUserId),
         position: finalPosition,
         company_branch_ids: selectedBranchIds
       });
@@ -356,7 +369,7 @@ export default function EditStaffPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-[38px] text-zinc-400 hover:text-zinc-700 transition"
+                className="absolute right-3 top-9.5 text-zinc-400 hover:text-zinc-700 transition"
               >
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>

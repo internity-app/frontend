@@ -48,19 +48,17 @@ export default function AnnouncementsPage() {
     type: "success" as "success" | "info" | "error"
   });
 
-  const isAuthorized = !authLoading && (
-    hasRole("Super Admin") || 
-    hasRole("Kepala Sekolah") || 
-    hasRole("Hubin") || 
-    hasRole("Kaprog/Kaprodi")
-  );
+  const canRead = hasRole("Super Admin") || hasPermission("announcements:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("announcements:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("announcements:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("announcements:delete");
 
-  // Guard access: only allowed for school roles
+  // Guard access: require permission or Super Admin
   useEffect(() => {
-    if (!authLoading && !isAuthorized) {
+    if (!authLoading && !canRead && !canCreate && !canUpdate) {
       router.push("/dashboard");
     }
-  }, [authLoading, isAuthorized, router]);
+  }, [authLoading, canRead, canCreate, canUpdate, router]);
 
   // Set Header Title
   useEffect(() => {
@@ -78,7 +76,7 @@ export default function AnnouncementsPage() {
   const [isQueryLoading, setIsQueryLoading] = useState(true);
 
   const fetchAnnouncements = async () => {
-    if (authLoading || !isAuthorized) return;
+    if (authLoading || (!canRead && !canCreate && !canUpdate)) return;
     try {
       setIsQueryLoading(true);
       const params: Record<string, unknown> = { page };
@@ -106,7 +104,7 @@ export default function AnnouncementsPage() {
 
   useEffect(() => {
     fetchAnnouncements();
-  }, [page, filterType, debouncedSearch, authLoading, isAuthorized]);
+  }, [page, filterType, debouncedSearch, authLoading, canRead, canCreate, canUpdate]);
 
   const announcements = announcementsData?.data || [];
   const pagination = announcementsData?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: 15 };
@@ -187,15 +185,17 @@ export default function AnnouncementsPage() {
             Kelola pengumuman sekolah, informasi pelaksanaan PKL, dan lowongan industri untuk siswa.
           </p>
         </div>
-        <Button
-          variant="solid"
-          size="md"
-          onClick={() => router.push("/dashboard/announcements/create")}
-          className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
-        >
-          <Plus size={14} />
-          Buat Informasi Baru
-        </Button>
+        {canCreate && (
+          <Button
+            variant="solid"
+            size="md"
+            onClick={() => router.push("/dashboard/announcements/create")}
+            className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
+          >
+            <Plus size={14} />
+            Buat Informasi Baru
+          </Button>
+        )}
       </div>
       {/* Filter and Search Bar */}
       <div className="bg-white border border-zinc-200 p-5 rounded-lg shadow-sm flex flex-col md:flex-row gap-4 items-center justify-between">
@@ -257,7 +257,7 @@ export default function AnnouncementsPage() {
       </div>
 
       {/* Cards List Grid */}
-      <div className="relative w-full min-h-[250px]">
+      <div className="relative w-full min-h-62.5">
         {isQueryLoading && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[0.5px] rounded-lg">
             <RefreshCw size={24} className="text-zinc-500 animate-spin" />
@@ -326,22 +326,26 @@ export default function AnnouncementsPage() {
                     </span>
                     
                     <div className="flex gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => router.push(`/dashboard/announcements/${item.id}/edit`)}
-                        className="flex items-center gap-1"
-                      >
-                        <Edit size={12} />
-                        Edit
-                      </Button>
-                      <button
-                        onClick={() => setDeleteId(item.id)}
-                        className="p-1.5 rounded-md bg-red-50 text-red-600 border border-red-100 hover:bg-red-100 hover:text-red-700 transition cursor-pointer"
-                        title="Hapus Pengumuman"
-                      >
-                        <Trash2 size={13} />
-                      </button>
+                      {canUpdate && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => router.push(`/dashboard/announcements/${item.id}/edit`)}
+                          className="flex items-center gap-1"
+                        >
+                          <Edit size={12} />
+                          Edit
+                        </Button>
+                      )}
+                      {canDelete && (
+                        <button
+                          onClick={() => setDeleteId(item.id)}
+                          className="p-1.5 rounded-md bg-red-50 text-red-600 border border-red-100 hover:bg-red-100 hover:text-red-700 transition cursor-pointer"
+                          title="Hapus Pengumuman"
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>

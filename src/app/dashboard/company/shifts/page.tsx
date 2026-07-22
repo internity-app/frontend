@@ -81,15 +81,17 @@ export default function CompanyShiftsPage() {
     onConfirm: () => {}
   });
 
+  const canRead = hasRole("Super Admin") || hasPermission("work-schedules:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("work-schedules:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("work-schedules:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("work-schedules:delete");
+
   // Guard access
   useEffect(() => {
-    if (!authLoading) {
-      const allowed = hasRole("Super Admin") || hasPermission("work-schedules:read");
-      if (!allowed) {
-        router.push("/dashboard");
-      }
+    if (!authLoading && !canRead) {
+      router.push("/dashboard");
     }
-  }, [authLoading, hasPermission, hasRole, router]);
+  }, [authLoading, canRead, router]);
 
   // Sync title
   useEffect(() => {
@@ -333,7 +335,7 @@ export default function CompanyShiftsPage() {
             Atur jam kerja harian, toleransi batas keterlambatan, serta aturan hari kerja operasional untuk siswa magang.
           </p>
         </div>
-        {hasPermission("work-schedules:create") && (
+        {canCreate && (
           <Button
             variant="solid"
             size="md"
@@ -429,7 +431,7 @@ export default function CompanyShiftsPage() {
                         >
                           <Eye size={14} />
                         </button>
-                        {hasPermission("work-schedules:update") && (
+                        {canUpdate && (
                           <button
                             onClick={() => handleEditShift(shift.id)}
                             className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
@@ -438,7 +440,7 @@ export default function CompanyShiftsPage() {
                             <Edit2 size={14} />
                           </button>
                         )}
-                        {hasPermission("work-schedules:delete") && (
+                        {canDelete && (
                           <button
                             onClick={() => handleDeleteShift(shift)}
                             className="p-1.5 rounded-md bg-red-50 border border-transparent text-red-600 hover:bg-red-100 hover:border-red-200 transition cursor-pointer"

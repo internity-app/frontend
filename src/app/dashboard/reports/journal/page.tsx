@@ -18,10 +18,12 @@ import {
   Clock,
   AlertCircle,
   FileText,
-  Download
+  Download,
+  Loader2
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { useDebounce } from "@/hooks/useDebounce";
+import { handleAsyncExport } from "@/lib/exportUtils";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Badge from "@/components/ui/Badge";
@@ -38,6 +40,7 @@ export default function JournalReportPage() {
   const [endDate, setEndDate] = useState("");
   const [selectedMajorId, setSelectedMajorId] = useState("");
   const [selectedClassId, setSelectedClassId] = useState("");
+  const [selectedCompanyId, setSelectedCompanyId] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("");
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 300);
@@ -52,21 +55,17 @@ export default function JournalReportPage() {
     type: "success" as "success" | "info" | "error" 
   });
 
-  const isAuthorized = !authLoading && (
-    hasRole("Super Admin") || 
-    hasRole("Hubin") || 
-    hasRole("Kaprog/Kaprodi") || 
-    hasRole("Wali Kelas") || 
-    hasRole("Pembimbing Sekolah") || 
-    hasPermission("rekap-daily-reports:read")
-  );
+  const canRead = hasRole("Super Admin") || hasPermission("rekap-daily-reports:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("rekap-daily-reports:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("rekap-daily-reports:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("rekap-daily-reports:delete");
 
   // Guard access
   useEffect(() => {
-    if (!authLoading && !isAuthorized) {
+    if (!authLoading && !canRead) {
       router.push("/dashboard");
     }
-  }, [authLoading, isAuthorized, router]);
+  }, [authLoading, canRead, router]);
 
   // Set page header title
   useEffect(() => {
@@ -81,6 +80,8 @@ export default function JournalReportPage() {
   const isWaliKelas = hasRole("Wali Kelas");
   const isKaprog = hasRole("Kaprog/Kaprodi");
   const isPembimbing = hasRole("Pembimbing Sekolah");
+  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
+  const userCompanyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id || null;
 
   const assignmentError = useMemo(() => {
     if (isWaliKelas && !user?.profile?.class_name) return "Wali Kelas";
@@ -97,10 +98,13 @@ export default function JournalReportPage() {
   const [allClasses, setAllClasses] = useState<any[]>([]);
   const [isClassesLoading, setIsClassesLoading] = useState(true);
 
+  const [allCompanies, setAllCompanies] = useState<any[]>([]);
+  const [isCompaniesLoading, setIsCompaniesLoading] = useState(true);
+
   const [reportResult, setReportResult] = useState<any>({ data: [], meta: { current_page: 1, last_page: 1, total: 0 } });
   const [isReportLoading, setIsReportLoading] = useState(true);
 
-  // 1. Fetch static data (Majors, Classes)
+  // 1. Fetch static data (Majors, Classes, Companies)
   useEffect(() => {
     if (authLoading) return;
     let isMounted = true;
@@ -109,22 +113,26 @@ export default function JournalReportPage() {
       try {
         setIsMajorsLoading(true);
         setIsClassesLoading(true);
+        setIsCompaniesLoading(true);
 
-        const [majorsRes, classesRes] = await Promise.all([
+        const [majorsRes, classesRes, companiesRes] = await Promise.all([
           api.get("/v1/school/majors", { params: { per_page: 100 } }),
-          api.get("/v1/school/classes", { params: { per_page: 500 } })
+          api.get("/v1/school/classes", { params: { per_page: 500 } }),
+          api.get("/v1/school/companies", { params: { per_page: 500 } })
         ]);
 
         if (!isMounted) return;
 
         setAllMajors(majorsRes.data?.data?.data || majorsRes.data?.data || []);
         setAllClasses(classesRes.data?.data?.data || classesRes.data?.data || []);
+        setAllCompanies(companiesRes.data?.data?.data || companiesRes.data?.data || []);
       } catch (err) {
         console.error(err);
       } finally {
         if (isMounted) {
           setIsMajorsLoading(false);
           setIsClassesLoading(false);
+          setIsCompaniesLoading(false);
         }
       }
     };
@@ -136,6 +144,10 @@ export default function JournalReportPage() {
   // Auto-set and lock filters based on role
   useEffect(() => {
     if (authLoading) return;
+
+    if (isCompanyUser && userCompanyId) {
+      setSelectedCompanyId(String(userCompanyId));
+    }
 
     if (isKaprog && allMajors.length > 0 && user?.profile?.major_name) {
       const kaprogMajor = allMajors.find((m: any) => m.name === user?.profile?.major_name);
@@ -153,7 +165,7 @@ export default function JournalReportPage() {
         }
       }
     }
-  }, [allMajors, allClasses, user, isKaprog, isWaliKelas, authLoading]);
+  }, [allMajors, allClasses, user, isKaprog, isWaliKelas, isCompanyUser, userCompanyId, authLoading]);
 
   // Filter classes based on selected major
   const filteredClassesList = useMemo(() => {
@@ -174,6 +186,7 @@ export default function JournalReportPage() {
       if (endDate) params.end_date = endDate;
       if (selectedClassId) params.class_id = selectedClassId;
       if (selectedMajorId) params.major_id = selectedMajorId;
+      if (selectedCompanyId) params.company_id = selectedCompanyId;
       if (selectedStatus) params.report_status = selectedStatus;
       if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
 
@@ -203,7 +216,7 @@ export default function JournalReportPage() {
 
   useEffect(() => {
     fetchDailyReport();
-  }, [startDate, endDate, selectedClassId, selectedMajorId, selectedStatus, debouncedSearch, page, authLoading, assignmentError]);
+  }, [startDate, endDate, selectedClassId, selectedMajorId, selectedCompanyId, selectedStatus, debouncedSearch, page, authLoading, assignmentError]);
 
   const rawReports = reportResult?.data || [];
   const pagination = reportResult?.meta || { current_page: 1, last_page: 1, total: 0 };
@@ -211,6 +224,15 @@ export default function JournalReportPage() {
   // Client-side filtering as a robust safety net to ensure data conforms to permissions
   const reports = useMemo(() => {
     let list = rawReports;
+
+    // 0. Filter by Company
+    if (selectedCompanyId) {
+      list = list.filter((item: any) => {
+        const placement = item.internship_placement || item.placement || {};
+        const cId = placement.company_id || placement.company?.id || item.company?.id;
+        return String(cId) === selectedCompanyId;
+      });
+    }
 
     // 1. Filter for Pembimbing Sekolah (safety net: only see assigned students)
     if (isPembimbing) {
@@ -256,62 +278,34 @@ export default function JournalReportPage() {
     }
   };
 
-  // CSV Export Handler
-  const handleExportCSV = () => {
-    if (reports.length === 0) {
-      showToast("Ekspor Gagal", "Tidak ada data jurnal untuk diekspor.", "error");
-      return;
+  const [isExportingFormat, setIsExportingFormat] = useState<string | null>(null);
+
+  const handleExportJournalBackend = async (format: "excel" | "pdf") => {
+    try {
+      setIsExportingFormat(format);
+      const params: Record<string, any> = { format };
+      if (startDate) params.start_date = startDate;
+      if (endDate) params.end_date = endDate;
+      if (selectedClassId) params.class_id = selectedClassId;
+      if (selectedMajorId) params.major_id = selectedMajorId;
+      if (selectedStatus) params.report_status = selectedStatus;
+      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
+
+      const response = await api.get("/v1/school/reports/daily-reports/export", { params });
+      const downloadUrl = await handleAsyncExport(response, {
+        onStatusChange: (status) => {
+          showToast("Proses Ekspor", `Status ekspor ${format.toUpperCase()}: ${status}...`, "info");
+        }
+      });
+
+      window.open(downloadUrl, "_blank");
+      showToast("Ekspor Berhasil", `Berkas rekapitulasi jurnal harian (${format.toUpperCase()}) berhasil diunduh.`, "success");
+    } catch (err: any) {
+      console.error(err);
+      showToast("Ekspor Gagal", err?.message || "Gagal mengekspor data rekapitulasi jurnal harian.", "error");
+    } finally {
+      setIsExportingFormat(null);
     }
-
-    // Define columns
-    const headers = [
-      "Tanggal Jurnal",
-      "Nama Siswa",
-      "Kelas",
-      "Kompetensi Keahlian",
-      "Mitra Perusahaan",
-      "Deskripsi Pekerjaan / Aktivitas",
-      "Status Verifikasi"
-    ];
-
-    const rows = reports.map((item: any) => {
-      const placement = item.internship_placement || item.placement || {};
-      const studentName = placement.student?.user?.full_name || item.student?.user?.full_name || "-";
-      const className = placement.student?.class?.name || item.student?.class?.name || "-";
-      const majorName = placement.student?.class?.major?.name || item.student?.class?.major?.name || "-";
-      const companyName = placement.company?.name || item.company?.name || "-";
-
-      return [
-        item.report_date ? new Date(item.report_date).toLocaleDateString("id-ID") : "-",
-        studentName,
-        className,
-        majorName,
-        companyName,
-        item.work_description || "-",
-        item.report_status || "-"
-      ];
-    });
-
-    const csvContent = [
-      headers.join(","),
-      ...rows.map((e: any[]) => e.map((val: any) => `"${String(val).replace(/"/g, '""')}"`).join(","))
-    ].join("\n");
-
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.setAttribute("href", url);
-    link.setAttribute("download", `Rekap_Jurnal_Harian_Siswa_${new Date().toISOString().slice(0,10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    
-    showToast("Ekspor Sukses", "Berkas rekapitulasi jurnal harian (.csv) berhasil diunduh.", "success");
-  };
-
-  // Print Handler
-  const handlePrint = () => {
-    window.print();
   };
 
   const isLoading = authLoading;
@@ -396,20 +390,22 @@ export default function JournalReportPage() {
         </div>
         <div className="flex items-center gap-2.5 self-start sm:self-auto no-print">
           <Button
-            variant="outline"
-            onClick={handlePrint}
-            className="flex items-center gap-2"
+            variant="solid"
+            onClick={() => handleExportJournalBackend("excel")}
+            disabled={isExportingFormat !== null}
+            className="flex items-center gap-2 bg-emerald-700 hover:bg-emerald-600 text-white border-none"
           >
-            <Printer size={16} />
-            Cetak PDF / Print
+            {isExportingFormat === "excel" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+            Ekspor Excel
           </Button>
           <Button
-            variant="solid"
-            onClick={handleExportCSV}
-            className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white"
+            variant="outline"
+            onClick={() => handleExportJournalBackend("pdf")}
+            disabled={isExportingFormat !== null}
+            className="flex items-center gap-2"
           >
-            <Download size={16} />
-            Ekspor CSV
+            {isExportingFormat === "pdf" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+            Ekspor PDF
           </Button>
         </div>
       </div>
@@ -489,6 +485,22 @@ export default function JournalReportPage() {
               options={[
                 { value: "", label: "Semua Kelas" },
                 ...filteredClassesList.map((c: any) => ({ value: c.id.toString(), label: c.name }))
+              ]}
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 pt-2">
+          {/* Filter Perusahaan */}
+          <div>
+            <Select
+              label="Perusahaan Mitra DUDI"
+              value={selectedCompanyId}
+              onChange={(e) => setSelectedCompanyId(e.target.value)}
+              disabled={isCompanyUser && !!userCompanyId}
+              options={[
+                { value: "", label: "Semua Perusahaan" },
+                ...allCompanies.map((c: any) => ({ value: c.id.toString(), label: c.name }))
               ]}
             />
           </div>

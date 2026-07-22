@@ -23,7 +23,13 @@ import {
 import { getStorageUrl } from "@/lib/utils";
 
 export default function CompanyCertificatesPage() {
-  const { user: currentUser } = useAuth();
+  const { user: currentUser, hasRole, hasPermission } = useAuth();
+  
+  const canRead = hasRole("Super Admin") || hasPermission("certificates:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("certificates:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("certificates:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("certificates:delete");
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // States

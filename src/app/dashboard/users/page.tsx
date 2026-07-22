@@ -72,15 +72,17 @@ export default function UsersPage() {
     onConfirm: () => {}
   });
 
+  const canRead = hasRole("Super Admin") || hasPermission("school-users:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("school-users:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("school-users:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("school-users:delete");
+
   // Guard access
   useEffect(() => {
-    if (!authLoading) {
-      const allowed = hasRole("Super Admin");
-      if (!allowed) {
-        router.push("/dashboard");
-      }
+    if (!authLoading && !canRead) {
+      router.push("/dashboard");
     }
-  }, [authLoading, hasRole, router]);
+  }, [authLoading, canRead, router]);
 
   // Sync title
   useEffect(() => {
@@ -116,15 +118,15 @@ export default function UsersPage() {
   });
   const [isUsersLoading, setIsUsersLoading] = useState(true);
 
-  // 1. Fetch Roles on mount
+  // 1. Fetch Assignable Roles from backend
   useEffect(() => {
     if (authLoading) return;
     let isMounted = true;
     const fetchRoles = async () => {
       try {
-        const res = await api.get("/v1/system/roles");
+        const res = await api.get("/v1/system/assignable-roles");
         if (isMounted) {
-          setRolesData(res.data || []);
+          setRolesData(res.data?.data || res.data || []);
         }
       } catch (err) {
         console.error(err);
@@ -134,17 +136,7 @@ export default function UsersPage() {
     return () => { isMounted = false; };
   }, [authLoading]);
 
-  // Hierarchy role filtering logic
-  const roles = React.useMemo(() => {
-    if (hasRole("Super Admin")) return rolesData;
-    let allowedRolesList: string[] = [];
-    if (hasRole("Kepala Sekolah")) {
-      allowedRolesList = ["hubin", "kaprog/kaprodi", "wali kelas", "pembimbing sekolah", "siswa", "admin perusahaan", "pembimbing lapangan / industri"];
-    } else if (hasRole("Hubin") || hasRole("Kaprog/Kaprodi")) {
-      allowedRolesList = ["wali kelas", "pembimbing sekolah", "siswa", "admin perusahaan", "pembimbing lapangan / industri"];
-    }
-    return rolesData.filter((r: any) => allowedRolesList.includes(r.name.toLowerCase()));
-  }, [rolesData, hasRole]);
+  const roles = rolesData;
 
   // 2. Fetch Users on parameters change
   const fetchUsers = async () => {
@@ -277,15 +269,17 @@ export default function UsersPage() {
             Kelola kredensial akun pengguna sistem, sinkronisasi profil, serta alokasi wewenang operasional.
           </p>
         </div>
-        <Button
-          variant="solid"
-          size="md"
-          onClick={() => router.push("/dashboard/users/create")}
-          className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
-        >
-          <UserPlus size={14} />
-          New User
-        </Button>
+        {canCreate && (
+          <Button
+            variant="solid"
+            size="md"
+            onClick={() => router.push("/dashboard/users/create")}
+            className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
+          >
+            <UserPlus size={14} />
+            New User
+          </Button>
+        )}
       </div>
 
       {/* Grid Statistik Ringkas */}
@@ -470,20 +464,24 @@ export default function UsersPage() {
                           >
                             <Eye size={13} />
                           </button>
-                          <button
-                            onClick={() => handleEditUser(u)}
-                            className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
-                            title="Edit User"
-                          >
-                            <Edit2 size={13} />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteUser(u)}
-                            className="p-1.5 rounded-md bg-red-50 text-red-600 border border-red-100 hover:bg-red-100 hover:text-red-700 transition cursor-pointer"
-                            title="Hapus User"
-                          >
-                            <Trash2 size={13} />
-                          </button>
+                          {canUpdate && (
+                            <button
+                              onClick={() => handleEditUser(u)}
+                              className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
+                              title="Edit User"
+                            >
+                              <Edit2 size={13} />
+                            </button>
+                          )}
+                          {canDelete && (
+                            <button
+                              onClick={() => handleDeleteUser(u)}
+                              className="p-1.5 rounded-md bg-red-50 text-red-600 border border-red-100 hover:bg-red-100 hover:text-red-700 transition cursor-pointer"
+                              title="Hapus User"
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          )}
                         </div>
                       </TableCell>
                     </TableRow>

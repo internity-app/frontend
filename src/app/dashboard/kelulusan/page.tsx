@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { useRouter } from "next/navigation";
 import Toast from "@/components/ui/Toast";
 import { api } from "@/lib/api";
 import { 
@@ -22,12 +23,24 @@ import {
 } from "lucide-react";
 
 export default function KelulusanPage() {
-  const { user: currentUser, hasRole } = useAuth();
-  const isKepsek = hasRole("Kepala Sekolah") || hasRole("Super Admin");
+  const { user: currentUser, hasRole, hasPermission, isLoading: authLoading } = useAuth();
+  const router = useRouter();
+
+  const canRead = hasRole("Super Admin") || hasPermission("alumni-archive:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("alumni-archive:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("alumni-archive:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("alumni-archive:delete");
+
+  // Guard access
+  useEffect(() => {
+    if (!authLoading && !canRead) {
+      router.push("/dashboard");
+    }
+  }, [authLoading, canRead, router]);
 
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("Active"); // Default to show active placements needing finalization
+  const [statusFilter, setStatusFilter] = useState("Active"); 
 
   // Selected placement for finalization review
   const [selectedPlacement, setSelectedPlacement] = useState<any | null>(null);
@@ -81,7 +94,6 @@ export default function KelulusanPage() {
     fetchPlacements();
   }, [page, search, statusFilter]);
 
-  // 2. Fetch School Certificates
   const fetchCertificates = async () => {
     try {
       setIsLoadingCerts(true);
@@ -183,7 +195,7 @@ export default function KelulusanPage() {
 
       {/* Search & Filter bar */}
       <div className="flex flex-wrap gap-4 items-center bg-white border border-zinc-200 rounded-2xl p-4 shadow-xs">
-        <div className="relative flex-1 min-w-[240px]">
+        <div className="relative flex-1 min-w-60">
           <Search className="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-zinc-400" />
           <input
             type="text"
@@ -396,7 +408,7 @@ export default function KelulusanPage() {
               )}
 
               {/* Submit Finalize Button */}
-              {selectedPlacement.status !== "Completed" && isKepsek && (
+              {selectedPlacement.status !== "Completed" && canUpdate && (
                 <button
                   onClick={handleFinalize}
                   disabled={isFinalizePending || !isEligibleToFinalize}

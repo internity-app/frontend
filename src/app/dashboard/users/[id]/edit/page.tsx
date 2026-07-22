@@ -70,15 +70,17 @@ export default function EditUserPage() {
     onConfirm: () => {}
   });
 
+  const canRead = hasRole("Super Admin") || hasPermission("school-users:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("school-users:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("school-users:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("school-users:delete");
+
   // Guard access
   useEffect(() => {
-    if (!authLoading) {
-      const allowed = hasRole("Super Admin") || hasPermission("school-users:create");
-      if (!allowed) {
-        router.push("/dashboard");
-      }
+    if (!authLoading && !canUpdate && !canCreate) {
+      router.push("/dashboard");
     }
-  }, [authLoading, hasPermission, hasRole, router]);
+  }, [authLoading, canUpdate, canCreate, router]);
 
   // Sync title
   useEffect(() => {

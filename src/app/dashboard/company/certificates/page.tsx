@@ -6,8 +6,7 @@ import { api } from "@/lib/api";
 import Toast from "@/components/ui/Toast";
 import Select from "@/components/ui/Select";
 import Input from "@/components/ui/Input";
-import { 
-  Loader2, 
+import { Loader2, 
   Award, 
   FileText, 
   Plus, 
@@ -18,18 +17,19 @@ import {
   AlertCircle,
   FileCheck2,
   Calendar,
-  Layers
-} from "lucide-react";
+  Layers, ShieldAlert } from "lucide-react";
 import { getStorageUrl } from "@/lib/utils";
 
 export default function CompanyCertificatesPage() {
-  const { user: currentUser, hasRole, hasPermission } = useAuth();
+  const { user: currentUser, hasRole, hasPermission, isLoading: authLoading } = useAuth();
   
-  const canRead = hasRole("Super Admin") || hasPermission("certificates:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("certificates:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("certificates:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("certificates:delete");
+  const isSuperAdmin = hasRole("Super Admin");
 
+  const canRead = isSuperAdmin || hasPermission("industry-certificates:read");
+  const canCreate = isSuperAdmin || hasPermission("industry-certificates:create");
+  const canUpdate = isSuperAdmin || hasPermission("industry-certificates:update");
+  const canDelete = isSuperAdmin || hasPermission("industry-certificates:delete");
+  
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // States
@@ -101,6 +101,34 @@ export default function CompanyCertificatesPage() {
   useEffect(() => {
     fetchCertificates();
   }, [search]);
+
+  if (!canRead) {
+    
+  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
+  const companyId = currentUser?.company_id || currentUser?.profile?.company_id || (currentUser as any)?.companySupervisor?.company_id;
+
+  if (!authLoading && isCompanyUser && !companyId) {
+    return (
+      <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
+        <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+        <div className="space-y-1">
+          <h3 className="text-base font-bold text-amber-800">Akun Belum Tertaut Perusahaan</h3>
+          <p className="text-sm text-amber-700 leading-relaxed">
+            Akun Anda tidak terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi pihak Hubin Sekolah untuk mendaftarkan instansi Anda dan menautkan akun Anda ke mitra industri terkait.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+      <div className="p-8 text-center bg-white rounded-lg border border-zinc-200">
+        <AlertCircle size={40} className="mx-auto text-red-500 mb-3" />
+        <h3 className="font-bold text-zinc-950 text-lg">Akses Ditolak</h3>
+        <p className="text-sm text-zinc-500 mt-1">Anda tidak memiliki izin untuk mengelola Sertifikat Industri.</p>
+      </div>
+    );
+  }
 
   const placements = useMemo(() => {
     return placementsRes?.data || [];

@@ -9,8 +9,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@
 import Toast from "@/components/ui/Toast";
 import { api } from "@/lib/api";
 
-import { 
-  Building2, 
+import { Building2, 
   Search, 
   CheckCircle2, 
   AlertTriangle, 
@@ -21,12 +20,26 @@ import {
   Save, 
   Percent, 
   FileText, 
-  Layers 
-} from "lucide-react";
+  Layers, ShieldAlert } from "lucide-react";
 
 export default function CompanyAssessmentsPage() {
-  const { user, isLoading: authLoading, hasRole } = useAuth();
-  const companyId = user?.company_id || undefined;
+  const { user, isLoading: authLoading, hasRole, hasPermission } = useAuth();
+
+  // Role & Scope Resolution
+  const isKaprog = hasRole("Kaprog") || hasRole("Kaprog/Kaprodi");
+  const isWaliKelas = hasRole("Wali Kelas");
+  const isPembimbingSekolah = hasRole("Pembimbing Sekolah");
+  const isAdminPerusahaan = hasRole("Admin Perusahaan");
+  const isPembimbingPerusahaan = hasRole("Pembimbing Perusahaan");
+  const isOrangTua = hasRole("Orang Tua") || hasRole("Wali");
+
+  const activeUser = user || null;
+  const myId = activeUser?.profile?.id || activeUser?.id;
+  const majorId = activeUser?.profile?.major_id || (activeUser as any)?.major_id || (activeUser?.profile as any)?.major?.id;
+  const classId = activeUser?.profile?.class_id || (activeUser as any)?.class_id || (activeUser?.profile as any)?.class?.id;
+  const companyId = activeUser?.company_id || activeUser?.profile?.company_id || (activeUser as any)?.companySupervisor?.company_id;
+  const myStudentId = activeUser?.profile?.student_id || (activeUser as any)?.student_id;
+
 
   // Search & Filter State
   const [search, setSearch] = useState("");
@@ -43,7 +56,10 @@ export default function CompanyAssessmentsPage() {
   };
 
   // Queries
-  const isMentor = hasRole("Super Admin") || hasRole("Admin Perusahaan") || hasRole("Admin Pembimbing Perusahaan") || hasRole("Pembimbing Perusahaan");
+  const isSuperAdmin = hasRole("Super Admin");
+  const canRead = isSuperAdmin || hasPermission("industry-assessments:read");
+  const canCreate = isSuperAdmin || hasPermission("industry-assessments:create");
+  const canUpdate = isSuperAdmin || hasPermission("industry-assessments:update");
 
   // Manual States
   const [placementsList, setPlacementsList] = useState<any[]>([]);
@@ -58,7 +74,7 @@ export default function CompanyAssessmentsPage() {
 
   // 1. Fetch Placements
   const fetchPlacements = async () => {
-    if (authLoading || !isMentor) return;
+    if (authLoading || !canRead) return;
     try {
       setIsLoadingPlacements(true);
       const params: Record<string, unknown> = {
@@ -83,11 +99,11 @@ export default function CompanyAssessmentsPage() {
 
   useEffect(() => {
     fetchPlacements();
-  }, [search, companyId, authLoading, isMentor]);
+  }, [search, companyId, authLoading, canRead]);
 
   // 2. Fetch Templates
   const fetchTemplates = async () => {
-    if (authLoading || !isMentor) return;
+    if (authLoading || !canRead) return;
     try {
       setIsLoadingTemplates(true);
       const params: Record<string, unknown> = {
@@ -108,11 +124,11 @@ export default function CompanyAssessmentsPage() {
 
   useEffect(() => {
     fetchTemplates();
-  }, [companyId, authLoading, isMentor]);
+  }, [companyId, authLoading, canRead]);
 
   // 3. Fetch Completed Assessments History
   const fetchAssessments = async () => {
-    if (authLoading || !isMentor) return;
+    if (authLoading || !canRead) return;
     try {
       const res = await api.get("/v1/company/assessments", { params: {} });
       setCompanyAssessmentsList(res.data?.data || res.data || []);
@@ -124,7 +140,7 @@ export default function CompanyAssessmentsPage() {
 
   useEffect(() => {
     fetchAssessments();
-  }, [authLoading, isMentor]);
+  }, [authLoading, canRead]);
 
   // Handle open modal scoring for a placement
   const handleOpenScoringModal = (placement: any) => {
@@ -199,8 +215,26 @@ export default function CompanyAssessmentsPage() {
     }
   };
 
-  if (!isMentor) {
+  if (!authLoading && !canRead) {
+    
+  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
+  const companyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
+
+  if (!authLoading && isCompanyUser && !companyId) {
     return (
+      <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
+        <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+        <div className="space-y-1">
+          <h3 className="text-base font-bold text-amber-800">Akun Belum Tertaut Perusahaan</h3>
+          <p className="text-sm text-amber-700 leading-relaxed">
+            Akun Anda tidak terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi pihak Hubin Sekolah untuk mendaftarkan instansi Anda dan menautkan akun Anda ke mitra industri terkait.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
       <div className="p-8 text-center bg-white rounded-lg border border-zinc-200">
         <Lock size={40} className="mx-auto text-red-500 mb-3" />
         <h3 className="font-bold text-zinc-900 text-lg">Akses Ditolak</h3>
@@ -324,7 +358,7 @@ export default function CompanyAssessmentsPage() {
                         <Button
                           variant={isEvaluated ? "outline" : "solid"}
                           size="sm"
-                          disabled={templatesList.length === 0}
+                          disabled={templatesList.length === 0 || (!canCreate && !canUpdate)}
                           onClick={() => handleOpenScoringModal(p)}
                           className="flex items-center gap-1.5 cursor-pointer"
                         >

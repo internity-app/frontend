@@ -11,7 +11,7 @@ import { api } from "@/lib/api";
 import { ArrowLeft, Save, UserCheck, Calendar, ShieldAlert, MapPin, User, Clock, AlertCircle } from "lucide-react";
 
 export default function EditAllocationPage() {
-  const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRole, hasRoleType, user, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const params = useParams();
@@ -19,8 +19,7 @@ export default function EditAllocationPage() {
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
   const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
-  const isSuperAdmin = hasRole("Super Admin");
+  const isCompanyUser = hasRoleType("company");
 
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
@@ -353,7 +352,7 @@ export default function EditAllocationPage() {
 
           <div className="space-y-1">
             <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Durasi Rencana Magang</span>
-            <span className="text-zinc-800 block flex items-center gap-1.5">
+            <span className="text-zinc-800 block items-center gap-1.5">
               <Calendar size={14} className="text-zinc-400" />
               {placement.start_date} s/d {placement.end_date}
             </span>

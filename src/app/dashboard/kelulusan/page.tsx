@@ -23,9 +23,28 @@ import {
 } from "lucide-react";
 
 export default function KelulusanPage() {
+
+  const { user: currentUser, hasRole, hasPermission, isLoading: authLoading } = useAuth();
+
+  // Role & Scope Resolution
+  const isKaprog = hasRole("Kaprog") || hasRole("Kaprog/Kaprodi");
+  const isWaliKelas = hasRole("Wali Kelas");
+  const isPembimbingSekolah = hasRole("Pembimbing Sekolah");
+  const isAdminPerusahaan = hasRole("Admin Perusahaan");
+  const isPembimbingPerusahaan = hasRole("Pembimbing Perusahaan");
+  const isOrangTua = hasRole("Orang Tua") || hasRole("Wali");
+
+  const activeUser = currentUser || null;
+  const myId = activeUser?.profile?.id || activeUser?.id;
+  const majorId = activeUser?.profile?.major_id || (activeUser as any)?.major_id || (activeUser?.profile as any)?.major?.id;
+  const classId = activeUser?.profile?.class_id || (activeUser as any)?.class_id || (activeUser?.profile as any)?.class?.id;
+  const companyId = activeUser?.company_id || activeUser?.profile?.company_id || (activeUser as any)?.companySupervisor?.company_id;
+  const myStudentId = activeUser?.profile?.student_id || (activeUser as any)?.student_id;
+
+
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { user: currentUser, hasRole, hasPermission, isLoading: authLoading } = useAuth();
+  
   const router = useRouter();
 
   const canRead = hasRole("Super Admin") || hasPermission("alumni-archive:read");

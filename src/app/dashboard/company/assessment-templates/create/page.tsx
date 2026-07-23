@@ -53,8 +53,6 @@ export default function CreateCompanyAssessmentTemplatePage() {
   const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "error") => {
     setToast({ open: true, title, msg, type });
   };
-
-  
   
   const canRead = hasRole("Super Admin") || hasPermission("industry-assessments:read");
   const canCreate = hasRole("Super Admin") || hasPermission("industry-assessments:create");

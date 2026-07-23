@@ -77,7 +77,7 @@ export default function QuestionnaireDetailPage() {
 
   if (authLoading || isDetailLoading) {
     return (
-      <div className="flex min-h-[400px] items-center justify-center p-8 text-zinc-500">
+      <div className="flex min-h-100 items-center justify-center p-8 text-zinc-500">
         <Loader2 className="h-6 w-6 animate-spin mr-2" />
         <span>Memuat detail kuesioner...</span>
       </div>
@@ -86,7 +86,7 @@ export default function QuestionnaireDetailPage() {
 
   if (!canRead || !questionnaire) {
     return (
-      <div className="flex min-h-[400px] flex-col items-center justify-center p-8 text-center bg-white rounded-2xl border border-zinc-200">
+      <div className="flex min-h-100 flex-col items-center justify-center p-8 text-center bg-white rounded-2xl border border-zinc-200">
         <HelpCircle size={48} className="text-zinc-400 mb-3" />
         <h3 className="text-lg font-bold text-zinc-900">Kuesioner Tidak Ditemukan</h3>
         <p className="text-sm text-zinc-500 max-w-sm mt-1">

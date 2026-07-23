@@ -34,13 +34,13 @@ import {
 } from "lucide-react";
 
 export default function CompanyShiftsPage() {
-  const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRole, hasRoleType ,user, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
   const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
+  const isCompanyUser = hasRoleType("company");
   const isSuperAdmin = hasRole("Super Admin");
 
   const companyId = isSchoolManagement && queryCompanyId
@@ -81,10 +81,10 @@ export default function CompanyShiftsPage() {
     onConfirm: () => {}
   });
 
-  const canRead = hasRole("Super Admin") || hasPermission("work-schedules:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("work-schedules:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("work-schedules:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("work-schedules:delete");
+  const canRead = isSuperAdmin || hasPermission("work-schedules:read");
+  const canCreate = isSuperAdmin || hasPermission("work-schedules:create");
+  const canUpdate = isSuperAdmin || hasPermission("work-schedules:update");
+  const canDelete = isSuperAdmin || hasPermission("work-schedules:delete");
 
   // Guard access
   useEffect(() => {

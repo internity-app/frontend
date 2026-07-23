@@ -27,8 +27,7 @@ import {
 } from "@/components/ui/Table";
 
 // Import Lucide Icons
-import { 
-  ClipboardCheck, 
+import { ClipboardCheck, 
   Clock, 
   CheckCircle2, 
   XCircle, 
@@ -46,8 +45,7 @@ import {
   Check,
   AlertTriangle,
   ChevronRight,
-  MapPin
-} from "lucide-react";
+  MapPin, ShieldAlert } from "lucide-react";
 
 export default function ValidateWeeklyPage() {
   const pathname = usePathname();
@@ -85,9 +83,9 @@ export default function ValidateWeeklyPage() {
   const isSchoolUser = hasRole("Pembimbing Sekolah") || hasRole("Wali Kelas") || hasRole("Kaprog/Kaprodi") || hasRole("Hubin") || hasRole("Kepala Sekolah") || hasRole("Super Admin");
   const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
   const isSuperAdmin = hasRole("Super Admin");
-
-  const canValidate = isSuperAdmin || hasRole("Pembimbing Sekolah") || isCompanyUser;
-  const hasReadPermission = isSuperAdmin || isCompanyUser || isSchoolUser || hasPermission("weekly-approvals:read");
+  const canRead = isSuperAdmin || hasPermission("weekly-approvals:read") || hasRole("Pembimbing Sekolah") || hasRole("Wali Kelas") || hasRole("Kaprog/Kaprodi") || hasRole("Hubin") || hasRole("Kepala Sekolah") || hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
+  const canValidate = isSuperAdmin || hasPermission("weekly-approvals:update") || hasPermission("weekly-approvals:create") || hasRole("Pembimbing Sekolah") || hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
+  const hasReadPermission = canRead;
 
   useEffect(() => {
     if (!authLoading && !hasReadPermission) {
@@ -336,6 +334,23 @@ export default function ValidateWeeklyPage() {
         );
     }
   };
+
+  
+  const companyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
+
+  if (!authLoading && isCompanyUser && !companyId) {
+    return (
+      <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
+        <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+        <div className="space-y-1">
+          <h3 className="text-base font-bold text-amber-800">Akun Belum Tertaut Perusahaan</h3>
+          <p className="text-sm text-amber-700 leading-relaxed">
+            Akun Anda tidak terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi pihak Hubin Sekolah untuk mendaftarkan instansi Anda dan menautkan akun Anda ke mitra industri terkait.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">

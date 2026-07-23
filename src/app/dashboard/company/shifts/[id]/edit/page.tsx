@@ -12,7 +12,7 @@ import { ArrowLeft, Clock, Save, ShieldAlert } from "lucide-react";
 import { api } from "@/lib/api";
 
 export default function EditShiftPage() {
-  const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRole, hasRoleType ,user, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const params = useParams();
@@ -20,8 +20,7 @@ export default function EditShiftPage() {
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
   const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
-  const isSuperAdmin = hasRole("Super Admin");
+  const isCompanyUser = hasRoleType("company");
 
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)

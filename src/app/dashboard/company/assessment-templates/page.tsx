@@ -12,8 +12,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePag
 import AlertModal from "@/components/ui/AlertModal";
 import Toast from "@/components/ui/Toast";
 
-import { 
-  Plus, 
+import { Plus, 
   Trash2, 
   Edit2, 
   Layers, 
@@ -22,8 +21,7 @@ import {
   AlertCircle,
   Briefcase,
   CheckCircle2,
-  RefreshCw
-} from "lucide-react";
+  RefreshCw, ShieldAlert } from "lucide-react";
 
 export default function CompanyAssessmentTemplatesPage() {
   const pathname = usePathname();
@@ -152,7 +150,25 @@ export default function CompanyAssessmentTemplatesPage() {
   };
 
   if (!canRead) {
+    
+  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
+  const companyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
+
+  if (!authLoading && isCompanyUser && !companyId) {
     return (
+      <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
+        <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+        <div className="space-y-1">
+          <h3 className="text-base font-bold text-amber-800">Akun Belum Tertaut Perusahaan</h3>
+          <p className="text-sm text-amber-700 leading-relaxed">
+            Akun Anda tidak terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi pihak Hubin Sekolah untuk mendaftarkan instansi Anda dan menautkan akun Anda ke mitra industri terkait.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
       <div className="p-8 text-center bg-white rounded-lg border border-zinc-200">
         <AlertCircle size={40} className="mx-auto text-red-500 mb-3" />
         <h3 className="font-bold text-zinc-950 text-lg">Akses Ditolak</h3>

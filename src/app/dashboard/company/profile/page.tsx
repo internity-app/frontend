@@ -11,7 +11,7 @@ import Toast from "@/components/ui/Toast";
 import { Building2, Mail, Globe, Users, Save, ShieldAlert } from "lucide-react";
 
 export default function CompanyProfilePage() {
-  const { user, hasPermission, isLoading: authLoading } = useAuth();
+  const { user, hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
@@ -45,12 +45,14 @@ export default function CompanyProfilePage() {
   // Auth protection check
   useEffect(() => {
     if (!authLoading) {
-      const allowed = hasPermission("company-profile:read");
-      if (!allowed) {
+      const isSuperAdmin = hasRole("Super Admin");
+      const canRead = isSuperAdmin || hasPermission("company-profile:read");
+      const canUpdate = isSuperAdmin || hasPermission("company-profile:update");
+      if (!canRead) {
         router.push("/dashboard");
       }
     }
-  }, [authLoading, hasPermission, router]);
+  }, [authLoading, hasPermission, hasRole, router]);
 
   // Fetch company detail
   const fetchCompanyDetail = async () => {
@@ -125,7 +127,25 @@ export default function CompanyProfilePage() {
   };
 
   if (authLoading || isCompanyLoading) {
+    
+  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
+  const companyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
+
+  if (!authLoading && isCompanyUser && !companyId) {
     return (
+      <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
+        <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+        <div className="space-y-1">
+          <h3 className="text-base font-bold text-amber-800">Akun Belum Tertaut Perusahaan</h3>
+          <p className="text-sm text-amber-700 leading-relaxed">
+            Akun Anda tidak terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi pihak Hubin Sekolah untuk mendaftarkan instansi Anda dan menautkan akun Anda ke mitra industri terkait.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
       <div className="flex h-[50vh] items-center justify-center">
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
       </div>
@@ -276,7 +296,7 @@ export default function CompanyProfilePage() {
                   type="submit"
                   variant="solid"
                   className="bg-primary hover:bg-primary-hover text-white flex items-center gap-1.5"
-                  disabled={isSaving}
+                  disabled={isSaving || !(hasRole("Super Admin") || hasPermission("company-profile:update"))}
                   isLoading={isSaving}
                 >
                   <Save size={14} />

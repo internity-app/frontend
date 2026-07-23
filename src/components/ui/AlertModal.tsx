@@ -46,9 +46,11 @@ export default function AlertModal({
     if (busy || isConfirmingRef.current) return;
     isConfirmingRef.current = true;
 
-    if (onConfirm) {
-      onConfirm();
-    } else {
+    try {
+      if (onConfirm) {
+        onConfirm();
+      }
+    } finally {
       onClose();
     }
   };

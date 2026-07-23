@@ -14,16 +14,14 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePag
 import AlertModal from "@/components/ui/AlertModal";
 import Toast from "@/components/ui/Toast";
 
-import { 
-  Plus, 
+import { Plus, 
   Trash2, 
   Edit2, 
   HelpCircle, 
   Building2, 
   CheckCircle2, 
   Eye,
-  FileText
-} from "lucide-react";
+  FileText, ShieldAlert } from "lucide-react";
 
 export default function CompanyQuestionnairesPage() {
   const pathname = usePathname();
@@ -154,8 +152,26 @@ export default function CompanyQuestionnairesPage() {
   if (authLoading) return null;
 
   if (!canRead) {
+    
+  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
+  const companyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
+
+  if (!authLoading && isCompanyUser && !companyId) {
     return (
-      <div className="flex min-h-[400px] flex-col items-center justify-center p-8 text-center bg-white rounded-2xl border border-zinc-200 shadow-xs">
+      <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
+        <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+        <div className="space-y-1">
+          <h3 className="text-base font-bold text-amber-800">Akun Belum Tertaut Perusahaan</h3>
+          <p className="text-sm text-amber-700 leading-relaxed">
+            Akun Anda tidak terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi pihak Hubin Sekolah untuk mendaftarkan instansi Anda dan menautkan akun Anda ke mitra industri terkait.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+      <div className="flex min-h-100 flex-col items-center justify-center p-8 text-center bg-white rounded-2xl border border-zinc-200 shadow-xs">
         <HelpCircle size={48} className="text-zinc-400 mb-3" />
         <h3 className="text-lg font-bold text-zinc-900">Akses Ditolak</h3>
         <p className="text-sm text-zinc-500 max-w-sm mt-1">

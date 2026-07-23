@@ -20,8 +20,7 @@ import {
   TableCell, 
   TablePagination 
 } from "@/components/ui/Table";
-import { 
-  ClipboardCheck, 
+import { ClipboardCheck, 
   Clock, 
   CheckCircle2, 
   XCircle, 
@@ -35,13 +34,12 @@ import {
   Edit,
   Eye,
   FileText,
-  X
-} from "lucide-react";
+  X, ShieldAlert } from "lucide-react";
 
 export default function ValidateJournalPage() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { user, hasRole, hasPermission, isLoading: authLoading } = useAuth();
+  const { user, hasRole, hasRoleType, hasPermission, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
@@ -71,7 +69,7 @@ export default function ValidateJournalPage() {
 
   // Roles & Permissions check
   const isSchoolSupervisor = hasRole("Pembimbing Sekolah") || hasRole("Wali Kelas");
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
+  const isCompanyUser = hasRoleType("company");
   const isSuperAdmin = hasRole("Super Admin");
 
   const canValidate = isSuperAdmin || isCompanyUser; // School supervisor has read-only access
@@ -208,6 +206,23 @@ export default function ValidateJournalPage() {
         );
     }
   };
+
+  
+  const companyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
+
+  if (!authLoading && isCompanyUser && !companyId) {
+    return (
+      <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
+        <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+        <div className="space-y-1">
+          <h3 className="text-base font-bold text-amber-800">Akun Belum Tertaut Perusahaan</h3>
+          <p className="text-sm text-amber-700 leading-relaxed">
+            Akun Anda tidak terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi pihak Hubin Sekolah untuk mendaftarkan instansi Anda dan menautkan akun Anda ke mitra industri terkait.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
@@ -500,7 +515,7 @@ export default function ValidateJournalPage() {
                     value={feedback}
                     onChange={(e) => setFeedback(e.target.value)}
                     placeholder="Masukkan evaluasi atau poin perbaikan untuk siswa..."
-                    className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm md:text-base text-zinc-950 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900 min-h-[90px]"
+                    className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm md:text-base text-zinc-950 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900 min-h-22.5"
                     required={reportStatus === "Revision"}
                   />
                 </div>

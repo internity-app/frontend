@@ -18,13 +18,11 @@ import {
   TableCell, 
   TablePagination 
 } from "@/components/ui/Table";
-import { 
-  UserCheck, 
+import { UserCheck, 
   AlertTriangle, 
   Info,
   RefreshCw,
-  Plus
-} from "lucide-react";
+  Plus, ShieldAlert } from "lucide-react";
 
 // Sub-components & Hooks imports
 import { useAttendanceValidationState } from "./hooks/useAttendanceValidationState";
@@ -77,8 +75,10 @@ export default function ValidateAttendancePage() {
   // Auth Redirects
   useEffect(() => {
     if (!authLoading) {
-      const allowed = hasRole("Super Admin") || hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasPermission("validate-attendances:read");
-      if (!allowed) {
+      const isSuperAdmin = hasRole("Super Admin");
+      const canRead = isSuperAdmin || hasPermission("validate-attendance:read") || hasPermission("validate-attendances:read") || hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
+      const canValidate = isSuperAdmin || hasPermission("validate-attendance:update") || hasPermission("validate-attendance:create") || hasPermission("validate-attendances:update") || hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
+      if (!canRead) {
         router.push("/dashboard");
       }
     }
@@ -376,6 +376,23 @@ export default function ValidateAttendancePage() {
   };
 
   const showLoading = isAttendanceLoading || isAllocationsLoading;
+
+  
+  const companyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
+
+  if (!authLoading && isCompanyUser && !companyId) {
+    return (
+      <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
+        <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+        <div className="space-y-1">
+          <h3 className="text-base font-bold text-amber-800">Akun Belum Tertaut Perusahaan</h3>
+          <p className="text-sm text-amber-700 leading-relaxed">
+            Akun Anda tidak terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi pihak Hubin Sekolah untuk mendaftarkan instansi Anda dan menautkan akun Anda ke mitra industri terkait.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">

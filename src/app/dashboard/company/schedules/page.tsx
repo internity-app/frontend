@@ -7,8 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
-import { 
-  Calendar as CalendarIcon, 
+import { Calendar as CalendarIcon, 
   Plus, 
   AlertTriangle,
   MapPin,
@@ -19,8 +18,7 @@ import {
   Sparkles,
   CalendarDays,
   FileText,
-  Sliders
-} from "lucide-react";
+  Sliders, ShieldAlert } from "lucide-react";
 
 // Sub-components & hooks imports
 import { useScheduleOverrideState } from "./hooks/useScheduleOverrideState";
@@ -67,11 +65,12 @@ export default function CompanySchedulesPage() {
     showToast
   } = useScheduleOverrideState(companyId);
 
-  const isAuthorized = !authLoading && (
-    hasRole("Super Admin") || 
-    hasRole("Admin Perusahaan") || 
-    hasRole("Pembimbing Perusahaan")
-  );
+  const isSuperAdmin = hasRole("Super Admin");
+  const canRead = isSuperAdmin || hasPermission("schedules-override:read");
+  const canCreate = isSuperAdmin || hasPermission("schedules-override:create");
+  const canUpdate = isSuperAdmin || hasPermission("schedules-override:update");
+  const canDelete = isSuperAdmin || hasPermission("schedules-override:delete");
+  const isAuthorized = !authLoading && canRead;
 
   // Guard access
   useEffect(() => {
@@ -442,7 +441,25 @@ export default function CompanySchedulesPage() {
   }, [selectedDateStr, holidayMap, targetBranch, branchOverrides, studentOverrides, selectedPlacementId]);
 
   if (authLoading) {
+    
+  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
+  const companyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
+
+  if (!authLoading && isCompanyUser && !companyId) {
     return (
+      <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
+        <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+        <div className="space-y-1">
+          <h3 className="text-base font-bold text-amber-800">Akun Belum Tertaut Perusahaan</h3>
+          <p className="text-sm text-amber-700 leading-relaxed">
+            Akun Anda tidak terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi pihak Hubin Sekolah untuk mendaftarkan instansi Anda dan menautkan akun Anda ke mitra industri terkait.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
       <div className="flex h-[50vh] flex-col items-center justify-center space-y-3">
         <Sparkles size={28} className="text-zinc-400 animate-spin" />
         <span className="text-sm font-bold text-zinc-500">Memuat profil...</span>

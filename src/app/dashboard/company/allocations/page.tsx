@@ -334,7 +334,7 @@ export default function CompanyAllocationsPage() {
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center justify-center">
-                        {hasPermission("mentor-allocations:update") ? (
+                        { canUpdate ? (
                           <Button
                             variant="solid"
                             size="sm"

@@ -1,10 +1,12 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
+import axios from "axios";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
+import { getErrorMessage } from "@/lib/utils";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
@@ -43,16 +45,33 @@ export default function CompaniesPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
 
+  // Read initial query params from URL
+  const initialPage = Number(searchParams.get("page")) || 1;
+  const initialSearch = searchParams.get("search") || "";
+  const initialStatus = searchParams.get("partnership_status") || "";
+
   // Pagination & Filter States
-  const [currentPage, setCurrentPage] = useState(1);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [filterStatus, setFilterStatus] = useState("");
+  const [currentPage, setCurrentPage] = useState(initialPage);
+  const [searchTerm, setSearchTerm] = useState(initialSearch);
+  const [filterStatus, setFilterStatus] = useState(initialStatus);
   const [perPage, setPerPage] = useState(10);
   
   const debouncedSearch = useDebounce(searchTerm, 400);
+
+  // Sync state to URL Query Params
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (debouncedSearch.trim()) params.set("search", debouncedSearch.trim());
+    if (currentPage > 1) params.set("page", String(currentPage));
+    if (filterStatus) params.set("partnership_status", filterStatus);
+    const queryStr = params.toString();
+    router.replace(queryStr ? `${pathname}?${queryStr}` : pathname, { scroll: false });
+  }, [debouncedSearch, currentPage, filterStatus, pathname, router]);
 
   // Detail Modal State
   const [selectedCompanyDetail, setSelectedCompanyDetail] = useState<any>(null);
@@ -130,7 +149,7 @@ export default function CompaniesPage() {
   });
   const [isCompaniesLoading, setIsCompaniesLoading] = useState(true);
 
-  const fetchCompanies = async () => {
+  const fetchCompanies = async (signal?: AbortSignal) => {
     if (authLoading) return;
     try {
       setIsCompaniesLoading(true);
@@ -141,7 +160,7 @@ export default function CompaniesPage() {
       if (filterStatus) {
         params.partnership_status = filterStatus;
       }
-      const res = await api.get("/v1/school/companies", { params });
+      const res = await api.get("/v1/school/companies", { params, signal });
       setCompaniesResult({
         data: res.data?.data || [],
         pagination: {
@@ -151,7 +170,8 @@ export default function CompaniesPage() {
           per_page: res.data?.per_page || perPage
         }
       });
-    } catch (err) {
+    } catch (err: any) {
+      if (axios.isCancel(err)) return;
       console.error("Gagal mengambil data mitra industri:", err);
     } finally {
       setIsCompaniesLoading(false);
@@ -159,7 +179,11 @@ export default function CompaniesPage() {
   };
 
   useEffect(() => {
-    fetchCompanies();
+    const controller = new AbortController();
+    fetchCompanies(controller.signal);
+    return () => {
+      controller.abort();
+    };
   }, [currentPage, perPage, debouncedSearch, filterStatus, authLoading]);
 
   const companiesList = companiesResult.data;
@@ -169,6 +193,9 @@ export default function CompaniesPage() {
     router.push(`/dashboard/companies/${id}/edit`);
   };
 
+  const [isDeletingCompany, setIsDeletingCompany] = useState(false);
+  const isDeletingCompanyRef = useRef(false);
+
   const handleDeleteCompany = (targetCompany: any) => {
     setAlertConfig({
       isOpen: true,
@@ -177,15 +204,20 @@ export default function CompaniesPage() {
       type: "warning",
       showCancel: true,
       onConfirm: async () => {
+        if (isDeletingCompanyRef.current) return;
+        isDeletingCompanyRef.current = true;
+        setIsDeletingCompany(true);
         try {
           await api.delete(`/v1/school/companies/${targetCompany.id}`);
           showToast("Berhasil", "Kemitraan perusahaan berhasil dihapus.", "success");
           fetchCompanies();
         } catch (err: any) {
           console.error("Failed to delete company:", err);
-          const errorMsg = err.response?.data?.message || "Gagal menghapus data kemitraan perusahaan.";
+          const errorMsg = getErrorMessage(err, "Gagal menghapus data kemitraan perusahaan.");
           showToast("Gagal", errorMsg, "error");
         } finally {
+          isDeletingCompanyRef.current = false;
+          setIsDeletingCompany(false);
           closeAlert();
         }
       }
@@ -203,12 +235,15 @@ export default function CompaniesPage() {
 
   // Save student quota update
   const [isSubmittingQuota, setIsSubmittingQuota] = useState(false);
+  const isSubmittingQuotaRef = useRef(false);
+
   const handleSaveQuota = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!quotaModal.company) return;
+    if (isSubmittingQuotaRef.current || !quotaModal.company) return;
+    isSubmittingQuotaRef.current = true;
+    setIsSubmittingQuota(true);
 
     try {
-      setIsSubmittingQuota(true);
       await api.put(`/v1/school/companies/${quotaModal.company.id}`, {
         student_quota: quotaModal.quota
       });
@@ -220,6 +255,7 @@ export default function CompaniesPage() {
       const errorMsg = err.response?.data?.message || "Gagal memperbarui kuota penerimaan.";
       showToast("Gagal", errorMsg, "error");
     } finally {
+      isSubmittingQuotaRef.current = false;
       setIsSubmittingQuota(false);
     }
   };

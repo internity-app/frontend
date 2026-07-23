@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
@@ -96,11 +96,13 @@ export default function RbacPage() {
     fetchRoles();
   }, [authLoading]);
 
+  const [isDeleting, setIsDeleting] = useState(false);
+  const isDeletingRef = useRef(false);
+
   // Aksi hapus peran pengguna
   const handleDeleteRole = (role: RoleAdmin) => {
-    // Cegah penghapusan peran krusial seperti Super Admin
     if (role.name === "Super Admin") {
-      showToast("Operasi Ditolak", "Peran 'Super Admin' adalah peran sistem krusial dan tidak dapat dihapus.", "error");
+      showToast("Tindakan Ditolak", "Peran 'Super Admin' adalah sistem utama dan tidak dapat dihapus.", "error");
       return;
     }
 
@@ -111,6 +113,9 @@ export default function RbacPage() {
       type: "warning",
       showCancel: true,
       onConfirm: async () => {
+        if (isDeletingRef.current) return;
+        isDeletingRef.current = true;
+        setIsDeleting(true);
         try {
           await api.delete(`/v1/system/roles/${role.id}`);
           showToast("Peran Dihapus", "Peran pengguna berhasil dihapus dari sistem.", "success");
@@ -119,6 +124,8 @@ export default function RbacPage() {
           console.error("Failed to delete role:", err);
           showToast("Gagal Menghapus", "Gagal menghapus peran. Pastikan tidak ada pengguna yang sedang aktif menggunakan peran ini.", "error");
         } finally {
+          isDeletingRef.current = false;
+          setIsDeleting(false);
           closeAlert();
         }
       }

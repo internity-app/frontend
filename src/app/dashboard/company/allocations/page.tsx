@@ -6,7 +6,6 @@ import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
-import AlertModal from "@/components/ui/AlertModal";
 import { api } from "@/lib/api";
 import { 
   Table, 

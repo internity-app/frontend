@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -116,7 +116,7 @@ export default function CompanyBranchesPage() {
   // ==========================================
   //  MANUAL FETCHING STATE
   // ==========================================
-  const [branchesResult, setBranchesResult] = useState<any>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 15 } });
+  const [branchesResult, setBranchesResult] = useState<any>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } });
   const [isBranchesLoading, setIsBranchesLoading] = useState(true);
 
   const fetchBranches = async () => {
@@ -130,7 +130,7 @@ export default function CompanyBranchesPage() {
       const res = await api.get("/v1/company/branches", { params });
       setBranchesResult({
         data: res.data.data || [],
-        pagination: res.data || { current_page: 1, last_page: 1, total: 0, per_page: 15 }
+        pagination: res.data || { current_page: 1, last_page: 1, total: 0, per_page: 10 }
       });
     } catch (err) {
       console.error(err);
@@ -150,6 +150,9 @@ export default function CompanyBranchesPage() {
     router.push(isSchoolManagement ? `/dashboard/company/branches/${id}/edit?company_id=${companyId}` : `/dashboard/company/branches/${id}/edit`);
   };
 
+  const [isDeleting, setIsDeleting] = useState(false);
+  const isDeletingRef = useRef(false);
+
   const handleDeleteBranch = (targetBranch: any) => {
     setAlertConfig({
       isOpen: true,
@@ -160,6 +163,9 @@ export default function CompanyBranchesPage() {
       confirmText: "Hapus Cabang",
       cancelText: "Batal",
       onConfirm: async () => {
+        if (isDeletingRef.current) return;
+        isDeletingRef.current = true;
+        setIsDeleting(true);
         closeAlert();
         try {
           await api.delete(`/v1/company/branches/${targetBranch.id}`);
@@ -172,6 +178,9 @@ export default function CompanyBranchesPage() {
             err.response?.data?.message || "Tidak dapat menghapus cabang ini karena masih terikat data penempatan aktif.", 
             "error"
           );
+        } finally {
+          isDeletingRef.current = false;
+          setIsDeleting(false);
         }
       }
     });

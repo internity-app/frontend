@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
@@ -8,7 +8,8 @@ import { useLayout } from "@/context/LayoutContext";
 import { PermissionGroup } from "@/types";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import AlertModal from "@/components/ui/AlertModal";
+import Toast from "@/components/ui/Toast";
+import SubpageHeader from "@/components/ui/SubpageHeader";
 import Select from "@/components/ui/Select";
 import { 
   ShieldAlert, 
@@ -90,14 +91,7 @@ export default function CreateRolePage() {
   const [checkedPermissions, setCheckedPermissions] = useState<number[]>([]);
   const [isSaving, setIsSaving] = useState(false);
 
-  const [alertConfig, setAlertConfig] = useState<any>({
-    isOpen: false,
-    title: "",
-    message: "",
-    type: "error",
-    onConfirm: () => {}
-  });
-
+  
   const canRead = hasRole("Super Admin") || hasPermission("rbac:read");
   const canCreate = hasRole("Super Admin") || hasPermission("rbac:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("rbac:update");
@@ -188,15 +182,25 @@ export default function CreateRolePage() {
     }
   };
 
-  // Buat peran baru sekaligus simpan otorisasi izin ke backend
-  const handleCreateRoleAndPermissions = async (e: React.FormEvent) => {
+  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "error" as "success" | "info" | "error" });
+
+  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "error") => {
+    setToast({ open: true, title, msg, type });
+  };
+
+  const isSavingRef = useRef(false);
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSavingRef.current) return;
+    isSavingRef.current = true;
+    setIsSaving(true);
+
     if (!roleName.trim()) {
-      showErrorAlert("Nama Peran wajib diisi.");
+      showToast("Validasi Gagal", "Nama Peran wajib diisi.", "info");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
-
-    setIsSaving(true);
 
     try {
       const roleRes = await api.post("/v1/system/roles", {
@@ -217,31 +221,20 @@ export default function CreateRolePage() {
       
       router.push("/dashboard/rbac");
     } catch (err: any) {
+                  isSavingRef.current = false;
+      setIsSaving(false);
       console.error("Failed to save new role:", err);
       const validationErrors = err.response?.data?.errors;
       const errorText = validationErrors 
         ? Object.values(validationErrors).flat().join("\n") 
         : (err.response?.data?.message || "Terjadi kesalahan saat menyimpan peran.");
-      showErrorAlert(errorText);
-    } finally {
+      showToast("Gagal Membuat Peran", errorText, "error");
+      isSavingRef.current = false;
       setIsSaving(false);
     }
   };
 
-  const showErrorAlert = (message: string) => {
-    setAlertConfig({
-      isOpen: true,
-      title: "Gagal Membuat Peran",
-      message,
-      type: "error",
-      onConfirm: closeAlert
-    });
-  };
-
-  const closeAlert = () => {
-    setAlertConfig((prev: any) => ({ ...prev, isOpen: false }));
-  };
-
+  
   if (authLoading) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
@@ -253,14 +246,15 @@ export default function CreateRolePage() {
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       
-      <AlertModal
-        isOpen={alertConfig.isOpen}
-        title={alertConfig.title}
-        message={alertConfig.message}
-        type={alertConfig.type}
-        onClose={alertConfig.onConfirm || closeAlert}
+      <Toast
+        isOpen={toast.open}
+        title={toast.title}
+        message={toast.msg}
+        type={toast.type}
+        onClose={() => setToast((prev) => ({ ...prev, open: false }))}
       />
 
+      
       <div className="flex items-center gap-4 bg-white border border-zinc-200 p-5 rounded-lg shadow-sm">
         <button
           onClick={() => router.push("/dashboard/rbac")}
@@ -280,7 +274,7 @@ export default function CreateRolePage() {
         </div>
       </div>
 
-      <form onSubmit={handleCreateRoleAndPermissions} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-6">
         
         <div className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm space-y-4">
           <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wide">

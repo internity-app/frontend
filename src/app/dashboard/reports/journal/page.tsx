@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { 
   FileSpreadsheet, 
   Printer, 
@@ -31,6 +31,8 @@ import Toast from "@/components/ui/Toast";
 import Select from "@/components/ui/Select";
 
 export default function JournalReportPage() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
@@ -116,9 +118,9 @@ export default function JournalReportPage() {
         setIsCompaniesLoading(true);
 
         const [majorsRes, classesRes, companiesRes] = await Promise.all([
-          api.get("/v1/school/majors", { params: { per_page: 100 } }),
-          api.get("/v1/school/classes", { params: { per_page: 500 } }),
-          api.get("/v1/school/companies", { params: { per_page: 500 } })
+          api.get("/v1/school/majors", { params: { per_page: 10 } }),
+          api.get("/v1/school/classes", { params: { per_page: 10 } }),
+          api.get("/v1/school/companies", { params: { per_page: 10 } })
         ]);
 
         if (!isMounted) return;
@@ -179,7 +181,7 @@ export default function JournalReportPage() {
     try {
       setIsReportLoading(true);
       const params: Record<string, unknown> = {
-        per_page: 15
+        per_page: 10
       };
       if (page > 1) params.page = page;
       if (startDate) params.start_date = startDate;

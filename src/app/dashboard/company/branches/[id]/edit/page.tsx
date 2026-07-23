@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useRef, useEffect, useState } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -34,6 +34,7 @@ export default function EditBranchPage() {
   const [radius, setRadius] = useState<number | "">("");
   const [holidayPolicy, setHolidayPolicy] = useState("AllHolidays");
   const [isLoading, setIsLoading] = useState(true);
+  const isSavingRef = useRef(false);
   const [isSaving, setIsSaving] = useState(false);
 
   const [toast, setToast] = useState({ 
@@ -75,7 +76,7 @@ export default function EditBranchPage() {
         setRadius(data.geofence_radius !== null && data.geofence_radius !== undefined ? data.geofence_radius : "");
         setHolidayPolicy(data.holiday_policy || "AllHolidays");
       } catch (err) {
-        console.error("Gagal memuat detail cabang:", err);
+console.error("Gagal memuat detail cabang:", err);
         showToast("Error", "Gagal memuat data kantor cabang.", "error");
       } finally {
         setIsLoading(false);
@@ -93,14 +94,21 @@ export default function EditBranchPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSavingRef.current) return;
+    isSavingRef.current = true;
+    setIsSaving(true);
 
     if (!name.trim()) {
       showToast("Validasi Gagal", "Nama kantor cabang wajib diisi.", "error");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
     if (!address.trim()) {
       showToast("Validasi Gagal", "Alamat lengkap wajib diisi.", "error");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
@@ -125,14 +133,14 @@ export default function EditBranchPage() {
       
       router.push(isSchoolManagement ? `/dashboard/company/branches?company_id=${companyId}` : "/dashboard/company/branches");
     } catch (err: any) {
-      console.error("Gagal memperbarui cabang:", err);
+                  isSavingRef.current = false;
+      setIsSaving(false);
+console.error("Gagal memperbarui cabang:", err);
       const validationErrors = err.response?.data?.errors;
       const errorText = validationErrors
         ? Object.values(validationErrors).flat().join("\n")
         : (err.response?.data?.message || "Terjadi kesalahan saat memperbarui cabang.");
       showToast("Gagal Menyimpan", errorText, "error");
-    } finally {
-      setIsSaving(false);
     }
   };
 

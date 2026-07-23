@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -150,7 +150,7 @@ export default function AcademicYearPage() {
 
   const fetchYearsMetadata = async () => {
     try {
-      const res = await api.get("/v1/school/academic-years", { params: { per_page: 100 } });
+      const res = await api.get("/v1/school/academic-years", { params: { per_page: 10 } });
       setAllYears(res.data?.data || []);
     } catch (err) {
       console.error(err);
@@ -159,7 +159,7 @@ export default function AcademicYearPage() {
 
   const fetchPeriodsMetadata = async () => {
     try {
-      const res = await api.get("/v1/school/internship-periods", { params: { per_page: 100 } });
+      const res = await api.get("/v1/school/internship-periods", { params: { per_page: 10 } });
       setAllPeriods(res.data?.data || []);
     } catch (err) {
       console.error(err);
@@ -239,6 +239,11 @@ export default function AcademicYearPage() {
     setIsYearModalOpen(true);
   };
 
+  const [isDeletingYear, setIsDeletingYear] = useState(false);
+  const [isDeletingPeriod, setIsDeletingPeriod] = useState(false);
+  const isDeletingYearRef = useRef(false);
+  const isDeletingPeriodRef = useRef(false);
+
   const handleDeleteYearClick = (year: any) => {
     setAlertConfig({
       isOpen: true,
@@ -246,6 +251,9 @@ export default function AcademicYearPage() {
       message: `Apakah Anda yakin ingin menghapus tahun ajaran '${year.name}'? Menghapus periode ini dapat memengaruhi data penempatan, bimbingan, dan laporan jurnal PKL siswa yang terkait.`,
       showCancel: true,
       onConfirm: async () => {
+        if (isDeletingYearRef.current) return;
+        isDeletingYearRef.current = true;
+        setIsDeletingYear(true);
         try {
           await api.delete(`/v1/school/academic-years/${year.id}`);
           showToast("Tahun Ajaran Hapus", `Tahun ajaran '${year.name}' berhasil dihapus.`, "success");
@@ -255,6 +263,8 @@ export default function AcademicYearPage() {
           console.error("Gagal menghapus tahun ajaran:", err);
           showToast("Gagal Menghapus", err.response?.data?.message || "Terjadi kesalahan saat menghapus data.", "error");
         } finally {
+          isDeletingYearRef.current = false;
+          setIsDeletingYear(false);
           closeAlert();
         }
       }
@@ -268,6 +278,9 @@ export default function AcademicYearPage() {
       message: `Apakah Anda yakin ingin menghapus periode PKL '${period.name}'? Menghapus periode ini dapat memengaruhi penempatan dan laporan bimbingan PKL siswa yang aktif pada periode ini.`,
       showCancel: true,
       onConfirm: async () => {
+        if (isDeletingPeriodRef.current) return;
+        isDeletingPeriodRef.current = true;
+        setIsDeletingPeriod(true);
         try {
           await api.delete(`/v1/school/internship-periods/${period.id}`);
           showToast("Periode PKL Dihapus", `Periode PKL '${period.name}' berhasil dihapus.`, "success");
@@ -277,6 +290,8 @@ export default function AcademicYearPage() {
           console.error("Gagal menghapus periode PKL:", err);
           showToast("Gagal Menghapus", err.response?.data?.message || "Terjadi kesalahan saat menghapus data.", "error");
         } finally {
+          isDeletingPeriodRef.current = false;
+          setIsDeletingPeriod(false);
           closeAlert();
         }
       }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
@@ -8,7 +8,7 @@ import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
-import AlertModal from "@/components/ui/AlertModal";
+import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { UserPlus, RefreshCw, Plus } from "lucide-react";
 
@@ -60,14 +60,7 @@ export default function CreateUserPage() {
   const [guardianRelationship, setGuardianRelationship] = useState("Orang Tua/Wali");
   const [guardianAddress, setGuardianAddress] = useState("");
 
-  const [alertConfig, setAlertConfig] = useState<any>({
-    isOpen: false,
-    title: "",
-    message: "",
-    type: "error",
-    onConfirm: () => {}
-  });
-
+  
   const canRead = hasRole("Super Admin") || hasPermission("school-users:read");
   const canCreate = hasRole("Super Admin") || hasPermission("school-users:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("school-users:update");
@@ -175,22 +168,28 @@ export default function CreateUserPage() {
     return () => { isMounted = false; };
   }, [companyId]);
 
+  const isSubmittingRef = useRef(false);
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
+    setIsSubmitting(true);
 
     if (selectedRoleIds.length === 0) {
-      showErrorAlert("Wajib memilih minimal satu peran pengguna.");
+      showToast("Validasi Gagal", "Wajib memilih minimal satu peran pengguna.", "info");
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
       return;
     }
 
     // Validasi Mutual Exclusion
     const categories = new Set(selectedRoles.map((r: any) => getRoleCategory(r.name)));
     if (categories.size > 1) {
-      showErrorAlert("Pelanggaran Kategori Peran: Pengguna tidak boleh memiliki kombinasi peran lintas kategori (Siswa, Sekolah, Perusahaan, atau Orang Tua) secara bersamaan.");
+      showToast("Pelanggaran Kategori Peran", "Pengguna tidak boleh memiliki kombinasi peran lintas kategori (Siswa, Sekolah, Perusahaan, atau Orang Tua) secara bersamaan.", "info");
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
       return;
     }
-
-    setIsSubmitting(true);
 
     try {
       let createdUserId: number | null = null;
@@ -252,31 +251,26 @@ export default function CreateUserPage() {
       sessionStorage.setItem("alert_message_success", "Akun pengguna baru berhasil didaftarkan!");
       router.push("/dashboard/users");
     } catch (err: any) {
-      console.error("Gagal mendaftarkan pengguna:", err);
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
+                  console.error("Gagal mendaftarkan pengguna:", err);
       const validationErrors = err.response?.data?.errors;
       const errorText = validationErrors 
         ? Object.values(validationErrors).flat().join("\n") 
         : (err.response?.data?.message || "Terjadi kesalahan saat memproses registrasi.");
-      showErrorAlert(errorText);
-    } finally {
+      showToast("Gagal Menambah Pengguna", errorText, "error");
+      isSubmittingRef.current = false;
       setIsSubmitting(false);
     }
   };
 
-  const showErrorAlert = (message: string) => {
-    setAlertConfig({
-      isOpen: true,
-      title: "Gagal Menambah Pengguna",
-      message,
-      type: "error",
-      onConfirm: closeAlert
-    });
+  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "error" as "success" | "info" | "error" });
+
+  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "error") => {
+    setToast({ open: true, title, msg, type });
   };
 
-  const closeAlert = () => {
-    setAlertConfig((prev: any) => ({ ...prev, isOpen: false }));
-  };
-  const isLoading = isMetadataLoading;
+    const isLoading = isMetadataLoading;
 
   if (authLoading || isLoading) {
     return (
@@ -289,14 +283,15 @@ export default function CreateUserPage() {
   return (
     <div className="space-y-6 w-full animate-in fade-in duration-200">
       
-      <AlertModal
-        isOpen={alertConfig.isOpen}
-        title={alertConfig.title}
-        message={alertConfig.message}
-        type={alertConfig.type}
-        onClose={alertConfig.onConfirm || closeAlert}
+      <Toast
+        isOpen={toast.open}
+        title={toast.title}
+        message={toast.msg}
+        type={toast.type}
+        onClose={() => setToast((prev) => ({ ...prev, open: false }))}
       />
 
+      
       <SubpageHeader
         title="Tambah Pengguna Baru"
         subtitle="Daftarkan akun pengguna baru dan petakan peran otorisasi sistem mereka."

@@ -29,7 +29,7 @@ import {
 import { api } from "@/lib/api";
 
 interface SchoolDashboardViewProps {
-  user: any;
+  user: Record<string, any> | null;
   hasRole: (role: string) => boolean;
   hasPermission: (perm: string) => boolean;
   authLoading: boolean;
@@ -72,14 +72,14 @@ export default function SchoolDashboardView({ user, hasRole, hasPermission, auth
           classesRes,
           dashboardRes
         ] = await Promise.all([
-          api.get("/v1/school/academic-years", { params: { per_page: 100 } }),
-          api.get("/v1/school/internship-periods", { params: { per_page: 100 } }),
-          api.get("/v1/school/students", { params: { per_page: 1000 } }),
-          api.get("/v1/school/companies", { params: { per_page: 1000 } }),
-          api.get("/v1/school/placements", { params: { per_page: 1000 } }),
-          api.get("/v1/school/supervisors", { params: { per_page: 200 } }),
-          api.get("/v1/school/majors", { params: { per_page: 100 } }),
-          api.get("/v1/school/classes", { params: { per_page: 1000 } }),
+          api.get("/v1/school/academic-years", { params: { per_page: 10 } }),
+          api.get("/v1/school/internship-periods", { params: { per_page: 10 } }),
+          api.get("/v1/school/students", { params: { per_page: 10 } }),
+          api.get("/v1/school/companies", { params: { per_page: 10 } }),
+          api.get("/v1/school/placements", { params: { per_page: 10 } }),
+          api.get("/v1/school/supervisors", { params: { per_page: 10 } }),
+          api.get("/v1/school/majors", { params: { per_page: 10 } }),
+          api.get("/v1/school/classes", { params: { per_page: 10 } }),
           api.get("/v1/dashboard")
         ]);
 
@@ -120,7 +120,7 @@ export default function SchoolDashboardView({ user, hasRole, hasPermission, auth
           const fetchCountSafe = async (status: string) => {
             try {
               const res = await api.get("/v1/school/reports/daily-reports", {
-                params: { ...journalFilters, report_status: status, per_page: 15 }
+                params: { ...journalFilters, report_status: status, per_page: 10 }
               });
               return res.data?.data?.meta?.total || res.data?.meta?.total || res.data?.total || 0;
             } catch (err) {

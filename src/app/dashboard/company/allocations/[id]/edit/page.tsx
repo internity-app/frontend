@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
-import AlertModal from "@/components/ui/AlertModal";
+import SubpageHeader from "@/components/ui/SubpageHeader";
 import { api } from "@/lib/api";
 import { ArrowLeft, Save, UserCheck, Calendar, ShieldAlert, MapPin, User, Clock, AlertCircle } from "lucide-react";
 
@@ -87,7 +87,7 @@ export default function EditAllocationPage() {
         if ((!data?.student || !data?.internship_period) && companyId) {
           try {
             const listRes = await api.get("/v1/school/placements", {
-              params: { per_page: 100, company_id: companyId }
+              params: { per_page: 10, company_id: companyId }
             });
             const list = listRes.data?.data || listRes.data || [];
             const found = list.find((item: any) => item.id === placementId);
@@ -126,8 +126,8 @@ export default function EditAllocationPage() {
         const [detailRes, activeAllocRes, branchesRes, supervisorsRes] = await Promise.all([
           api.get(`/v1/school/companies/${companyId}`),
           api.get("/v1/company/allocations", { params: { page: 1, status: "Active", company_id: companyId } }),
-          api.get("/v1/company/branches", { params: { per_page: 100, company_id: companyId } }),
-          api.get("/v1/company/supervisors", { params: { per_page: 100, company_id: companyId } })
+          api.get("/v1/company/branches", { params: { per_page: 10, company_id: companyId } }),
+          api.get("/v1/company/supervisors", { params: { per_page: 10, company_id: companyId } })
         ]);
 
         if (!isMounted) return;
@@ -158,7 +158,7 @@ export default function EditAllocationPage() {
     const fetchSchedules = async () => {
       try {
         const res = await api.get("/v1/company/work-schedules", {
-          params: { per_page: 100, company_branch_id: Number(branchId) }
+          params: { per_page: 10, company_branch_id: Number(branchId) }
         });
         if (isMounted) {
           setSchedules(res.data?.data || res.data || []);
@@ -175,28 +175,28 @@ export default function EditAllocationPage() {
     setToast({ open: true, title, msg, type });
   };
 
-  const showErrorAlert = (title: string, message: string) => {
-    setAlertConfig({
-      isOpen: true,
-      title,
-      message,
-      type: "error",
-      onConfirm: () => setAlertConfig((prev: any) => ({ ...prev, isOpen: false }))
-    });
-  };
+
 
   const [isSaving, setIsSaving] = useState(false);
+  const isSavingRef = useRef(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSavingRef.current) return;
+    isSavingRef.current = true;
+    setIsSaving(true);
 
     if (!branchId || !supervisorId || !scheduleId) {
       showToast("Validasi Gagal", "Cabang kantor, pembimbing lapangan, dan shift kerja wajib dipilih.", "error");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
     if (!companyId || !placementId || !placement) {
       showToast("Error", "Data penempatan tidak valid.", "error");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
@@ -207,16 +207,18 @@ export default function EditAllocationPage() {
       const quota = companyDetail?.student_quota || 0;
 
       if (activeCount >= quota) {
-        showErrorAlert(
+        showToast(
           "Kuota Perusahaan Penuh", 
-          `Batas maksimal penempatan aktif untuk perusahaan Anda adalah ${quota} siswa (Saat ini aktif: ${activeCount} siswa). Silakan hubungi Hubin sekolah jika ingin meminta peningkatan kapasitas kuota.`
+          `Batas maksimal penempatan aktif untuk perusahaan Anda adalah ${quota} siswa (Saat ini aktif: ${activeCount} siswa). Silakan hubungi Hubin sekolah jika ingin meminta peningkatan kapasitas kuota.`,
+          "error"
         );
+        isSavingRef.current = false;
+        setIsSaving(false);
         return;
       }
     }
 
     try {
-      setIsSaving(true);
       const payload = {
         company_branch_id: Number(branchId),
         company_supervisor_id: Number(supervisorId),
@@ -236,13 +238,16 @@ export default function EditAllocationPage() {
       
       router.push(isSchoolManagement ? `/dashboard/company/allocations?company_id=${companyId}` : "/dashboard/company/allocations");
     } catch (err: any) {
+                  isSavingRef.current = false;
+      setIsSaving(false);
       console.error("Gagal melakukan alokasi siswa:", err);
       const validationErrors = err.response?.data?.errors;
       const errorText = validationErrors
         ? Object.values(validationErrors).flat().join("\n")
         : (err.response?.data?.message || "Terjadi kesalahan saat mengalokasikan siswa.");
       showToast("Gagal Menyimpan", errorText, "error");
-    } finally {
+
+      isSavingRef.current = false;
       setIsSaving(false);
     }
   };
@@ -308,13 +313,7 @@ export default function EditAllocationPage() {
         duration={3000}
       />
 
-      <AlertModal
-        isOpen={alertConfig.isOpen}
-        title={alertConfig.title}
-        message={alertConfig.message}
-        type={alertConfig.type}
-        onClose={alertConfig.onConfirm}
-      />
+
 
       {/* Back button */}
       <div>

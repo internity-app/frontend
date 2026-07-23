@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { 
@@ -28,6 +29,23 @@ import {
   Pin,
   PinOff
 } from "lucide-react";
+
+
+interface SubMenuItem {
+  name: string;
+  href: string;
+  badge?: string;
+  show?: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean, checkRoleType?: (roleType: string) => boolean) => boolean;
+}
+
+interface MenuItem {
+  name: string;
+  icon?: React.ElementType;
+  href?: string;
+  badge?: string;
+  subItems?: SubMenuItem[];
+  show?: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean, checkRoleType?: (roleType: string) => boolean) => boolean;
+}
 
 interface SidebarProps {
   isOpen: boolean;
@@ -65,7 +83,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
   const isSchoolUser = hasRoleType("school") || hasRole("Pembimbing Sekolah") || hasRole("Wali Kelas") || hasRole("Kaprog/Kaprodi") || hasRole("Hubin") || hasRole("Kepala Sekolah");
 
-  const MENU_CONFIG: any[] = [
+  const MENU_CONFIG: MenuItem[] = [
     {
       name: "Dashboard",
       icon: LayoutDashboard,
@@ -78,22 +96,22 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         {
           name: "Periode & Tahun Ajaran",
           href: "/dashboard/academic-year",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkPerm("academic-years:read"),
+          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("academic-years:read"),
         },
         {
           name: "Jurusan & Kelas",
           href: "/dashboard/major-class",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkPerm("classes:read"),
+          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("classes:read"),
         },
         {
           name: "Template Penilaian Sidang",
           href: "/dashboard/school-assessment-templates",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkPerm("school-assessment-templates:read"),
+          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("school-assessment-templates:read"),
         },
         {
           name: "Template Penilaian Industri",
           href: "/dashboard/company/assessment-templates",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkPerm("industry-assessments:read"),
+          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("industry-assessments:read"),
         }
       ]
     },
@@ -104,12 +122,12 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         {
           name: "Kelola Perusahaan",
           href: "/dashboard/companies",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkPerm("companies:read"),
+          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("companies:read"),
         },
         {
           name: "Penempatan Siswa",
           href: "/dashboard/placements",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkPerm("placements:read"),
+          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("placements:read"),
         },
         {
           name: "Kuesioner Perusahaan",
@@ -126,17 +144,17 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         {
           name: "Profil Perusahaan",
           href: "/dashboard/company/profile",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => checkPerm("company-profile:read"),
+          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => checkPerm("company-profile:read"),
         },
         {
           name: "Cabang & Geofence",
           href: "/dashboard/company/branches",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => checkPerm("company-branches:read"),
+          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => checkPerm("company-branches:read"),
         },
         {
           name: "Shift Kerja",
           href: "/dashboard/company/shifts",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => checkPerm("work-schedules:read"),
+          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => checkPerm("work-schedules:read"),
         },
         {
           name: "Kalender & Libur Cabang",
@@ -145,12 +163,12 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         {
           name: "Kelola Staf",
           href: "/dashboard/company/staffs",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => checkPerm("company-staffs:read"),
+          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => checkPerm("company-staffs:read"),
         },
         {
           name: "Alokasi Siswa",
           href: "/dashboard/company/allocations",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => checkPerm("mentor-allocations:read"),
+          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => checkPerm("mentor-allocations:read"),
         },
         {
           name: "Template Penilaian Industri",
@@ -185,12 +203,12 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         {
           name: "Validasi Jurnal",
           href: "/dashboard/company/validate-journal",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || checkRoleType("company") || isSchoolUser,
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || checkRoleType("company") || checkRoleType("school"),
         },
         {
           name: "Persetujuan Mingguan",
           href: "/dashboard/company/validate-weekly",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || checkRoleType("company") || isSchoolUser,
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || checkRoleType("company") || checkRoleType("school"),
         }
       ]
     },
@@ -201,12 +219,12 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         {
           name: "Rekap Kehadiran",
           href: "/dashboard/reports/attendance",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkPerm("rekap-attendances:read") || checkRole("Hubin") || checkRole("Kaprog/Kaprodi") || checkRole("Wali Kelas") || checkRole("Pembimbing Sekolah"),
+          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("rekap-attendances:read"),
         },
         {
           name: "Rekap Jurnal Harian",
           href: "/dashboard/reports/journal",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkPerm("rekap-daily-reports:read") || checkRole("Hubin") || checkRole("Kaprog/Kaprodi") || checkRole("Wali Kelas") || checkRole("Pembimbing Sekolah"),
+          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("rekap-daily-reports:read"),
         }
       ]
     },
@@ -217,27 +235,27 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         {
           name: "Penilaian Siswa PKL",
           href: "/dashboard/company/assessments",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || isSchoolUser,
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || checkRoleType("school"),
         },
         {
           name: "Penilaian Sidang PKL",
           href: "/dashboard/penilaian/sidang",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkRole("Kaprog/Kaprodi") || checkRole("Pembimbing Sekolah") || checkRole("Guru"),
+          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("sidang-assessments:read"),
         },
         {
           name: "Validasi Sertifikat",
           href: "/dashboard/sertifikat",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkRole("Kepala Sekolah"),
+          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("certificates:read"),
         },
         {
           name: "Rekap Nilai Akhir",
           href: "/dashboard/rekap-nilai",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || isSchoolUser,
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || checkPerm("final-scores:read"),
         },
         {
           name: "Kelulusan & Arsip",
           href: "/dashboard/kelulusan",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkRole("Kepala Sekolah"),
+          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("alumni-archive:read"),
         }
       ]
     },
@@ -248,7 +266,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         {
           name: "Kelola Pengumuman",
           href: "/dashboard/announcements",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkRole("Kepala Sekolah") || checkRole("Hubin") || checkRole("Kaprog/Kaprodi"),
+          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkRole("Kepala Sekolah") || checkRole("Hubin") || checkRole("Kaprog/Kaprodi"),
         }
       ]
     },
@@ -259,7 +277,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         {
           name: "Manajemen Pengguna",
           href: "/dashboard/users",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkPerm("users:read"),
+          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("users:read"),
         }
       ]
     },
@@ -270,12 +288,12 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         {
           name: "Akses Kontrol (RBAC)",
           href: "/dashboard/rbac",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkPerm("rbac:read"),
+          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("rbac:read"),
         },
         {
           name: "Jejak Audit",
           href: "/dashboard/audit-logs",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkPerm("audit-logs:read"),
+          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("audit-logs:read"),
         }
       ]
     }
@@ -369,9 +387,11 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         <div className={`flex flex-col items-center justify-center border-b border-zinc-200 px-4 relative transition-all duration-300 ${
           isCollapsed ? "py-4 md:py-6" : "py-2"
         }`}>
-          <img 
+          <Image 
             src="/InternityLogoTransparant.svg" 
-            alt="Logo" 
+            alt="Logo Internity" 
+            width={96}
+            height={96}
             className={`w-auto transition-all duration-300 ${
               isCollapsed ? "h-12 md:h-8 group-hover/sidebar:md:h-20" : "h-24"
             }`} 

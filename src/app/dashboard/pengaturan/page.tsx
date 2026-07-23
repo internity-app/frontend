@@ -43,6 +43,8 @@ export default function PengaturanPage() {
   // Status flags
   const [isUpdating, setIsUpdating] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const isUpdatingRef = useRef(false);
+  const isUploadingRef = useRef(false);
 
   // Signature States & Handlers
   const [signatureData, setSignatureData] = useState<any>(null);
@@ -71,6 +73,7 @@ export default function PengaturanPage() {
   };
 
   const handleSaveCanvasSignature = async (blob: Blob) => {
+    if (isUpdating) return;
     setIsUpdating(true);
     try {
       const file = new File([blob], "signature_master.png", { type: "image/png" });
@@ -96,6 +99,7 @@ export default function PengaturanPage() {
   };
 
   const handleDeleteSignature = async () => {
+    if (isUpdating) return;
     if (!confirm("Apakah Anda yakin ingin menghapus tanda tangan master Anda?")) return;
 
     setIsUpdating(true);
@@ -137,17 +141,19 @@ export default function PengaturanPage() {
 
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (password && password.length < 8) {
-      showToast("Password Lemah", "Password baru minimal harus terdiri dari 8 karakter.", "error");
-      return;
-    }
+    if (isUpdatingRef.current) return;
 
     if (password && password !== confirmPassword) {
-      showToast("Konfirmasi Salah", "Password baru dan konfirmasi password tidak cocok.", "error");
+      showToast("Password Tidak Cocok", "Konfirmasi password baru tidak sesuai.", "error");
       return;
     }
 
+    if (password && password.length < 8) {
+      showToast("Password Terlalu Pendek", "Password baru minimal 8 karakter.", "error");
+      return;
+    }
+
+    isUpdatingRef.current = true;
     setIsUpdating(true);
     try {
       const payload: any = {
@@ -173,6 +179,7 @@ export default function PengaturanPage() {
         : (err.response?.data?.message || "Gagal mengupdate profil.");
       showToast("Simpan Gagal", errorText, "error");
     } finally {
+      isUpdatingRef.current = false;
       setIsUpdating(false);
     }
   };
@@ -181,11 +188,10 @@ export default function PengaturanPage() {
     fileInputRef.current?.click();
   };
 
-  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-
-    const file = files[0];
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (isUploadingRef.current) return;
+    const file = e.target.files?.[0];
+    if (!file) return;
     
     if (!file.type.startsWith("image/")) {
       showToast("Format Salah", "File harus berupa file gambar (JPG, PNG, atau WEBP).", "error");
@@ -197,6 +203,7 @@ export default function PengaturanPage() {
       return;
     }
 
+    isUploadingRef.current = true;
     setIsUploading(true);
     try {
       const reader = new FileReader();
@@ -207,16 +214,19 @@ export default function PengaturanPage() {
         });
         await refreshProfile();
         showToast("Foto Profil Diperbarui", "Foto profil Anda berhasil diperbarui.", "success");
+        isUploadingRef.current = false;
         setIsUploading(false);
       };
       reader.onerror = () => {
         showToast("Gagal Membaca File", "Terjadi kesalahan saat membaca file gambar.", "error");
+        isUploadingRef.current = false;
         setIsUploading(false);
       };
       reader.readAsDataURL(file);
     } catch (err: any) {
       console.error("Gagal mengunggah avatar:", err);
       showToast("Unggah Gagal", err.response?.data?.message || "Terjadi kesalahan saat menyimpan foto.", "error");
+      isUploadingRef.current = false;
       setIsUploading(false);
     }
   };
@@ -289,7 +299,7 @@ export default function PengaturanPage() {
                 <input 
                   type="file" 
                   ref={fileInputRef} 
-                  onChange={handleAvatarChange} 
+                  onChange={handleAvatarUpload} 
                   className="hidden" 
                   accept="image/jpeg,image/png,image/webp" 
                 />

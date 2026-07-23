@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import React, { useState, useEffect, useRef } from "react";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 
@@ -10,6 +10,7 @@ import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import AlertModal from "@/components/ui/AlertModal";
+import Toast from "@/components/ui/Toast";
 
 import { 
   Plus, 
@@ -25,6 +26,8 @@ import {
 } from "lucide-react";
 
 export default function CompanyAssessmentTemplatesPage() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { user, isLoading: authLoading, hasPermission, hasRole } = useAuth();
   const router = useRouter();
 
@@ -34,6 +37,8 @@ export default function CompanyAssessmentTemplatesPage() {
   const [search, setSearch] = useState("");
 
   // Alert Modal State
+  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "success" as "success" | "info" | "error" });
+  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => setToast({ open: true, title, msg, type });
   const [alertConfig, setAlertConfig] = useState<{
     isOpen: boolean;
     title: string;
@@ -54,6 +59,16 @@ export default function CompanyAssessmentTemplatesPage() {
   const closeAlert = () => {
     setAlertConfig(prev => ({ ...prev, isOpen: false }));
   };
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const msg = sessionStorage.getItem("alert_message_success");
+      if (msg) {
+        showToast("Berhasil", msg, "success");
+        sessionStorage.removeItem("alert_message_success");
+      }
+    }
+  }, []);
 
   // Check Permissions & Roles
   const isSuperAdmin = hasRole("Super Admin");
@@ -110,18 +125,27 @@ export default function CompanyAssessmentTemplatesPage() {
     ? Math.round(totalAspectsCount / templatesList.length)
     : 3;
 
+  const [isDeleting, setIsDeleting] = useState(false);
+  const isDeletingRef = useRef(false);
+
   const handleDelete = (template: any) => {
     showAlert(
       "Konfirmasi Hapus",
       `Apakah Anda yakin ingin menghapus template '${template.name}'?`,
       "warning",
       async () => {
+        if (isDeletingRef.current) return;
+        isDeletingRef.current = true;
+        setIsDeleting(true);
         try {
           await api.delete(`/v1/company/assessment-templates/${template.id}`);
           showAlert("Dihapus", "Template penilaian industri berhasil dihapus.", "success");
           fetchTemplates();
         } catch (err: any) {
           showAlert("Gagal Hapus", err.response?.data?.message || "Gagal menghapus template.", "error");
+        } finally {
+          isDeletingRef.current = false;
+          setIsDeleting(false);
         }
       }
     );
@@ -307,6 +331,7 @@ export default function CompanyAssessmentTemplatesPage() {
       </div>
 
       {/* Alert Modal */}
+      <Toast isOpen={toast.open} title={toast.title} message={toast.msg} type={toast.type} onClose={() => setToast(prev => ({...prev, open: false}))} />
       <AlertModal
         isOpen={alertConfig.isOpen}
         onClose={closeAlert}

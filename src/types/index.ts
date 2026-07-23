@@ -228,3 +228,25 @@ export interface CompanyQuestionnaireResponse {
   submitted_at?: string;
   answers?: CompanyQuestionnaireAnswer[];
 }
+
+// API Envelope & Response Type Standards
+export interface PaginationMeta {
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
+}
+
+export interface ApiEnvelope<T = any> {
+  status: "success" | "error";
+  message?: string;
+  data: T;
+  meta?: PaginationMeta;
+  errors?: Record<string, string[]>;
+}
+
+export interface ApiErrorResponse {
+  status: "error";
+  message: string;
+  errors?: Record<string, string[]>;
+}

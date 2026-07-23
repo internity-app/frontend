@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useRef, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -46,6 +46,7 @@ export default function CreateShiftPage() {
   });
 
   const [branches, setBranches] = useState<any[]>([]);
+  const isSavingRef = useRef(false);
   const [isSaving, setIsSaving] = useState(false);
 
   const [toast, setToast] = useState({ 
@@ -80,7 +81,7 @@ export default function CreateShiftPage() {
 
     const fetchBranches = async () => {
       try {
-        const res = await api.get("/v1/company/branches", { params: { per_page: 100, company_id: companyId } });
+        const res = await api.get("/v1/company/branches", { params: { per_page: 10, company_id: companyId } });
         const list = res.data?.data || res.data || [];
         if (isMounted) {
           setBranches(list);
@@ -89,6 +90,8 @@ export default function CreateShiftPage() {
           }
         }
       } catch (err) {
+      isSavingRef.current = false;
+      setIsSaving(false);
         console.error(err);
       }
     };
@@ -107,31 +110,44 @@ export default function CreateShiftPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSavingRef.current) return;
+    isSavingRef.current = true;
+    setIsSaving(true);
 
     if (!name.trim()) {
       showToast("Validasi Gagal", "Nama shift kerja wajib diisi.", "error");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
     if (!branchId) {
       showToast("Validasi Gagal", "Pilihan kantor cabang wajib diisi.", "error");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
     // Jam Mulai vs Jam Selesai Validations
     if (checkInStart >= checkInEnd) {
       showToast("Validasi Waktu", "Jam mulai check-in harus sebelum jam selesai check-in.", "error");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
     if (checkOutStart >= checkOutEnd) {
       showToast("Validasi Waktu", "Jam mulai check-out harus sebelum jam selesai check-out.", "error");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
     // Toleransi keterlambatan validation
     if (lateAfter < checkInStart || lateAfter > checkInEnd) {
       showToast("Validasi Waktu", "Batas toleransi keterlambatan harus berada di dalam jendela waktu check-in.", "error");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
@@ -158,14 +174,14 @@ export default function CreateShiftPage() {
       
       router.push(isSchoolManagement ? `/dashboard/company/shifts?company_id=${companyId}` : "/dashboard/company/shifts");
     } catch (err: any) {
+      isSavingRef.current = false;
+      setIsSaving(false);
       console.error("Gagal menambahkan shift kerja:", err);
       const validationErrors = err.response?.data?.errors;
       const errorText = validationErrors
         ? Object.values(validationErrors).flat().join("\n")
         : (err.response?.data?.message || "Terjadi kesalahan saat menambahkan shift kerja.");
       showToast("Gagal Menyimpan", errorText, "error");
-    } finally {
-      setIsSaving(false);
     }
   };
 

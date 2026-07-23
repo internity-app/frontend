@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Modal from "@/components/ui/Modal";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
-import AlertModal from "@/components/ui/AlertModal";
+import Toast from "@/components/ui/Toast";
 import { api } from "@/lib/api";
 
 import { 
@@ -36,25 +36,10 @@ export default function CompanyAssessmentsPage() {
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>("");
   const [scoresMap, setScoresMap] = useState<Record<number, number>>({});
 
-  // Alert State
-  const [alertConfig, setAlertConfig] = useState<{
-    isOpen: boolean;
-    title: string;
-    message: string;
-    variant: "success" | "error" | "warning" | "info";
-  }>({
-    isOpen: false,
-    title: "",
-    message: "",
-    variant: "info"
-  });
+  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "success" as "success" | "info" | "error" });
 
-  const showAlert = (title: string, message: string, variant: "success" | "error" | "warning" | "info" = "info") => {
-    setAlertConfig({ isOpen: true, title, message, variant });
-  };
-
-  const closeAlert = () => {
-    setAlertConfig(prev => ({ ...prev, isOpen: false }));
+  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
+    setToast({ open: true, title, msg, type });
   };
 
   // Queries
@@ -69,6 +54,7 @@ export default function CompanyAssessmentsPage() {
 
   const [companyAssessmentsList, setCompanyAssessmentsList] = useState<any[]>([]);
   const [isSubmitPending, setIsSubmitPending] = useState(false);
+  const isSubmitPendingRef = useRef(false);
 
   // 1. Fetch Placements
   const fetchPlacements = async () => {
@@ -77,7 +63,7 @@ export default function CompanyAssessmentsPage() {
       setIsLoadingPlacements(true);
       const params: Record<string, unknown> = {
         page: 1,
-        per_page: 1000,
+        per_page: 10,
         status: "Active"
       };
       if (search.trim()) {
@@ -106,7 +92,7 @@ export default function CompanyAssessmentsPage() {
       setIsLoadingTemplates(true);
       const params: Record<string, unknown> = {
         page: 1,
-        per_page: 1000
+        per_page: 10
       };
       if (companyId) {
         params.company_id = companyId;
@@ -161,23 +147,31 @@ export default function CompanyAssessmentsPage() {
 
   const handleSubmitScore = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedPlacement) return;
+    if (isSubmitPendingRef.current || !selectedPlacement) return;
+    isSubmitPendingRef.current = true;
+    setIsSubmitPending(true);
 
     if (!selectedTemplateId || !selectedTemplate) {
-      showAlert("Validasi Gagal", "Silakan pilih standar template penilaian PKL terlebih dahulu.", "warning");
+      showToast("Validasi Gagal", "Silakan pilih standar template penilaian PKL terlebih dahulu.", "info");
+      isSubmitPendingRef.current = false;
+      setIsSubmitPending(false);
       return;
     }
 
     const items = selectedTemplate.items || [];
     if (items.length === 0) {
-      showAlert("Validasi Gagal", "Template yang dipilih belum memiliki item kriteria aspek.", "warning");
+      showToast("Validasi Gagal", "Template yang dipilih belum memiliki item kriteria aspek.", "info");
+      isSubmitPendingRef.current = false;
+      setIsSubmitPending(false);
       return;
     }
 
     // Check all scores entered
     for (const item of items) {
       if (scoresMap[item.id] === undefined || scoresMap[item.id] === null) {
-        showAlert("Validasi Gagal", `Skor untuk aspek '${item.aspect || item.name}' wajib diisi.`, "warning");
+        showToast("Validasi Gagal", `Skor untuk aspek '${item.aspect || item.name}' wajib diisi.`, "info");
+        isSubmitPendingRef.current = false;
+        setIsSubmitPending(false);
         return;
       }
     }
@@ -192,15 +186,15 @@ export default function CompanyAssessmentsPage() {
     };
 
     try {
-      setIsSubmitPending(true);
       await api.post("/v1/company/assessments", payload);
-      showAlert("Penilaian Berhasil", `Nilai evaluasi PKL untuk ${selectedPlacement.student?.full_name} berhasil disimpan!`, "success");
+      showToast("Penilaian Berhasil", `Nilai evaluasi PKL untuk ${selectedPlacement.student?.full_name} berhasil disimpan!`, "success");
       setSelectedPlacement(null);
       fetchAssessments();
       fetchPlacements();
     } catch (err: any) {
-      showAlert("Gagal Menyimpan", err.response?.data?.message || "Terjadi kesalahan saat menyimpan nilai industri.", "error");
+      showToast("Gagal Menyimpan", err.response?.data?.message || "Terjadi kesalahan saat menyimpan nilai industri.", "error");
     } finally {
+      isSubmitPendingRef.current = false;
       setIsSubmitPending(false);
     }
   };
@@ -217,6 +211,13 @@ export default function CompanyAssessmentsPage() {
 
   return (
     <div className="space-y-6">
+      <Toast
+        isOpen={toast.open}
+        title={toast.title}
+        message={toast.msg}
+        type={toast.type}
+        onClose={() => setToast((prev) => ({ ...prev, open: false }))}
+      />
       {/* Header Info */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-lg border border-zinc-200 shadow-xs">
         <div>
@@ -447,14 +448,6 @@ export default function CompanyAssessmentsPage() {
         </form>
       </Modal>
 
-      {/* Alert Modal */}
-      <AlertModal
-        isOpen={alertConfig.isOpen}
-        onClose={closeAlert}
-        title={alertConfig.title}
-        message={alertConfig.message}
-        type={alertConfig.variant}
-      />
     </div>
   );
 }

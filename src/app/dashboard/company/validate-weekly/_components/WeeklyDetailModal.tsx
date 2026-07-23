@@ -47,10 +47,10 @@ export function WeeklyDetailModal({
       // Fetch daily reports and attendances within the date range
       const [reportsRes, attendancesRes] = await Promise.all([
         api.get("/v1/student/daily-reports", {
-          params: { student_id: studentId, start_date: dateRange.start, end_date: dateRange.end, per_page: 20 },
+          params: { student_id: studentId, start_date: dateRange.start, end_date: dateRange.end, per_page: 10 },
         }),
         api.get("/v1/student/attendance", {
-          params: { student_id: studentId, start_date: dateRange.start, end_date: dateRange.end, per_page: 20 },
+          params: { student_id: studentId, start_date: dateRange.start, end_date: dateRange.end, per_page: 10 },
         }),
       ]);
 

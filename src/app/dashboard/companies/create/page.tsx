@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
-import AlertModal from "@/components/ui/AlertModal";
+import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Building2, Save, X, User, RefreshCw, PlusCircle, CheckCircle2, Eye, EyeOff } from "lucide-react";
 import { api } from "@/lib/api";
@@ -38,14 +38,7 @@ export default function CreateCompanyPage() {
   const [pendingNewUser, setPendingNewUser] = useState<any>(null);
   const [showNewUserPassword, setShowNewUserPassword] = useState(false);
 
-  const [alertConfig, setAlertConfig] = useState<any>({
-    isOpen: false,
-    title: "",
-    message: "",
-    type: "error",
-    onConfirm: () => {}
-  });
-
+  
   const canRead = hasRole("Super Admin") || hasPermission("companies:read");
   const canCreate = hasRole("Super Admin") || hasPermission("companies:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("companies:update");
@@ -75,7 +68,9 @@ export default function CreateCompanyPage() {
       const res = await api.get("/v1/system/users", { params: { per_page: 1000 } });
       setUsersList(res.data?.data || res.data || []);
     } catch (err) {
-      console.error("Gagal mengambil data user:", err);
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
+                  console.error("Gagal mengambil data user:", err);
     } finally {
       setIsUsersLoading(false);
     }
@@ -95,38 +90,41 @@ export default function CreateCompanyPage() {
     return isCompanyRole && !alreadyAssigned;
   });
 
-  const showAlert = (title: string, message: string, type: "error" | "warning" = "error") => {
-    setAlertConfig({
-      isOpen: true,
-      title,
-      message,
-      type,
-      onConfirm: closeAlert
-    });
+  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "error" as "success" | "info" | "error" });
+
+  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "error") => {
+    setToast({ open: true, title, msg, type });
   };
 
-  const closeAlert = () => {
-    setAlertConfig((prev: any) => ({ ...prev, isOpen: false }));
-  };
-
+  
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const isSubmittingRef = useRef(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
+    setIsSubmitting(true);
 
     if (!name.trim()) {
-      showAlert("Validasi Gagal", "Nama perusahaan wajib diisi.");
+      showToast("Validasi Gagal", "Nama perusahaan wajib diisi.", "info");
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
       return;
     }
 
     if (studentQuota < 0) {
-      showAlert("Validasi Gagal", "Kuota penerimaan siswa minimal adalah 0.");
+      showToast("Validasi Gagal", "Kuota penerimaan siswa minimal adalah 0.", "info");
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
       return;
     }
 
     // Form Validation for Company
     if (!selectedUserId) {
-      showAlert("Validasi Gagal", "Silakan pilih atau buat akun Admin Perusahaan terlebih dahulu.");
+      showToast("Validasi Gagal", "Silakan pilih atau buat akun Admin Perusahaan terlebih dahulu.", "info");
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
       return;
     }
 
@@ -155,7 +153,9 @@ export default function CreateCompanyPage() {
           const rolesRes = await api.get("/v1/system/assignable-roles");
           rolesData = rolesRes.data?.data || rolesRes.data || [];
         } catch (e) {
-          const fallbackRes = await api.get("/v1/system/roles");
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
+                      const fallbackRes = await api.get("/v1/system/roles");
           rolesData = fallbackRes.data?.data || fallbackRes.data || [];
         }
         const targetRole = rolesData.find((r: any) => r.name === "Admin Perusahaan") || 
@@ -187,20 +187,24 @@ export default function CreateCompanyPage() {
             position: contactPosition.trim() || "Supervisor Pusat"
           });
         } catch (err: any) {
-          console.warn("Supervisor assignment warning:", err);
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
+                      console.warn("Supervisor assignment warning:", err);
         }
       }
 
       sessionStorage.setItem("alert_message_success", `Mitra perusahaan '${name.trim()}' berhasil didaftarkan!`);
       router.push("/dashboard/companies");
     } catch (err: any) {
-      console.error("Failed to create company:", err);
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
+                  console.error("Failed to create company:", err);
       const validationErrors = err.response?.data?.errors;
       const errorText = validationErrors 
         ? Object.values(validationErrors).flat().join("\n") 
         : (err.response?.data?.message || "Terjadi kesalahan saat menyimpan data.");
-      showAlert("Gagal Registrasi", errorText);
-    } finally {
+      showToast("Gagal Registrasi", errorText, "error");
+      isSubmittingRef.current = false;
       setIsSubmitting(false);
     }
   };
@@ -208,7 +212,7 @@ export default function CreateCompanyPage() {
   const handleCreateNewUser = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newUserFullName || !newUserEmail || !newUserUsername || !newUserPassword) {
-      showAlert("Validasi Gagal", "Lengkapi semua field wajib.");
+      showToast("Validasi Gagal", "Lengkapi semua field wajib.", "info");
       return;
     }
 
@@ -224,13 +228,7 @@ export default function CreateCompanyPage() {
     setSelectedUserId("pending");
     setIsUserModalOpen(false);
 
-    setAlertConfig({
-      isOpen: true,
-      title: "Konfigurasi Berhasil",
-      message: `Akun baru '${newUserFullName.trim()}' dikonfigurasi. Akun ini akan dibuat secara otomatis setelah mitra perusahaan didaftarkan.`,
-      type: "success",
-      onConfirm: closeAlert
-    });
+    showToast("Konfigurasi Berhasil", `Akun baru '${newUserFullName.trim()}' dikonfigurasi. Akun ini akan dibuat secara otomatis setelah mitra perusahaan didaftarkan.`, "success");
   };
 
   if (authLoading || isUsersLoading) {
@@ -243,15 +241,15 @@ export default function CreateCompanyPage() {
 
   return (
     <div className="space-y-6 w-full animate-in fade-in duration-200">
-      
-      <AlertModal
-        isOpen={alertConfig.isOpen}
-        title={alertConfig.title}
-        message={alertConfig.message}
-        type={alertConfig.type}
-        onClose={closeAlert}
+      <Toast
+        isOpen={toast.open}
+        title={toast.title}
+        message={toast.msg}
+        type={toast.type}
+        onClose={() => setToast((prev) => ({ ...prev, open: false }))}
       />
-
+      
+      
       <SubpageHeader
         title="Registrasi Kemitraan Baru"
         subtitle="Daftarkan profil dunia usaha & dunia industri (DUDI) beserta personil narahubung dari perwakilan industri."

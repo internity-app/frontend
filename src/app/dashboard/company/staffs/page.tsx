@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -118,7 +118,7 @@ export default function CompanyStaffsPage() {
   // ==========================================
   //  MANUAL FETCHING STATE
   // ==========================================
-  const [staffResult, setStaffResult] = useState<any>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 15 } });
+  const [staffResult, setStaffResult] = useState<any>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } });
   const [isStaffLoading, setIsStaffLoading] = useState(true);
 
   const fetchStaffs = async () => {
@@ -132,7 +132,7 @@ export default function CompanyStaffsPage() {
       const res = await api.get("/v1/company/supervisors", { params });
       setStaffResult({
         data: res.data?.data?.data || res.data?.data || [],
-        pagination: res.data?.data || res.data || { current_page: 1, last_page: 1, total: 0, per_page: 15 }
+        pagination: res.data?.data || res.data || { current_page: 1, last_page: 1, total: 0, per_page: 10 }
       });
     } catch (err) {
       console.error(err);
@@ -160,6 +160,9 @@ export default function CompanyStaffsPage() {
     router.push(isSchoolManagement ? `/dashboard/company/staffs/${staff.id}/edit?company_id=${companyId}` : `/dashboard/company/staffs/${staff.id}/edit`);
   };
 
+  const [isDeleting, setIsDeleting] = useState(false);
+  const isDeletingRef = useRef(false);
+
   const handleDeleteStaff = (targetStaff: any) => {
     setAlertConfig({
       isOpen: true,
@@ -170,6 +173,9 @@ export default function CompanyStaffsPage() {
       confirmText: "Hapus Staf",
       cancelText: "Batal",
       onConfirm: async () => {
+        if (isDeletingRef.current) return;
+        isDeletingRef.current = true;
+        setIsDeleting(true);
         closeAlert();
         try {
           await api.delete(`/v1/company/supervisors/${targetStaff.id}`);
@@ -182,6 +188,9 @@ export default function CompanyStaffsPage() {
             err.response?.data?.message || "Tidak dapat menghapus staf ini karena masih mendampingi penempatan PKL aktif siswa.", 
             "error"
           );
+        } finally {
+          isDeletingRef.current = false;
+          setIsDeleting(false);
         }
       }
     });

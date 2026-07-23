@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -164,7 +166,7 @@ export default function LoginPage() {
         
         <div className="relative hidden flex-col justify-between bg-zinc-900 p-16 text-white md:flex overflow-hidden">
           <div className="z-10 flex items-center gap-3">
-            <img src="/InternityLogoWhiteBG.svg" alt="Logo" className="h-10 w-auto rounded-md" />
+            <Image src="/InternityLogoWhiteBG.svg" alt="Logo" width={160} height={40} className="h-10 w-auto rounded-md" />
             <span className="text-xl font-bold tracking-tight text-zinc-50">Internity</span>
           </div>
 

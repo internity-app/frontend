@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { 
   Megaphone, 
   Briefcase, 
@@ -28,6 +28,8 @@ import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 
 export default function AnnouncementsPage() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
@@ -41,12 +43,27 @@ export default function AnnouncementsPage() {
   // Modal & Toast States
   const [deleteId, setDeleteId] = useState<number | string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const isDeletingRef = useRef(false);
   const [toast, setToast] = useState({
     open: false,
     title: "",
     msg: "",
     type: "success" as "success" | "info" | "error"
   });
+
+  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
+    setToast({ open: true, title, msg, type });
+  };
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const msg = sessionStorage.getItem("alert_message_success");
+      if (msg) {
+        showToast("Berhasil", msg, "success");
+        sessionStorage.removeItem("alert_message_success");
+      }
+    }
+  }, []);
 
   const canRead = hasRole("Super Admin") || hasPermission("announcements:read");
   const canCreate = hasRole("Super Admin") || hasPermission("announcements:create");
@@ -71,7 +88,7 @@ export default function AnnouncementsPage() {
   // ==========================================
   const [announcementsData, setAnnouncementsData] = useState<any>({
     data: [],
-    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 15 }
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 }
   });
   const [isQueryLoading, setIsQueryLoading] = useState(true);
 
@@ -107,10 +124,11 @@ export default function AnnouncementsPage() {
   }, [page, filterType, debouncedSearch, authLoading, canRead, canCreate, canUpdate]);
 
   const announcements = announcementsData?.data || [];
-  const pagination = announcementsData?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: 15 };
+  const pagination = announcementsData?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: 10 };
 
   const handleDeleteConfirm = async () => {
-    if (!deleteId) return;
+    if (isDeletingRef.current || !deleteId) return;
+    isDeletingRef.current = true;
     setIsDeleting(true);
     try {
       await api.delete(`/v1/school/announcements/${deleteId}`);
@@ -130,6 +148,7 @@ export default function AnnouncementsPage() {
         type: "error"
       });
     } finally {
+      isDeletingRef.current = false;
       setIsDeleting(false);
       setDeleteId(null);
     }

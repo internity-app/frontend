@@ -1,13 +1,14 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { useLayout } from "@/context/LayoutContext";
 import { RoleAdmin, PermissionGroup } from "@/types";
 import { useAuth } from "@/context/AuthContext";
 import Button from "@/components/ui/Button";
-import AlertModal from "@/components/ui/AlertModal";
+import Toast from "@/components/ui/Toast";
+import SubpageHeader from "@/components/ui/SubpageHeader";
 import { 
   Key, 
   Save, 
@@ -85,13 +86,7 @@ export default function RoleDetailPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
 
-  const [alertConfig, setAlertConfig] = useState<any>({
-    isOpen: false,
-    title: "",
-    message: "",
-    type: "error"
-  });
-
+  
   const canRead = hasRole("Super Admin") || hasPermission("rbac:read");
   const canCreate = hasRole("Super Admin") || hasPermission("rbac:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("rbac:update");
@@ -217,8 +212,16 @@ export default function RoleDetailPage() {
   };
 
   // Simpan perubahan hak akses peran ke backend
+  const isSavingRef = useRef(false);
+  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "error" as "success" | "info" | "error" });
+
+  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "error") => {
+    setToast({ open: true, title, msg, type });
+  };
+
   const handleSavePermissions = async () => {
-    if (!roleId) return;
+    if (isSavingRef.current || !roleId) return;
+    isSavingRef.current = true;
     setIsSaving(true);
 
     try {
@@ -230,25 +233,13 @@ export default function RoleDetailPage() {
       router.push("/dashboard/rbac");
     } catch (err) {
       console.error("Failed to sync permissions:", err);
-      showErrorAlert("Gagal memperbarui hak akses. Silakan coba kembali.");
-    } finally {
+      showToast("Operasi Gagal", "Gagal memperbarui hak akses. Silakan coba kembali.", "error");
+      isSavingRef.current = false;
       setIsSaving(false);
     }
   };
 
-  const showErrorAlert = (message: string) => {
-    setAlertConfig({
-      isOpen: true,
-      title: "Operasi Gagal",
-      message,
-      type: "error"
-    });
-  };
-
-  const closeAlert = () => {
-    setAlertConfig((prev: any) => ({ ...prev, isOpen: false }));
-  };
-
+  
   const isLoading = isRolesLoading || isPermsLoading || isActiveLoading;
 
   if (authLoading) {
@@ -262,14 +253,15 @@ export default function RoleDetailPage() {
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       
-      <AlertModal
-        isOpen={alertConfig.isOpen}
-        title={alertConfig.title}
-        message={alertConfig.message}
-        type={alertConfig.type}
-        onClose={closeAlert}
+      <Toast
+        isOpen={toast.open}
+        title={toast.title}
+        message={toast.msg}
+        type={toast.type}
+        onClose={() => setToast((prev) => ({ ...prev, open: false }))}
       />
 
+      
       <div className="flex items-center gap-4 bg-white border border-zinc-200 p-5 rounded-lg shadow-sm">
         <button
           onClick={() => router.push("/dashboard/rbac")}

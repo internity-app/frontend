@@ -98,7 +98,7 @@ export default function ClassDetailPage() {
         setClassError(null);
         let found = null;
         try {
-          const res = await api.get("/v1/school/classes", { params: { per_page: 1000 } });
+          const res = await api.get("/v1/school/classes", { params: { per_page: 10 } });
           const classes = res.data?.data?.data || res.data?.data || [];
           found = classes.find((c: { id: number | string }) => String(c.id) === String(classId));
         } catch (e) {

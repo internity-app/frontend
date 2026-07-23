@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useRef, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -29,6 +29,7 @@ export default function CreateStaffPage() {
   // Queries & Options
   const [branches, setBranches] = useState<any[]>([]);
   const [availableUsers, setAvailableUsers] = useState<any[]>([]);
+  const isSavingRef = useRef(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isLoadingUsers, setIsLoadingUsers] = useState(true);
 
@@ -82,8 +83,8 @@ export default function CreateStaffPage() {
       try {
         setIsLoadingUsers(true);
         const [branchesRes, supervisorsRes] = await Promise.all([
-          api.get("/v1/company/branches", { params: { per_page: 100, company_id: companyId } }),
-          api.get("/v1/company/supervisors", { params: { per_page: 100, company_id: companyId } })
+          api.get("/v1/company/branches", { params: { per_page: 10, company_id: companyId } }),
+          api.get("/v1/company/supervisors", { params: { per_page: 10, company_id: companyId } })
         ]);
 
         if (isMounted) {
@@ -102,7 +103,7 @@ export default function CreateStaffPage() {
           setAvailableUsers(options);
         }
       } catch (err) {
-        console.error("Gagal mengambil data pembimbing perusahaan:", err);
+console.error("Gagal mengambil data pembimbing perusahaan:", err);
       } finally {
         if (isMounted) {
           setIsLoadingUsers(false);
@@ -120,8 +121,13 @@ export default function CreateStaffPage() {
 
   const handleCreateNewUserSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSavingRef.current) return;
+    isSavingRef.current = true;
+    setIsSaving(true);
     if (!newFullName.trim() || !newEmail.trim() || !newUsername.trim() || !newPassword) {
       showToast("Validasi Gagal", "Semua field wajib diisi.", "error");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
@@ -132,7 +138,9 @@ export default function CreateStaffPage() {
         const rolesRes = await api.get("/v1/system/assignable-roles");
         rolesData = rolesRes.data?.data || rolesRes.data || [];
       } catch (e) {
-        const fallbackRes = await api.get("/v1/system/roles");
+                  isSavingRef.current = false;
+      setIsSaving(false);
+const fallbackRes = await api.get("/v1/system/roles");
         rolesData = fallbackRes.data?.data || fallbackRes.data || [];
       }
       const targetRole = rolesData.find((r: any) => r.name === "Pembimbing Perusahaan") || 
@@ -171,7 +179,9 @@ export default function CreateStaffPage() {
         setNewPassword("");
       }
     } catch (err: any) {
-      console.error("Failed to create supervisor user:", err);
+                  isSavingRef.current = false;
+      setIsSaving(false);
+console.error("Failed to create supervisor user:", err);
       const validationErrors = err.response?.data?.errors;
       const errorText = validationErrors 
         ? Object.values(validationErrors).flat().join("\n") 
@@ -184,31 +194,40 @@ export default function CreateStaffPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSavingRef.current) return;
+    isSavingRef.current = true;
+    setIsSaving(true);
 
     if (!selectedUserId) {
       showToast("Validasi Gagal", "Silakan pilih User Pengguna terlebih dahulu.", "error");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
     if (!companyId) {
       showToast("Error", "ID perusahaan tidak ditemukan.", "error");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
     const finalPosition = positionSelect === "Lainnya" ? customPosition.trim() : positionSelect;
     if (positionSelect === "Lainnya" && !customPosition.trim()) {
       showToast("Validasi Gagal", "Nama jabatan manual wajib diisi.", "error");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
     if (selectedBranchIds.length === 0) {
       showToast("Validasi Gagal", "Pembimbing Perusahaan wajib ditugaskan ke minimal satu cabang kantor.", "error");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
     try {
-      setIsSaving(true);
-      
       await api.post("/v1/company/supervisors", {
         company_id: Number(companyId),
         user_id: Number(selectedUserId),
@@ -222,13 +241,15 @@ export default function CreateStaffPage() {
       
       router.push(isSchoolManagement ? `/dashboard/company/staffs?company_id=${companyId}` : "/dashboard/company/staffs");
     } catch (err: any) {
+                  isSavingRef.current = false;
+      setIsSaving(false);
       console.error("Gagal menugaskan staf:", err);
       const validationErrors = err.response?.data?.errors;
       const errorText = validationErrors
         ? Object.values(validationErrors).flat().join("\n")
         : (err.response?.data?.message || "Terjadi kesalahan saat menugaskan staf.");
       showToast("Gagal Menyimpan", errorText, "error");
-    } finally {
+      isSavingRef.current = false;
       setIsSaving(false);
     }
   };

@@ -5,7 +5,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { 
   Table, 
   TableHeader, 
@@ -31,6 +31,8 @@ import AuditLogTable from "./_components/AuditLogTable";
 import LoginHistoryTable from "./_components/LoginHistoryTable";
 
 export default function AuditLogsPage() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();

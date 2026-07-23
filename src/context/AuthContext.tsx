@@ -1,8 +1,8 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { User } from "@/types";
-import { api } from "@/lib/api";
+import { api, ensureTokenRefreshed } from "@/lib/api";
 
 interface AuthContextType {
   user: User | null;
@@ -75,6 +75,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     async function syncProfile() {
       try {
+        // Ensure token refreshed using shared promise
+        try {
+          await ensureTokenRefreshed();
+        } catch {
+          // Boot refresh failed (not logged in / cookie expired) -> stop immediately
+          setUser(null);
+          if (typeof window !== "undefined") {
+            const { clearAccessToken } = await import("@/lib/authToken");
+            clearAccessToken();
+          }
+          setIsLoading(false);
+          return;
+        }
+
         const response = await api.get("/v1/user");
         let userData = response.data as User;
         userData = await fetchPermissionsForUser(userData);
@@ -88,10 +102,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (isRestricted) {
           await api.post("/v1/auth/logout").catch(() => {});
           setUser(null);
-          localStorage.removeItem("user");
-          localStorage.removeItem("access_token");
-          sessionStorage.removeItem("user");
-          sessionStorage.removeItem("access_token");
+          if (typeof window !== "undefined") {
+            const { clearAccessToken } = await import("@/lib/authToken");
+            clearAccessToken();
+          }
         } else {
           setUser(userData);
           if (typeof window !== "undefined") {
@@ -100,10 +114,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       } catch (err) {
         setUser(null);
-        localStorage.removeItem("user");
-        localStorage.removeItem("access_token");
-        sessionStorage.removeItem("user");
-        sessionStorage.removeItem("access_token");
+        if (typeof window !== "undefined") {
+          const { clearAccessToken } = await import("@/lib/authToken");
+          clearAccessToken();
+        }
       } finally {
         setIsLoading(false);
       }
@@ -151,25 +165,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       throw new Error("ROLE_RESTRICTED");
     }
 
-    // Simpan pilihan remember me
-    localStorage.setItem("remember_me", rememberMe ? "true" : "false");
-
     setUser(userData);
-    localStorage.setItem("user", JSON.stringify(userData));
+    if (typeof window !== "undefined") {
+      localStorage.setItem("user", JSON.stringify(userData));
+      document.cookie = "auth_session=true; path=/; SameSite=Lax";
+    }
   };
 
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const isLoggingOutRef = useRef(false);
+
   const logout = async () => {
+    if (isLoggingOutRef.current) return;
+    isLoggingOutRef.current = true;
+    setIsLoggingOut(true);
     try {
       await api.post("/v1/auth/logout");
     } catch (err) {
       console.error("Logout request failed:", err);
     } finally {
+      isLoggingOutRef.current = false;
+      setIsLoggingOut(false);
       setUser(null);
-      localStorage.removeItem("user");
-      localStorage.removeItem("access_token");
-      sessionStorage.removeItem("user");
-      sessionStorage.removeItem("access_token");
-      localStorage.removeItem("remember_me");
+      const { clearAccessToken } = await import("@/lib/authToken");
+      clearAccessToken();
       if (typeof window !== "undefined") {
         sessionStorage.setItem("show_logout_toast", "true");
       }
@@ -293,20 +312,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return false;
   };
 
+  const contextValue = useMemo(
+    () => ({
+      user,
+      isAuthenticated: !!user,
+      isLoading,
+      login,
+      logout,
+      hasPermission,
+      hasRole,
+      hasRoleType,
+      refreshProfile,
+    }),
+    [user, isLoading]
+  );
+
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        isAuthenticated: !!user,
-        isLoading,
-        login,
-        logout,
-        hasPermission,
-        hasRole,
-        hasRoleType,
-        refreshProfile,
-      }}
-    >
+    <AuthContext.Provider value={contextValue}>
       {children}
     </AuthContext.Provider>
   );

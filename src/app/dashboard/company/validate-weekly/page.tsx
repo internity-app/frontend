@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import { api } from "@/lib/api";
 
@@ -50,6 +50,8 @@ import {
 } from "lucide-react";
 
 export default function ValidateWeeklyPage() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { user, hasRole, hasPermission, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
@@ -108,7 +110,7 @@ export default function ValidateWeeklyPage() {
 
   const [approvalsData, setApprovalsData] = useState<any>({
     data: [],
-    meta: { current_page: 1, last_page: 1, total: 0, per_page: 15 }
+    meta: { current_page: 1, last_page: 1, total: 0, per_page: 10 }
   });
   const [isApprovalsLoading, setIsApprovalsLoading] = useState(true);
 
@@ -121,8 +123,8 @@ export default function ValidateWeeklyPage() {
       try {
         setIsPlacementsLoading(true);
         const [majorsRes, classesRes] = await Promise.all([
-          api.get("/v1/school/majors", { params: { per_page: 100 } }),
-          api.get("/v1/school/classes", { params: { per_page: 500 } })
+          api.get("/v1/school/majors", { params: { per_page: 10 } }),
+          api.get("/v1/school/classes", { params: { per_page: 10 } })
         ]);
 
         if (!isMounted) return;
@@ -133,13 +135,13 @@ export default function ValidateWeeklyPage() {
         if (isCompanyUser) {
           if (userCompanyId) {
             const res = await api.get("/v1/company/allocations", {
-              params: { status: "Active", per_page: 1000, company_id: userCompanyId }
+              params: { status: "Active", per_page: 10, company_id: userCompanyId }
             });
             if (isMounted) setCompanyPlacements(res.data?.data || res.data || []);
           }
         } else {
           const res = await api.get("/v1/school/placements", {
-            params: { status: "Active", per_page: 1000 }
+            params: { status: "Active", per_page: 10 }
           });
           if (isMounted) setSchoolPlacements(res.data?.data || res.data || []);
         }
@@ -188,7 +190,7 @@ export default function ValidateWeeklyPage() {
       setIsApprovalsLoading(true);
       const params: any = {
         page: currentPage,
-        per_page: 15
+        per_page: 10
       };
       if (selectedClassId) params.class_id = selectedClassId;
       if (selectedMajorId) params.major_id = selectedMajorId;
@@ -202,7 +204,7 @@ export default function ValidateWeeklyPage() {
       
       const responseData = res.data?.data || res.data || {};
       const data = responseData.data || [];
-      const meta = responseData.meta || { current_page: 1, last_page: 1, total: 0, per_page: 15 };
+      const meta = responseData.meta || { current_page: 1, last_page: 1, total: 0, per_page: 10 };
       setApprovalsData({ data, meta });
     } catch (err) {
       console.error(err);

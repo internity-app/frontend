@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
-import AlertModal from "@/components/ui/AlertModal";
+import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { api } from "@/lib/api";
 import { Building2, Save, X, User, RefreshCw, PlusCircle, CheckCircle2, Eye, EyeOff } from "lucide-react";
@@ -40,14 +40,7 @@ export default function EditCompanyPage() {
   const [newUserPhone, setNewUserPhone] = useState("");
   const [showNewUserPassword, setShowNewUserPassword] = useState(false);
 
-  const [alertConfig, setAlertConfig] = useState<any>({
-    isOpen: false,
-    title: "",
-    message: "",
-    type: "error",
-    onConfirm: () => {}
-  });
-
+  
   const [isSupervisorLoading, setIsSupervisorLoading] = useState(false);
   const [isDetailLoading, setIsDetailLoading] = useState(true);
   const [isError, setIsError] = useState(false);
@@ -160,42 +153,44 @@ export default function EditCompanyPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const showAlert = (title: string, message: string, type: "error" | "warning" = "error") => {
-    setAlertConfig({
-      isOpen: true,
-      title,
-      message,
-      type,
-      onConfirm: closeAlert
-    });
+  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "error" as "success" | "info" | "error" });
+
+  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "error") => {
+    setToast({ open: true, title, msg, type });
   };
 
-  const closeAlert = () => {
-    setAlertConfig((prev: any) => ({ ...prev, isOpen: false }));
-  };
-
+  
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const isSubmittingRef = useRef(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
+    setIsSubmitting(true);
 
     if (!name.trim()) {
-      showAlert("Validasi Gagal", "Nama perusahaan wajib diisi.");
+      showToast("Validasi Gagal", "Nama perusahaan wajib diisi.", "info");
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
       return;
     }
 
     if (studentQuota < 0) {
-      showAlert("Validasi Gagal", "Kuota penerimaan siswa minimal adalah 0.");
+      showToast("Validasi Gagal", "Kuota penerimaan siswa minimal adalah 0.", "info");
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
       return;
     }
 
     if (!selectedUserId) {
-      showAlert("Validasi Gagal", "Silakan pilih atau buat akun Admin Perusahaan terlebih dahulu.");
+      showToast("Validasi Gagal", "Silakan pilih atau buat akun Admin Perusahaan terlebih dahulu.", "info");
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
       return;
     }
 
     try {
-      setIsSubmitting(true);
       const companyPayload = {
         name: name.trim(),
         description: description.trim() || null,
@@ -228,13 +223,15 @@ export default function EditCompanyPage() {
       sessionStorage.setItem("alert_message_success", "Data kemitraan perusahaan dan kontak berhasil diperbarui!");
       router.push("/dashboard/companies");
     } catch (err: any) {
-      console.error("Failed to update company:", err);
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
+                  console.error("Failed to update company:", err);
       const validationErrors = err.response?.data?.errors;
       const errorText = validationErrors 
         ? Object.values(validationErrors).flat().join("\n") 
         : (err.response?.data?.message || "Terjadi kesalahan saat memperbarui data.");
-      showAlert("Gagal Update", errorText);
-    } finally {
+      showToast("Gagal Update", errorText, "error");
+      isSubmittingRef.current = false;
       setIsSubmitting(false);
     }
   };
@@ -242,7 +239,7 @@ export default function EditCompanyPage() {
   const handleCreateNewUser = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newUserFullName || !newUserEmail || !newUserUsername || !newUserPassword) {
-      showAlert("Validasi Gagal", "Lengkapi semua field wajib.");
+      showToast("Validasi Gagal", "Lengkapi semua field wajib.", "info");
       return;
     }
 
@@ -253,7 +250,9 @@ export default function EditCompanyPage() {
         const rolesRes = await api.get("/v1/system/assignable-roles");
         rolesData = rolesRes.data?.data || rolesRes.data || [];
       } catch (e) {
-        const fallbackRes = await api.get("/v1/system/roles");
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
+                    const fallbackRes = await api.get("/v1/system/roles");
         rolesData = fallbackRes.data?.data || fallbackRes.data || [];
       }
       const targetRole = rolesData.find((r: any) => r.name === "Admin Perusahaan") || 
@@ -287,20 +286,16 @@ export default function EditCompanyPage() {
 
       if (createdUser && createdUser.id) {
         setSelectedUserId(createdUser.id.toString());
-        setAlertConfig({
-          isOpen: true,
-          title: "Berhasil",
-          message: "Akun Admin Perusahaan berhasil dibuat dan telah dipilih.",
-          type: "success",
-          onConfirm: closeAlert
-        });
+        showToast("Berhasil", "Akun Admin Perusahaan berhasil dibuat dan telah dipilih.", "success");
       }
     } catch (err: any) {
-      const validationErrors = err.response?.data?.errors;
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
+                  const validationErrors = err.response?.data?.errors;
       const errorText = validationErrors 
         ? Object.values(validationErrors).flat().join("\n") 
         : (err.response?.data?.message || "Gagal mendaftarkan akun.");
-      showAlert("Gagal Membuat Akun", errorText);
+      showToast("Gagal Membuat Akun", errorText, "error");
     } finally {
       setIsCreatingUser(false);
     }
@@ -329,14 +324,15 @@ export default function EditCompanyPage() {
   return (
     <div className="space-y-6 w-full animate-in fade-in duration-200">
       
-      <AlertModal
-        isOpen={alertConfig.isOpen}
-        title={alertConfig.title}
-        message={alertConfig.message}
-        type={alertConfig.type}
-        onClose={closeAlert}
+      <Toast
+        isOpen={toast.open}
+        title={toast.title}
+        message={toast.msg}
+        type={toast.type}
+        onClose={() => setToast((prev) => ({ ...prev, open: false }))}
       />
 
+      
       <SubpageHeader
         title={`Sunting Kemitraan: ${companyDetail.name}`}
         subtitle="Ubah informasi profil instansi/mitra industri, kuota penempatan, status kerjasama, serta personil kontak."

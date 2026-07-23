@@ -23,3 +23,89 @@ export function getStorageUrl(path?: string | null): string {
   
   return `/${storagePath}`;
 }
+
+/**
+ * Helper terpusat untuk memformat tanggal ke format lokal Indonesia (misal: 12 Jan 2026).
+ */
+export function formatDate(dateString?: string | null): string {
+  if (!dateString) return "-";
+  return new Date(dateString).toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  });
+}
+
+/**
+ * Alias helper untuk tanggal bergabung pengguna (created_at).
+ */
+export function formatJoinedDate(dateString?: string | null): string {
+  return formatDate(dateString);
+}
+
+/**
+ * Helper terpusat untuk kategorisasi peran pengguna RBAC.
+ */
+export function getRoleCategory(roleName: string): string {
+  const name = roleName.toLowerCase();
+  if (name === "siswa") return "siswa";
+  if (["kepala sekolah", "kepsek", "hubin", "kaprog", "kaprog/kaprodi", "wali kelas", "pembimbing sekolah"].includes(name)) {
+    return "sekolah";
+  }
+  if (["admin perusahaan", "pembimbing lapangan", "pembimbing perusahaan"].includes(name)) {
+    return "perusahaan";
+  }
+  if (name === "orang tua" || name === "orangtua") {
+    return "orang_tua";
+  }
+  return name;
+}
+
+/**
+ * Helper terpusat penyaring pesan error API dari backend Laravel.
+ * Mengisolasi error mentah SQL/500 dan mengembalikan kalimat ramah pengguna.
+ */
+export function getErrorMessage(err: unknown, fallbackMessage = "Terjadi kesalahan pada sistem."): string {
+  if (!err) return fallbackMessage;
+
+  const anyErr = err as any;
+
+  if (anyErr.name === "CanceledError" || anyErr.code === "ERR_CANCELED") {
+    return "";
+  }
+
+  const responseData = anyErr.response?.data;
+
+  // 1. Validasi 422 Laravel Response
+  if (responseData?.errors && typeof responseData.errors === "object") {
+    const firstKey = Object.keys(responseData.errors)[0];
+    if (firstKey && Array.isArray(responseData.errors[firstKey]) && responseData.errors[firstKey].length > 0) {
+      return responseData.errors[firstKey][0];
+    }
+  }
+
+  // 2. Message string dari backend
+  if (responseData?.message && typeof responseData.message === "string") {
+    const msg = responseData.message;
+    if (msg.includes("SQLSTATE") || msg.includes("Integrity constraint") || msg.includes("Exception in")) {
+      return "Terjadi kendala pada database server. Silakan hubungi administrator.";
+    }
+    if (msg.toLowerCase() === "unauthenticated.") {
+      return "Sesi Anda telah berakhir. Silakan login kembali.";
+    }
+    if (msg.toLowerCase() === "unauthorized." || msg.toLowerCase() === "this action is unauthorized.") {
+      return "Anda tidak memiliki izin untuk melakukan tindakan ini.";
+    }
+    return msg;
+  }
+
+  // 3. Fallback Error Message
+  if (anyErr.message && typeof anyErr.message === "string") {
+    if (anyErr.message === "Network Error") {
+      return "Tidak dapat terhubung ke server. Periksa koneksi internet Anda.";
+    }
+    return anyErr.message;
+  }
+
+  return fallbackMessage;
+}

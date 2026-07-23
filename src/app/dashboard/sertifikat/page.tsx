@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import Toast from "@/components/ui/Toast";
 import SearchInput from "@/components/ui/SearchInput";
@@ -22,9 +22,11 @@ import {
 import { getStorageUrl } from "@/lib/utils";
 import { api } from "@/lib/api";
 
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 
 export default function SertifikatPage() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { user: currentUser, hasRole, hasPermission, isLoading: authLoading } = useAuth();
   const router = useRouter();
 
@@ -76,7 +78,7 @@ export default function SertifikatPage() {
     try {
       setIsLoadingCerts(true);
       const params: Record<string, unknown> = {
-        per_page: 15
+        per_page: 10
       };
       if (page > 1) params.page = page;
       if (search.trim()) params.search = search.trim();
@@ -110,7 +112,7 @@ export default function SertifikatPage() {
     try {
       setIsLoadingPlacements(true);
       const res = await api.get("/v1/school/placements", {
-        params: { page: 1, per_page: 1000, status: "Active" }
+        params: { page: 1, per_page: 10, status: "Active" }
       });
       setPlacementsRes({
         data: res.data?.data?.data || res.data?.data || []
@@ -200,9 +202,15 @@ export default function SertifikatPage() {
     }
   };
 
+  const [isDeleting, setIsDeleting] = useState(false);
+  const isDeletingRef = useRef(false);
+
   const handleDeleteCertificate = async (certId: number) => {
+    if (isDeletingRef.current) return;
     if (!confirm("Apakah Anda yakin ingin menghapus/membatalkan sertifikat ini? Tindakan ini tidak dapat dibatalkan.")) return;
 
+    isDeletingRef.current = true;
+    setIsDeleting(true);
     try {
       await api.delete(`/v1/school/certificates/${certId}`);
       setToast({
@@ -221,6 +229,9 @@ export default function SertifikatPage() {
         message: errMsg,
         type: "error"
       });
+    } finally {
+      isDeletingRef.current = false;
+      setIsDeleting(false);
     }
   };
 

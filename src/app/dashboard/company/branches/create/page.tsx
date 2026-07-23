@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useRef, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -32,6 +32,7 @@ export default function CreateBranchPage() {
   const [radius, setRadius] = useState<number | "">("");
   const [holidayPolicy, setHolidayPolicy] = useState("AllHolidays");
 
+  const isSavingRef = useRef(false);
   const [isSaving, setIsSaving] = useState(false);
 
   const [toast, setToast] = useState({ 
@@ -65,19 +66,28 @@ export default function CreateBranchPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSavingRef.current) return;
+    isSavingRef.current = true;
+    setIsSaving(true);
 
     if (!name.trim()) {
       showToast("Validasi Gagal", "Nama kantor cabang wajib diisi.", "error");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
     if (!address.trim()) {
       showToast("Validasi Gagal", "Alamat lengkap wajib diisi.", "error");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
     if (!companyId) {
       showToast("Error", "ID perusahaan tidak ditemukan.", "error");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
@@ -103,14 +113,14 @@ export default function CreateBranchPage() {
       
       router.push(isSchoolManagement ? `/dashboard/company/branches?company_id=${companyId}` : "/dashboard/company/branches");
     } catch (err: any) {
+      isSavingRef.current = false;
+      setIsSaving(false);
       console.error("Gagal mendaftarkan cabang:", err);
       const validationErrors = err.response?.data?.errors;
       const errorText = validationErrors
         ? Object.values(validationErrors).flat().join("\n")
         : (err.response?.data?.message || "Terjadi kesalahan saat mendaftarkan cabang.");
       showToast("Gagal Menyimpan", errorText, "error");
-    } finally {
-      setIsSaving(false);
     }
   };
 

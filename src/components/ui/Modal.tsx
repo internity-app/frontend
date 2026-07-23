@@ -10,6 +10,7 @@ interface ModalProps {
   children: React.ReactNode;
   size?: "sm" | "md" | "lg" | "xl" | "2xl";
   closeOnClickOutside?: boolean;
+  isSubmitting?: boolean;
   className?: string;
 }
 
@@ -28,6 +29,7 @@ export default function Modal({
   children,
   size = "lg",
   closeOnClickOutside = true,
+  isSubmitting = false,
   className = "",
 }: ModalProps) {
   // Prevent body scroll when modal is open
@@ -45,7 +47,7 @@ export default function Modal({
   if (!isOpen) return null;
 
   const handleBackdropClick = () => {
-    if (closeOnClickOutside) {
+    if (closeOnClickOutside && !isSubmitting) {
       onClose();
     }
   };
@@ -64,8 +66,9 @@ export default function Modal({
         <div className="flex items-center justify-between border-b border-zinc-100 pb-4">
           <h3 className="text-lg md:text-xl font-bold text-zinc-950 tracking-tight">{title}</h3>
           <button 
-            onClick={onClose}
-            className="rounded-md p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 transition cursor-pointer"
+            onClick={() => !isSubmitting && onClose()}
+            disabled={isSubmitting}
+            className="rounded-md p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 transition cursor-pointer disabled:opacity-50"
           >
             <X size={18} />
           </button>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { X, CheckCircle2, ShieldCheck, PenTool, AlertTriangle, Loader2 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import SignaturePad from "@/components/ui/SignaturePad";
@@ -28,6 +28,7 @@ export function WeeklyVerifyModal({
   const [useMasterSignature, setUseMasterSignature] = useState(true);
   const [signatureFile, setSignatureFile] = useState<File | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const isSubmittingRef = useRef(false);
 
   if (!isOpen || !selectedApproval) return null;
 
@@ -35,18 +36,23 @@ export function WeeklyVerifyModal({
   const student = selectedApproval.placement?.student?.user || {};
 
   const handleVerifySubmit = async () => {
+    if (isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
+    setIsSubmitting(true);
+
     try {
       let finalSignatureFile: File | null = null;
 
       if (!useMasterSignature) {
         if (!signatureFile) {
           showToast("Peringatan", "Silakan klik 'Simpan Tanda Tangan' pada Pad terlebih dahulu untuk merekam paraf.", "error");
+          isSubmittingRef.current = false;
+          setIsSubmitting(false);
           return;
         }
         finalSignatureFile = signatureFile;
       }
 
-      setIsSubmitting(true);
       if (finalSignatureFile) {
         const formData = new FormData();
         formData.append("signature_file", finalSignatureFile);
@@ -59,14 +65,15 @@ export function WeeklyVerifyModal({
         await api.post(`/v1/student/weekly-approvals/${selectedApproval.id}/sign`, {});
       }
 
-      showToast("Berhasil", "Jurnal mingguan berhasil divalidasi dan ditandatangani.", "success");
+      showToast("Berhasil", "Laporan mingguan berhasil ditandatangani dan disetujui.", "success");
       onSuccess();
       onClose();
     } catch (err: any) {
       console.error(err);
-      const msg = err.response?.data?.message || "Gagal memvalidasi jurnal mingguan.";
-      showToast("Gagal Validasi", msg, "error");
+      const msg = err.response?.data?.message || "Terjadi kesalahan saat menandatangani laporan mingguan.";
+      showToast("Gagal", msg, "error");
     } finally {
+      isSubmittingRef.current = false;
       setIsSubmitting(false);
     }
   };

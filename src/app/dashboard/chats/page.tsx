@@ -66,6 +66,8 @@ export default function ChatsPage() {
 
   const [isCreating, setIsCreating] = useState(false);
   const [isSendingMessage, setIsSendingMessage] = useState(false);
+  const isCreatingRef = useRef(false);
+  const isSendingMessageRef = useRef(false);
   
   // Scroll reference for chat feed
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -90,7 +92,7 @@ export default function ChatsPage() {
     if (authLoading || !currentUser) return;
     try {
       const res = await api.get("/v1/chats/rooms", {
-        params: { page: 1, per_page: 100 },
+        params: { page: 1, per_page: 10 },
       });
       const responseData = res.data?.data || res.data || {};
       const data: ChatRoom[] = responseData.data || [];
@@ -113,7 +115,7 @@ export default function ChatsPage() {
     if (!roomId) return;
     try {
       const res = await api.get(`/v1/chats/rooms/${roomId}/messages`, {
-        params: { page: 1, per_page: 50 },
+        params: { page: 1, per_page: 10 },
       });
       const responseData = res.data?.data || res.data || {};
       const data: ChatMessage[] = responseData.data || [];
@@ -163,8 +165,8 @@ export default function ChatsPage() {
       try {
         setIsLoadingUsers(true);
         const [usersRes, placementsRes] = await Promise.all([
-          api.get("/v1/system/users", { params: { per_page: 1000 } }),
-          api.get("/v1/school/placements", { params: { page: 1, per_page: 1000 } })
+          api.get("/v1/system/users", { params: { per_page: 10 } }),
+          api.get("/v1/school/placements", { params: { page: 1, per_page: 10 } })
         ]);
         if (!isMounted) return;
         setAllUsers(usersRes.data?.data || usersRes.data || []);
@@ -347,8 +349,11 @@ export default function ChatsPage() {
 
   // Start new private room chat
   const handleStartChat = async (recipientId: number) => {
+    if (isCreatingRef.current) return;
+    isCreatingRef.current = true;
+    setIsCreating(true);
+
     try {
-      setIsCreating(true);
       const res = await api.post("/v1/chats/rooms/private", {
         recipient_id: recipientId,
       });
@@ -361,6 +366,7 @@ export default function ChatsPage() {
       console.error(err);
       alert("Gagal membuat percakapan.");
     } finally {
+      isCreatingRef.current = false;
       setIsCreating(false);
     }
   };
@@ -385,38 +391,39 @@ export default function ChatsPage() {
   // Send message submit
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeRoomId) return;
+    if (isSendingMessageRef.current || !activeRoomId) return;
     if (!messageText.trim() && !selectedFile) return;
+
+    isSendingMessageRef.current = true;
+    setIsSendingMessage(true);
 
     const formData = new FormData();
     if (messageText.trim()) {
       formData.append("message", messageText.trim());
     }
     if (selectedFile) {
-      formData.append("attachment_file", selectedFile);
+      formData.append("attachment", selectedFile);
     }
 
-    // Clear inputs locally first for speed
-    const prevText = messageText;
-    const prevFile = selectedFile;
-    setMessageText("");
-    setSelectedFile(null);
-
     try {
-      setIsSendingMessage(true);
       await api.post(`/v1/chats/rooms/${activeRoomId}/messages`, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
       });
+
+      setMessageText("");
+      setSelectedFile(null);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
       fetchMessages(activeRoomId);
       fetchRooms();
     } catch (err) {
       console.error(err);
-      setMessageText(prevText);
-      setSelectedFile(prevFile);
-      alert("Gagal mengirim pesan. Silakan coba lagi.");
+      alert("Gagal mengirim pesan.");
     } finally {
+      isSendingMessageRef.current = false;
       setIsSendingMessage(false);
     }
   };

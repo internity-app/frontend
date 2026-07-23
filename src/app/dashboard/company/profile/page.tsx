@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -21,6 +21,7 @@ export default function CompanyProfilePage() {
   const [company, setCompany] = useState<any>(null);
   const [isCompanyLoading, setIsCompanyLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const isSavingRef = useRef(false);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -53,20 +54,19 @@ export default function CompanyProfilePage() {
 
   // Fetch company detail
   const fetchCompanyDetail = async () => {
-    if (authLoading || !companyId) return;
+    if (!companyId || authLoading) return;
     try {
       setIsCompanyLoading(true);
       const res = await api.get(`/v1/school/companies/${companyId}`);
-      const data = res.data?.data || res.data;
-      setCompany(data);
-      if (data) {
-        setName(data.name || "");
-        setEmail(data.email || "");
-        setWebsite(data.website || "");
-        setQuota(data.student_quota !== undefined ? data.student_quota : "");
-      }
+      const comp = res.data?.data || res.data || {};
+      setCompany(comp);
+      setName(comp.name || "");
+      setEmail(comp.email || "");
+      setWebsite(comp.website || "");
+      setQuota(comp.student_quota !== undefined && comp.student_quota !== null ? comp.student_quota : "");
     } catch (err) {
-      console.error("Gagal memuat detail perusahaan:", err);
+      console.error("Gagal mengambil profil perusahaan:", err);
+      showToast("Error", "Gagal memuat profil perusahaan.", "error");
     } finally {
       setIsCompanyLoading(false);
     }
@@ -82,19 +82,25 @@ export default function CompanyProfilePage() {
 
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSavingRef.current) return;
+    isSavingRef.current = true;
+    setIsSaving(true);
 
     if (!name.trim()) {
       showToast("Validasi Gagal", "Nama perusahaan wajib diisi.", "error");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
     if (!companyId) {
       showToast("Error", "ID perusahaan tidak terasosiasi dengan akun Anda.", "error");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
     try {
-      setIsSaving(true);
       const payload = {
         name: name.trim(),
         email: email.trim() || null,
@@ -113,6 +119,7 @@ export default function CompanyProfilePage() {
         : (err.response?.data?.message || "Terjadi kesalahan saat menyimpan data.");
       showToast("Gagal Menyimpan", errorText, "error");
     } finally {
+      isSavingRef.current = false;
       setIsSaving(false);
     }
   };

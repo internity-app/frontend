@@ -1,16 +1,15 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useRef, useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
-import { useAlertModal } from "@/hooks/useAlertModal";
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import AlertModal from "@/components/ui/AlertModal";
+import Toast from "@/components/ui/Toast";
 
 import { 
   HelpCircle, 
@@ -33,13 +32,19 @@ interface QuestionInput {
 export default function CreateCompanyQuestionnairePage() {
   const { user, isLoading: authLoading, hasPermission, hasRole } = useAuth();
   const router = useRouter();
-  const { alertConfig, showAlert, closeAlert } = useAlertModal();
-
+  
   const isSuperAdmin = useMemo(() => hasRole("Super Admin"), [hasRole]);
   const canCreate = isSuperAdmin || hasPermission("questionnaires:create");
 
   // Companies (for Super Admin)
   const [companiesList, setCompaniesList] = useState<any[]>([]);
+  const isSubmittingRef = useRef(false);
+  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "error" as "success" | "info" | "error" });
+
+  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "error") => {
+    setToast({ open: true, title, msg, type });
+  };
+
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -48,7 +53,7 @@ export default function CreateCompanyQuestionnairePage() {
 
     const fetchCompanies = async () => {
       try {
-        const res = await api.get("/v1/school/companies", { params: { per_page: 1000 } });
+        const res = await api.get("/v1/school/companies", { params: { per_page: 10 } });
         if (isMounted) {
           setCompaniesList(res.data?.data?.data || res.data?.data || []);
         }
@@ -81,7 +86,9 @@ export default function CreateCompanyQuestionnairePage() {
 
   const handleRemoveQuestion = (index: number) => {
     if (questions.length === 1) {
-      showAlert({ title: "Peringatan", message: "Minimal harus ada 1 butir pertanyaan.", variant: "warning" });
+      showToast("Peringatan", "Minimal harus ada 1 butir pertanyaan.", "error");
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
       return;
     }
     setQuestions(prev => prev.filter((_, i) => i !== index));
@@ -125,27 +132,38 @@ export default function CreateCompanyQuestionnairePage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
+    setIsSubmitting(true);
     if (!title.trim()) {
-      showAlert({ title: "Validasi Gagal", message: "Judul kuesioner tidak boleh kosong.", variant: "warning" });
+      showToast("Validasi Gagal", "Judul kuesioner tidak boleh kosong.", "error");
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
       return;
     }
 
     if (isSuperAdmin && !selectedCompanyId) {
-      showAlert({ title: "Validasi Gagal", message: "Super Admin wajib memilih Perusahaan Mitra tujuan.", variant: "warning" });
+      showToast("Validasi Gagal", "Super Admin wajib memilih Perusahaan Mitra tujuan.", "error");
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
       return;
     }
 
     // Validate questions
     for (let i = 0; i < questions.length; i++) {
       if (!questions[i].question_text.trim()) {
-        showAlert({ title: "Validasi Gagal", message: `Teks pertanyaan #${i + 1} belum diisi.`, variant: "warning" });
-        return;
+        showToast("Validasi Gagal", `Teks pertanyaan #${i + 1} belum diisi.`, "error");
+        isSubmittingRef.current = false;
+      setIsSubmitting(false);
+      return;
       }
       if (questions[i].type === "Options") {
         const validOpts = (questions[i].options || []).filter(o => o.trim().length > 0);
         if (validOpts.length < 2) {
-          showAlert({ title: "Validasi Gagal", message: `Pertanyaan #${i + 1} tipe pilihan ganda minimal harus memiliki 2 opsi.`, variant: "warning" });
-          return;
+          showToast("Validasi Gagal", `Pertanyaan #${i + 1} tipe pilihan ganda minimal harus memiliki 2 opsi.`, "error");
+          isSubmittingRef.current = false;
+      setIsSubmitting(false);
+      return;
         }
       }
     }
@@ -165,19 +183,13 @@ export default function CreateCompanyQuestionnairePage() {
       };
 
       await api.post("/v1/company/questionnaires", payload);
-      showAlert({
-        title: "Berhasil",
-        message: "Formulir kuesioner perusahaan berhasil dibuat.",
-        variant: "success",
-        onConfirm: () => {
-          router.push("/dashboard/company/questionnaires");
-        }
-      });
+      sessionStorage.setItem("alert_message_success", `Formulir kuesioner '${title.trim()}' berhasil dibuat.`);
+      router.push("/dashboard/company/questionnaires");
     } catch (err: any) {
-      const errMsg = err?.response?.data?.message || err?.message || "Gagal membuat kuesioner.";
-      showAlert({ title: "Gagal Simpan", message: errMsg, variant: "danger" });
-    } finally {
+      isSubmittingRef.current = false;
       setIsSubmitting(false);
+      const errMsg = err?.response?.data?.message || err?.message || "Gagal membuat kuesioner.";
+      showToast("Gagal Simpan", errMsg, "error");
     }
   };
 
@@ -197,17 +209,14 @@ export default function CreateCompanyQuestionnairePage() {
 
   return (
     <div className="w-full space-y-6">
-      <AlertModal
-        isOpen={alertConfig.isOpen}
-        title={alertConfig.title}
-        message={alertConfig.message}
-        type={alertConfig.variant === "danger" ? "error" : alertConfig.variant}
-        showCancel={alertConfig.showCancel}
-        confirmText={alertConfig.confirmText}
-        cancelText={alertConfig.cancelText}
-        onClose={closeAlert}
-        onConfirm={alertConfig.onConfirm}
+      <Toast
+        isOpen={toast.open}
+        title={toast.title}
+        message={toast.msg}
+        type={toast.type}
+        onClose={() => setToast((prev) => ({ ...prev, open: false }))}
       />
+
 
       <SubpageHeader
         title="Tambah Kuesioner Perusahaan"

@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import React, { useState, useEffect, useRef } from "react";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
@@ -9,6 +9,7 @@ import Select from "@/components/ui/Select";
 import StatCard from "@/components/ui/StatCard";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import AlertModal from "@/components/ui/AlertModal";
+import Toast from "@/components/ui/Toast";
 import { api } from "@/lib/api";
 
 import { 
@@ -25,6 +26,8 @@ import {
 } from "lucide-react";
 
 export default function SchoolAssessmentTemplatesPage() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { isLoading: authLoading, hasPermission, hasRole } = useAuth();
   const router = useRouter();
 
@@ -35,6 +38,8 @@ export default function SchoolAssessmentTemplatesPage() {
   const [selectedMajorFilter, setSelectedMajorFilter] = useState("");
 
   // Alert Modal State
+  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "success" as "success" | "info" | "error" });
+  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => setToast({ open: true, title, msg, type });
   const [alertConfig, setAlertConfig] = useState<{
     isOpen: boolean;
     title: string;
@@ -56,6 +61,16 @@ export default function SchoolAssessmentTemplatesPage() {
     setAlertConfig(prev => ({ ...prev, isOpen: false }));
   };
 
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const msg = sessionStorage.getItem("alert_message_success");
+      if (msg) {
+        showToast("Berhasil", msg, "success");
+        sessionStorage.removeItem("alert_message_success");
+      }
+    }
+  }, []);
+
   // Queries & Mutations
   const canRead = hasRole("Super Admin") || hasPermission("school-assessment-templates:read");
   const canCreate = hasRole("Super Admin") || hasPermission("school-assessment-templates:create");
@@ -72,7 +87,7 @@ export default function SchoolAssessmentTemplatesPage() {
     let isMounted = true;
     const fetchMajors = async () => {
       try {
-        const res = await api.get("/v1/school/majors", { params: { per_page: 100 } });
+        const res = await api.get("/v1/school/majors", { params: { per_page: 10 } });
         if (isMounted) {
           setMajorsList(res.data?.data?.data || res.data?.data || []);
         }
@@ -127,18 +142,27 @@ export default function SchoolAssessmentTemplatesPage() {
     ? Math.round(templatesList.reduce((acc: number, t: any) => acc + (t.items?.length || 0), 0) / templatesList.length)
     : 3;
 
+  const [isDeleting, setIsDeleting] = useState(false);
+  const isDeletingRef = useRef(false);
+
   const handleDelete = (template: any) => {
     showAlert(
       "Konfirmasi Hapus",
       `Apakah Anda yakin ingin menghapus template '${template.name}'?`,
       "warning",
       async () => {
+        if (isDeletingRef.current) return;
+        isDeletingRef.current = true;
+        setIsDeleting(true);
         try {
           await api.delete(`/v1/school/assessment-templates/${template.id}`);
           showAlert("Dihapus", "Template penilaian sidang berhasil dihapus.", "success");
           fetchTemplates();
         } catch (err: any) {
           showAlert("Gagal Hapus", err.response?.data?.message || "Gagal menghapus template.", "error");
+        } finally {
+          isDeletingRef.current = false;
+          setIsDeleting(false);
         }
       }
     );
@@ -334,6 +358,7 @@ export default function SchoolAssessmentTemplatesPage() {
       </div>
 
       {/* Alert Modal */}
+      <Toast isOpen={toast.open} title={toast.title} message={toast.msg} type={toast.type} onClose={() => setToast(prev => ({...prev, open: false}))} />
       <AlertModal
         isOpen={alertConfig.isOpen}
         onClose={closeAlert}

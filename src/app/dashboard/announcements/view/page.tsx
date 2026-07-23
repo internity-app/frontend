@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { 
   Megaphone, 
   Calendar, 
@@ -23,6 +23,8 @@ import Badge from "@/components/ui/Badge";
 import Toast from "@/components/ui/Toast";
 
 export default function ViewAnnouncementsPage() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
@@ -51,7 +53,7 @@ export default function ViewAnnouncementsPage() {
   // Fetch Announcements via manual useEffect
   const [announcementsData, setAnnouncementsData] = useState<any>({
     data: [],
-    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 15 }
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 }
   });
   const [isQueryLoading, setIsQueryLoading] = useState(true);
 
@@ -62,7 +64,7 @@ export default function ViewAnnouncementsPage() {
     const fetchAnnouncements = async () => {
       try {
         setIsQueryLoading(true);
-        const params: Record<string, unknown> = { page, per_page: 15 };
+        const params: Record<string, unknown> = { page, per_page: 10 };
         if (filterType) params.type = filterType;
         if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
 
@@ -70,7 +72,7 @@ export default function ViewAnnouncementsPage() {
         if (isMounted) {
           setAnnouncementsData({
             data: res.data?.data?.data || res.data?.data || [],
-            pagination: res.data?.data || res.data || { current_page: 1, last_page: 1, total: 0, per_page: 15 }
+            pagination: res.data?.data || res.data || { current_page: 1, last_page: 1, total: 0, per_page: 10 }
           });
         }
       } catch (err) {
@@ -85,7 +87,7 @@ export default function ViewAnnouncementsPage() {
   }, [page, filterType, debouncedSearch, authLoading]);
 
   const announcements = announcementsData?.data || [];
-  const pagination = announcementsData?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: 15 };
+  const pagination = announcementsData?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: 10 };
 
   const handlePageChange = (newPage: number) => {
     if (newPage >= 1 && newPage <= pagination.last_page) {

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Modal from "@/components/ui/Modal";
@@ -25,6 +25,7 @@ export function AcademicYearFormModal({
   const [name, setName] = useState("");
   const [isActive, setIsActive] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const isSubmittingRef = useRef(false);
 
   useEffect(() => {
     if (initialData) {
@@ -40,13 +41,18 @@ export function AcademicYearFormModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
+    setIsSubmitting(true);
+
     if (!name.trim()) {
       showToast("Peringatan", "Nama tahun ajaran wajib diisi", "error");
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
       return;
     }
 
     try {
-      setIsSubmitting(true);
       const payload = {
         name: name.trim(),
         is_active: isActive,
@@ -67,6 +73,7 @@ export function AcademicYearFormModal({
       const msg = err.response?.data?.message || "Terjadi kesalahan saat memproses data.";
       showToast("Gagal", msg, "error");
     } finally {
+      isSubmittingRef.current = false;
       setIsSubmitting(false);
     }
   };
@@ -77,6 +84,7 @@ export function AcademicYearFormModal({
       onClose={onClose}
       title={initialData ? "Edit Tahun Ajaran" : "Tambah Tahun Ajaran"}
       size="md"
+      isSubmitting={isSubmitting}
     >
       <form onSubmit={handleSubmit}>
         <div className="space-y-4">

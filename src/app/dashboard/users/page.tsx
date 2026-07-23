@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
+import axios from "axios";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
@@ -12,6 +13,8 @@ import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
+import UserDetailModal from "./_components/UserDetailModal";
+import { formatJoinedDate } from "@/lib/utils";
 import { 
   Table, 
   TableHeader, 
@@ -35,6 +38,8 @@ import {
 } from "lucide-react";
 
 export default function UsersPage() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
@@ -138,8 +143,7 @@ export default function UsersPage() {
 
   const roles = rolesData;
 
-  // 2. Fetch Users on parameters change
-  const fetchUsers = async () => {
+  const fetchUsers = async (signal?: AbortSignal) => {
     if (authLoading) return;
     try {
       setIsUsersLoading(true);
@@ -150,7 +154,7 @@ export default function UsersPage() {
       if (filterRoleId) {
         params.role_id = filterRoleId;
       }
-      const res = await api.get("/v1/system/users", { params });
+      const res = await api.get("/v1/system/users", { params, signal });
       setUsersResult({
         data: res.data?.data || [],
         pagination: {
@@ -160,7 +164,8 @@ export default function UsersPage() {
           per_page: res.data?.per_page || perPage
         }
       });
-    } catch (err) {
+    } catch (err: any) {
+      if (axios.isCancel(err)) return;
       console.error(err);
     } finally {
       setIsUsersLoading(false);
@@ -168,7 +173,11 @@ export default function UsersPage() {
   };
 
   useEffect(() => {
-    fetchUsers();
+    const controller = new AbortController();
+    fetchUsers(controller.signal);
+    return () => {
+      controller.abort();
+    };
   }, [currentPage, perPage, debouncedSearch, filterRoleId, authLoading]);
 
   const usersList = usersResult.data;
@@ -178,6 +187,9 @@ export default function UsersPage() {
     router.push(`/dashboard/users/${targetUser.id}/edit`);
   };
 
+  const [isDeleting, setIsDeleting] = useState(false);
+  const isDeletingRef = useRef(false);
+
   const handleDeleteUser = (targetUser: any) => {
     setAlertConfig({
       isOpen: true,
@@ -186,6 +198,9 @@ export default function UsersPage() {
       type: "warning",
       showCancel: true,
       onConfirm: async () => {
+        if (isDeletingRef.current) return;
+        isDeletingRef.current = true;
+        setIsDeleting(true);
         try {
           await api.delete(`/v1/system/users/${targetUser.id}`);
           showToast("Pengguna Dihapus", "Akun pengguna berhasil dinonaktifkan.", "success");
@@ -195,21 +210,11 @@ export default function UsersPage() {
           const errorMsg = err.response?.data?.message || "Gagal menghapus pengguna dari sistem.";
           showToast("Gagal Menonaktifkan", errorMsg, "error");
         } finally {
+          isDeletingRef.current = false;
+          setIsDeleting(false);
           closeAlert();
         }
       }
-    });
-  };
-
-  const formatJoinedDate = (dateStr?: string) => {
-    if (!dateStr) return "-";
-    const date = new Date(dateStr);
-    return date.toLocaleString("id-ID", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit"
     });
   };
 
@@ -461,6 +466,7 @@ export default function UsersPage() {
                             onClick={() => setSelectedUserDetail(u)}
                             className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
                             title="Detail User"
+                            aria-label={`Detail pengguna ${u.full_name}`}
                           >
                             <Eye size={13} />
                           </button>
@@ -469,6 +475,7 @@ export default function UsersPage() {
                               onClick={() => handleEditUser(u)}
                               className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
                               title="Edit User"
+                              aria-label={`Edit pengguna ${u.full_name}`}
                             >
                               <Edit2 size={13} />
                             </button>
@@ -478,6 +485,7 @@ export default function UsersPage() {
                               onClick={() => handleDeleteUser(u)}
                               className="p-1.5 rounded-md bg-red-50 text-red-600 border border-red-100 hover:bg-red-100 hover:text-red-700 transition cursor-pointer"
                               title="Hapus User"
+                              aria-label={`Hapus pengguna ${u.full_name}`}
                             >
                               <Trash2 size={13} />
                             </button>
@@ -504,143 +512,10 @@ export default function UsersPage() {
       </div>
 
       {/* User Detail Modal */}
-      {selectedUserDetail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/40 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-lg bg-white rounded-lg border border-zinc-200 shadow-xl overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200 bg-zinc-50">
-              <h2 className="text-base font-bold text-zinc-950">Detail Pengguna Sistem</h2>
-              <button 
-                onClick={() => setSelectedUserDetail(null)}
-                className="text-zinc-400 hover:text-zinc-800 transition cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <div className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
-              <div className="flex items-center gap-4 border-b border-zinc-100 pb-4">
-                {selectedUserDetail.avatar ? (
-                  <img src={selectedUserDetail.avatar} className="h-16 w-16 rounded-full border border-zinc-200 object-cover" />
-                ) : (
-                  <div className="h-16 w-16 rounded-full bg-zinc-100 border border-zinc-200 text-zinc-700 flex items-center justify-center font-bold text-lg select-none">
-                    {getInitials(selectedUserDetail.full_name)}
-                  </div>
-                )}
-                <div>
-                  <h3 className="text-lg font-bold text-zinc-950">{selectedUserDetail.full_name}</h3>
-                  <span className="text-sm text-zinc-500 font-mono">@{selectedUserDetail.username}</span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-y-3.5 gap-x-4 text-sm">
-                <div>
-                  <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Email</span>
-                  <span className="font-semibold text-zinc-800 font-mono truncate block" title={selectedUserDetail.email}>{selectedUserDetail.email}</span>
-                </div>
-                <div>
-                  <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Nomor Telepon</span>
-                  <span className="font-semibold text-zinc-800">{selectedUserDetail.phone_number || "-"}</span>
-                </div>
-                <div>
-                  <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Status Akun</span>
-                  <span className={`inline-flex items-center rounded-full px-2 py-0.5 mt-0.5 text-xs font-bold border ${
-                    selectedUserDetail.is_active 
-                      ? "bg-emerald-100/60 text-emerald-800 border-emerald-200" 
-                      : "bg-zinc-100 text-zinc-500 border-zinc-200"
-                  }`}>
-                    {selectedUserDetail.is_active ? "Aktif" : "Nonaktif"}
-                  </span>
-                </div>
-                <div>
-                  <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Tanggal Terdaftar</span>
-                  <span className="font-semibold text-zinc-800">{formatJoinedDate(selectedUserDetail.created_at)}</span>
-                </div>
-                <div className="col-span-2">
-                  <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Daftar Peran (Roles)</span>
-                  <div className="flex flex-wrap gap-1 mt-1">
-                    {selectedUserDetail.roles?.map((rName: string) => (
-                      <span key={rName} className="inline-flex items-center rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-xs font-bold text-zinc-700">
-                        {rName}
-                      </span>
-                    )) || "-"}
-                  </div>
-                </div>
-
-                {selectedUserDetail.profile && (
-                  <div className="col-span-2 border-t border-zinc-100 pt-3.5 mt-1 space-y-3">
-                    <span className="block text-xs font-bold text-zinc-500 uppercase tracking-wider">Informasi Profil Sekolah ({selectedUserDetail.profile.type})</span>
-                    <div className="grid grid-cols-2 gap-3 text-sm">
-                      {selectedUserDetail.profile.nis && (
-                        <div>
-                          <span className="block text-xs font-bold text-zinc-400">NIS (Nomor Induk Siswa)</span>
-                          <span className="font-semibold text-zinc-800 font-mono">{selectedUserDetail.profile.nis}</span>
-                        </div>
-                      )}
-                      {selectedUserDetail.profile.nip && (
-                        <div>
-                          <span className="block text-xs font-bold text-zinc-400">NIP (Nomor Induk Pegawai)</span>
-                          <span className="font-semibold text-zinc-800 font-mono">{selectedUserDetail.profile.nip}</span>
-                        </div>
-                      )}
-                      {selectedUserDetail.profile.class_name && (
-                        <div>
-                          <span className="block text-xs font-bold text-zinc-400">Kelas</span>
-                          <span className="font-semibold text-zinc-800">{selectedUserDetail.profile.class_name}</span>
-                        </div>
-                      )}
-                      {selectedUserDetail.profile.major_name && (
-                        <div>
-                          <span className="block text-xs font-bold text-zinc-400">Jurusan</span>
-                          <span className="font-semibold text-zinc-800">{selectedUserDetail.profile.major_name}</span>
-                        </div>
-                      )}
-                      {selectedUserDetail.profile.company_name && (
-                        <div>
-                          <span className="block text-xs font-bold text-zinc-400">Perusahaan Mitra</span>
-                          <span className="font-semibold text-zinc-800">{selectedUserDetail.profile.company_name}</span>
-                        </div>
-                      )}
-                      {selectedUserDetail.profile.position && (
-                        <div>
-                          <span className="block text-xs font-bold text-zinc-400">Jabatan</span>
-                          <span className="font-semibold text-zinc-800">{selectedUserDetail.profile.position}</span>
-                        </div>
-                      )}
-                      {selectedUserDetail.profile.guardian_name && (
-                        <div>
-                          <span className="block text-xs font-bold text-zinc-400">Nama Orang Tua/Wali</span>
-                          <span className="font-semibold text-zinc-800">{selectedUserDetail.profile.guardian_name}</span>
-                        </div>
-                      )}
-                      {selectedUserDetail.profile.relationship && (
-                        <div>
-                          <span className="block text-xs font-bold text-zinc-400">Hubungan Keluarga</span>
-                          <span className="font-semibold text-zinc-800">{selectedUserDetail.profile.relationship}</span>
-                        </div>
-                      )}
-                      {selectedUserDetail.profile.address && (
-                        <div className="col-span-2">
-                          <span className="block text-xs font-bold text-zinc-400">Alamat Rumah</span>
-                          <span className="font-semibold text-zinc-800">{selectedUserDetail.profile.address}</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-            <div className="flex items-center justify-end px-5 py-4 border-t border-zinc-100 bg-zinc-50">
-              <Button 
-                variant="outline" 
-                size="sm" 
-                onClick={() => setSelectedUserDetail(null)}
-                className="cursor-pointer"
-              >
-                Tutup
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+      <UserDetailModal
+        user={selectedUserDetail}
+        onClose={() => setSelectedUserDetail(null)}
+      />
 
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, use } from "react";
+import React, { useRef, useEffect, useState, use } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -8,7 +8,7 @@ import { useLayout } from "@/context/LayoutContext";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
-import AlertModal from "@/components/ui/AlertModal";
+import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { api } from "@/lib/api";
 
@@ -35,26 +35,15 @@ export default function EditSchoolAssessmentTemplatePage({ params }: { params: P
   const [items, setItems] = useState<Array<{ id?: number; aspect: string; weight: number }>>([]);
 
   // Alert State
-  const [alertConfig, setAlertConfig] = useState<{
-    isOpen: boolean;
-    title: string;
-    message: string;
-    type: "success" | "error" | "warning" | "info";
-  }>({
-    isOpen: false,
-    title: "",
-    message: "",
-    type: "info"
-  });
+  
+  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "error" as "success" | "info" | "error" });
 
-  const showAlert = (title: string, message: string, type: "success" | "error" | "warning" | "info" = "info") => {
-    setAlertConfig({ isOpen: true, title, message, type });
+  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "error") => {
+    setToast({ open: true, title, msg, type });
   };
 
-  const closeAlert = () => {
-    setAlertConfig(prev => ({ ...prev, isOpen: false }));
-  };
-
+  
+  
   const canRead = hasRole("Super Admin") || hasPermission("school-assessment-templates:read");
   const canCreate = hasRole("Super Admin") || hasPermission("school-assessment-templates:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("school-assessment-templates:update");
@@ -84,9 +73,9 @@ export default function EditSchoolAssessmentTemplatePage({ params }: { params: P
       try {
         setIsDetailLoading(true);
         const [majorsRes, templateRes, listRes] = await Promise.all([
-          api.get("/v1/school/majors", { params: { per_page: 100 } }),
+          api.get("/v1/school/majors", { params: { per_page: 10 } }),
           api.get(`/v1/school/assessment-templates/${templateId}`),
-          api.get("/v1/school/assessment-templates", { params: { per_page: 1000 } })
+          api.get("/v1/school/assessment-templates", { params: { per_page: 10 } })
         ]);
 
         if (!isMounted) return;
@@ -120,7 +109,7 @@ export default function EditSchoolAssessmentTemplatePage({ params }: { params: P
           }
         }
       } catch (err) {
-        console.error(err);
+console.error(err);
       } finally {
         if (isMounted) {
           setIsDetailLoading(false);
@@ -138,7 +127,7 @@ export default function EditSchoolAssessmentTemplatePage({ params }: { params: P
 
   const handleRemoveItem = (index: number) => {
     if (items.length <= 1) {
-      showAlert("Peringatan", "Minimal harus ada 1 item kriteria penilaian.", "warning");
+      showToast("Peringatan", "Minimal harus ada 1 item kriteria penilaian.", "info");
       return;
     }
     setItems(prev => prev.filter((_, i) => i !== index));
@@ -150,28 +139,38 @@ export default function EditSchoolAssessmentTemplatePage({ params }: { params: P
 
   const totalWeight = items.reduce((acc, curr) => acc + (Number(curr.weight) || 0), 0);
 
+  const isSavingRef = useRef(false);
   const [isSaving, setIsSaving] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSavingRef.current) return;
+    isSavingRef.current = true;
+    setIsSaving(true);
 
     if (!templateName.trim()) {
-      showAlert("Validasi Gagal", "Nama template wajib diisi.", "warning");
+      showToast("Validasi Gagal", "Nama template wajib diisi.", "info");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
     if (!selectedMajorId) {
-      showAlert("Validasi Gagal", "Silakan pilih Program Keahlian (Jurusan) pemilik template.", "warning");
+      showToast("Validasi Gagal", "Silakan pilih Program Keahlian (Jurusan) pemilik template.", "info");
       return;
     }
 
     if (items.some(i => !i.aspect.trim())) {
-      showAlert("Validasi Gagal", "Seluruh nama kriteria aspek wajib diisi.", "warning");
+      showToast("Validasi Gagal", "Seluruh nama kriteria aspek wajib diisi.", "info");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
     if (totalWeight !== 100) {
-      showAlert("Validasi Bobot", `Total bobot persentase harus tepat 100%. Total saat ini: ${totalWeight}%.`, "warning");
+      showToast("Validasi Bobot", `Total bobot persentase harus tepat 100%. Total saat ini: ${totalWeight}%.`, "info");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
@@ -186,13 +185,13 @@ export default function EditSchoolAssessmentTemplatePage({ params }: { params: P
     };
 
     try {
-      setIsSaving(true);
       await api.put(`/v1/school/assessment-templates/${templateId}`, payload);
+      sessionStorage.setItem("alert_message_success", `Template penilaian '${templateName}' berhasil diperbarui.`);
       router.push("/dashboard/school-assessment-templates");
     } catch (err: any) {
-      showAlert("Gagal", err.response?.data?.message || "Terjadi kesalahan saat memperbarui template.", "error");
-    } finally {
+                  isSavingRef.current = false;
       setIsSaving(false);
+showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat memperbarui template.", "error");
     }
   };
 
@@ -333,13 +332,14 @@ export default function EditSchoolAssessmentTemplatePage({ params }: { params: P
       </form>
 
       {/* Alert Modal */}
-      <AlertModal
-        isOpen={alertConfig.isOpen}
-        onClose={closeAlert}
-        title={alertConfig.title}
-        message={alertConfig.message}
-        type={alertConfig.type}
+            <Toast
+        isOpen={toast.open}
+        title={toast.title}
+        message={toast.msg}
+        type={toast.type}
+        onClose={() => setToast((prev) => ({ ...prev, open: false }))}
       />
-    </div>
+
+          </div>
   );
 }

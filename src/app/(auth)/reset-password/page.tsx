@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
+import Image from "next/image";
+
+import React, { useState, useEffect, Suspense, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import AlertModal from "@/components/ui/AlertModal";
@@ -31,6 +33,7 @@ function ResetPasswordForm() {
   
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const isLoadingRef = useRef(false);
   
   const [alertConfig, setAlertConfig] = useState<any>({
     isOpen: false,
@@ -66,18 +69,23 @@ function ResetPasswordForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoadingRef.current) return;
+    isLoadingRef.current = true;
+    setIsLoading(true);
     
     if (!token.trim()) {
       triggerAlert("OTP Wajib Diisi", "Silakan masukkan 6-karakter kode verifikasi OTP yang dikirim ke email Anda.");
+      isLoadingRef.current = false;
+      setIsLoading(false);
       return;
     }
 
     if (password !== passwordConfirmation) {
       triggerAlert("Kombinasi Tidak Cocok", "Kata sandi baru dan konfirmasi kata sandi tidak sama.");
+      isLoadingRef.current = false;
+      setIsLoading(false);
       return;
     }
-
-    setIsLoading(true);
 
     try {
       await api.post("/v1/auth/forgot-password/reset", {
@@ -102,7 +110,8 @@ function ResetPasswordForm() {
       } else {
         triggerAlert("Kesalahan Jaringan", "Tidak dapat terhubung ke server. Periksa jaringan Anda.");
       }
-    } finally {
+
+      isLoadingRef.current = false;
       setIsLoading(false);
     }
   };
@@ -120,7 +129,7 @@ function ResetPasswordForm() {
 
       <div className="relative hidden flex-col justify-between bg-zinc-900 p-16 text-white md:flex overflow-hidden">
         <div className="z-10 flex items-center gap-3">
-          <img src="/InternityLogoWhiteBG.svg" alt="Logo" className="h-10 w-auto rounded-md" />
+          <Image src="/InternityLogoWhiteBG.svg" alt="Logo" width={160} height={40} className="h-10 w-auto rounded-md" />
           <span className="text-xl font-bold tracking-tight text-zinc-50">Internity</span>
         </div>
 

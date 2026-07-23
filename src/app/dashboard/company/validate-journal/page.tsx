@@ -3,14 +3,13 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import { api } from "@/lib/api";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import Toast from "@/components/ui/Toast";
-import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import { 
   Table, 
@@ -40,6 +39,8 @@ import {
 } from "lucide-react";
 
 export default function ValidateJournalPage() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { user, hasRole, hasPermission, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
@@ -90,7 +91,7 @@ export default function ValidateJournalPage() {
   // ==========================================
   const [reportData, setReportData] = useState<any>({
     data: [],
-    meta: { current_page: 1, last_page: 1, total: 0, per_page: 15 }
+    meta: { current_page: 1, last_page: 1, total: 0, per_page: 10 }
   });
   const [isReportLoading, setIsReportLoading] = useState(true);
 
@@ -102,7 +103,7 @@ export default function ValidateJournalPage() {
         start_date: selectedDate,
         end_date: selectedDate,
         page: currentPage,
-        per_page: 15
+        per_page: 10
       };
 
       if (isCompanyUser && userCompanyId) {
@@ -117,7 +118,7 @@ export default function ValidateJournalPage() {
       
       const responseData = res.data?.data || res.data || {};
       const data = responseData.data || [];
-      const meta = responseData.meta || { current_page: 1, last_page: 1, total: 0, per_page: 15 };
+      const meta = responseData.meta || { current_page: 1, last_page: 1, total: 0, per_page: 10 };
       setReportData({ data, meta });
     } catch (err) {
       console.error(err);
@@ -146,13 +147,15 @@ export default function ValidateJournalPage() {
   };
 
   const [isSubmitPending, setIsSubmitPending] = useState(false);
+  const isSubmitPendingRef = useRef(false);
 
   const handleVerifySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedJournal) return;
+    if (isSubmitPendingRef.current || !selectedJournal) return;
+    isSubmitPendingRef.current = true;
+    setIsSubmitPending(true);
 
     try {
-      setIsSubmitPending(true);
       await api.post(`/v1/student/daily-reports/${selectedJournal.id}/verify`, {
         report_status: reportStatus,
         feedback: feedback.trim() || undefined
@@ -166,6 +169,7 @@ export default function ValidateJournalPage() {
       console.error(err);
       showToast("Gagal Memvalidasi", err.response?.data?.message || "Terjadi kesalahan saat memproses.", "error");
     } finally {
+      isSubmitPendingRef.current = false;
       setIsSubmitPending(false);
     }
   };

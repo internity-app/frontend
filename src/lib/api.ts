@@ -1,6 +1,12 @@
-import axios from "axios";
+import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
+import { getAccessToken, setAccessToken, clearAccessToken } from "./authToken";
+import { ApiErrorResponse } from "@/types";
 
 const API_URL = "/api";
+
+export interface CustomAxiosRequestConfig extends InternalAxiosRequestConfig {
+  _retry?: boolean;
+}
 
 export const api = axios.create({
   baseURL: API_URL,
@@ -12,26 +18,38 @@ export const api = axios.create({
   },
 });
 
-// Request Interceptor: Attach Bearer token from storage
-api.interceptors.request.use(
-  (config) => {
-    if (typeof window !== "undefined") {
-      const token = localStorage.getItem("access_token") || sessionStorage.getItem("access_token");
-      if (token) {
-        config.headers["Authorization"] = `Bearer ${token}`;
+interface QueueItem {
+  resolve: (value?: unknown) => void;
+  reject: (reason?: unknown) => void;
+}
+
+let failedQueue: QueueItem[] = [];
+let refreshPromise: Promise<void> | null = null;
+
+/**
+ * Shared token refresh function.
+ * Uses a single in-flight promise so concurrent callers (e.g. app boot & 401 interceptors)
+ * deduplicate onto a single physical HTTP request to /v1/auth/refresh.
+ */
+export async function ensureTokenRefreshed(): Promise<void> {
+  if (refreshPromise) return refreshPromise;
+
+  refreshPromise = (async () => {
+    try {
+      const refreshRes = await api.post("/v1/auth/refresh");
+      const newToken = refreshRes.data?.access_token || refreshRes.data?.data?.access_token;
+      if (newToken) {
+        setAccessToken(newToken);
       }
+    } finally {
+      refreshPromise = null;
     }
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
-  }
-);
+  })();
 
-let isRefreshing = false;
-let failedQueue: any[] = [];
+  return refreshPromise;
+}
 
-const processQueue = (error: any, token: string | null = null) => {
+const processQueue = (error: AxiosError | Error | null) => {
   failedQueue.forEach((prom) => {
     if (error) {
       prom.reject(error);
@@ -42,20 +60,32 @@ const processQueue = (error: any, token: string | null = null) => {
   failedQueue = [];
 };
 
-// Response Interceptor: Save token, unwrap envelopes, and handle token refresh
+// Request Interceptor: Attach Bearer token from in-memory store
+api.interceptors.request.use(
+  (config) => {
+    const token = getAccessToken();
+    if (token) {
+      config.headers["Authorization"] = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
+// Response Interceptor: Save token in memory, unwrap envelopes, handle blob errors & token refresh
 api.interceptors.response.use(
   (response) => {
     const data = response.data;
 
-    // Save token if present in the login/refresh response
+    // Save token to memory if present in login/refresh response
     if (data && data.status === "success" && data.data && data.data.access_token) {
       const token = data.data.access_token;
-      if (typeof window !== "undefined") {
-        localStorage.setItem("access_token", token);
-      }
+      setAccessToken(token);
     }
 
-    // Unwrap envelope wrapper
+    // Unwrap envelope wrapper for direct consumption
     if (data && data.status === "success" && data.data !== undefined) {
       if (data.data && typeof data.data === "object" && "data" in data.data && "meta" in data.data) {
         const flattened = {
@@ -67,62 +97,73 @@ api.interceptors.response.use(
         response.data = data.data;
       }
     } else if (data && data.data !== undefined && !("status" in data)) {
-      // Raw Laravel resource wrapper e.g. /v1/user
+      // Raw Resource wrapper e.g. /v1/user
       response.data = data.data;
     }
 
     return response;
   },
-  async (error) => {
-    const originalRequest = error.config;
+  async (error: AxiosError<ApiErrorResponse>) => {
+    const originalRequest = error.config as CustomAxiosRequestConfig | undefined;
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    // Handle Blob error response parsing when responseType is 'blob'
+    if (error.response?.data instanceof Blob && (error.response.data as Blob).type?.includes("application/json")) {
+      try {
+        const text = await (error.response.data as Blob).text();
+        const jsonError = JSON.parse(text);
+        error.response.data = jsonError;
+      } catch {
+        // Fallback if parsing fails
+      }
+    }
+
+    // Normalize Error Envelope so component catch blocks easily extract error message
+    if (error.response?.data && typeof error.response.data === "object") {
+      const errData = error.response.data as any;
+      if (errData.status === "error" && errData.message && !errData.errorMessage) {
+        errData.errorMessage = errData.message;
+      }
+    }
+
+    // Token expiration and auto-refresh logic
+    if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
       const url = originalRequest.url;
       if (url?.includes("/login") || url?.includes("/refresh")) {
+        clearAccessToken();
         return Promise.reject(error);
       }
 
-      if (isRefreshing) {
-        return new Promise((resolve, reject) => {
-          failedQueue.push({ resolve, reject });
-        })
+      originalRequest._retry = true;
+
+      const isFirstInQueue = failedQueue.length === 0;
+
+      const retryPromise = new Promise((resolve, reject) => {
+        failedQueue.push({ resolve, reject });
+      }).then(() => {
+        return api(originalRequest);
+      });
+
+      if (isFirstInQueue) {
+        ensureTokenRefreshed()
           .then(() => {
-            return api(originalRequest);
+            processQueue(null);
           })
-          .catch((err) => {
-            return Promise.reject(err);
+          .catch((refreshErr) => {
+            processQueue(refreshErr);
+            clearAccessToken();
+            if (typeof window !== "undefined") {
+              if (
+                window.location.pathname !== "/login" &&
+                window.location.pathname !== "/login/" &&
+                window.location.pathname !== "/"
+              ) {
+                window.location.href = "/login";
+              }
+            }
           });
       }
 
-      originalRequest._retry = true;
-      isRefreshing = true;
-
-      try {
-        await api.post("/v1/auth/refresh");
-        
-        processQueue(null);
-        isRefreshing = false;
-        
-        return api(originalRequest);
-      } catch (refreshError) {
-        processQueue(refreshError, null);
-        isRefreshing = false;
-        
-        if (typeof window !== "undefined") {
-          localStorage.removeItem("user");
-          localStorage.removeItem("access_token");
-          sessionStorage.removeItem("user");
-          sessionStorage.removeItem("access_token");
-          if (
-            window.location.pathname !== "/login" && 
-            window.location.pathname !== "/login/" && 
-            window.location.pathname !== "/"
-          ) {
-            window.location.href = "/login";
-          }
-        }
-        return Promise.reject(refreshError);
-      }
+      return retryPromise;
     }
 
     return Promise.reject(error);

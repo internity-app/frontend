@@ -1,13 +1,13 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useRef, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
-import AlertModal from "@/components/ui/AlertModal";
+import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { api } from "@/lib/api";
 
@@ -47,26 +47,15 @@ export default function CreateCompanyAssessmentTemplatePage() {
   ]);
 
   // Alert State
-  const [alertConfig, setAlertConfig] = useState<{
-    isOpen: boolean;
-    title: string;
-    message: string;
-    type: "success" | "error" | "warning" | "info";
-  }>({
-    isOpen: false,
-    title: "",
-    message: "",
-    type: "info"
-  });
+  
+  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "error" as "success" | "info" | "error" });
 
-  const showAlert = (title: string, message: string, type: "success" | "error" | "warning" | "info" = "info") => {
-    setAlertConfig({ isOpen: true, title, message, type });
+  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "error") => {
+    setToast({ open: true, title, msg, type });
   };
 
-  const closeAlert = () => {
-    setAlertConfig(prev => ({ ...prev, isOpen: false }));
-  };
-
+  
+  
   const canRead = hasRole("Super Admin") || hasPermission("industry-assessments:read");
   const canCreate = hasRole("Super Admin") || hasPermission("industry-assessments:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("industry-assessments:update");
@@ -95,12 +84,12 @@ export default function CreateCompanyAssessmentTemplatePage() {
     const fetchCompanies = async () => {
       try {
         setIsCompaniesLoading(true);
-        const res = await api.get("/v1/school/companies", { params: { per_page: 1000 } });
+        const res = await api.get("/v1/school/companies", { params: { per_page: 10 } });
         if (isMounted) {
           setCompaniesList(res.data?.data || []);
         }
       } catch (err) {
-        console.error(err);
+console.error(err);
       } finally {
         if (isMounted) {
           setIsCompaniesLoading(false);
@@ -117,7 +106,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
 
   const handleRemoveItem = (index: number) => {
     if (items.length <= 1) {
-      showAlert("Peringatan", "Minimal harus ada 1 item kriteria penilaian.", "warning");
+      showToast("Peringatan", "Minimal harus ada 1 item kriteria penilaian.", "info");
       return;
     }
     setItems(prev => prev.filter((_, i) => i !== index));
@@ -129,30 +118,42 @@ export default function CreateCompanyAssessmentTemplatePage() {
 
   const totalWeight = items.reduce((acc, curr) => acc + (Number(curr.weight) || 0), 0);
 
+  const isSavingRef = useRef(false);
   const [isSaving, setIsSaving] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSavingRef.current) return;
+    isSavingRef.current = true;
+    setIsSaving(true);
 
     if (!templateName.trim()) {
-      showAlert("Validasi Gagal", "Nama template kriteria wajib diisi.", "warning");
+      showToast("Validasi Gagal", "Nama template kriteria wajib diisi.", "info");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
     const finalCompanyId = isSuperAdmin ? selectedCompanyId : userCompanyId;
 
     if (!finalCompanyId) {
-      showAlert("Validasi Gagal", "Silakan pilih Perusahaan Mitra pemilik template.", "warning");
+      showToast("Validasi Gagal", "Silakan pilih Perusahaan Mitra pemilik template.", "info");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
     if (items.some(i => !i.aspect.trim())) {
-      showAlert("Validasi Gagal", "Seluruh nama kriteria aspek wajib diisi.", "warning");
+      showToast("Validasi Gagal", "Seluruh nama kriteria aspek wajib diisi.", "info");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
     if (totalWeight !== 100) {
-      showAlert("Validasi Bobot", `Total bobot persentase harus tepat 100%. Total saat ini: ${totalWeight}%.`, "warning");
+      showToast("Validasi Bobot", `Total bobot persentase harus tepat 100%. Total saat ini: ${totalWeight}%.`, "info");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
@@ -166,13 +167,13 @@ export default function CreateCompanyAssessmentTemplatePage() {
     };
 
     try {
-      setIsSaving(true);
       await api.post("/v1/company/assessment-templates", payload);
+      sessionStorage.setItem("alert_message_success", `Template penilaian '${templateName}' berhasil dibuat.`);
       router.push("/dashboard/company/assessment-templates");
     } catch (err: any) {
-      showAlert("Gagal", err.response?.data?.message || "Terjadi kesalahan saat membuat template.", "error");
-    } finally {
+                  isSavingRef.current = false;
       setIsSaving(false);
+showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat membuat template.", "error");
     }
   };
 
@@ -347,13 +348,14 @@ export default function CreateCompanyAssessmentTemplatePage() {
       </form>
 
       {/* Alert Modal */}
-      <AlertModal
-        isOpen={alertConfig.isOpen}
-        onClose={closeAlert}
-        title={alertConfig.title}
-        message={alertConfig.message}
-        type={alertConfig.type}
+            <Toast
+        isOpen={toast.open}
+        title={toast.title}
+        message={toast.msg}
+        type={toast.type}
+        onClose={() => setToast((prev) => ({ ...prev, open: false }))}
       />
-    </div>
+
+          </div>
   );
 }

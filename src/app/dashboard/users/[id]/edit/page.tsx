@@ -8,7 +8,7 @@ import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
-import AlertModal from "@/components/ui/AlertModal";
+import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Edit, RefreshCw, Save, Camera, User } from "lucide-react";
 
@@ -62,14 +62,7 @@ export default function EditUserPage() {
   const [guardianRelationship, setGuardianRelationship] = useState("Orang Tua/Wali");
   const [guardianAddress, setGuardianAddress] = useState("");
 
-  const [alertConfig, setAlertConfig] = useState<any>({
-    isOpen: false,
-    title: "",
-    message: "",
-    type: "error",
-    onConfirm: () => {}
-  });
-
+  
   const canRead = hasRole("Super Admin") || hasPermission("school-users:read");
   const canCreate = hasRole("Super Admin") || hasPermission("school-users:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("school-users:update");
@@ -250,70 +243,73 @@ export default function EditUserPage() {
   const showMajorField = selectedRoleNames.some((name: string) => name.toLowerCase().includes("kaprog") || name.toLowerCase().includes("kaprodi"));
   const showCompanyField = isCompanyStaff;
 
+  const isSubmittingRef = useRef(false);
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
+    setIsSubmitting(true);
 
     if (selectedRoleIds.length === 0) {
-      showErrorAlert("Wajib memilih minimal satu peran pengguna.");
+      showToast("Validasi Gagal", "Wajib memilih minimal satu peran pengguna.", "info");
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
       return;
     }
 
     // Validasi Mutual Exclusion
     const categories = new Set(selectedRoles.map((r: any) => getRoleCategory(r.name)));
     if (categories.size > 1) {
-      showErrorAlert("Pelanggaran Kategori Peran: Pengguna tidak boleh memiliki kombinasi peran lintas kategori (Siswa, Sekolah, Perusahaan, atau Orang Tua) secara bersamaan.");
+      showToast("Pelanggaran Kategori Peran", "Pengguna tidak boleh memiliki kombinasi peran lintas kategori (Siswa, Sekolah, Perusahaan, atau Orang Tua) secara bersamaan.", "info");
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
       return;
     }
 
-    setIsSubmitting(true);
-
     try {
+      const studentProfileId = targetUser?.student?.id || targetUser?.profile?.student_id;
+      const guardianProfileId = targetUser?.guardian?.id || targetUser?.profile?.guardian_id;
+
       if (isSiswa && studentProfileId) {
-        // Update via Student API
+        // Update Student API
         const payload = {
-          username,
           full_name: fullName,
           email,
           phone_number: phone || null,
-          ...(password ? { password } : {}),
           class_id: classId ? parseInt(classId) : null,
           guardian_id: studentGuardianId ? parseInt(studentGuardianId) : null,
           student_number: nis,
-          status: studentStatus,
-          is_active: isActive
+          status: studentStatus
         };
+        if (password) (payload as any).password = password;
         await api.put(`/v1/school/students/${studentProfileId}`, payload);
       } else if (isOrangTua && guardianProfileId) {
-        // Update via Guardian API
+        // Update Guardian API
         const payload = {
-          username,
           full_name: fullName,
           email,
           phone_number: phone || null,
-          ...(password ? { password } : {}),
           relationship: guardianRelationship,
-          address: guardianAddress || null,
-          is_active: isActive
+          address: guardianAddress || null
         };
+        if (password) (payload as any).password = password;
         await api.put(`/v1/school/guardians/${guardianProfileId}`, payload);
       } else {
-        // Update via Generic User API
+        // Update Generic User API
         const payload: any = {
           username,
           full_name: fullName,
           email,
           phone_number: phone || null,
-          ...(password ? { password } : {}),
-          is_active: isActive,
           role_ids: selectedRoleIds
         };
 
+        if (password) payload.password = password;
         if (showNipField) payload.nip = nip || null;
         if (showClassField) payload.class_id = classId ? parseInt(classId) : null;
         if (showMajorField) payload.major_id = majorId ? parseInt(majorId) : null;
         if (showCompanyField) {
           payload.company_id = companyId ? parseInt(companyId) : null;
-          payload.company_branch_ids = companyBranchIds;
           payload.position = position || null;
         }
 
@@ -323,31 +319,26 @@ export default function EditUserPage() {
       sessionStorage.setItem("alert_message_success", "Profil pengguna berhasil diperbarui!");
       router.push("/dashboard/users");
     } catch (err: any) {
-      console.error("Failed to update user:", err);
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
+                  console.error("Failed to update user:", err);
       const validationErrors = err.response?.data?.errors;
       const errorText = validationErrors 
         ? Object.values(validationErrors).flat().join("\n") 
         : (err.response?.data?.message || "Terjadi kesalahan pada server.");
-      showErrorAlert(errorText);
-    } finally {
+      showToast("Gagal Menyimpan Perubahan", errorText, "error");
+      isSubmittingRef.current = false;
       setIsSubmitting(false);
     }
   };
 
-  const showErrorAlert = (message: string) => {
-    setAlertConfig({
-      isOpen: true,
-      title: "Gagal Menyimpan Perubahan",
-      message,
-      type: "error",
-      onConfirm: closeAlert
-    });
+  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "error" as "success" | "info" | "error" });
+
+  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "error") => {
+    setToast({ open: true, title, msg, type });
   };
 
-  const closeAlert = () => {
-    setAlertConfig((prev: any) => ({ ...prev, isOpen: false }));
-  };
-
+  
   const isLoading = isMetadataLoading;
 
   if (authLoading || isLoading) {
@@ -361,14 +352,15 @@ export default function EditUserPage() {
   return (
     <div className="space-y-6 w-full animate-in fade-in duration-200">
       
-      <AlertModal
-        isOpen={alertConfig.isOpen}
-        title={alertConfig.title}
-        message={alertConfig.message}
-        type={alertConfig.type}
-        onClose={alertConfig.onConfirm || closeAlert}
+      <Toast
+        isOpen={toast.open}
+        title={toast.title}
+        message={toast.msg}
+        type={toast.type}
+        onClose={() => setToast((prev) => ({ ...prev, open: false }))}
       />
 
+      
       <SubpageHeader
         title={`Edit Informasi Pengguna: ${fullName || "..."}`}
         subtitle="Perbarui data profil, peran, serta status keanggotaan aktif akun pengguna ini."

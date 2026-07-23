@@ -134,7 +134,7 @@ export default function Header({ onMenuToggle, title }: HeaderProps) {
           <div className="flex items-center gap-1 text-xs md:text-base select-none truncate">
             <Link 
               href={getBreadcrumbLink(titleParts[0])}
-              className="font-medium text-zinc-400 hover:text-zinc-600 transition truncate max-w-[110px] sm:max-w-none"
+              className="font-medium text-zinc-400 hover:text-zinc-600 transition truncate max-w-27.5 sm:max-w-none"
             >
               {titleParts[0]}
             </Link>

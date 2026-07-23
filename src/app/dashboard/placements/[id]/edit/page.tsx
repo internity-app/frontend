@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
@@ -8,7 +8,7 @@ import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
-import AlertModal from "@/components/ui/AlertModal";
+import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { 
   MapPin, 
@@ -40,14 +40,7 @@ export default function EditPlacementPage() {
   const [status, setStatus] = useState("Pending");
   const [notes, setNotes] = useState("");
 
-  const [alertConfig, setAlertConfig] = useState<any>({
-    isOpen: false,
-    title: "",
-    message: "",
-    type: "error",
-    onConfirm: () => {}
-  });
-
+  
   const canRead = hasRole("Super Admin") || hasPermission("placements:read");
   const canCreate = hasRole("Super Admin") || hasPermission("placements:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("placements:update");
@@ -187,54 +180,61 @@ export default function EditPlacementPage() {
     }
   }, [placementDetail, allPlacements, id]);
 
-  const showAlert = (title: string, message: string, type: "error" | "warning" = "error") => {
-    setAlertConfig({
-      isOpen: true,
-      title,
-      message,
-      type,
-      onConfirm: closeAlert
-    });
+  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "error" as "success" | "info" | "error" });
+
+  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "error") => {
+    setToast({ open: true, title, msg, type });
   };
 
-  const closeAlert = () => {
-    setAlertConfig((prev: any) => ({ ...prev, isOpen: false }));
-  };
+  const isSubmittingRef = useRef(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
+    setIsSubmitting(true);
 
     if (!studentId) {
-      showAlert("Validasi Gagal", "Siswa wajib dipilih.");
+      showToast("Validasi Gagal", "Siswa wajib dipilih.", "info");
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
       return;
     }
 
     if (!periodId) {
-      showAlert("Validasi Gagal", "Periode PKL wajib dipilih.");
+      showToast("Validasi Gagal", "Periode PKL wajib dipilih.", "info");
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
       return;
     }
 
     if (placementType === "Industry" && !companyId) {
-      showAlert("Validasi Gagal", "Perusahaan Mitra wajib dipilih untuk tipe penempatan Industri.");
+      showToast("Validasi Gagal", "Perusahaan Mitra wajib dipilih untuk tipe penempatan Industri.", "info");
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
       return;
     }
 
     if (!schoolSupervisorId) {
-      showAlert("Validasi Gagal", "Guru Pembimbing Sekolah wajib dipilih.");
+      showToast("Validasi Gagal", "Guru Pembimbing Sekolah wajib dipilih.", "info");
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
       return;
     }
 
     if (!assessmentTemplateId) {
-      showAlert("Validasi Gagal", "Template Penilaian wajib dipilih.");
+      showToast("Validasi Gagal", "Template Penilaian wajib dipilih.", "info");
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
       return;
     }
 
     if (!startDate || !endDate) {
-      showAlert("Validasi Gagal", "Tanggal Mulai dan Tanggal Selesai wajib ditentukan.");
+      showToast("Validasi Gagal", "Tanggal Mulai dan Tanggal Selesai wajib ditentukan.", "info");
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
       return;
     }
-
-    setIsSubmitting(true);
 
     try {
       const payload: any = {
@@ -261,13 +261,15 @@ export default function EditPlacementPage() {
       sessionStorage.setItem("alert_message_success", "Plotting penempatan siswa berhasil diperbarui!");
       router.push("/dashboard/placements");
     } catch (err: any) {
-      console.error("Failed to update placement:", err);
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
+                  console.error("Failed to update placement:", err);
       const validationErrors = err.response?.data?.errors;
       const errorText = validationErrors 
         ? Object.values(validationErrors).flat().join("\n") 
         : (err.response?.data?.message || "Terjadi kesalahan saat memperbarui data penempatan.");
-      showAlert("Gagal Menyimpan", errorText);
-    } finally {
+      showToast("Gagal Update", errorText, "error");
+      isSubmittingRef.current = false;
       setIsSubmitting(false);
     }
   };
@@ -295,12 +297,12 @@ export default function EditPlacementPage() {
   return (
     <div className="space-y-6 w-full animate-in fade-in duration-200">
       
-      <AlertModal
-        isOpen={alertConfig.isOpen}
-        title={alertConfig.title}
-        message={alertConfig.message}
-        type={alertConfig.type}
-        onClose={closeAlert}
+      <Toast
+        isOpen={toast.open}
+        title={toast.title}
+        message={toast.msg}
+        type={toast.type}
+        onClose={() => setToast((prev) => ({ ...prev, open: false }))}
       />
 
       <SubpageHeader

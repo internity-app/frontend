@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import Button from "@/components/ui/Button";
 import { AlertCircle, AlertTriangle, CheckCircle2, Info } from "lucide-react";
 
@@ -14,6 +14,8 @@ interface AlertModalProps {
   cancelText?: string;
   confirmText?: string;
   onConfirm?: () => void;
+  isLoading?: boolean;
+  isSubmitting?: boolean;
 }
 
 export default function AlertModal({
@@ -26,8 +28,30 @@ export default function AlertModal({
   cancelText = "Batal",
   confirmText = "OK",
   onConfirm,
+  isLoading = false,
+  isSubmitting = false,
 }: AlertModalProps) {
   const [animate, setAnimate] = useState(false);
+  const busy = isLoading || isSubmitting;
+  const isConfirmingRef = useRef(false);
+
+  // Reset ref when modal opens/closes
+  useEffect(() => {
+    if (!isOpen) {
+      isConfirmingRef.current = false;
+    }
+  }, [isOpen]);
+
+  const handleConfirm = () => {
+    if (busy || isConfirmingRef.current) return;
+    isConfirmingRef.current = true;
+
+    if (onConfirm) {
+      onConfirm();
+    } else {
+      onClose();
+    }
+  };
 
   // Synchronize animation state with isOpen
   useEffect(() => {
@@ -101,7 +125,8 @@ export default function AlertModal({
           {showCancel && (
             <Button 
               variant="outline" 
-              onClick={onClose} 
+              onClick={() => !busy && onClose()} 
+              disabled={busy}
               className="flex-1 px-5 py-2.5 text-xs md:text-sm font-bold"
             >
               {cancelText}
@@ -109,7 +134,9 @@ export default function AlertModal({
           )}
           <Button 
             variant="solid" 
-            onClick={onConfirm || onClose} 
+            onClick={handleConfirm} 
+            disabled={busy}
+            isLoading={busy}
             className="flex-1 px-5 py-2.5 text-xs md:text-sm font-bold"
           >
             {confirmText}

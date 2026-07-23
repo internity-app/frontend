@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/Table";
 
 interface CompanyDashboardViewProps {
-  user: any;
+  user: Record<string, any> | null;
   hasRole: (role: string) => boolean;
   authLoading: boolean;
 }
@@ -72,12 +72,12 @@ export default function CompanyDashboardView({ user, hasRole, authLoading }: Com
           leaveRes
         ] = await Promise.all([
           api.get(`/v1/school/companies/${companyId}`),
-          api.get("/v1/company/branches", { params: { per_page: 100, company_id: companyId } }),
-          api.get("/v1/company/supervisors", { params: { per_page: 100, company_id: companyId } }),
-          api.get("/v1/company/allocations", { params: { status: "Active", per_page: 1000, company_id: companyId } }),
-          api.get("/v1/student/daily-reports", { params: { company_id: companyId, per_page: 1000 } }),
-          api.get("/v1/student/attendance", { params: { company_id: companyId, per_page: 1000 } }),
-          api.get("/v1/student/leaves", { params: { company_id: companyId, per_page: 1000 } })
+          api.get("/v1/company/branches", { params: { per_page: 10, company_id: companyId } }),
+          api.get("/v1/company/supervisors", { params: { per_page: 10, company_id: companyId } }),
+          api.get("/v1/company/allocations", { params: { status: "Active", per_page: 10, company_id: companyId } }),
+          api.get("/v1/student/daily-reports", { params: { company_id: companyId, per_page: 10 } }),
+          api.get("/v1/student/attendance", { params: { company_id: companyId, per_page: 10 } }),
+          api.get("/v1/student/leaves", { params: { company_id: companyId, per_page: 10 } })
         ]);
 
         if (!isMounted) return;
@@ -107,7 +107,7 @@ export default function CompanyDashboardView({ user, hasRole, authLoading }: Com
 
   useEffect(() => {
     if (isPembimbingPerusahaan && supervisors.length > 0 && user) {
-      const mySupervisor = supervisors.find((s: any) => s.user_id === user.id || s.user?.id === user.id);
+      const mySupervisor = supervisors.find((s: Record<string, any>) => s.user_id === user.id || s.user?.id === user.id);
       if (mySupervisor) {
         setSelectedSupervisorId(String(mySupervisor.id));
       }

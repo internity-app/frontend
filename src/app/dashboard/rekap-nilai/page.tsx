@@ -89,10 +89,10 @@ export default function RekapNilaiPage() {
         };
 
         const [majorsData, classesData, placementsData, assessmentsData, rulesData] = await Promise.all([
-          fetchSafe("/v1/school/majors", { per_page: 100 }),
-          fetchSafe("/v1/school/classes", { per_page: 500 }),
-          fetchSafe("/v1/school/placements", { per_page: 1000 }),
-          fetchSafe("/v1/school/assessments", { per_page: 2000 }),
+          fetchSafe("/v1/school/majors", { per_page: 10 }),
+          fetchSafe("/v1/school/classes", { per_page: 10 }),
+          fetchSafe("/v1/school/placements", { per_page: 10 }),
+          fetchSafe("/v1/school/assessments", { per_page: 10 }),
           fetchSafe("/v1/school/grade-rules")
         ]);
 

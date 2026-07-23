@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -109,9 +109,19 @@ export default function MajorClassPage() {
 
   // Sinkronisasi judul header
   useEffect(() => {
-    setHeaderTitle("Setup Jurusan & Kelas");
+    setHeaderTitle("Data Akademik > Kelola Jurusan & Kelas");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const msg = sessionStorage.getItem("alert_message_success");
+      if (msg) {
+        showToast("Berhasil", msg, "success");
+        sessionStorage.removeItem("alert_message_success");
+      }
+    }
+  }, []);
 
   const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
     setToast({ open: true, title, msg, type });
@@ -139,9 +149,9 @@ export default function MajorClassPage() {
     if (authLoading) return;
     try {
       const [supervisorsRes, allMajorsRes, allClassesRes] = await Promise.all([
-        api.get("/v1/school/supervisors", { params: { per_page: 1000 } }),
-        api.get("/v1/school/majors", { params: { per_page: 100 } }),
-        api.get("/v1/school/classes", { params: { per_page: 1000 } })
+        api.get("/v1/school/supervisors", { params: { per_page: 10 } }),
+        api.get("/v1/school/majors", { params: { per_page: 10 } }),
+        api.get("/v1/school/classes", { params: { per_page: 10 } })
       ]);
       setSupervisors(supervisorsRes.data?.data || []);
       setAllMajors(allMajorsRes.data?.data?.data || allMajorsRes.data?.data || []);
@@ -289,6 +299,11 @@ export default function MajorClassPage() {
   };
 
 
+  const [isDeletingMajor, setIsDeletingMajor] = useState(false);
+  const [isDeletingClass, setIsDeletingClass] = useState(false);
+  const isDeletingMajorRef = useRef(false);
+  const isDeletingClassRef = useRef(false);
+
   const handleDeleteMajorClick = (major: any) => {
     setAlertConfig({
       isOpen: true,
@@ -296,6 +311,9 @@ export default function MajorClassPage() {
       message: `Apakah Anda yakin ingin menghapus jurusan '${major.name}'? Seluruh data kelas, siswa, dan penempatan PKL yang bernaung di bawah jurusan ini akan terdampak.`,
       showCancel: true,
       onConfirm: async () => {
+        if (isDeletingMajorRef.current) return;
+        isDeletingMajorRef.current = true;
+        setIsDeletingMajor(true);
         try {
           await api.delete(`/v1/school/majors/${major.id}`);
           showToast("Jurusan Dihapus", `Jurusan '${major.name}' berhasil dihapus.`, "success");
@@ -308,6 +326,8 @@ export default function MajorClassPage() {
           console.error("Gagal menghapus jurusan:", err);
           showToast("Gagal Menghapus", err.response?.data?.message || "Terjadi kesalahan saat menghapus data.", "error");
         } finally {
+          isDeletingMajorRef.current = false;
+          setIsDeletingMajor(false);
           closeAlert();
         }
       }
@@ -321,6 +341,9 @@ export default function MajorClassPage() {
       message: `Apakah Anda yakin ingin menghapus kelas '${targetClass.name}'? Tindakan ini dapat memengaruhi data keanggotaan dan jurnal harian siswa aktif di kelas tersebut.`,
       showCancel: true,
       onConfirm: async () => {
+        if (isDeletingClassRef.current) return;
+        isDeletingClassRef.current = true;
+        setIsDeletingClass(true);
         try {
           await api.delete(`/v1/school/classes/${targetClass.id}`);
           showToast("Kelas Dihapus", `Kelas '${targetClass.name}' berhasil dihapus.`, "success");
@@ -330,6 +353,8 @@ export default function MajorClassPage() {
           console.error("Gagal menghapus kelas:", err);
           showToast("Gagal Menghapus", err.response?.data?.message || "Terjadi kesalahan saat menghapus data.", "error");
         } finally {
+          isDeletingClassRef.current = false;
+          setIsDeletingClass(false);
           closeAlert();
         }
       }
@@ -721,6 +746,13 @@ export default function MajorClassPage() {
         showToast={showToast}
       />
 
+      <Toast
+        isOpen={toast.open}
+        title={toast.title}
+        message={toast.msg}
+        type={toast.type}
+        onClose={() => setToast((prev) => ({ ...prev, open: false }))}
+      />
     </div>
   );
 }

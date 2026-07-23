@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import { api } from "@/lib/api";
 import { Student, Attendance, InternshipPlacement } from "@/types";
@@ -40,6 +40,8 @@ interface MergedAttendanceItem {
 }
 
 export default function ValidateAttendancePage() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { user, hasRole, hasPermission, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
@@ -104,7 +106,7 @@ export default function ValidateAttendancePage() {
     try {
       setIsAllocationsLoading(true);
       const res = await api.get("/v1/company/allocations", {
-        params: { status: "Active", company_id: userCompanyId, per_page: 500 }
+        params: { status: "Active", company_id: userCompanyId, per_page: 10 }
       });
       setAllocations(res.data?.data || res.data || []);
     } catch (err) {
@@ -126,7 +128,7 @@ export default function ValidateAttendancePage() {
       const params: Record<string, unknown> = {
         start_date: selectedDate,
         end_date: selectedDate,
-        per_page: 500
+        per_page: 10
       };
       if (isCompanyUser && userCompanyId) {
         params.company_id = userCompanyId;
@@ -214,13 +216,15 @@ export default function ValidateAttendancePage() {
   };
 
   const [isSubmitPending, setIsSubmitPending] = useState(false);
+  const isSubmitPendingRef = useRef(false);
 
   const handleVerifySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedAttendance) return;
+    if (isSubmitPendingRef.current || !selectedAttendance) return;
+    isSubmitPendingRef.current = true;
+    setIsSubmitPending(true);
 
     try {
-      setIsSubmitPending(true);
       await api.post(`/v1/student/attendance/${selectedAttendance.id}/verify`, {
         verification_status: verificationStatus,
         is_overtime: isOvertime,
@@ -234,6 +238,7 @@ export default function ValidateAttendancePage() {
       console.error(err);
       showToast("Gagal Memvalidasi", err.response?.data?.message || "Terjadi kesalahan saat memproses.", "error");
     } finally {
+      isSubmitPendingRef.current = false;
       setIsSubmitPending(false);
     }
   };
@@ -246,10 +251,11 @@ export default function ValidateAttendancePage() {
 
   const handleForceCheckoutSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedAttendance) return;
+    if (isSubmitPendingRef.current || !selectedAttendance) return;
+    isSubmitPendingRef.current = true;
+    setIsSubmitPending(true);
 
     try {
-      setIsSubmitPending(true);
       await api.post(`/v1/student/attendance/${selectedAttendance.id}/verify`, {
         verification_status: "Approved",
         is_overtime: false,
@@ -268,6 +274,7 @@ export default function ValidateAttendancePage() {
     } catch (err: any) {
       showToast("Gagal Memproses", err.response?.data?.message || "Terjadi kesalahan.", "error");
     } finally {
+      isSubmitPendingRef.current = false;
       setIsSubmitPending(false);
     }
   };
@@ -280,7 +287,7 @@ export default function ValidateAttendancePage() {
 
   const handleManualAbsenSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedStudentForManual) return;
+    if (isStoringManual || !selectedStudentForManual) return;
 
     setIsStoringManual(true);
     try {

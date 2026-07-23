@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useRef } from "react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
@@ -39,6 +39,8 @@ import {
 } from "lucide-react";
 
 export default function PlacementsPage() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { user, hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
@@ -135,9 +137,9 @@ export default function PlacementsPage() {
     const fetchMetadata = async () => {
       try {
         const [periodsRes, companiesRes, supervisorsRes] = await Promise.all([
-          api.get("/v1/school/internship-periods", { params: { per_page: 100 } }),
-          api.get("/v1/school/companies", { params: { per_page: 1000 } }),
-          api.get("/v1/school/supervisors", { params: { per_page: 200 } })
+          api.get("/v1/school/internship-periods", { params: { per_page: 10 } }),
+          api.get("/v1/school/companies", { params: { per_page: 10 } }),
+          api.get("/v1/school/supervisors", { params: { per_page: 10 } })
         ]);
         if (!isMounted) return;
         setAllPeriods(periodsRes.data?.data || []);
@@ -147,10 +149,10 @@ export default function PlacementsPage() {
         const isWaliKelas = hasRole("Wali Kelas");
         const isKaprog = hasRole("Kaprog/Kaprodi");
         if (isKaprog && user?.profile?.major_id) {
-          const res = await api.get("/v1/school/students", { params: { major_id: user.profile.major_id, per_page: 1000 } });
+          const res = await api.get("/v1/school/students", { params: { major_id: user.profile.major_id, per_page: 10 } });
           if (isMounted) setProfileStudentsData(res.data?.data?.data || res.data?.data || []);
         } else if (isWaliKelas && user?.profile?.class_id) {
-          const res = await api.get("/v1/school/students", { params: { class_id: user.profile.class_id, per_page: 1000 } });
+          const res = await api.get("/v1/school/students", { params: { class_id: user.profile.class_id, per_page: 10 } });
           if (isMounted) setProfileStudentsData(res.data?.data?.data || res.data?.data || []);
         }
       } catch (err) {
@@ -249,6 +251,9 @@ export default function PlacementsPage() {
     router.push(`/dashboard/placements/${id}/edit`);
   };
 
+  const [isDeleting, setIsDeleting] = useState(false);
+  const isDeletingRef = useRef(false);
+
   const handleDeletePlacement = (targetPlacement: any) => {
     setAlertConfig({
       isOpen: true,
@@ -257,6 +262,9 @@ export default function PlacementsPage() {
       type: "warning",
       showCancel: true,
       onConfirm: async () => {
+        if (isDeletingRef.current) return;
+        isDeletingRef.current = true;
+        setIsDeleting(true);
         try {
           await api.delete(`/v1/school/placements/${targetPlacement.id}`);
           showToast("Berhasil", "Plotting penempatan siswa berhasil dihapus.", "success");
@@ -266,6 +274,8 @@ export default function PlacementsPage() {
           const errorMsg = err.response?.data?.message || "Gagal menghapus penempatan siswa.";
           showToast("Gagal", errorMsg, "error");
         } finally {
+          isDeletingRef.current = false;
+          setIsDeleting(false);
           closeAlert();
         }
       }
@@ -674,6 +684,7 @@ export default function PlacementsPage() {
                             onClick={() => setSelectedPlacementDetail(p)}
                             className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
                             title="Detail Penempatan"
+                            aria-label={`Detail penempatan ${p.student?.user?.full_name || p.student?.full_name || "Siswa"}`}
                           >
                             <Eye size={13} />
                           </button>
@@ -682,15 +693,17 @@ export default function PlacementsPage() {
                               onClick={() => handleEditPlacement(p.id)}
                               className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
                               title="Sunting Penempatan"
+                              aria-label={`Sunting penempatan ${p.student?.user?.full_name || p.student?.full_name || "Siswa"}`}
                             >
                               <Edit2 size={13} />
                             </button>
                           )}
                           {canDelete && (
                             <button
-                              onClick={() => handleDeletePlacement(p)}
+                              onClick={() => handleDeletePlacement(p.id)}
                               className="p-1.5 rounded-md bg-red-50 text-red-600 border border-red-100 hover:bg-red-100 hover:text-red-700 transition cursor-pointer"
                               title="Hapus Penempatan"
+                              aria-label={`Hapus penempatan ${p.student?.user?.full_name || p.student?.full_name || "Siswa"}`}
                             >
                               <Trash2 size={13} />
                             </button>

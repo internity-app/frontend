@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -103,7 +103,7 @@ export default function CompanySchedulesPage() {
       try {
         const [allocRes, branchesRes] = await Promise.all([
           api.get("/v1/company/allocations", { params: { page: 1, status: "Active", company_id: companyId } }),
-          api.get("/v1/company/branches", { params: { per_page: 100, company_id: companyId } })
+          api.get("/v1/company/branches", { params: { per_page: 10, company_id: companyId } })
         ]);
 
         if (!isMounted) return;
@@ -132,7 +132,7 @@ export default function CompanySchedulesPage() {
     const fetchWorkSchedules = async () => {
       try {
         const res = await api.get("/v1/company/work-schedules", {
-          params: { per_page: 100, company_branch_id: Number(selectedBranchId) }
+          params: { per_page: 10, company_branch_id: Number(selectedBranchId) }
         });
         if (isMounted) {
           setWorkSchedules(res.data?.data || res.data || []);
@@ -194,14 +194,21 @@ export default function CompanySchedulesPage() {
   }, [nationalHolidays]);
 
   // Submit student override to backend and local storage cache
+  const isSavingOverrideRef = useRef(false);
+
   const handleStudentOverrideSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSavingOverrideRef.current) return;
+    isSavingOverrideRef.current = true;
+    setIsSavingOverride(true);
+
     if (!selectedPlacementId || !scheduleDate || !selectedWorkScheduleId) {
       showToast("Gagal", "Silakan lengkapi semua kolom wajib.", "error");
+      isSavingOverrideRef.current = false;
+      setIsSavingOverride(false);
       return;
     }
 
-    setIsSavingOverride(true);
     try {
       await api.post("/v1/student/schedules/override", {
         internship_placement_id: Number(selectedPlacementId),
@@ -238,6 +245,7 @@ export default function CompanySchedulesPage() {
       const errMsg = err?.response?.data?.message || err?.message || "Gagal meng-override jadwal siswa.";
       showToast("Error", errMsg, "error");
     } finally {
+      isSavingOverrideRef.current = false;
       setIsSavingOverride(false);
     }
   };

@@ -52,6 +52,8 @@ export default function CompanyCertificatesPage() {
 
   const [isUploadPending, setIsUploadPending] = useState(false);
   const [isDeletePending, setIsDeletePending] = useState(false);
+  const isUploadPendingRef = useRef(false);
+  const isDeletePendingRef = useRef(false);
 
   // ==========================================
   //  MANUAL FETCHING STATE
@@ -67,7 +69,7 @@ export default function CompanyCertificatesPage() {
     try {
       setIsLoadingPlacements(true);
       const res = await api.get("/v1/school/placements", {
-        params: { page: 1, per_page: 1000, status: "Active" }
+        params: { page: 1, per_page: 10, status: "Active" }
       });
       setPlacementsRes({ data: res.data?.data?.data || res.data?.data || [] });
     } catch (err) {
@@ -85,7 +87,7 @@ export default function CompanyCertificatesPage() {
   const fetchCertificates = async () => {
     try {
       setIsLoadingCerts(true);
-      const params: Record<string, unknown> = { per_page: 15 };
+      const params: Record<string, unknown> = { per_page: 10 };
       if (search.trim()) params.search = search.trim();
       const res = await api.get("/v1/company/certificates", { params });
       setCertsRes({ data: res.data?.data?.data || res.data?.data || [] });
@@ -181,20 +183,25 @@ export default function CompanyCertificatesPage() {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleUploadSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isUploadPendingRef.current) return;
+    isUploadPendingRef.current = true;
+    setIsUploadPending(true);
+
     if (!selectedPlacementId || !selectedFile) {
       setToast({
         isOpen: true,
-        title: "Data Kurang",
+        title: "Validasi Gagal",
         message: "Silakan pilih siswa dan unggah berkas PDF sertifikat industri.",
         type: "error"
       });
+      isUploadPendingRef.current = false;
+      setIsUploadPending(false);
       return;
     }
 
     try {
-      setIsUploadPending(true);
       const formData = new FormData();
       formData.append("internship_placement_id", String(selectedPlacementId));
       formData.append("certificate_file", selectedFile);
@@ -221,14 +228,17 @@ export default function CompanyCertificatesPage() {
         type: "error"
       });
     } finally {
+      isUploadPendingRef.current = false;
       setIsUploadPending(false);
     }
   };
 
   const handleDelete = async (id: number) => {
+    if (isDeletePendingRef.current) return;
     if (!confirm("Apakah Anda yakin ingin menghapus/membatalkan sertifikat industri ini?")) return;
+    isDeletePendingRef.current = true;
+    setIsDeletePending(true);
     try {
-      setIsDeletePending(true);
       await api.delete(`/v1/company/certificates/${id}`);
       setToast({
         isOpen: true,
@@ -246,6 +256,7 @@ export default function CompanyCertificatesPage() {
         type: "error"
       });
     } finally {
+      isDeletePendingRef.current = false;
       setIsDeletePending(false);
     }
   };
@@ -281,7 +292,7 @@ export default function CompanyCertificatesPage() {
             Unggah Sertifikat Baru
           </h2>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleUploadSubmit} className="space-y-4">
             {/* Student selection */}
             <div>
               {isLoadingPlacements ? (

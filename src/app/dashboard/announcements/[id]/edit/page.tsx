@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useParams } from "next/navigation";
@@ -32,6 +32,7 @@ export default function EditAnnouncementPage() {
   const [existingAttachmentPath, setExistingAttachmentPath] = useState<string | null>(null);
   
   const [isSaving, setIsSaving] = useState(false);
+  const isSavingRef = useRef(false);
   const [toast, setToast] = useState({
     open: false,
     title: "",
@@ -69,7 +70,7 @@ export default function EditAnnouncementPage() {
     const fetchMajors = async () => {
       try {
         setIsMajorsLoading(true);
-        const res = await api.get("/v1/school/majors", { params: { per_page: 100 } });
+        const res = await api.get("/v1/school/majors", { params: { per_page: 10 } });
         if (isMounted) {
           setAllMajors(res.data?.data?.data || res.data?.data || []);
         }
@@ -181,22 +182,30 @@ export default function EditAnnouncementPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSavingRef.current) return;
+    isSavingRef.current = true;
+    setIsSaving(true);
 
     if (!title.trim()) {
       showToast("Judul Wajib", "Silakan masukkan judul pengumuman.", "error");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
     if (!content.trim()) {
       showToast("Isi Wajib", "Silakan masukkan isi pengumuman.", "error");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
     if (targetType === "specific_majors" && selectedMajorIds.length === 0) {
       showToast("Validasi Gagal", "Silakan pilih minimal satu Jurusan Sasaran.", "error");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
-    setIsSaving(true);
     try {
       let finalTitle = title.trim();
       if (contentType === "vacancy" && !finalTitle.toUpperCase().includes("[LOWONGAN]")) {
@@ -240,19 +249,20 @@ export default function EditAnnouncementPage() {
         }
       });
 
-      showToast("Pengumuman Diperbarui", `Informasi '${title}' berhasil disimpan.`, "success");
-
-      setTimeout(() => {
-        router.push("/dashboard/announcements");
-      }, 1000);
+      sessionStorage.setItem("alert_message_success", `Informasi '${title}' berhasil disimpan.`);
+      router.push("/dashboard/announcements");
     } catch (err: any) {
+                  isSavingRef.current = false;
+      setIsSaving(false);
       console.error(err);
       const validationErrors = err.response?.data?.errors;
       const errorText = validationErrors 
         ? Object.values(validationErrors).flat().join("\n") 
         : (err.response?.data?.message || "Terjadi kesalahan saat menyimpan data.");
       showToast("Gagal Menyimpan", errorText, "error");
-    } finally {
+
+      // Reset guard HANYA jika gagal
+      isSavingRef.current = false;
       setIsSaving(false);
     }
   };

@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import Toast from "@/components/ui/Toast";
 import { api } from "@/lib/api";
 import { 
@@ -23,6 +23,8 @@ import {
 } from "lucide-react";
 
 export default function KelulusanPage() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { user: currentUser, hasRole, hasPermission, isLoading: authLoading } = useAuth();
   const router = useRouter();
 
@@ -54,6 +56,7 @@ export default function KelulusanPage() {
   });
 
   const [isFinalizePending, setIsFinalizePending] = useState(false);
+  const isFinalizePendingRef = useRef(false);
 
   // ==========================================
   //  MANUAL FETCHING STATE
@@ -70,7 +73,7 @@ export default function KelulusanPage() {
       setIsLoadingPlacements(true);
       const params: Record<string, unknown> = {
         page,
-        per_page: 15,
+        per_page: 10,
         status: statusFilter
       };
       if (search.trim()) params.search = search.trim();
@@ -98,7 +101,7 @@ export default function KelulusanPage() {
     try {
       setIsLoadingCerts(true);
       const res = await api.get("/v1/school/certificates", {
-        params: { per_page: 15 }
+        params: { per_page: 10 }
       });
       setCertsRes({
         data: res.data?.data?.data || res.data?.data || []
@@ -142,14 +145,15 @@ export default function KelulusanPage() {
   }, [selectedPlacement, matchedCertificate]);
 
   const handleFinalize = async () => {
-    if (!selectedPlacement || !isEligibleToFinalize) return;
+    if (isFinalizePendingRef.current || !selectedPlacement || !isEligibleToFinalize) return;
 
     if (!confirm(`PENTING: Anda akan memfinalisasi kelulusan PKL untuk "${selectedPlacement.student?.full_name}". Akun siswa akan dinonaktifkan (diarsipkan), sesi token dicabut, dan seluruh data jurnal/presensi akan dikunci secara permanen. Apakah Anda yakin?`)) {
       return;
     }
 
+    isFinalizePendingRef.current = true;
+    setIsFinalizePending(true);
     try {
-      setIsFinalizePending(true);
       await api.post(`/v1/school/placements/${selectedPlacement.id}/finalize`);
       setToast({
         isOpen: true,
@@ -167,6 +171,7 @@ export default function KelulusanPage() {
         type: "error"
       });
     } finally {
+      isFinalizePendingRef.current = false;
       setIsFinalizePending(false);
     }
   };

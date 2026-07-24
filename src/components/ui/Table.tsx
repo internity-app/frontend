@@ -128,12 +128,12 @@ export function TablePagination({
   
   return (
     <div className="flex items-center justify-between px-4 py-3 border-t border-zinc-100 bg-white">
-      <div className="flex-1 text-sm text-zinc-500">
+      <div className="flex-1 text-[10px] md:text-sm text-zinc-500">
         Menampilkan <span className="font-medium text-zinc-900">{dataCount}</span> dari <span className="font-medium text-zinc-900">{total}</span> data
       </div>
       
       <div className="flex items-center gap-2">
-        <div className="flex items-center justify-center text-sm font-medium text-zinc-900">
+        <div className="flex items-center justify-center text-[10px] md:text-sm font-medium text-zinc-900">
           Halaman {current_page} dari {last_page}
         </div>
         <div className="flex items-center space-x-1.5">

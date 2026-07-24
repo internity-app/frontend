@@ -7,24 +7,20 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import { api } from "@/lib/api";
 import Button from "@/components/ui/Button";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
+import Badge from "@/components/ui/Badge";
+import Select from "@/components/ui/Select";
 import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
-import { ArrowLeft, ShieldAlert } from "lucide-react";
-import { 
-  Table, 
-  TableHeader, 
-  TableBody, 
-  TableRow, 
-  TableHead, 
-  TableCell, 
-  TablePagination 
-} from "@/components/ui/Table";
+
 import { 
   Calendar, 
   PlusCircle, 
   Edit2, 
   Trash2, 
+  ShieldAlert,
+  ArrowLeft,
   Info, 
   Clock,
   Building,
@@ -368,23 +364,19 @@ export default function CompanyShiftsPage() {
             />
           </div>
           
-          {/* Branch Filter dropdown */}
           {branches.length > 0 && (
             <div className="w-full sm:max-w-xs shrink-0">
-              <select
-                value={selectedBranchId}
+              <Select
+                value={selectedBranchId.toString()}
                 onChange={(e) => {
                   setSelectedBranchId(e.target.value === "" ? "" : Number(e.target.value));
                   setCurrentPage(1);
                 }}
-                className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer font-semibold"
-              >
-                {branches.map((b: any) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
+                options={branches.map((b: any) => ({
+                  value: b.id.toString(),
+                  label: b.name
+                }))}
+              />
             </div>
           )}
         </div>
@@ -423,40 +415,41 @@ export default function CompanyShiftsPage() {
                     </TableCell>
                     <TableCell className="text-zinc-600 text-sm">{getActiveDaysLabel(shift)}</TableCell>
                     <TableCell>
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-sm font-bold border ${
-                        shift.is_active 
-                          ? "bg-emerald-50 text-emerald-700 border-emerald-200" 
-                          : "bg-zinc-100 text-zinc-600 border-zinc-200"
-                      }`}>
-                        {shift.is_active ? "Aktif" : "Non-aktif"}
-                      </span>
+                      {shift.is_active ? (
+                        <Badge variant="success">Aktif</Badge>
+                      ) : (
+                        <Badge variant="neutral">Non-aktif</Badge>
+                      )}
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center justify-center gap-1">
-                        <button
+                        <Button
+                          variant="outline"
+                          size="icon-sm"
                           onClick={() => setSelectedShiftDetail(shift)}
-                          className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
                           title="Detail Shift"
                         >
                           <Eye size={14} />
-                        </button>
+                        </Button>
                         {canUpdate && (
-                          <button
+                          <Button
+                            variant="outline"
+                            size="icon-sm"
                             onClick={() => handleEditShift(shift.id)}
-                            className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
                             title="Edit Shift Kerja"
                           >
                             <Edit2 size={14} />
-                          </button>
+                          </Button>
                         )}
                         {canDelete && (
-                          <button
+                          <Button
+                            variant="danger"
+                            size="icon-sm"
                             onClick={() => handleDeleteShift(shift)}
-                            className="p-1.5 rounded-md bg-red-50 border border-transparent text-red-600 hover:bg-red-100 hover:border-red-200 transition cursor-pointer"
                             title="Hapus Shift Kerja"
                           >
                             <Trash2 size={14} />
-                          </button>
+                          </Button>
                         )}
                       </div>
                     </TableCell>

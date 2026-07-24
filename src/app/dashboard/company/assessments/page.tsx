@@ -3,7 +3,9 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import Button from "@/components/ui/Button";
+import Select from "@/components/ui/Select";
 import Input from "@/components/ui/Input";
+import Badge from "@/components/ui/Badge";
 import Modal from "@/components/ui/Modal";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Toast from "@/components/ui/Toast";
@@ -344,13 +346,13 @@ export default function CompanyAssessmentsPage() {
                     </TableCell>
                     <TableCell className="text-xs">
                       {isEvaluated ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 border border-emerald-200">
-                          <CheckCircle2 size={12} /> Sudah Dinilai (Skor: {existingAssessment?.total_score || "-"})
-                        </span>
+                        <Badge variant="success">
+                          Sudah Dinilai (Skor: {existingAssessment?.total_score || "-"})
+                        </Badge>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-bold text-zinc-600 border border-zinc-200">
+                        <Badge variant="neutral">
                           Belum Dinilai
-                        </span>
+                        </Badge>
                       )}
                     </TableCell>
                     <TableCell className="text-xs">
@@ -385,25 +387,22 @@ export default function CompanyAssessmentsPage() {
         <form onSubmit={handleSubmitScore} className="space-y-5">
           {/* Section 1: Template Selection Dropdown On-The-Fly */}
           <div className="p-4 rounded-lg bg-blue-50/60 border border-blue-100 space-y-2">
-            <label className="block text-xs font-bold text-blue-900 uppercase tracking-wider">
-              Pilih Standar Template PKL untuk Siswa ini <span className="text-red-500">*</span>
-            </label>
-            <select
+            <Select
+              label="Pilih Standar Template PKL untuk Siswa ini *"
+              id="select_template"
               value={selectedTemplateId}
               onChange={(e) => {
                 setSelectedTemplateId(e.target.value);
                 setScoresMap({});
               }}
-              required
-              className="w-full rounded-md border text-zinc-900 border-zinc-300 bg-white px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-blue-500 transition cursor-pointer shadow-xs"
-            >
-              <option value="">-- Pilih Template Kriteria Industri --</option>
-              {templatesList.map((t: any) => (
-                <option key={t.id} value={t.id}>
-                  {t.name} ({t.items?.length || 0} Aspek Kriteria)
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: "", label: "-- Pilih Template Kriteria Industri --" },
+                ...templatesList.map((t: any) => ({
+                  value: t.id.toString(),
+                  label: `${t.name} (${t.items?.length || 0} Aspek Kriteria)`
+                }))
+              ]}
+            />
             <p className="text-[11px] text-zinc-500">
               Template ini akan direkam langsung ke riwayat nilai evaluasi industri siswa.
             </p>

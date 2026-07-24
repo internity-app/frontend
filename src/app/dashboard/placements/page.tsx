@@ -12,6 +12,8 @@ import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
+import Badge from "@/components/ui/Badge";
+import PlacementDetailModal from "./_components/PlacementDetailModal";
 import { 
   Table, 
   TableHeader, 
@@ -673,40 +675,49 @@ export default function PlacementsPage() {
                       </TableCell>
 
                       <TableCell className="text-center w-28">
-                        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-bold border ${getStatusBadge(p.status)}`}>
-                          {translateStatus(p.status)}
-                        </span>
+                        {p.status === "Active" ? (
+                          <Badge variant="success">{translateStatus(p.status)}</Badge>
+                        ) : p.status === "Done" ? (
+                          <Badge variant="neutral">{translateStatus(p.status)}</Badge>
+                        ) : p.status === "Terminated" ? (
+                          <Badge variant="danger">{translateStatus(p.status)}</Badge>
+                        ) : (
+                          <Badge variant="warning">{translateStatus(p.status)}</Badge>
+                        )}
                       </TableCell>
 
                       <TableCell className="text-right w-24">
                         <div className="flex justify-end items-center gap-2">
-                          <button
+                          <Button
+                            variant="outline"
+                            size="icon-sm"
                             onClick={() => setSelectedPlacementDetail(p)}
-                            className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
                             title="Detail Penempatan"
                             aria-label={`Detail penempatan ${p.student?.user?.full_name || p.student?.full_name || "Siswa"}`}
                           >
                             <Eye size={13} />
-                          </button>
+                          </Button>
                           {canUpdate && (
-                            <button
+                            <Button
+                              variant="outline"
+                              size="icon-sm"
                               onClick={() => handleEditPlacement(p.id)}
-                              className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
                               title="Sunting Penempatan"
                               aria-label={`Sunting penempatan ${p.student?.user?.full_name || p.student?.full_name || "Siswa"}`}
                             >
                               <Edit2 size={13} />
-                            </button>
+                            </Button>
                           )}
                           {canDelete && (
-                            <button
+                            <Button
+                              variant="danger"
+                              size="icon-sm"
                               onClick={() => handleDeletePlacement(p.id)}
-                              className="p-1.5 rounded-md bg-red-50 text-red-600 border border-red-100 hover:bg-red-100 hover:text-red-700 transition cursor-pointer"
                               title="Hapus Penempatan"
                               aria-label={`Hapus penempatan ${p.student?.user?.full_name || p.student?.full_name || "Siswa"}`}
                             >
                               <Trash2 size={13} />
-                            </button>
+                            </Button>
                           )}
                         </div>
                       </TableCell>
@@ -730,117 +741,10 @@ export default function PlacementsPage() {
       </div>
 
       {/* Detail Penempatan Modal */}
-      {selectedPlacementDetail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/40 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-lg bg-white rounded-lg border border-zinc-200 shadow-xl overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200 bg-zinc-50">
-              <h2 className="text-base font-bold text-zinc-950">Detail Penempatan Siswa</h2>
-              <button 
-                onClick={() => setSelectedPlacementDetail(null)}
-                className="text-zinc-400 hover:text-zinc-800 transition cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <div className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
-              <div className="border-b border-zinc-100 pb-4">
-                <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Nama Siswa / NIS</span>
-                <h3 className="text-lg font-bold text-zinc-950">{selectedPlacementDetail.student?.full_name || "Siswa"}</h3>
-                <span className="text-sm text-zinc-500 font-mono">NIS: {selectedPlacementDetail.student?.student_number}</span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-y-3.5 gap-x-4 text-sm">
-                <div>
-                  <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Tipe Penempatan</span>
-                  <span className={`inline-flex rounded border px-2 py-0.5 mt-0.5 text-xs font-bold ${
-                    selectedPlacementDetail.placement_type === "Industry" 
-                      ? "bg-blue-50 text-blue-700 border-blue-200" 
-                      : "bg-purple-50 text-purple-700 border-purple-200"
-                  }`}>
-                    {getPlacementTypeLabel(selectedPlacementDetail.placement_type)}
-                  </span>
-                </div>
-                <div>
-                  <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Status Penempatan</span>
-                  <span className={`inline-flex items-center rounded-full px-2 py-0.5 mt-0.5 text-xs font-bold border ${getStatusBadge(selectedPlacementDetail.status)}`}>
-                    {translateStatus(selectedPlacementDetail.status)}
-                  </span>
-                </div>
-
-                <div className="col-span-2 border-t border-zinc-100 pt-3">
-                  <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Tempat PKL / Perusahaan</span>
-                  {selectedPlacementDetail.company ? (
-                    <div className="mt-0.5">
-                      <span className="font-bold text-zinc-800 text-base block">{selectedPlacementDetail.company.name}</span>
-                      {selectedPlacementDetail.company_branch && (
-                        <span className="text-xs text-zinc-500 block mt-0.5">Cabang: {selectedPlacementDetail.company_branch.name}</span>
-                      )}
-                    </div>
-                  ) : (
-                    <span className="text-zinc-400 italic mt-0.5 block">Bukan Industri / Wirausaha</span>
-                  )}
-                </div>
-
-                <div className="col-span-2 border-t border-zinc-100 pt-3 grid grid-cols-2 gap-3">
-                  <div>
-                    <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Periode PKL</span>
-                    <span className="font-semibold text-zinc-800">{selectedPlacementDetail.internship_period?.name || "-"}</span>
-                  </div>
-                  <div>
-                    <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Template Sidang (Sekolah)</span>
-                    <span className="font-semibold text-zinc-800">{selectedPlacementDetail.school_assessment_template?.name || selectedPlacementDetail.assessment_template?.name || "-"}</span>
-                  </div>
-                </div>
-
-                <div className="col-span-2 border-t border-zinc-100 pt-3 grid grid-cols-2 gap-3">
-                  <div>
-                    <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Guru Pembimbing</span>
-                    <span className="font-semibold text-zinc-800">{selectedPlacementDetail.school_supervisor?.full_name || "-"}</span>
-                  </div>
-                  <div>
-                    <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Pembimbing Lapangan (DUDI)</span>
-                    <span className="font-semibold text-zinc-800">{selectedPlacementDetail.company_supervisor?.full_name || "-"}</span>
-                  </div>
-                </div>
-
-                <div className="col-span-2 border-t border-zinc-100 pt-3 grid grid-cols-2 gap-3">
-                  <div>
-                    <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Tanggal Mulai PKL</span>
-                    <span className="font-semibold text-zinc-800 font-mono">
-                      {selectedPlacementDetail.start_date ? new Date(selectedPlacementDetail.start_date).toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" }) : "-"}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Tanggal Selesai PKL</span>
-                    <span className="font-semibold text-zinc-800 font-mono">
-                      {selectedPlacementDetail.end_date ? new Date(selectedPlacementDetail.end_date).toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" }) : "-"}
-                    </span>
-                  </div>
-                </div>
-
-                {selectedPlacementDetail.notes && (
-                  <div className="col-span-2 border-t border-zinc-100 pt-3">
-                    <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Catatan Penempatan</span>
-                    <p className="mt-1 text-sm text-zinc-600 bg-zinc-50 p-2.5 rounded border border-zinc-200 whitespace-pre-line leading-relaxed">
-                      {selectedPlacementDetail.notes}
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-            <div className="flex items-center justify-end px-5 py-4 border-t border-zinc-100 bg-zinc-50">
-              <Button 
-                variant="outline" 
-                size="sm" 
-                onClick={() => setSelectedPlacementDetail(null)}
-                className="cursor-pointer"
-              >
-                Tutup
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+      <PlacementDetailModal
+        placement={selectedPlacementDetail}
+        onClose={() => setSelectedPlacementDetail(null)}
+      />
 
     </div>
   );

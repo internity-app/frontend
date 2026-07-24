@@ -13,6 +13,7 @@ import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
+import Badge from "@/components/ui/Badge";
 import UserDetailModal from "./_components/UserDetailModal";
 import { formatJoinedDate } from "@/lib/utils";
 import { 
@@ -446,14 +447,12 @@ export default function UsersPage() {
                         </div>
                       </TableCell>
 
-                      <TableCell className="text-center w-24">
-                        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold border ${
-                          u.is_active 
-                            ? "bg-emerald-100/60 text-emerald-800 border-emerald-200" 
-                            : "bg-zinc-100 text-zinc-500 border-zinc-200"
-                        }`}>
-                          {u.is_active ? "Aktif" : "Nonaktif"}
-                        </span>
+                      <TableCell className="text-center">
+                        {u.is_active ? (
+                          <Badge variant="success">Aktif</Badge>
+                        ) : (
+                          <Badge variant="neutral">Nonaktif</Badge>
+                        )}
                       </TableCell>
 
                       <TableCell className="font-mono text-zinc-500 text-sm">
@@ -462,33 +461,36 @@ export default function UsersPage() {
 
                        <TableCell className="text-right w-24">
                         <div className="flex justify-end items-center gap-2">
-                          <button
+                          <Button
+                            variant="outline"
+                            size="icon-sm"
                             onClick={() => setSelectedUserDetail(u)}
-                            className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
                             title="Detail User"
                             aria-label={`Detail pengguna ${u.full_name}`}
                           >
                             <Eye size={13} />
-                          </button>
+                          </Button>
                           {canUpdate && (
-                            <button
+                            <Button
+                              variant="outline"
+                              size="icon-sm"
                               onClick={() => handleEditUser(u)}
-                              className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
                               title="Edit User"
                               aria-label={`Edit pengguna ${u.full_name}`}
                             >
                               <Edit2 size={13} />
-                            </button>
+                            </Button>
                           )}
                           {canDelete && (
-                            <button
+                            <Button
+                              variant="danger"
+                              size="icon-sm"
                               onClick={() => handleDeleteUser(u)}
-                              className="p-1.5 rounded-md bg-red-50 text-red-600 border border-red-100 hover:bg-red-100 hover:text-red-700 transition cursor-pointer"
                               title="Hapus User"
                               aria-label={`Hapus pengguna ${u.full_name}`}
                             >
                               <Trash2 size={13} />
-                            </button>
+                            </Button>
                           )}
                         </div>
                       </TableCell>

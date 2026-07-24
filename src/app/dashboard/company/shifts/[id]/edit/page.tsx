@@ -5,6 +5,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import Input from "@/components/ui/Input";
+import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
@@ -266,18 +267,13 @@ console.error("Gagal memperbarui shift kerja:", err);
         duration={3000}
       />
 
-      {/* Back button */}
-      <div>
-        <button
-          onClick={() => router.push(isSchoolManagement ? `/dashboard/company/shifts?company_id=${companyId}` : "/dashboard/company/shifts")}
-          className="inline-flex items-center gap-1 text-sm font-semibold text-zinc-600 hover:text-zinc-950 transition cursor-pointer"
-        >
-          <ArrowLeft size={16} />
-          Kembali ke Daftar Shift Kerja
-        </button>
-      </div>
-
-      {/* Form Card */}
+      {/* Subpage Header */}
+      <SubpageHeader
+        title="Formulir Edit Shift Kerja"
+        subtitle="Perbarui jam masuk, jam pulang, dan toleransi keterlambatan jam kerja magang."
+        backUrl={isSchoolManagement ? `/dashboard/company/shifts?company_id=${companyId}` : "/dashboard/company/shifts"}
+        icon={Clock}
+      />
       <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm w-full">
         <div className="border-b border-zinc-100 pb-3 flex items-center gap-2 mb-6">
           <Clock size={18} className="text-zinc-700" />

@@ -6,6 +6,8 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
+import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
 import AlertModal from "@/components/ui/AlertModal";
 import Toast from "@/components/ui/Toast";
 import { 
@@ -14,8 +16,6 @@ import {
   Calendar, 
   FileCheck, 
   Landmark, 
-  Eye, 
-  EyeOff, 
   Lock, 
   User as UserIcon
 } from "lucide-react";
@@ -33,7 +33,6 @@ export default function LoginPage() {
 
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   
@@ -194,50 +193,25 @@ export default function LoginPage() {
 
             <form onSubmit={handleSubmit} className="space-y-5">
               
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
-                  Email atau Username
-                </label>
-                <div className="relative mt-1.5">
-                  <input
-                    type="text"
-                    required
-                    value={identifier}
-                    onChange={(e) => setIdentifier(e.target.value)}
-                    placeholder="Masukkan email, username, atau NIP/NIS"
-                    className="block w-full rounded-lg border border-zinc-200 bg-zinc-50 pl-10 pr-3 py-2.5 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-500 focus:bg-white"
-                  />
-                  <div className="absolute inset-y-0 left-0 flex items-center pl-3 text-zinc-400 pointer-events-none">
-                    <UserIcon size={16} />
-                  </div>
-                </div>
-              </div>
+              <Input
+                label="Email atau Username"
+                type="text"
+                required
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                placeholder="Masukkan email, username, atau NIP/NIS"
+                icon={<UserIcon size={16} />}
+              />
 
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
-                  Kata Sandi
-                </label>
-                <div className="relative mt-1.5">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Masukkan kata sandi Anda"
-                    className="block w-full rounded-lg border border-zinc-200 bg-zinc-50 pl-10 pr-10 py-2.5 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-500 focus:bg-white"
-                  />
-                  <div className="absolute inset-y-0 left-0 flex items-center pl-3 text-zinc-400 pointer-events-none">
-                    <Lock size={16} />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-zinc-400 hover:text-zinc-600"
-                  >
-                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
-              </div>
+              <Input
+                label="Kata Sandi"
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Masukkan kata sandi Anda"
+                icon={<Lock size={16} />}
+              />
 
               <div className="flex items-center justify-between pt-1">
                 <div className="flex items-center">
@@ -257,13 +231,14 @@ export default function LoginPage() {
                 </Link>
               </div>
 
-              <button
+              <Button
                 type="submit"
-                disabled={isLoading}
-                className="w-full rounded-lg bg-zinc-950 py-3 text-sm font-semibold text-white shadow hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-950 disabled:bg-zinc-400 transition cursor-pointer"
+                isLoading={isLoading}
+                variant="solid"
+                className="w-full py-3"
               >
                 {isLoading ? "Menghubungkan..." : "Masuk"}
-              </button>
+              </Button>
 
             </form>
 

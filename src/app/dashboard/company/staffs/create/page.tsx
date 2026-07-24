@@ -10,6 +10,7 @@ import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Modal from "@/components/ui/Modal";
 import Toast from "@/components/ui/Toast";
+import SubpageHeader from "@/components/ui/SubpageHeader";
 import { ArrowLeft, Save, Users, ShieldAlert, UserPlus, Eye, EyeOff } from "lucide-react";
 
 export default function CreateStaffPage() {
@@ -394,33 +395,22 @@ console.error("Failed to create supervisor user:", err);
         </form>
       </Modal>
 
-      {/* Back button */}
-      <div>
-        <button
-          onClick={() => router.push(isSchoolManagement ? `/dashboard/company/staffs?company_id=${companyId}` : "/dashboard/company/staffs")}
-          className="inline-flex items-center gap-1 text-sm font-semibold text-zinc-600 hover:text-zinc-950 transition cursor-pointer"
-        >
-          <ArrowLeft size={16} />
-          Kembali ke Daftar Staf
-        </button>
-      </div>
+      {/* Subpage Header */}
+      <SubpageHeader
+        title="Formulir Penugasan Pembimbing Perusahaan"
+        subtitle="Tautkan akun pengguna staf pembimbing ke instansi/kantor cabang perusahaan mitra."
+        backUrl={isSchoolManagement ? `/dashboard/company/staffs?company_id=${companyId}` : "/dashboard/company/staffs"}
+        icon={Users}
+      />
 
-      {/* Form Card */}
       <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm w-full">
-        <div className="border-b border-zinc-100 pb-3 flex items-center justify-between gap-2 mb-6">
-          <div className="flex items-center gap-2">
-            <Users size={18} className="text-zinc-700" />
-            <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wider">
-              Formulir Penugasan Pembimbing Perusahaan
-            </h3>
-          </div>
-
+        <div className="flex items-center justify-between pb-4 border-b border-zinc-100 mb-6">
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={() => setIsCreateUserModalOpen(true)}
-            className="flex items-center gap-1.5 border-primary text-primary hover:bg-primary/5 font-bold"
+            className="flex items-center gap-1.5 font-bold"
           >
             <UserPlus size={14} />
             + Buat Akun Pembimbing Baru

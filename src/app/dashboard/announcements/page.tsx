@@ -22,6 +22,7 @@ import {
 import { api } from "@/lib/api";
 import { useDebounce } from "@/hooks/useDebounce";
 import Button from "@/components/ui/Button";
+import { TablePagination } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
@@ -357,13 +358,14 @@ export default function AnnouncementsPage() {
                         </Button>
                       )}
                       {canDelete && (
-                        <button
+                        <Button
+                          variant="danger"
+                          size="icon-sm"
                           onClick={() => setDeleteId(item.id)}
-                          className="p-1.5 rounded-md bg-red-50 text-red-600 border border-red-100 hover:bg-red-100 hover:text-red-700 transition cursor-pointer"
                           title="Hapus Pengumuman"
                         >
                           <Trash2 size={13} />
-                        </button>
+                        </Button>
                       )}
                     </div>
                   </div>

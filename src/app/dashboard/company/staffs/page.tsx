@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import { api } from "@/lib/api";
 import Button from "@/components/ui/Button";
+import Badge from "@/components/ui/Badge";
 import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
@@ -384,40 +385,41 @@ export default function CompanyStaffsPage() {
                       </span>
                     </TableCell>
                     <TableCell>
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-sm font-bold border ${
-                        staff.is_active 
-                          ? "bg-emerald-50 text-emerald-700 border-emerald-200" 
-                          : "bg-zinc-100 text-zinc-600 border-zinc-200"
-                      }`}>
-                        {staff.is_active ? "Aktif" : "Non-aktif"}
-                      </span>
+                      {staff.is_active ? (
+                        <Badge variant="success">Aktif</Badge>
+                      ) : (
+                        <Badge variant="neutral">Non-aktif</Badge>
+                      )}
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center justify-center gap-1">
-                        <button
+                        <Button
+                          variant="outline"
+                          size="icon-sm"
                           onClick={() => setSelectedStaffDetail(staff)}
-                          className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
                           title="Detail Profil Staf"
                         >
                           <Eye size={14} />
-                        </button>
+                        </Button>
                         {(hasRole("Super Admin") || hasPermission("company-staffs:update")) && (
-                          <button
+                          <Button
+                            variant="outline"
+                            size="icon-sm"
                             onClick={() => handleEditStaff(staff)}
-                            className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
                             title="Edit Profil Staf"
                           >
                             <Edit2 size={14} />
-                          </button>
+                          </Button>
                         )}
                         {(hasRole("Super Admin") || hasPermission("company-staffs:delete")) && (
-                          <button
+                          <Button
+                            variant="danger"
+                            size="icon-sm"
                             onClick={() => handleDeleteStaff(staff)}
-                            className="p-1.5 rounded-md bg-red-50 border border-transparent text-red-600 hover:bg-red-100 hover:border-red-200 transition cursor-pointer"
                             title="Hapus Staf"
                           >
                             <Trash2 size={14} />
-                          </button>
+                          </Button>
                         )}
                       </div>
                     </TableCell>

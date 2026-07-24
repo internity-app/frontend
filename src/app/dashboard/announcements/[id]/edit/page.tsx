@@ -4,7 +4,8 @@ import React, { useEffect, useState, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useParams } from "next/navigation";
-import { Megaphone, Save, ArrowLeft, RefreshCw, Upload, FileText } from "lucide-react";
+import SubpageHeader from "@/components/ui/SubpageHeader";
+import { Megaphone, Save, RefreshCw, Upload, FileText } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Toast from "@/components/ui/Toast";
@@ -303,25 +304,12 @@ export default function EditAnnouncementPage() {
         duration={2000}
       />
 
-      {/* Header bar */}
-      <div className="flex items-center gap-4 bg-white border border-zinc-200 p-5 rounded-lg shadow-sm">
-        <button
-          onClick={() => router.push("/dashboard/announcements")}
-          className="rounded-md border border-zinc-200 bg-white p-2.5 text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
-          title="Kembali"
-        >
-          <ArrowLeft size={16} />
-        </button>
-        <div className="space-y-0.5">
-          <h2 className="text-base md:text-xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <Megaphone size={20} className="text-zinc-500" />
-            Edit Informasi & Lowongan PKL #{announcementId}
-          </h2>
-          <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Perbarui data pengumuman atau info lowongan DUDI untuk siswa.
-          </p>
-        </div>
-      </div>
+      <SubpageHeader
+        title={`Edit Informasi & Lowongan PKL #${announcementId}`}
+        subtitle="Perbarui data pengumuman atau info lowongan DUDI untuk siswa."
+        backUrl="/dashboard/announcements"
+        icon={Megaphone}
+      />
 
       {/* Form Card */}
       <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">

@@ -5,6 +5,8 @@ import Image from "next/image";
 import React, { useState, useEffect, Suspense, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
+import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
 import AlertModal from "@/components/ui/AlertModal";
 import { 
   MapPin, 
@@ -13,8 +15,6 @@ import {
   FileCheck, 
   Landmark, 
   Lock,
-  Eye,
-  EyeOff,
   Mail,
   ArrowLeft,
   RefreshCw
@@ -31,7 +31,6 @@ function ResetPasswordForm() {
   const [password, setPassword] = useState("");
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
   
-  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const isLoadingRef = useRef(false);
   
@@ -150,13 +149,15 @@ function ResetPasswordForm() {
       <div className="flex flex-col justify-center px-8 py-16 sm:px-16 md:py-20 bg-white">
         <div className="w-full max-w-sm mx-auto space-y-8">
           
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => router.push("/login")}
-            className="flex items-center gap-2 text-xs font-semibold text-zinc-500 hover:text-zinc-950 transition cursor-pointer"
+            className="flex items-center gap-2 -ml-3 text-zinc-500 hover:text-zinc-950"
           >
             <ArrowLeft size={14} />
             Batal & Kembali ke Login
-          </button>
+          </Button>
 
           <div>
             <h2 className="text-3xl font-bold text-zinc-950 tracking-tight">Kata Sandi Baru</h2>
@@ -165,98 +166,57 @@ function ResetPasswordForm() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
-                Alamat Email
-              </label>
-              <div className="relative mt-1.5">
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="email@sekolah.sch.id"
-                  className="block w-full rounded-lg border border-zinc-200 bg-zinc-50 pl-10 pr-3 py-2.5 text-sm text-zinc-950 outline-none transition focus:border-zinc-500 focus:bg-white disabled:opacity-50"
-                  disabled={!!emailParam}
-                />
-                <div className="absolute inset-y-0 left-0 flex items-center pl-3 text-zinc-400 pointer-events-none">
-                  <Mail size={16} />
-                </div>
-              </div>
-            </div>
+            <Input
+              label="Alamat Email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="email@sekolah.sch.id"
+              disabled={!!emailParam}
+              icon={<Mail size={16} />}
+            />
 
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
-                Kode Verifikasi OTP (6 Karakter)
-              </label>
-              <div className="relative mt-1.5">
-                <input
-                  type="text"
-                  required
-                  maxLength={6}
-                  value={token}
-                  onChange={(e) => setToken(e.target.value)}
-                  placeholder="Contoh: X8Y7Z2"
-                  className="block w-full rounded-lg border border-zinc-200 bg-zinc-50 pl-10 pr-3 py-2.5 text-sm text-zinc-950 outline-none transition focus:border-zinc-500 focus:bg-white font-mono uppercase tracking-widest"
-                />
-                <div className="absolute inset-y-0 left-0 flex items-center pl-3 text-zinc-400 pointer-events-none">
-                  <FileCheck size={16} />
-                </div>
-              </div>
-            </div>
+            <Input
+              label="Kode Verifikasi OTP (6 Karakter)"
+              type="text"
+              required
+              maxLength={6}
+              value={token}
+              onChange={(e) => setToken(e.target.value)}
+              placeholder="Contoh: X8Y7Z2"
+              className="font-mono uppercase tracking-widest"
+              icon={<FileCheck size={16} />}
+            />
 
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
-                Kata Sandi Baru
-              </label>
-              <div className="relative mt-1.5">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Minimal 6 karakter"
-                  className="block w-full rounded-lg border border-zinc-200 bg-zinc-50 pl-10 pr-10 py-2.5 text-sm text-zinc-950 outline-none transition focus:border-zinc-500 focus:bg-white"
-                />
-                <div className="absolute inset-y-0 left-0 flex items-center pl-3 text-zinc-400 pointer-events-none">
-                  <Lock size={16} />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-zinc-400 hover:text-zinc-600"
-                >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
-              </div>
-            </div>
+            <Input
+              label="Kata Sandi Baru"
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Minimal 6 karakter"
+              icon={<Lock size={16} />}
+            />
 
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
-                Konfirmasi Kata Sandi Baru
-              </label>
-              <div className="relative mt-1.5">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  required
-                  value={passwordConfirmation}
-                  onChange={(e) => setPasswordConfirmation(e.target.value)}
-                  placeholder="Ulangi kata sandi baru"
-                  className="block w-full rounded-lg border border-zinc-200 bg-zinc-50 pl-10 pr-10 py-2.5 text-sm text-zinc-950 outline-none transition focus:border-zinc-500 focus:bg-white"
-                />
-                <div className="absolute inset-y-0 left-0 flex items-center pl-3 text-zinc-400 pointer-events-none">
-                  <Lock size={16} />
-                </div>
-              </div>
-            </div>
+            <Input
+              label="Konfirmasi Kata Sandi Baru"
+              type="password"
+              required
+              value={passwordConfirmation}
+              onChange={(e) => setPasswordConfirmation(e.target.value)}
+              placeholder="Ulangi kata sandi baru"
+              icon={<Lock size={16} />}
+            />
 
-            <button
+            <Button
               type="submit"
-              disabled={isLoading}
-              className="w-full rounded-lg bg-zinc-950 py-3 text-sm font-semibold text-white shadow hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-950 disabled:bg-zinc-400 transition cursor-pointer mt-4"
+              isLoading={isLoading}
+              variant="solid"
+              className="w-full py-3 mt-4"
             >
               {isLoading ? "Mengubah Kata Sandi..." : "Ubah Kata Sandi Akun"}
-            </button>
+            </Button>
 
           </form>
 

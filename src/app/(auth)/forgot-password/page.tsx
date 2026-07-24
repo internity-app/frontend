@@ -5,6 +5,8 @@ import Image from "next/image";
 import React, { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
+import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
 import AlertModal from "@/components/ui/AlertModal";
 import { 
   MapPin, 
@@ -73,7 +75,7 @@ export default function ForgotPasswordPage() {
           : (data.message || "Gagal mengirimkan tautan lupa kata sandi.");
         triggerAlert("Permintaan Gagal", errorText);
       } else {
-        triggerAlert("Gagal Koneksi", "Tidak dapat terhubung ke server. Periksa koneksi internet Anda.");
+        triggerAlert("Gagal Koneksi", "Tidak dapat terhubung se server. Periksa koneksi internet Anda.");
       }
 
       isLoadingRef.current = false;
@@ -144,13 +146,15 @@ export default function ForgotPasswordPage() {
         <div className="flex flex-col justify-center px-8 py-16 sm:px-16 md:py-20 bg-white">
           <div className="w-full max-w-sm mx-auto space-y-8">
             
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => router.push("/login")}
-              className="flex items-center gap-2 text-xs font-semibold text-zinc-500 hover:text-zinc-900 transition cursor-pointer"
+              className="flex items-center gap-2 -ml-3 text-zinc-500 hover:text-zinc-900"
             >
               <ArrowLeft size={14} />
               Kembali ke Halaman Login
-            </button>
+            </Button>
 
             <div>
               <h2 className="text-3xl font-bold text-zinc-900 tracking-tight">Lupa Kata Sandi</h2>
@@ -159,32 +163,24 @@ export default function ForgotPasswordPage() {
 
             <form onSubmit={handleSubmit} className="space-y-6">
               
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
-                  Alamat Email Terdaftar
-                </label>
-                <div className="relative mt-1.5">
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="nama@domain.com"
-                    className="block w-full rounded-lg border border-zinc-200 bg-zinc-50 pl-10 pr-3 py-2.5 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-500 focus:bg-white"
-                  />
-                  <div className="absolute inset-y-0 left-0 flex items-center pl-3 text-zinc-400 pointer-events-none">
-                    <Mail size={16} />
-                  </div>
-                </div>
-              </div>
+              <Input
+                label="Alamat Email Terdaftar"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="nama@domain.com"
+                icon={<Mail size={16} />}
+              />
 
-              <button
+              <Button
                 type="submit"
-                disabled={isLoading}
-                className="w-full rounded-lg bg-zinc-950 py-3 text-sm font-semibold text-white shadow hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-950 disabled:bg-zinc-400 transition cursor-pointer"
+                isLoading={isLoading}
+                variant="solid"
+                className="w-full py-3"
               >
                 {isLoading ? "Mengirim Tautan..." : "Kirim Tautan Atur Ulang"}
-              </button>
+              </Button>
 
             </form>
 

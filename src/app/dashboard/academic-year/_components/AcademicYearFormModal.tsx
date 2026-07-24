@@ -88,17 +88,13 @@ export function AcademicYearFormModal({
     >
       <form onSubmit={handleSubmit}>
         <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-zinc-700 mb-1">
-              Tahun Ajaran <span className="text-red-500">*</span>
-            </label>
-            <Input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Contoh: 2026/2027"
-              required
-            />
-          </div>
+          <Input
+            label="Tahun Ajaran"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Contoh: 2026/2027"
+            required
+          />
           <div>
             <label className="flex items-center gap-2 cursor-pointer p-3 border border-zinc-200 rounded-md bg-zinc-50 hover:bg-zinc-100 transition">
               <input

@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import { api } from "@/lib/api";
 import Button from "@/components/ui/Button";
+import Modal from "@/components/ui/Modal";
 import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
@@ -353,30 +354,33 @@ export default function CompanyBranchesPage() {
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center justify-center gap-1">
-                        <button
+                        <Button
+                          variant="outline"
+                          size="icon-sm"
                           onClick={() => setSelectedBranchDetail(branch)}
-                          className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
                           title="Detail Kantor & Geofence"
                         >
                           <Eye size={14} />
-                        </button>
+                        </Button>
                         {canUpdate && (
-                          <button
+                          <Button
+                            variant="outline"
+                            size="icon-sm"
                             onClick={() => handleEditBranch(branch.id)}
-                            className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
                             title="Edit Kantor Cabang"
                           >
                             <Edit2 size={14} />
-                          </button>
+                          </Button>
                         )}
                         {canDelete && (
-                          <button
+                          <Button
+                            variant="danger"
+                            size="icon-sm"
                             onClick={() => handleDeleteBranch(branch)}
-                            className="p-1.5 rounded-md bg-red-50 border border-transparent text-red-600 hover:bg-red-100 hover:border-red-200 transition cursor-pointer"
                             title="Hapus Kantor Cabang"
                           >
                             <Trash2 size={14} />
-                          </button>
+                          </Button>
                         )}
                       </div>
                     </TableCell>
@@ -408,93 +412,71 @@ export default function CompanyBranchesPage() {
 
       {/* DETAIL MODAL POPUP */}
       {selectedBranchDetail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          {/* Backdrop overlay */}
-          <div 
-            onClick={() => setSelectedBranchDetail(null)}
-            className="absolute inset-0 bg-zinc-950/40 backdrop-blur-sm transition-opacity"
-          ></div>
-
-          {/* Modal Container */}
-          <div className="relative z-10 w-full max-w-lg rounded-lg border border-zinc-200 bg-white p-6 shadow-xl animate-in zoom-in-95 duration-200">
-            {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
-              <div className="flex items-center gap-2">
-                <Building2 className="text-primary" size={20} />
-                <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wider">
-                  Detail Kantor Cabang & Geofence
-                </h3>
-              </div>
-              <button 
-                onClick={() => setSelectedBranchDetail(null)}
-                className="text-zinc-400 hover:text-zinc-800 transition cursor-pointer"
-              >
-                <X size={18} />
-              </button>
+        <Modal
+          isOpen={!!selectedBranchDetail}
+          onClose={() => setSelectedBranchDetail(null)}
+          title="Detail Kantor Cabang & Geofence"
+          size="lg"
+        >
+          <div className="space-y-4">
+            <div className="space-y-1">
+              <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Nama Kantor Cabang</span>
+              <span className="text-zinc-900 font-bold text-base block">{selectedBranchDetail.name}</span>
             </div>
 
-            {/* Modal Body */}
-            <div className="mt-4 space-y-4 text-sm text-zinc-700">
+            <div className="space-y-1">
+              <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Alamat Lengkap</span>
+              <span className="text-zinc-800 leading-relaxed block">{selectedBranchDetail.address || "-"}</span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1">
-                <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Nama Kantor Cabang</span>
-                <span className="text-zinc-900 font-bold text-base block">{selectedBranchDetail.name}</span>
+                <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Koordinat Latitude</span>
+                <span className="text-zinc-800 font-mono block">{selectedBranchDetail.latitude || "-"}</span>
               </div>
-
               <div className="space-y-1">
-                <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Alamat Lengkap</span>
-                <span className="text-zinc-800 leading-relaxed block">{selectedBranchDetail.address || "-"}</span>
+                <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Koordinat Longitude</span>
+                <span className="text-zinc-800 font-mono block">{selectedBranchDetail.longitude || "-"}</span>
               </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Koordinat Latitude</span>
-                  <span className="text-zinc-800 font-mono block">{selectedBranchDetail.latitude || "-"}</span>
-                </div>
-                <div className="space-y-1">
-                  <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Koordinat Longitude</span>
-                  <span className="text-zinc-800 font-mono block">{selectedBranchDetail.longitude || "-"}</span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Radius Geofence</span>
-                  <span className="text-zinc-800 font-bold block">{selectedBranchDetail.geofence_radius ? `${selectedBranchDetail.geofence_radius} meter` : "-"}</span>
-                </div>
-                <div className="space-y-1">
-                  <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Kebijakan Hari Libur</span>
-                  <span className="text-zinc-800 block">{getHolidayPolicyLabel(selectedBranchDetail.holiday_policy)}</span>
-                </div>
-              </div>
-
-              {selectedBranchDetail.latitude && selectedBranchDetail.longitude && (
-                <div className="pt-2">
-                  <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${selectedBranchDetail.latitude},${selectedBranchDetail.longitude}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 text-secondary hover:text-secondary-hover font-semibold transition"
-                  >
-                    <MapPin size={14} />
-                    Buka Titik Koordinat di Google Maps
-                  </a>
-                </div>
-              )}
             </div>
 
-            {/* Modal Footer */}
-            <div className="mt-6 flex justify-end pt-4 border-t border-zinc-100">
-              <Button 
-                variant="outline" 
-                size="sm" 
-                onClick={() => setSelectedBranchDetail(null)}
-                className="cursor-pointer"
-              >
-                Tutup
-              </Button>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Radius Geofence</span>
+                <span className="text-zinc-800 font-bold block">{selectedBranchDetail.geofence_radius ? `${selectedBranchDetail.geofence_radius} meter` : "-"}</span>
+              </div>
+              <div className="space-y-1">
+                <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Kebijakan Hari Libur</span>
+                <span className="text-zinc-800 block">{getHolidayPolicyLabel(selectedBranchDetail.holiday_policy)}</span>
+              </div>
             </div>
+
+            {selectedBranchDetail.latitude && selectedBranchDetail.longitude && (
+              <div className="pt-2">
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${selectedBranchDetail.latitude},${selectedBranchDetail.longitude}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-zinc-700 hover:text-zinc-950 font-semibold transition underline text-sm"
+                >
+                  <MapPin size={14} />
+                  Buka Titik Koordinat di Google Maps
+                </a>
+              </div>
+            )}
           </div>
-        </div>
+
+          <div className="mt-6 flex justify-end pt-4 border-t border-zinc-100">
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={() => setSelectedBranchDetail(null)}
+              className="cursor-pointer"
+            >
+              Tutup
+            </Button>
+          </div>
+        </Modal>
       )}
 
     </div>

@@ -16,9 +16,14 @@ import {
   Eye,
   X
 } from "lucide-react";
+import Modal from "@/components/ui/Modal";
 import { api } from "@/lib/api";
 import { useDebounce } from "@/hooks/useDebounce";
 import Button from "@/components/ui/Button";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
+import Input from "@/components/ui/Input";
+import SearchInput from "@/components/ui/SearchInput";
+import Select from "@/components/ui/Select";
 import Badge from "@/components/ui/Badge";
 import Toast from "@/components/ui/Toast";
 
@@ -161,22 +166,11 @@ export default function ViewAnnouncementsPage() {
         </div>
 
         {/* Search */}
-        <div className="relative w-full md:w-80">
-          <svg
-            className="absolute left-3.5 top-3 h-4 w-4 text-zinc-400"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-          <input
-            type="text"
+        <div className="w-full md:w-80">
+          <SearchInput
             placeholder="Cari pengumuman..."
             value={search}
-            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            className="w-full pl-10 pr-4 py-2 border border-zinc-200 rounded-lg text-sm md:text-base bg-white placeholder-zinc-400 outline-none focus:border-zinc-500 transition font-medium"
+            onChange={(val) => { setSearch(val); setPage(1); }}
           />
         </div>
       </div>
@@ -338,88 +332,75 @@ export default function ViewAnnouncementsPage() {
         </div>
       )}
 
-      {/* ========================================================
-          DETAIL ANNOUNCEMENT MODAL
-         ======================================================== */}
       {isDetailOpen && selectedAnnouncement && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/40 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="w-full max-w-lg bg-white border border-zinc-200 rounded-lg shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-100 bg-zinc-50">
-              <h3 className="text-base md:text-lg font-bold text-zinc-950 flex items-center gap-2">
-                <Megaphone size={18} className="text-zinc-500" />
-                Detail Informasi PKL
-              </h3>
-              <button
-                onClick={() => setIsDetailOpen(false)}
-                className="p-1 text-zinc-400 hover:text-zinc-950 hover:bg-zinc-100 rounded-md transition cursor-pointer"
-              >
-                <X size={16} />
-              </button>
-            </div>
-
-            <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <Badge variant={selectedAnnouncement.title.toUpperCase().includes("LOWONGAN") ? "success" : "neutral"}>
-                    <span className="font-bold text-sm">
-                      {selectedAnnouncement.title.toUpperCase().includes("LOWONGAN") ? "Lowongan DUDI" : "Pengumuman"}
-                    </span>
-                  </Badge>
-                  <span className="text-sm text-zinc-400 font-semibold">
-                    {selectedAnnouncement.published_at ? new Date(selectedAnnouncement.published_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : "Draf"}
+        <Modal
+          isOpen={isDetailOpen}
+          onClose={() => setIsDetailOpen(false)}
+          title="Detail Informasi PKL"
+          size="lg"
+        >
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <Badge variant={selectedAnnouncement.title.toUpperCase().includes("LOWONGAN") ? "success" : "neutral"}>
+                  <span className="font-bold text-sm">
+                    {selectedAnnouncement.title.toUpperCase().includes("LOWONGAN") ? "Lowongan DUDI" : "Pengumuman"}
                   </span>
-                </div>
-
-                <h2 className="text-base md:text-lg font-extrabold text-zinc-950 leading-snug">
-                  {selectedAnnouncement.title}
-                </h2>
-
-                <div className="text-sm text-zinc-500 font-semibold border-b border-zinc-100 pb-2">
-                  Dipublikasikan oleh: <span className="text-zinc-800 font-bold">{selectedAnnouncement.author?.full_name || "Sekolah"}</span>
-                  <span className="mx-2">&bull;</span>
-                  Target: <span className="text-zinc-800 font-bold">{selectedAnnouncement.target_major?.name || "Semua Jurusan"}</span>
-                </div>
+                </Badge>
+                <span className="text-sm text-zinc-400 font-semibold">
+                  {selectedAnnouncement.published_at ? new Date(selectedAnnouncement.published_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : "Draf"}
+                </span>
               </div>
 
-              <div className="space-y-1">
-                <p className="text-sm md:text-base text-zinc-700 leading-relaxed whitespace-pre-wrap select-all">
-                  {selectedAnnouncement.content}
-                </p>
+              <h2 className="text-base md:text-lg font-extrabold text-zinc-950 leading-snug">
+                {selectedAnnouncement.title}
+              </h2>
+
+              <div className="text-sm text-zinc-500 font-semibold border-b border-zinc-100 pb-2">
+                Dipublikasikan oleh: <span className="text-zinc-800 font-bold">{selectedAnnouncement.author?.full_name || "Sekolah"}</span>
+                <span className="mx-2">&bull;</span>
+                Target: <span className="text-zinc-800 font-bold">{selectedAnnouncement.target_major?.name || "Semua Jurusan"}</span>
               </div>
+            </div>
 
-              {/* Attachments list */}
-              {selectedAnnouncement.attachments && selectedAnnouncement.attachments.length > 0 && (
-                <div className="border-t border-zinc-200 pt-4 space-y-2">
-                  <span className="text-sm font-bold text-zinc-900 block">Lampiran Dokumen:</span>
-                  <div className="space-y-1.5">
-                    {selectedAnnouncement.attachments.map((file: any) => (
-                      <a
-                        key={file.id}
-                        href={file.file_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 p-2 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 transition text-sm text-zinc-700 font-semibold"
-                      >
-                        <FileText size={16} className="text-zinc-400 shrink-0" />
-                        <span className="truncate">{file.original_name || "Dokumen Pendukung"}</span>
-                      </a>
-                    ))}
-                  </div>
+            <div className="space-y-1">
+              <p className="text-sm md:text-base text-zinc-700 leading-relaxed whitespace-pre-wrap select-all">
+                {selectedAnnouncement.content}
+              </p>
+            </div>
+
+            {/* Attachments list */}
+            {selectedAnnouncement.attachments && selectedAnnouncement.attachments.length > 0 && (
+              <div className="border-t border-zinc-200 pt-4 space-y-2">
+                <span className="text-sm font-bold text-zinc-900 block">Lampiran Dokumen:</span>
+                <div className="space-y-1.5">
+                  {selectedAnnouncement.attachments.map((file: any) => (
+                    <a
+                      key={file.id}
+                      href={file.file_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 p-2 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 transition text-sm text-zinc-700 font-semibold"
+                    >
+                      <FileText size={16} className="text-zinc-400 shrink-0" />
+                      <span className="truncate">{file.original_name || "Dokumen Pendukung"}</span>
+                    </a>
+                  ))}
                 </div>
-              )}
-            </div>
-
-            <div className="px-6 py-4 border-t border-zinc-100 bg-zinc-50 flex justify-end">
-              <Button
-                type="button"
-                variant="solid"
-                onClick={() => setIsDetailOpen(false)}
-              >
-                Tutup
-              </Button>
-            </div>
+              </div>
+            )}
           </div>
-        </div>
+
+          <div className="pt-4 border-t border-zinc-100 flex justify-end">
+            <Button
+              type="button"
+              variant="solid"
+              onClick={() => setIsDetailOpen(false)}
+            >
+              Tutup
+            </Button>
+          </div>
+        </Modal>
       )}
     </div>
   );

@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
+import SearchInput from "@/components/ui/SearchInput";
 import Modal from "@/components/ui/Modal";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Toast from "@/components/ui/Toast";
@@ -248,13 +249,11 @@ export default function SchoolSidangAssessmentsPage() {
 
       {/* Filter Search */}
       <div className="flex items-center justify-between bg-zinc-50/60 p-3 rounded-lg border border-zinc-200">
-        <div className="relative w-full md:w-80">
-          <Search size={16} className="absolute left-3 top-2.5 text-zinc-400" />
-          <Input
+        <div className="w-full md:w-80">
+          <SearchInput
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={setSearch}
             placeholder="Cari nama siswa atau NIS..."
-            className="pl-9 bg-white"
           />
         </div>
       </div>

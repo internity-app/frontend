@@ -9,6 +9,7 @@ import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
 import Select from "@/components/ui/Select";
+import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Save, ArrowLeft, RefreshCw, GraduationCap } from "lucide-react";
 
 export default function EditClassPage() {
@@ -199,24 +200,12 @@ export default function EditClassPage() {
       />
 
       {/* Header bar */}
-      <div className="flex items-center gap-4 bg-white border border-zinc-200 p-5 rounded-lg shadow-sm">
-        <button
-          onClick={() => router.push("/dashboard/major-class")}
-          className="rounded-md border border-zinc-200 bg-white p-2.5 text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
-          title="Kembali ke Setup"
-        >
-          <ArrowLeft size={16} />
-        </button>
-        <div className="space-y-0.5">
-          <h2 className="text-base md:text-xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <GraduationCap size={20} className="text-zinc-500" />
-            Edit Rombel Kelas #{classId}
-          </h2>
-          <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Perbarui data kelompok rombongan belajar siswa.
-          </p>
-        </div>
-      </div>
+      <SubpageHeader
+        title={`Edit Rombel Kelas #${classId}`}
+        subtitle="Perbarui data kelompok rombongan belajar siswa."
+        backUrl="/dashboard/major-class"
+        icon={GraduationCap}
+      />
 
       {/* Form Card */}
       <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">

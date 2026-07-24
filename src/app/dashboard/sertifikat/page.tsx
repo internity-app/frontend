@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import Toast from "@/components/ui/Toast";
+import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
 import { 
@@ -475,23 +476,16 @@ export default function SertifikatPage() {
               {/* Action Buttons Panel */}
               <div className="space-y-2.5 pt-2">
                 {selectedCert.status === "draft" && canUpdate && (
-                  <button
-                    onClick={() => handleSignCertificate(selectedCert.id)}
+                  <Button
+                    variant="solid"
+                    className="w-full justify-center"
                     disabled={isSignPending || !recapData?.is_complete}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 disabled:opacity-40 text-white px-5 py-3 text-sm md:text-base font-bold transition shadow-sm cursor-pointer"
+                    isLoading={isSignPending}
+                    onClick={() => handleSignCertificate(selectedCert.id)}
                   >
-                    {isSignPending ? (
-                      <>
-                        <Loader2 className="h-5 w-5 animate-spin" />
-                        Menandatangani...
-                      </>
-                    ) : (
-                      <>
-                        <PenTool size={18} />
-                        Tandatangani Sertifikat
-                      </>
-                    )}
-                  </button>
+                    <PenTool size={18} />
+                    Tandatangani Sertifikat
+                  </Button>
                 )}
 
                 {selectedCert.status === "active" && selectedCert.file_entry?.path && (
@@ -507,13 +501,14 @@ export default function SertifikatPage() {
                 )}
 
                 {canDelete && (
-                  <button
+                  <Button
+                    variant="danger"
+                    className="w-full justify-center"
                     onClick={() => handleDeleteCertificate(selectedCert.id)}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 hover:bg-red-50 text-red-700 px-5 py-2.5 text-sm md:text-base font-semibold transition cursor-pointer"
                   >
                     <Trash2 size={16} />
                     Hapus / Revoke Sertifikat
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>

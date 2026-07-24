@@ -9,7 +9,8 @@ import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
 import Select from "@/components/ui/Select";
-import { Save, ArrowLeft, RefreshCw, Clock } from "lucide-react";
+import SubpageHeader from "@/components/ui/SubpageHeader";
+import { Save, RefreshCw, Clock } from "lucide-react";
 
 export default function EditPeriodPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
@@ -191,25 +192,12 @@ export default function EditPeriodPage() {
         duration={2000}
       />
 
-      {/* Header bar */}
-      <div className="flex items-center gap-4 bg-white border border-zinc-200 p-5 rounded-lg shadow-sm">
-        <button
-          onClick={() => router.push("/dashboard/academic-year")}
-          className="rounded-md border border-zinc-200 bg-white p-2.5 text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
-          title="Kembali ke Setup"
-        >
-          <ArrowLeft size={16} />
-        </button>
-        <div className="space-y-0.5">
-          <h2 className="text-base md:text-xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <Clock size={20} className="text-zinc-500" />
-            Edit Periode PKL #{periodId}
-          </h2>
-          <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Perbarui data tahapan pelaksanaan PKL siswa.
-          </p>
-        </div>
-      </div>
+      <SubpageHeader
+        title={`Edit Periode PKL #${periodId}`}
+        subtitle="Perbarui data tahapan pelaksanaan PKL siswa."
+        backUrl="/dashboard/academic-year"
+        icon={Clock}
+      />
 
       {/* Form Card */}
       <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">

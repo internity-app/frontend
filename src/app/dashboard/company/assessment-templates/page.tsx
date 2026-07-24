@@ -6,6 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 
 import Button from "@/components/ui/Button";
+import Select from "@/components/ui/Select";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
@@ -310,22 +311,24 @@ export default function CompanyAssessmentTemplatesPage() {
                   <TableCell className="text-xs">
                     <div className="flex items-center justify-end gap-2">
                       {canUpdate && (
-                        <button
+                        <Button
+                          variant="outline"
+                          size="icon-sm"
                           onClick={() => router.push(`/dashboard/company/assessment-templates/${tpl.id}/edit`)}
-                          className="p-1.5 rounded text-zinc-500 hover:text-blue-600 hover:bg-blue-50 transition cursor-pointer"
                           title="Sunting Template"
                         >
-                          <Edit2 size={16} />
-                        </button>
+                          <Edit2 size={14} />
+                        </Button>
                       )}
                       {canDelete && (
-                        <button
+                        <Button
+                          variant="danger"
+                          size="icon-sm"
                           onClick={() => handleDelete(tpl)}
-                          className="p-1.5 rounded text-zinc-500 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
                           title="Hapus Template"
                         >
-                          <Trash2 size={16} />
-                        </button>
+                          <Trash2 size={14} />
+                        </Button>
                       )}
                     </div>
                   </TableCell>

@@ -12,6 +12,8 @@ import {
   TablePagination,
 } from "@/components/ui/Table";
 
+import Button from "@/components/ui/Button";
+
 interface AuditLogTableProps {
   logs: any[];
   auditPagination: any;
@@ -100,13 +102,14 @@ export default function AuditLogTable({
                       {formatTimestamp(log.created_at)}
                     </TableCell>
                     <TableCell className="text-right w-20">
-                      <button
+                      <Button
+                        variant="outline"
+                        size="icon-sm"
                         onClick={() => setSelectedLog(log)}
-                        className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
                         title="Tinjau Detail Log"
                       >
                         <Eye size={13} />
-                      </button>
+                      </Button>
                     </TableCell>
                   </TableRow>
                 );

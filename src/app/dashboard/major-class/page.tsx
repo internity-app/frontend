@@ -535,33 +535,36 @@ export default function MajorClassPage() {
                           </TableCell>
                           <TableCell className="text-right w-24" onClick={(e) => e.stopPropagation()}>
                             <div className="flex justify-end items-center gap-1.5">
-                              <button
+                              <Button
+                                variant="outline"
+                                size="icon-sm"
                                 onClick={() => handleOpenMajorDetail(major)}
-                                className="p-1 rounded text-zinc-400 hover:bg-zinc-100 hover:text-zinc-950 transition cursor-pointer"
                                 title="Lihat detail jurusan"
                               >
                                 <Eye size={12} />
-                              </button>
-                                <>
-                                  {canUpdate && (
-                                    <button
-                                      onClick={() => handleOpenMajorEdit(major)}
-                                      className="p-1 rounded text-zinc-400 hover:bg-zinc-200 hover:text-zinc-950 transition cursor-pointer"
-                                      title="Edit program keahlian"
-                                    >
-                                      <Edit2 size={12} />
-                                    </button>
-                                  )}
-                                  {canDelete && (
-                                    <button
-                                      onClick={() => handleDeleteMajorClick(major)}
-                                      className="p-1 rounded hover:bg-red-100 bg-red-50 text-red-600 hover:border-red-600 border border-transparent transition cursor-pointer"
-                                      title="Hapus jurusan"
-                                    >
-                                      <Trash2 size={12} />
-                                    </button>
-                                  )}
-                                </>
+                              </Button>
+                              <>
+                                {canUpdate && (
+                                  <Button
+                                    variant="outline"
+                                    size="icon-sm"
+                                    onClick={() => handleOpenMajorEdit(major)}
+                                    title="Edit program keahlian"
+                                  >
+                                    <Edit2 size={12} />
+                                  </Button>
+                                )}
+                                {canDelete && (
+                                  <Button
+                                    variant="danger"
+                                    size="icon-sm"
+                                    onClick={() => handleDeleteMajorClick(major)}
+                                    title="Hapus jurusan"
+                                  >
+                                    <Trash2 size={12} />
+                                  </Button>
+                                )}
+                              </>
                             </div>
                           </TableCell>
                         </TableRow>

@@ -6,6 +6,10 @@ import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
+import SearchInput from "@/components/ui/SearchInput";
+import Select from "@/components/ui/Select";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import Toast from "@/components/ui/Toast";
 import { Calendar as CalendarIcon, 
   Plus, 
@@ -510,46 +514,36 @@ export default function CompanySchedulesPage() {
 
       {/* Select Filter Panel */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white border border-zinc-200 p-5 rounded-lg shadow-sm">
-        <div className="space-y-1.5">
-          <label className="text-sm font-bold text-zinc-700 flex items-center gap-1.5">
-            <MapPin size={15} className="text-zinc-500" />
-            Pilih Kantor Cabang Peninjauan
-          </label>
-          <select
-            value={selectedBranchId}
-            onChange={(e) => {
-              setSelectedBranchId(e.target.value);
-              setSelectedPlacementId(""); // Clear student locks
-            }}
-            className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer font-semibold"
-          >
-            <option value="">-- Pilih Cabang --</option>
-            {branches.map((b: any) => (
-              <option key={b.id} value={b.id}>
-                {b.name} ({b.holiday_policy === "AllHolidays" ? "Sabtu-Minggu Libur" : b.holiday_policy === "NationalHolidaysOnly" ? "Sabtu-Minggu Masuk" : "No Holiday"})
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          label="Pilih Kantor Cabang Peninjauan"
+          id="select_branch"
+          value={selectedBranchId}
+          onChange={(e) => {
+            setSelectedBranchId(e.target.value);
+            setSelectedPlacementId(""); // Clear student locks
+          }}
+          options={[
+            { value: "", label: "-- Pilih Cabang --" },
+            ...branches.map((b: any) => ({
+              value: b.id.toString(),
+              label: `${b.name} (${b.holiday_policy === "AllHolidays" ? "Sabtu-Minggu Libur" : b.holiday_policy === "NationalHolidaysOnly" ? "Sabtu-Minggu Masuk" : "No Holiday"})`
+            }))
+          ]}
+        />
 
-        <div className="space-y-1.5">
-          <label className="text-sm font-bold text-zinc-700 flex items-center gap-1.5">
-            <User size={15} className="text-zinc-500" />
-            Tinjau Kalender Spesifik Siswa (Opsional)
-          </label>
-          <select
-            value={selectedPlacementId}
-            onChange={(e) => setSelectedPlacementId(e.target.value)}
-            className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer font-semibold"
-          >
-            <option value="">-- Pilih Siswa --</option>
-            {activePlacements.map((alloc: any) => (
-              <option key={alloc.id} value={alloc.id}>
-                {alloc.student?.full_name} ({alloc.company_branch?.name || "Cabang"})
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          label="Tinjau Kalender Spesifik Siswa (Opsional)"
+          id="select_placement"
+          value={selectedPlacementId}
+          onChange={(e) => setSelectedPlacementId(e.target.value)}
+          options={[
+            { value: "", label: "-- Pilih Siswa --" },
+            ...activePlacements.map((alloc: any) => ({
+              value: alloc.id.toString(),
+              label: `${alloc.student?.full_name || "Siswa"} (${alloc.company_branch?.name || "Cabang"})`
+            }))
+          ]}
+        />
       </div>
 
       {/* Main Interactive Grid Layout */}

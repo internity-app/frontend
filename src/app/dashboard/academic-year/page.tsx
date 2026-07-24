@@ -14,6 +14,7 @@ import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
+import Badge from "@/components/ui/Badge";
 import { 
   Table, 
   TableHeader, 
@@ -487,13 +488,9 @@ export default function AcademicYearPage() {
                           </TableCell>
                           <TableCell>
                             {year.is_active ? (
-                              <span className="inline-flex items-center gap-1 rounded bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-sm font-bold text-emerald-700 uppercase tracking-wide">
-                                Aktif
-                              </span>
+                              <Badge variant="success">AKTIF</Badge>
                             ) : (
-                              <span className="inline-flex items-center gap-1 rounded bg-zinc-100 border border-zinc-200 px-2.5 py-0.5 text-sm font-bold text-zinc-500 uppercase tracking-wide">
-                                Nonaktif
-                              </span>
+                              <Badge variant="neutral">NONAKTIF</Badge>
                             )}
                           </TableCell>
                           <TableCell className="font-mono text-zinc-500">
@@ -501,30 +498,33 @@ export default function AcademicYearPage() {
                           </TableCell>
                           <TableCell className="text-right w-24">
                             <div className="flex justify-end items-center gap-2">
-                              <button
+                              <Button
+                                variant="outline"
+                                size="icon-sm"
                                 onClick={() => setSelectedDetail({ type: "year", data: year })}
-                                className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
                                 title="Detail tahun ajaran"
                               >
                                 <Eye size={13} />
-                              </button>
+                              </Button>
                               {(hasRole("Super Admin") || hasPermission("academic-years:update")) && (
-                                <button
+                                <Button
+                                  variant="ghost"
+                                  size="icon-sm"
                                   onClick={() => handleOpenYearEdit(year)}
-                                  className="p-1 rounded text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 transition cursor-pointer"
                                   title="Edit tahun ajaran"
                                 >
                                   <Edit2 size={13} />
-                                </button>
+                                </Button>
                               )}
                               {(hasRole("Super Admin") || hasPermission("academic-years:delete")) && (
-                                <button
+                                <Button
+                                  variant="danger"
+                                  size="icon-sm"
                                   onClick={() => handleDeleteYearClick(year)}
-                                  className="p-1 rounded hover:bg-red-100 bg-red-50 text-red-600 hover:border-red-600 border border-transparent transition cursor-pointer"
                                   title="Hapus tahun ajaran"
                                 >
                                   <Trash2 size={13} />
-                                </button>
+                                </Button>
                               )}
                             </div>
                           </TableCell>
@@ -634,41 +634,40 @@ export default function AcademicYearPage() {
                           </TableCell>
                           <TableCell>
                             {period.is_active ? (
-                              <span className="inline-flex items-center gap-1 rounded bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-sm font-bold text-emerald-700 uppercase tracking-wide">
-                                Aktif
-                              </span>
+                              <Badge variant="success">AKTIF</Badge>
                             ) : (
-                              <span className="inline-flex items-center gap-1 rounded bg-zinc-100 border border-zinc-200 px-2.5 py-0.5 text-sm font-bold text-zinc-500 uppercase tracking-wide">
-                                Nonaktif
-                              </span>
+                              <Badge variant="neutral">NONAKTIF</Badge>
                             )}
                           </TableCell>
                           <TableCell className="text-right w-24">
                             <div className="flex justify-end items-center gap-2">
-                              <button
+                              <Button
+                                variant="outline"
+                                size="icon-sm"
                                 onClick={() => setSelectedDetail({ type: "period", data: period })}
-                                className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
                                 title="Detail periode PKL"
                               >
                                 <Eye size={13} />
-                              </button>
+                              </Button>
                               {(hasRole("Super Admin") || hasPermission("academic-years:update")) && (
-                                <button
+                                <Button
+                                  variant="ghost"
+                                  size="icon-sm"
                                   onClick={() => router.push(`/dashboard/academic-year/period/${period.id}/edit`)}
-                                  className="p-1 rounded text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 transition cursor-pointer"
                                   title="Edit periode PKL"
                                 >
                                   <Edit2 size={13} />
-                                </button>
+                                </Button>
                               )}
                               {(hasRole("Super Admin") || hasPermission("academic-years:delete")) && (
-                                <button
+                                <Button
+                                  variant="danger"
+                                  size="icon-sm"
                                   onClick={() => handleDeletePeriodClick(period)}
-                                  className="p-1 rounded hover:bg-red-100 bg-red-50 text-red-600 hover:border-red-600 border border-transparent transition cursor-pointer"
                                   title="Hapus periode PKL"
                                 >
                                   <Trash2 size={13} />
-                                </button>
+                                </Button>
                               )}
                             </div>
                           </TableCell>

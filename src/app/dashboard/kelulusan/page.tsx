@@ -4,6 +4,9 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import Toast from "@/components/ui/Toast";
+import Button from "@/components/ui/Button";
+import Select from "@/components/ui/Select";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import { api } from "@/lib/api";
 import { 
   Loader2, 
@@ -230,17 +233,17 @@ export default function KelulusanPage() {
           />
         </div>
 
-        <select
+        <Select
           value={statusFilter}
           onChange={(e) => {
             setStatusFilter(e.target.value);
             setSelectedPlacement(null);
           }}
-          className="rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-sm md:text-base text-zinc-900 focus:border-zinc-400 focus:bg-white focus:outline-none transition"
-        >
-          <option value="Active">Magang Aktif (Menunggu Kelulusan)</option>
-          <option value="Completed">Telah Lulus (Arsip Read-Only)</option>
-        </select>
+          options={[
+            { value: "Active", label: "Magang Aktif (Menunggu Kelulusan)" },
+            { value: "Completed", label: "Telah Lulus (Arsip Read-Only)" }
+          ]}
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
@@ -260,37 +263,37 @@ export default function KelulusanPage() {
               Tidak ada data penempatan aktif yang ditemukan.
             </div>
           ) : (
-            <div className="divide-y divide-zinc-100 overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="bg-zinc-50 text-zinc-600 text-xs md:text-sm font-bold uppercase tracking-wider border-b border-zinc-100">
-                    <th className="p-4">Siswa & NIS</th>
-                    <th className="p-4">Periode & Tempat</th>
-                    <th className="p-4">Sertifikat</th>
-                    <th className="p-4">Status</th>
-                    <th className="p-4"></th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-100 text-sm md:text-base">
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Siswa & NIS</TableHead>
+                    <TableHead>Periode & Tempat</TableHead>
+                    <TableHead>Sertifikat</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right"></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {placements.map((p: any) => {
                     const cert = certificates.find((c: any) => c.internship_placement_id === p.id || c.internship_placement?.id === p.id);
                     return (
-                      <tr
+                      <TableRow
                         key={p.id}
                         onClick={() => setSelectedPlacement(p)}
                         className={`hover:bg-zinc-50/80 transition-all duration-200 cursor-pointer ${
                           selectedPlacement?.id === p.id ? "bg-zinc-50 font-medium" : ""
                         }`}
                       >
-                        <td className="p-4">
+                        <TableCell>
                           <p className="font-bold text-zinc-950">{p.student?.full_name}</p>
                           <p className="text-xs md:text-sm text-zinc-500">{p.student?.student_number}</p>
-                        </td>
-                        <td className="p-4">
+                        </TableCell>
+                        <TableCell>
                           <p className="text-zinc-900 font-semibold">{p.company?.name || "Wirausaha Mandiri"}</p>
                           <p className="text-xs md:text-sm text-zinc-500">{p.start_date} s.d. {p.end_date}</p>
-                        </td>
-                        <td className="p-4">
+                        </TableCell>
+                        <TableCell>
                           {cert ? (
                             <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold ${
                               cert.status === "active"
@@ -302,8 +305,8 @@ export default function KelulusanPage() {
                           ) : (
                             <span className="text-zinc-400 text-xs font-semibold">None</span>
                           )}
-                        </td>
-                        <td className="p-4">
+                        </TableCell>
+                        <TableCell>
                           <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${
                             p.status === "Completed"
                               ? "bg-zinc-100 text-zinc-700 border border-zinc-300"
@@ -311,15 +314,15 @@ export default function KelulusanPage() {
                           }`}>
                             {p.status === "Completed" ? "Arsip" : "Aktif"}
                           </span>
-                        </td>
-                        <td className="p-4 text-right">
+                        </TableCell>
+                        <TableCell className="text-right">
                           <ChevronRight className="h-5 w-5 text-zinc-400 group-hover:text-zinc-600 inline" />
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     );
                   })}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )}
 
@@ -433,23 +436,16 @@ export default function KelulusanPage() {
 
               {/* Submit Finalize Button */}
               {selectedPlacement.status !== "Completed" && canUpdate && (
-                <button
-                  onClick={handleFinalize}
+                <Button
+                  variant="solid"
+                  className="w-full justify-center"
                   disabled={isFinalizePending || !isEligibleToFinalize}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 disabled:opacity-40 text-white px-5 py-3 text-sm md:text-base font-bold transition shadow-sm cursor-pointer"
+                  isLoading={isFinalizePending}
+                  onClick={handleFinalize}
                 >
-                  {isFinalizePending ? (
-                    <>
-                      <Loader2 className="h-5 w-5 animate-spin mr-2" />
-                      Memproses Kelulusan...
-                    </>
-                  ) : (
-                    <>
-                      <GraduationCap size={18} />
-                      Finalisasi Kelulusan & Arsip
-                    </>
-                  )}
-                </button>
+                  <GraduationCap size={18} />
+                  Luluskan Siswa Sekarang
+                </Button>
               )}
             </div>
           ) : (

@@ -6,6 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 
 import Input from "@/components/ui/Input";
+import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
@@ -236,22 +237,16 @@ showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat memper
           </div>
 
           {isSuperAdmin && (
-            <div>
-              <label className="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1.5">
-                Perusahaan Mitra <span className="text-red-500">*</span>
-              </label>
-              <select
-                value={selectedCompanyId}
-                onChange={(e) => setSelectedCompanyId(e.target.value)}
-                required
-                className="w-full rounded-md border text-zinc-800 border-zinc-300 bg-white px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-zinc-500 transition cursor-pointer"
-              >
-                <option value="">-- Pilih Perusahaan Mitra --</option>
-                {companiesList.map((c: any) => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
-                ))}
-              </select>
-            </div>
+            <Select
+              label="Perusahaan Mitra"
+              value={selectedCompanyId}
+              onChange={(e) => setSelectedCompanyId(e.target.value)}
+              options={[
+                { value: "", label: "-- Pilih Perusahaan Mitra --" },
+                ...companiesList.map((c: any) => ({ value: c.id.toString(), label: c.name }))
+              ]}
+              required
+            />
           )}
         </div>
 

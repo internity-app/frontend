@@ -5,9 +5,14 @@ import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
+import Input from "@/components/ui/Input";
+import SearchInput from "@/components/ui/SearchInput";
+import Select from "@/components/ui/Select";
 import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Building2, Save, X, User, RefreshCw, PlusCircle, CheckCircle2, Eye, EyeOff } from "lucide-react";
+import Modal from "@/components/ui/Modal";
 import { api } from "@/lib/api";
 
 export default function CreateCompanyPage() {
@@ -268,15 +273,14 @@ export default function CreateCompanyPage() {
             
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               {/* Nama Perusahaan */}
-              <div className="space-y-1.5 sm:col-span-2">
-                <label className="text-sm font-bold text-zinc-950">Nama Instansi / Perusahaan <span className="text-red-500">*</span></label>
-                <input
+              <div className="sm:col-span-2">
+                <Input
+                  label="Nama Instansi / Perusahaan *"
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="cth. PT. Solusi Teknologi Nusantara"
                   required
-                  className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition"
                 />
               </div>
 
@@ -293,58 +297,53 @@ export default function CreateCompanyPage() {
               </div>
 
               {/* Email Kantor Pusat */}
-              <div className="space-y-1.5">
-                <label className="text-sm font-bold text-zinc-950">Email Kantor Pusat (Opsional)</label>
-                <input
+              <div>
+                <Input
+                  label="Email Kantor Pusat (Opsional)"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="cth. contact@perusahaan.com"
-                  className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition font-mono"
                 />
               </div>
 
               {/* Website Kantor */}
-              <div className="space-y-1.5">
-                <label className="text-sm font-bold text-zinc-950">Website Resmi (Opsional)</label>
-                <input
+              <div>
+                <Input
+                  label="Website Resmi (Opsional)"
                   type="text"
                   value={website}
                   onChange={(e) => setWebsite(e.target.value)}
                   placeholder="cth. www.perusahaan.com"
-                  className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition"
                 />
               </div>
 
-              {/* Kuota Penerimaan Siswa */}
-              <div className="space-y-1.5">
-                <label className="text-sm font-bold text-zinc-950">Kuota Penerimaan Siswa <span className="text-red-500">*</span></label>
-                <input
+              {/* Kuota Alokasi Siswa */}
+              <div>
+                <Input
+                  label="Total Kuota Penerimaan Siswa (Satu Instansi) *"
                   type="number"
                   min={0}
                   value={studentQuota}
-                  onChange={(e) => setStudentQuota(Math.max(0, parseInt(e.target.value) || 0))}
+                  onChange={(e) => setStudentQuota(Number(e.target.value))}
+                  placeholder="0"
                   required
-                  className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition font-bold"
                 />
-                <p className="text-xs text-zinc-500 leading-normal">
-                  Jumlah maksimum siswa PKL yang dapat diterima oleh mitra industri ini.
-                </p>
               </div>
 
               {/* Status Kemitraan */}
               <div className="space-y-1.5">
                 <label className="text-sm font-bold text-zinc-950">Status Kemitraan <span className="text-red-500">*</span></label>
-                <select
+                <Select
                   value={partnershipStatus}
                   onChange={(e) => setPartnershipStatus(e.target.value)}
-                  className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer font-semibold"
-                >
-                  <option value="Active">Perusahaan Aktif</option>
-                  <option value="Pending">Pending</option>
-                  <option value="Expired">Expired</option>
-                  <option value="Suspended">Suspended</option>
-                </select>
+                  options={[
+                    { value: "Active", label: "Perusahaan Aktif" },
+                    { value: "Pending", label: "Pending" },
+                    { value: "Expired", label: "Expired" },
+                    { value: "Suspended", label: "Suspended" }
+                  ]}
+                />
               </div>
             </div>
           </div>

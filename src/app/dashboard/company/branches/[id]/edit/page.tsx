@@ -6,7 +6,10 @@ import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
+import Select from "@/components/ui/Select";
 import Toast from "@/components/ui/Toast";
+import SubpageHeader from "@/components/ui/SubpageHeader";
 import { api } from "@/lib/api";
 import { ArrowLeft, Save, Building2, MapPin, ShieldAlert } from "lucide-react";
 
@@ -202,26 +205,15 @@ console.error("Gagal memperbarui cabang:", err);
         duration={3000}
       />
 
-      {/* Back button */}
-      <div>
-        <button
-          onClick={() => router.push(isSchoolManagement ? `/dashboard/company/branches?company_id=${companyId}` : "/dashboard/company/branches")}
-          className="inline-flex items-center gap-1 text-sm font-semibold text-zinc-600 hover:text-zinc-950 transition cursor-pointer"
-        >
-          <ArrowLeft size={16} />
-          Kembali ke Daftar Cabang
-        </button>
-      </div>
+      {/* Subpage Header */}
+      <SubpageHeader
+        title="Formulir Edit Kantor Cabang"
+        subtitle="Perbarui titik lokasi kantor cabang dan zona geofencing lokasi presensi."
+        backUrl={isSchoolManagement ? `/dashboard/company/branches?company_id=${companyId}` : "/dashboard/company/branches"}
+        icon={Building2}
+      />
 
-      {/* Form Card */}
       <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm w-full">
-        <div className="border-b border-zinc-100 pb-3 flex items-center gap-2 mb-6">
-          <Building2 size={18} className="text-zinc-700" />
-          <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wider">
-            Formulir Edit Kantor Cabang
-          </h3>
-        </div>
-
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">

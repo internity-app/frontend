@@ -5,8 +5,11 @@ import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import Toast from "@/components/ui/Toast";
 import Button from "@/components/ui/Button";
-import SearchInput from "@/components/ui/SearchInput";
+import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
+import Badge from "@/components/ui/Badge";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
+import SearchInput from "@/components/ui/SearchInput";
 import { api } from "@/lib/api";
 import { 
   Loader2, 
@@ -395,41 +398,41 @@ export default function RekapNilaiPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-zinc-50 text-zinc-600 text-xs md:text-sm font-bold uppercase tracking-wider border-b border-zinc-100">
-                  <th className="p-4 w-12">No</th>
-                  <th className="p-4">Siswa (NIS)</th>
-                  <th className="p-4">Kelas & Jurusan</th>
-                  <th className="p-4">Tempat Magang</th>
-                  <th className="p-4 text-center">Nilai Sekolah</th>
-                  <th className="p-4 text-center">Nilai Industri</th>
-                  <th className="p-4 text-center">Nilai Akhir</th>
-                  <th className="p-4 text-center">Predikat</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-100 text-sm md:text-base text-zinc-700">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-12">No</TableHead>
+                  <TableHead>Siswa (NIS)</TableHead>
+                  <TableHead>Kelas & Jurusan</TableHead>
+                  <TableHead>Tempat Magang</TableHead>
+                  <TableHead className="text-center">Nilai Sekolah</TableHead>
+                  <TableHead className="text-center">Nilai Industri</TableHead>
+                  <TableHead className="text-center">Nilai Akhir</TableHead>
+                  <TableHead className="text-center">Predikat</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {filteredRecap.map((row: any, index: number) => (
-                  <tr key={row.id} className="hover:bg-zinc-50/50 transition">
-                    <td className="p-4 font-semibold text-zinc-400">{index + 1}</td>
-                    <td className="p-4">
+                  <TableRow key={row.id}>
+                    <TableCell className="font-semibold text-zinc-400">{index + 1}</TableCell>
+                    <TableCell>
                       <p className="font-bold text-zinc-950">{row.studentName}</p>
                       <p className="text-xs md:text-sm text-zinc-500">{row.studentNumber}</p>
-                    </td>
-                    <td className="p-4">
+                    </TableCell>
+                    <TableCell>
                       <p className="font-medium text-zinc-900">{row.className}</p>
                       <p className="text-xs md:text-sm text-zinc-500">{row.majorName}</p>
-                    </td>
-                    <td className="p-4 text-zinc-900 font-medium">
+                    </TableCell>
+                    <TableCell className="text-zinc-900 font-medium">
                       {row.companyName}
-                    </td>
-                    <td className="p-4 text-center font-bold text-zinc-900">
+                    </TableCell>
+                    <TableCell className="text-center font-bold text-zinc-900">
                       {row.schoolScore !== null ? row.schoolScore.toFixed(2) : <span className="text-zinc-300 font-normal">-</span>}
-                    </td>
-                    <td className="p-4 text-center font-bold text-zinc-900">
+                    </TableCell>
+                    <TableCell className="text-center font-bold text-zinc-900">
                       {row.companyScore !== null ? row.companyScore.toFixed(2) : <span className="text-zinc-300 font-normal">-</span>}
-                    </td>
-                    <td className="p-4 text-center font-extrabold text-zinc-950">
+                    </TableCell>
+                    <TableCell className="text-center font-extrabold text-zinc-950">
                       {row.finalScore !== null ? (
                         <span className="bg-zinc-100 px-2.5 py-1 rounded-lg border border-zinc-200">
                           {row.finalScore.toFixed(2)}
@@ -437,24 +440,24 @@ export default function RekapNilaiPage() {
                       ) : (
                         <span className="text-zinc-300 font-normal">-</span>
                       )}
-                    </td>
-                    <td className="p-4 text-center">
+                    </TableCell>
+                    <TableCell className="text-center">
                       {row.finalScore !== null ? (
-                        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                          row.predicate === "Sangat Baik" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" :
-                          row.predicate === "Baik" ? "bg-blue-50 text-blue-700 border border-blue-200" :
-                          "bg-zinc-50 text-zinc-700 border border-zinc-200"
-                        }`}>
-                          {row.predicate}
-                        </span>
+                        row.predicate === "Sangat Baik" ? (
+                          <Badge variant="success">{row.predicate}</Badge>
+                        ) : row.predicate === "Baik" ? (
+                          <Badge variant="neutral">{row.predicate}</Badge>
+                        ) : (
+                          <Badge variant="warning">{row.predicate}</Badge>
+                        )
                       ) : (
-                        <span className="text-zinc-400 font-semibold">-</span>
+                        <span className="text-zinc-300 font-normal">-</span>
                       )}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
       </div>

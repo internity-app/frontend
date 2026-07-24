@@ -8,6 +8,7 @@ import { useLayout } from "@/context/LayoutContext";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
+import Badge from "@/components/ui/Badge";
 import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { api } from "@/lib/api";
@@ -207,11 +208,11 @@ showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat membua
               <Layers size={16} className="text-blue-600" />
               Kriteria Aspek Penilaian & Bobot (%)
             </span>
-            <span className={`text-xs font-bold px-2.5 py-1 rounded border ${
-              totalWeight === 100 ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-red-50 text-red-700 border-red-200"
-            }`}>
-              Total Bobot: {totalWeight}% {totalWeight === 100 ? "✓ OK" : "(Wajib 100%)"}
-            </span>
+            {totalWeight === 100 ? (
+              <Badge variant="success">Total Bobot: 100% ✓ OK</Badge>
+            ) : (
+              <Badge variant="danger">Total Bobot: {totalWeight}% (Wajib 100%)</Badge>
+            )}
           </div>
 
           <div className="space-y-3">

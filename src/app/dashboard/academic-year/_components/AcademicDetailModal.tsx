@@ -1,7 +1,8 @@
 import React from "react";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
-import { Calendar, Clock, CheckCircle2, AlertCircle } from "lucide-react";
+import Badge from "@/components/ui/Badge";
+import { Calendar, Clock, CheckCircle2 } from "lucide-react";
 
 interface AcademicDetailModalProps {
   selectedDetail: { type: "year" | "period"; data: any } | null;
@@ -51,13 +52,13 @@ export function AcademicDetailModal({ selectedDetail, onClose }: AcademicDetailM
                   <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Status Keaktifan</span>
                   <span className="mt-1 inline-flex items-center gap-1">
                     {data.is_active ? (
-                      <span className="inline-flex items-center gap-1 rounded bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-xs font-bold text-emerald-700">
-                        <CheckCircle2 size={12} /> AKTIF
-                      </span>
+                      <Badge variant="success">
+                        <CheckCircle2 size={12} className="mr-1 inline" /> AKTIF
+                      </Badge>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded bg-zinc-100 border border-zinc-200 px-2 py-0.5 text-xs font-bold text-zinc-500">
+                      <Badge variant="neutral">
                         NONAKTIF
-                      </span>
+                      </Badge>
                     )}
                   </span>
                 </div>
@@ -78,13 +79,13 @@ export function AcademicDetailModal({ selectedDetail, onClose }: AcademicDetailM
                   <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Status Periode</span>
                   <span className="mt-1 inline-flex items-center gap-1">
                     {data.is_active ? (
-                      <span className="inline-flex items-center gap-1 rounded bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-xs font-bold text-emerald-700">
-                        <CheckCircle2 size={12} /> AKTIF
-                      </span>
+                      <Badge variant="success">
+                        <CheckCircle2 size={12} className="mr-1 inline" /> AKTIF
+                      </Badge>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded bg-zinc-100 border border-zinc-200 px-2 py-0.5 text-xs font-bold text-zinc-500">
+                      <Badge variant="neutral">
                         NONAKTIF
-                      </span>
+                      </Badge>
                     )}
                   </span>
                 </div>

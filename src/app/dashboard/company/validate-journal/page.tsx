@@ -35,6 +35,7 @@ import { ClipboardCheck,
   Eye,
   FileText,
   X, ShieldAlert } from "lucide-react";
+import Modal from "@/components/ui/Modal";
 
 export default function ValidateJournalPage() {
   const pathname = usePathname();
@@ -372,176 +373,150 @@ export default function ValidateJournalPage() {
         )}
       </div>
 
-      {/* ========================================================
-          DETAIL JOURNAL MODAL (FOR PM & GURU)
-         ======================================================== */}
       {isDetailModalOpen && selectedJournal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/40 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="w-full max-w-lg bg-white border border-zinc-200 rounded-lg shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-100 bg-zinc-50">
-              <h3 className="text-base md:text-lg font-bold text-zinc-950 flex items-center gap-2">
-                <FileText size={18} className="text-zinc-500" />
-                Detail Jurnal Laporan Harian
-              </h3>
-              <button
-                onClick={() => setIsDetailModalOpen(false)}
-                className="p-1 text-zinc-400 hover:text-zinc-950 hover:bg-zinc-100 rounded-md transition cursor-pointer"
-              >
-                <X size={16} />
-              </button>
+        <Modal
+          isOpen={isDetailModalOpen}
+          onClose={() => setIsDetailModalOpen(false)}
+          title="Detail Jurnal Laporan Harian"
+          size="lg"
+        >
+          <div className="space-y-4">
+            <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-3 grid grid-cols-2 gap-2 text-sm">
+              <div>
+                <span className="text-zinc-400 font-semibold uppercase block">Siswa</span>
+                <span className="font-bold text-zinc-950">{selectedJournal.internshipPlacement?.student?.user?.full_name}</span>
+              </div>
+              <div>
+                <span className="text-zinc-400 font-semibold uppercase block">Status Jurnal</span>
+                <span>{getStatusBadge(selectedJournal.report_status)}</span>
+              </div>
             </div>
 
-            <div className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
-              <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-3 grid grid-cols-2 gap-2 text-sm">
-                <div>
-                  <span className="text-zinc-400 font-semibold uppercase block">Siswa</span>
-                  <span className="font-bold text-zinc-950">{selectedJournal.internshipPlacement?.student?.user?.full_name}</span>
-                </div>
-                <div>
-                  <span className="text-zinc-400 font-semibold uppercase block">Status Jurnal</span>
-                  <span>{getStatusBadge(selectedJournal.report_status)}</span>
-                </div>
-              </div>
+            <div className="space-y-1">
+              <span className="text-sm font-semibold text-zinc-400 uppercase block">Deskripsi Pekerjaan</span>
+              <p className="text-base text-zinc-800 bg-zinc-50 border border-zinc-200 p-3 rounded-lg leading-relaxed select-all">
+                {selectedJournal.work_description}
+              </p>
+            </div>
 
+            <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1">
-                <span className="text-sm font-semibold text-zinc-400 uppercase block">Deskripsi Pekerjaan</span>
-                <p className="text-base text-zinc-800 bg-zinc-50 border border-zinc-200 p-3 rounded-lg leading-relaxed select-all">
-                  {selectedJournal.work_description}
+                <span className="text-sm font-semibold text-zinc-400 uppercase block">Alat / Tools</span>
+                <p className="text-base text-zinc-800 bg-zinc-50 border border-zinc-200 p-2.5 rounded-lg font-mono">
+                  {selectedJournal.tools || "-"}
                 </p>
               </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <span className="text-sm font-semibold text-zinc-400 uppercase block">Alat / Tools</span>
-                  <p className="text-base text-zinc-800 bg-zinc-50 border border-zinc-200 p-2.5 rounded-lg font-mono">
-                    {selectedJournal.tools || "-"}
-                  </p>
-                </div>
-                <div className="space-y-1">
-                  <span className="text-sm font-semibold text-zinc-400 uppercase block">Keahlian / Skills</span>
-                  <p className="text-base text-zinc-800 bg-zinc-50 border border-zinc-200 p-2.5 rounded-lg">
-                    {selectedJournal.skills || "-"}
-                  </p>
-                </div>
+              <div className="space-y-1">
+                <span className="text-sm font-semibold text-zinc-400 uppercase block">Keahlian / Skills</span>
+                <p className="text-base text-zinc-800 bg-zinc-50 border border-zinc-200 p-2.5 rounded-lg">
+                  {selectedJournal.skills || "-"}
+                </p>
               </div>
-
-              <div className="grid grid-cols-2 gap-4 border-t border-zinc-100 pt-3">
-                <div className="space-y-1">
-                  <span className="text-sm font-semibold text-zinc-400 uppercase block">Kendala</span>
-                  <p className="text-base text-red-700 bg-red-50/30 border border-red-100 p-2.5 rounded-lg">
-                    {selectedJournal.obstacles || "Tidak ada kendala"}
-                  </p>
-                </div>
-                <div className="space-y-1">
-                  <span className="text-sm font-semibold text-zinc-400 uppercase block">Solusi</span>
-                  <p className="text-base text-emerald-800 bg-emerald-50/30 border border-emerald-100 p-2.5 rounded-lg">
-                    {selectedJournal.solutions || "Tidak ada solusi"}
-                  </p>
-                </div>
-              </div>
-
-              {selectedJournal.feedback && (
-                <div className="space-y-1 border-t border-zinc-100 pt-3">
-                  <span className="text-sm font-semibold text-zinc-500 uppercase block">Feedback / Catatan Evaluasi PM</span>
-                  <p className="text-base text-zinc-800 bg-zinc-100 border border-zinc-200 p-3 rounded-lg leading-relaxed italic">
-                    "{selectedJournal.feedback}"
-                  </p>
-                </div>
-              )}
             </div>
 
-            <div className="px-6 py-4 border-t border-zinc-100 bg-zinc-50 flex justify-end">
-              <Button
-                type="button"
-                variant="solid"
-                onClick={() => setIsDetailModalOpen(false)}
-              >
-                Tutup Detail
-              </Button>
+            <div className="grid grid-cols-2 gap-4 border-t border-zinc-100 pt-3">
+              <div className="space-y-1">
+                <span className="text-sm font-semibold text-zinc-400 uppercase block">Kendala</span>
+                <p className="text-base text-red-700 bg-red-50/30 border border-red-100 p-2.5 rounded-lg">
+                  {selectedJournal.obstacles || "Tidak ada kendala"}
+                </p>
+              </div>
+              <div className="space-y-1">
+                <span className="text-sm font-semibold text-zinc-400 uppercase block">Solusi</span>
+                <p className="text-base text-emerald-800 bg-emerald-50/30 border border-emerald-100 p-2.5 rounded-lg">
+                  {selectedJournal.solutions || "Tidak ada solusi"}
+                </p>
+              </div>
             </div>
+
+            {selectedJournal.feedback && (
+              <div className="space-y-1 border-t border-zinc-100 pt-3">
+                <span className="text-sm font-semibold text-zinc-500 uppercase block">Feedback / Catatan Evaluasi PM</span>
+                <p className="text-base text-zinc-800 bg-zinc-100 border border-zinc-200 p-3 rounded-lg leading-relaxed italic">
+                  "{selectedJournal.feedback}"
+                </p>
+              </div>
+            )}
           </div>
-        </div>
+
+          <div className="pt-4 border-t border-zinc-100 flex justify-end">
+            <Button
+              type="button"
+              variant="solid"
+              onClick={() => setIsDetailModalOpen(false)}
+            >
+              Tutup Detail
+            </Button>
+          </div>
+        </Modal>
       )}
 
-      {/* ========================================================
-          VALIDATE JOURNAL MODAL WITH DIGITAL SIGNATURE
-         ======================================================== */}
       {isVerifyModalOpen && selectedJournal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/40 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="w-full max-w-md bg-white border border-zinc-200 rounded-lg shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-100 bg-zinc-50">
-              <h3 className="text-base md:text-lg font-bold text-zinc-950 flex items-center gap-2">
-                <ClipboardCheck size={18} className="text-zinc-500" />
-                Validasi Jurnal Harian
-              </h3>
-              <button
-                onClick={() => setIsVerifyModalOpen(false)}
-                className="p-1 text-zinc-400 hover:text-zinc-950 hover:bg-zinc-100 rounded-md transition cursor-pointer"
-              >
-                <X size={16} />
-              </button>
+        <Modal
+          isOpen={isVerifyModalOpen}
+          onClose={() => setIsVerifyModalOpen(false)}
+          title="Validasi Jurnal Harian"
+          size="md"
+        >
+          <form onSubmit={handleVerifySubmit}>
+            <div className="space-y-4">
+              <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-3 space-y-1">
+                <div className="text-sm font-semibold text-zinc-500 uppercase tracking-wide">Nama Siswa</div>
+                <div className="text-base font-bold text-zinc-900">
+                  {selectedJournal.internshipPlacement?.student?.user?.full_name}
+                </div>
+                <div className="text-sm text-zinc-600 max-h-16 overflow-y-auto italic">
+                  "{selectedJournal.work_description}"
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="verify_status_select" className="text-sm font-semibold text-zinc-700 block">Status Validasi</label>
+                <Select
+                  id="verify_status_select"
+                  value={reportStatus}
+                  onChange={(e) => setReportStatus(e.target.value)}
+                  options={[
+                    { value: "Approved", label: "Setujui Laporan Jurnal" },
+                    { value: "Revision", label: "Minta Direvisi Siswa" },
+                    { value: "Rejected", label: "Tolak Laporan Jurnal" }
+                  ]}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="verify_notes" className="text-sm font-semibold text-zinc-700 block">Feedback / Komentar Perbaikan</label>
+                <textarea
+                  id="verify_notes"
+                  value={feedback}
+                  onChange={(e) => setFeedback(e.target.value)}
+                  placeholder="Masukkan evaluasi atau poin perbaikan untuk siswa..."
+                  className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm md:text-base text-zinc-950 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900 min-h-22.5"
+                  required={reportStatus === "Revision"}
+                />
+              </div>
+
             </div>
 
-            <form onSubmit={handleVerifySubmit}>
-              <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
-                <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-3 space-y-1">
-                  <div className="text-sm font-semibold text-zinc-500 uppercase tracking-wide">Nama Siswa</div>
-                  <div className="text-base font-bold text-zinc-900">
-                    {selectedJournal.internshipPlacement?.student?.user?.full_name}
-                  </div>
-                  <div className="text-sm text-zinc-600 max-h-16 overflow-y-auto italic">
-                    "{selectedJournal.work_description}"
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label htmlFor="verify_status_select" className="text-sm font-semibold text-zinc-700 block">Status Validasi</label>
-                  <Select
-                    id="verify_status_select"
-                    value={reportStatus}
-                    onChange={(e) => setReportStatus(e.target.value)}
-                    options={[
-                      { value: "Approved", label: "Setujui Laporan Jurnal" },
-                      { value: "Revision", label: "Minta Direvisi Siswa" },
-                      { value: "Rejected", label: "Tolak Laporan Jurnal" }
-                    ]}
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label htmlFor="verify_notes" className="text-sm font-semibold text-zinc-700 block">Feedback / Komentar Perbaikan</label>
-                  <textarea
-                    id="verify_notes"
-                    value={feedback}
-                    onChange={(e) => setFeedback(e.target.value)}
-                    placeholder="Masukkan evaluasi atau poin perbaikan untuk siswa..."
-                    className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm md:text-base text-zinc-950 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900 min-h-22.5"
-                    required={reportStatus === "Revision"}
-                  />
-                </div>
-
-              </div>
-
-              <div className="px-6 py-4 border-t border-zinc-100 bg-zinc-50 flex justify-end gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setIsVerifyModalOpen(false)}
-                >
-                  Batal
-                </Button>
-                <Button
-                  type="submit"
-                  variant="solid"
-                  disabled={isSubmitPending}
-                  isLoading={isSubmitPending}
-                >
-                  Simpan Validasi
-                </Button>
-              </div>
-            </form>
-          </div>
-        </div>
+            <div className="pt-4 border-t border-zinc-100 flex justify-end gap-2 mt-6">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsVerifyModalOpen(false)}
+              >
+                Batal
+              </Button>
+              <Button
+                type="submit"
+                variant="solid"
+                disabled={isSubmitPending}
+                isLoading={isSubmitPending}
+              >
+                Simpan Validasi
+              </Button>
+            </div>
+          </form>
+        </Modal>
       )}
     </div>
   );

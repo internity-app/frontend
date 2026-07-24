@@ -12,6 +12,9 @@ import {
   TablePagination,
 } from "@/components/ui/Table";
 
+import Badge from "@/components/ui/Badge";
+import Button from "@/components/ui/Button";
+
 interface LoginHistoryTableProps {
   loginHistories: any[];
   loginPagination: any;
@@ -84,23 +87,24 @@ export default function LoginHistoryTable({
                     </TableCell>
                     <TableCell>
                       {isActive ? (
-                        <span className="inline-flex items-center gap-1 rounded bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-bold text-emerald-700 uppercase tracking-wide">
-                          <CheckCircle size={10} /> Aktif
-                        </span>
+                        <Badge variant="success">
+                          <CheckCircle size={10} className="mr-1 inline" /> AKTIF
+                        </Badge>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded bg-zinc-100 border border-zinc-200 px-2.5 py-0.5 text-xs font-bold text-zinc-500 uppercase tracking-wide">
-                          <Clock size={10} /> Selesai
-                        </span>
+                        <Badge variant="neutral">
+                          <Clock size={10} className="mr-1 inline" /> SELESAI
+                        </Badge>
                       )}
                     </TableCell>
                     <TableCell className="text-right w-20">
-                      <button
+                      <Button
+                        variant="outline"
+                        size="icon-sm"
                         onClick={() => setSelectedLoginHistory(history)}
-                        className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
                         title="Tinjau Detail Sesi"
                       >
                         <Eye size={13} />
-                      </button>
+                      </Button>
                     </TableCell>
                   </TableRow>
                 );

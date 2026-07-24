@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
+import Badge from "@/components/ui/Badge";
 import Toast from "@/components/ui/Toast";
 import { api } from "@/lib/api";
 import { 
@@ -328,9 +329,15 @@ export default function CompanyAllocationsPage() {
                       {alloc.start_date} s/d {alloc.end_date}
                     </TableCell>
                     <TableCell>
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-sm font-bold border ${getStatusBadgeClass(alloc.status)}`}>
-                        {getStatusLabel(alloc.status)}
-                      </span>
+                      {alloc.status === "Active" ? (
+                        <Badge variant="success">{getStatusLabel(alloc.status)}</Badge>
+                      ) : alloc.status === "Done" ? (
+                        <Badge variant="neutral">{getStatusLabel(alloc.status)}</Badge>
+                      ) : alloc.status === "Terminated" ? (
+                        <Badge variant="danger">{getStatusLabel(alloc.status)}</Badge>
+                      ) : (
+                        <Badge variant="warning">{getStatusLabel(alloc.status)}</Badge>
+                      )}
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center justify-center">

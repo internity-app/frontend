@@ -8,20 +8,15 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import { getErrorMessage } from "@/lib/utils";
 import Button from "@/components/ui/Button";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
+import Select from "@/components/ui/Select";
 import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
 import Modal from "@/components/ui/Modal";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
-import { 
-  Table, 
-  TableHeader, 
-  TableBody, 
-  TableRow, 
-  TableHead, 
-  TableCell, 
-  TablePagination 
-} from "@/components/ui/Table";
+import Badge from "@/components/ui/Badge";
+
 import { 
   Building2, 
   PlusCircle, 
@@ -441,37 +436,33 @@ export default function CompaniesPage() {
             onChange={setSearchTerm}
           />
 
-          <div>
-            <select
-              value={filterStatus}
-              onChange={(e) => {
-                setFilterStatus(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="rounded-md border w-full border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-700 outline-none focus:border-zinc-500 transition cursor-pointer font-medium"
-            >
-              <option value="">Semua Status Kemitraan</option>
-              <option value="Active">Perusahaan Aktif</option>
-              <option value="Pending">Pending</option>
-              <option value="Expired">Expired</option>
-              <option value="Suspended">Suspended</option>
-            </select>
-          </div>
+          <Select
+            value={filterStatus}
+            onChange={(e) => {
+              setFilterStatus(e.target.value);
+              setCurrentPage(1);
+            }}
+            options={[
+              { value: "", label: "Semua Status Kemitraan" },
+              { value: "Active", label: "Perusahaan Aktif" },
+              { value: "Pending", label: "Pending" },
+              { value: "Expired", label: "Expired" },
+              { value: "Suspended", label: "Suspended" }
+            ]}
+          />
 
-          <div>
-            <select
-              value={perPage}
-              onChange={(e) => {
-                setPerPage(parseInt(e.target.value));
-                setCurrentPage(1);
-              }}
-              className="rounded-md border w-full border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-700 outline-none focus:border-zinc-500 transition cursor-pointer font-medium"
-            >
-              <option value={10}>10 per halaman</option>
-              <option value={25}>25 per halaman</option>
-              <option value={50}>50 per halaman</option>
-            </select>
-          </div>
+          <Select
+            value={perPage.toString()}
+            onChange={(e) => {
+              setPerPage(parseInt(e.target.value));
+              setCurrentPage(1);
+            }}
+            options={[
+              { value: "10", label: "10 per halaman" },
+              { value: "25", label: "25 per halaman" },
+              { value: "50", label: "50 per halaman" }
+            ]}
+          />
         </div>
       </div>
 
@@ -594,46 +585,54 @@ export default function CompaniesPage() {
                       </TableCell>
 
                       <TableCell className="text-center w-36">
-                        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold border ${getStatusBadge(c.partnership_status)}`}>
-                          {getStatusLabel(c.partnership_status)}
-                        </span>
+                        {c.partnership_status === "Active" ? (
+                          <Badge variant="success">{getStatusLabel(c.partnership_status)}</Badge>
+                        ) : c.partnership_status === "Pending" ? (
+                          <Badge variant="warning">{getStatusLabel(c.partnership_status)}</Badge>
+                        ) : (
+                          <Badge variant="neutral">{getStatusLabel(c.partnership_status)}</Badge>
+                        )}
                       </TableCell>
 
                       <TableCell className="text-right w-32">
                         <div className="flex justify-end items-center gap-2">
-                          <button
+                          <Button
+                            variant="outline"
+                            size="icon-sm"
                             onClick={() => setSelectedCompanyDetail(c)}
-                            className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
                             title="Detail Mitra"
                           >
                             <Eye size={13} />
-                          </button>
+                          </Button>
                           {canUpdate && (
                             <>
-                              <button
+                              <Button
+                                variant="outline"
+                                size="icon-sm"
                                 onClick={() => handleManageQuota(c)}
-                                className="p-1.5 rounded-md border border-zinc-200 bg-blue-50 text-blue-600 hover:bg-blue-100 hover:text-blue-700 transition cursor-pointer"
                                 title="Atur Kuota"
                               >
                                 <Plus size={13} />
-                              </button>
-                              <button
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="icon-sm"
                                 onClick={() => handleEditCompany(c.id)}
-                                className="p-1.5 rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
                                 title="Edit Mitra"
                               >
                                 <Edit2 size={13} />
-                              </button>
+                              </Button>
                             </>
                           )}
                           {canDelete && (
-                            <button
+                            <Button
+                              variant="danger"
+                              size="icon-sm"
                               onClick={() => handleDeleteCompany(c)}
-                              className="p-1.5 rounded-md bg-red-50 text-red-600 border border-red-100 hover:bg-red-100 hover:text-red-700 transition cursor-pointer"
-                              title="Hapus Mitra"
+                              title="Hapus Perusahaan"
                             >
                               <Trash2 size={13} />
-                            </button>
+                            </Button>
                           )}
                         </div>
                       </TableCell>

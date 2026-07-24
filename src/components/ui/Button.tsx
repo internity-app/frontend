@@ -2,7 +2,7 @@ import React from "react";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "solid" | "secondary" | "outline" | "ghost" | "danger";
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "icon" | "icon-sm";
   isLoading?: boolean;
 }
 
@@ -29,6 +29,8 @@ export default function Button({
     sm: "px-3 py-1.5 text-xs",
     md: "px-4 py-2 text-sm",
     lg: "px-5 py-2.5 text-base",
+    icon: "p-2 text-sm",
+    "icon-sm": "p-1.5 text-xs",
   };
 
   return (

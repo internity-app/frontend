@@ -15,6 +15,8 @@ import {
   TableCell, 
   TablePagination 
 } from "@/components/ui/Table";
+import SearchInput from "@/components/ui/SearchInput";
+import Select from "@/components/ui/Select";
 import { 
   ClipboardList, 
   Search, 
@@ -293,46 +295,42 @@ export default function AuditLogsPage() {
 
       {/* Filter Bar Card */}
       <div className="flex flex-wrap items-center gap-2 bg-white border border-zinc-200 p-4 rounded-lg shadow-sm">
-          
-          <div className="relative flex-1 min-w-60">
-            <input
-              type="text"
-              placeholder={
-                activeTab === "audit"
-                  ? "Cari User ID (Angka) atau Nama Tabel..."
-                  : "Cari nama, email, username pengguna..."
-              }
-              value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
-              className="w-full rounded-md border border-zinc-200 bg-white pl-9 pr-3 py-2 text-sm text-zinc-950 outline-none focus:border-zinc-500 transition"
-            />
-            <Search className="absolute left-3 top-2.5 text-zinc-400" size={14} />
-          </div>
+        <div className="flex-1 min-w-60">
+          <SearchInput
+            placeholder={
+              activeTab === "audit"
+                ? "Cari User ID (Angka) atau Nama Tabel..."
+                : "Cari nama, email, username pengguna..."
+            }
+            value={searchValue}
+            onChange={setSearchValue}
+          />
+        </div>
 
-          {activeTab === "audit" && (
-            <select
-              value={filterAction}
-              onChange={(e) => setFilterAction(e.target.value)}
-              className="rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-700 outline-none focus:border-zinc-500 transition cursor-pointer"
-            >
-              <option value="">Semua Aktivitas</option>
-              <option value="LOGIN">Login</option>
-              <option value="LOGOUT">Logout</option>
-              <option value="CREATE">Create (Tambah)</option>
-              <option value="UPDATE">Update (Ubah)</option>
-              <option value="DELETE">Delete (Hapus)</option>
-            </select>
-          )}
+        {activeTab === "audit" && (
+          <Select
+            value={filterAction}
+            onChange={(e) => setFilterAction(e.target.value)}
+            options={[
+              { value: "", label: "Semua Aktivitas" },
+              { value: "LOGIN", label: "Login" },
+              { value: "LOGOUT", label: "Logout" },
+              { value: "CREATE", label: "Create (Tambah)" },
+              { value: "UPDATE", label: "Update (Ubah)" },
+              { value: "DELETE", label: "Delete (Hapus)" }
+            ]}
+          />
+        )}
 
-          <select
-            value={perPage}
-            onChange={(e) => setPerPage(parseInt(e.target.value))}
-            className="rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-700 outline-none focus:border-zinc-500 transition cursor-pointer"
-          >
-            <option value={10}>10 per halaman</option>
-            <option value={25}>25 per halaman</option>
-            <option value={50}>50 per halaman</option>
-          </select>
+        <Select
+          value={perPage.toString()}
+          onChange={(e) => setPerPage(parseInt(e.target.value))}
+          options={[
+            { value: "10", label: "10 per halaman" },
+            { value: "25", label: "25 per halaman" },
+            { value: "50", label: "50 per halaman" }
+          ]}
+        />
 
           <button
             onClick={() => activeTab === "audit" ? fetchAuditLogs() : fetchLoginHistories()}

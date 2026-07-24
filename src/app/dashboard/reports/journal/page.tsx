@@ -25,10 +25,12 @@ import { api } from "@/lib/api";
 import { useDebounce } from "@/hooks/useDebounce";
 import { handleAsyncExport } from "@/lib/exportUtils";
 import Button from "@/components/ui/Button";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import Input from "@/components/ui/Input";
-import Badge from "@/components/ui/Badge";
-import Toast from "@/components/ui/Toast";
 import Select from "@/components/ui/Select";
+import Badge from "@/components/ui/Badge";
+import SearchInput from "@/components/ui/SearchInput";
+import Toast from "@/components/ui/Toast";
 
 export default function JournalReportPage() {
   const pathname = usePathname();
@@ -527,16 +529,11 @@ export default function JournalReportPage() {
           {/* Input Pencarian */}
           <div className="space-y-1.5">
             <label className="text-sm font-bold text-zinc-700">Nama Siswa / Deskripsi Pekerjaan</label>
-            <div className="relative">
-              <Search className="absolute left-3 top-3.5 h-4 w-4 text-zinc-400" />
-              <input
-                type="text"
-                placeholder="Cari berdasarkan kata kunci..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 border border-zinc-200 rounded-lg text-sm md:text-base bg-white placeholder-zinc-400 outline-none focus:border-zinc-500 transition"
-              />
-            </div>
+            <SearchInput
+              placeholder="Cari berdasarkan kata kunci..."
+              value={search}
+              onChange={setSearch}
+            />
           </div>
         </div>
       </div>

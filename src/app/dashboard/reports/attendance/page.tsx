@@ -24,9 +24,11 @@ import { api } from "@/lib/api";
 import { useDebounce } from "@/hooks/useDebounce";
 import { handleAsyncExport } from "@/lib/exportUtils";
 import Button from "@/components/ui/Button";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Badge from "@/components/ui/Badge";
+import SearchInput from "@/components/ui/SearchInput";
 import Toast from "@/components/ui/Toast";
 
 export default function AttendanceReportPage() {
@@ -277,7 +279,7 @@ export default function AttendanceReportPage() {
       if (selectedMajorId) params.major_id = selectedMajorId;
       if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
 
-      const response = await api.get("/v1/school/reports/attendances/export", { params });
+      const response = await api.get("/v1/school/reports/attendance/export", { params });
       const downloadUrl = await handleAsyncExport(response, {
         onStatusChange: (status) => {
           showToast("Proses Ekspor", `Status ekspor ${format.toUpperCase()}: ${status}...`, "info");
@@ -494,16 +496,11 @@ export default function AttendanceReportPage() {
           {/* Input Pencarian */}
           <div className="space-y-1.5">
             <label className="text-sm font-bold text-zinc-700">Nama Siswa</label>
-            <div className="relative">
-              <Search className="absolute left-3 top-3.5 h-4 w-4 text-zinc-400" />
-              <input
-                type="text"
-                placeholder="Cari siswa berdasarkan nama..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full rounded-md border border-zinc-200 pl-10 pr-3 py-2.5 text-sm md:text-base text-zinc-900 outline-none focus:border-zinc-500 transition"
-              />
-            </div>
+            <SearchInput
+              placeholder="Cari siswa berdasarkan nama..."
+              value={search}
+              onChange={setSearch}
+            />
           </div>
         </div>
       </div>

@@ -330,22 +330,25 @@ export default function RbacPage() {
                 </div>
 
                 <div className="flex gap-2 w-full pt-3 border-t border-zinc-100">
-                  <button
+                  <Button
+                    variant="outline"
+                    size="md"
+                    className="flex-1 justify-center"
                     onClick={() => router.push(`/dashboard/rbac/${role.id}`)}
-                    className="flex-1 rounded-md border border-zinc-200 bg-zinc-50/50 py-2.5 text-sm md:text-base font-bold text-zinc-700 hover:bg-zinc-950 hover:text-white hover:border-zinc-950 transition flex items-center justify-center gap-0.5 cursor-pointer"
                   >
                     Kelola Hak Akses
                     <ChevronRight size={14} />
-                  </button>
+                  </Button>
                   
                   {role.name !== "Super Admin" && role.role_type !== "admin" && (
-                    <button
+                    <Button
+                      variant="danger"
+                      size="icon"
                       onClick={() => handleDeleteRole(role)}
-                      className="px-3.5 rounded-md border border-red-200 bg-red-50 text-red-600 hover:bg-red-600 hover:text-white hover:border-red-600 transition flex items-center justify-center gap-1 cursor-pointer"
                       title="Hapus Peran"
                     >
                       <Trash2 size={14} />
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>

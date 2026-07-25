@@ -10,7 +10,8 @@ import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
 import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { Save, ArrowLeft, RefreshCw, GraduationCap } from "lucide-react";
+import Modal from "@/components/ui/Modal";
+import { Save, ArrowLeft, RefreshCw, GraduationCap, PlusCircle, CheckCircle2 } from "lucide-react";
 
 export default function EditClassPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
@@ -27,6 +28,12 @@ export default function EditClassPage() {
   
   const [isSaving, setIsSaving] = useState(false);
   const isSavingRef = useRef(false);
+
+  // Quick Assign Role Modal state
+  const [isAssignRoleModalOpen, setIsAssignRoleModalOpen] = useState(false);
+  const [selectedUserToAssign, setSelectedUserToAssign] = useState("");
+  const [isAssigningRole, setIsAssigningRole] = useState(false);
+  const [rolesList, setRolesList] = useState<any[]>([]);
 
   // Toast notifications state
   const [toast, setToast] = useState({ 
@@ -79,17 +86,24 @@ export default function EditClassPage() {
         setIsSupervisorsLoading(true);
         setIsClassLoading(true);
 
-        const [majorsRes, supervisorsRes, classRes, relationClassesRes] = await Promise.all([
+        const [majorsRes, supervisorsRes, classRes, relationClassesRes, usersRes] = await Promise.all([
           api.get("/v1/school/majors", { params: { per_page: 10 } }),
-          api.get("/v1/school/supervisors", { params: { per_page: 10 } }),
+          api.get("/v1/school/supervisors", { params: { per_page: 1000 } }),
           api.get(`/v1/school/classes/${classId}`),
-          api.get("/v1/school/classes", { params: { per_page: 10 } })
+          api.get("/v1/school/classes", { params: { per_page: 10 } }),
+          api.get("/v1/system/users", { params: { per_page: 1000 } })
         ]);
 
         if (!isMounted) return;
 
         setMajors(majorsRes.data?.data?.data || majorsRes.data?.data || []);
-        setSupervisors(supervisorsRes.data?.data || []);
+        
+        const usersData = usersRes.data?.data?.data || usersRes.data?.data || [];
+        const mappedSupervisors = (supervisorsRes.data?.data || []).map((s: any) => {
+          const u = usersData.find((user: any) => user.id === s.user_id);
+          return { ...s, roles: u?.roles || [] };
+        });
+        setSupervisors(mappedSupervisors);
         
         const resolvedClass = classRes.data || null;
         setTargetClass(resolvedClass);
@@ -123,6 +137,15 @@ export default function EditClassPage() {
     fetchMetadataAndClass();
     return () => { isMounted = false; };
   }, [classId, authLoading]);
+
+  // Fetch roles list when quick assign modal is opened
+  useEffect(() => {
+    if (isAssignRoleModalOpen && rolesList.length === 0) {
+      api.get("/v1/system/roles").then((res) => {
+        setRolesList(res.data?.data || res.data || []);
+      }).catch(err => console.error(err));
+    }
+  }, [isAssignRoleModalOpen, rolesList.length]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -176,6 +199,63 @@ export default function EditClassPage() {
       setIsSaving(false);
     }
   };
+
+  const handleAssignRole = async () => {
+    if (!selectedUserToAssign) return;
+    
+    // Find Wali Kelas role ID
+    const wkRole = rolesList.find(r => r.name === "Wali Kelas");
+    if (!wkRole) {
+      showToast("Error", "Role Wali Kelas tidak ditemukan di sistem.", "error");
+      return;
+    }
+
+    const targetSupervisor = supervisors.find(s => s.id.toString() === selectedUserToAssign);
+    if (!targetSupervisor?.user_id) {
+      showToast("Error", "ID Pengguna tidak valid.", "error");
+      return;
+    }
+
+    setIsAssigningRole(true);
+    try {
+      const existingRoles = targetSupervisor.roles || [];
+      const roleIdsToKeep = rolesList
+        .filter(r => existingRoles.includes(r.name))
+        .map(r => r.id);
+      
+      const payload: any = {
+        role_ids: [...roleIdsToKeep, wkRole.id]
+      };
+      
+      if (targetSupervisor.employee_number) {
+        payload.nip = targetSupervisor.employee_number;
+      }
+
+      await api.put(`/v1/system/users/${targetSupervisor.user_id}`, payload);
+      showToast("Berhasil", "Role Wali Kelas berhasil ditambahkan kepada pengguna.", "success");
+      
+      setHomeroomTeacherId(targetSupervisor.id.toString());
+      setIsAssignRoleModalOpen(false);
+      setSelectedUserToAssign("");
+      
+      // Auto-refresh metadata
+      api.get("/v1/system/users", { params: { per_page: 1000 } }).then(usersRes => {
+        const usersData = usersRes.data?.data?.data || usersRes.data?.data || [];
+        setSupervisors(prev => prev.map(s => {
+          const u = usersData.find((user: any) => user.id === s.user_id);
+          return { ...s, roles: u?.roles || [] };
+        }));
+      });
+    } catch (err: any) {
+      console.error(err);
+      showToast("Gagal", "Terjadi kesalahan saat menugaskan role.", "error");
+    } finally {
+      setIsAssigningRole(false);
+    }
+  };
+
+  const eligibleSupervisors = supervisors.filter(s => s.roles?.includes("Wali Kelas"));
+  const ineligibleSupervisors = supervisors.filter(s => !s.roles?.includes("Wali Kelas"));
 
   const isLoading = isMajorsLoading || isSupervisorsLoading || isClassLoading;
 
@@ -248,21 +328,35 @@ export default function EditClassPage() {
             ]}
           />
 
-          <Select
-            label="Wali Kelas"
-            id="class_homeroom_teacher"
-            value={homeroomTeacherId}
-            onChange={(e) => setHomeroomTeacherId(e.target.value)}
-            options={[
-              { value: "", label: "-- Pilih Wali Kelas --" },
-              ...supervisors.map((s: any) => ({
-                value: String(s.id),
-                label: s.employee_number 
-                  ? `${s.full_name} (${s.employee_number})` 
-                  : s.full_name
-              }))
-            ]}
-          />
+          <div>
+            <div className="flex justify-between items-center mb-1">
+              <label className="block text-sm font-medium text-zinc-700">Wali Kelas</label>
+              <button
+                type="button"
+                onClick={() => setIsAssignRoleModalOpen(true)}
+                className="text-xs text-primary font-medium flex items-center gap-1 hover:underline"
+              >
+                <PlusCircle size={12} />
+                Tugaskan Role
+              </button>
+            </div>
+            <select
+              id="class_homeroom_teacher"
+              value={homeroomTeacherId}
+              onChange={(e) => setHomeroomTeacherId(e.target.value)}
+              className="w-full rounded-md border text-zinc-600 border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-500 transition cursor-pointer"
+            >
+              <option value="">-- Pilih Wali Kelas --</option>
+              {eligibleSupervisors.map((s: any) => (
+                <option key={s.id} value={s.id}>
+                  {s.employee_number ? `${s.full_name} (${s.employee_number})` : s.full_name}
+                </option>
+              ))}
+            </select>
+            <p className="text-xs text-zinc-500 mt-1.5">
+              Hanya menampilkan guru yang memiliki role Wali Kelas. Jika guru tidak ada, klik "Tugaskan Role" di atas.
+            </p>
+          </div>
 
           {/* Action buttons */}
           <div className="flex gap-2 pt-4 border-t border-zinc-100 justify-end">
@@ -288,6 +382,66 @@ export default function EditClassPage() {
 
         </form>
       </div>
+
+      {/* Quick Assign Role Modal */}
+      <Modal
+        isOpen={isAssignRoleModalOpen}
+        onClose={() => {
+          setIsAssignRoleModalOpen(false);
+          setSelectedUserToAssign("");
+        }}
+        title="Tugaskan Role Wali Kelas"
+        size="sm"
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-zinc-600">
+            Pilih guru yang ingin Anda jadikan Wali Kelas. Sistem akan secara otomatis menambahkan Role Wali Kelas kepada pengguna tersebut.
+          </p>
+          <div>
+            <label className="block text-sm font-medium text-zinc-700 mb-1">Pilih Guru</label>
+            <select
+              value={selectedUserToAssign}
+              onChange={(e) => setSelectedUserToAssign(e.target.value)}
+              className="w-full rounded-md border text-zinc-600 border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-500 transition cursor-pointer"
+            >
+              <option value="">-- Pilih Guru --</option>
+              {ineligibleSupervisors.map((s: any) => (
+                <option key={s.id} value={s.id}>
+                  {s.full_name} {s.employee_number ? `(${s.employee_number})` : ""}
+                </option>
+              ))}
+            </select>
+            {ineligibleSupervisors.length === 0 && (
+              <p className="text-xs text-amber-600 mt-1">Semua guru sudah memiliki role Wali Kelas.</p>
+            )}
+          </div>
+        </div>
+        <div className="flex items-center justify-end mt-6 pt-4 border-t border-zinc-100 gap-2">
+          <Button 
+            type="button" 
+            variant="outline" 
+            size="sm" 
+            onClick={() => {
+              setIsAssignRoleModalOpen(false);
+              setSelectedUserToAssign("");
+            }} 
+            disabled={isAssigningRole}
+          >
+            Batal
+          </Button>
+          <Button 
+            type="button" 
+            variant="solid" 
+            size="sm" 
+            onClick={handleAssignRole}
+            disabled={isAssigningRole || !selectedUserToAssign} 
+            className="flex items-center gap-1.5"
+          >
+            <CheckCircle2 size={14} />
+            {isAssigningRole ? "Memproses..." : "Tugaskan"}
+          </Button>
+        </div>
+      </Modal>
 
     </div>
   );

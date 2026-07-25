@@ -17,7 +17,6 @@ import Badge from "@/components/ui/Badge";
 import Select from "@/components/ui/Select";
 import Toast from "@/components/ui/Toast";
 import SearchInput from "@/components/ui/SearchInput";
-import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
 import { 
   Table, 
   TableHeader, 
@@ -52,7 +51,7 @@ import { ClipboardCheck,
 export default function ValidateWeeklyPage() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { user, hasRole, hasPermission, isLoading: authLoading } = useAuth();
+  const { hasRole, hasPermission, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
@@ -81,10 +80,8 @@ export default function ValidateWeeklyPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  // Roles & Permissions check
+  // Permissions check
   const isSuperAdmin = hasRole("Super Admin");
-  const isSchoolUser = hasRole("Pembimbing Sekolah") || hasRole("Wali Kelas") || hasRole("Kaprog/Kaprodi") || hasRole("Hubin") || hasRole("Kepala Sekolah") || isSuperAdmin;
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
   const canRead = isSuperAdmin || hasPermission("weekly-approvals:read");
   const canValidate = isSuperAdmin || hasPermission("weekly-approvals:update");
   const hasReadPermission = canRead;
@@ -95,8 +92,6 @@ export default function ValidateWeeklyPage() {
     }
   }, [authLoading, hasReadPermission, router]);
 
-  // Resolve company ID
-  const userCompanyId = user?.profile?.company_id || (user as any)?.companySupervisor?.company_id || null;
 
   // ==========================================
   //  MANUAL FETCHING STATE
@@ -104,7 +99,6 @@ export default function ValidateWeeklyPage() {
   const [allMajors, setAllMajors] = useState<any[]>([]);
   const [allClasses, setAllClasses] = useState<any[]>([]);
   
-  const [schoolPlacements, setSchoolPlacements] = useState<any[]>([]);
   const [companyPlacements, setCompanyPlacements] = useState<any[]>([]);
   const [isPlacementsLoading, setIsPlacementsLoading] = useState(true);
 
@@ -132,19 +126,10 @@ export default function ValidateWeeklyPage() {
         const classList = classesRes.data?.data?.data || classesRes.data?.data || [];
         setAllClasses(classList);
 
-        if (isCompanyUser) {
-          if (userCompanyId) {
-            const res = await api.get("/v1/company/allocations", {
-              params: { status: "Active", per_page: 10, company_id: userCompanyId }
-            });
-            if (isMounted) setCompanyPlacements(res.data?.data || res.data || []);
-          }
-        } else {
-          const res = await api.get("/v1/school/placements", {
-            params: { status: "Active", per_page: 10 }
-          });
-          if (isMounted) setSchoolPlacements(res.data?.data || res.data || []);
-        }
+        const res = await api.get("/v1/company/allocations", {
+          params: { status: "Active", per_page: 10 }
+        });
+        if (isMounted) setCompanyPlacements(res.data?.data || res.data || []);
       } catch (err) {
         console.error(err);
       } finally {
@@ -156,32 +141,8 @@ export default function ValidateWeeklyPage() {
 
     fetchStaticAndPlacements();
     return () => { isMounted = false; };
-  }, [authLoading, hasReadPermission, isCompanyUser, userCompanyId]);
+  }, [authLoading, hasReadPermission]);
 
-  // Auto-set and lock filters based on role
-  const isWaliKelas = hasRole("Wali Kelas");
-  const isKaprog = hasRole("Kaprog/Kaprodi");
-
-  useEffect(() => {
-    if (authLoading) return;
-
-    if (isKaprog && allMajors.length > 0 && user?.profile?.major_name) {
-      const kaprogMajor = allMajors.find((m: any) => m.name === user?.profile?.major_name);
-      if (kaprogMajor) {
-        setSelectedMajorId(String(kaprogMajor.id));
-      }
-    }
-
-    if (isWaliKelas && allClasses.length > 0 && user?.profile?.class_name) {
-      const wkClass = allClasses.find((c: any) => c.name === user?.profile?.class_name);
-      if (wkClass) {
-        setSelectedClassId(String(wkClass.id));
-        if (wkClass.major?.id) {
-          setSelectedMajorId(String(wkClass.major.id));
-        }
-      }
-    }
-  }, [allMajors, allClasses, user, isKaprog, isWaliKelas, authLoading]);
 
   // 2. Fetch weekly approvals
   const fetchWeeklyApprovals = async () => {
@@ -196,9 +157,6 @@ export default function ValidateWeeklyPage() {
       if (selectedMajorId) params.major_id = selectedMajorId;
       if (schoolStatus) params.school_status = schoolStatus;
       if (companyStatus) params.company_status = companyStatus;
-      if (isCompanyUser && userCompanyId) {
-        params.company_id = userCompanyId;
-      }
 
       const res = await api.get("/v1/student/weekly-approvals", { params });
       
@@ -215,7 +173,7 @@ export default function ValidateWeeklyPage() {
 
   useEffect(() => {
     fetchWeeklyApprovals();
-  }, [currentPage, selectedClassId, selectedMajorId, schoolStatus, companyStatus, userCompanyId, authLoading, hasReadPermission, isCompanyUser]);
+  }, [currentPage, selectedClassId, selectedMajorId, schoolStatus, companyStatus, authLoading, hasReadPermission]);
 
   // Filter classes based on selected major
   const filteredClassesList = useMemo(() => {
@@ -223,9 +181,7 @@ export default function ValidateWeeklyPage() {
     return allClasses.filter((c: any) => String(c.major?.id) === selectedMajorId);
   }, [allClasses, selectedMajorId]);
 
-  const activePlacements = useMemo(() => {
-    return isCompanyUser ? companyPlacements : schoolPlacements;
-  }, [isCompanyUser, companyPlacements, schoolPlacements]);
+  const activePlacements = companyPlacements;
 
   const rawApprovals = approvalsData.data;
   const pagination = approvalsData.meta;
@@ -252,32 +208,7 @@ export default function ValidateWeeklyPage() {
     });
   }, [rawApprovals, activePlacements, debouncedSearch]);
 
-  // Scoped views for role safety net
-  const finalApprovals = useMemo(() => {
-    let list = enrichedApprovals;
-
-    // 1. Kaprog scope: only own major name
-    if (user?.profile?.type === "Guru" && hasRole("Kaprog/Kaprodi") && user?.profile?.major_name) {
-      list = list.filter((app: any) => app.placement?.student?.class?.major?.name === user?.profile?.major_name);
-    }
-    
-    // 2. Pembimbing Sekolah (Guru) scope: only my assigned students
-    if (user?.profile?.type === "Guru" && !hasRole("Kaprog/Kaprodi")) {
-      list = list.filter((app: any) => 
-        app.placement?.school_supervisor?.user_id === user?.id
-      );
-    }
-
-    // 3. Pembimbing Perusahaan scope: only my branches if any
-    if (user?.profile?.type === "Mitra Perusahaan") {
-      // Pembimbing Perusahaan typically sees placements they manage
-      list = list.filter((app: any) => 
-        app.placement?.company_supervisor?.user_id === user?.id
-      );
-    }
-
-    return list;
-  }, [enrichedApprovals, user, hasRole]);
+  const finalApprovals = enrichedApprovals;
 
   // Reset page when filters change
   useEffect(() => {
@@ -335,17 +266,6 @@ export default function ValidateWeeklyPage() {
     }
   };
 
-  const companyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
-  const isSchoolSupervisor = hasRole("Pembimbing Sekolah");
-  const supervisorId = user?.profile?.school_supervisor_id || (user as any)?.schoolSupervisor?.id;
-  const classId = user?.profile?.class_id || (user as any)?.teacherClass?.id;
-  const majorId = user?.profile?.major_id || (user as any)?.headOfMajor?.id;
-
-  if (!authLoading && isCompanyUser && !companyId) return <MissingRelationAlert type="company" />;
-  if (!authLoading && isSchoolSupervisor && !supervisorId) return <MissingRelationAlert type="supervisor" />;
-  if (!authLoading && isWaliKelas && !classId) return <MissingRelationAlert type="class" />;
-  if (!authLoading && isKaprog && !majorId) return <MissingRelationAlert type="major" />;
-
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       
@@ -392,7 +312,6 @@ export default function ValidateWeeklyPage() {
               setSelectedMajorId(e.target.value);
               setSelectedClassId("");
             }}
-            disabled={hasRole("Kaprog/Kaprodi")}
             options={[
               { value: "", label: "Semua Jurusan" },
               ...allMajors.map((m: any) => ({ value: m.id.toString(), label: m.name }))
@@ -578,7 +497,6 @@ export default function ValidateWeeklyPage() {
         onClose={() => setIsVerifyModalOpen(false)}
         selectedApproval={selectedApproval}
         getWeekDateRange={getWeekDateRange}
-        isCompanyUser={isCompanyUser}
         onSuccess={fetchWeeklyApprovals}
         showToast={showToast}
       />

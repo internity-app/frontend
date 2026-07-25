@@ -70,15 +70,12 @@ export default function EditCompanyQuestionnairePage() {
     const fetchInitialData = async () => {
       try {
         setIsDetailLoading(true);
-        const promises: Promise<any>[] = [api.get(`/v1/company/questionnaires/${id}`)];
-        if (isSuperAdmin) {
-          promises.push(api.get("/v1/school/companies", { params: { per_page: 10 } }));
-        }
-
-        const results = await Promise.all(promises);
+        const [qRes, companiesRes] = await Promise.all([
+          api.get(`/v1/company/questionnaires/${id}`),
+          api.get("/v1/school/companies", { params: { per_page: 10 } })
+        ]);
         if (!isMounted) return;
 
-        const qRes = results[0];
         const questionnaire = qRes.data?.data || qRes.data;
 
         if (questionnaire) {
@@ -103,8 +100,8 @@ export default function EditCompanyQuestionnairePage() {
           }
         }
 
-        if (isSuperAdmin && results[1]) {
-          setCompaniesList(results[1].data?.data?.data || results[1].data?.data || []);
+        if (companiesRes) {
+          setCompaniesList(companiesRes.data?.data?.data || companiesRes.data?.data || []);
         }
       } catch (err: any) {
         console.error("Gagal mengambil detail kuesioner:", err);
@@ -116,7 +113,7 @@ export default function EditCompanyQuestionnairePage() {
 
     fetchInitialData();
     return () => { isMounted = false; };
-  }, [id, isSuperAdmin, authLoading]);
+  }, [id, authLoading]);
 
   // Handlers for questions array
   const handleAddQuestion = () => {
@@ -184,8 +181,8 @@ export default function EditCompanyQuestionnairePage() {
       return;
     }
 
-    if (isSuperAdmin && !selectedCompanyId) {
-      showToast("Validasi Gagal", "Super Admin wajib memilih Perusahaan Mitra tujuan.", "error");
+    if (!selectedCompanyId) {
+      showToast("Validasi Gagal", "Silakan pilih Perusahaan Mitra tujuan.", "error");
       isSubmittingRef.current = false;
       setIsSubmitting(false);
       return;
@@ -285,23 +282,21 @@ export default function EditCompanyQuestionnairePage() {
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {isSuperAdmin && (
-              <div className="md:col-span-2">
-                <Select
-                  label="Perusahaan Mitra Target (Khusus Super Admin)"
-                  required
-                  value={selectedCompanyId}
-                  onChange={(e) => setSelectedCompanyId(e.target.value)}
-                  options={[
-                    { value: "", label: "-- Pilih Perusahaan Mitra --" },
-                    ...companiesList.map((c: any) => ({
-                      value: c.id.toString(),
-                      label: c.name
-                    }))
-                  ]}
-                />
-              </div>
-            )}
+            <div className="md:col-span-2">
+              <Select
+                label="Perusahaan Mitra Target"
+                required
+                value={selectedCompanyId}
+                onChange={(e) => setSelectedCompanyId(e.target.value)}
+                options={[
+                  { value: "", label: "-- Pilih Perusahaan Mitra --" },
+                  ...companiesList.map((c: any) => ({
+                    value: c.id.toString(),
+                    label: c.name
+                  }))
+                ]}
+              />
+            </div>
 
             <div className="md:col-span-2">
               <Input

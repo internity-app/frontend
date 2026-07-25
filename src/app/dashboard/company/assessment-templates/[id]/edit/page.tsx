@@ -26,12 +26,11 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
   const resolvedParams = use(params);
   const templateId = Number(resolvedParams.id);
 
-  const { user, hasPermission, hasRole, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
   const isSuperAdmin = hasRole("Super Admin");
-  const userCompanyId = user?.profile?.company_id ? String(user.profile.company_id) : (user?.company_id ? String(user.company_id) : "");
 
   // Form States
   const [templateName, setTemplateName] = useState("");
@@ -77,16 +76,10 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
       try {
         setIsDetailLoading(true);
 
-        const fetchCompaniesPromise = (async () => {
-          if (!isSuperAdmin) return [];
-          const res = await api.get("/v1/school/companies", { params: { per_page: 10 } });
-          return res.data?.data || [];
-        })();
+        const res = await api.get("/v1/school/companies", { params: { per_page: 10 } });
+        const companies = res.data?.data || [];
 
-        const [companies, templateRes] = await Promise.all([
-          fetchCompaniesPromise,
-          api.get(`/v1/company/assessment-templates/${templateId}`)
-        ]);
+        const templateRes = await api.get(`/v1/company/assessment-templates/${templateId}`);
 
         if (!isMounted) return;
 
@@ -97,7 +90,7 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
         if (detail) {
           setTemplateName(detail.name || "");
           const cid = detail.company_id || detail.company?.id;
-          setSelectedCompanyId(cid ? String(cid) : userCompanyId);
+          setSelectedCompanyId(cid ? String(cid) : "");
           const rawItems = (detail.items && detail.items.length > 0) 
             ? detail.items 
             : (detail.company_assessment_template_items || detail.assessment_template_items || []);
@@ -122,7 +115,7 @@ console.error(err);
 
     fetchData();
     return () => { isMounted = false; };
-  }, [templateId, authLoading, isSuperAdmin, userCompanyId]);
+  }, [templateId, authLoading, isSuperAdmin]);
 
   const handleAddItem = () => {
     setItems(prev => [...prev, { aspect: "", weight: 10 }]);
@@ -158,9 +151,7 @@ console.error(err);
       return;
     }
 
-    const finalCompanyId = isSuperAdmin ? selectedCompanyId : userCompanyId;
-
-    if (!finalCompanyId) {
+    if (!selectedCompanyId) {
       showToast("Validasi Gagal", "Silakan pilih Perusahaan Mitra pemilik template.", "info");
       isSavingRef.current = false;
       setIsSaving(false);
@@ -183,7 +174,7 @@ console.error(err);
 
     const payload = {
       name: templateName.trim(),
-      company_id: Number(finalCompanyId),
+      company_id: Number(selectedCompanyId),
       items: items.map(i => ({
         ...(i.id ? { id: i.id } : {}),
         component_name: i.aspect.trim(),
@@ -233,18 +224,16 @@ showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat memper
             className="bg-white"
           />
 
-          {isSuperAdmin && (
-            <Select
-              label="Perusahaan Mitra"
-              value={selectedCompanyId}
-              onChange={(e) => setSelectedCompanyId(e.target.value)}
-              options={[
-                { value: "", label: "-- Pilih Perusahaan Mitra --" },
-                ...companiesList.map((c: any) => ({ value: c.id.toString(), label: c.name }))
-              ]}
-              required
-            />
-          )}
+          <Select
+            label="Perusahaan Mitra"
+            value={selectedCompanyId}
+            onChange={(e) => setSelectedCompanyId(e.target.value)}
+            options={[
+              { value: "", label: "-- Pilih Perusahaan Mitra --" },
+              ...companiesList.map((c: any) => ({ value: c.id.toString(), label: c.name }))
+            ]}
+            required
+          />
         </div>
 
         {/* Aspects Section */}

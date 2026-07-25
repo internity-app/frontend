@@ -123,6 +123,19 @@ api.interceptors.response.use(
       if (errData.status === "error" && errData.message && !errData.errorMessage) {
         errData.errorMessage = errData.message;
       }
+      
+      // Global toast for errors
+      if (error.response.status !== 401 && errData.message && typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("api-toast", {
+            detail: {
+              title: "Terjadi Kesalahan",
+              message: errData.message,
+              type: "error"
+            }
+          })
+        );
+      }
     }
 
     // Token expiration and auto-refresh logic

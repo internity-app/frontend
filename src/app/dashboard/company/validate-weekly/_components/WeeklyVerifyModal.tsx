@@ -11,7 +11,6 @@ interface WeeklyVerifyModalProps {
   onClose: () => void;
   selectedApproval: any;
   getWeekDateRange: (placement: any, weekNumber: number) => { text: string; start: string; end: string };
-  isCompanyUser: boolean;
   onSuccess: () => void;
   showToast: (title: string, msg: string, type: any) => void;
 }
@@ -21,7 +20,6 @@ export function WeeklyVerifyModal({
   onClose,
   selectedApproval,
   getWeekDateRange,
-  isCompanyUser,
   onSuccess,
   showToast,
 }: WeeklyVerifyModalProps) {

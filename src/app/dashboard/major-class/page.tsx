@@ -148,12 +148,18 @@ export default function MajorClassPage() {
   const fetchStaticDependencies = async () => {
     if (authLoading) return;
     try {
-      const [supervisorsRes, allMajorsRes, allClassesRes] = await Promise.all([
-        api.get("/v1/school/supervisors", { params: { per_page: 10 } }),
+      const [supervisorsRes, allMajorsRes, allClassesRes, usersRes] = await Promise.all([
+        api.get("/v1/school/supervisors", { params: { per_page: 1000 } }),
         api.get("/v1/school/majors", { params: { per_page: 10 } }),
-        api.get("/v1/school/classes", { params: { per_page: 10 } })
+        api.get("/v1/school/classes", { params: { per_page: 10 } }),
+        api.get("/v1/system/users", { params: { per_page: 1000 } })
       ]);
-      setSupervisors(supervisorsRes.data?.data || []);
+      const usersData = usersRes.data?.data?.data || usersRes.data?.data || [];
+      const mappedSupervisors = (supervisorsRes.data?.data || []).map((s: any) => {
+        const u = usersData.find((user: any) => user.id === s.user_id);
+        return { ...s, roles: u?.roles || [] };
+      });
+      setSupervisors(mappedSupervisors);
       setAllMajors(allMajorsRes.data?.data?.data || allMajorsRes.data?.data || []);
       setAllClassesResult(allClassesRes.data?.data?.data || allClassesRes.data?.data || []);
     } catch (err) {
@@ -247,17 +253,8 @@ export default function MajorClassPage() {
   // Cari kelas wali dari daftar kelas global
   const homeroomClass = allClassesResult?.find((cls: any) => cls.homeroom_teacher?.id === supervisorId);
   
-  // Tentukan Wali Kelas dan Kaprog secara dinamis berdasarkan data penugasan database
-  const isWali = !hasRole("Super Admin") && !hasPermission("classes:create") && !!homeroomClass;
-  const isKaprog = !hasRole("Super Admin") && !hasPermission("classes:create") && allMajors.some((m: any) => m.head_of_major?.id === supervisorId);
-  const homeroomClassMajorId = homeroomClass?.major?.id;
-
-  // Filter Jurusan
-  const filteredMajors = isWali
-    ? (homeroomClassMajorId ? allMajors.filter((m: any) => m.id === homeroomClassMajorId) : [])
-    : (isKaprog ? allMajors.filter((m: any) => m.head_of_major?.id === supervisorId) : majors);
-
-  const showMajorsPagination = !isWali && !isKaprog;
+  const filteredMajors = majors;
+  const showMajorsPagination = true;
 
   // Auto-select ID pertama saat data jurusan selesai dimuat
   useEffect(() => {
@@ -271,12 +268,8 @@ export default function MajorClassPage() {
     }
   }, [filteredMajors, selectedMajorId]);
 
-  // Filter Kelas
-  const filteredClasses = isWali
-    ? (allClassesResult?.filter((cls: any) => cls.homeroom_teacher?.id === supervisorId && cls.major?.id === selectedMajorId) || [])
-    : classes;
-
-  const showClassesPagination = !isWali;
+  const filteredClasses = classes;
+  const showClassesPagination = true;
 
   // ==========================================
   //  MAJOR FORM SUBMISSIONS (MODAL ACTION)
@@ -361,16 +354,8 @@ export default function MajorClassPage() {
     });
   };
 
-  // Dynamic calculations
-  const totalMajors = isWali 
-    ? (homeroomClassMajorId ? 1 : 0) 
-    : (isKaprog ? allMajors.filter((m: any) => m.head_of_major?.id === supervisorId).length : allMajors.length);
-
-  const totalClasses = isWali
-    ? (homeroomClass ? 1 : 0)
-    : (isKaprog 
-        ? allClassesResult?.filter((c: any) => c.major?.id === selectedMajorId).length || 0 
-        : allClassesResult?.length || 0);
+  const totalMajors = allMajors.length;
+  const totalClasses = allClassesResult?.length || 0;
 
   const selectedMajor = allMajors.find((m: any) => m.id === selectedMajorId);
 
@@ -469,7 +454,6 @@ export default function MajorClassPage() {
             placeholder="Cari kode/nama jurusan..."
             value={majorsSearch}
             onChange={setMajorsSearch}
-            disabled={isWali || isKaprog}
           />
           </div>
 
@@ -618,7 +602,7 @@ export default function MajorClassPage() {
             placeholder="Cari kelas..."
             value={classesSearch}
             onChange={setClassesSearch}
-            disabled={selectedMajorId === null || isWali}
+            disabled={selectedMajorId === null}
           />
           </div>
 

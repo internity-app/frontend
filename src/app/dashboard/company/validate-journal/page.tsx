@@ -13,7 +13,6 @@ import Textarea from "@/components/ui/Textarea";
 import Select from "@/components/ui/Select";
 import Toast from "@/components/ui/Toast";
 import SearchInput from "@/components/ui/SearchInput";
-import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
 import { 
   Table, 
   TableHeader, 
@@ -43,7 +42,7 @@ import Modal from "@/components/ui/Modal";
 export default function ValidateJournalPage() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { user, hasRole, hasRoleType, hasPermission, isLoading: authLoading } = useAuth();
+  const { hasRole, hasPermission, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
@@ -72,21 +71,16 @@ export default function ValidateJournalPage() {
   }, [setHeaderTitle]);
 
   // Roles & Permissions check
-  const isSchoolSupervisor = hasRole("Pembimbing Sekolah") || hasRole("Wali Kelas");
-  const isCompanyUser = hasRoleType("company");
   const isSuperAdmin = hasRole("Super Admin");
-
-  const canValidate = isSuperAdmin || isCompanyUser; // School supervisor has read-only access
-  const hasReadPermission = isSuperAdmin || isCompanyUser || isSchoolSupervisor || hasPermission("validate-daily-reports:read");
+  const canRead = isSuperAdmin || hasPermission("validate-daily-reports:read");
+  const canValidate = isSuperAdmin || hasPermission("validate-daily-reports:update");
 
   useEffect(() => {
-    if (!authLoading && !hasReadPermission) {
+    if (!authLoading && !canRead) {
       router.push("/dashboard");
     }
-  }, [authLoading, hasReadPermission, router]);
+  }, [authLoading, canRead, router]);
 
-  // Resolve filters based on company/school role
-  const userCompanyId = (user as any)?.company_id || (user as any)?.profile?.company_id || (user as any)?.companySupervisor?.company_id || null;
 
   // ==========================================
   //  MANUAL FETCHING STATE
@@ -108,10 +102,6 @@ export default function ValidateJournalPage() {
         per_page: 10
       };
 
-      if (isCompanyUser && userCompanyId) {
-        params.company_id = userCompanyId;
-      }
-
       if (debouncedSearch.trim()) {
         params.search = debouncedSearch.trim();
       }
@@ -131,7 +121,7 @@ export default function ValidateJournalPage() {
 
   useEffect(() => {
     fetchDailyReports();
-  }, [selectedDate, debouncedSearch, currentPage, userCompanyId, authLoading, isCompanyUser]);
+  }, [selectedDate, debouncedSearch, currentPage, authLoading]);
 
   const journals = reportData.data;
   const pagination = reportData.meta;
@@ -200,11 +190,6 @@ export default function ValidateJournalPage() {
         );
     }
   };
-
-  
-  const companyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
-
-  if (!authLoading && isCompanyUser && !companyId) return <MissingRelationAlert type="company" />;
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
@@ -322,13 +307,15 @@ export default function ValidateJournalPage() {
                             <Eye size={14} />
                           </Button>
                           {canValidate ? (
-                            <Button
-                              variant="solid"
-                              size="sm"
-                              onClick={() => handleOpenVerify(journal)}
-                            >
-                              Validasi
-                            </Button>
+                            journal.report_status === "Pending" ? (
+                              <Button
+                                variant="solid"
+                                size="sm"
+                                onClick={() => handleOpenVerify(journal)}
+                              >
+                                Validasi
+                              </Button>
+                            ) : null
                           ) : (
                             <span className="text-sm text-zinc-400 font-semibold italic">Guru (Read-Only)</span>
                           )}

@@ -9,7 +9,6 @@ import Select from "@/components/ui/Select";
 import SearchInput from "@/components/ui/SearchInput";
 import Badge from "@/components/ui/Badge";
 import AlertModal from "@/components/ui/AlertModal";
-import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
 import { useAlertModal } from "@/hooks/useAlertModal";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import { api } from "@/lib/api";
@@ -34,14 +33,6 @@ export default function KelulusanPage() {
 
   const { user: currentUser, hasRole, hasPermission, isLoading: authLoading } = useAuth();
 
-  // Role & Scope Resolution
-  const isKaprog = hasRole("Kaprog") || hasRole("Kaprog/Kaprodi");
-  const isWaliKelas = hasRole("Wali Kelas");
-
-  const activeUser = currentUser || null;
-  const majorId = activeUser?.profile?.major_id || (activeUser as any)?.major_id || (activeUser?.profile as any)?.major?.id;
-  const classId = activeUser?.profile?.class_id || (activeUser as any)?.class_id || (activeUser?.profile as any)?.class?.id;
-  const companyId = activeUser?.company_id || activeUser?.profile?.company_id || (activeUser as any)?.companySupervisor?.company_id;
 
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -75,6 +66,7 @@ export default function KelulusanPage() {
     type: "success"
   });
 
+  const [isGenerating, setIsGenerating] = useState(false);
   const [isFinalizePending, setIsFinalizePending] = useState(false);
   const isFinalizePendingRef = useRef(false);
 
@@ -194,6 +186,27 @@ export default function KelulusanPage() {
     }
   };
 
+  const handleGenerateCertificate = async () => {
+    if (!selectedPlacement || isGenerating) return;
+    setIsGenerating(true);
+    try {
+      await api.post('/v1/school/certificates/generate', {
+        internship_placement_id: selectedPlacement.id
+      });
+      setToast({
+        isOpen: true,
+        title: "Berhasil",
+        message: "Draf sertifikat berhasil dibuat.",
+        type: "success"
+      });
+      fetchCertificates();
+    } catch (err: any) {
+      console.error(err);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   const handleFinalize = () => {
     if (isFinalizePendingRef.current || !selectedPlacement || !isEligibleToFinalize) return;
 
@@ -206,15 +219,6 @@ export default function KelulusanPage() {
       onConfirm: handleFinalizeConfirm
     });
   };
-
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
-  const isSchoolSupervisor = hasRole("Pembimbing Sekolah");
-  const supervisorId = currentUser?.profile?.school_supervisor_id || (currentUser as any)?.schoolSupervisor?.id;
-
-  if (!authLoading && isCompanyUser && !companyId) return <MissingRelationAlert type="company" />;
-  if (!authLoading && isSchoolSupervisor && !supervisorId) return <MissingRelationAlert type="supervisor" />;
-  if (!authLoading && isWaliKelas && !classId) return <MissingRelationAlert type="class" />;
-  if (!authLoading && isKaprog && !majorId) return <MissingRelationAlert type="major" />;
 
   return (
     <div className="w-full space-y-6">
@@ -385,10 +389,20 @@ export default function KelulusanPage() {
                     <span className="text-zinc-500">Periode Selesai</span>
                     <span className="font-semibold text-zinc-950">{selectedPlacement.end_date}</span>
                   </div>
-                  <div className="flex justify-between py-1.5 border-b border-zinc-100">
+                  <div className="flex justify-between py-1.5 border-b border-zinc-100 items-center">
                     <span className="text-zinc-500">Sertifikat Digital</span>
-                    <span className={`font-semibold ${matchedCertificate ? "text-zinc-900" : "text-red-500"}`}>
-                      {matchedCertificate ? matchedCertificate.certificate_number : "Belum di-generate"}
+                    <span className={`font-semibold ${matchedCertificate ? "text-zinc-900" : ""}`}>
+                      {matchedCertificate ? matchedCertificate.certificate_number : (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          isLoading={isGenerating}
+                          onClick={handleGenerateCertificate}
+                          className="h-7 text-xs"
+                        >
+                          Generate Sertifikat
+                        </Button>
+                      )}
                     </span>
                   </div>
                   <div className="flex justify-between py-1.5 border-b border-zinc-100">

@@ -30,12 +30,14 @@ import ChatWindow from "./_components/ChatWindow";
 
 export default function ChatsPage() {
   const router = useRouter();
-  const { user: currentUser, hasRole, isLoading: authLoading } = useAuth();
+  const { user: currentUser, hasRole, hasPermission, isLoading: authLoading } = useAuth();
 
   const isAllowed = useMemo(() => {
     if (!currentUser) return false;
     return (
       hasRole("Super Admin") ||
+      hasPermission("chat-messenger:read") ||
+      hasPermission("chats:read") ||
       hasRole("Siswa") ||
       hasRole("Pembimbing Sekolah") ||
       hasRole("Guru") ||
@@ -44,7 +46,7 @@ export default function ChatsPage() {
       hasRole("Admin Pembimbing Perusahaan") ||
       hasRole("Admin Perusahaan")
     );
-  }, [currentUser, hasRole]);
+  }, [currentUser, hasRole, hasPermission]);
 
   const isSuperAdmin = useMemo(() => {
     return hasRole("Super Admin");
@@ -56,7 +58,7 @@ export default function ChatsPage() {
     }
   }, [authLoading, currentUser, isAllowed, router]);
 
-  const [toast, setToast] = useState({ isOpen: false, title: "", message: "", type: "error" as const });
+  const [toast, setToast] = useState({ isOpen: false, title: "", message: "", type: "error" as "success" | "info" | "error" });
 
   // State variables
   const [activeRoomId, setActiveRoomId] = useState<number | null>(null);
@@ -159,32 +161,42 @@ export default function ChatsPage() {
     }
   }, [activeRoomId, isWsActive]);
 
-  // Fetch users & placements when new chat modal opens
+  // Fetch contacts from backend when new chat modal opens or search query changes
+  // BE requires `search` param (min:2 chars), so only call when query meets that requirement
   useEffect(() => {
-    if (!isNewChatModalOpen) return;
+    if (!isNewChatModalOpen) {
+      setAllUsers([]);
+      setIsLoadingUsers(false);
+      return;
+    }
+    
+    if (contactSearchQuery.trim().length < 2) {
+      setAllUsers([]);
+      setIsLoadingUsers(false);
+      return;
+    }
+
     let isMounted = true;
 
     const fetchContacts = async () => {
       try {
         setIsLoadingUsers(true);
-        const [usersRes, placementsRes] = await Promise.all([
-          api.get("/v1/system/users", { params: { per_page: 10 } }),
-          api.get("/v1/school/placements", { params: { page: 1, per_page: 10 } })
-        ]);
+        const res = await api.get("/v1/chats/contacts", { params: { search: contactSearchQuery.trim() } });
         if (!isMounted) return;
-        setAllUsers(usersRes.data?.data || usersRes.data || []);
-        const pData = placementsRes.data?.data || placementsRes.data || [];
-        setPlacementsData({ data: Array.isArray(pData) ? pData : pData.data || [] });
-      } catch (err) {
+        setAllUsers(res.data?.data || res.data || []);
+      } catch (err: any) {
         console.error(err);
+        if (err?.response?.status === 422) {
+          setToast({ isOpen: true, title: "Pencarian Kontak", message: "Ketik minimal 3 karakter untuk mencari kontak.", type: "info" });
+        }
       } finally {
         if (isMounted) setIsLoadingUsers(false);
       }
     };
 
-    fetchContacts();
-    return () => { isMounted = false; };
-  }, [isNewChatModalOpen]);
+    const debounceTimer = setTimeout(fetchContacts, 300);
+    return () => { isMounted = false; clearTimeout(debounceTimer); };
+  }, [isNewChatModalOpen, contactSearchQuery]);
 
   // Initialize Laravel Echo WebSocket listener
   useEffect(() => {
@@ -242,76 +254,17 @@ export default function ChatsPage() {
     });
   }, [roomsData?.data, searchQuery, currentUser]);
 
-  // Filtered contacts list
+  // Filtered contacts list (backend already scopes contacts by relationship via /v1/chats/contacts)
   const filteredContacts = useMemo(() => {
     if (!allUsers) return [];
-    const placements = placementsData?.data || [];
-
-    const checkRole = (roleName: string) => {
-      return currentUser?.roles?.some((r: any) => {
-        const name = typeof r === "string" ? r : r.name;
-        return name?.toLowerCase() === roleName.toLowerCase();
-      });
-    };
-
-    const isStudent = checkRole("Siswa");
-    const isSchoolSupervisor = checkRole("Pembimbing Sekolah");
-    const isCompanySupervisor = checkRole("Pembimbing Perusahaan") || checkRole("Mitra Perusahaan") || checkRole("Admin Perusahaan");
-
     return allUsers.filter((u: User) => {
-      // Exclude self
       if (u.id === currentUser?.id) return false;
-
-      // Filter by search query
       if (contactSearchQuery && !u.full_name.toLowerCase().includes(contactSearchQuery.toLowerCase())) {
         return false;
       }
-
-      // Check if target user is Admin/Super Admin/Hubin/Kepala Sekolah/Kaprog/Wali Kelas (always allow chatting with them)
-      const targetRoles = u.roles?.map((r: any) => typeof r === "string" ? r : r.name) || [];
-      const targetIsAdminOrCoordinator = targetRoles.some((name: string) => {
-        const lower = name.toLowerCase();
-        return (
-          lower === "super admin" ||
-          lower === "hubin" ||
-          lower === "kepala sekolah" ||
-          lower === "kaprog/kaprodi" ||
-          lower === "wali kelas"
-        );
-      });
-      if (targetIsAdminOrCoordinator) return true;
-
-      // 1. SISWA (Student) -> Can only chat with their assigned School Supervisor and Company Supervisor
-      if (isStudent) {
-        const studentPlacement = placements.find((p: any) => p.student?.user_id === currentUser?.id);
-        if (!studentPlacement) return false;
-
-        const schoolSupervisorUserId = studentPlacement.school_supervisor?.user_id;
-        const companySupervisorUserId = studentPlacement.company_supervisor?.user_id;
-
-        return u.id === schoolSupervisorUserId || u.id === companySupervisorUserId;
-      }
-
-      // 2. PEMBIMBING SEKOLAH (Guru) -> Can only chat with their guided students
-      if (isSchoolSupervisor) {
-        const supervisorPlacements = placements.filter((p: any) => p.school_supervisor?.user_id === currentUser?.id);
-        const guidedStudentUserIds = supervisorPlacements.map((p: any) => p.student?.user_id).filter(Boolean);
-
-        return guidedStudentUserIds.includes(u.id);
-      }
-
-      // 3. PEMBIMBING PERUSAHAAN -> Can only chat with their guided students
-      if (isCompanySupervisor) {
-        const companySupervisorPlacements = placements.filter((p: any) => p.company_supervisor?.user_id === currentUser?.id);
-        const guidedStudentUserIds = companySupervisorPlacements.map((p: any) => p.student?.user_id).filter(Boolean);
-
-        return guidedStudentUserIds.includes(u.id);
-      }
-
-      // Default: Allow for Super Admins / Hubin etc.
       return true;
     });
-  }, [allUsers, contactSearchQuery, currentUser, placementsData]);
+  }, [allUsers, contactSearchQuery, currentUser]);
 
   // Active room object
   const activeRoom = useMemo(() => {

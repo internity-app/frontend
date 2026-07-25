@@ -8,7 +8,6 @@ import SearchInput from "@/components/ui/SearchInput";
 import Modal from "@/components/ui/Modal";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Toast from "@/components/ui/Toast";
-import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
 import Badge from "@/components/ui/Badge";
 import { api } from "@/lib/api";
 import { useRouter } from "next/navigation";
@@ -92,23 +91,7 @@ export default function SchoolSidangAssessmentsPage() {
     }
   };
 
-  const isWaliKelas = hasRole("Wali Kelas");
-  const isKaprog = hasRole("Kaprog/Kaprodi");
-  const isPembimbing = hasRole("Pembimbing Sekolah");
-
-  const filteredPlacementsList = useMemo(() => {
-    let list = placementsList;
-    if (isWaliKelas && user?.profile?.class_name) {
-      list = list.filter((p: any) => p.student?.class?.name === user?.profile?.class_name);
-    }
-    if (isKaprog && user?.profile?.major_name) {
-      list = list.filter((p: any) => p.student?.class?.major?.name === user?.profile?.major_name);
-    }
-    if (isPembimbing && user?.profile?.id) {
-      list = list.filter((p: any) => p.school_supervisor_id === user?.profile?.id || p.school_supervisor?.id === user?.profile?.id);
-    }
-    return list;
-  }, [placementsList, isWaliKelas, isKaprog, isPembimbing, user]);
+  const filteredPlacementsList = placementsList;
 
   useEffect(() => {
     fetchPlacements();
@@ -158,9 +141,31 @@ export default function SchoolSidangAssessmentsPage() {
     return () => { isMounted = false; };
   }, [selectedPlacement, templateId]);
 
-  const handleOpenScoringModal = (placement: any) => {
+  const [isLoadingScores, setIsLoadingScores] = useState(false);
+
+  const handleOpenScoringModal = async (placement: any, existingAssessment?: any) => {
     setSelectedPlacement(placement);
     setScoresMap({});
+    
+    if (existingAssessment) {
+      setIsLoadingScores(true);
+      try {
+        const res = await api.get(`/v1/school/assessments/${existingAssessment.id}`);
+        const detail = res.data?.data || res.data;
+        if (detail && detail.scores) {
+          const initialMap: Record<number, number> = {};
+          detail.scores.forEach((s: any) => {
+            const itemId = s.school_assessment_template_item_id || s.template_item_id;
+            if (itemId) initialMap[itemId] = Number(s.score);
+          });
+          setScoresMap(initialMap);
+        }
+      } catch (err) {
+        console.error("Gagal memuat detail nilai:", err);
+      } finally {
+        setIsLoadingScores(false);
+      }
+    }
   };
 
   const handleScoreChange = (itemId: number, value: string) => {
@@ -201,7 +206,7 @@ export default function SchoolSidangAssessmentsPage() {
       internship_placement_id: selectedPlacement.id,
       school_assessment_template_id: Number(templateId),
       scores: items.map((i: any) => ({
-        school_assessment_template_item_id: i.id,
+        template_item_id: i.id,
         score: Number(scoresMap[i.id]) || 0
       }))
     };
@@ -219,20 +224,6 @@ export default function SchoolSidangAssessmentsPage() {
       setIsSubmitPending(false);
     }
   };
-
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
-  const companyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
-
-  const isSchoolSupervisor = hasRole("Pembimbing Sekolah");
-  const supervisorId = user?.profile?.school_supervisor_id || (user as any)?.schoolSupervisor?.id;
-
-  const classId = user?.profile?.class_id || (user as any)?.teacherClass?.id;
-  const majorId = user?.profile?.major_id || (user as any)?.headOfMajor?.id;
-
-  if (!authLoading && isCompanyUser && !companyId) return <MissingRelationAlert type="company" />;
-  if (!authLoading && isSchoolSupervisor && !supervisorId) return <MissingRelationAlert type="supervisor" />;
-  if (!authLoading && isWaliKelas && !classId) return <MissingRelationAlert type="class" />;
-  if (!authLoading && isKaprog && !majorId) return <MissingRelationAlert type="major" />;
 
   if (!canRead) {
     return (
@@ -338,7 +329,7 @@ export default function SchoolSidangAssessmentsPage() {
                       </div>
                     </TableCell>
                     <TableCell className="text-xs text-zinc-700 font-medium">
-                      {p.student?.major?.name || "Program Keahlian"}
+                      {p.student?.class?.major?.name || p.student?.major?.name || p.school_assessment_template?.major?.name || p.assessment_template?.major?.name || "Program Keahlian"}
                     </TableCell>
                     <TableCell className="text-xs font-semibold text-zinc-800">
                       {templateName}
@@ -357,7 +348,7 @@ export default function SchoolSidangAssessmentsPage() {
                             <Button
                               variant="outline"
                               size="sm"
-                              onClick={() => handleOpenScoringModal(p)}
+                              onClick={() => handleOpenScoringModal(p, existingAssessment)}
                               className="flex items-center gap-1.5 cursor-pointer"
                             >
                               <Award size={14} />
@@ -404,13 +395,13 @@ export default function SchoolSidangAssessmentsPage() {
               Template Penilaian Sidang: {selectedPlacement?.school_assessment_template?.name || selectedPlacement?.assessment_template?.name || "Standard Sekolah"}
             </span>
             <span className="text-zinc-500 block">
-              Program Keahlian: {selectedPlacement?.student?.major?.name || "-"}
+              Program Keahlian: {selectedPlacement?.student?.class?.major?.name || selectedPlacement?.student?.major?.name || templateDetail?.major?.name || "-"}
             </span>
           </div>
 
-          {isLoadingTemplateDetail ? (
+          {isLoadingTemplateDetail || isLoadingScores ? (
             <div className="py-8 text-center text-xs text-zinc-400">
-              Memuat item kriteria sidang...
+              Memuat item kriteria sidang dan nilai...
             </div>
           ) : templateDetail?.items ? (
             <div className="space-y-3 pt-1">
@@ -426,7 +417,7 @@ export default function SchoolSidangAssessmentsPage() {
                   <div key={item.id} className="p-3 bg-zinc-50 rounded-lg border border-zinc-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
                     <div className="space-y-0.5">
                       <span className="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
-                        <span className="text-blue-600">#{idx + 1}</span> {item.aspect || item.name}
+                        <span className="text-blue-600">#{idx + 1}</span> {item.component_name || item.aspect || item.name}
                       </span>
                       <span className="text-[11px] text-zinc-500 block">
                         Bobot Persentase: <strong className="text-zinc-700">{item.weight}%</strong>

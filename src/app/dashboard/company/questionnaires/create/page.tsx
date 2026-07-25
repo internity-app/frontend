@@ -48,7 +48,7 @@ export default function CreateCompanyQuestionnairePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (authLoading || !isSuperAdmin) return;
+    if (authLoading) return;
     let isMounted = true;
 
     const fetchCompanies = async () => {
@@ -64,7 +64,7 @@ export default function CreateCompanyQuestionnairePage() {
 
     fetchCompanies();
     return () => { isMounted = false; };
-  }, [isSuperAdmin, authLoading]);
+  }, [authLoading]);
 
   // Form State
   const [selectedCompanyId, setSelectedCompanyId] = useState<string>("");
@@ -142,8 +142,8 @@ export default function CreateCompanyQuestionnairePage() {
       return;
     }
 
-    if (isSuperAdmin && !selectedCompanyId) {
-      showToast("Validasi Gagal", "Super Admin wajib memilih Perusahaan Mitra tujuan.", "error");
+    if (!selectedCompanyId) {
+      showToast("Validasi Gagal", "Silakan pilih Perusahaan Mitra tujuan.", "error");
       isSubmittingRef.current = false;
       setIsSubmitting(false);
       return;
@@ -234,23 +234,21 @@ export default function CreateCompanyQuestionnairePage() {
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {isSuperAdmin && (
-              <div className="md:col-span-2">
-                <Select
-                  label="Perusahaan Mitra Target (Khusus Super Admin)"
-                  required
-                  value={selectedCompanyId}
-                  onChange={(e) => setSelectedCompanyId(e.target.value)}
-                  options={[
-                    { value: "", label: "-- Pilih Perusahaan Mitra --" },
-                    ...companiesList.map((c: any) => ({
-                      value: c.id.toString(),
-                      label: c.name
-                    }))
-                  ]}
-                />
-              </div>
-            )}
+            <div className="md:col-span-2">
+              <Select
+                label="Perusahaan Mitra Target"
+                required
+                value={selectedCompanyId}
+                onChange={(e) => setSelectedCompanyId(e.target.value)}
+                options={[
+                  { value: "", label: "-- Pilih Perusahaan Mitra --" },
+                  ...companiesList.map((c: any) => ({
+                    value: c.id.toString(),
+                    label: c.name
+                  }))
+                ]}
+              />
+            </div>
 
             <div className="md:col-span-2">
               <Input

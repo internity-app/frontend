@@ -83,19 +83,6 @@ export default function CreateAnnouncementPage() {
     return () => { isMounted = false; };
   }, [authLoading]);
 
-  // Auto-scoping for Kaprog
-  useEffect(() => {
-    if (user && hasRole("Kaprog/Kaprodi") && allMajors.length > 0) {
-      const userMajorName = user?.profile?.major_name;
-      if (userMajorName) {
-        const majorObj = allMajors.find((m: any) => m.name === userMajorName);
-        if (majorObj) {
-          setTargetType("specific_majors");
-          setSelectedMajorIds([majorObj.id]);
-        }
-      }
-    }
-  }, [user, allMajors, hasRole]);
 
   const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
     setToast({ open: true, title, msg, type });
@@ -187,7 +174,6 @@ export default function CreateAnnouncementPage() {
   };
 
   const isLoading = authLoading || isMajorsLoading;
-  const isKaprog = hasRole("Kaprog/Kaprodi");
 
   if (isLoading) {
     return (
@@ -249,7 +235,7 @@ export default function CreateAnnouncementPage() {
             ]}
             value={targetType}
             onChange={(val) => {
-              if (val === "all_school" && !isKaprog) {
+              if (val === "all_school") {
                 setTargetType("all_school");
                 setSelectedMajorIds([]);
               } else if (val === "specific_majors") {
@@ -280,7 +266,6 @@ export default function CreateAnnouncementPage() {
                       <Checkbox
                         id={`major-${m.id}`}
                         checked={isChecked}
-                        disabled={isKaprog && m.name !== user?.profile?.major_name}
                         onChange={() => {
                           if (isChecked) {
                             setSelectedMajorIds(selectedMajorIds.filter(id => id !== m.id));

@@ -8,7 +8,6 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { api } from "@/lib/api";
 import { Student, Attendance, InternshipPlacement } from "@/types";
 import Toast from "@/components/ui/Toast";
-import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
 import SearchInput from "@/components/ui/SearchInput";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -44,7 +43,7 @@ interface MergedAttendanceItem {
 export default function ValidateAttendancePage() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { user, hasRole, hasPermission, isLoading: authLoading } = useAuth();
+  const { hasRole, hasPermission, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
@@ -76,21 +75,17 @@ export default function ValidateAttendancePage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
+  // Permission checks — company uses validate-attendances:* permissions
+  const isSuperAdmin = hasRole("Super Admin");
+  const canRead = isSuperAdmin || hasPermission("validate-attendances:read");
+  const canValidate = isSuperAdmin || hasPermission("validate-attendances:update");
+
   // Auth Redirects
   useEffect(() => {
-    if (!authLoading) {
-      const isSuperAdmin = hasRole("Super Admin");
-      const canRead = isSuperAdmin || hasPermission("validate-attendance:read") || hasPermission("validate-attendances:read") || hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
-      const canValidate = isSuperAdmin || hasPermission("validate-attendance:update") || hasPermission("validate-attendance:create") || hasPermission("validate-attendances:update") || hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
-      if (!canRead) {
-        router.push("/dashboard");
-      }
+    if (!authLoading && !canRead) {
+      router.push("/dashboard");
     }
-  }, [authLoading, hasRole, hasPermission, router]);
-
-  // Resolve filters based on company role
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
-  const userCompanyId = (user as any)?.company_id || (user as any)?.profile?.company_id || (user as any)?.companySupervisor?.company_id || null;
+  }, [authLoading, canRead, router]);
 
   // ==========================================
   //  MANUAL FETCHING STATE
@@ -102,15 +97,11 @@ export default function ValidateAttendancePage() {
 
   // 1. Fetch Allocations (Active Students)
   const fetchAllocations = async () => {
-    if (authLoading || !isCompanyUser || !userCompanyId) {
-      setAllocations([]);
-      setIsAllocationsLoading(false);
-      return;
-    }
+    if (authLoading) return;
     try {
       setIsAllocationsLoading(true);
       const res = await api.get("/v1/company/allocations", {
-        params: { status: "Active", company_id: userCompanyId, per_page: 10 }
+        params: { status: "Active", per_page: 10 }
       });
       setAllocations(res.data?.data || res.data || []);
     } catch (err) {
@@ -122,7 +113,7 @@ export default function ValidateAttendancePage() {
 
   useEffect(() => {
     fetchAllocations();
-  }, [userCompanyId, authLoading, isCompanyUser]);
+  }, [authLoading]);
 
   // 2. Fetch Attendances for selected date
   const fetchAttendances = async () => {
@@ -134,9 +125,6 @@ export default function ValidateAttendancePage() {
         end_date: selectedDate,
         per_page: 10
       };
-      if (isCompanyUser && userCompanyId) {
-        params.company_id = userCompanyId;
-      }
       const res = await api.get("/v1/student/attendance", { params });
 
       // api.ts flattens Laravel paginators to { data: T[], ...meta }.
@@ -154,7 +142,7 @@ export default function ValidateAttendancePage() {
 
   useEffect(() => {
     fetchAttendances();
-  }, [selectedDate, userCompanyId, authLoading, isCompanyUser]);
+  }, [selectedDate, authLoading]);
 
   const attendances: Attendance[] = attendanceData.data || [];
 
@@ -371,10 +359,6 @@ export default function ValidateAttendancePage() {
   const showLoading = isAttendanceLoading || isAllocationsLoading;
 
   
-  const companyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
-
-  if (!authLoading && isCompanyUser && !companyId) return <MissingRelationAlert type="company" />;
-
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       <Toast
@@ -511,7 +495,7 @@ export default function ValidateAttendancePage() {
                         <div className="flex justify-end items-center gap-1.5">
                           {att ? (
                             <>
-                              {isCheckoutMissing && isCompanyUser && (
+                              {isCheckoutMissing && canValidate && att.verification_status === "Pending" && (
                                 <Button
                                   variant="danger"
                                   size="sm"
@@ -521,16 +505,18 @@ export default function ValidateAttendancePage() {
                                   Force Out
                                 </Button>
                               )}
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => handleOpenVerify(att)}
-                              >
-                                Validasi
-                              </Button>
+                              {canValidate && att.verification_status === "Pending" && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => handleOpenVerify(att)}
+                                >
+                                  Validasi
+                                </Button>
+                              )}
                             </>
                           ) : (
-                            isCompanyUser && item.student && (
+                            canValidate && item.student && (
                               <Button
                                 variant="outline"
                                 size="sm"

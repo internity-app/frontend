@@ -267,39 +267,10 @@ export default function EditAllocationPage() {
   }
 
   // 1. Guard for Company Users who are not linked to a company
-  if (isCompanyUser && !companyId) {
-    return (
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
-        <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <h3 className="text-base font-bold text-amber-800">Akun Belum Tertaut Perusahaan</h3>
-          <p className="text-sm text-amber-700 leading-relaxed">
-            Akun Anda tidak terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi pihak Hubin Sekolah untuk mendaftarkan instansi Anda dan menautkan akun Anda ke mitra industri terkait.
-          </p>
-        </div>
-      </div>
-    );
-  }
+  
 
   // 2. Guard for School Management users who access without company_id
-  if (isSchoolManagement && !companyId) {
-    return (
-      <div className="rounded-lg border border-red-200 bg-red-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
-        <ShieldAlert size={24} className="text-red-600 shrink-0 mt-0.5" />
-        <div className="space-y-1 flex-1">
-          <h3 className="text-base font-bold text-red-800">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
-          <p className="text-sm text-red-700 leading-relaxed">
-            Halaman ini membutuhkan ID Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
-          </p>
-          <div className="pt-2">
-            <Button variant="danger" size="sm" onClick={() => router.push("/dashboard/companies")}>
-              Kembali ke Kelola Perusahaan
-            </Button>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  
 
   // Filter schedules that belong to the selected branch
   const filteredSchedules = schedules.filter((s: any) => s.company_branch_id === Number(branchId));
@@ -389,9 +360,22 @@ export default function EditAllocationPage() {
               label="Pilih Pembimbing Lapangan (Staf Industri)"
               value={supervisorId}
               onChange={(e) => setSupervisorId(e.target.value)}
-              options={[{ value: "", label: "-- Pilih Pembimbing Lapangan --" }, ...supervisors.map((s: any) => ({ value: s.id, label: `${s.full_name} (${s.position || "Staff"})` }))]}
+              options={[
+                { value: "", label: !branchId ? "-- Pilih kantor cabang terlebih dahulu --" : "-- Pilih Pembimbing Lapangan --" }, 
+                ...supervisors
+                  .filter((s: any) => {
+                    const hasRole = s.role?.name === "Pembimbing Perusahaan" || s.roles?.includes("Pembimbing Perusahaan");
+                    const belongsToBranch = !branchId || s.company_branches?.some((b: any) => String(b.id) === String(branchId));
+                    return hasRole && belongsToBranch;
+                  })
+                  .map((s: any) => ({ value: s.id, label: `${s.full_name} (${s.position || "Staff"})` }))
+              ]}
               required
+              disabled={!branchId}
             />
+            <p className="text-xs text-zinc-500 mt-1 sm:col-span-1">
+              Hanya menampilkan pengguna dengan role Pembimbing Perusahaan yang ditugaskan pada cabang yang dipilih.
+            </p>
 
             {/* Work Schedule Selection */}
             <div className="sm:col-span-2">

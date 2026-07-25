@@ -260,7 +260,6 @@ export default function EditAnnouncementPage() {
   };
 
   const isLoading = authLoading || isMajorsLoading || isDetailLoading;
-  const isKaprog = hasRole("Kaprog/Kaprodi");
 
   if (isLoading) {
     return (
@@ -336,7 +335,7 @@ export default function EditAnnouncementPage() {
             ]}
             value={targetType}
             onChange={(val) => {
-              if (val === "all_school" && !isKaprog) {
+              if (val === "all_school") {
                 setTargetType("all_school");
                 setSelectedMajorIds([]);
               } else if (val === "specific_majors") {
@@ -367,7 +366,6 @@ export default function EditAnnouncementPage() {
                       <Checkbox
                         id={`major-${m.id}`}
                         checked={isChecked}
-                        disabled={isKaprog && m.name !== user?.profile?.major_name}
                         onChange={() => {
                           if (isChecked) {
                             setSelectedMajorIds(selectedMajorIds.filter(id => id !== m.id));

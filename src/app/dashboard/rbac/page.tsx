@@ -173,15 +173,17 @@ export default function RbacPage() {
           </p>
         </div>
 
-        <Button
-          variant="solid"
-          size="md"
-          onClick={() => router.push("/dashboard/rbac/create")}
-          className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
-        >
-          <Plus size={14} />
-          Create Role
-        </Button>
+        {canCreate && (
+          <Button
+            variant="solid"
+            size="md"
+            onClick={() => router.push("/dashboard/rbac/create")}
+            className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
+          >
+            <Plus size={14} />
+            Create Role
+          </Button>
+        )}
       </div>
 
       {/* Stat Widgets */}
@@ -340,7 +342,7 @@ export default function RbacPage() {
                     <ChevronRight size={14} />
                   </Button>
                   
-                  {role.name !== "Super Admin" && role.role_type !== "admin" && (
+                  {canDelete && role.name !== "Super Admin" && role.role_type !== "admin" && (
                     <Button
                       variant="danger"
                       size="icon"

@@ -101,13 +101,8 @@ export default function DashboardLayout({
 
   const canAccessChat = 
     hasRole("Super Admin") ||
-    hasRole("Siswa") ||
-    hasRole("Pembimbing Sekolah") ||
-    hasRole("Guru") ||
-    hasRole("Pembimbing Perusahaan") ||
-    hasRole("Mitra Perusahaan") ||
-    hasRole("Admin Pembimbing Perusahaan") ||
-    hasRole("Admin Perusahaan");
+    hasPermission("chat-messenger:read")
+    ;
 
   const isChatPage = pathname === "/dashboard/chats";
   const showChatWidget = !isChatPage && canAccessChat;

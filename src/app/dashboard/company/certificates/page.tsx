@@ -8,7 +8,6 @@ import Toast from "@/components/ui/Toast";
 import Select from "@/components/ui/Select";
 import Input from "@/components/ui/Input";
 import SearchInput from "@/components/ui/SearchInput";
-import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
 import Button from "@/components/ui/Button";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import { Loader2, 
@@ -24,6 +23,8 @@ import { Loader2,
   Calendar,
   Layers, ShieldAlert } from "lucide-react";
 import { getStorageUrl } from "@/lib/utils";
+
+
 
 export default function CompanyCertificatesPage() {
   const { user: currentUser, hasRole, hasPermission, isLoading: authLoading } = useAuth();
@@ -77,17 +78,11 @@ export default function CompanyCertificatesPage() {
   const [certsRes, setCertsRes] = useState<any>({ data: [] });
   const [isLoadingCerts, setIsLoadingCerts] = useState(true);
 
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
-  const companyId = currentUser?.company_id || currentUser?.profile?.company_id || (currentUser as any)?.companySupervisor?.company_id;
-
   // 1. Placements list
   const fetchPlacements = async () => {
     try {
       setIsLoadingPlacements(true);
-      const params: Record<string, any> = { page: 1, per_page: 10, status: "Active" };
-      if (isCompanyUser && companyId) {
-        params.company_id = companyId;
-      }
+      const params: Record<string, any> = { page: 1, per_page: 15, status: "Active" };
       const res = await api.get("/v1/school/placements", { params });
       setPlacementsRes({ data: res.data?.data?.data || res.data?.data || [] });
     } catch (err) {
@@ -105,11 +100,23 @@ export default function CompanyCertificatesPage() {
   const fetchCertificates = async () => {
     try {
       setIsLoadingCerts(true);
-      const params: Record<string, unknown> = { per_page: 10 };
+      const params: Record<string, unknown> = { per_page: 50 };
       if (search.trim()) params.search = search.trim();
-      if (isCompanyUser && companyId) params.company_id = companyId;
       const res = await api.get("/v1/company/certificates", { params });
-      setCertsRes({ data: res.data?.data?.data || res.data?.data || [] });
+      
+      const certs = res.data?.data?.data || res.data?.data || [];
+      
+      const certsWithPlacements = await Promise.all(certs.map(async (c: any) => {
+        try {
+          const placementRes = await api.get(`/v1/school/placements/${c.internship_placement_id}`);
+          const pData = placementRes.data?.data || placementRes.data;
+          return { ...c, placement_detail: pData };
+        } catch (e) {
+          return { ...c, placement_detail: null };
+        }
+      }));
+
+      setCertsRes({ data: certsWithPlacements });
     } catch (err) {
       console.error(err);
     } finally {
@@ -120,8 +127,6 @@ export default function CompanyCertificatesPage() {
   useEffect(() => {
     fetchCertificates();
   }, [search]);
-
-  if (!authLoading && isCompanyUser && !companyId) return <MissingRelationAlert type="company" />;
 
   if (!canRead) {
     return (
@@ -236,6 +241,8 @@ export default function CompanyCertificatesPage() {
       const formData = new FormData();
       formData.append("internship_placement_id", String(selectedPlacementId));
       formData.append("certificate_file", selectedFile);
+      if (certNumberInput.trim()) formData.append("certificate_number", certNumberInput.trim());
+      if (issueDateInput) formData.append("issue_date", issueDateInput);
 
       await api.post("/v1/company/certificates", formData, {
         headers: { "Content-Type": "multipart/form-data" }
@@ -292,12 +299,6 @@ export default function CompanyCertificatesPage() {
     }
   };
 
-  const isSchoolSupervisor = hasRole("Pembimbing Sekolah");
-  const supervisorId = currentUser?.profile?.school_supervisor_id || (currentUser as any)?.schoolSupervisor?.id;
-
-  if (!authLoading && isCompanyUser && !companyId) return <MissingRelationAlert type="company" />;
-  if (!authLoading && isSchoolSupervisor && !supervisorId) return <MissingRelationAlert type="supervisor" />;
-
   return (
     <div className="w-full space-y-6">
       <Toast
@@ -323,126 +324,159 @@ export default function CompanyCertificatesPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         
         {/* Left Form: Upload Panel */}
-        <div className="lg:col-span-1 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm space-y-4">
-          <h2 className="text-base md:text-lg font-bold text-zinc-950 border-b border-zinc-100 pb-2 flex items-center gap-2">
-            <Plus size={20} className="text-zinc-700" />
-            Unggah Sertifikat Baru
-          </h2>
-
-          <form onSubmit={handleUploadSubmit} className="space-y-4">
-            {/* Student selection */}
-            <div>
-              {isLoadingPlacements ? (
-                <div className="flex items-center text-zinc-500 py-2 text-sm">
-                  <Loader2 className="h-4 w-4 animate-spin mr-1.5" />
-                  Memuat siswa...
+        { canCreate && (
+          <div className="lg:col-span-1 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm space-y-5">
+            <div className="flex items-center justify-between border-b border-zinc-100 pb-3.5">
+              <h2 className="text-base md:text-lg font-bold text-zinc-950 flex items-center gap-2.5">
+                <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-600">
+                  <Award size={18} />
                 </div>
-              ) : placements.length === 0 ? (
-                <div className="text-sm text-zinc-500">Tidak ada siswa magang aktif.</div>
-              ) : (
-                <Select
-                  label="Siswa Magang *"
-                  required
-                  value={selectedPlacementId}
-                  onChange={(e) => setSelectedPlacementId(e.target.value ? Number(e.target.value) : "")}
-                  options={[
-                    { value: "", label: "-- Pilih Siswa Magang --" },
-                    ...placements.map((p: any) => ({
-                      value: p.id.toString(),
-                      label: `${p.student?.full_name} (${p.student?.student_number})`
-                    }))
-                  ]}
-                />
-              )}
-            </div>
-
-            {/* Certificate visual inputs (Simulated in UI for user reference) */}
-            <div className="bg-zinc-50 p-4 border border-zinc-200 rounded-xl space-y-3">
-              <h4 className="text-xs md:text-sm font-bold text-zinc-700 flex items-center gap-1.5">
-                <FileCheck2 size={16} />
-                Detail Sertifikat Resmi Industri
-              </h4>
-              <p className="text-xs text-zinc-500 leading-tight">
-                Data nomor sertifikat dan tanggal akan dicatat dan diunggah. Kolom ini disimulasikan sebagai pembantu visual.
-              </p>
-
-              <div>
-                <Input
-                  label="Nomor Sertifikat Resmi (Optional)"
-                  placeholder="Contoh: CERT-IND-2026-0098"
-                  value={certNumberInput}
-                  onChange={(e) => setCertNumberInput(e.target.value)}
-                />
-              </div>
-
-              <Input
-                label="Tanggal Terbit Sertifikat (Optional)"
-                type="date"
-                value={issueDateInput}
-                onChange={(e) => setIssueDateInput(e.target.value)}
-              />
-            </div>
-
-            {/* File PDF selector/Drag and Drop */}
-            <div>
-              <label className="block text-sm md:text-base font-semibold text-zinc-700 mb-1.5">
-                Berkas PDF Sertifikat
-              </label>
-              
-              <div
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onDrop={handleDrop}
-                onClick={() => fileInputRef.current?.click()}
-                className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition flex flex-col items-center justify-center gap-2 ${
-                  isDragging 
-                    ? "border-zinc-900 bg-zinc-50" 
-                    : "border-zinc-200 bg-zinc-50/50 hover:bg-zinc-50 hover:border-zinc-400"
-                }`}
-              >
-                <Upload className="h-8 w-8 text-zinc-400" />
-                <span className="text-sm font-semibold text-zinc-800">
-                  {selectedFile ? selectedFile.name : "Seret berkas PDF ke sini atau klik untuk memilih"}
-                </span>
-                <span className="text-xs text-zinc-400">
-                  Format PDF saja, ukuran maksimal 5 MB
-                </span>
-
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  accept="application/pdf"
-                  onChange={handleFileSelect}
-                  className="hidden"
-                />
-              </div>
-            </div>
-
-            {/* Buttons */}
-            <div className="flex gap-2 pt-2">
-              <Button
-                type="submit"
-                disabled={isUploadPending}
-                isLoading={isUploadPending}
-                className="flex-1"
-              >
-                <Upload size={18} />
                 Unggah Sertifikat
-              </Button>
-
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleResetForm}
-              >
-                Reset
-              </Button>
+              </h2>
+              <span className="text-[11px] font-semibold bg-zinc-100 text-zinc-600 px-2.5 py-1 rounded-full">
+                Formulir Resmi
+              </span>
             </div>
-          </form>
-        </div>
+
+            <form onSubmit={handleUploadSubmit} className="space-y-4">
+              {/* Student selection */}
+              <div>
+                {isLoadingPlacements ? (
+                  <div className="flex items-center text-zinc-500 py-2 text-sm">
+                    <Loader2 className="h-4 w-4 animate-spin mr-1.5" />
+                    Memuat siswa...
+                  </div>
+                ) : placements.length === 0 ? (
+                  <div className="text-sm text-zinc-500 bg-zinc-50 p-3 rounded-xl border border-zinc-200 text-center">
+                    Tidak ada siswa magang aktif saat ini.
+                  </div>
+                ) : (
+                  <Select
+                    label="Siswa Magang *"
+                    required
+                    value={selectedPlacementId}
+                    onChange={(e) => setSelectedPlacementId(e.target.value ? Number(e.target.value) : "")}
+                    options={[
+                      { value: "", label: "-- Pilih Siswa Magang --" },
+                      ...placements.map((p: any) => ({
+                        value: p.id.toString(),
+                        label: `${p.student?.full_name} (${p.student?.student_number})`
+                      }))
+                    ]}
+                  />
+                )}
+              </div>
+
+              {/* Certificate visual inputs */}
+              <div className="bg-zinc-50/80 p-4 border border-zinc-200/80 rounded-xl space-y-3">
+                <div className="flex items-center gap-2 text-zinc-800">
+                  <FileCheck2 size={16} className="text-emerald-600" />
+                  <h4 className="text-xs md:text-sm font-bold">Detail Sertifikat Resmi</h4>
+                </div>
+                <p className="text-xs text-zinc-500 leading-relaxed">
+                  Masukkan informasi nomor surat dan tanggal terbit sertifikat yang tercantum pada berkas PDF untuk pencatatan arsip digital.
+                </p>
+
+                <div>
+                  <Input
+                    label="Nomor Sertifikat (Opsional)"
+                    placeholder="Contoh: CERT-IND-2026-0098"
+                    value={certNumberInput}
+                    onChange={(e) => setCertNumberInput(e.target.value)}
+                  />
+                </div>
+
+                <Input
+                  label="Tanggal Terbit (Opsional)"
+                  type="date"
+                  value={issueDateInput}
+                  onChange={(e) => setIssueDateInput(e.target.value)}
+                />
+              </div>
+
+              {/* File PDF selector/Drag and Drop */}
+              <div>
+                <label className="block text-sm md:text-base font-semibold text-zinc-700 mb-2">
+                  Berkas PDF Sertifikat *
+                </label>
+                
+                <div
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                  onDrop={handleDrop}
+                  onClick={() => fileInputRef.current?.click()}
+                  className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all duration-200 flex flex-col items-center justify-center gap-2 ${
+                    isDragging 
+                      ? "border-emerald-500 bg-emerald-50/50 scale-[0.99]" 
+                      : selectedFile
+                        ? "border-emerald-500/60 bg-emerald-50/30 hover:bg-emerald-50/50"
+                        : "border-zinc-200 bg-zinc-50/50 hover:bg-zinc-50 hover:border-zinc-300"
+                  }`}
+                >
+                  {selectedFile ? (
+                    <div className="flex flex-col items-center gap-1.5 py-1">
+                      <div className="h-10 w-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shadow-xs">
+                        <FileText size={20} />
+                      </div>
+                      <span className="text-sm font-bold text-emerald-950 max-w-55 truncate">
+                        {selectedFile.name}
+                      </span>
+                      <span className="text-xs font-medium text-emerald-700 bg-emerald-100/80 px-2.5 py-0.5 rounded-full">
+                        {(selectedFile.size / 1024 / 1024).toFixed(2)} MB • Klik untuk ganti
+                      </span>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="h-10 w-10 rounded-full bg-zinc-100 text-zinc-500 flex items-center justify-center">
+                        <Upload size={20} />
+                      </div>
+                      <div className="space-y-0.5">
+                        <span className="text-sm font-bold text-zinc-800 block">
+                          Klik untuk memilih atau seret PDF ke sini
+                        </span>
+                        <span className="text-xs text-zinc-500 block">
+                          Format PDF (Maksimal 5 MB)
+                        </span>
+                      </div>
+                    </>
+                  )}
+
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    accept="application/pdf"
+                    onChange={handleFileSelect}
+                    className="hidden"
+                  />
+                </div>
+              </div>
+
+              {/* Buttons */}
+              <div className="flex gap-2 pt-2">
+                <Button
+                  type="submit"
+                  disabled={isUploadPending}
+                  isLoading={isUploadPending}
+                  className="flex-1 font-semibold"
+                >
+                  <Upload size={18} />
+                  Unggah Sertifikat
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleResetForm}
+                >
+                  Reset
+                </Button>
+              </div>
+            </form>
+          </div>
+        )}
 
         {/* Right List: Uploaded Certificates Table */}
-        <div className="lg:col-span-2 rounded-2xl border border-zinc-200 bg-white shadow-sm overflow-hidden space-y-4">
+        <div className={`${canCreate ? "lg:col-span-2" : "lg:col-span-3"} rounded-2xl border border-zinc-200 bg-white shadow-sm overflow-hidden space-y-4 transition-all duration-300`}>
           <div className="p-4 border-b border-zinc-100 bg-zinc-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <h2 className="text-base md:text-lg font-bold text-zinc-950 flex items-center gap-2">
               <Layers className="h-5 w-5 text-zinc-900" />
@@ -473,6 +507,7 @@ export default function CompanyCertificatesPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Siswa</TableHead>
+                    <TableHead>Jurusan</TableHead>
                     <TableHead>Nomor Sertifikat</TableHead>
                     <TableHead>Tanggal Terbit</TableHead>
                     <TableHead>Dokumen</TableHead>
@@ -480,27 +515,39 @@ export default function CompanyCertificatesPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {certificates.map((cert: any) => (
+                  {certificates.map((cert: any) => {
+                    return (
                     <TableRow key={cert.id}>
                       <TableCell>
-                        <p className="font-bold text-zinc-950">{cert.internship_placement?.student?.full_name}</p>
-                        <p className="text-xs text-zinc-500">{cert.internship_placement?.student?.student_number}</p>
+                        {cert.placement_detail ? (
+                          <>
+                            <p className="font-bold text-zinc-950">{cert.placement_detail.student?.full_name || "Siswa"}</p>
+                            <p className="text-xs text-zinc-500 font-mono">NIS: {cert.placement_detail.student?.student_number || "-"}</p>
+                          </>
+                        ) : (
+                          <div className="text-xs text-zinc-400">Data Siswa Tidak Ditemukan</div>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <p className="text-sm text-zinc-900 font-medium">
+                          {cert.placement_detail?.student?.class?.major?.name || cert.placement_detail?.student?.major?.name || "-"}
+                        </p>
                       </TableCell>
                       <TableCell>
                         <span className="font-mono text-xs md:text-sm bg-zinc-100 text-zinc-800 px-2 py-1 rounded">
-                          {cert.certificate_number}
+                          {cert.certificate_number || "-"}
                         </span>
                       </TableCell>
                       <TableCell className="text-zinc-600">
                         <span className="flex items-center gap-1 text-xs md:text-sm">
                           <Calendar size={14} className="text-zinc-400" />
-                          {cert.issue_date}
+                          {cert.issue_date || "-"}
                         </span>
                       </TableCell>
                       <TableCell>
-                        {cert.file_entry?.path && (
+                        {cert.file?.url && (
                           <a
-                            href={getStorageUrl(cert.file_entry.path)}
+                            href={cert.file.url}
                             target="_blank"
                             rel="noreferrer"
                             className="inline-flex items-center gap-1 text-xs md:text-sm text-emerald-700 hover:text-emerald-800 font-bold transition"
@@ -511,17 +558,21 @@ export default function CompanyCertificatesPage() {
                         )}
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          onClick={() => handleDelete(cert.id)}
-                          title="Hapus Sertifikat"
-                        >
-                          <Trash2 size={16} />
-                        </Button>
+                        { canDelete && (
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            onClick={() => handleDelete(cert.id)}
+                            title="Hapus Sertifikat"
+                          >
+                            <Trash2 size={16} />
+                          </Button>
+                          )
+                        }
                       </TableCell>
                     </TableRow>
-                  ))}
+                    );
+                  })}
                 </TableBody>
               </Table>
             </div>

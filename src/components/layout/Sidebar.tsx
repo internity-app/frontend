@@ -173,15 +173,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           href: "/dashboard/company/allocations",
           show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => checkPerm("mentor-allocations:read"),
         },
-        {
-          name: "Penilaian Siswa PKL",
-          href: "/dashboard/company/assessments",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkRoleType("company"),
-        },
-        {
-          name: "Sertifikat Kelulusan",
-          href: "/dashboard/company/certificates"
-        }
+        
       ]
     },
     {
@@ -191,17 +183,17 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         {
           name: "Validasi Kehadiran",
           href: "/dashboard/company/validate-attendance",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || checkRoleType("company"),
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkRoleType("company"),
         },
         {
-          name: "Validasi Jurnal",
+          name: "Validasi Jurnal PKL",
           href: "/dashboard/company/validate-journal",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || checkRoleType("company") || checkRoleType("school"),
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkRoleType("company"),
         },
         {
           name: "Persetujuan Mingguan",
           href: "/dashboard/company/validate-weekly",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || checkRoleType("company") || checkRoleType("school"),
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkRoleType("company"),
         }
       ]
     },
@@ -226,14 +218,19 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       icon: Award,
       subItems: [
         {
-          name: "Penilaian Siswa PKL",
+          name: "Penilaian Siswa PKL (Perusahaan)",
           href: "/dashboard/company/assessments",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || checkRoleType("school"),
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || checkRoleType("company"),
         },
         {
-          name: "Penilaian Sidang PKL",
+          name: "Penilaian Siswa Sidang PKL",
           href: "/dashboard/penilaian/sidang",
           show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("sidang-assessments:read"),
+        },
+        {
+          name: "Sertifikat Kelulusan Siswa (Perusahaan)",
+          href: "/dashboard/company/certificates",
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || checkPerm("industry-certificates:read"),
         },
         {
           name: "Validasi Sertifikat",

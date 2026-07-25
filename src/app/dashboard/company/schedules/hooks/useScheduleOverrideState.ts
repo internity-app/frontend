@@ -8,8 +8,8 @@ export function useScheduleOverrideState(companyId: number | undefined) {
   const [selectedPlacementId, setSelectedPlacementId] = useState<string>("");
   const [selectedBranchId, setSelectedBranchId] = useState<string>("");
 
-  // Active Tab: "calendar" | "table"
-  const [activeTab, setActiveTab] = useState<"calendar" | "table">("calendar");
+  // Active Tab: "branch" | "student"
+  const [activeTab, setActiveTab] = useState<"branch" | "student">("branch");
 
   // Modals / Overlays States
   const [isStudentModalOpen, setIsStudentModalOpen] = useState(false);
@@ -86,7 +86,7 @@ export function useScheduleOverrideState(companyId: number | undefined) {
   // Fetch National Holidays from Calendar Info Endpoint
   const fetchNationalHolidays = useCallback(async () => {
     try {
-      const response = await api.get("/v1/calendar-info", { params: { year: currentYear } });
+      const response = await api.get("/v1/system/calendar-info", { params: { year: currentYear } });
       const holidays = response.data?.data?.holidays || response.data?.holidays || [];
       setNationalHolidays(Array.isArray(holidays) ? holidays : []);
     } catch (err) {

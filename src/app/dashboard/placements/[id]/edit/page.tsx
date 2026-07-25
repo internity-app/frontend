@@ -8,14 +8,17 @@ import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
-import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
+import Toast from "@/components/ui/Toast";
+import Modal from "@/components/ui/Modal";
 import { 
   MapPin, 
   Save, 
   X, 
   Info,
-  RefreshCw
+  RefreshCw,
+  PlusCircle,
+  CheckCircle2
 } from "lucide-react";
 
 export default function EditPlacementPage() {
@@ -40,11 +43,16 @@ export default function EditPlacementPage() {
   const [status, setStatus] = useState("Pending");
   const [notes, setNotes] = useState("");
 
-  
   const canRead = hasRole("Super Admin") || hasPermission("placements:read");
   const canCreate = hasRole("Super Admin") || hasPermission("placements:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("placements:update");
   const canDelete = hasRole("Super Admin") || hasPermission("placements:delete");
+
+  // Quick Assign Role Modal state
+  const [isAssignRoleModalOpen, setIsAssignRoleModalOpen] = useState(false);
+  const [selectedUserToAssign, setSelectedUserToAssign] = useState("");
+  const [isAssigningRole, setIsAssigningRole] = useState(false);
+  const [rolesList, setRolesList] = useState<any[]>([]);
 
   // Guard access
   useEffect(() => {
@@ -92,17 +100,19 @@ export default function EditPlacementPage() {
           templatesRes,
           classesRes,
           majorsRes,
-          placementsRes
+          placementsRes,
+          usersRes
         ] = await Promise.all([
           api.get(`/v1/school/placements/${id}`),
           api.get("/v1/school/internship-periods", { params: { per_page: 100 } }),
           api.get("/v1/school/students", { params: { per_page: 1000 } }),
           api.get("/v1/school/companies", { params: { per_page: 1000 } }),
-          api.get("/v1/school/supervisors", { params: { per_page: 200 } }),
+          api.get("/v1/school/supervisors", { params: { per_page: 1000 } }),
           api.get("/v1/school/assessment-templates", { params: { per_page: 1000 } }),
           api.get("/v1/school/classes", { params: { per_page: 1000 } }),
           api.get("/v1/school/majors", { params: { per_page: 100 } }),
-          api.get("/v1/school/placements", { params: { per_page: 1000 } })
+          api.get("/v1/school/placements", { params: { per_page: 1000 } }),
+          api.get("/v1/system/users", { params: { per_page: 1000 } })
         ]);
 
         if (!isMounted) return;
@@ -114,7 +124,13 @@ export default function EditPlacementPage() {
         setAllPeriods(periodsRes.data?.data || []);
         setAllStudents(studentsRes.data?.data || []);
         setAllCompanies(companiesRes.data?.data || []);
-        setAllSupervisors(supervisorsRes.data?.data?.data || supervisorsRes.data?.data || []);
+        
+        const usersData = usersRes.data?.data?.data || usersRes.data?.data || [];
+        const mappedSupervisors = (supervisorsRes.data?.data?.data || supervisorsRes.data?.data || []).map((s: any) => {
+          const u = usersData.find((user: any) => user.id === s.user_id);
+          return { ...s, roles: u?.roles || [] };
+        });
+        setAllSupervisors(mappedSupervisors);
         setAllTemplates(templatesRes.data?.data || []);
         setClassesList(classesRes.data?.data?.data || classesRes.data?.data || []);
         setAllMajors(majorsRes.data?.data?.data || majorsRes.data?.data || []);
@@ -134,28 +150,17 @@ export default function EditPlacementPage() {
     return () => { isMounted = false; };
   }, [id, authLoading]);
 
-  // Filter students & templates based on role (Kaprog / Wali Kelas)
-  const isKaprog = hasRole("Kaprog/Kaprodi");
-  const isWaliKelas = hasRole("Wali Kelas");
-  const managedMajor = allMajors.find((m: any) => m.name === user?.profile?.major_name);
-
-  let filteredStudents = allStudents;
-  let filteredTemplates = allTemplates;
-
-  // We should also allow the currently edited student to be present even if they are somehow not in the filtered list
-  const currentStudentIdStr = placementDetail?.student?.id ? String(placementDetail.student.id) : "";
-
-  if (isKaprog && managedMajor) {
-    const managedClassIds = classesList.filter((c: any) => c.major?.id === managedMajor.id).map((c: any) => c.id);
-    filteredStudents = allStudents.filter((s: any) => managedClassIds.includes(s.class?.id) || String(s.id) === currentStudentIdStr);
-    filteredTemplates = allTemplates.filter((t: any) => t.major?.id === managedMajor.id);
-  } else if (isWaliKelas && user?.profile?.class_name) {
-    filteredStudents = allStudents.filter((s: any) => s.class?.name === user?.profile?.class_name || String(s.id) === currentStudentIdStr);
-    const myClass = classesList.find((c: any) => c.name === user?.profile?.class_name);
-    if (myClass && myClass.major?.id) {
-      filteredTemplates = allTemplates.filter((t: any) => t.major?.id === myClass.major.id);
+  // Fetch roles list when quick assign modal is opened
+  useEffect(() => {
+    if (isAssignRoleModalOpen && rolesList.length === 0) {
+      api.get("/v1/system/roles").then((res) => {
+        setRolesList(res.data?.data || res.data || []);
+      }).catch(err => console.error(err));
     }
-  }
+  }, [isAssignRoleModalOpen, rolesList.length]);
+
+  const filteredStudents = allStudents;
+  const filteredTemplates = allTemplates;
 
   // Populate data when query completes
   useEffect(() => {
@@ -273,6 +278,61 @@ export default function EditPlacementPage() {
       setIsSubmitting(false);
     }
   };
+
+  const handleAssignRole = async () => {
+    if (!selectedUserToAssign) return;
+    
+    const psRole = rolesList.find(r => r.name === "Pembimbing Sekolah");
+    if (!psRole) {
+      showToast("Error", "Role Pembimbing Sekolah tidak ditemukan di sistem.", "error");
+      return;
+    }
+
+    const targetSupervisor = allSupervisors.find(s => s.id.toString() === selectedUserToAssign);
+    if (!targetSupervisor?.user_id) {
+      showToast("Error", "ID Pengguna tidak valid.", "error");
+      return;
+    }
+
+    setIsAssigningRole(true);
+    try {
+      const existingRoles = targetSupervisor.roles || [];
+      const roleIdsToKeep = rolesList
+        .filter(r => existingRoles.includes(r.name))
+        .map(r => r.id);
+      
+      const payload: any = {
+        role_ids: [...roleIdsToKeep, psRole.id]
+      };
+      
+      if (targetSupervisor.employee_number) {
+        payload.nip = targetSupervisor.employee_number;
+      }
+
+      await api.put(`/v1/system/users/${targetSupervisor.user_id}`, payload);
+      showToast("Berhasil", "Role Pembimbing Sekolah berhasil ditambahkan kepada pengguna.", "success");
+      
+      setSchoolSupervisorId(targetSupervisor.id.toString());
+      setIsAssignRoleModalOpen(false);
+      setSelectedUserToAssign("");
+      
+      api.get("/v1/system/users", { params: { per_page: 1000 } }).then(usersRes => {
+        const usersData = usersRes.data?.data?.data || usersRes.data?.data || [];
+        setAllSupervisors(prev => prev.map(s => {
+          const u = usersData.find((user: any) => user.id === s.user_id);
+          return { ...s, roles: u?.roles || [] };
+        }));
+      });
+    } catch (err: any) {
+      console.error(err);
+      showToast("Gagal", "Terjadi kesalahan saat menugaskan role.", "error");
+    } finally {
+      setIsAssigningRole(false);
+    }
+  };
+
+  const eligibleSupervisors = allSupervisors.filter(s => s.roles?.includes("Pembimbing Sekolah"));
+  const ineligibleSupervisors = allSupervisors.filter(s => !s.roles?.includes("Pembimbing Sekolah"));
 
   if (authLoading || isDetailLoading || isLoadingMetadata) {
     return (
@@ -410,19 +470,33 @@ export default function EditPlacementPage() {
 
             {/* Guru Pembimbing */}
             <div>
-              <Select
-                label="Guru Pembimbing Sekolah *"
+              <div className="flex justify-between items-center mb-1">
+                <label className="block text-sm font-medium text-zinc-700">Guru Pembimbing Sekolah *</label>
+                <button
+                  type="button"
+                  onClick={() => setIsAssignRoleModalOpen(true)}
+                  className="text-xs text-primary font-medium flex items-center gap-1 hover:underline"
+                >
+                  <PlusCircle size={12} />
+                  Tugaskan Role
+                </button>
+              </div>
+              <select
                 value={schoolSupervisorId}
                 onChange={(e) => setSchoolSupervisorId(e.target.value)}
                 required
-                options={[
-                  { value: "", label: "Pilih Guru Pembimbing" },
-                  ...allSupervisors.map((s: any) => ({
-                    value: s.id.toString(),
-                    label: s.full_name || s.user?.full_name || s.employee_number || "Guru"
-                  }))
-                ]}
-              />
+                className="w-full rounded-md border text-zinc-600 border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-500 transition cursor-pointer"
+              >
+                <option value="">-- Pilih Guru Pembimbing --</option>
+                {eligibleSupervisors.map((s: any) => (
+                  <option key={s.id} value={s.id}>
+                    {s.full_name || s.user?.full_name || s.employee_number || "Guru"}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs text-zinc-500 mt-1.5">
+                Hanya menampilkan guru yang memiliki role Pembimbing Sekolah.
+              </p>
             </div>
 
             {/* Template Penilaian Sidang Sekolah */}
@@ -526,6 +600,66 @@ export default function EditPlacementPage() {
 
         </form>
       </div>
+
+      {/* Quick Assign Role Modal */}
+      <Modal
+        isOpen={isAssignRoleModalOpen}
+        onClose={() => {
+          setIsAssignRoleModalOpen(false);
+          setSelectedUserToAssign("");
+        }}
+        title="Tugaskan Role Pembimbing Sekolah"
+        size="sm"
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-zinc-600">
+            Pilih guru yang ingin Anda jadikan Pembimbing Sekolah. Sistem akan secara otomatis menambahkan role tersebut kepada pengguna.
+          </p>
+          <div>
+            <label className="block text-sm font-medium text-zinc-700 mb-1">Pilih Guru</label>
+            <select
+              value={selectedUserToAssign}
+              onChange={(e) => setSelectedUserToAssign(e.target.value)}
+              className="w-full rounded-md border text-zinc-600 border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-500 transition cursor-pointer"
+            >
+              <option value="">-- Pilih Guru --</option>
+              {ineligibleSupervisors.map((s: any) => (
+                <option key={s.id} value={s.id}>
+                  {s.full_name || s.user?.full_name || s.employee_number || "Guru"}
+                </option>
+              ))}
+            </select>
+            {ineligibleSupervisors.length === 0 && (
+              <p className="text-xs text-amber-600 mt-1">Semua guru sudah memiliki role Pembimbing Sekolah.</p>
+            )}
+          </div>
+        </div>
+        <div className="flex items-center justify-end mt-6 pt-4 border-t border-zinc-100 gap-2">
+          <Button 
+            type="button" 
+            variant="outline" 
+            size="sm" 
+            onClick={() => {
+              setIsAssignRoleModalOpen(false);
+              setSelectedUserToAssign("");
+            }} 
+            disabled={isAssigningRole}
+          >
+            Batal
+          </Button>
+          <Button 
+            type="button" 
+            variant="solid" 
+            size="sm" 
+            onClick={handleAssignRole}
+            disabled={isAssigningRole || !selectedUserToAssign} 
+            className="flex items-center gap-1.5"
+          >
+            <CheckCircle2 size={14} />
+            {isAssigningRole ? "Memproses..." : "Tugaskan"}
+          </Button>
+        </div>
+      </Modal>
 
     </div>
   );

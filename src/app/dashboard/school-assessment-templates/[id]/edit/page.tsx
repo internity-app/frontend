@@ -73,34 +73,23 @@ export default function EditSchoolAssessmentTemplatePage({ params }: { params: P
     const fetchTemplateAndMajors = async () => {
       try {
         setIsDetailLoading(true);
-        const [majorsRes, templateRes, listRes] = await Promise.all([
+        const [majorsRes, templateRes] = await Promise.all([
           api.get("/v1/school/majors", { params: { per_page: 10 } }),
-          api.get(`/v1/school/assessment-templates/${templateId}`),
-          api.get("/v1/school/assessment-templates", { params: { per_page: 10 } })
+          api.get(`/v1/school/assessment-templates/${templateId}`)
         ]);
 
         if (!isMounted) return;
 
         setMajorsList(majorsRes.data?.data?.data || majorsRes.data?.data || []);
-        const rawDetail = templateRes.data?.data || templateRes.data || null;
-        const listData = listRes.data?.data?.data || listRes.data?.data || [];
-        const matchFromList = listData.find((t: any) => t.id === templateId);
+        let rawDetail = templateRes.data?.data || templateRes.data || null;
+        setTemplateDetail(rawDetail);
 
-        const detail = {
-          ...matchFromList,
-          ...rawDetail,
-          major: rawDetail?.major || matchFromList?.major,
-          items: (rawDetail?.items && rawDetail.items.length > 0) ? rawDetail.items : (matchFromList?.items || [])
-        };
-
-        setTemplateDetail(detail);
-
-        if (detail) {
-          setTemplateName(detail.name || "");
-          const majorIdVal = detail.major?.id || detail.major_id;
+        if (rawDetail) {
+          setTemplateName(rawDetail.name || "");
+          const majorIdVal = rawDetail.major?.id || rawDetail.major_id;
           setSelectedMajorId(majorIdVal ? String(majorIdVal) : "");
-          if (detail.items && detail.items.length > 0) {
-            setItems(detail.items.map((i: any) => ({
+          if (rawDetail.items && rawDetail.items.length > 0) {
+            setItems(rawDetail.items.map((i: any) => ({
               id: i.id,
               aspect: i.aspect || i.component_name || i.name || "",
               weight: Number(i.weight) || 0

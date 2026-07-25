@@ -96,57 +96,35 @@ export default function CompanyProfilePage() {
       return;
     }
 
-    if (!companyId) {
-      showToast("Error", "ID perusahaan tidak terasosiasi dengan akun Anda.", "error");
-      isSavingRef.current = false;
-      setIsSaving(false);
-      return;
-    }
-
     try {
       const payload = {
-        name: name.trim(),
-        email: email.trim() || null,
-        website: website.trim() || null,
-        student_quota: quota === "" ? 0 : Number(quota),
+        name,
+        email,
+        website,
+        student_quota: quota !== "" ? Number(quota) : null
       };
 
       await api.put(`/v1/school/companies/${companyId}`, payload);
+      
       showToast("Berhasil", "Profil perusahaan berhasil diperbarui.", "success");
-      fetchCompanyDetail();
+      
+      // Update local state
+      setCompany((prev: any) => ({
+        ...prev,
+        ...payload
+      }));
+      
     } catch (err: any) {
-      console.error("Gagal mengupdate profil perusahaan:", err);
-      const validationErrors = err.response?.data?.errors;
-      const errorText = validationErrors
-        ? Object.values(validationErrors).flat().join("\n")
-        : (err.response?.data?.message || "Terjadi kesalahan saat menyimpan data.");
-      showToast("Gagal Menyimpan", errorText, "error");
+      console.error(err);
+      showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat memperbarui profil.", "error");
     } finally {
       isSavingRef.current = false;
       setIsSaving(false);
     }
   };
 
-  if (authLoading || isCompanyLoading) {
-    
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
-  const companyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
-
-  if (!authLoading && isCompanyUser && !companyId) {
+  if (isCompanyLoading) {
     return (
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
-        <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <h3 className="text-base font-bold text-amber-800">Akun Belum Tertaut Perusahaan</h3>
-          <p className="text-sm text-amber-700 leading-relaxed">
-            Akun Anda tidak terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi pihak Hubin Sekolah untuk mendaftarkan instansi Anda dan menautkan akun Anda ke mitra industri terkait.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  return (
       <div className="flex h-[50vh] items-center justify-center">
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
       </div>

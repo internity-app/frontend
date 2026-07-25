@@ -27,7 +27,7 @@ import { Plus,
 export default function CompanyQuestionnairesPage() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { user, isLoading: authLoading, hasPermission, hasRole } = useAuth();
+  const { isLoading: authLoading, hasPermission, hasRole } = useAuth();
   const router = useRouter();
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "success" as "success" | "info" | "error" });
@@ -62,13 +62,9 @@ export default function CompanyQuestionnairesPage() {
   const [questionnairesRes, setQuestionnairesRes] = useState<any>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } });
   const [isQueryLoading, setIsQueryLoading] = useState(true);
 
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
-  const userCompanyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
-
-
-  // 1. Fetch Companies (if Super Admin)
+  // 1. Fetch Companies
   useEffect(() => {
-    if (authLoading || !isSuperAdmin) return;
+    if (authLoading) return;
     let isMounted = true;
     const fetchCompanies = async () => {
       try {
@@ -83,7 +79,7 @@ export default function CompanyQuestionnairesPage() {
 
     fetchCompanies();
     return () => { isMounted = false; };
-  }, [isSuperAdmin, authLoading]);
+  }, [authLoading]);
 
   // 2. Fetch Questionnaires
   const fetchQuestionnaires = async () => {
@@ -92,10 +88,8 @@ export default function CompanyQuestionnairesPage() {
       setIsQueryLoading(true);
       const params: Record<string, unknown> = { page, per_page: perPage };
       if (search.trim()) params.search = search.trim();
-      if (isSuperAdmin && selectedCompanyId) {
+      if (selectedCompanyId) {
         params.company_id = selectedCompanyId;
-      } else if (isCompanyUser && userCompanyId) {
-        params.company_id = userCompanyId;
       }
 
       const res = await api.get("/v1/company/questionnaires", { params });
@@ -160,19 +154,6 @@ export default function CompanyQuestionnairesPage() {
 
   if (authLoading) return null;
 
-  if (!authLoading && isCompanyUser && !userCompanyId) {
-    return (
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
-        <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <h3 className="text-base font-bold text-amber-800">Akun Belum Tertaut Perusahaan</h3>
-          <p className="text-sm text-amber-700 leading-relaxed">
-            Akun Anda tidak terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi pihak Hubin Sekolah untuk mendaftarkan instansi Anda dan menautkan akun Anda ke mitra industri terkait.
-          </p>
-        </div>
-      </div>
-    );
-  }
 
   if (!canRead) {
     return (
@@ -264,24 +245,22 @@ export default function CompanyQuestionnairesPage() {
             />
           </div>
 
-          {isSuperAdmin && (
-            <div>
-              <Select
-                value={selectedCompanyId}
-                onChange={(e) => {
-                  setSelectedCompanyId(e.target.value);
-                  setPage(1);
-                }}
-                options={[
-                  { value: "", label: "-- Semua Perusahaan --" },
-                  ...companiesList.map((c: any) => ({
-                    value: c.id ? c.id.toString() : "",
-                    label: c.name || "Perusahaan"
-                  }))
-                ]}
-              />
-            </div>
-          )}
+          <div>
+            <Select
+              value={selectedCompanyId}
+              onChange={(e) => {
+                setSelectedCompanyId(e.target.value);
+                setPage(1);
+              }}
+              options={[
+                { value: "", label: "-- Semua Perusahaan --" },
+                ...companiesList.map((c: any) => ({
+                  value: c.id ? c.id.toString() : "",
+                  label: c.name || "Perusahaan"
+                }))
+              ]}
+            />
+          </div>
         </div>
       </div>
 
@@ -305,7 +284,7 @@ export default function CompanyQuestionnairesPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Judul Kuesioner</TableHead>
-                  {isSuperAdmin && <TableHead>Perusahaan Mitra</TableHead>}
+                  <TableHead>Perusahaan Mitra</TableHead>
                   <TableHead>Jumlah Soal</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="text-right">Aksi</TableHead>
@@ -317,11 +296,9 @@ export default function CompanyQuestionnairesPage() {
                     <TableCell className="font-bold text-zinc-900">
                       {q.title}
                     </TableCell>
-                    {isSuperAdmin && (
-                      <TableCell className="text-xs text-zinc-600 font-medium">
-                        {q.company?.name || companiesList.find((c: any) => String(c.id) === String(q.company_id))?.name || (q.company_id ? "Kantor Pusat / Industri" : "Semua Perusahaan")}
-                      </TableCell>
-                    )}
+                    <TableCell className="text-xs text-zinc-600 font-medium">
+                      {q.company?.name || companiesList.find((c: any) => String(c.id) === String(q.company_id))?.name || (q.company_id ? "Kantor Pusat / Industri" : "Semua Perusahaan")}
+                    </TableCell>
                     <TableCell>
                       <Badge variant="neutral">
                         <FileText size={12} />

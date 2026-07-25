@@ -40,7 +40,7 @@ export default function NewChatModal({
     >
       <div className="space-y-4">
         <SearchInput
-          placeholder="Cari kontak sekolah..."
+          placeholder="Ketik min. 2 huruf untuk mencari kontak..."
           value={contactSearchQuery}
           onChange={setContactSearchQuery}
         />
@@ -51,9 +51,13 @@ export default function NewChatModal({
               <Loader2 size={16} className="animate-spin" />
               <span>Memuat data kontak...</span>
             </div>
+          ) : !contactSearchQuery || contactSearchQuery.trim().length < 2 ? (
+            <div className="text-center py-12 text-zinc-400 text-sm">
+              Ketik nama kontak minimal 2 huruf untuk memulai pencarian.
+            </div>
           ) : filteredContacts.length === 0 ? (
             <div className="text-center py-12 text-zinc-400 italic text-sm">
-              Kontak tidak ditemukan atau tidak tersedia.
+              Kontak tidak ditemukan untuk &quot;{contactSearchQuery}&quot;.
             </div>
           ) : (
             filteredContacts.map((contact) => (

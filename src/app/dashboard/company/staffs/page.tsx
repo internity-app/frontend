@@ -13,7 +13,7 @@ import AlertModal from "@/components/ui/AlertModal";
 import Modal from "@/components/ui/Modal";
 import SearchInput from "@/components/ui/SearchInput";
 import { ArrowLeft, ShieldAlert } from "lucide-react";
-import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
+
 import { 
   Table, 
   TableHeader, 
@@ -208,43 +208,12 @@ export default function CompanyStaffsPage() {
   }
 
   // 1. Guard for Company Users who are not linked to a company
-  if (isCompanyUser && !companyId) {
-    return (
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
-        <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <h3 className="text-base font-bold text-amber-800">Akun Belum Tertaut Perusahaan</h3>
-          <p className="text-sm text-amber-700 leading-relaxed">
-            Akun Anda tidak terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi pihak Hubin Sekolah untuk mendaftarkan instansi Anda dan menautkan akun Anda ke mitra industri terkait.
-          </p>
-        </div>
-      </div>
-    );
-  }
+  
 
   // 2. Guard for School Management users who access without company_id
-  if (isSchoolManagement && !companyId) {
-    return (
-      <div className="rounded-lg border border-red-200 bg-red-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
-        <ShieldAlert size={24} className="text-red-600 shrink-0 mt-0.5" />
-        <div className="space-y-1 flex-1">
-          <h3 className="text-base font-bold text-red-800">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
-          <p className="text-sm text-red-700 leading-relaxed">
-            Halaman ini membutuhkan ID Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
-          </p>
-          <div className="pt-2">
-            <Button variant="danger" size="sm" onClick={() => router.push("/dashboard/companies")}>
-              Kembali ke Kelola Perusahaan
-            </Button>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  
 
-  if (!authLoading && isCompanyUser && !companyId) {
-    return <MissingRelationAlert type="company" />;
-  }
+
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
@@ -291,7 +260,7 @@ export default function CompanyStaffsPage() {
             Daftarkan rekan pembimbing lapangan (industri) baru dan kelola hak akses atau jabatan operasional mereka.
           </p>
         </div>
-        {(hasRole("Super Admin") || hasPermission("company-staffs:create")) && (
+        { canCreate && (
           <Button
             variant="solid"
             size="md"
@@ -397,7 +366,7 @@ export default function CompanyStaffsPage() {
                         >
                           <Eye size={14} />
                         </Button>
-                        {(hasRole("Super Admin") || hasPermission("company-staffs:update")) && (
+                        { canUpdate && (
                           <Button
                             variant="outline"
                             size="icon-sm"
@@ -407,7 +376,7 @@ export default function CompanyStaffsPage() {
                             <Edit2 size={14} />
                           </Button>
                         )}
-                        {(hasRole("Super Admin") || hasPermission("company-staffs:delete")) && (
+                        { canDelete && (
                           <Button
                             variant="danger"
                             size="icon-sm"

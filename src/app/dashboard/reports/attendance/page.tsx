@@ -31,7 +31,6 @@ import Select from "@/components/ui/Select";
 import Badge from "@/components/ui/Badge";
 import SearchInput from "@/components/ui/SearchInput";
 import Toast from "@/components/ui/Toast";
-import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
 
 export default function AttendanceReportPage() {
   const pathname = usePathname();
@@ -58,10 +57,13 @@ export default function AttendanceReportPage() {
     type: "success" as "success" | "info" | "error" 
   });
 
-  const canRead = hasRole("Super Admin") || hasPermission("rekap-attendances:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("rekap-attendances:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("rekap-attendances:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("rekap-attendances:delete");
+  const isSuperAdmin = hasRole("Super Admin");
+  // Determine role type from profile to select the correct endpoint & permission
+  const isCompanyType = user?.profile?.type === "Mitra Perusahaan";
+
+  // canRead and canExport: use rekap-attendances for all roles
+  const canRead = isSuperAdmin || hasPermission("rekap-attendances:read");
+  const canExport = isSuperAdmin || hasPermission("rekap-attendances:export");
 
   // Guard access
   useEffect(() => {
@@ -80,17 +82,6 @@ export default function AttendanceReportPage() {
     setToast({ open: true, title, msg, type });
   };
 
-  const isWaliKelas = hasRole("Wali Kelas");
-  const isKaprog = hasRole("Kaprog/Kaprodi");
-  const isPembimbing = hasRole("Pembimbing Sekolah");
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
-  const userCompanyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id || null;
-
-  const assignmentError = useMemo(() => {
-    if (isWaliKelas && !user?.profile?.class_name) return "Wali Kelas";
-    if (isKaprog && !user?.profile?.major_name) return "Kaprog/Kaprodi";
-    return "";
-  }, [isWaliKelas, isKaprog, user]);
 
   // ==========================================
   //  MANUAL FETCHING STATE
@@ -145,31 +136,6 @@ export default function AttendanceReportPage() {
     return () => { isMounted = false; };
   }, [authLoading]);
 
-  // Auto-set and lock filters based on role
-  useEffect(() => {
-    if (authLoading) return;
-
-    if (isCompanyUser && userCompanyId) {
-      setSelectedCompanyId(String(userCompanyId));
-    }
-
-    if (isKaprog && allMajors.length > 0 && user?.profile?.major_name) {
-      const kaprogMajor = allMajors.find((m: any) => m.name === user?.profile?.major_name);
-      if (kaprogMajor) {
-        setSelectedMajorId(String(kaprogMajor.id));
-      }
-    }
-
-    if (isWaliKelas && allClasses.length > 0 && user?.profile?.class_name) {
-      const wkClass = allClasses.find((c: any) => c.name === user?.profile?.class_name);
-      if (wkClass) {
-        setSelectedClassId(String(wkClass.id));
-        if (wkClass.major?.id) {
-          setSelectedMajorId(String(wkClass.major.id));
-        }
-      }
-    }
-  }, [allMajors, allClasses, user, isKaprog, isWaliKelas, isCompanyUser, userCompanyId, authLoading]);
 
   // Filter classes based on selected major
   const filteredClassesList = useMemo(() => {
@@ -179,7 +145,7 @@ export default function AttendanceReportPage() {
 
   // 2. Fetch Attendance Report
   const fetchAttendanceReport = async () => {
-    if (authLoading || assignmentError) return;
+    if (authLoading) return;
     try {
       setIsReportLoading(true);
       const params: Record<string, unknown> = {
@@ -193,7 +159,7 @@ export default function AttendanceReportPage() {
       if (selectedCompanyId) params.company_id = selectedCompanyId;
       if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
 
-      const endpoint = isCompanyUser ? "/v1/company/reports/attendances" : "/v1/school/reports/attendances";
+      const endpoint = isCompanyType ? "/v1/company/reports/attendances" : "/v1/school/reports/attendances";
       const res = await api.get(endpoint, { params });
       const resObj = res.data?.data || res.data || {};
       const data = Array.isArray(resObj) 
@@ -220,40 +186,12 @@ export default function AttendanceReportPage() {
 
   useEffect(() => {
     fetchAttendanceReport();
-  }, [startDate, endDate, selectedClassId, selectedMajorId, debouncedSearch, page, authLoading, assignmentError]);
+  }, [startDate, endDate, selectedClassId, selectedMajorId, debouncedSearch, page, authLoading]);
 
   const rawReports = reportResult?.data || [];
   const pagination = reportResult?.meta || { current_page: 1, last_page: 1, total: 0 };
 
-  // Client-side filtering as a robust safety net to ensure data conforms to permissions
-  const reports = useMemo(() => {
-    let list = rawReports;
-
-    // 2. Filter for Pembimbing Sekolah (safety net: only see assigned students)
-    if (isPembimbing) {
-      const teacherId = user?.profile?.id;
-      list = list.filter((item: any) => 
-        item.school_supervisor_id === teacherId || 
-        item.school_supervisor?.id === teacherId
-      );
-    }
-
-    // 3. Filter for Kaprog (safety net: only see own major)
-    if (isKaprog) {
-      list = list.filter((item: any) => 
-        item.student?.class?.major?.name === user?.profile?.major_name
-      );
-    }
-
-    // 4. Filter for Wali Kelas (safety net: only see own class)
-    if (isWaliKelas) {
-      list = list.filter((item: any) => 
-        item.student?.class?.name === user?.profile?.class_name
-      );
-    }
-
-    return list;
-  }, [rawReports, user, isPembimbing, isKaprog, isWaliKelas]);
+  const reports = rawReports;
 
   // Reset page when filters change
   useEffect(() => {
@@ -279,7 +217,7 @@ export default function AttendanceReportPage() {
       if (selectedCompanyId) params.company_id = selectedCompanyId;
       if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
 
-      const endpoint = isCompanyUser ? "/v1/company/reports/attendance/export" : "/v1/school/reports/attendance/export";
+      const endpoint = isCompanyType ? "/v1/company/reports/attendance/export" : "/v1/school/reports/attendance/export";
       const response = await api.get(endpoint, { params });
       const downloadUrl = await handleAsyncExport(response, {
         onStatusChange: (status) => {
@@ -307,26 +245,6 @@ export default function AttendanceReportPage() {
       </div>
     );
   }
-
-  if (!isLoading && isCompanyUser && !userCompanyId) return <MissingRelationAlert type="company" />;
-
-  if (assignmentError) {
-    return (
-      <div className="space-y-6 animate-in fade-in duration-200">
-        <div className="bg-white border border-zinc-200 p-8 rounded-lg shadow-sm text-center max-w-3xl mx-auto space-y-4">
-          <AlertCircle size={48} className="text-zinc-400 mx-auto" />
-          <h3 className="text-lg font-bold text-zinc-900">Akses Terbatas: Kelas/Jurusan Belum Ditetapkan</h3>
-          <p className="text-sm text-zinc-500 leading-relaxed">
-            Akun Anda terdaftar sebagai <span className="font-bold text-zinc-800">{assignmentError}</span>, namun sekolah belum menetapkan kelas atau jurusan yang Anda kelola pada profil Anda.
-          </p>
-          <p className="text-sm text-zinc-500">
-            Silakan hubungi staf **Hubin** atau **Super Admin** untuk memperbarui data penugasan kelas/jurusan Anda di panel manajemen pengguna.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       <Toast
@@ -380,24 +298,30 @@ export default function AttendanceReportPage() {
           </p>
         </div>
         <div className="flex items-center gap-2.5 self-start sm:self-auto no-print">
-          <Button
-            variant="solid"
-            onClick={() => handleExportAttendanceBackend("excel")}
-            disabled={isExportingFormat !== null}
-            className="flex items-center gap-2 bg-emerald-700 hover:bg-emerald-600 text-white border-none"
-          >
-            {isExportingFormat === "excel" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
-            Ekspor Excel
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => handleExportAttendanceBackend("pdf")}
-            disabled={isExportingFormat !== null}
-            className="flex items-center gap-2"
-          >
-            {isExportingFormat === "pdf" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
-            Ekspor PDF
-          </Button>
+          { canExport && (
+            <>
+              <Button
+                variant="solid"
+                onClick={() => handleExportAttendanceBackend("excel")}
+                disabled={isExportingFormat !== null}
+                className="flex items-center gap-2 bg-emerald-700 hover:bg-emerald-600 text-white border-none"
+              >
+                {isExportingFormat === "excel" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+                Ekspor Excel
+              </Button>
+
+              <Button
+                variant="outline"
+                onClick={() => handleExportAttendanceBackend("pdf")}
+                disabled={isExportingFormat !== null}
+                className="flex items-center gap-2"
+              >
+                {isExportingFormat === "pdf" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+                Ekspor PDF
+              </Button>
+            </>
+            )
+          }
         </div>
       </div>
 
@@ -458,7 +382,6 @@ export default function AttendanceReportPage() {
                 setSelectedMajorId(e.target.value);
                 setSelectedClassId(""); // Reset class
               }}
-              disabled={isKaprog || isWaliKelas}
               options={[
                 { value: "", label: "Semua Jurusan" },
                 ...allMajors.map((m: any) => ({ value: m.id.toString(), label: m.name }))
@@ -472,7 +395,6 @@ export default function AttendanceReportPage() {
               label="Rombel Kelas"
               value={selectedClassId}
               onChange={(e) => setSelectedClassId(e.target.value)}
-              disabled={isWaliKelas}
               options={[
                 { value: "", label: "Semua Kelas" },
                 ...filteredClassesList.map((c: any) => ({ value: c.id.toString(), label: c.name }))
@@ -488,7 +410,6 @@ export default function AttendanceReportPage() {
               label="Perusahaan Mitra DUDI"
               value={selectedCompanyId}
               onChange={(e) => setSelectedCompanyId(e.target.value)}
-              disabled={isCompanyUser && !!userCompanyId}
               options={[
                 { value: "", label: "Semua Perusahaan" },
                 ...allCompanies.map((c: any) => ({ value: c.id.toString(), label: c.name }))

@@ -107,7 +107,7 @@ export default function EditStaffPage() {
             // Set branches
             const rawBranches = staff.company_branches || staff.companyBranches || staff.branches || [];
             if (rawBranches.length > 0) {
-              setSelectedBranchIds(rawBranches.map((b: any) => b.id));
+              setSelectedBranchIds(rawBranches.map((b: any) => Number(b.id || b)));
             }
             
             // Set position
@@ -384,19 +384,20 @@ export default function EditStaffPage() {
                     <label
                       key={b.id}
                       className={`flex items-center gap-3 rounded-lg border p-3 text-sm font-medium transition cursor-pointer select-none ${
-                        selectedBranchIds.includes(b.id)
+                        selectedBranchIds.includes(Number(b.id))
                           ? "bg-primary/5 border-primary text-primary font-semibold"
                           : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50"
                       }`}
                     >
                       <input
                         type="checkbox"
-                        checked={selectedBranchIds.includes(b.id)}
+                        checked={selectedBranchIds.includes(Number(b.id))}
                         onChange={() => {
-                          if (selectedBranchIds.includes(b.id)) {
-                            setSelectedBranchIds(selectedBranchIds.filter(id => id !== b.id));
+                          const branchId = Number(b.id);
+                          if (selectedBranchIds.includes(branchId)) {
+                            setSelectedBranchIds(selectedBranchIds.filter(id => id !== branchId));
                           } else {
-                            setSelectedBranchIds([...selectedBranchIds, b.id]);
+                            setSelectedBranchIds([...selectedBranchIds, branchId]);
                           }
                         }}
                         className="h-4 w-4 rounded border-zinc-300 text-primary focus:ring-primary cursor-pointer"

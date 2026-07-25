@@ -458,7 +458,6 @@ export default function EditCompanyPage() {
               <div className="space-y-1.5">
                 <label className="text-sm font-bold text-zinc-950">Pilih User Kontak Perusahaan</label>
                 <Select
-                  label="Pilih User Kontak Perusahaan"
                   value={selectedUserId}
                   onChange={(e) => setSelectedUserId(e.target.value)}
                   options={[
@@ -475,7 +474,6 @@ export default function EditCompanyPage() {
               <div className="space-y-1.5">
                 <label className="text-sm font-bold text-zinc-950">Jabatan Kontak <span className="text-red-500">*</span></label>
                 <Select
-                  label="Jabatan Kontak *"
                   value={contactPosition}
                   onChange={(e) => setContactPosition(e.target.value)}
                   disabled={!selectedUserId}

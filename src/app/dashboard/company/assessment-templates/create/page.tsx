@@ -24,23 +24,15 @@ import {
 } from "lucide-react";
 
 export default function CreateCompanyAssessmentTemplatePage() {
-  const { user, hasPermission, hasRole, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
   const isSuperAdmin = hasRole("Super Admin");
-  const userCompanyId = user?.profile?.company_id ? String(user.profile.company_id) : (user?.company_id ? String(user.company_id) : "");
 
   // Form States
   const [templateName, setTemplateName] = useState("");
   const [selectedCompanyId, setSelectedCompanyId] = useState("");
-
-  // Sync selectedCompanyId when userCompanyId changes (for company users)
-  useEffect(() => {
-    if (userCompanyId && !selectedCompanyId) {
-      setSelectedCompanyId(userCompanyId);
-    }
-  }, [userCompanyId, selectedCompanyId]);
 
   const [items, setItems] = useState<Array<{ aspect: string; weight: number }>>([
     { aspect: "Kedisiplinan & Kehadiran Industri", weight: 25 },
@@ -79,7 +71,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
   const [isCompaniesLoading, setIsCompaniesLoading] = useState(false);
 
   useEffect(() => {
-    if (authLoading || !isSuperAdmin) return;
+    if (authLoading) return;
     let isMounted = true;
     const fetchCompanies = async () => {
       try {
@@ -98,7 +90,7 @@ console.error(err);
     };
     fetchCompanies();
     return () => { isMounted = false; };
-  }, [authLoading, isSuperAdmin]);
+  }, [authLoading]);
 
   const handleAddItem = () => {
     setItems(prev => [...prev, { aspect: "", weight: 10 }]);
@@ -134,9 +126,7 @@ console.error(err);
       return;
     }
 
-    const finalCompanyId = isSuperAdmin ? selectedCompanyId : userCompanyId;
-
-    if (!finalCompanyId) {
+    if (!selectedCompanyId) {
       showToast("Validasi Gagal", "Silakan pilih Perusahaan Mitra pemilik template.", "info");
       isSavingRef.current = false;
       setIsSaving(false);
@@ -159,7 +149,7 @@ console.error(err);
 
     const payload = {
       name: templateName.trim(),
-      company_id: Number(finalCompanyId),
+      company_id: Number(selectedCompanyId),
       items: items.map(i => ({
         component_name: i.aspect.trim(),
         weight: Number(i.weight)
@@ -197,25 +187,16 @@ showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat membua
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {isSuperAdmin ? (
-              <Select
-                label="Perusahaan Mitra Pembina"
-                value={selectedCompanyId}
-                onChange={(e) => setSelectedCompanyId(e.target.value)}
-                options={[
-                  { value: "", label: "-- Pilih Perusahaan Mitra --" },
-                  ...companiesList.map((c: any) => ({ value: c.id.toString(), label: c.name }))
-                ]}
-                required
-              />
-            ) : (
-              <Input
-                label="Perusahaan Mitra Pembina"
-                readOnly
-                value={(user?.profile as any)?.company?.name || (user?.profile as any)?.company_name || "Perusahaan Saya"}
-                disabled
-              />
-            )}
+            <Select
+              label="Perusahaan Mitra Pembina"
+              value={selectedCompanyId}
+              onChange={(e) => setSelectedCompanyId(e.target.value)}
+              options={[
+                { value: "", label: "-- Pilih Perusahaan Mitra --" },
+                ...companiesList.map((c: any) => ({ value: c.id.toString(), label: c.name }))
+              ]}
+              required
+            />
 
             <Input
               label="Nama Varian Template"

@@ -32,7 +32,6 @@ import Select from "@/components/ui/Select";
 import Badge from "@/components/ui/Badge";
 import SearchInput from "@/components/ui/SearchInput";
 import Toast from "@/components/ui/Toast";
-import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
 
 export default function JournalReportPage() {
   const pathname = usePathname();
@@ -61,10 +60,14 @@ export default function JournalReportPage() {
     type: "success" as "success" | "info" | "error" 
   });
 
-  const canRead = hasRole("Super Admin") || hasPermission("rekap-daily-reports:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("rekap-daily-reports:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("rekap-daily-reports:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("rekap-daily-reports:delete");
+  const isSuperAdmin = hasRole("Super Admin");
+  // Determine role type from profile to select the correct endpoint & permission
+  const isCompanyType = user?.profile?.type === "Mitra Perusahaan";
+  const isCompanyUser = isCompanyType;
+
+  // canRead and canExport: use rekap-daily-reports for all roles
+  const canRead = isSuperAdmin || hasPermission("rekap-daily-reports:read");
+  const canExport = isSuperAdmin || hasPermission("rekap-daily-reports:export");
 
   // Guard access
   useEffect(() => {
@@ -83,17 +86,6 @@ export default function JournalReportPage() {
     setToast({ open: true, title, msg, type });
   };
 
-  const isWaliKelas = hasRole("Wali Kelas");
-  const isKaprog = hasRole("Kaprog/Kaprodi");
-  const isPembimbing = hasRole("Pembimbing Sekolah");
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
-  const userCompanyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id || null;
-
-  const assignmentError = useMemo(() => {
-    if (isWaliKelas && !user?.profile?.class_name) return "Wali Kelas";
-    if (isKaprog && !user?.profile?.major_name) return "Kaprog/Kaprodi";
-    return "";
-  }, [isWaliKelas, isKaprog, user]);
 
   // ==========================================
   //  MANUAL FETCHING STATE
@@ -147,31 +139,6 @@ export default function JournalReportPage() {
     return () => { isMounted = false; };
   }, [authLoading]);
 
-  // Auto-set and lock filters based on role
-  useEffect(() => {
-    if (authLoading) return;
-
-    if (isCompanyUser && userCompanyId) {
-      setSelectedCompanyId(String(userCompanyId));
-    }
-
-    if (isKaprog && allMajors.length > 0 && user?.profile?.major_name) {
-      const kaprogMajor = allMajors.find((m: any) => m.name === user?.profile?.major_name);
-      if (kaprogMajor) {
-        setSelectedMajorId(String(kaprogMajor.id));
-      }
-    }
-
-    if (isWaliKelas && allClasses.length > 0 && user?.profile?.class_name) {
-      const wkClass = allClasses.find((c: any) => c.name === user?.profile?.class_name);
-      if (wkClass) {
-        setSelectedClassId(String(wkClass.id));
-        if (wkClass.major?.id) {
-          setSelectedMajorId(String(wkClass.major.id));
-        }
-      }
-    }
-  }, [allMajors, allClasses, user, isKaprog, isWaliKelas, isCompanyUser, userCompanyId, authLoading]);
 
   // Filter classes based on selected major
   const filteredClassesList = useMemo(() => {
@@ -181,7 +148,7 @@ export default function JournalReportPage() {
 
   // 2. Fetch Daily Report List
   const fetchDailyReport = async () => {
-    if (authLoading || assignmentError) return;
+    if (authLoading) return;
     try {
       setIsReportLoading(true);
       const params: Record<string, unknown> = {
@@ -195,7 +162,7 @@ export default function JournalReportPage() {
       if (selectedCompanyId) params.company_id = selectedCompanyId;
       if (selectedStatus) params.report_status = selectedStatus;
       if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
-      const endpoint = isCompanyUser ? "/v1/company/reports/daily-reports" : "/v1/school/reports/daily-reports";
+      const endpoint = isCompanyType ? "/v1/company/reports/daily-reports" : "/v1/school/reports/daily-reports";
       const res = await api.get(endpoint, { params });
       const resObj = res.data?.data || res.data || {};
       const data = Array.isArray(resObj) 
@@ -222,16 +189,13 @@ export default function JournalReportPage() {
 
   useEffect(() => {
     fetchDailyReport();
-  }, [startDate, endDate, selectedClassId, selectedMajorId, selectedCompanyId, selectedStatus, debouncedSearch, page, authLoading, assignmentError]);
+  }, [startDate, endDate, selectedClassId, selectedMajorId, selectedCompanyId, selectedStatus, debouncedSearch, page, authLoading]);
 
   const rawReports = reportResult?.data || [];
   const pagination = reportResult?.meta || { current_page: 1, last_page: 1, total: 0 };
 
-  // Client-side filtering as a robust safety net to ensure data conforms to permissions
   const reports = useMemo(() => {
     let list = rawReports;
-
-    // 0. Filter by Company
     if (selectedCompanyId) {
       list = list.filter((item: any) => {
         const placement = item.internship_placement || item.placement || {};
@@ -239,39 +203,8 @@ export default function JournalReportPage() {
         return String(cId) === selectedCompanyId;
       });
     }
-
-    // 1. Filter for Pembimbing Sekolah (safety net: only see assigned students)
-    if (isPembimbing) {
-      const teacherId = user?.profile?.id;
-      list = list.filter((item: any) => {
-        const placement = item.internship_placement || item.placement || {};
-        return (
-          placement.school_supervisor_id === teacherId ||
-          placement.school_supervisor?.id === teacherId
-        );
-      });
-    }
-
-    // 2. Filter for Kaprog (safety net: only see own major)
-    if (isKaprog) {
-      list = list.filter((item: any) => {
-        const placement = item.internship_placement || item.placement || {};
-        const studentMajorName = placement.student?.class?.major?.name || item.student?.class?.major?.name;
-        return studentMajorName === user?.profile?.major_name;
-      });
-    }
-
-    // 3. Filter for Wali Kelas (safety net: only see own class)
-    if (isWaliKelas) {
-      list = list.filter((item: any) => {
-        const placement = item.internship_placement || item.placement || {};
-        const studentClassName = placement.student?.class?.name || item.student?.class?.name;
-        return studentClassName === user?.profile?.class_name;
-      });
-    }
-
     return list;
-  }, [rawReports, user, isPembimbing, isKaprog, isWaliKelas]);
+  }, [rawReports, selectedCompanyId]);
 
   // Reset page when filters change
   useEffect(() => {
@@ -325,26 +258,6 @@ export default function JournalReportPage() {
       </div>
     );
   }
-
-  if (!isLoading && isCompanyUser && !userCompanyId) return <MissingRelationAlert type="company" />;
-
-  if (assignmentError) {
-    return (
-      <div className="space-y-6 animate-in fade-in duration-200">
-        <div className="bg-white border border-zinc-200 p-8 rounded-lg shadow-sm text-center max-w-3xl mx-auto space-y-4">
-          <AlertCircle size={48} className="text-zinc-400 mx-auto" />
-          <h3 className="text-lg font-bold text-zinc-900">Akses Terbatas: Kelas/Jurusan Belum Ditetapkan</h3>
-          <p className="text-sm text-zinc-500 leading-relaxed">
-            Akun Anda terdaftar sebagai <span className="font-bold text-zinc-800">{assignmentError}</span>, namun sekolah belum menetapkan kelas atau jurusan yang Anda kelola pada profil Anda.
-          </p>
-          <p className="text-sm text-zinc-500">
-            Silakan hubungi staf **Hubin** atau **Super Admin** untuk memperbarui data penugasan kelas/jurusan Anda di panel manajemen pengguna.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       <Toast
@@ -398,24 +311,28 @@ export default function JournalReportPage() {
           </p>
         </div>
         <div className="flex items-center gap-2.5 self-start sm:self-auto no-print">
-          <Button
-            variant="solid"
-            onClick={() => handleExportJournalBackend("excel")}
-            disabled={isExportingFormat !== null}
-            className="flex items-center gap-2 bg-emerald-700 hover:bg-emerald-600 text-white border-none"
-          >
-            {isExportingFormat === "excel" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
-            Ekspor Excel
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => handleExportJournalBackend("pdf")}
-            disabled={isExportingFormat !== null}
-            className="flex items-center gap-2"
-          >
-            {isExportingFormat === "pdf" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
-            Ekspor PDF
-          </Button>
+          {canExport && (
+            <>
+              <Button
+                variant="solid"
+                onClick={() => handleExportJournalBackend("excel")}
+                disabled={isExportingFormat !== null}
+                className="flex items-center gap-2 bg-emerald-700 hover:bg-emerald-600 text-white border-none"
+              >
+                {isExportingFormat === "excel" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+                Ekspor Excel
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => handleExportJournalBackend("pdf")}
+                disabled={isExportingFormat !== null}
+                className="flex items-center gap-2"
+              >
+                {isExportingFormat === "pdf" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+                Ekspor PDF
+              </Button>
+            </>
+          )}
         </div>
       </div>
 
@@ -476,7 +393,6 @@ export default function JournalReportPage() {
                 setSelectedMajorId(e.target.value);
                 setSelectedClassId(""); // Reset class
               }}
-              disabled={isKaprog || isWaliKelas}
               options={[
                 { value: "", label: "Semua Jurusan" },
                 ...allMajors.map((m: any) => ({ value: m.id.toString(), label: m.name }))
@@ -490,7 +406,6 @@ export default function JournalReportPage() {
               label="Rombel Kelas"
               value={selectedClassId}
               onChange={(e) => setSelectedClassId(e.target.value)}
-              disabled={isWaliKelas}
               options={[
                 { value: "", label: "Semua Kelas" },
                 ...filteredClassesList.map((c: any) => ({ value: c.id.toString(), label: c.name }))
@@ -506,7 +421,6 @@ export default function JournalReportPage() {
               label="Perusahaan Mitra DUDI"
               value={selectedCompanyId}
               onChange={(e) => setSelectedCompanyId(e.target.value)}
-              disabled={isCompanyUser && !!userCompanyId}
               options={[
                 { value: "", label: "Semua Perusahaan" },
                 ...allCompanies.map((c: any) => ({ value: c.id.toString(), label: c.name }))

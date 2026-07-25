@@ -73,13 +73,8 @@ export default function SchoolDashboardView({ user, hasRole, authLoading }: Scho
     ? (typeof user.roles[0] === "string" ? user.roles[0] : (user.roles[0] as any).name)
     : "Peran Pengguna";
 
-  const isSuperAdmin = hasRole("Super Admin");
-  const isHubin = hasRole("Hubin");
-  const isPembimbingSekolah = hasRole("Pembimbing Sekolah");
-
   const placementsByMajor: any[] = dashboardData?.placements_by_major || [];
   const attendanceRate = dashboardData?.overall_attendance_rate ?? 100.0;
-  const supervisionCount = dashboardData?.supervision?.assigned_placements ?? 0;
 
   const totalPlacementsCount = placementsByMajor.reduce((acc, m) => acc + (Number(m.count) || 0), 0);
 
@@ -119,36 +114,25 @@ export default function SchoolDashboardView({ user, hasRole, authLoading }: Scho
           icon={UserCheck} 
           scopeNote="Seluruh Jurusan Binaan"
         />
-        {isPembimbingSekolah ? (
-          <StatCard 
-            title="Siswa Bimbingan Anda" 
-            value={`${supervisionCount} Siswa`} 
-            icon={Users} 
-            scopeNote="Pembimbing Sekolah"
-          />
-        ) : (
-          <StatCard 
-            title="Program Kehalian (Jurusan)" 
-            value={`${placementsByMajor.length} Jurusan`} 
-            icon={BookOpen} 
-            scopeNote="Jurusan Magang Aktif"
-          />
-        )}
+        <StatCard 
+          title="Program Kehalian (Jurusan)" 
+          value={`${placementsByMajor.length} Jurusan`} 
+          icon={BookOpen} 
+          scopeNote="Jurusan Magang Aktif"
+        />
       </div>
 
       {/* Quick Actions Links */}
       <div className="space-y-3 pt-2">
         <h2 className="text-base md:text-lg font-bold text-zinc-900 tracking-tight">Aksi Cepat & Navigasi Operasional Sekolah</h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {(isSuperAdmin || isHubin) && (
-            <Link href="/dashboard/placements/create" className="group block rounded-lg border border-zinc-200 bg-white p-5 hover:border-primary hover:shadow-md transition duration-200 cursor-pointer">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-zinc-900 group-hover:text-primary transition text-sm">Plotting Siswa Baru</span>
-                <ArrowRight size={16} className="text-zinc-400 group-hover:translate-x-1 group-hover:text-primary transition" />
-              </div>
-              <p className="text-xs text-zinc-500 mt-2 leading-relaxed">Tugaskan siswa ke mitra perusahaan dan pembimbing.</p>
-            </Link>
-          )}
+          <Link href="/dashboard/placements/create" className="group block rounded-lg border border-zinc-200 bg-white p-5 hover:border-primary hover:shadow-md transition duration-200 cursor-pointer">
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-zinc-900 group-hover:text-primary transition text-sm">Plotting Siswa Baru</span>
+              <ArrowRight size={16} className="text-zinc-400 group-hover:translate-x-1 group-hover:text-primary transition" />
+            </div>
+            <p className="text-xs text-zinc-500 mt-2 leading-relaxed">Tugaskan siswa ke mitra perusahaan dan pembimbing.</p>
+          </Link>
 
           <Link href="/dashboard/reports/attendance" className="group block rounded-lg border border-zinc-200 bg-white p-5 hover:border-primary hover:shadow-md transition duration-200 cursor-pointer">
             <div className="flex items-center justify-between">

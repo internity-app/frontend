@@ -8,7 +8,6 @@ import { useAlertModal } from "@/hooks/useAlertModal";
 
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
-import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import AlertModal from "@/components/ui/AlertModal";
 import Toast from "@/components/ui/Toast";
@@ -49,23 +48,11 @@ interface Placement {
 }
 
 export default function FillFeedbackPage() {
-  const { user, isLoading: authLoading, hasRoleType } = useAuth();
+  const { isLoading: authLoading } = useAuth();
   const router = useRouter();
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "success" as "success" | "info" | "error" });
   const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => setToast({ open: true, title, msg, type });
-
-  const isCompanyUser = useMemo(() => hasRoleType("company"), [hasRoleType]);
-  const isSchoolSupervisor = useMemo(() => hasRoleType("school"), [hasRoleType]);
-
-  const companyId = user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
-  const supervisorId = user?.profile?.id || (user as any)?.schoolSupervisor?.id;
-
-  useEffect(() => {
-    if (!authLoading && !isCompanyUser && !isSchoolSupervisor) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, isCompanyUser, isSchoolSupervisor, router]);
 
   // Manual Fetching States
   const [feedbacks, setFeedbacks] = useState<Feedback[]>([]);
@@ -79,51 +66,37 @@ export default function FillFeedbackPage() {
   const [isLoadingPlacements, setIsLoadingPlacements] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Fetch active feedbacks based on role type
+  // Fetch active feedbacks
   const fetchFeedbacks = useCallback(async () => {
     setIsLoadingFeedbacks(true);
     try {
-      const endpoint = isCompanyUser 
-        ? "/v1/company/feedback-responses" 
-        : "/v1/school/feedback-responses";
-      const res = await api.get(endpoint);
+      const res = await api.get("/v1/school/feedback-responses");
       setFeedbacks(res.data?.data || res.data || []);
     } catch (err) {
       console.error("Gagal memuat feedback:", err);
     } finally {
       setIsLoadingFeedbacks(false);
     }
-  }, [isCompanyUser]);
+  }, []);
 
-  // Fetch placements based on role type
+  // Fetch placements
   const fetchPlacements = useCallback(async () => {
     setIsLoadingPlacements(true);
     try {
-      if (isCompanyUser) {
-        // Fetch allocations for company
-        const res = await api.get("/v1/company/allocations", { params: { per_page: 100 } });
-        setPlacements(res.data?.data || res.data || []);
-      } else if (isSchoolSupervisor) {
-        // Fetch placements for school supervisor
-        const res = await api.get("/v1/school/placements", { 
-          params: { per_page: 100, school_supervisor_id: supervisorId } 
-        });
-        setPlacements(res.data?.data || res.data || []);
-      }
+      const res = await api.get("/v1/school/placements", { params: { per_page: 100 } });
+      setPlacements(res.data?.data || res.data || []);
     } catch (err) {
       console.error("Gagal memuat penempatan:", err);
     } finally {
       setIsLoadingPlacements(false);
     }
-  }, [isCompanyUser, isSchoolSupervisor, supervisorId]);
+  }, []);
 
   useEffect(() => {
     if (authLoading) return;
-    if (isCompanyUser || isSchoolSupervisor) {
-      fetchFeedbacks();
-      fetchPlacements();
-    }
-  }, [authLoading, isCompanyUser, isSchoolSupervisor, fetchFeedbacks, fetchPlacements]);
+    fetchFeedbacks();
+    fetchPlacements();
+  }, [authLoading, fetchFeedbacks, fetchPlacements]);
 
   const placementOptions = useMemo(() => {
     return [
@@ -218,9 +191,7 @@ export default function FillFeedbackPage() {
         }))
       };
 
-      const endpoint = isCompanyUser 
-        ? "/v1/company/feedback-responses" 
-        : "/v1/school/feedback-responses";
+      const endpoint = "/v1/school/feedback-responses";
 
       await api.post(endpoint, payload);
 
@@ -252,21 +223,7 @@ export default function FillFeedbackPage() {
     );
   }
 
-  // Relations Guards
-  if (isCompanyUser && !companyId) return <MissingRelationAlert type="company" />;
-  if (isSchoolSupervisor && !supervisorId) return <MissingRelationAlert type="supervisor" />;
 
-  if (!isCompanyUser && !isSchoolSupervisor) {
-    return (
-      <div className="flex min-h-100 flex-col items-center justify-center p-8 text-center bg-white rounded-2xl border border-zinc-200">
-        <HelpCircle size={48} className="text-zinc-400 mb-3" />
-        <h3 className="text-lg font-bold text-zinc-900">Akses Ditolak</h3>
-        <p className="text-sm text-zinc-500 max-w-sm mt-1">
-          Halaman ini khusus untuk Pembimbing Perusahaan dan Pembimbing Sekolah.
-        </p>
-      </div>
-    );
-  }
 
   return (
     <div className="w-full space-y-6">
@@ -361,7 +318,7 @@ export default function FillFeedbackPage() {
                                     key={val}
                                     type="button"
                                     onClick={() => handleAnswerChange(q.id, String(val))}
-                                    className={`flex-1 min-w-[70px] py-3 px-2 rounded-xl border text-center transition cursor-pointer select-none ${
+                                    className={`flex-1 min-w-17.5 py-3 px-2 rounded-xl border text-center transition cursor-pointer select-none ${
                                       isSelected
                                         ? "bg-primary border-primary text-white shadow-xs"
                                         : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50"
@@ -440,7 +397,7 @@ export default function FillFeedbackPage() {
               </div>
             </form>
           ) : (
-            <div className="h-full min-h-[300px] bg-zinc-50 border border-dashed border-zinc-300 rounded-2xl flex flex-col items-center justify-center p-8 text-center">
+            <div className="h-full min-h-75 bg-zinc-50 border border-dashed border-zinc-300 rounded-2xl flex flex-col items-center justify-center p-8 text-center">
               <ClipboardList size={48} className="text-zinc-400 mb-3" />
               <h4 className="text-base font-bold text-zinc-950">Formulir Evaluasi Belum Terbuka</h4>
               <p className="text-xs text-zinc-500 max-w-sm mt-1">

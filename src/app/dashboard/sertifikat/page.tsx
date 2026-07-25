@@ -8,7 +8,6 @@ import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
 import Badge from "@/components/ui/Badge";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
-import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
 import { 
   Loader2, 
   Award, 
@@ -21,7 +20,8 @@ import {
   User, 
   Building2, 
   ShieldAlert,
-  ChevronRight
+  ChevronRight,
+  Plus
 } from "lucide-react";
 import { getStorageUrl } from "@/lib/utils";
 import { api } from "@/lib/api";
@@ -63,6 +63,11 @@ export default function SertifikatPage() {
 
   const [isSignPending, setIsSignPending] = useState(false);
   const [isDeletePending, setIsDeletePending] = useState(false);
+
+  // Generate Certificate States
+  const [isGenerateModalOpen, setIsGenerateModalOpen] = useState(false);
+  const [generatePlacementId, setGeneratePlacementId] = useState("");
+  const [isGeneratePending, setIsGeneratePending] = useState(false);
 
   // ==========================================
   //  MANUAL FETCHING STATE
@@ -239,6 +244,35 @@ export default function SertifikatPage() {
     }
   };
 
+  const handleGenerateCertificate = async () => {
+    if (!generatePlacementId) return;
+    setIsGeneratePending(true);
+    try {
+      await api.post("/v1/school/certificates/generate", {
+        internship_placement_id: Number(generatePlacementId)
+      });
+      setToast({
+        isOpen: true,
+        title: "Draf Berhasil Dibuat",
+        message: "Draf sertifikat berhasil di-generate berdasarkan nilai akhir.",
+        type: "success"
+      });
+      setIsGenerateModalOpen(false);
+      setGeneratePlacementId("");
+      fetchCertificates();
+    } catch (err: any) {
+      const errMsg = err?.response?.data?.message || err?.message || "Gagal membuat draf sertifikat.";
+      setToast({
+        isOpen: true,
+        title: "Pembuatan Draf Gagal",
+        message: errMsg,
+        type: "error"
+      });
+    } finally {
+      setIsGeneratePending(false);
+    }
+  };
+
   return (
     <div className="w-full space-y-6">
       <Toast
@@ -259,7 +293,66 @@ export default function SertifikatPage() {
             Periksa draf sertifikat penyelesaian PKL dan bubuhkan tanda tangan digital elektronik Kepala Sekolah.
           </p>
         </div>
+        
+        {canCreate && (
+          <Button 
+            variant="solid" 
+            className="self-start sm:self-auto flex items-center gap-2"
+            onClick={() => setIsGenerateModalOpen(true)}
+          >
+            <Plus size={18} />
+            Buat Draf Sertifikat
+          </Button>
+        )}
       </div>
+
+      {/* Generate Modal */}
+      {isGenerateModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 backdrop-blur-sm p-4">
+          <div className="w-full max-w-lg bg-white rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="px-6 py-4 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/50">
+              <h2 className="text-lg font-bold text-zinc-900 flex items-center gap-2">
+                <FileCheck2 size={20} className="text-emerald-600" />
+                Generate Draf Sertifikat
+              </h2>
+              <button onClick={() => setIsGenerateModalOpen(false)} className="text-zinc-400 hover:text-zinc-600">
+                <AlertCircle size={20} />
+              </button>
+            </div>
+            <div className="p-6 space-y-4 overflow-y-auto">
+              <p className="text-sm text-zinc-500">
+                Pilih penempatan siswa untuk membuat draf sertifikat. Pastikan nilai dari pihak sekolah dan industri telah lengkap, jika tidak proses ini akan ditolak oleh sistem.
+              </p>
+              
+              <div className="space-y-2">
+                <label className="text-sm font-semibold text-zinc-800">Siswa PKL</label>
+                <Select
+                  value={generatePlacementId}
+                  onChange={(e) => setGeneratePlacementId(e.target.value)}
+                  options={[
+                    { value: "", label: "-- Pilih Penempatan Siswa --" },
+                    ...activePlacements.map((p: any) => ({
+                      value: p.id.toString(),
+                      label: `${p.student?.full_name} (${p.student?.student_number}) - ${p.company?.name}`
+                    }))
+                  ]}
+                />
+              </div>
+            </div>
+            <div className="px-6 py-4 border-t border-zinc-100 bg-zinc-50 flex justify-end gap-3">
+              <Button variant="ghost" onClick={() => setIsGenerateModalOpen(false)}>Batal</Button>
+              <Button 
+                variant="solid" 
+                onClick={handleGenerateCertificate}
+                disabled={!generatePlacementId || isGeneratePending}
+                isLoading={isGeneratePending}
+              >
+                Generate Sekarang
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Search & Filter bar */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-white border border-zinc-200 rounded-2xl p-4 shadow-xs">

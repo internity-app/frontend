@@ -7,7 +7,6 @@ import Toast from "@/components/ui/Toast";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
-import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
 import Badge from "@/components/ui/Badge";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import SearchInput from "@/components/ui/SearchInput";
@@ -67,11 +66,8 @@ export default function RekapNilaiPage() {
   const [placementsRes, setPlacementsRes] = useState<any[]>([]);
   const [isLoadingPlacements, setIsLoadingPlacements] = useState(true);
 
-  const [assessmentsList, setAssessmentsList] = useState<any[]>([]);
-  const [isLoadingAssessments, setIsLoadingAssessments] = useState(true);
-
-  const [gradeRules, setGradeRules] = useState<any[]>([]);
-  const [isLoadingRules, setIsLoadingRules] = useState(true);
+  const [compiledRecapState, setCompiledRecapState] = useState<any[]>([]);
+  const [isCompiling, setIsCompiling] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
@@ -80,8 +76,7 @@ export default function RekapNilaiPage() {
         setIsLoadingMajors(true);
         setIsLoadingClasses(true);
         setIsLoadingPlacements(true);
-        setIsLoadingAssessments(true);
-        setIsLoadingRules(true);
+        setIsCompiling(true);
 
         const fetchSafe = async (url: string, params: any = {}) => {
           try {
@@ -93,15 +88,12 @@ export default function RekapNilaiPage() {
           }
         };
 
-        const [majorsData, classesData, placementsData, assessmentsData, rulesData] = await Promise.all([
-          fetchSafe("/v1/school/majors", { per_page: 10 }),
-          fetchSafe("/v1/school/classes", { per_page: 10 }),
-          fetchSafe("/v1/school/placements", { per_page: 10 }),
-          fetchSafe("/v1/school/assessments", { per_page: 10 }),
-          // Hanya fetch grade rules jika punya akses agar tidak 403
-          (hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi") || hasRole("Admin Sekolah") || hasPermission("assessment-templates:read"))
-            ? fetchSafe("/v1/school/grade-rules")
-            : Promise.resolve([])
+        const [majorsData, classesData, placementsData, schoolAssessmentsData, companyAssessmentsData] = await Promise.all([
+          fetchSafe("/v1/school/majors", { per_page: 100 }),
+          fetchSafe("/v1/school/classes", { per_page: 100 }),
+          fetchSafe("/v1/school/placements", { per_page: 1000 }),
+          fetchSafe("/v1/school/assessments", { per_page: 1000 }),
+          fetchSafe("/v1/company/assessments", { per_page: 1000 })
         ]);
 
         if (!isMounted) return;
@@ -109,8 +101,55 @@ export default function RekapNilaiPage() {
         setMajorsList(majorsData);
         setClassesRes(classesData);
         setPlacementsRes(placementsData);
-        setAssessmentsList(assessmentsData);
-        setGradeRules(rulesData);
+
+        const compiled = placementsData.map((p: any) => {
+          const schoolAss = schoolAssessmentsData.find((a: any) => a.internship_placement_id === p.id);
+          const companyAss = companyAssessmentsData.find((a: any) => a.internship_placement_id === p.id);
+
+          const schoolScore = schoolAss?.total_score !== undefined && schoolAss?.total_score !== null ? Number(schoolAss.total_score) : null;
+          const companyScore = companyAss?.total_score !== undefined && companyAss?.total_score !== null ? Number(companyAss.total_score) : null;
+
+          let finalScore: number | null = null;
+          let predicate = "-";
+
+          if (schoolScore !== null && companyScore !== null) {
+            // Asumsi bobot 50% sekolah, 50% industri (bisa disesuaikan jika ada bobot khusus)
+            finalScore = (schoolScore + companyScore) / 2;
+          } else if (schoolScore !== null) {
+            finalScore = schoolScore;
+          } else if (companyScore !== null) {
+            finalScore = companyScore;
+          }
+
+          if (finalScore !== null) {
+            if (finalScore >= 90) predicate = "Sangat Baik";
+            else if (finalScore >= 80) predicate = "Baik";
+            else if (finalScore >= 70) predicate = "Cukup";
+            else predicate = "Kurang";
+          }
+
+          const majorId = p.student?.class?.major_id || p.student?.class?.major?.id || p.student?.major_id;
+          const classId = p.student?.class_id || p.student?.class?.id;
+
+          return {
+            id: p.id,
+            studentName: p.student?.full_name || "Siswa",
+            studentNumber: p.student?.student_number || "-",
+            className: p.student?.class?.name || p.student?.class_name || "-",
+            majorName: p.student?.class?.major?.name || "-",
+            majorId: majorId ? String(majorId) : "",
+            classId: classId ? String(classId) : "",
+            companyName: p.company?.name || "Wirausaha Mandiri",
+            schoolScore: schoolScore,
+            companyScore: companyScore,
+            finalScore: finalScore,
+            predicate: predicate,
+            status: p.status
+          };
+        });
+
+        setCompiledRecapState(compiled);
+
       } catch (err) {
         console.error(err);
       } finally {
@@ -118,8 +157,7 @@ export default function RekapNilaiPage() {
           setIsLoadingMajors(false);
           setIsLoadingClasses(false);
           setIsLoadingPlacements(false);
-          setIsLoadingAssessments(false);
-          setIsLoadingRules(false);
+          setIsCompiling(false);
         }
       }
     };
@@ -128,30 +166,6 @@ export default function RekapNilaiPage() {
     return () => { isMounted = false; };
   }, []);
 
-  // Auto-set and lock filters based on role
-  const isWaliKelas = hasRole("Wali Kelas");
-  const isKaprog = hasRole("Kaprog/Kaprodi");
-
-  useEffect(() => {
-    if (authLoading) return;
-
-    if (isKaprog && majorsList.length > 0 && currentUser?.profile?.major_name) {
-      const kaprogMajor = majorsList.find((m: any) => m.name === currentUser?.profile?.major_name);
-      if (kaprogMajor) {
-        setSelectedMajorId(String(kaprogMajor.id));
-      }
-    }
-
-    if (isWaliKelas && classesRes.length > 0 && currentUser?.profile?.class_name) {
-      const wkClass = classesRes.find((c: any) => c.name === currentUser?.profile?.class_name);
-      if (wkClass) {
-        setSelectedClassId(String(wkClass.id));
-        if (wkClass.major?.id) {
-          setSelectedMajorId(String(wkClass.major.id));
-        }
-      }
-    }
-  }, [majorsList, classesRes, currentUser, isKaprog, isWaliKelas, authLoading]);
 
   const classes = useMemo(() => {
     return classesRes || [];
@@ -170,71 +184,9 @@ export default function RekapNilaiPage() {
     return placementsRes || [];
   }, [placementsRes]);
 
-  const assessments = useMemo(() => {
-    return assessmentsList || [];
-  }, [assessmentsList]);
-
-  // Client-side compilation of grades recap
   const compiledRecap = useMemo(() => {
-    if (isLoadingPlacements || isLoadingAssessments) return [];
-
-    return placements.map((placement: any) => {
-      // Find school assessment
-      const schoolAss = assessments.find(
-        (a: any) => a.internship_placement_id === placement.id && a.assessment_source === "School"
-      );
-
-      // Find company assessment
-      const companyAss = assessments.find(
-        (a: any) => a.internship_placement_id === placement.id && a.assessment_source === "Company"
-      );
-
-      const schoolScore = schoolAss ? Number(schoolAss.total_score) : null;
-      const companyScore = companyAss ? Number(companyAss.total_score) : null;
-
-      let finalScore: number | null = null;
-      let predicate = "-";
-
-      if (schoolScore !== null && companyScore !== null) {
-        finalScore = (schoolScore + companyScore) / 2;
-
-        // Map predicate dynamically from rules
-        if (gradeRules && gradeRules.length > 0) {
-          const rule = gradeRules.find(
-            (r: any) => finalScore! >= Number(r.min_score) && finalScore! <= Number(r.max_score)
-          );
-          if (rule) {
-            predicate = rule.predicate;
-          }
-        } else {
-          // Fallback static rules
-          if (finalScore >= 85) predicate = "Sangat Baik";
-          else if (finalScore >= 75) predicate = "Baik";
-          else if (finalScore >= 60) predicate = "Cukup";
-          else predicate = "Kurang";
-        }
-      }
-
-      const majorId = placement.student?.class?.major_id || placement.student?.class?.major?.id || placement.student?.major_id;
-      const classId = placement.student?.class_id || placement.student?.class?.id;
-
-      return {
-        id: placement.id,
-        studentName: placement.student?.full_name || "Siswa",
-        studentNumber: placement.student?.student_number || "-",
-        className: placement.student?.class?.name || placement.student?.class_name || "-",
-        majorName: placement.student?.class?.major?.name || "-",
-        majorId: majorId ? String(majorId) : "",
-        classId: classId ? String(classId) : "",
-        companyName: placement.company?.name || "Wirausaha Mandiri",
-        schoolScore,
-        companyScore,
-        finalScore,
-        predicate,
-        status: placement.status
-      };
-    });
-  }, [placements, assessments, gradeRules, isLoadingPlacements, isLoadingAssessments]);
+    return compiledRecapState;
+  }, [compiledRecapState]);
 
   // Filter compiled list based on selected dropdown values & search term
   const filteredRecap = useMemo(() => {
@@ -298,21 +250,7 @@ export default function RekapNilaiPage() {
     }
   };
 
-  const isLoadingData = isLoadingPlacements || isLoadingAssessments || isLoadingMajors || isLoadingClasses;
-
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
-  const companyId = currentUser?.company_id || currentUser?.profile?.company_id || (currentUser as any)?.companySupervisor?.company_id;
-
-  const isSchoolSupervisor = hasRole("Pembimbing Sekolah");
-  const supervisorId = currentUser?.profile?.school_supervisor_id || (currentUser as any)?.schoolSupervisor?.id;
-
-  const classId = currentUser?.profile?.class_id || (currentUser as any)?.teacherClass?.id;
-  const majorId = currentUser?.profile?.major_id || (currentUser as any)?.headOfMajor?.id;
-
-  if (!authLoading && isCompanyUser && !companyId) return <MissingRelationAlert type="company" />;
-  if (!authLoading && isSchoolSupervisor && !supervisorId) return <MissingRelationAlert type="supervisor" />;
-  if (!authLoading && isWaliKelas && !classId) return <MissingRelationAlert type="class" />;
-  if (!authLoading && isKaprog && !majorId) return <MissingRelationAlert type="major" />;
+  const isLoadingData = isLoadingPlacements || isCompiling || isLoadingMajors || isLoadingClasses;
 
   return (
     <div className="w-full space-y-6">

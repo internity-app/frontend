@@ -8,7 +8,6 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
-import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
 import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
@@ -102,22 +101,6 @@ export default function PlacementsPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
-  const companyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
-
-  const isSchoolSupervisor = hasRole("Pembimbing Sekolah");
-  const supervisorId = user?.profile?.school_supervisor_id || (user as any)?.schoolSupervisor?.id;
-
-  const isWaliKelas = hasRole("Wali Kelas");
-  const classId = user?.profile?.class_id || (user as any)?.teacherClass?.id;
-
-  const isKaprog = hasRole("Kaprog/Kaprodi");
-  const majorId = user?.profile?.major_id || (user as any)?.headOfMajor?.id;
-
-  if (!authLoading && isCompanyUser && !companyId) return <MissingRelationAlert type="company" />;
-  if (!authLoading && isSchoolSupervisor && !supervisorId) return <MissingRelationAlert type="supervisor" />;
-  if (!authLoading && isWaliKelas && !classId) return <MissingRelationAlert type="class" />;
-  if (!authLoading && isKaprog && !majorId) return <MissingRelationAlert type="major" />;
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -166,15 +149,6 @@ export default function PlacementsPage() {
         setAllCompanies(companiesRes.data?.data || []);
         setAllSupervisors(supervisorsRes.data?.data?.data || supervisorsRes.data?.data || []);
 
-        const isWaliKelas = hasRole("Wali Kelas");
-        const isKaprog = hasRole("Kaprog/Kaprodi");
-        if (isKaprog && user?.profile?.major_id) {
-          const res = await api.get("/v1/school/students", { params: { major_id: user.profile.major_id, per_page: 10 } });
-          if (isMounted) setProfileStudentsData(res.data?.data?.data || res.data?.data || []);
-        } else if (isWaliKelas && user?.profile?.class_id) {
-          const res = await api.get("/v1/school/students", { params: { class_id: user.profile.class_id, per_page: 10 } });
-          if (isMounted) setProfileStudentsData(res.data?.data?.data || res.data?.data || []);
-        }
       } catch (err) {
         console.error("Gagal mengambil metadata:", err);
       }
@@ -183,31 +157,11 @@ export default function PlacementsPage() {
     return () => { isMounted = false; };
   }, [authLoading, user]);
 
-  const assignmentError = useMemo(() => {
-    if (isWaliKelas && !user?.profile?.class_name) return "Wali Kelas";
-    if (isKaprog && !user?.profile?.major_name) return "Kaprog/Kaprodi";
-    return "";
-  }, [isWaliKelas, isKaprog, user]);
-
   const fetchPlacements = async () => {
     if (authLoading) return;
-    if (assignmentError) {
-      setIsPlacementsLoading(false);
-      return;
-    }
 
     try {
       setIsPlacementsLoading(true);
-      const loggedInSupervisor = hasRole("Pembimbing Sekolah")
-        ? allSupervisors.find(
-            (s: any) =>
-              s.user_id === user?.id ||
-              s.user?.id === user?.id ||
-              (user?.profile?.nip && s.employee_number === user.profile.nip)
-          )
-        : null;
-
-      const supervisorIdToUse = loggedInSupervisor ? String(loggedInSupervisor.id) : filterSupervisor;
 
       const params: Record<string, unknown> = { page: currentPage, per_page: perPage };
       if (debouncedSearch.trim()) {
@@ -218,21 +172,12 @@ export default function PlacementsPage() {
       }
       if (filterCompany) {
         params.company_id = filterCompany;
-      } else if (isCompanyUser && companyId) {
-        params.company_id = companyId;
       }
-      if (supervisorIdToUse) {
-        params.school_supervisor_id = supervisorIdToUse;
+      if (filterSupervisor) {
+        params.school_supervisor_id = filterSupervisor;
       }
       if (filterStatus) {
         params.status = filterStatus;
-      }
-      
-      if (isWaliKelas && classId) {
-        params.class_id = classId;
-      }
-      if (isKaprog && majorId) {
-        params.major_id = majorId;
       }
 
       const res = await api.get("/v1/school/placements", { params });
@@ -259,20 +204,7 @@ export default function PlacementsPage() {
   const placementsList = placementsResult.data;
   const pagination = placementsResult.pagination;
 
-  const filteredPlacementsList = useMemo(() => {
-    let list = placementsList;
-
-    if (isKaprog || isWaliKelas) {
-      if (profileStudentsData && profileStudentsData.length > 0) {
-        const studentIds = new Set(profileStudentsData.map((s: any) => s.id));
-        list = list.filter((item: any) => studentIds.has(item.student?.id));
-      } else {
-        list = [];
-      }
-    }
-
-    return list;
-  }, [placementsList, isKaprog, isWaliKelas, profileStudentsData]);
+  const filteredPlacementsList = placementsList;
 
   const handleEditPlacement = (id: number) => {
     router.push(`/dashboard/placements/${id}/edit`);
@@ -315,27 +247,6 @@ export default function PlacementsPage() {
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
       </div>
     );
-  }
-
-  if (assignmentError) {
-    return (
-      <div className="space-y-6 animate-in fade-in duration-200">
-        <div className="bg-white border border-zinc-200 p-8 rounded-lg shadow-sm text-center max-w-3xl mx-auto space-y-4">
-          <ShieldAlert size={48} className="text-zinc-400 mx-auto" />
-          <h3 className="text-lg font-bold text-zinc-900">Akses Terbatas: Kelas/Jurusan Belum Ditetapkan</h3>
-          <p className="text-sm text-zinc-500 leading-relaxed">
-            Akun Anda terdaftar sebagai <span className="font-bold text-zinc-800">{assignmentError}</span>, namun sekolah belum menetapkan kelas atau jurusan yang Anda kelola pada profil Anda.
-          </p>
-          <p className="text-sm text-zinc-500">
-            Silakan hubungi staf **Hubin** atau **Super Admin** untuk memperbarui data penugasan kelas/jurusan Anda di panel manajemen pengguna.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (isCompanyUser && !companyId && !hasRole("Super Admin")) {
-    return <MissingRelationAlert type="company" />;
   }
 
   // Count active placements

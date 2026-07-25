@@ -28,7 +28,7 @@ import { Plus,
 export default function CompanyAssessmentTemplatesPage() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { user, isLoading: authLoading, hasPermission, hasRole } = useAuth();
+  const { isLoading: authLoading, hasPermission, hasRole } = useAuth();
   const router = useRouter();
 
   // Filters & State
@@ -76,11 +76,6 @@ export default function CompanyAssessmentTemplatesPage() {
   const canCreate = isSuperAdmin || hasPermission("company-assessment-templates:create");
   const canUpdate = isSuperAdmin || hasPermission("company-assessment-templates:update");
   const canDelete = isSuperAdmin || hasPermission("company-assessment-templates:delete");
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
-  const userCompanyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
-
-  const companyId = isSuperAdmin ? undefined : (userCompanyId || undefined);
-
   const [templatesRes, setTemplatesRes] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -92,9 +87,6 @@ export default function CompanyAssessmentTemplatesPage() {
       const params: Record<string, unknown> = { page, per_page: perPage };
       if (search.trim()) {
         params.search = search.trim();
-      }
-      if (companyId) {
-        params.company_id = companyId;
       }
       const res = await api.get("/v1/company/assessment-templates", { params });
       setTemplatesRes({
@@ -115,7 +107,7 @@ export default function CompanyAssessmentTemplatesPage() {
 
   useEffect(() => {
     fetchTemplates();
-  }, [page, perPage, search, companyId, authLoading]);
+  }, [page, perPage, search, authLoading]);
 
   const templatesList = templatesRes?.data || [];
   const pagination = templatesRes?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: 10 };
@@ -153,19 +145,6 @@ export default function CompanyAssessmentTemplatesPage() {
     );
   };
 
-  if (!authLoading && isCompanyUser && !userCompanyId) {
-    return (
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
-        <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <h3 className="text-base font-bold text-amber-800">Akun Belum Tertaut Perusahaan</h3>
-          <p className="text-sm text-amber-700 leading-relaxed">
-            Akun Anda tidak terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi pihak Hubin Sekolah untuk mendaftarkan instansi Anda dan menautkan akun Anda ke mitra industri terkait.
-          </p>
-        </div>
-      </div>
-    );
-  }
 
   if (!canRead) {
     return (
@@ -261,7 +240,7 @@ export default function CompanyAssessmentTemplatesPage() {
           <TableHeader>
             <TableRow>
               <TableHead>NAMA TEMPLATE POSISI</TableHead>
-              {isSuperAdmin && <TableHead>PERUSAHAAN</TableHead>}
+              <TableHead>PERUSAHAAN</TableHead>
               <TableHead>JUMLAH KRITERIA</TableHead>
               <TableHead>TOTAL BOBOT</TableHead>
               <TableHead className="text-right">AKSI</TableHead>
@@ -270,13 +249,13 @@ export default function CompanyAssessmentTemplatesPage() {
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={isSuperAdmin ? 5 : 4} className="text-center py-8 text-zinc-400 text-xs">
+                <TableCell colSpan={5} className="text-center py-8 text-zinc-400 text-xs">
                   Memuat data template...
                 </TableCell>
               </TableRow>
             ) : templatesList.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={isSuperAdmin ? 5 : 4} className="text-center py-8 text-zinc-400 text-xs">
+                <TableCell colSpan={5} className="text-center py-8 text-zinc-400 text-xs">
                   Belum ada template penilaian industri yang terdaftar.
                 </TableCell>
               </TableRow>
@@ -293,11 +272,9 @@ export default function CompanyAssessmentTemplatesPage() {
                       </div>
                     </div>
                   </TableCell>
-                  {isSuperAdmin && (
-                    <TableCell className="text-xs text-zinc-600">
-                      <span className="font-semibold text-zinc-800">{tpl.company?.name || "Umum"}</span>
-                    </TableCell>
-                  )}
+                  <TableCell className="text-xs text-zinc-600">
+                    <span className="font-semibold text-zinc-800">{tpl.company?.name || "Umum"}</span>
+                  </TableCell>
                   <TableCell className="text-xs text-zinc-700 font-medium">
                     {tpl.items?.length || 0} Kriteria Aspek
                   </TableCell>

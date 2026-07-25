@@ -13,7 +13,6 @@ import {
   CheckCircle2
 } from "lucide-react";
 import StatCard from "@/components/ui/StatCard";
-import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
 import Link from "next/link";
 
 interface CompanyDashboardViewProps {
@@ -23,9 +22,6 @@ interface CompanyDashboardViewProps {
 }
 
 export default function CompanyDashboardView({ user, hasRole, authLoading }: CompanyDashboardViewProps) {
-  const companyId = (user?.profile?.company_id as number) || (user as any)?.company_id || 0;
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
-
   const [dashboardStats, setDashboardStats] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -68,32 +64,6 @@ export default function CompanyDashboardView({ user, hasRole, authLoading }: Com
     ? (typeof user.roles[0] === "string" ? user.roles[0] : (user.roles[0] as any).name)
     : "Peran Industri";
 
-  if (isCompanyUser && (!companyId || companyId === 0)) {
-    return (
-      <div className="space-y-6 animate-in fade-in duration-200">
-        <div className="relative overflow-hidden rounded-xl bg-linear-to-r from-primary to-zinc-900 p-6 md:p-8 text-white shadow-md">
-          <div className="relative z-10 max-w-2xl space-y-4">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary/20 border border-secondary/30 text-secondary text-[10px] font-bold uppercase tracking-wider">
-              <ShieldCheck size={12} />
-              <span>Sektor DUDI Mitra</span>
-            </div>
-            <div className="space-y-1">
-              <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">
-                Selamat datang kembali, {user?.full_name || "Administrator"}
-              </h1>
-              <p className="text-xs md:text-sm text-zinc-300 leading-relaxed">
-                Anda terdaftar sebagai <span className="font-semibold text-white">{primaryRole}</span>.
-              </p>
-            </div>
-          </div>
-          <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-secondary/10 blur-xl pointer-events-none"></div>
-          <div className="absolute -right-32 -bottom-32 h-64 w-64 rounded-full bg-primary/20 blur-2xl pointer-events-none"></div>
-        </div>
-
-        <MissingRelationAlert type="company" />
-      </div>
-    );
-  }
 
   const activeStudentsCount = dashboardStats?.active_students_count ?? 0;
   const pendingJournalsCount = dashboardStats?.pending_verification?.journals ?? 0;

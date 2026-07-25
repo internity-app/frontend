@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { AuthProvider } from "@/context/AuthContext";
 import { LayoutProvider } from "@/context/LayoutContext";
 import LoadingScreen from "@/components/ui/LoadingScreen";
+import GlobalToastManager from "@/components/ui/GlobalToastManager";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -34,6 +35,7 @@ export default function RootLayout({
         <AuthProvider>
           <LayoutProvider>
             <LoadingScreen />
+            <GlobalToastManager />
             {children}
           </LayoutProvider>
         </AuthProvider>

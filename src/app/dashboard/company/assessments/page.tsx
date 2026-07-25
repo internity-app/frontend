@@ -10,7 +10,6 @@ import Badge from "@/components/ui/Badge";
 import Modal from "@/components/ui/Modal";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Toast from "@/components/ui/Toast";
-import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
 import { api } from "@/lib/api";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import StatCard from "@/components/ui/StatCard";
@@ -31,20 +30,7 @@ export default function CompanyAssessmentsPage() {
   const router = useRouter();
   const { user, isLoading: authLoading, hasRole, hasPermission } = useAuth();
 
-  // Role & Scope Resolution
-  const isKaprog = hasRole("Kaprog") || hasRole("Kaprog/Kaprodi");
-  const isWaliKelas = hasRole("Wali Kelas");
-  const isPembimbingSekolah = hasRole("Pembimbing Sekolah");
-  const isAdminPerusahaan = hasRole("Admin Perusahaan");
-  const isPembimbingPerusahaan = hasRole("Pembimbing Perusahaan");
-  const isOrangTua = hasRole("Orang Tua") || hasRole("Wali");
-
-  const activeUser = user || null;
-  const myId = activeUser?.profile?.id || activeUser?.id;
-  const majorId = activeUser?.profile?.major_id || (activeUser as any)?.major_id || (activeUser?.profile as any)?.major?.id;
-  const classId = activeUser?.profile?.class_id || (activeUser as any)?.class_id || (activeUser?.profile as any)?.class?.id;
-  const companyId = activeUser?.company_id || activeUser?.profile?.company_id || (activeUser as any)?.companySupervisor?.company_id;
-  const myStudentId = activeUser?.profile?.student_id || (activeUser as any)?.student_id;
+  const isSuperAdmin = hasRole("Super Admin");
 
 
   // Search & Filter State
@@ -62,7 +48,6 @@ export default function CompanyAssessmentsPage() {
   };
 
   // Queries
-  const isSuperAdmin = hasRole("Super Admin");
   const canRead = isSuperAdmin || hasPermission("industry-assessments:read");
   const canCreate = isSuperAdmin || hasPermission("industry-assessments:create");
   const canUpdate = isSuperAdmin || hasPermission("industry-assessments:update");
@@ -97,9 +82,6 @@ export default function CompanyAssessmentsPage() {
       if (search.trim()) {
         params.search = search.trim();
       }
-      if (companyId) {
-        params.company_id = String(companyId);
-      }
       const res = await api.get("/v1/school/placements", { params });
       setPlacementsList(res.data?.data || []);
     } catch (err) {
@@ -111,7 +93,7 @@ export default function CompanyAssessmentsPage() {
 
   useEffect(() => {
     fetchPlacements();
-  }, [search, companyId, authLoading, canRead]);
+  }, [search, authLoading, canRead]);
 
   // 2. Fetch Templates
   const fetchTemplates = async () => {
@@ -122,9 +104,6 @@ export default function CompanyAssessmentsPage() {
         page: 1,
         per_page: 10
       };
-      if (companyId) {
-        params.company_id = companyId;
-      }
       const res = await api.get("/v1/company/assessment-templates", { params });
       setTemplatesList(res.data?.data || []);
     } catch (err) {
@@ -136,7 +115,7 @@ export default function CompanyAssessmentsPage() {
 
   useEffect(() => {
     fetchTemplates();
-  }, [companyId, authLoading, canRead]);
+  }, [authLoading, canRead]);
 
   // 3. Fetch Completed Assessments History
   const fetchAssessments = async () => {
@@ -154,16 +133,39 @@ export default function CompanyAssessmentsPage() {
     fetchAssessments();
   }, [authLoading, canRead]);
 
+  const [isLoadingScores, setIsLoadingScores] = useState(false);
+
   // Handle open modal scoring for a placement
-  const handleOpenScoringModal = (placement: any) => {
+  const handleOpenScoringModal = async (placement: any, existingAssessment?: any) => {
     setSelectedPlacement(placement);
-    // If company has exactly 1 template, pre-select it
-    if (templatesList.length === 1) {
-      setSelectedTemplateId(String(templatesList[0].id));
+
+    setScoresMap({});
+    
+    if (existingAssessment) {
+      setIsLoadingScores(true);
+      setSelectedTemplateId(String(existingAssessment.company_assessment_template_id));
+      try {
+        const res = await api.get(`/v1/company/assessments/${existingAssessment.id}`);
+        const detail = res.data?.data || res.data;
+        if (detail && detail.scores) {
+          const initialMap: Record<number, number> = {};
+          detail.scores.forEach((s: any) => {
+            const itemId = s.company_assessment_template_item_id || s.template_item_id;
+            if (itemId !== undefined && s.score !== undefined) {
+              initialMap[itemId] = Number(s.score);
+            }
+          });
+          setScoresMap(initialMap);
+        }
+      } catch (err) {
+        console.error("Gagal memuat detail nilai:", err);
+      } finally {
+        setIsLoadingScores(false);
+      }
     } else {
       setSelectedTemplateId("");
+      setScoresMap({});
     }
-    setScoresMap({});
   };
 
   const selectedTemplate = templatesList.find((t: any) => String(t.id) === selectedTemplateId);
@@ -197,7 +199,7 @@ export default function CompanyAssessmentsPage() {
     // Check all scores entered
     for (const item of items) {
       if (scoresMap[item.id] === undefined || scoresMap[item.id] === null) {
-        showToast("Validasi Gagal", `Skor untuk aspek '${item.aspect || item.name}' wajib diisi.`, "info");
+        showToast("Validasi Gagal", `Skor untuk aspek '${item.component_name || item.aspect || item.name}' wajib diisi.`, "info");
         isSubmitPendingRef.current = false;
         setIsSubmitPending(false);
         return;
@@ -208,7 +210,7 @@ export default function CompanyAssessmentsPage() {
       internship_placement_id: selectedPlacement.id,
       company_assessment_template_id: Number(selectedTemplateId),
       scores: items.map((i: any) => ({
-        company_assessment_template_item_id: i.id,
+        template_item_id: i.id,
         score: Number(scoresMap[i.id]) || 0
       }))
     };
@@ -227,14 +229,6 @@ export default function CompanyAssessmentsPage() {
     }
   };
 
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
-  const userCompanyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
-
-  const isSchoolSupervisor = hasRole("Pembimbing Sekolah");
-  const supervisorId = user?.profile?.school_supervisor_id || (user as any)?.schoolSupervisor?.id;
-
-  if (!authLoading && isCompanyUser && !userCompanyId) return <MissingRelationAlert type="company" />;
-  if (!authLoading && isSchoolSupervisor && !supervisorId) return <MissingRelationAlert type="supervisor" />;
 
   if (!authLoading && !canRead) {
     return (
@@ -374,7 +368,7 @@ export default function CompanyAssessmentsPage() {
                           variant={isEvaluated ? "outline" : "solid"}
                           size="sm"
                           disabled={templatesList.length === 0 || (!canCreate && !canUpdate)}
-                          onClick={() => handleOpenScoringModal(p)}
+                          onClick={() => handleOpenScoringModal(p, existingAssessment)}
                           className="flex items-center gap-1.5 cursor-pointer"
                         >
                           <Award size={14} />
@@ -438,7 +432,7 @@ export default function CompanyAssessmentsPage() {
                   <div key={item.id} className="p-3 bg-zinc-50 rounded-lg border border-zinc-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
                     <div className="space-y-0.5">
                       <span className="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
-                        <span className="text-blue-600">#{idx + 1}</span> {item.aspect || item.name}
+                        <span className="text-blue-600">#{idx + 1}</span> {item.component_name || item.aspect || item.name}
                       </span>
                       <span className="text-[11px] text-zinc-500 block">
                         Bobot Persentase: <strong className="text-zinc-700">{item.weight}%</strong>

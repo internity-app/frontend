@@ -376,7 +376,6 @@ export default function CreateCompanyPage() {
               <div className="space-y-1.5">
                 <label className="text-sm font-bold text-zinc-950">Pilih Akun Admin Perusahaan <span className="text-red-500">*</span></label>
                 <Select
-                  label="Pilih Akun Admin Perusahaan *"
                   value={selectedUserId}
                   onChange={(e) => setSelectedUserId(e.target.value)}
                   options={[
@@ -394,7 +393,6 @@ export default function CreateCompanyPage() {
               <div className="space-y-1.5">
                 <label className="text-sm font-bold text-zinc-950">Jabatan Kontak <span className="text-red-500">*</span></label>
                 <Select
-                  label="Jabatan Kontak *"
                   value={contactPosition}
                   onChange={(e) => setContactPosition(e.target.value)}
                   disabled={!selectedUserId}

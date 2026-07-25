@@ -91,17 +91,6 @@ export default function SchoolAssessmentTemplatesPage() {
         if (isMounted) {
           const list = res.data?.data?.data || res.data?.data || [];
           setMajorsList(list);
-
-          // If the user is Kaprog, lock the major
-          if (hasRole("Kaprog/Kaprodi")) {
-            const userMajorName = (user?.profile as any)?.major_name;
-            const kaprogMajor = list.find(
-              (m: any) => m.name.toLowerCase() === userMajorName?.toLowerCase()
-            );
-            if (kaprogMajor) {
-              setSelectedMajorFilter(kaprogMajor.id.toString());
-            }
-          }
         }
       } catch (err) {
         console.error(err);
@@ -115,11 +104,6 @@ export default function SchoolAssessmentTemplatesPage() {
   const fetchTemplates = async () => {
     if (authLoading || !canRead) return;
 
-    // Guard: if Kaprog, wait until majorsList is loaded to resolve the Kaprog's major
-    const isKaprog = hasRole("Kaprog/Kaprodi");
-    if (isKaprog && majorsList.length === 0) {
-      return;
-    }
 
     try {
       setIsLoading(true);
@@ -265,17 +249,10 @@ export default function SchoolAssessmentTemplatesPage() {
             <Select
               value={selectedMajorFilter}
               onChange={(e) => { setSelectedMajorFilter(e.target.value); setPage(1); }}
-              disabled={hasRole("Kaprog/Kaprodi")}
-              options={
-                hasRole("Kaprog/Kaprodi") && selectedMajorFilter
-                  ? majorsList
-                      .filter((m: any) => m.id.toString() === selectedMajorFilter)
-                      .map((m: any) => ({ value: m.id.toString(), label: `${m.name} (${m.code})` }))
-                  : [
-                      { value: "", label: "Semua Jurusan" },
-                      ...majorsList.map((m: any) => ({ value: m.id.toString(), label: `${m.name} (${m.code})` }))
-                    ]
-              }
+              options={[
+                { value: "", label: "Semua Jurusan" },
+                ...majorsList.map((m: any) => ({ value: m.id.toString(), label: `${m.name} (${m.code})` }))
+              ]}
             />
           </div>
 

@@ -10,8 +10,10 @@ import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
+import Modal from "@/components/ui/Modal";
 import SearchInput from "@/components/ui/SearchInput";
 import { ArrowLeft, ShieldAlert } from "lucide-react";
+import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
 import { 
   Table, 
   TableHeader, 
@@ -231,16 +233,17 @@ export default function CompanyStaffsPage() {
             Halaman ini membutuhkan ID Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
           </p>
           <div className="pt-2">
-            <button
-              onClick={() => router.push("/dashboard/companies")}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-red-600 text-white font-bold text-xs hover:bg-red-700 transition cursor-pointer"
-            >
+            <Button variant="danger" size="sm" onClick={() => router.push("/dashboard/companies")}>
               Kembali ke Kelola Perusahaan
-            </button>
+            </Button>
           </div>
         </div>
       </div>
     );
+  }
+
+  if (!authLoading && isCompanyUser && !companyId) {
+    return <MissingRelationAlert type="company" />;
   }
 
   return (
@@ -249,13 +252,10 @@ export default function CompanyStaffsPage() {
       {/* Back button for School Management */}
       {isSchoolManagement && (
         <div>
-          <button
-            onClick={() => router.push("/dashboard/companies")}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-zinc-600 hover:text-zinc-950 transition cursor-pointer"
-          >
+          <Button variant="ghost" size="sm" onClick={() => router.push("/dashboard/companies")} className="inline-flex items-center gap-1">
             <ArrowLeft size={16} />
             Kembali ke Kelola Perusahaan
-          </button>
+          </Button>
         </div>
       )}
       
@@ -368,9 +368,7 @@ export default function CompanyStaffsPage() {
                         return bList && bList.length > 0 ? (
                           <div className="flex flex-wrap gap-1 max-w-60">
                             {bList.map((b: any) => (
-                              <span key={b.id || b.name} className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
-                                {b.name}
-                              </span>
+                              <Badge key={b.id || b.name} variant="neutral">{b.name}</Badge>
                             ))}
                           </div>
                         ) : (
@@ -380,9 +378,7 @@ export default function CompanyStaffsPage() {
                     </TableCell>
                     <TableCell className="text-zinc-700">{staff.position || "-"}</TableCell>
                     <TableCell className="text-zinc-700">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-zinc-100 text-zinc-800 border border-zinc-200">
-                        {staff.role?.name || "-"}
-                      </span>
+                      <Badge variant="neutral">{staff.role?.name || "-"}</Badge>
                     </TableCell>
                     <TableCell>
                       {staff.is_active ? (
@@ -449,99 +445,73 @@ export default function CompanyStaffsPage() {
         )}
       </div>
 
-      {/* DETAIL MODAL POPUP */}
-      {selectedStaffDetail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          {/* Backdrop overlay */}
-          <div 
-            onClick={() => setSelectedStaffDetail(null)}
-            className="absolute inset-0 bg-zinc-950/40 backdrop-blur-sm transition-opacity"
-          ></div>
+      <Modal
+        isOpen={!!selectedStaffDetail}
+        onClose={() => setSelectedStaffDetail(null)}
+        title="Detail Profil Staf & Pembimbing"
+      >
+        {/* Modal Body */}
+        <div className="space-y-4 text-sm text-zinc-700">
+          <div className="space-y-1">
+            <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Nama Lengkap</span>
+            <span className="text-zinc-900 font-bold text-base block">{selectedStaffDetail?.full_name}</span>
+          </div>
 
-          {/* Modal Container */}
-          <div className="relative z-10 w-full max-w-lg rounded-lg border border-zinc-200 bg-white p-6 shadow-xl animate-in zoom-in-95 duration-200">
-            {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
-              <div className="flex items-center gap-2">
-                <Users className="text-primary" size={20} />
-                <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wider">
-                  Detail Profil Staf & Pembimbing
-                </h3>
-              </div>
-              <button 
-                onClick={() => setSelectedStaffDetail(null)}
-                className="text-zinc-400 hover:text-zinc-800 transition cursor-pointer"
-              >
-                <X size={18} />
-              </button>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Username</span>
+              <span className="text-zinc-800 block">{selectedStaffDetail?.username || "-"}</span>
             </div>
-
-            {/* Modal Body */}
-            <div className="mt-4 space-y-4 text-sm text-zinc-700">
-              <div className="space-y-1">
-                <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Nama Lengkap</span>
-                <span className="text-zinc-900 font-bold text-base block">{selectedStaffDetail.full_name}</span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Username</span>
-                  <span className="text-zinc-800 block">{selectedStaffDetail.username || "-"}</span>
-                </div>
-                <div className="space-y-1">
-                  <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Jabatan / Posisi</span>
-                  <span className="text-zinc-800 font-bold block">{selectedStaffDetail.position || "-"}</span>
-                </div>
-              </div>
-
-              <div className="border-t border-zinc-100 pt-3 grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Email Kantor</span>
-                  <span className="text-zinc-800 block items-center gap-1.5">
-                    <Mail size={14} className="text-zinc-400" />
-                    {selectedStaffDetail.email || "-"}
-                  </span>
-                </div>
-                <div className="space-y-1">
-                  <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Nomor Telepon</span>
-                  <span className="text-zinc-800 block items-center gap-1.5">
-                    <Phone size={14} className="text-zinc-400" />
-                    {selectedStaffDetail.phone_number || "-"}
-                  </span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Peran Sistem</span>
-                  <span className="text-zinc-800 block items-center gap-1.5">
-                    <ShieldCheck size={14} className="text-zinc-400" />
-                    {selectedStaffDetail.role?.name || "Pembimbing Perusahaan"}
-                  </span>
-                </div>
-                <div className="space-y-1">
-                  <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Status Akun</span>
-                  <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm font-bold bg-zinc-100 text-zinc-800 border border-zinc-200 mt-1">
-                    {selectedStaffDetail.is_active ? "Aktif" : "Non-aktif"}
-                  </span>
-                </div>
-              </div>
+            <div className="space-y-1">
+              <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Jabatan / Posisi</span>
+              <span className="text-zinc-800 font-bold block">{selectedStaffDetail?.position || "-"}</span>
             </div>
+          </div>
 
-            {/* Modal Footer */}
-            <div className="mt-6 flex justify-end pt-4 border-t border-zinc-100">
-              <Button 
-                variant="outline" 
-                size="sm" 
-                onClick={() => setSelectedStaffDetail(null)}
-                className="cursor-pointer"
-              >
-                Tutup
-              </Button>
+          <div className="border-t border-zinc-100 pt-3 grid grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Email Kantor</span>
+              <span className="text-zinc-800 block items-center gap-1.5">
+                <Mail size={14} className="text-zinc-400" />
+                {selectedStaffDetail?.email || "-"}
+              </span>
+            </div>
+            <div className="space-y-1">
+              <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Nomor Telepon</span>
+              <span className="text-zinc-800 block items-center gap-1.5">
+                <Phone size={14} className="text-zinc-400" />
+                {selectedStaffDetail?.phone_number || "-"}
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Peran Sistem</span>
+              <span className="text-zinc-800 block items-center gap-1.5">
+                <ShieldCheck size={14} className="text-zinc-400" />
+                {selectedStaffDetail?.role?.name || "Pembimbing Perusahaan"}
+              </span>
+            </div>
+            <div className="space-y-1">
+              <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Status Akun</span>
+              <Badge variant="neutral">{selectedStaffDetail?.is_active ? "Aktif" : "Non-aktif"}</Badge>
             </div>
           </div>
         </div>
-      )}
+
+        {/* Modal Footer */}
+        <div className="flex justify-end pt-4 border-t border-zinc-100">
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={() => setSelectedStaffDetail(null)}
+            className="cursor-pointer"
+          >
+            Tutup
+          </Button>
+        </div>
+      </Modal>
 
     </div>
   );

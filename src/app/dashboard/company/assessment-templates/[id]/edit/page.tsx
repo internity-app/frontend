@@ -8,6 +8,7 @@ import { useLayout } from "@/context/LayoutContext";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
+import Badge from "@/components/ui/Badge";
 import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { api } from "@/lib/api";
@@ -47,10 +48,10 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
 
   
   
-  const canRead = hasRole("Super Admin") || hasPermission("industry-assessments:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("industry-assessments:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("industry-assessments:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("industry-assessments:delete");
+  const canRead = hasRole("Super Admin") || hasPermission("company-assessment-templates:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("company-assessment-templates:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("company-assessment-templates:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("company-assessment-templates:delete");
 
   // Check Write Access
   useEffect(() => {
@@ -223,18 +224,14 @@ showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat memper
       {/* Main Form Card */}
       <form onSubmit={handleSubmit} className="bg-white p-6 rounded-lg border border-zinc-200 shadow-xs space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div>
-            <label className="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1.5">
-              Nama Template / Varian Posisi <span className="text-red-500">*</span>
-            </label>
-            <Input
-              value={templateName}
-              onChange={(e) => setTemplateName(e.target.value)}
-              placeholder="Contoh: Template Penilaian Posisi Web Developer"
-              required
-              className="bg-white"
-            />
-          </div>
+          <Input
+            label="Nama Template / Varian Posisi"
+            value={templateName}
+            onChange={(e) => setTemplateName(e.target.value)}
+            placeholder="Contoh: Template Penilaian Posisi Web Developer"
+            required
+            className="bg-white"
+          />
 
           {isSuperAdmin && (
             <Select
@@ -257,11 +254,9 @@ showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat memper
               <Layers size={16} className="text-blue-600" />
               Kriteria Aspek Industri & Bobot (%)
             </span>
-            <span className={`text-xs font-bold px-2.5 py-1 rounded border ${
-              totalWeight === 100 ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-red-50 text-red-700 border-red-200"
-            }`}>
+            <Badge variant={totalWeight === 100 ? "success" : "danger"}>
               Total Bobot: {totalWeight}% {totalWeight === 100 ? "✓ OK" : "(Wajib 100%)"}
-            </span>
+            </Badge>
           </div>
 
           <div className="space-y-3">
@@ -290,14 +285,15 @@ showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat memper
                   />
                   <span className="text-xs font-bold text-zinc-500">%</span>
                 </div>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-sm"
                   onClick={() => handleRemoveItem(idx)}
-                  className="p-1.5 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded transition cursor-pointer"
                   title="Hapus Kriteria"
                 >
                   <Trash2 size={16} />
-                </button>
+                </Button>
               </div>
             ))}
           </div>

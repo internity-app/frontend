@@ -1,11 +1,16 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 import Toast from "@/components/ui/Toast";
 import Select from "@/components/ui/Select";
 import Input from "@/components/ui/Input";
+import SearchInput from "@/components/ui/SearchInput";
+import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
+import Button from "@/components/ui/Button";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import { Loader2, 
   Award, 
   FileText, 
@@ -30,6 +35,14 @@ export default function CompanyCertificatesPage() {
   const canUpdate = isSuperAdmin || hasPermission("industry-certificates:update");
   const canDelete = isSuperAdmin || hasPermission("industry-certificates:delete");
   
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!authLoading && !canRead) {
+      router.push("/dashboard");
+    }
+  }, [authLoading, canRead, router]);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // States
@@ -64,13 +77,18 @@ export default function CompanyCertificatesPage() {
   const [certsRes, setCertsRes] = useState<any>({ data: [] });
   const [isLoadingCerts, setIsLoadingCerts] = useState(true);
 
+  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
+  const companyId = currentUser?.company_id || currentUser?.profile?.company_id || (currentUser as any)?.companySupervisor?.company_id;
+
   // 1. Placements list
   const fetchPlacements = async () => {
     try {
       setIsLoadingPlacements(true);
-      const res = await api.get("/v1/school/placements", {
-        params: { page: 1, per_page: 10, status: "Active" }
-      });
+      const params: Record<string, any> = { page: 1, per_page: 10, status: "Active" };
+      if (isCompanyUser && companyId) {
+        params.company_id = companyId;
+      }
+      const res = await api.get("/v1/school/placements", { params });
       setPlacementsRes({ data: res.data?.data?.data || res.data?.data || [] });
     } catch (err) {
       console.error(err);
@@ -89,6 +107,7 @@ export default function CompanyCertificatesPage() {
       setIsLoadingCerts(true);
       const params: Record<string, unknown> = { per_page: 10 };
       if (search.trim()) params.search = search.trim();
+      if (isCompanyUser && companyId) params.company_id = companyId;
       const res = await api.get("/v1/company/certificates", { params });
       setCertsRes({ data: res.data?.data?.data || res.data?.data || [] });
     } catch (err) {
@@ -102,26 +121,10 @@ export default function CompanyCertificatesPage() {
     fetchCertificates();
   }, [search]);
 
+  if (!authLoading && isCompanyUser && !companyId) return <MissingRelationAlert type="company" />;
+
   if (!canRead) {
-    
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
-  const companyId = currentUser?.company_id || currentUser?.profile?.company_id || (currentUser as any)?.companySupervisor?.company_id;
-
-  if (!authLoading && isCompanyUser && !companyId) {
     return (
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
-        <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <h3 className="text-base font-bold text-amber-800">Akun Belum Tertaut Perusahaan</h3>
-          <p className="text-sm text-amber-700 leading-relaxed">
-            Akun Anda tidak terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi pihak Hubin Sekolah untuk mendaftarkan instansi Anda dan menautkan akun Anda ke mitra industri terkait.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  return (
       <div className="p-8 text-center bg-white rounded-lg border border-zinc-200">
         <AlertCircle size={40} className="mx-auto text-red-500 mb-3" />
         <h3 className="font-bold text-zinc-950 text-lg">Akses Ditolak</h3>
@@ -289,6 +292,12 @@ export default function CompanyCertificatesPage() {
     }
   };
 
+  const isSchoolSupervisor = hasRole("Pembimbing Sekolah");
+  const supervisorId = currentUser?.profile?.school_supervisor_id || (currentUser as any)?.schoolSupervisor?.id;
+
+  if (!authLoading && isCompanyUser && !companyId) return <MissingRelationAlert type="company" />;
+  if (!authLoading && isSchoolSupervisor && !supervisorId) return <MissingRelationAlert type="supervisor" />;
+
   return (
     <div className="w-full space-y-6">
       <Toast
@@ -366,17 +375,12 @@ export default function CompanyCertificatesPage() {
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-zinc-600 mb-1">
-                  Tanggal Terbit Sertifikat (Optional)
-                </label>
-                <input
-                  type="date"
-                  value={issueDateInput}
-                  onChange={(e) => setIssueDateInput(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs md:text-sm text-zinc-900 focus:border-zinc-400 focus:outline-none transition"
-                />
-              </div>
+              <Input
+                label="Tanggal Terbit Sertifikat (Optional)"
+                type="date"
+                value={issueDateInput}
+                onChange={(e) => setIssueDateInput(e.target.value)}
+              />
             </div>
 
             {/* File PDF selector/Drag and Drop */}
@@ -416,31 +420,23 @@ export default function CompanyCertificatesPage() {
 
             {/* Buttons */}
             <div className="flex gap-2 pt-2">
-              <button
+              <Button
                 type="submit"
                 disabled={isUploadPending}
-                className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 disabled:opacity-40 text-white px-4 py-2.5 text-sm md:text-base font-bold transition shadow-sm cursor-pointer"
+                isLoading={isUploadPending}
+                className="flex-1"
               >
-                {isUploadPending ? (
-                  <>
-                    <Loader2 className="h-5 w-5 animate-spin" />
-                    Mengunggah...
-                  </>
-                ) : (
-                  <>
-                    <Upload size={18} />
-                    Unggah Sertifikat
-                  </>
-                )}
-              </button>
+                <Upload size={18} />
+                Unggah Sertifikat
+              </Button>
 
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 onClick={handleResetForm}
-                className="rounded-xl border border-zinc-200 hover:bg-zinc-50 text-zinc-700 px-4 py-2.5 text-sm font-semibold transition cursor-pointer"
               >
                 Reset
-              </button>
+              </Button>
             </div>
           </form>
         </div>
@@ -453,14 +449,11 @@ export default function CompanyCertificatesPage() {
               Sertifikat Industri Terdaftar
             </h2>
 
-            <div className="relative w-full sm:w-64">
-              <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-              <input
-                type="text"
+            <div className="w-full sm:w-64">
+              <SearchInput
                 placeholder="Cari siswa..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full rounded-xl border border-zinc-200 bg-white pl-9 pr-4 py-2 text-xs md:text-sm text-zinc-900 placeholder-zinc-400 focus:border-zinc-400 focus:outline-none transition"
+                onChange={(val) => setSearch(val)}
               />
             </div>
           </div>
@@ -476,35 +469,35 @@ export default function CompanyCertificatesPage() {
             </div>
           ) : (
             <div className="divide-y divide-zinc-100 overflow-x-auto p-4">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="bg-zinc-50 text-zinc-600 text-xs md:text-sm font-bold uppercase tracking-wider border-b border-zinc-100">
-                    <th className="p-3">Siswa</th>
-                    <th className="p-3">Nomor Sertifikat</th>
-                    <th className="p-3">Tanggal Terbit</th>
-                    <th className="p-3">Dokumen</th>
-                    <th className="p-3"></th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-100 text-sm md:text-base">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Siswa</TableHead>
+                    <TableHead>Nomor Sertifikat</TableHead>
+                    <TableHead>Tanggal Terbit</TableHead>
+                    <TableHead>Dokumen</TableHead>
+                    <TableHead></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {certificates.map((cert: any) => (
-                    <tr key={cert.id} className="hover:bg-zinc-50/50 transition">
-                      <td className="p-3">
+                    <TableRow key={cert.id}>
+                      <TableCell>
                         <p className="font-bold text-zinc-950">{cert.internship_placement?.student?.full_name}</p>
                         <p className="text-xs text-zinc-500">{cert.internship_placement?.student?.student_number}</p>
-                      </td>
-                      <td className="p-3">
+                      </TableCell>
+                      <TableCell>
                         <span className="font-mono text-xs md:text-sm bg-zinc-100 text-zinc-800 px-2 py-1 rounded">
                           {cert.certificate_number}
                         </span>
-                      </td>
-                      <td className="p-3 text-zinc-600">
+                      </TableCell>
+                      <TableCell className="text-zinc-600">
                         <span className="flex items-center gap-1 text-xs md:text-sm">
                           <Calendar size={14} className="text-zinc-400" />
                           {cert.issue_date}
                         </span>
-                      </td>
-                      <td className="p-3">
+                      </TableCell>
+                      <TableCell>
                         {cert.file_entry?.path && (
                           <a
                             href={getStorageUrl(cert.file_entry.path)}
@@ -516,20 +509,21 @@ export default function CompanyCertificatesPage() {
                             Lihat PDF
                           </a>
                         )}
-                      </td>
-                      <td className="p-3 text-right">
-                        <button
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
                           onClick={() => handleDelete(cert.id)}
-                          className="p-1.5 text-red-500 hover:text-red-800 hover:bg-red-50 rounded-lg transition cursor-pointer"
                           title="Hapus Sertifikat"
                         >
                           <Trash2 size={16} />
-                        </button>
-                      </td>
-                    </tr>
+                        </Button>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )}
         </div>

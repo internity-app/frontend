@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 
 export default function CreateSchoolAssessmentTemplatePage() {
-  const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
@@ -75,10 +75,22 @@ export default function CreateSchoolAssessmentTemplatePage() {
         setIsMajorsLoading(true);
         const res = await api.get("/v1/school/majors", { params: { per_page: 10 } });
         if (isMounted) {
-          setMajorsList(res.data?.data?.data || res.data?.data || []);
+          const list = res.data?.data?.data || res.data?.data || [];
+          setMajorsList(list);
+
+          // If the user is Kaprog, lock the major
+          if (hasRole("Kaprog/Kaprodi")) {
+            const userMajorName = (user?.profile as any)?.major_name;
+            const kaprogMajor = list.find(
+              (m: any) => m.name.toLowerCase() === userMajorName?.toLowerCase()
+            );
+            if (kaprogMajor) {
+              setSelectedMajorId(kaprogMajor.id.toString());
+            }
+          }
         }
       } catch (err) {
-console.error(err);
+        console.error(err);
       } finally {
         if (isMounted) {
           setIsMajorsLoading(false);
@@ -87,7 +99,7 @@ console.error(err);
     };
     fetchMajors();
     return () => { isMounted = false; };
-  }, [authLoading]);
+  }, [authLoading, user, hasRole]);
 
   const handleAddItem = () => {
     setItems(prev => [...prev, { aspect: "", weight: 10 }]);
@@ -175,28 +187,31 @@ showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat membua
       {/* Main Form Card */}
       <form onSubmit={handleSubmit} className="bg-white p-6 rounded-lg border border-zinc-200 shadow-xs space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div>
-            <label className="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1.5">
-              Nama Template <span className="text-red-500">*</span>
-            </label>
-            <Input
-              value={templateName}
-              onChange={(e) => setTemplateName(e.target.value)}
-              placeholder="Contoh: Format Nilai Sidang SIJA"
-              required
-              className="bg-white"
-            />
-          </div>
+          <Input
+            label="Nama Template"
+            value={templateName}
+            onChange={(e) => setTemplateName(e.target.value)}
+            placeholder="Contoh: Format Nilai Sidang SIJA"
+            required
+            className="bg-white"
+          />
 
           <div>
             <Select
               label="Program Keahlian (Jurusan)"
               value={selectedMajorId}
               onChange={(e) => setSelectedMajorId(e.target.value)}
-              options={[
-                { value: "", label: "-- Umum / Semua Jurusan --" },
-                ...majorsList.map((m: any) => ({ value: m.id.toString(), label: `${m.name} (${m.code})` }))
-              ]}
+              disabled={hasRole("Kaprog/Kaprodi")}
+              options={
+                hasRole("Kaprog/Kaprodi") && selectedMajorId
+                  ? majorsList
+                      .filter((m: any) => m.id.toString() === selectedMajorId)
+                      .map((m: any) => ({ value: m.id.toString(), label: `${m.name} (${m.code})` }))
+                  : [
+                      { value: "", label: "-- Umum / Semua Jurusan --" },
+                      ...majorsList.map((m: any) => ({ value: m.id.toString(), label: `${m.name} (${m.code})` }))
+                    ]
+              }
             />
           </div>
         </div>
@@ -241,14 +256,15 @@ showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat membua
                   />
                   <span className="text-xs font-bold text-zinc-500">%</span>
                 </div>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon"
                   onClick={() => handleRemoveItem(idx)}
-                  className="p-1.5 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded transition cursor-pointer"
                   title="Hapus Kriteria"
                 >
                   <Trash2 size={16} />
-                </button>
+                </Button>
               </div>
             ))}
           </div>

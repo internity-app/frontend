@@ -9,6 +9,7 @@ import Toast from "@/components/ui/Toast";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import SubpageHeader from "@/components/ui/SubpageHeader";
+import Badge from "@/components/ui/Badge";
 import { api } from "@/lib/api";
 import { 
   Table, 
@@ -234,9 +235,7 @@ export default function ClassDetailPage() {
 
             <div className="space-y-1 pt-3">
               <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider block">Tingkat Pendidikan</span>
-              <span className="inline-flex items-center gap-1 rounded bg-zinc-100 border border-zinc-200 px-2.5 py-0.5 text-sm font-bold text-zinc-800 uppercase tracking-wide">
-                Kelas {targetClass.level}
-              </span>
+              <Badge variant="neutral">Kelas {targetClass.level}</Badge>
             </div>
 
             <div className="space-y-1 pt-3">
@@ -347,13 +346,9 @@ export default function ClassDetailPage() {
                           </TableCell>
                           <TableCell className="text-center w-24">
                             {student.status === "placed" || student.status === "pkl" ? (
-                              <span className="inline-flex items-center gap-1 rounded bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-xs font-bold text-emerald-700 uppercase tracking-wide">
-                                Aktif PKL
-                              </span>
+                              <Badge variant="success">Aktif PKL</Badge>
                             ) : (
-                              <span className="inline-flex items-center gap-1 rounded bg-amber-50 border border-amber-200 px-2 py-0.5 text-xs font-bold text-amber-700 uppercase tracking-wide">
-                                Belum PKL
-                              </span>
+                              <Badge variant="warning">Belum PKL</Badge>
                             )}
                           </TableCell>
                         </TableRow>

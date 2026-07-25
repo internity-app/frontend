@@ -26,7 +26,7 @@ export default function EditSchoolAssessmentTemplatePage({ params }: { params: P
   const resolvedParams = use(params);
   const templateId = Number(resolvedParams.id);
 
-  const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
@@ -218,28 +218,31 @@ showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat memper
       {/* Main Form Card */}
       <form onSubmit={handleSubmit} className="bg-white p-6 rounded-lg border border-zinc-200 shadow-xs space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div>
-            <label className="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1.5">
-              Nama Template <span className="text-red-500">*</span>
-            </label>
-            <Input
-              value={templateName}
-              onChange={(e) => setTemplateName(e.target.value)}
-              placeholder="Contoh: Format Nilai Sidang SIJA"
-              required
-              className="bg-white"
-            />
-          </div>
+          <Input
+            label="Nama Template"
+            value={templateName}
+            onChange={(e) => setTemplateName(e.target.value)}
+            placeholder="Contoh: Format Nilai Sidang SIJA"
+            required
+            className="bg-white"
+          />
 
           <div>
             <Select
               label="Program Keahlian (Jurusan)"
               value={selectedMajorId}
               onChange={(e) => setSelectedMajorId(e.target.value)}
-              options={[
-                { value: "", label: "-- Umum / Semua Jurusan --" },
-                ...majorsList.map((m: any) => ({ value: m.id.toString(), label: `${m.name} (${m.code})` }))
-              ]}
+              disabled={hasRole("Kaprog/Kaprodi")}
+              options={
+                hasRole("Kaprog/Kaprodi") && selectedMajorId
+                  ? majorsList
+                      .filter((m: any) => m.id.toString() === selectedMajorId)
+                      .map((m: any) => ({ value: m.id.toString(), label: `${m.name} (${m.code})` }))
+                  : [
+                      { value: "", label: "-- Umum / Semua Jurusan --" },
+                      ...majorsList.map((m: any) => ({ value: m.id.toString(), label: `${m.name} (${m.code})` }))
+                    ]
+              }
             />
           </div>
         </div>
@@ -284,14 +287,15 @@ showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat memper
                   />
                   <span className="text-xs font-bold text-zinc-500">%</span>
                 </div>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon"
                   onClick={() => handleRemoveItem(idx)}
-                  className="p-1.5 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded transition cursor-pointer"
                   title="Hapus Kriteria"
                 >
                   <Trash2 size={16} />
-                </button>
+                </Button>
               </div>
             ))}
           </div>

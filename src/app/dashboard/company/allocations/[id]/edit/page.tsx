@@ -5,12 +5,8 @@ import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
-import Input from "@/components/ui/Input";
-import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
 import Toast from "@/components/ui/Toast";
-import SubpageHeader from "@/components/ui/SubpageHeader";
 import { api } from "@/lib/api";
 import { ArrowLeft, Save, UserCheck, Calendar, ShieldAlert, MapPin, User, Clock, AlertCircle } from "lucide-react";
 
@@ -103,9 +99,16 @@ export default function EditAllocationPage() {
         }
 
         setPlacement(data);
-        setBranchId(data.company_branch_id ? data.company_branch_id.toString() : "");
-        setSupervisorId(data.company_supervisor_id ? data.company_supervisor_id.toString() : "");
-        setScheduleId(data.default_work_schedule_id ? data.default_work_schedule_id.toString() : "");
+
+        // The current API may return either foreign keys or nested relations.
+        // Support both shapes until the PlacementResource exposes all allocation IDs.
+        const resolvedBranchId = data.company_branch_id ?? data.company_branch?.id;
+        const resolvedSupervisorId = data.company_supervisor_id ?? data.company_supervisor?.id;
+        const resolvedScheduleId = data.default_work_schedule_id ?? data.default_work_schedule?.id;
+
+        setBranchId(resolvedBranchId ? String(resolvedBranchId) : "");
+        setSupervisorId(resolvedSupervisorId ? String(resolvedSupervisorId) : "");
+        setScheduleId(resolvedScheduleId ? String(resolvedScheduleId) : "");
       } catch (err) {
         console.error("Gagal memuat detail penempatan:", err);
         showToast("Error", "Gagal memuat data penempatan siswa.", "error");
@@ -289,12 +292,9 @@ export default function EditAllocationPage() {
             Halaman ini membutuhkan ID Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
           </p>
           <div className="pt-2">
-            <button
-              onClick={() => router.push("/dashboard/companies")}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-red-600 text-white font-bold text-xs hover:bg-red-700 transition cursor-pointer"
-            >
+            <Button variant="danger" size="sm" onClick={() => router.push("/dashboard/companies")}>
               Kembali ke Kelola Perusahaan
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -320,13 +320,10 @@ export default function EditAllocationPage() {
 
       {/* Back button */}
       <div>
-        <button
-          onClick={() => router.push(isSchoolManagement ? `/dashboard/company/allocations?company_id=${companyId}` : "/dashboard/company/allocations")}
-          className="inline-flex items-center gap-1 text-sm font-semibold text-zinc-600 hover:text-zinc-950 transition cursor-pointer"
-        >
+        <Button variant="ghost" size="sm" onClick={() => router.push(isSchoolManagement ? `/dashboard/company/allocations?company_id=${companyId}` : "/dashboard/company/allocations")}>
           <ArrowLeft size={16} />
           Kembali ke Daftar Alokasi
-        </button>
+        </Button>
       </div>
 
       {/* Student Details Card (Readonly) */}
@@ -377,69 +374,43 @@ export default function EditAllocationPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             
             {/* Branch Selection */}
-            <div className="space-y-1.5 w-full">
-              <label htmlFor="branchId" className="block text-sm font-semibold uppercase tracking-wider text-zinc-600">
-                Pilih Kantor Cabang Penugasan
-              </label>
-              <select
-                id="branchId"
-                value={branchId}
-                onChange={(e) => setBranchId(e.target.value)}
-                className="block w-full rounded-lg border border-zinc-200 bg-zinc-50 pl-3.5 pr-3.5 py-2 text-sm text-zinc-900 outline-none transition focus:border-zinc-500 focus:bg-white"
-                required
-              >
-                <option value="">-- Pilih Kantor Cabang --</option>
-                {branches.map((b: any) => (
-                  <option key={b.id} value={b.id}>{b.name}</option>
-                ))}
-              </select>
-            </div>
+            <Select
+              id="branchId"
+              label="Pilih Kantor Cabang Penugasan"
+              value={branchId}
+              onChange={(e) => setBranchId(e.target.value)}
+              options={[{ value: "", label: "-- Pilih Kantor Cabang --" }, ...branches.map((b: any) => ({ value: b.id, label: b.name }))]}
+              required
+            />
 
             {/* Supervisor Selection */}
-            <div className="space-y-1.5 w-full">
-              <label htmlFor="supervisorId" className="block text-sm font-semibold uppercase tracking-wider text-zinc-600">
-                Pilih Pembimbing Lapangan (Staf Industri)
-              </label>
-              <select
-                id="supervisorId"
-                value={supervisorId}
-                onChange={(e) => setSupervisorId(e.target.value)}
-                className="block w-full rounded-lg border border-zinc-200 bg-zinc-50 pl-3.5 pr-3.5 py-2 text-sm text-zinc-900 outline-none transition focus:border-zinc-500 focus:bg-white"
-                required
-              >
-                <option value="">-- Pilih Pembimbing Lapangan --</option>
-                {supervisors.map((s: any) => (
-                  <option key={s.id} value={s.id}>{s.full_name} ({s.position || "Staff"})</option>
-                ))}
-              </select>
-            </div>
+            <Select
+              id="supervisorId"
+              label="Pilih Pembimbing Lapangan (Staf Industri)"
+              value={supervisorId}
+              onChange={(e) => setSupervisorId(e.target.value)}
+              options={[{ value: "", label: "-- Pilih Pembimbing Lapangan --" }, ...supervisors.map((s: any) => ({ value: s.id, label: `${s.full_name} (${s.position || "Staff"})` }))]}
+              required
+            />
 
             {/* Work Schedule Selection */}
-            <div className="sm:col-span-2 space-y-1.5 w-full">
-              <label htmlFor="scheduleId" className="block text-sm font-semibold uppercase tracking-wider text-zinc-600">
-                Pilih Shift / Jadwal Kerja
-              </label>
-              <select
+            <div className="sm:col-span-2">
+              <Select
                 id="scheduleId"
+                label="Pilih Shift / Jadwal Kerja"
                 value={scheduleId}
                 onChange={(e) => setScheduleId(e.target.value)}
-                className="block w-full rounded-lg border border-zinc-200 bg-zinc-50 pl-3.5 pr-3.5 py-2 text-sm text-zinc-900 outline-none transition focus:border-zinc-500 focus:bg-white disabled:opacity-60 disabled:cursor-not-allowed"
+                options={[
+                  { value: "", label: !branchId ? "-- Pilih kantor cabang terlebih dahulu --" : "-- Pilih Shift Kerja --" },
+                  ...filteredSchedules.map((s: any) => {
+                    const checkInTime = s.check_in_start ? s.check_in_start.substring(0, 5) : "";
+                    const checkOutTime = s.check_out_end ? s.check_out_end.substring(0, 5) : "";
+                    return { value: s.id, label: `${s.name} (${checkInTime} - ${checkOutTime})` };
+                  })
+                ]}
                 required
                 disabled={!branchId}
-              >
-                <option value="">
-                  {!branchId ? "-- Pilih kantor cabang terlebih dahulu --" : "-- Pilih Shift Kerja --"}
-                </option>
-                {filteredSchedules.map((s: any) => {
-                  const checkInTime = s.check_in_start ? s.check_in_start.substring(0, 5) : "";
-                  const checkOutTime = s.check_out_end ? s.check_out_end.substring(0, 5) : "";
-                  return (
-                    <option key={s.id} value={s.id}>
-                      {s.name} ({checkInTime} - {checkOutTime})
-                    </option>
-                  );
-                })}
-              </select>
+              />
             </div>
 
           </div>

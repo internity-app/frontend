@@ -13,9 +13,11 @@ import { WeeklyVerifyModal } from "./_components/WeeklyVerifyModal";
 // Import UI components
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
+import Badge from "@/components/ui/Badge";
 import Select from "@/components/ui/Select";
 import Toast from "@/components/ui/Toast";
 import SearchInput from "@/components/ui/SearchInput";
+import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
 import { 
   Table, 
   TableHeader, 
@@ -80,11 +82,11 @@ export default function ValidateWeeklyPage() {
   }, [setHeaderTitle]);
 
   // Roles & Permissions check
-  const isSchoolUser = hasRole("Pembimbing Sekolah") || hasRole("Wali Kelas") || hasRole("Kaprog/Kaprodi") || hasRole("Hubin") || hasRole("Kepala Sekolah") || hasRole("Super Admin");
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
   const isSuperAdmin = hasRole("Super Admin");
-  const canRead = isSuperAdmin || hasPermission("weekly-approvals:read") || hasRole("Pembimbing Sekolah") || hasRole("Wali Kelas") || hasRole("Kaprog/Kaprodi") || hasRole("Hubin") || hasRole("Kepala Sekolah") || hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
-  const canValidate = isSuperAdmin || hasPermission("weekly-approvals:update") || hasPermission("weekly-approvals:create") || hasRole("Pembimbing Sekolah") || hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
+  const isSchoolUser = hasRole("Pembimbing Sekolah") || hasRole("Wali Kelas") || hasRole("Kaprog/Kaprodi") || hasRole("Hubin") || hasRole("Kepala Sekolah") || isSuperAdmin;
+  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
+  const canRead = isSuperAdmin || hasPermission("weekly-approvals:read");
+  const canValidate = isSuperAdmin || hasPermission("weekly-approvals:update");
   const hasReadPermission = canRead;
 
   useEffect(() => {
@@ -255,21 +257,23 @@ export default function ValidateWeeklyPage() {
     let list = enrichedApprovals;
 
     // 1. Kaprog scope: only own major name
-    if (hasRole("Kaprog/Kaprodi") && user?.profile?.major_name) {
+    if (user?.profile?.type === "Guru" && hasRole("Kaprog/Kaprodi") && user?.profile?.major_name) {
       list = list.filter((app: any) => app.placement?.student?.class?.major?.name === user?.profile?.major_name);
     }
     
     // 2. Pembimbing Sekolah (Guru) scope: only my assigned students
-    if (hasRole("Pembimbing Sekolah") && user?.profile?.id) {
-      const teacherId = user.profile.id;
-      list = list.filter((app: any) => app.placement?.school_supervisor_id === teacherId || app.placement?.school_supervisor?.id === teacherId);
+    if (user?.profile?.type === "Guru" && !hasRole("Kaprog/Kaprodi")) {
+      list = list.filter((app: any) => 
+        app.placement?.school_supervisor?.user_id === user?.id
+      );
     }
 
     // 3. Pembimbing Perusahaan scope: only my branches if any
-    if (hasRole("Pembimbing Perusahaan") && (user as any)?.companySupervisor?.id) {
+    if (user?.profile?.type === "Mitra Perusahaan") {
       // Pembimbing Perusahaan typically sees placements they manage
-      const supervisorId = (user as any).companySupervisor.id;
-      list = list.filter((app: any) => app.placement?.company_supervisor_id === supervisorId || app.placement?.company_contact_id === supervisorId);
+      list = list.filter((app: any) => 
+        app.placement?.company_supervisor?.user_id === user?.id
+      );
     }
 
     return list;
@@ -322,35 +326,25 @@ export default function ValidateWeeklyPage() {
       case "Approved":
       case "approved":
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-sm font-bold text-emerald-700 uppercase tracking-wide">
-            <CheckCircle2 size={12} className="text-emerald-600" /> Disetujui
-          </span>
+        <Badge variant="success"><CheckCircle2 size={12} /> Disetujui</Badge>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-sm font-bold text-blue-700 uppercase tracking-wide">
-            <Clock size={12} className="text-blue-500 animate-pulse" /> Pending
-          </span>
+        <Badge variant="neutral"><Clock size={12} /> Pending</Badge>
         );
     }
   };
 
-  
   const companyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
+  const isSchoolSupervisor = hasRole("Pembimbing Sekolah");
+  const supervisorId = user?.profile?.school_supervisor_id || (user as any)?.schoolSupervisor?.id;
+  const classId = user?.profile?.class_id || (user as any)?.teacherClass?.id;
+  const majorId = user?.profile?.major_id || (user as any)?.headOfMajor?.id;
 
-  if (!authLoading && isCompanyUser && !companyId) {
-    return (
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
-        <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <h3 className="text-base font-bold text-amber-800">Akun Belum Tertaut Perusahaan</h3>
-          <p className="text-sm text-amber-700 leading-relaxed">
-            Akun Anda tidak terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi pihak Hubin Sekolah untuk mendaftarkan instansi Anda dan menautkan akun Anda ke mitra industri terkait.
-          </p>
-        </div>
-      </div>
-    );
-  }
+  if (!authLoading && isCompanyUser && !companyId) return <MissingRelationAlert type="company" />;
+  if (!authLoading && isSchoolSupervisor && !supervisorId) return <MissingRelationAlert type="supervisor" />;
+  if (!authLoading && isWaliKelas && !classId) return <MissingRelationAlert type="class" />;
+  if (!authLoading && isKaprog && !majorId) return <MissingRelationAlert type="major" />;
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
@@ -392,63 +386,59 @@ export default function ValidateWeeklyPage() {
         {/* Competensi Keahlian */}
         <div className="space-y-1.5">
           <label className="text-sm font-semibold text-zinc-700 block">Jurusan</label>
-          <select
+          <Select
             value={selectedMajorId}
             onChange={(e) => {
               setSelectedMajorId(e.target.value);
               setSelectedClassId("");
             }}
             disabled={hasRole("Kaprog/Kaprodi")}
-            className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900 cursor-pointer disabled:bg-zinc-50 disabled:text-zinc-400 disabled:cursor-not-allowed font-semibold"
-          >
-            <option value="">Semua Jurusan</option>
-            {allMajors.map((m: any) => (
-              <option key={m.id} value={m.id}>{m.name}</option>
-            ))}
-          </select>
+            options={[
+              { value: "", label: "Semua Jurusan" },
+              ...allMajors.map((m: any) => ({ value: m.id.toString(), label: m.name }))
+            ]}
+          />
         </div>
 
         {/* Rombel Kelas */}
         <div className="space-y-1.5">
           <label className="text-sm font-semibold text-zinc-700 block">Kelas</label>
-          <select
+          <Select
             value={selectedClassId}
             onChange={(e) => setSelectedClassId(e.target.value)}
-            className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900 cursor-pointer font-semibold"
-          >
-            <option value="">Semua Kelas</option>
-            {filteredClassesList.map((c: any) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
-          </select>
+            options={[
+              { value: "", label: "Semua Kelas" },
+              ...filteredClassesList.map((c: any) => ({ value: c.id.toString(), label: c.name }))
+            ]}
+          />
         </div>
 
         {/* School Status */}
         <div className="space-y-1.5">
           <label className="text-sm font-semibold text-zinc-700 block">Validasi Sekolah</label>
-          <select
+          <Select
             value={schoolStatus}
             onChange={(e) => setSchoolStatus(e.target.value)}
-            className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900 cursor-pointer font-semibold"
-          >
-            <option value="">Semua</option>
-            <option value="pending">Pending</option>
-            <option value="approved">Disetujui</option>
-          </select>
+            options={[
+              { value: "", label: "Semua" },
+              { value: "pending", label: "Pending" },
+              { value: "approved", label: "Disetujui" }
+            ]}
+          />
         </div>
 
         {/* Company Status */}
         <div className="space-y-1.5">
           <label className="text-sm font-semibold text-zinc-700 block">Validasi Industri</label>
-          <select
+          <Select
             value={companyStatus}
             onChange={(e) => setCompanyStatus(e.target.value)}
-            className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900 cursor-pointer font-semibold"
-          >
-            <option value="">Semua</option>
-            <option value="pending">Pending</option>
-            <option value="approved">Disetujui</option>
-          </select>
+            options={[
+              { value: "", label: "Semua" },
+              { value: "pending", label: "Pending" },
+              { value: "approved", label: "Disetujui" }
+            ]}
+          />
         </div>
 
       </div>
@@ -529,23 +519,25 @@ export default function ValidateWeeklyPage() {
                       </TableCell>
                       <TableCell className="text-right w-24">
                         <div className="flex justify-end items-center gap-2">
-                          <button
+                          <Button
+                            variant="outline"
+                            size="sm"
                             onClick={() => handleOpenDetail(app)}
-                            className="px-2.5 py-1.5 rounded border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 hover:text-zinc-900 transition cursor-pointer font-bold text-sm flex items-center gap-1"
                             title="Lihat Detail Jurnal & Absensi Mingguan"
                           >
                             <Eye size={14} />
                             <span>Detail</span>
-                          </button>
+                          </Button>
                           
                           {canValidate && (
-                            <button
+                            <Button
+                              variant="solid"
+                              size="sm"
                               onClick={() => handleOpenVerify(app)}
-                              className="px-3 py-1.5 rounded border border-zinc-950 bg-zinc-950 text-white hover:bg-zinc-800 transition cursor-pointer font-bold text-sm flex items-center gap-1"
                             >
                               <PenTool size={14} />
                               <span>Validasi</span>
-                            </button>
+                            </Button>
                           )}
                         </div>
                       </TableCell>

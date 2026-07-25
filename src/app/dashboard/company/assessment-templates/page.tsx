@@ -6,6 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 
 import Button from "@/components/ui/Button";
+import Badge from "@/components/ui/Badge";
 import Select from "@/components/ui/Select";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
@@ -71,12 +72,14 @@ export default function CompanyAssessmentTemplatesPage() {
 
   // Check Permissions & Roles
   const isSuperAdmin = hasRole("Super Admin");
-  const canRead = isSuperAdmin || hasPermission("industry-assessments:read");
-  const canCreate = isSuperAdmin || hasPermission("industry-assessments:create");
-  const canUpdate = isSuperAdmin || hasPermission("industry-assessments:update");
-  const canDelete = isSuperAdmin || hasPermission("industry-assessments:delete");
+  const canRead = isSuperAdmin || hasPermission("company-assessment-templates:read");
+  const canCreate = isSuperAdmin || hasPermission("company-assessment-templates:create");
+  const canUpdate = isSuperAdmin || hasPermission("company-assessment-templates:update");
+  const canDelete = isSuperAdmin || hasPermission("company-assessment-templates:delete");
+  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
+  const userCompanyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
 
-  const companyId = isSuperAdmin ? undefined : (user?.company_id || undefined);
+  const companyId = isSuperAdmin ? undefined : (userCompanyId || undefined);
 
   const [templatesRes, setTemplatesRes] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -150,12 +153,7 @@ export default function CompanyAssessmentTemplatesPage() {
     );
   };
 
-  if (!canRead) {
-    
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
-  const companyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
-
-  if (!authLoading && isCompanyUser && !companyId) {
+  if (!authLoading && isCompanyUser && !userCompanyId) {
     return (
       <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
         <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
@@ -169,7 +167,8 @@ export default function CompanyAssessmentTemplatesPage() {
     );
   }
 
-  return (
+  if (!canRead) {
+    return (
       <div className="p-8 text-center bg-white rounded-lg border border-zinc-200">
         <AlertCircle size={40} className="mx-auto text-red-500 mb-3" />
         <h3 className="font-bold text-zinc-950 text-lg">Akses Ditolak</h3>
@@ -243,15 +242,15 @@ export default function CompanyAssessmentTemplatesPage() {
           />
 
           <div>
-            <select
-              value={perPage}
+            <Select
+              value={String(perPage)}
               onChange={(e) => { setPerPage(parseInt(e.target.value)); setPage(1); }}
-              className="rounded-md border w-full border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-700 outline-none focus:border-zinc-500 transition cursor-pointer font-medium"
-            >
-              <option value={10}>10 per halaman</option>
-              <option value={25}>25 per halaman</option>
-              <option value={50}>50 per halaman</option>
-            </select>
+              options={[
+                { value: "10", label: "10 per halaman" },
+                { value: "25", label: "25 per halaman" },
+                { value: "50", label: "50 per halaman" }
+              ]}
+            />
           </div>
         </div>
       </div>
@@ -291,7 +290,6 @@ export default function CompanyAssessmentTemplatesPage() {
                       </div>
                       <div>
                         <span>{tpl.name}</span>
-                        <span className="block text-[11px] font-normal text-zinc-500">ID Template: #{tpl.id}</span>
                       </div>
                     </div>
                   </TableCell>
@@ -304,9 +302,7 @@ export default function CompanyAssessmentTemplatesPage() {
                     {tpl.items?.length || 0} Kriteria Aspek
                   </TableCell>
                   <TableCell className="text-xs font-bold text-emerald-700">
-                    <span className="inline-flex items-center gap-1 rounded bg-emerald-50 px-2 py-0.5 border border-emerald-200">
-                      <Percent size={12} /> 100%
-                    </span>
+                    <Badge variant="success"><Percent size={12} /> 100%</Badge>
                   </TableCell>
                   <TableCell className="text-xs">
                     <div className="flex items-center justify-end gap-2">

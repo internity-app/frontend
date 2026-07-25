@@ -6,23 +6,29 @@ import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import Button from "@/components/ui/Button";
-import Input from "@/components/ui/Input";
-import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Toast from "@/components/ui/Toast";
-import { Calendar as CalendarIcon, 
+import Badge from "@/components/ui/Badge";
+import AlertModal from "@/components/ui/AlertModal";
+import SubpageHeader from "@/components/ui/SubpageHeader";
+import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
+import { 
+  Calendar as CalendarIcon, 
   Plus, 
-  AlertTriangle,
-  MapPin,
-  User,
-  Trash2,
-  ChevronLeft,
-  ChevronRight,
-  Sparkles,
-  CalendarDays,
-  FileText,
-  Sliders, ShieldAlert } from "lucide-react";
+  AlertTriangle, 
+  MapPin, 
+  Trash2, 
+  Edit2,
+  ChevronLeft, 
+  ChevronRight, 
+  Sparkles, 
+  CalendarDays, 
+  FileText, 
+  ShieldAlert,
+  ListFilter,
+  CheckCircle2
+} from "lucide-react";
 
 // Sub-components & hooks imports
 import { useScheduleOverrideState } from "./hooks/useScheduleOverrideState";
@@ -44,28 +50,34 @@ export default function CompanySchedulesPage() {
   const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
-    : (user?.profile?.company_id as number | undefined);
+    : (user?.profile?.company_id as number | undefined || (user as any)?.company_id);
 
-  // Utilize our newly structured custom state hook
+  // Utilize custom state hook
   const {
     selectedPlacementId, setSelectedPlacementId,
     selectedBranchId, setSelectedBranchId,
+    activeTab, setActiveTab,
     isStudentModalOpen, setIsStudentModalOpen,
     isBranchModalOpen, setIsBranchModalOpen,
+    deleteConfirmModal, setDeleteConfirmModal,
     scheduleDate, setScheduleDate,
     selectedWorkScheduleId, setSelectedWorkScheduleId,
     notes, setNotes,
+    editingOverrideId, setEditingOverrideId,
     branchStartDate, setBranchStartDate,
     branchEndDate, setBranchEndDate,
     overrideType, setOverrideType,
     branchNotes, setBranchNotes,
     isSavingOverride, setIsSavingOverride,
+    isDeletingOverride, setIsDeletingOverride,
     currentYear, setCurrentYear,
     currentMonth, setCurrentMonth,
     selectedDateStr, setSelectedDateStr,
     branchOverrides, setBranchOverrides,
     studentOverrides, setStudentOverrides,
+    fetchBranchOverrides,
     toast, setToast,
+    nationalHolidays,
     showToast
   } = useScheduleOverrideState(companyId);
 
@@ -83,19 +95,16 @@ export default function CompanySchedulesPage() {
     }
   }, [authLoading, isAuthorized, router]);
 
-  // Sync title
+  // Sync header title
   useEffect(() => {
     setHeaderTitle("Kalender & Libur Cabang");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  // ==========================================
-  //  MANUAL FETCHING STATE
-  // ==========================================
+  // Manual Fetching States
   const [allocationsResult, setAllocationsResult] = useState<any>({ data: [] });
   const [branches, setBranches] = useState<any[]>([]);
   const [workSchedules, setWorkSchedules] = useState<any[]>([]);
-  const [nationalHolidays, setNationalHolidays] = useState<any[]>([]);
 
   // 1. Fetch Placements & Branches
   useEffect(() => {
@@ -106,7 +115,7 @@ export default function CompanySchedulesPage() {
       try {
         const [allocRes, branchesRes] = await Promise.all([
           api.get("/v1/company/allocations", { params: { page: 1, status: "Active", company_id: companyId } }),
-          api.get("/v1/company/branches", { params: { per_page: 10, company_id: companyId } })
+          api.get("/v1/company/branches", { params: { per_page: 100, company_id: companyId } })
         ]);
 
         if (!isMounted) return;
@@ -135,7 +144,7 @@ export default function CompanySchedulesPage() {
     const fetchWorkSchedules = async () => {
       try {
         const res = await api.get("/v1/company/work-schedules", {
-          params: { per_page: 10, company_branch_id: Number(selectedBranchId) }
+          params: { per_page: 50, company_branch_id: Number(selectedBranchId) }
         });
         if (isMounted) {
           setWorkSchedules(res.data?.data || res.data || []);
@@ -149,32 +158,13 @@ export default function CompanySchedulesPage() {
     return () => { isMounted = false; };
   }, [selectedBranchId]);
 
-  // 3. Fetch National Holidays when currentYear changes
-  useEffect(() => {
-    let isMounted = true;
-    const fetchHolidays = async () => {
-      try {
-        const res = await fetch(`https://tanggalmerah.upset.dev/api/holidays?year=${currentYear}`);
-        const data = await res.json();
-        if (isMounted) {
-          setNationalHolidays(data.success ? data.data : []);
-        }
-      } catch (e) {
-        console.error("Gagal memuat libur nasional:", e);
-      }
-    };
-
-    fetchHolidays();
-    return () => { isMounted = false; };
-  }, [currentYear]);
-
   const activePlacements = allocationsResult?.data || [];
 
   const selectedPlacement = useMemo(() => {
     return activePlacements.find((p: any) => String(p.id) === selectedPlacementId);
   }, [activePlacements, selectedPlacementId]);
 
-  // Automatically lock branch view if student is selected
+  // Lock branch view if student is selected
   useEffect(() => {
     if (selectedPlacement) {
       const branchId = selectedPlacement.company_branch_id || selectedPlacement.company_branch?.id;
@@ -188,17 +178,8 @@ export default function CompanySchedulesPage() {
     return branches.find((b: any) => String(b.id) === selectedBranchId);
   }, [branches, selectedBranchId]);
 
-  const holidayMap = useMemo(() => {
-    const map = new Map<string, any>();
-    nationalHolidays.forEach((h: any) => {
-      map.set(h.date, h);
-    });
-    return map;
-  }, [nationalHolidays]);
-
-  // Submit student override to backend and local storage cache
+  // Submit student override
   const isSavingOverrideRef = useRef(false);
-
   const handleStudentOverrideSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSavingOverrideRef.current) return;
@@ -223,7 +204,6 @@ export default function CompanySchedulesPage() {
       const selectedSchedule = workSchedules.find((s: any) => String(s.id) === selectedWorkScheduleId);
       const studentName = selectedPlacement?.student?.full_name || "Siswa";
 
-      // Save to local cache
       const newOverride = {
         id: Date.now(),
         internship_placement_id: Number(selectedPlacementId),
@@ -233,11 +213,7 @@ export default function CompanySchedulesPage() {
         notes: notes.trim()
       };
 
-      const updated = [newOverride, ...studentOverrides.filter(o => !(o.internship_placement_id === Number(selectedPlacementId) && o.schedule_date === scheduleDate))];
-      setStudentOverrides(updated);
-      if (typeof window !== "undefined") {
-        localStorage.setItem(`student_overrides_${companyId}`, JSON.stringify(updated));
-      }
+      setStudentOverrides(prev => [newOverride, ...prev.filter(o => !(o.internship_placement_id === Number(selectedPlacementId) && o.schedule_date === scheduleDate))]);
 
       showToast("Sukses", `Jadwal harian siswa ${studentName} berhasil di-override.`, "success");
       setIsStudentModalOpen(false);
@@ -253,101 +229,130 @@ export default function CompanySchedulesPage() {
     }
   };
 
-  // Submit branch override to local storage cache
-  const handleBranchOverrideSubmit = (e: React.FormEvent) => {
+  // Open edit modal for branch override
+  const openEditBranchModal = (ovr: any) => {
+    setEditingOverrideId(ovr.id);
+    setSelectedBranchId(String(ovr.company_branch_id));
+    setBranchStartDate(ovr.start_date ? ovr.start_date.split("T")[0] : "");
+    setBranchEndDate(ovr.end_date ? ovr.end_date.split("T")[0] : "");
+    setOverrideType(ovr.override_type || "Holiday");
+    setBranchNotes(ovr.description || ovr.notes || "");
+    setIsBranchModalOpen(true);
+  };
+
+  // Submit branch override to Backend REST API (Create or Update)
+  const handleBranchOverrideSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSavingOverrideRef.current) return;
+    isSavingOverrideRef.current = true;
+    setIsSavingOverride(true);
+
     if (!selectedBranchId || !branchStartDate || !branchEndDate || !overrideType) {
       showToast("Gagal", "Silakan isi semua data wajib.", "error");
+      isSavingOverrideRef.current = false;
+      setIsSavingOverride(false);
       return;
     }
 
     if (new Date(branchStartDate) > new Date(branchEndDate)) {
       showToast("Kesalahan Tanggal", "Tanggal mulai harus sebelum atau sama dengan tanggal selesai.", "error");
+      isSavingOverrideRef.current = false;
+      setIsSavingOverride(false);
       return;
     }
 
-    const newOverride = {
-      id: Date.now(),
-      company_branch_id: Number(selectedBranchId),
-      branch_name: targetBranch?.name || "Cabang Utama",
-      start_date: branchStartDate,
-      end_date: branchEndDate,
-      override_type: overrideType,
-      notes: branchNotes.trim()
-    };
+    try {
+      const payload = {
+        company_branch_id: Number(selectedBranchId),
+        start_date: branchStartDate,
+        end_date: branchEndDate,
+        override_type: overrideType,
+        description: branchNotes.trim() || undefined
+      };
 
-    const updated = [newOverride, ...branchOverrides];
-    setBranchOverrides(updated);
-    if (typeof window !== "undefined") {
-      localStorage.setItem(`branch_overrides_${companyId}`, JSON.stringify(updated));
+      if (editingOverrideId) {
+        await api.put(`/v1/company/branch-calendar-overrides/${editingOverrideId}`, payload);
+        showToast("Sukses", `Pengecualian kalender cabang berhasil diperbarui.`, "success");
+      } else {
+        await api.post("/v1/company/branch-calendar-overrides", payload);
+        showToast("Sukses", `Pengecualian kalender cabang (${overrideType === "Holiday" ? "Libur Cabang Tutup" : "Hari Kerja Khusus"}) berhasil disimpan.`, "success");
+      }
+
+      setIsBranchModalOpen(false);
+      setEditingOverrideId(null);
+      setBranchStartDate("");
+      setBranchEndDate("");
+      setOverrideType("Holiday");
+      setBranchNotes("");
+      fetchBranchOverrides();
+    } catch (err: any) {
+      const errMsg = err?.response?.data?.message || err?.message || "Gagal menyimpan pengecualian kalender cabang.";
+      showToast("Error", errMsg, "error");
+    } finally {
+      isSavingOverrideRef.current = false;
+      setIsSavingOverride(false);
     }
-
-    showToast("Sukses", `Pengecualian kalender cabang (${overrideType === "Holiday" ? "Libur" : "Kerja"}) berhasil ditambahkan.`, "success");
-    setIsBranchModalOpen(false);
-    setBranchStartDate("");
-    setBranchEndDate("");
-    setOverrideType("Holiday");
-    setBranchNotes("");
   };
 
-  const handleDeleteBranchOverride = (id: number) => {
-    const updated = branchOverrides.filter(o => o.id !== id);
-    setBranchOverrides(updated);
-    if (typeof window !== "undefined") {
-      localStorage.setItem(`branch_overrides_${companyId}`, JSON.stringify(updated));
-    }
-    showToast("Dihapus", "Pengecualian kalender cabang telah dihapus.", "info");
+  // Open delete confirmation modal
+  const openDeleteConfirm = (id: number, branchName?: string, overrideType?: string) => {
+    setDeleteConfirmModal({
+      isOpen: true,
+      id,
+      branchName,
+      overrideType
+    });
   };
 
-  // Calendar Day Generation
+  // Execute branch override deletion via Backend API
+  const confirmDeleteBranchOverride = async () => {
+    if (!deleteConfirmModal.id) return;
+    setIsDeletingOverride(true);
+    try {
+      await api.delete(`/v1/company/branch-calendar-overrides/${deleteConfirmModal.id}`);
+      showToast("Dihapus", "Pengecualian kalender cabang berhasil dihapus.", "success");
+      setDeleteConfirmModal({ isOpen: false, id: null });
+      fetchBranchOverrides();
+    } catch (err: any) {
+      const errMsg = err?.response?.data?.message || err?.message || "Gagal menghapus pengecualian kalender cabang.";
+      showToast("Error", errMsg, "error");
+    } finally {
+      setIsDeletingOverride(false);
+    }
+  };
+
+  // Calendar days computation
+  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const firstDayOfWeek = new Date(currentYear, currentMonth, 1).getDay();
+
   const calendarCells = useMemo(() => {
-    const firstDayIndex = new Date(currentYear, currentMonth, 1).getDay();
-    const totalDaysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-    const totalDaysInPrevMonth = new Date(currentYear, currentMonth, 0).getDate();
+    const cells = [];
+    const prevMonthDays = new Date(currentYear, currentMonth, 0).getDate();
 
-    const cells: any[] = [];
-
-    // Prev Month Days (padding)
-    for (let i = firstDayIndex - 1; i >= 0; i--) {
-      const day = totalDaysInPrevMonth - i;
-      const prevMonth = currentMonth === 0 ? 11 : currentMonth - 1;
-      const prevYear = currentMonth === 0 ? currentYear - 1 : currentYear;
-      cells.push({
-        day,
-        month: prevMonth,
-        year: prevYear,
-        isCurrentMonth: false,
-        dateStr: `${prevYear}-${String(prevMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`
-      });
+    for (let i = firstDayOfWeek - 1; i >= 0; i--) {
+      const day = prevMonthDays - i;
+      const date = new Date(currentYear, currentMonth - 1, day);
+      const dateStr = date.toISOString().split("T")[0];
+      cells.push({ day, isCurrentMonth: false, dateStr });
     }
 
-    // Current Month Days
-    for (let i = 1; i <= totalDaysInMonth; i++) {
-      cells.push({
-        day: i,
-        month: currentMonth,
-        year: currentYear,
-        isCurrentMonth: true,
-        dateStr: `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-${String(i).padStart(2, "0")}`
-      });
+    for (let day = 1; day <= daysInMonth; day++) {
+      const monthStr = String(currentMonth + 1).padStart(2, "0");
+      const dayStr = String(day).padStart(2, "0");
+      const dateStr = `${currentYear}-${monthStr}-${dayStr}`;
+      cells.push({ day, isCurrentMonth: true, dateStr });
     }
 
-    // Next Month Days (padding)
-    const remainingCells = 42 - cells.length;
-    for (let i = 1; i <= remainingCells; i++) {
-      const nextMonth = currentMonth === 11 ? 0 : currentMonth + 1;
-      const nextYear = currentMonth === 11 ? currentYear + 1 : currentYear;
-      cells.push({
-        day: i,
-        month: nextMonth,
-        year: nextYear,
-        isCurrentMonth: false,
-        dateStr: `${nextYear}-${String(nextMonth + 1).padStart(2, "0")}-${String(i).padStart(2, "0")}`
-      });
+    const totalCells = cells.length;
+    const remainingCells = 42 - totalCells;
+    for (let day = 1; day <= remainingCells; day++) {
+      const date = new Date(currentYear, currentMonth + 1, day);
+      const dateStr = date.toISOString().split("T")[0];
+      cells.push({ day, isCurrentMonth: false, dateStr });
     }
 
     return cells;
-  }, [currentYear, currentMonth]);
+  }, [currentYear, currentMonth, daysInMonth, firstDayOfWeek]);
 
   const prevMonth = () => {
     if (currentMonth === 0) {
@@ -367,44 +372,55 @@ export default function CompanySchedulesPage() {
     }
   };
 
+  // Get date status following Backend HolidayService logic
   const getDateStatus = (dateStr: string) => {
-    if (!dateStr) return null;
     const dateObj = new Date(dateStr);
     const dayOfWeek = dateObj.getDay();
     const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
 
-    // Check holiday policy of target branch
-    let isHoliday = false;
-    let statusLabel = "Masuk Kerja / PKL Normal";
-    let statusType = "normal";
-
     const policy = targetBranch?.holiday_policy || "AllHolidays";
 
-    if (policy === "AllHolidays") {
-      if (isWeekend) {
-        isHoliday = true;
-        statusLabel = "Libur Akhir Pekan (Sabtu/Minggu)";
-        statusType = "weekend";
-      }
-    }
+    let isHoliday = isWeekend && policy === "AllHolidays";
+    let statusLabel = isHoliday ? "Akhir Pekan (Libur Rutin)" : "Hari Kerja Normal";
+    let statusType: "normal" | "holiday" | "work" | "override" = isHoliday ? "holiday" : "normal";
 
-    // Check National Holidays
-    const nationalHoliday = holidayMap.get(dateStr);
-    if (nationalHoliday) {
-      if (policy !== "NoHolidays") {
+    // 1. Check National Holidays from Backend (GET /v1/calendar-info)
+    const natHoliday = nationalHolidays.find(h => {
+      const hDate = h.holiday_date ? h.holiday_date.split("T")[0] : "";
+      return hDate === dateStr;
+    });
+
+    if (natHoliday && policy !== "NoHolidays") {
+      const isCollective = natHoliday.is_collective_leave || false;
+      if (policy !== "NationalHolidaysOnly" || !isCollective) {
         isHoliday = true;
-        statusLabel = `Libur Nasional: ${nationalHoliday.name}`;
+        statusLabel = `Libur Nasional: ${natHoliday.name}`;
         statusType = "holiday";
       }
     }
 
-    // Check branch overrides (local storage cache)
-    const branchOvr = branchOverrides.find(o => 
-      o.company_branch_id === Number(selectedBranchId) && 
-      (dateStr >= o.start_date && dateStr <= o.end_date)
-    );
+    // 2. Check Weekly Work Schedule if available
+    const activeSchedule = workSchedules[0];
+    if (activeSchedule) {
+      const dayNamesEnglish = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+      const dayEng = dayNamesEnglish[dayOfWeek];
+      const field = `is_${dayEng}`;
+      if (activeSchedule[field] === false || activeSchedule[field] === 0) {
+        isHoliday = true;
+        statusLabel = `Hari Libur Mingguan (${dateObj.toLocaleDateString("id-ID", { weekday: "long" })})`;
+        statusType = "holiday";
+      }
+    }
 
-    // Check student overrides (local storage cache)
+    // 3. Check branch overrides from Backend
+    const branchOvr = branchOverrides.find(o => {
+      const matchesBranch = selectedBranchId ? (Number(o.company_branch_id) === Number(selectedBranchId)) : true;
+      const startDate = o.start_date ? o.start_date.split("T")[0] : "";
+      const endDate = o.end_date ? o.end_date.split("T")[0] : "";
+      return matchesBranch && (dateStr >= startDate && dateStr <= endDate);
+    });
+
+    // Check student overrides
     const studentOvr = studentOverrides.find(o => 
       o.internship_placement_id === Number(selectedPlacementId) && 
       o.schedule_date === dateStr
@@ -413,18 +429,18 @@ export default function CompanySchedulesPage() {
     if (branchOvr) {
       if (branchOvr.override_type === "Holiday") {
         isHoliday = true;
-        statusLabel = `Libur Cabang: ${branchOvr.notes || "Cuti Bersama"}`;
+        statusLabel = `Libur Cabang: ${branchOvr.description || branchOvr.notes || "Cabang Tutup"}`;
         statusType = "holiday";
       } else {
         isHoliday = false;
-        statusLabel = `Kerja Cabang: ${branchOvr.notes || "Masuk Khusus"}`;
+        statusLabel = `Hari Kerja Khusus: ${branchOvr.description || branchOvr.notes || "Masuk Khusus"}`;
         statusType = "work";
       }
     }
 
     if (studentOvr) {
       isHoliday = false;
-      statusLabel = `Override Shift: ${studentOvr.schedule_name}`;
+      statusLabel = `Override Shift Siswa: ${studentOvr.schedule_name}`;
       statusType = "override";
     }
 
@@ -432,7 +448,6 @@ export default function CompanySchedulesPage() {
       isHoliday,
       statusLabel,
       statusType,
-      nationalHoliday,
       branchOvr,
       studentOvr,
       isWeekend,
@@ -442,28 +457,10 @@ export default function CompanySchedulesPage() {
 
   const selectedDateDetails = useMemo(() => {
     return getDateStatus(selectedDateStr);
-  }, [selectedDateStr, holidayMap, targetBranch, branchOverrides, studentOverrides, selectedPlacementId]);
+  }, [selectedDateStr, targetBranch, branchOverrides, studentOverrides, selectedPlacementId, selectedBranchId]);
 
   if (authLoading) {
-    
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
-  const companyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
-
-  if (!authLoading && isCompanyUser && !companyId) {
     return (
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
-        <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <h3 className="text-base font-bold text-amber-800">Akun Belum Tertaut Perusahaan</h3>
-          <p className="text-sm text-amber-700 leading-relaxed">
-            Akun Anda tidak terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi pihak Hubin Sekolah untuk mendaftarkan instansi Anda dan menautkan akun Anda ke mitra industri terkait.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  return (
       <div className="flex h-[50vh] flex-col items-center justify-center space-y-3">
         <Sparkles size={28} className="text-zinc-400 animate-spin" />
         <span className="text-sm font-bold text-zinc-500">Memuat profil...</span>
@@ -471,8 +468,14 @@ export default function CompanySchedulesPage() {
     );
   }
 
+  // Missing Relation Check Guard for Company Users
+  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
+  if (!authLoading && isCompanyUser && !companyId) {
+    return <MissingRelationAlert type="company" />;
+  }
+
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <div className="space-y-6 animate-in fade-in duration-200 w-full pb-12">
       <Toast
         isOpen={toast.open}
         title={toast.title}
@@ -482,277 +485,366 @@ export default function CompanySchedulesPage() {
         duration={3000}
       />
 
-      {/* Page Header */}
-      <div className="bg-white border border-zinc-200 p-5 rounded-lg shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div className="space-y-1">
-          <h2 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <CalendarIcon size={24} className="text-zinc-700" />
-            Kalender & Libur Cabang
-          </h2>
-          <p className="text-sm text-zinc-500 leading-normal">
-            Atur pengecualian shift harian siswa PKL atau catat hari libur kantor cabang.
-          </p>
-        </div>
+      {/* Alert Confirmation Modal for Delete */}
+      <AlertModal
+        isOpen={deleteConfirmModal.isOpen}
+        onClose={() => setDeleteConfirmModal({ isOpen: false, id: null })}
+        onConfirm={confirmDeleteBranchOverride}
+        title="Hapus Pengecualian Kalender Cabang"
+        message="Apakah Anda yakin ingin menghapus pengecualian kalender cabang ini? Tindakan ini tidak dapat dibatalkan."
+        type="error"
+        showCancel={true}
+        confirmText="Hapus Pengecualian"
+        cancelText="Batal"
+        isLoading={isDeletingOverride}
+      />
 
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setIsBranchModalOpen(true)}
-            className="px-4 py-2 border border-zinc-200 text-zinc-700 hover:bg-zinc-50 font-bold rounded-lg text-sm transition cursor-pointer flex items-center gap-1.5"
-          >
-            <AlertTriangle size={15} />
-            Atur Libur Cabang
-          </button>
-          <button
-            onClick={() => setIsStudentModalOpen(true)}
-            className="px-4 py-2 bg-zinc-950 text-white hover:bg-zinc-800 font-bold rounded-lg text-sm transition cursor-pointer flex items-center gap-1.5"
-          >
-            <Plus size={15} />
-            Override Shift Siswa
-          </button>
-        </div>
-      </div>
+      {/* Subpage Header */}
+      <SubpageHeader
+        title="Kalender & Libur Cabang"
+        subtitle="Atur pengecualian shift harian siswa PKL atau catat hari libur kantor cabang instansi."
+        backUrl="/dashboard"
+        icon={CalendarIcon}
+      />
 
-      {/* Select Filter Panel */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white border border-zinc-200 p-5 rounded-lg shadow-sm">
-        <Select
-          label="Pilih Kantor Cabang Peninjauan"
-          id="select_branch"
-          value={selectedBranchId}
-          onChange={(e) => {
-            setSelectedBranchId(e.target.value);
-            setSelectedPlacementId(""); // Clear student locks
-          }}
-          options={[
-            { value: "", label: "-- Pilih Cabang --" },
-            ...branches.map((b: any) => ({
-              value: b.id.toString(),
-              label: `${b.name} (${b.holiday_policy === "AllHolidays" ? "Sabtu-Minggu Libur" : b.holiday_policy === "NationalHolidaysOnly" ? "Sabtu-Minggu Masuk" : "No Holiday"})`
-            }))
-          ]}
-        />
-
-        <Select
-          label="Tinjau Kalender Spesifik Siswa (Opsional)"
-          id="select_placement"
-          value={selectedPlacementId}
-          onChange={(e) => setSelectedPlacementId(e.target.value)}
-          options={[
-            { value: "", label: "-- Pilih Siswa --" },
-            ...activePlacements.map((alloc: any) => ({
-              value: alloc.id.toString(),
-              label: `${alloc.student?.full_name || "Siswa"} (${alloc.company_branch?.name || "Cabang"})`
-            }))
-          ]}
-        />
-      </div>
-
-      {/* Main Interactive Grid Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        {/* Calendar Left View */}
-        <div className="bg-white border border-zinc-200 rounded-lg p-5 shadow-sm lg:col-span-2 space-y-4">
-          <div className="flex items-center justify-between border-b border-zinc-100 pb-4">
-            <h3 className="text-base md:text-lg font-bold text-zinc-950 flex items-center gap-2">
-              <CalendarDays size={18} className="text-zinc-500" />
-              {monthNames[currentMonth]} {currentYear}
-            </h3>
-
-            <div className="flex items-center border border-zinc-200 rounded-lg p-0.5 bg-zinc-50">
-              <button
-                onClick={prevMonth}
-                className="p-1.5 text-zinc-500 hover:text-zinc-950 hover:bg-white rounded transition cursor-pointer"
-              >
-                <ChevronLeft size={16} />
-              </button>
-              <button
-                onClick={nextMonth}
-                className="p-1.5 text-zinc-500 hover:text-zinc-950 hover:bg-white rounded transition cursor-pointer"
-              >
-                <ChevronRight size={16} />
-              </button>
-            </div>
+      {/* Main Filter & Action Card */}
+      <div className="bg-white border border-zinc-200 p-5 rounded-lg shadow-xs space-y-4">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-zinc-100 pb-4">
+          <div className="flex items-center gap-2">
+            <Button
+              variant={activeTab === "calendar" ? "solid" : "outline"}
+              size="sm"
+              onClick={() => setActiveTab("calendar")}
+              className="flex items-center gap-1.5"
+            >
+              <CalendarDays size={14} />
+              Tampilan Kalender Bulanan
+            </Button>
+            <Button
+              variant={activeTab === "table" ? "solid" : "outline"}
+              size="sm"
+              onClick={() => setActiveTab("table")}
+              className="flex items-center gap-1.5"
+            >
+              <ListFilter size={14} />
+              Daftar Libur Cabang ({branchOverrides.length})
+            </Button>
           </div>
 
-          <div className="grid grid-cols-7 gap-2 text-center text-xs font-bold text-zinc-400 uppercase tracking-wider">
-            <div>Min</div>
-            <div>Sen</div>
-            <div>Sel</div>
-            <div>Rab</div>
-            <div>Kam</div>
-            <div>Jum</div>
-            <div>Sab</div>
-          </div>
-
-          <div className="grid grid-cols-7 gap-2">
-            {calendarCells.map((cell: any, index: number) => {
-              const status = getDateStatus(cell.dateStr);
-              const isSelected = cell.dateStr === selectedDateStr;
-              
-              let bgClass = "bg-white border border-zinc-200 text-zinc-950 hover:border-zinc-400";
-              let badge = null;
-
-              if (!cell.isCurrentMonth) {
-                bgClass = "bg-zinc-50/50 text-zinc-300 border border-zinc-100 cursor-not-allowed pointer-events-none";
-              }
-
-              if (status?.isHoliday && cell.isCurrentMonth) {
-                bgClass = "bg-red-50/50 border border-red-200 text-red-700 hover:border-red-400";
-                badge = <span className="absolute bottom-1 right-1 h-1.5 w-1.5 rounded-full bg-red-600"></span>;
-              }
-
-              if (status?.statusType === "override" && cell.isCurrentMonth) {
-                bgClass = "bg-zinc-900 border border-zinc-900 text-white hover:bg-zinc-800";
-                badge = <span className="absolute bottom-1 right-1 h-1.5 w-1.5 rounded-full bg-yellow-400"></span>;
-              }
-
-              if (isSelected && cell.isCurrentMonth) {
-                bgClass = "bg-zinc-100 border-2 border-zinc-950 text-zinc-950 shadow-xs font-black scale-102";
-              }
-
-              return (
-                <button
-                  key={index}
-                  onClick={() => cell.isCurrentMonth && setSelectedDateStr(cell.dateStr)}
-                  disabled={!cell.isCurrentMonth}
-                  className={`relative flex flex-col items-center justify-between p-3 h-14 md:h-18 rounded-lg font-semibold text-xs md:text-sm transition cursor-pointer select-none ${bgClass}`}
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            {canCreate && (
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setIsBranchModalOpen(true)}
+                  className="flex items-center gap-1.5 font-bold"
                 >
-                  <span className="self-start">{cell.day}</span>
-                  {badge}
-                </button>
-              );
-            })}
+                  <AlertTriangle size={14} className="text-amber-500" />
+                  + Atur Libur Cabang
+                </Button>
+                <Button
+                  variant="solid"
+                  size="sm"
+                  onClick={() => setIsStudentModalOpen(true)}
+                  className="flex items-center gap-1.5"
+                >
+                  <Plus size={14} />
+                  + Override Shift Siswa
+                </Button>
+              </>
+            )}
           </div>
         </div>
 
-        {/* Selected Date Details Right View */}
-        <div className="bg-white border border-zinc-200 rounded-lg p-5 shadow-sm space-y-4">
-          <div className="border-b border-zinc-100 pb-3 flex items-center justify-between">
-            <h3 className="text-base font-bold text-zinc-950 flex items-center gap-2">
-              <FileText size={18} className="text-zinc-500" />
-              Detail Hari Terpilih
-            </h3>
-            <span className="text-xs text-zinc-400 font-mono font-bold uppercase">
-              {selectedDateStr}
-            </span>
-          </div>
+        {/* Filter Dropdowns */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Select
+            label="Filter Kantor Cabang"
+            id="select_branch"
+            value={selectedBranchId}
+            onChange={(e) => {
+              setSelectedBranchId(e.target.value);
+              setSelectedPlacementId("");
+            }}
+            options={[
+              { value: "", label: "-- Semua Kantor Cabang --" },
+              ...branches.map((b: any) => ({
+                value: b.id.toString(),
+                label: `${b.name} (${b.holiday_policy === "AllHolidays" ? "Sabtu-Minggu Libur" : b.holiday_policy === "NationalHolidaysOnly" ? "Sabtu-Minggu Masuk" : "No Holiday"})`
+              }))
+            ]}
+          />
 
-          {selectedDateDetails ? (
-            <div className="space-y-4">
-              <div className="rounded-lg bg-zinc-50 border border-zinc-200 p-4 space-y-2 leading-relaxed">
-                <div className="text-xs font-bold text-zinc-400 uppercase tracking-wide">Hari & Status</div>
-                <div className="text-base font-bold text-zinc-900">
-                  {selectedDateDetails.dayName}
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider ${
-                    selectedDateDetails.isHoliday 
-                      ? "bg-red-50 border border-red-200 text-red-700" 
-                      : "bg-emerald-50 border border-emerald-200 text-emerald-700"
-                  }`}>
-                    {selectedDateDetails.isHoliday ? "Libur" : "Masuk Kerja / PKL"}
-                  </span>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider block">Keterangan Kalender</span>
-                <p className="text-sm font-semibold text-zinc-800 leading-normal bg-zinc-50/50 p-3 rounded-lg border border-zinc-200">
-                  {selectedDateDetails.statusLabel}
-                </p>
-              </div>
-
-              {selectedDateDetails.branchOvr && (
-                <div className="rounded-lg bg-amber-50/50 border border-amber-200 p-3 text-xs text-amber-900 space-y-1">
-                  <div className="font-bold flex items-center gap-1">
-                    <AlertTriangle size={13} />
-                    Pengecualian Cabang Berlaku
-                  </div>
-                  <div>Catatan: {selectedDateDetails.branchOvr.notes || "-"}</div>
-                </div>
-              )}
-
-              {selectedDateDetails.studentOvr && (
-                <div className="rounded-lg bg-zinc-950 border border-zinc-900 p-3 text-xs text-white space-y-1 animate-in fade-in">
-                  <div className="font-bold flex items-center gap-1">
-                    <Sliders size={13} className="text-yellow-400" />
-                    Override Shift Siswa Terpilih
-                  </div>
-                  <div>Shift: {selectedDateDetails.studentOvr.schedule_name}</div>
-                  <div>Catatan: {selectedDateDetails.studentOvr.notes || "-"}</div>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="text-center py-10 text-sm text-zinc-400 italic font-semibold">
-              Pilihlah salah satu tanggal aktif pada kalender.
-            </div>
-          )}
+          <Select
+            label="Tinjau Spesifik Siswa (Opsional)"
+            id="select_placement"
+            value={selectedPlacementId}
+            onChange={(e) => setSelectedPlacementId(e.target.value)}
+            options={[
+              { value: "", label: "-- Semua Siswa --" },
+              ...activePlacements.map((alloc: any) => ({
+                value: alloc.id.toString(),
+                label: `${alloc.student?.full_name || "Siswa"} (${alloc.company_branch?.name || "Cabang"})`
+              }))
+            ]}
+          />
         </div>
       </div>
 
-      {/* Pengecualian Cabang Table View */}
-      {selectedBranchId && (
-        <div className="bg-white border border-zinc-200 rounded-lg p-5 shadow-sm space-y-4">
-          <div className="border-b border-zinc-100 pb-3 flex justify-between items-center">
-            <h3 className="text-base font-bold text-zinc-950 flex items-center gap-2">
-              <MapPin size={18} className="text-zinc-500" />
-              Daftar Hari Libur / Pengecualian Cabang ({targetBranch?.name || "Cabang Utama"})
-            </h3>
+      {/* TAB 1: CALENDAR VIEW */}
+      {activeTab === "calendar" && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          {/* Calendar Left View */}
+          <div className="bg-white border border-zinc-200 rounded-lg p-5 shadow-xs lg:col-span-2 space-y-4">
+            <div className="flex items-center justify-between border-b border-zinc-100 pb-4">
+              <h3 className="text-base md:text-lg font-bold text-zinc-950 flex items-center gap-2">
+                <CalendarDays size={18} className="text-zinc-500" />
+                {monthNames[currentMonth]} {currentYear}
+              </h3>
+
+              <div className="flex items-center gap-1 bg-zinc-100 p-1 rounded-lg">
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={prevMonth}
+                  title="Bulan Sebelumnya"
+                >
+                  <ChevronLeft size={16} />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={nextMonth}
+                  title="Bulan Selanjutnya"
+                >
+                  <ChevronRight size={16} />
+                </Button>
+              </div>
+            </div>
+
+            {/* Legend Indicators */}
+            <div className="flex flex-wrap items-center gap-4 text-xs font-bold pt-1 pb-2 border-b border-zinc-100">
+              <span className="flex items-center gap-1.5 text-red-700">
+                <span className="w-3 h-3 rounded bg-red-100 border border-red-300"></span>
+                🔴 Libur Cabang / Nasional
+              </span>
+              <span className="flex items-center gap-1.5 text-emerald-700">
+                <span className="w-3 h-3 rounded bg-emerald-100 border border-emerald-300"></span>
+                🟢 Hari Kerja Khusus
+              </span>
+              <span className="flex items-center gap-1.5 text-sky-700">
+                <span className="w-3 h-3 rounded bg-sky-100 border border-sky-300"></span>
+                🔵 Override Shift Siswa
+              </span>
+            </div>
+
+            <div className="grid grid-cols-7 gap-2 text-center text-xs font-bold text-zinc-400 uppercase tracking-wider">
+              <div>Min</div>
+              <div>Sen</div>
+              <div>Sel</div>
+              <div>Rab</div>
+              <div>Kam</div>
+              <div>Jum</div>
+              <div>Sab</div>
+            </div>
+
+            <div className="grid grid-cols-7 gap-2">
+              {calendarCells.map((cell: any, index: number) => {
+                const status = getDateStatus(cell.dateStr);
+                const isSelected = cell.dateStr === selectedDateStr;
+                
+                let bgClass = "bg-white border border-zinc-200 text-zinc-950 hover:border-zinc-400";
+                let badgeDot = null;
+
+                if (!cell.isCurrentMonth) {
+                  bgClass = "bg-zinc-50/50 text-zinc-300 border border-zinc-100 cursor-not-allowed pointer-events-none";
+                }
+
+                if (cell.isCurrentMonth) {
+                  if (status.statusType === "holiday") {
+                    bgClass = "bg-red-50/60 border border-red-200 text-red-700 hover:border-red-400 font-bold";
+                    badgeDot = <span className="absolute bottom-1 right-1 h-2 w-2 rounded-full bg-red-600"></span>;
+                  } else if (status.statusType === "work") {
+                    bgClass = "bg-emerald-50/60 border border-emerald-200 text-emerald-700 hover:border-emerald-400 font-bold";
+                    badgeDot = <span className="absolute bottom-1 right-1 h-2 w-2 rounded-full bg-emerald-600"></span>;
+                  } else if (status.statusType === "override") {
+                    bgClass = "bg-sky-50/80 border border-sky-300 text-sky-900 hover:border-sky-500 font-bold";
+                    badgeDot = <span className="absolute bottom-1 right-1 h-2 w-2 rounded-full bg-sky-600"></span>;
+                  }
+                }
+
+                if (isSelected && cell.isCurrentMonth) {
+                  bgClass += " ring-2 ring-zinc-950 ring-offset-1 font-black";
+                }
+
+                return (
+                  <button
+                    key={index}
+                    onClick={() => cell.isCurrentMonth && setSelectedDateStr(cell.dateStr)}
+                    disabled={!cell.isCurrentMonth}
+                    className={`relative flex flex-col items-center justify-between p-3 h-14 md:h-18 rounded-lg text-xs md:text-sm transition cursor-pointer select-none ${bgClass}`}
+                  >
+                    <span className="self-start">{cell.day}</span>
+                    {badgeDot}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-zinc-200 text-xs font-bold text-zinc-400 uppercase tracking-wider">
-                  <th className="px-5 py-3">No</th>
-                  <th className="px-5 py-3">Nama Pengecualian / Catatan</th>
-                  <th className="px-5 py-3 text-center">Tanggal Mulai</th>
-                  <th className="px-5 py-3 text-center">Tanggal Selesai</th>
-                  <th className="px-5 py-3">Tipe</th>
-                  <th className="px-5 py-3 text-center">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-100 text-sm font-semibold text-zinc-700">
-                {branchOverrides.filter(o => o.company_branch_id === Number(selectedBranchId)).map((ovr: any, idx: number) => (
-                  <tr key={ovr.id} className="hover:bg-zinc-50/50">
-                    <td className="px-5 py-4 w-12 font-mono font-medium text-zinc-400">{idx + 1}</td>
-                    <td className="px-5 py-4 text-zinc-900 font-bold">{ovr.notes || "Pengecualian Khusus"}</td>
-                    <td className="px-5 py-4 text-center font-mono">{ovr.start_date}</td>
-                    <td className="px-5 py-4 text-center font-mono">{ovr.end_date}</td>
-                    <td className="px-5 py-4">
-                      <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider ${
-                        ovr.override_type === "Holiday" 
-                          ? "bg-red-50 border border-red-200 text-red-700" 
-                          : "bg-emerald-50 border border-emerald-200 text-emerald-700"
-                      }`}>
-                        {ovr.override_type === "Holiday" ? "Libur" : "Masuk"}
-                      </span>
-                    </td>
-                    <td className="px-5 py-4 text-center">
-                      <button
-                        onClick={() => handleDeleteBranchOverride(ovr.id)}
-                        className="text-red-600 hover:text-red-800 transition p-1.5 rounded-md hover:bg-red-50 cursor-pointer"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-                {branchOverrides.filter(o => o.company_branch_id === Number(selectedBranchId)).length === 0 && (
-                  <tr>
-                    <td colSpan={6} className="text-center py-10 text-sm text-zinc-500 font-semibold">
-                      Belum ada pengecualian kalender cabang yang ditambahkan.
-                    </td>
-                  </tr>
+          {/* Selected Date Details Right View */}
+          <div className="bg-white border border-zinc-200 rounded-lg p-5 shadow-xs space-y-4">
+            <div className="border-b border-zinc-100 pb-3 flex items-center justify-between">
+              <h3 className="text-base font-bold text-zinc-950 flex items-center gap-2">
+                <FileText size={18} className="text-zinc-500" />
+                Detail Hari Terpilih
+              </h3>
+              <span className="text-xs text-zinc-400 font-mono font-bold uppercase">
+                {selectedDateStr}
+              </span>
+            </div>
+
+            {selectedDateDetails ? (
+              <div className="space-y-4">
+                <div className="rounded-lg bg-zinc-50 border border-zinc-200 p-4 space-y-2 leading-relaxed">
+                  <div className="text-xs font-bold text-zinc-400 uppercase tracking-wide">Hari & Status</div>
+                  <div className="text-base font-bold text-zinc-900">
+                    {selectedDateDetails.dayName}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Badge variant={selectedDateDetails.isHoliday ? "danger" : "success"}>
+                      {selectedDateDetails.isHoliday ? "Libur Cabang / Tutup" : "Masuk Kerja / PKL"}
+                    </Badge>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider block">Keterangan Status</span>
+                  <p className="text-sm font-semibold text-zinc-800 leading-normal bg-zinc-50/50 p-3 rounded-lg border border-zinc-200">
+                    {selectedDateDetails.statusLabel}
+                  </p>
+                </div>
+
+                {selectedDateDetails.branchOvr && (
+                  <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-xs text-red-900 space-y-1">
+                    <div className="font-bold flex items-center gap-1">
+                      <AlertTriangle size={14} className="text-red-600" />
+                      Pengecualian Cabang Berlaku
+                    </div>
+                    <div>Tipe: <span className="font-bold">{selectedDateDetails.branchOvr.override_type}</span></div>
+                    <div>Catatan: {selectedDateDetails.branchOvr.description || selectedDateDetails.branchOvr.notes || "-"}</div>
+                  </div>
                 )}
-              </tbody>
-            </table>
+
+                {selectedDateDetails.studentOvr && (
+                  <div className="rounded-lg bg-sky-50 border border-sky-200 p-3 text-xs text-sky-900 space-y-1">
+                    <div className="font-bold flex items-center gap-1">
+                      <CheckCircle2 size={14} className="text-sky-600" />
+                      Override Shift Siswa
+                    </div>
+                    <div>Shift: {selectedDateDetails.studentOvr.schedule_name}</div>
+                    <div>Catatan: {selectedDateDetails.studentOvr.notes || "-"}</div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="text-center py-10 text-sm text-zinc-400 italic font-semibold">
+                Klik salah satu tanggal pada kalender.
+              </div>
+            )}
           </div>
         </div>
       )}
 
-      {/* ========================================================
-          STUDENT SHIFT OVERRIDE MODAL
-         ======================================================== */}
+      {/* TAB 2: TABLE LIST VIEW */}
+      {activeTab === "table" && (
+        <div className="bg-white border border-zinc-200 rounded-lg p-5 shadow-xs space-y-4">
+          <div className="border-b border-zinc-100 pb-3 flex justify-between items-center">
+            <h3 className="text-base font-bold text-zinc-950 flex items-center gap-2">
+              <MapPin size={18} className="text-zinc-500" />
+              Daftar Libur & Pengecualian Kalender Cabang
+            </h3>
+          </div>
+
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-12 text-center">No</TableHead>
+                  <TableHead>Kantor Cabang</TableHead>
+                  <TableHead className="text-center">Tanggal Mulai</TableHead>
+                  <TableHead className="text-center">Tanggal Selesai</TableHead>
+                  <TableHead>Tipe Pengecualian</TableHead>
+                  <TableHead>Deskripsi / Catatan Alasan</TableHead>
+                  {canDelete && <TableHead className="text-center">Aksi</TableHead>}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {branchOverrides.map((ovr: any, idx: number) => {
+                  const startDateStr = ovr.start_date ? ovr.start_date.split("T")[0] : "-";
+                  const endDateStr = ovr.end_date ? ovr.end_date.split("T")[0] : "-";
+                  const isHoliday = ovr.override_type === "Holiday";
+
+                  return (
+                    <TableRow key={ovr.id}>
+                      <TableCell className="text-center font-mono font-medium text-zinc-400">{idx + 1}</TableCell>
+                      <TableCell className="font-bold text-zinc-900">
+                        {ovr.branch_name || ovr.company_branch?.name || `Cabang #${ovr.company_branch_id}`}
+                      </TableCell>
+                      <TableCell className="text-center font-mono text-xs">{startDateStr}</TableCell>
+                      <TableCell className="text-center font-mono text-xs">{endDateStr}</TableCell>
+                      <TableCell>
+                        <Badge variant={isHoliday ? "danger" : "success"}>
+                          {isHoliday ? "Hari Libur (Tutup)" : "Hari Kerja Khusus"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-xs text-zinc-600">
+                        {ovr.description || ovr.notes || "-"}
+                      </TableCell>
+                      {(canUpdate || canDelete) && (
+                        <TableCell className="text-center">
+                          <div className="flex items-center justify-center gap-1.5">
+                            {canUpdate && (
+                              <Button
+                                variant="outline"
+                                size="icon-sm"
+                                onClick={() => openEditBranchModal(ovr)}
+                                title="Edit Pengecualian"
+                              >
+                                <Edit2 size={14} className="text-zinc-600" />
+                              </Button>
+                            )}
+                            {canDelete && (
+                              <Button
+                                variant="danger"
+                                size="icon-sm"
+                                onClick={() => openDeleteConfirm(ovr.id, ovr.branch_name, ovr.override_type)}
+                                title="Hapus Pengecualian"
+                              >
+                                <Trash2 size={14} />
+                              </Button>
+                            )}
+                          </div>
+                        </TableCell>
+                      )}
+                    </TableRow>
+                  );
+                })}
+                {branchOverrides.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={canDelete ? 7 : 6} className="text-center py-10 text-sm text-zinc-500 font-semibold">
+                      Belum ada pengecualian kalender cabang yang tersimpan di server.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+      )}
+
+      {/* STUDENT SHIFT OVERRIDE MODAL */}
       <StudentOverrideModal
         isOpen={isStudentModalOpen}
         onClose={() => setIsStudentModalOpen(false)}
@@ -771,9 +863,7 @@ export default function CompanySchedulesPage() {
         isSavingOverride={isSavingOverride}
       />
 
-      {/* ========================================================
-          BRANCH OVERRIDE (LIBUR CABANG) MODAL
-         ======================================================== */}
+      {/* BRANCH OVERRIDE MODAL */}
       <BranchOverrideModal
         isOpen={isBranchModalOpen}
         onClose={() => setIsBranchModalOpen(false)}
@@ -790,6 +880,7 @@ export default function CompanySchedulesPage() {
         setOverrideType={setOverrideType}
         branchNotes={branchNotes}
         setBranchNotes={setBranchNotes}
+        isSubmitting={isSavingOverride}
       />
     </div>
   );

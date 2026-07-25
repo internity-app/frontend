@@ -28,7 +28,7 @@ import {
 export default function SchoolAssessmentTemplatesPage() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { isLoading: authLoading, hasPermission, hasRole } = useAuth();
+  const { isLoading: authLoading, hasPermission, hasRole, user } = useAuth();
   const router = useRouter();
 
   // Filters & State
@@ -89,7 +89,19 @@ export default function SchoolAssessmentTemplatesPage() {
       try {
         const res = await api.get("/v1/school/majors", { params: { per_page: 10 } });
         if (isMounted) {
-          setMajorsList(res.data?.data?.data || res.data?.data || []);
+          const list = res.data?.data?.data || res.data?.data || [];
+          setMajorsList(list);
+
+          // If the user is Kaprog, lock the major
+          if (hasRole("Kaprog/Kaprodi")) {
+            const userMajorName = (user?.profile as any)?.major_name;
+            const kaprogMajor = list.find(
+              (m: any) => m.name.toLowerCase() === userMajorName?.toLowerCase()
+            );
+            if (kaprogMajor) {
+              setSelectedMajorFilter(kaprogMajor.id.toString());
+            }
+          }
         }
       } catch (err) {
         console.error(err);
@@ -97,11 +109,18 @@ export default function SchoolAssessmentTemplatesPage() {
     };
     fetchMajors();
     return () => { isMounted = false; };
-  }, [authLoading]);
+  }, [authLoading, user, hasRole]);
 
   // 2. Fetch templates on parameter changes
   const fetchTemplates = async () => {
     if (authLoading || !canRead) return;
+
+    // Guard: if Kaprog, wait until majorsList is loaded to resolve the Kaprog's major
+    const isKaprog = hasRole("Kaprog/Kaprodi");
+    if (isKaprog && majorsList.length === 0) {
+      return;
+    }
+
     try {
       setIsLoading(true);
       const params: Record<string, unknown> = { page, per_page: perPage };
@@ -246,10 +265,17 @@ export default function SchoolAssessmentTemplatesPage() {
             <Select
               value={selectedMajorFilter}
               onChange={(e) => { setSelectedMajorFilter(e.target.value); setPage(1); }}
-              options={[
-                { value: "", label: "Semua Jurusan" },
-                ...majorsList.map((m: any) => ({ value: m.id.toString(), label: `${m.name} (${m.code})` }))
-              ]}
+              disabled={hasRole("Kaprog/Kaprodi")}
+              options={
+                hasRole("Kaprog/Kaprodi") && selectedMajorFilter
+                  ? majorsList
+                      .filter((m: any) => m.id.toString() === selectedMajorFilter)
+                      .map((m: any) => ({ value: m.id.toString(), label: `${m.name} (${m.code})` }))
+                  : [
+                      { value: "", label: "Semua Jurusan" },
+                      ...majorsList.map((m: any) => ({ value: m.id.toString(), label: `${m.name} (${m.code})` }))
+                    ]
+              }
             />
           </div>
 

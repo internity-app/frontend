@@ -8,6 +8,7 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
+import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
 import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
@@ -101,6 +102,23 @@ export default function PlacementsPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
+  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
+  const companyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
+
+  const isSchoolSupervisor = hasRole("Pembimbing Sekolah");
+  const supervisorId = user?.profile?.school_supervisor_id || (user as any)?.schoolSupervisor?.id;
+
+  const isWaliKelas = hasRole("Wali Kelas");
+  const classId = user?.profile?.class_id || (user as any)?.teacherClass?.id;
+
+  const isKaprog = hasRole("Kaprog/Kaprodi");
+  const majorId = user?.profile?.major_id || (user as any)?.headOfMajor?.id;
+
+  if (!authLoading && isCompanyUser && !companyId) return <MissingRelationAlert type="company" />;
+  if (!authLoading && isSchoolSupervisor && !supervisorId) return <MissingRelationAlert type="supervisor" />;
+  if (!authLoading && isWaliKelas && !classId) return <MissingRelationAlert type="class" />;
+  if (!authLoading && isKaprog && !majorId) return <MissingRelationAlert type="major" />;
+
   useEffect(() => {
     if (typeof window !== "undefined") {
       const msg = sessionStorage.getItem("alert_message_success");
@@ -165,9 +183,6 @@ export default function PlacementsPage() {
     return () => { isMounted = false; };
   }, [authLoading, user]);
 
-  const isWaliKelas = hasRole("Wali Kelas");
-  const isKaprog = hasRole("Kaprog/Kaprodi");
-
   const assignmentError = useMemo(() => {
     if (isWaliKelas && !user?.profile?.class_name) return "Wali Kelas";
     if (isKaprog && !user?.profile?.major_name) return "Kaprog/Kaprodi";
@@ -203,6 +218,8 @@ export default function PlacementsPage() {
       }
       if (filterCompany) {
         params.company_id = filterCompany;
+      } else if (isCompanyUser && companyId) {
+        params.company_id = companyId;
       }
       if (supervisorIdToUse) {
         params.school_supervisor_id = supervisorIdToUse;
@@ -210,6 +227,14 @@ export default function PlacementsPage() {
       if (filterStatus) {
         params.status = filterStatus;
       }
+      
+      if (isWaliKelas && classId) {
+        params.class_id = classId;
+      }
+      if (isKaprog && majorId) {
+        params.major_id = majorId;
+      }
+
       const res = await api.get("/v1/school/placements", { params });
       setPlacementsResult({
         data: res.data?.data || [],
@@ -284,9 +309,6 @@ export default function PlacementsPage() {
     });
   };
 
-  const companyId = user?.profile?.company_id;
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
-
   if (authLoading) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
@@ -313,17 +335,7 @@ export default function PlacementsPage() {
   }
 
   if (isCompanyUser && !companyId && !hasRole("Super Admin")) {
-    return (
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
-        <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <h3 className="text-base font-bold text-amber-800">Akun Belum Tertaut Perusahaan</h3>
-          <p className="text-sm text-amber-700 leading-relaxed">
-            Akun Anda tidak terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi pihak Hubin Sekolah untuk mendaftarkan instansi Anda dan menautkan akun Anda ke mitra industri terkait.
-          </p>
-        </div>
-      </div>
-    );
+    return <MissingRelationAlert type="company" />;
   }
 
   // Count active placements
@@ -550,7 +562,7 @@ export default function PlacementsPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 pt-1">
-          {!hasRole("Pembimbing Sekolah") && (
+          {canCreate && (
             <div>
               <Select
                 value={filterSupervisor}
@@ -642,11 +654,9 @@ export default function PlacementsPage() {
                       </TableCell>
 
                       <TableCell className="font-semibold text-sm">
-                        <span className={`inline-flex rounded border px-2 py-0.5 text-sm font-bold ${
-                          p.placement_type === "Industry" ? "bg-blue-50 text-blue-700 border-blue-200" : "bg-purple-50 text-purple-700 border-purple-200"
-                        }`}>
+                        <Badge variant={p.placement_type === "Industry" ? "success" : "neutral"}>
                           {getPlacementTypeLabel(p.placement_type)}
-                        </span>
+                        </Badge>
                       </TableCell>
 
                       <TableCell className="font-bold text-zinc-800">

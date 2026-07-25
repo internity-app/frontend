@@ -18,7 +18,8 @@ import {
   Clock,
   AlertCircle,
   Download,
-  Loader2
+  Loader2,
+  ShieldAlert
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -30,6 +31,7 @@ import Select from "@/components/ui/Select";
 import Badge from "@/components/ui/Badge";
 import SearchInput from "@/components/ui/SearchInput";
 import Toast from "@/components/ui/Toast";
+import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
 
 export default function AttendanceReportPage() {
   const pathname = usePathname();
@@ -188,9 +190,11 @@ export default function AttendanceReportPage() {
       if (endDate) params.end_date = endDate;
       if (selectedClassId) params.class_id = selectedClassId;
       if (selectedMajorId) params.major_id = selectedMajorId;
+      if (selectedCompanyId) params.company_id = selectedCompanyId;
       if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
 
-      const res = await api.get("/v1/school/reports/attendances", { params });
+      const endpoint = isCompanyUser ? "/v1/company/reports/attendances" : "/v1/school/reports/attendances";
+      const res = await api.get(endpoint, { params });
       const resObj = res.data?.data || res.data || {};
       const data = Array.isArray(resObj) 
         ? resObj 
@@ -225,11 +229,6 @@ export default function AttendanceReportPage() {
   const reports = useMemo(() => {
     let list = rawReports;
 
-    // 1. Filter by Company
-    if (selectedCompanyId) {
-      list = list.filter((item: any) => String(item.company?.id) === selectedCompanyId);
-    }
-
     // 2. Filter for Pembimbing Sekolah (safety net: only see assigned students)
     if (isPembimbing) {
       const teacherId = user?.profile?.id;
@@ -254,7 +253,7 @@ export default function AttendanceReportPage() {
     }
 
     return list;
-  }, [rawReports, selectedCompanyId, user, isPembimbing, isKaprog, isWaliKelas]);
+  }, [rawReports, user, isPembimbing, isKaprog, isWaliKelas]);
 
   // Reset page when filters change
   useEffect(() => {
@@ -277,9 +276,11 @@ export default function AttendanceReportPage() {
       if (endDate) params.end_date = endDate;
       if (selectedClassId) params.class_id = selectedClassId;
       if (selectedMajorId) params.major_id = selectedMajorId;
+      if (selectedCompanyId) params.company_id = selectedCompanyId;
       if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
 
-      const response = await api.get("/v1/school/reports/attendance/export", { params });
+      const endpoint = isCompanyUser ? "/v1/company/reports/attendance/export" : "/v1/school/reports/attendance/export";
+      const response = await api.get(endpoint, { params });
       const downloadUrl = await handleAsyncExport(response, {
         onStatusChange: (status) => {
           showToast("Proses Ekspor", `Status ekspor ${format.toUpperCase()}: ${status}...`, "info");
@@ -306,6 +307,8 @@ export default function AttendanceReportPage() {
       </div>
     );
   }
+
+  if (!isLoading && isCompanyUser && !userCompanyId) return <MissingRelationAlert type="company" />;
 
   if (assignmentError) {
     return (
@@ -521,23 +524,23 @@ export default function AttendanceReportPage() {
           </div>
         )}
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm md:text-base text-zinc-900">
-            <thead className="bg-zinc-50 border-b border-zinc-200">
-              <tr>
-                <th className="px-5 py-4 font-bold text-zinc-700 text-sm">No</th>
-                <th className="px-5 py-4 font-bold text-zinc-700 text-sm">Siswa</th>
-                <th className="px-5 py-4 font-bold text-zinc-700 text-sm">Pembimbing</th>
-                <th className="px-5 py-4 font-bold text-zinc-700 text-sm">Instansi DUDI</th>
-                <th className="px-3 py-4 font-bold text-zinc-700 text-sm text-center">Hadir</th>
-                <th className="px-3 py-4 font-bold text-zinc-700 text-sm text-center">Telat</th>
-                <th className="px-3 py-4 font-bold text-zinc-700 text-sm text-center">Sakit</th>
-                <th className="px-3 py-4 font-bold text-zinc-700 text-sm text-center">Izin</th>
-                <th className="px-3 py-4 font-bold text-zinc-700 text-sm text-center">Disp</th>
-                <th className="px-3 py-4 font-bold text-zinc-700 text-sm text-center">Alfa</th>
-                <th className="px-5 py-4 font-bold text-zinc-700 text-sm text-center">Rasio</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-200">
+          <Table className="w-full border-collapse text-left text-sm md:text-base text-zinc-900">
+            <TableHeader className="bg-zinc-50 border-b border-zinc-200">
+              <TableRow>
+                <TableHead className="px-5 py-4 font-bold text-zinc-700 text-sm">No</TableHead>
+                <TableHead className="px-5 py-4 font-bold text-zinc-700 text-sm">Siswa</TableHead>
+                <TableHead className="px-5 py-4 font-bold text-zinc-700 text-sm">Pembimbing</TableHead>
+                <TableHead className="px-5 py-4 font-bold text-zinc-700 text-sm">Instansi DUDI</TableHead>
+                <TableHead className="px-3 py-4 font-bold text-zinc-700 text-sm text-center">Hadir</TableHead>
+                <TableHead className="px-3 py-4 font-bold text-zinc-700 text-sm text-center">Telat</TableHead>
+                <TableHead className="px-3 py-4 font-bold text-zinc-700 text-sm text-center">Sakit</TableHead>
+                <TableHead className="px-3 py-4 font-bold text-zinc-700 text-sm text-center">Izin</TableHead>
+                <TableHead className="px-3 py-4 font-bold text-zinc-700 text-sm text-center">Disp</TableHead>
+                <TableHead className="px-3 py-4 font-bold text-zinc-700 text-sm text-center">Alfa</TableHead>
+                <TableHead className="px-5 py-4 font-bold text-zinc-700 text-sm text-center">Rasio</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody className="divide-y divide-zinc-200">
               {reports.map((item: any, index: number) => {
                 const summary = item.attendance_summary || {};
                 const presentVal = summary.present ?? item.present_count ?? 0;
@@ -552,9 +555,9 @@ export default function AttendanceReportPage() {
                 const percentage = grandTotal > 0 ? Math.round((presentTotal / grandTotal) * 100) : 100;
 
                 return (
-                  <tr key={item.id} className="hover:bg-zinc-50/50 transition">
-                    <td className="px-5 py-4 text-sm font-semibold">{((page - 1) * 15) + index + 1}</td>
-                    <td className="px-5 py-4">
+                  <TableRow key={item.id} className="hover:bg-zinc-50/50 transition">
+                    <TableCell className="px-5 py-4 text-sm font-semibold">{((page - 1) * 15) + index + 1}</TableCell>
+                    <TableCell className="px-5 py-4">
                       <div className="space-y-0.5">
                         <div className="text-sm font-bold text-zinc-950">
                           {item.student_name || item.student?.user?.full_name || "-"}
@@ -563,111 +566,59 @@ export default function AttendanceReportPage() {
                           {item.class_name || item.student?.class?.name || "-"} • {item.major_name || item.student?.class?.major?.name || "-"}
                         </div>
                       </div>
-                    </td>
-                    <td className="px-5 py-4 text-sm font-semibold text-zinc-600">
+                    </TableCell>
+                    <TableCell className="px-5 py-4 text-sm font-semibold text-zinc-600">
                       {item.school_supervisor_name || item.school_supervisor?.user?.full_name || "-"}
-                    </td>
-                    <td className="px-5 py-4 text-sm font-semibold text-zinc-900">
+                    </TableCell>
+                    <TableCell className="px-5 py-4 text-sm font-semibold text-zinc-900">
                       {item.company_name || item.company?.name || "-"}
-                    </td>
-                    <td className="px-3 py-4 text-sm font-bold text-center text-emerald-600">
+                    </TableCell>
+                    <TableCell className="px-3 py-4 text-sm font-bold text-center text-emerald-600">
                       {presentVal}
-                    </td>
-                    <td className="px-3 py-4 text-sm font-bold text-center text-amber-600">
+                    </TableCell>
+                    <TableCell className="px-3 py-4 text-sm font-bold text-center text-amber-600">
                       {lateVal}
-                    </td>
-                    <td className="px-3 py-4 text-sm font-bold text-center text-zinc-500">
+                    </TableCell>
+                    <TableCell className="px-3 py-4 text-sm font-bold text-center text-zinc-500">
                       {sickVal}
-                    </td>
-                    <td className="px-3 py-4 text-sm font-bold text-center text-zinc-500">
+                    </TableCell>
+                    <TableCell className="px-3 py-4 text-sm font-bold text-center text-zinc-500">
                       {permissionVal}
-                    </td>
-                    <td className="px-3 py-4 text-sm font-bold text-center text-zinc-500">
+                    </TableCell>
+                    <TableCell className="px-3 py-4 text-sm font-bold text-center text-zinc-500">
                       {dispensationVal}
-                    </td>
-                    <td className="px-3 py-4 text-sm font-bold text-center text-red-600">
+                    </TableCell>
+                    <TableCell className="px-3 py-4 text-sm font-bold text-center text-red-600">
                       {alfaVal}
-                    </td>
-                    <td className="px-5 py-4 text-center">
+                    </TableCell>
+                    <TableCell className="px-5 py-4 text-center">
                       <Badge variant={percentage >= 90 ? "success" : percentage >= 75 ? "warning" : "danger"}>
                         {percentage}%
                       </Badge>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
               })}
               {reports.length === 0 && (
-                <tr>
-                  <td colSpan={11} className="text-center py-10 text-sm text-zinc-500 font-semibold">
+                <TableRow>
+                  <TableCell colSpan={11} className="text-center py-10 text-sm text-zinc-500 font-semibold">
                     Tidak ada data rekapitulasi kehadiran yang terdeteksi.
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               )}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
 
-        {/* Pagination bar */}
-        {pagination.last_page > 1 && (
-          <div className="flex items-center justify-between border-t border-zinc-200 bg-white px-5 py-4 no-print">
-            <div className="flex flex-1 justify-between sm:hidden">
-              <Button
-                variant="outline"
-                disabled={page <= 1}
-                onClick={() => handlePageChange(page - 1)}
-              >
-                Sebelumnya
-              </Button>
-              <Button
-                variant="outline"
-                disabled={page >= pagination.last_page}
-                onClick={() => handlePageChange(page + 1)}
-              >
-                Selanjutnya
-              </Button>
-            </div>
-            <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
-              <div>
-                <p className="text-sm text-zinc-700 font-semibold leading-relaxed">
-                  Menampilkan halaman <span className="font-bold text-zinc-900">{page}</span> dari{" "}
-                  <span className="font-bold text-zinc-900">{pagination.last_page}</span> (Total{" "}
-                  <span className="font-bold text-zinc-900">{pagination.total}</span> data)
-                </p>
-              </div>
-              <div>
-                <nav className="isolate inline-flex -space-x-px rounded-md shadow-xs bg-white" aria-label="Pagination">
-                  <button
-                    onClick={() => handlePageChange(page - 1)}
-                    disabled={page <= 1}
-                    className="relative inline-flex items-center rounded-l-md px-2.5 py-2 text-zinc-400 border border-zinc-200 hover:bg-zinc-50 disabled:bg-zinc-50 disabled:text-zinc-300 transition cursor-pointer"
-                  >
-                    <ChevronLeft size={16} />
-                  </button>
-                  {Array.from({ length: pagination.last_page }, (_, i) => i + 1).map((pNum) => (
-                    <button
-                      key={pNum}
-                      onClick={() => handlePageChange(pNum)}
-                      className={`relative inline-flex items-center px-4 py-2 text-sm font-bold border border-zinc-200 cursor-pointer ${
-                        pNum === page
-                          ? "z-10 bg-primary border-primary text-white"
-                          : "text-zinc-600 hover:bg-zinc-50 bg-white"
-                      }`}
-                    >
-                      {pNum}
-                    </button>
-                  ))}
-                  <button
-                    onClick={() => handlePageChange(page + 1)}
-                    disabled={page >= pagination.last_page}
-                    className="relative inline-flex items-center rounded-r-md px-2.5 py-2 text-zinc-400 border border-zinc-200 hover:bg-zinc-50 disabled:bg-zinc-50 disabled:text-zinc-300 transition cursor-pointer"
-                  >
-                    <ChevronRight size={16} />
-                  </button>
-                </nav>
-              </div>
-            </div>
-          </div>
-        )}
+        <TablePagination
+          current_page={page}
+          last_page={pagination.last_page}
+          total={pagination.total}
+          per_page={pagination.per_page}
+          dataCount={reports.length}
+          onPageChange={handlePageChange}
+          isLoading={isLoading}
+        />
       </div>
     </div>
   );

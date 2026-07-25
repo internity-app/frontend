@@ -39,7 +39,7 @@ export default function EditCompanyQuestionnairePage() {
 
   
   const isSuperAdmin = useMemo(() => hasRole("Super Admin"), [hasRole]);
-  const canUpdate = isSuperAdmin || hasPermission("questionnaires:update");
+  const canUpdate = isSuperAdmin || hasPermission("company-questionnaires:update");
 
   // Companies (for Super Admin)
   const [companiesList, setCompaniesList] = useState<any[]>([]);

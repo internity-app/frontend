@@ -8,6 +8,7 @@ import { useLayout } from "@/context/LayoutContext";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
+import Badge from "@/components/ui/Badge";
 import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { api } from "@/lib/api";
@@ -55,10 +56,10 @@ export default function CreateCompanyAssessmentTemplatePage() {
     setToast({ open: true, title, msg, type });
   };
   
-  const canRead = hasRole("Super Admin") || hasPermission("industry-assessments:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("industry-assessments:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("industry-assessments:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("industry-assessments:delete");
+  const canRead = hasRole("Super Admin") || hasPermission("company-assessment-templates:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("company-assessment-templates:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("company-assessment-templates:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("company-assessment-templates:delete");
 
   // Check Write Access
   useEffect(() => {
@@ -216,17 +217,13 @@ showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat membua
               />
             )}
 
-            <div className="space-y-1">
-              <label className="text-xs font-bold text-zinc-700 uppercase tracking-wider block">
-                Nama Varian Template <span className="text-red-500">*</span>
-              </label>
-              <Input
-                placeholder="Contoh: Kriteria Penilaian Divisi Web Development"
-                value={templateName}
-                onChange={(e) => setTemplateName(e.target.value)}
-                required
-              />
-            </div>
+            <Input
+              label="Nama Varian Template"
+              placeholder="Contoh: Kriteria Penilaian Divisi Web Development"
+              value={templateName}
+              onChange={(e) => setTemplateName(e.target.value)}
+              required
+            />
           </div>
         </div>
 
@@ -238,13 +235,9 @@ showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat membua
               Rincian Aspek & Bobot Penilaian (Wajib 100%)
             </h2>
 
-            <div className={`px-3 py-1 rounded-full text-xs font-bold font-mono border ${
-              totalWeight === 100
-                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                : "bg-red-50 text-red-700 border-red-200"
-            }`}>
+            <Badge variant={totalWeight === 100 ? "success" : "danger"}>
               Total Bobot: {totalWeight}% / 100%
-            </div>
+            </Badge>
           </div>
 
           <div className="space-y-3">
@@ -284,14 +277,15 @@ showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat membua
                 </div>
 
                 {items.length > 1 && (
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon-sm"
                     onClick={() => handleRemoveItem(index)}
-                    className="p-2 text-zinc-400 hover:text-red-600 rounded-md hover:bg-red-50 transition cursor-pointer"
                     title="Hapus Kriteria Ini"
                   >
                     <Trash2 size={16} />
-                  </button>
+                  </Button>
                 )}
               </div>
             ))}

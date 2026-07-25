@@ -8,6 +8,7 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import { getErrorMessage } from "@/lib/utils";
 import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import Select from "@/components/ui/Select";
 import Toast from "@/components/ui/Toast";
@@ -324,41 +325,44 @@ export default function CompaniesPage() {
           <div className="space-y-1.5">
             <label className="text-sm font-bold text-zinc-950">Kuota Penerimaan Siswa</label>
             <div className="flex items-center gap-2">
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setQuotaModal(prev => ({ ...prev, quota: Math.max(0, prev.quota - 1) }))}
-                className="h-10 w-10 border border-zinc-200 rounded-md bg-zinc-50 hover:bg-zinc-100 font-bold text-zinc-700 text-lg transition flex items-center justify-center select-none"
               >
                 -
-              </button>
-              <input
+              </Button>
+              <Input
                 type="number"
                 min={0}
                 value={quotaModal.quota}
                 onChange={(e) => setQuotaModal(prev => ({ ...prev, quota: Math.max(0, parseInt(e.target.value) || 0) }))}
-                className="flex-1 h-10 rounded-md border border-zinc-200 px-3 py-2 text-center text-sm text-zinc-900 font-bold outline-none focus:border-zinc-500 transition"
+                className="text-center font-bold flex-1"
               />
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setQuotaModal(prev => ({ ...prev, quota: prev.quota + 1 }))}
-                className="h-10 w-10 border border-zinc-200 rounded-md bg-zinc-50 hover:bg-zinc-100 font-bold text-zinc-700 text-lg transition flex items-center justify-center select-none"
               >
                 +
-              </button>
+              </Button>
             </div>
           </div>
 
           {/* Quick increment buttons */}
           <div className="flex gap-2">
             {[5, 10, 25].map(val => (
-              <button
+              <Button
                 key={val}
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setQuotaModal(prev => ({ ...prev, quota: prev.quota + val }))}
-                className="flex-1 text-xs font-bold text-zinc-600 bg-zinc-50 border border-zinc-200 rounded py-1.5 hover:bg-zinc-100 hover:text-zinc-900 transition cursor-pointer"
               >
                 +{val} Kuota
-              </button>
+              </Button>
             ))}
           </div>
 
@@ -517,38 +521,51 @@ export default function CompaniesPage() {
                       {isSchoolManagement && (
                         <TableCell className="text-center">
                           <div className="flex justify-center items-center gap-1">
-                            <button
+                            <Button
+                              variant="outline"
+                              size="sm"
                               onClick={() => router.push(`/dashboard/company/branches?company_id=${c.id}`)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 hover:text-zinc-950 text-sm font-semibold transition cursor-pointer"
                               title="Kelola Cabang & Geofence"
                             >
                               <MapPin size={13} className="text-zinc-400 shrink-0" />
                               Cabang
-                            </button>
-                            <button
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
                               onClick={() => router.push(`/dashboard/company/shifts?company_id=${c.id}`)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 hover:text-zinc-950 text-sm font-semibold transition cursor-pointer"
                               title="Pengaturan Shift Kerja"
                             >
                               <Calendar size={13} className="text-zinc-400 shrink-0" />
                               Shift
-                            </button>
-                            <button
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
                               onClick={() => router.push(`/dashboard/company/staffs?company_id=${c.id}`)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 hover:text-zinc-950 text-sm font-semibold transition cursor-pointer"
                               title="Kelola Staf & Pembimbing"
                             >
                               <Users2 size={13} className="text-zinc-400 shrink-0" />
                               Staf
-                            </button>
-                            <button
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => router.push(`/dashboard/company/schedules?company_id=${c.id}`)}
+                              title="Kalender & Libur Cabang"
+                            >
+                              <Calendar size={13} className="text-zinc-400 shrink-0" />
+                              Kalender
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
                               onClick={() => router.push(`/dashboard/company/allocations?company_id=${c.id}`)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 hover:text-zinc-950 text-sm font-semibold transition cursor-pointer"
                               title="Alokasi Siswa"
                             >
                               <BookmarkCheck size={13} className="text-zinc-400 shrink-0" />
                               Alokasi
-                            </button>
+                            </Button>
                           </div>
                         </TableCell>
                       )}
@@ -701,9 +718,11 @@ export default function CompaniesPage() {
               </div>
               <div>
                 <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Status Kemitraan</span>
-                <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 mt-1 text-xs font-bold border ${getStatusBadge(selectedCompanyDetail.partnership_status)}`}>
-                  {getStatusLabel(selectedCompanyDetail.partnership_status)}
-                </span>
+                <div className="mt-1">
+                  <Badge variant={selectedCompanyDetail.partnership_status === "Active" ? "success" : selectedCompanyDetail.partnership_status === "Pending" ? "warning" : "neutral"}>
+                    {getStatusLabel(selectedCompanyDetail.partnership_status)}
+                  </Badge>
+                </div>
               </div>
 
               {selectedCompanyDetail.branches && selectedCompanyDetail.branches.length > 0 && (

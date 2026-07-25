@@ -17,6 +17,8 @@ import {
 } from "@/components/ui/Table";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
+import StatCard from "@/components/ui/StatCard";
+import Button from "@/components/ui/Button";
 import { 
   ClipboardList, 
   Search, 
@@ -224,73 +226,37 @@ export default function AuditLogsPage() {
 
       {/* Stat Widgets */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-lg border border-zinc-200 border-l-4 border-l-primary bg-white p-4 flex items-center gap-4 shadow-sm transition duration-200 hover:shadow-md">
-          <div className="rounded-lg bg-secondary/10 border border-secondary/20 p-3 text-secondary">
-            <Activity size={24} />
-          </div>
-          <div>
-            <span className="block text-zinc-500 text-[10px] font-bold uppercase tracking-wider">Total Jejak Log</span>
-            <span className="block text-xl md:text-2xl font-extrabold text-zinc-950">
-              {activeTab === "audit" ? auditPagination.total : loginPagination.total} Rekaman
-            </span>
-          </div>
-        </div>
-
-        <div className="rounded-lg border border-zinc-200 border-l-4 border-l-primary bg-white p-4 flex items-center gap-4 shadow-sm transition duration-200 hover:shadow-md">
-          <div className="rounded-lg bg-secondary/10 border border-secondary/20 p-3 text-secondary">
-            <History size={24} />
-          </div>
-          <div>
-            <span className="block text-zinc-500 text-[10px] font-bold uppercase tracking-wider">Tipe Riwayat</span>
-            <span className="block text-xl md:text-2xl font-extrabold text-zinc-950">
-              {activeTab === "audit" ? "Audit Database" : "Sesi Akun"}
-            </span>
-          </div>
-        </div>
-
-        <div className="rounded-lg border border-zinc-200 border-l-4 border-l-primary bg-white p-4 flex items-center gap-4 shadow-sm transition duration-200 hover:shadow-md">
-          <div className="rounded-lg bg-secondary/10 border border-secondary/20 p-3 text-secondary">
-            <Shield size={24} />
-          </div>
-          <div>
-            <span className="block text-zinc-500 text-[10px] font-bold uppercase tracking-wider">Proteksi Log</span>
-            <span className="block text-xl md:text-2xl font-extrabold text-zinc-950">Enkripsi Aktif</span>
-          </div>
-        </div>
+        <StatCard title="Total Jejak Log" value={`${activeTab === "audit" ? auditPagination.total : loginPagination.total} Rekaman`} icon={Activity} />
+        <StatCard title="Tipe Riwayat" value={activeTab === "audit" ? "Audit Database" : "Sesi Akun"} icon={History} />
+        <StatCard title="Proteksi Log" value="Enkripsi Aktif" icon={Shield} />
       </div>
 
       {/* Tab Switcher */}
       <div className="flex border-b border-zinc-200 bg-white rounded-lg p-1.5 shadow-sm gap-1">
-        <button
+        <Button
+          variant={activeTab === "audit" ? "solid" : "ghost"}
           onClick={() => {
             setActiveTab("audit");
             setSearchValue("");
             setErrorMsg("");
           }}
-          className={`px-4 py-2 font-bold text-sm md:text-base rounded-md transition flex items-center gap-2 cursor-pointer ${
-            activeTab === "audit"
-              ? "bg-zinc-900 text-white shadow-sm"
-              : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900"
-          }`}
+          className="px-4 py-2 font-bold text-sm md:text-base rounded-md transition flex items-center gap-2"
         >
           <Server size={16} />
           Jejak Audit Database
-        </button>
-        <button
+        </Button>
+        <Button
+          variant={activeTab === "login" ? "solid" : "ghost"}
           onClick={() => {
             setActiveTab("login");
             setSearchValue("");
             setErrorMsg("");
           }}
-          className={`px-4 py-2 font-bold text-sm md:text-base rounded-md transition flex items-center gap-2 cursor-pointer ${
-            activeTab === "login"
-              ? "bg-zinc-900 text-white shadow-sm"
-              : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900"
-          }`}
+          className="px-4 py-2 font-bold text-sm md:text-base rounded-md transition flex items-center gap-2"
         >
           <UserCheck size={16} />
           Riwayat Login Pengguna
-        </button>
+        </Button>
       </div>
 
       {/* Filter Bar Card */}
@@ -332,13 +298,14 @@ export default function AuditLogsPage() {
           ]}
         />
 
-          <button
+          <Button
+            variant="outline"
+            size="icon"
             onClick={() => activeTab === "audit" ? fetchAuditLogs() : fetchLoginHistories()}
-            className="p-2 rounded bg-zinc-50 border border-zinc-200 hover:bg-zinc-100 transition text-zinc-500 cursor-pointer"
             title="Refresh Data"
           >
-            <RefreshCw size={14} />
-          </button>
+            <RefreshCw size={16} />
+          </Button>
       </div>
 
         {/* Tab 1: Jejak Audit Table */}

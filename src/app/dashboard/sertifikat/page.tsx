@@ -6,6 +6,9 @@ import Toast from "@/components/ui/Toast";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
+import Badge from "@/components/ui/Badge";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
+import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
 import { 
   Loader2, 
   Award, 
@@ -305,78 +308,62 @@ export default function SertifikatPage() {
               Tidak ada data sertifikat ditemukan.
             </div>
           ) : (
-            <div className="divide-y divide-zinc-100 overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="bg-zinc-50 text-zinc-600 text-xs md:text-sm font-bold uppercase tracking-wider border-b border-zinc-100">
-                    <th className="p-4">Siswa & Kelas</th>
-                    <th className="p-4">Nomor & Tanggal</th>
-                    <th className="p-4">Skor & Predikat</th>
-                    <th className="p-4">Status</th>
-                    <th className="p-4"></th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-100 text-sm md:text-base">
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Siswa & Kelas</TableHead>
+                    <TableHead>Nomor & Tanggal</TableHead>
+                    <TableHead>Skor & Predikat</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right"></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {certificates.map((cert: any) => (
-                    <tr
+                    <TableRow
                       key={cert.id}
                       onClick={() => setSelectedCert(cert)}
                       className={`hover:bg-zinc-50/80 transition-all duration-200 cursor-pointer ${
                         selectedCert?.id === cert.id ? "bg-zinc-50 font-medium" : ""
                       }`}
                     >
-                      <td className="p-4">
+                      <TableCell>
                         <p className="font-bold text-zinc-950">{cert.internship_placement?.student?.full_name}</p>
-                        <p className="text-xs md:text-sm text-zinc-500">{cert.internship_placement?.student?.student_number}</p>
-                      </td>
-                      <td className="p-4">
+                        <p className="text-xs text-zinc-500">{cert.internship_placement?.student?.student_number}</p>
+                      </TableCell>
+                      <TableCell>
                         <p className="text-zinc-900 font-medium">{cert.certificate_number}</p>
-                        <p className="text-xs md:text-sm text-zinc-500">{cert.issue_date}</p>
-                      </td>
-                      <td className="p-4">
+                        <p className="text-xs text-zinc-500">{cert.issue_date}</p>
+                      </TableCell>
+                      <TableCell>
                         <p className="text-zinc-900 font-bold">{cert.final_score ? Number(cert.final_score).toFixed(2) : "-"}</p>
-                        <p className="text-xs md:text-sm text-zinc-500">{cert.predicate || "-"}</p>
-                      </td>
-                      <td className="p-4">
-                        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                          cert.status === "active"
-                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                            : "bg-amber-50 text-amber-700 border border-amber-200"
-                        }`}>
+                        <p className="text-xs text-zinc-500">{cert.predicate || "-"}</p>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={cert.status === "active" ? "success" : "neutral"}>
                           {cert.status === "active" ? "Aktif" : "Draf"}
-                        </span>
-                      </td>
-                      <td className="p-4 text-right">
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
                         <ChevronRight className="h-5 w-5 text-zinc-400 group-hover:text-zinc-600 inline" />
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )}
 
-          {/* Pagination bar */}
           {pagination.last_page > 1 && (
-            <div className="p-4 border-t border-zinc-100 flex items-center justify-between gap-4 text-sm md:text-base">
-              <button
-                disabled={page === 1}
-                onClick={() => setPage(p => Math.max(p - 1, 1))}
-                className="rounded-lg border border-zinc-200 hover:bg-zinc-50 px-4 py-2 disabled:opacity-40 transition cursor-pointer"
-              >
-                Sebelumnya
-              </button>
-              <span className="text-zinc-500">
-                Halaman {page} dari {pagination.last_page}
-              </span>
-              <button
-                disabled={page === pagination.last_page}
-                onClick={() => setPage(p => Math.min(p + 1, pagination.last_page))}
-                className="rounded-lg border border-zinc-200 hover:bg-zinc-50 px-4 py-2 disabled:opacity-40 transition cursor-pointer"
-              >
-                Berikutnya
-              </button>
-            </div>
+            <TablePagination
+              current_page={pagination.current_page}
+              last_page={pagination.last_page}
+              total={pagination.total}
+              per_page={pagination.per_page || 10}
+              dataCount={certificates.length}
+              onPageChange={(p) => setPage(p)}
+            />
           )}
         </div>
 
@@ -399,13 +386,9 @@ export default function SertifikatPage() {
                       NIS: {selectedCert.internship_placement?.student?.student_number}
                     </p>
                   </div>
-                  <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                    selectedCert.status === "active"
-                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                      : "bg-amber-50 text-amber-700 border border-amber-200"
-                  }`}>
+                  <Badge variant={selectedCert.status === "active" ? "success" : "warning"}>
                     {selectedCert.status === "active" ? "Telah Ditandatangani" : "Draf"}
-                  </span>
+                  </Badge>
                 </div>
 
                 <div className="space-y-2 text-sm md:text-base">
@@ -489,15 +472,14 @@ export default function SertifikatPage() {
                 )}
 
                 {selectedCert.status === "active" && selectedCert.file_entry?.path && (
-                  <a
-                    href={getStorageUrl(selectedCert.file_entry.path)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white px-5 py-3 text-sm md:text-base font-bold transition shadow-sm cursor-pointer"
+                  <Button
+                    variant="solid"
+                    className="w-full justify-center bg-emerald-700 hover:bg-emerald-600"
+                    onClick={() => window.open(getStorageUrl(selectedCert.file_entry.path), "_blank")}
                   >
                     <FileText size={18} />
                     Lihat Dokumen PDF
-                  </a>
+                  </Button>
                 )}
 
                 {canDelete && (

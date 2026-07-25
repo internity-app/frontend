@@ -8,9 +8,12 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { api } from "@/lib/api";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
+import Badge from "@/components/ui/Badge";
+import Textarea from "@/components/ui/Textarea";
 import Select from "@/components/ui/Select";
 import Toast from "@/components/ui/Toast";
 import SearchInput from "@/components/ui/SearchInput";
+import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
 import { 
   Table, 
   TableHeader, 
@@ -177,33 +180,23 @@ export default function ValidateJournalPage() {
     switch (status) {
       case "Approved":
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-sm font-bold text-emerald-700 uppercase tracking-wide">
-            Disetujui
-          </span>
+        <Badge variant="success">Disetujui</Badge>
         );
       case "Revision":
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-sm font-bold text-amber-700 uppercase tracking-wide">
-            Butuh Revisi
-          </span>
+        <Badge variant="warning">Butuh Revisi</Badge>
         );
       case "Rejected":
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-red-50 border border-red-200 px-2.5 py-0.5 text-sm font-bold text-red-700 uppercase tracking-wide">
-            Ditolak
-          </span>
+        <Badge variant="danger">Ditolak</Badge>
         );
       case "Submitted":
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-sm font-bold text-blue-700 uppercase tracking-wide">
-            Menunggu Validasi
-          </span>
+        <Badge variant="neutral">Menunggu Validasi</Badge>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-zinc-100 border border-zinc-200 px-2.5 py-0.5 text-sm font-bold text-zinc-500 uppercase tracking-wide">
-            {status}
-          </span>
+        <Badge variant="neutral">{status}</Badge>
         );
     }
   };
@@ -211,19 +204,7 @@ export default function ValidateJournalPage() {
   
   const companyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
 
-  if (!authLoading && isCompanyUser && !companyId) {
-    return (
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
-        <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <h3 className="text-base font-bold text-amber-800">Akun Belum Tertaut Perusahaan</h3>
-          <p className="text-sm text-amber-700 leading-relaxed">
-            Akun Anda tidak terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi pihak Hubin Sekolah untuk mendaftarkan instansi Anda dan menautkan akun Anda ke mitra industri terkait.
-          </p>
-        </div>
-      </div>
-    );
-  }
+  if (!authLoading && isCompanyUser && !companyId) return <MissingRelationAlert type="company" />;
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
@@ -250,17 +231,16 @@ export default function ValidateJournalPage() {
 
       {/* Filter panel */}
       <div className="flex flex-col md:flex-row gap-4 bg-white border border-zinc-200 p-4 rounded-lg shadow-sm">
-        <div className="w-full md:w-48 space-y-1.5">
-          <label htmlFor="date_picker" className="text-sm font-semibold text-zinc-700 block">Tanggal Jurnal</label>
-          <input
+        <div className="w-full md:w-48">
+          <Input
             type="date"
+            label="Tanggal Jurnal"
             id="date_picker"
             value={selectedDate}
             onChange={(e) => {
               setSelectedDate(e.target.value);
               setCurrentPage(1);
             }}
-            className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm md:text-base text-zinc-950 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900 cursor-pointer"
           />
         </div>
 
@@ -333,20 +313,22 @@ export default function ValidateJournalPage() {
                       </TableCell>
                       <TableCell className="text-right w-24">
                         <div className="flex justify-end items-center gap-2">
-                          <button
+                          <Button
+                            variant="outline"
+                            size="icon-sm"
                             onClick={() => handleOpenDetail(journal)}
-                            className="px-2 py-1.5 rounded border border-zinc-200 bg-zinc-50 hover:bg-zinc-200 transition cursor-pointer font-bold text-sm"
                             title="Lihat Detail Jurnal"
                           >
                             <Eye size={14} />
-                          </button>
+                          </Button>
                           {canValidate ? (
-                            <button
+                            <Button
+                              variant="solid"
+                              size="sm"
                               onClick={() => handleOpenVerify(journal)}
-                              className="px-2.5 py-1.5 rounded border border-zinc-950 bg-zinc-950 text-white hover:bg-zinc-800 transition cursor-pointer font-bold text-sm"
                             >
                               Validasi
-                            </button>
+                            </Button>
                           ) : (
                             <span className="text-sm text-zinc-400 font-semibold italic">Guru (Read-Only)</span>
                           )}
@@ -484,17 +466,15 @@ export default function ValidateJournalPage() {
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label htmlFor="verify_notes" className="text-sm font-semibold text-zinc-700 block">Feedback / Komentar Perbaikan</label>
-                <textarea
-                  id="verify_notes"
-                  value={feedback}
-                  onChange={(e) => setFeedback(e.target.value)}
-                  placeholder="Masukkan evaluasi atau poin perbaikan untuk siswa..."
-                  className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm md:text-base text-zinc-950 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900 min-h-22.5"
-                  required={reportStatus === "Revision"}
-                />
-              </div>
+              <Textarea
+                label="Feedback / Komentar Perbaikan"
+                id="verify_notes"
+                value={feedback}
+                onChange={(e) => setFeedback(e.target.value)}
+                placeholder="Masukkan evaluasi atau poin perbaikan untuk siswa..."
+                rows={3}
+                required={reportStatus === "Revision"}
+              />
 
             </div>
 

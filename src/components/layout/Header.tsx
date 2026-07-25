@@ -111,13 +111,7 @@ export default function Header({ onMenuToggle, title }: HeaderProps) {
 
   const canAccessChat = 
     hasRole("Super Admin") ||
-    hasRole("Siswa") ||
-    hasRole("Pembimbing Sekolah") ||
-    hasRole("Guru") ||
-    hasRole("Pembimbing Perusahaan") ||
-    hasRole("Mitra Perusahaan") ||
-    hasRole("Admin Pembimbing Perusahaan") ||
-    hasRole("Admin Perusahaan");
+    hasPermission("chat-messenger:read");
 
   return (
     <header className="relative flex h-20 items-center justify-between border-b border-zinc-200 bg-white px-4 md:px-6">

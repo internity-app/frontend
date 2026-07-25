@@ -133,36 +133,27 @@ export default function ViewAnnouncementsPage() {
       <div className="bg-white border border-zinc-200 p-5 rounded-lg shadow-sm flex flex-col md:flex-row gap-4 items-center justify-between">
         {/* Type Tabs */}
         <div className="flex bg-zinc-100 p-1 rounded-lg border border-zinc-200 w-full md:w-auto shadow-inner gap-1">
-          <button
+          <Button
+            variant={filterType === "" ? "solid" : "outline"}
+            size="sm"
             onClick={() => { setFilterType(""); setPage(1); }}
-            className={`flex-1 md:flex-initial px-4 py-1.5 text-sm md:text-base font-bold rounded-md transition cursor-pointer ${
-              filterType === ""
-                ? "bg-white text-zinc-950 shadow-xs border border-zinc-200/50"
-                : "text-zinc-500 hover:text-zinc-900"
-            }`}
           >
             Semua
-          </button>
-          <button
+          </Button>
+          <Button
+            variant={filterType === "announcement" ? "solid" : "outline"}
+            size="sm"
             onClick={() => { setFilterType("announcement"); setPage(1); }}
-            className={`flex-1 md:flex-initial px-4 py-1.5 text-sm md:text-base font-bold rounded-md transition cursor-pointer ${
-              filterType === "announcement"
-                ? "bg-white text-zinc-950 shadow-xs border border-zinc-200/50"
-                : "text-zinc-500 hover:text-zinc-900"
-            }`}
           >
             Pengumuman
-          </button>
-          <button
+          </Button>
+          <Button
+            variant={filterType === "vacancy" ? "solid" : "outline"}
+            size="sm"
             onClick={() => { setFilterType("vacancy"); setPage(1); }}
-            className={`flex-1 md:flex-initial px-4 py-1.5 text-sm md:text-base font-bold rounded-md transition cursor-pointer ${
-              filterType === "vacancy"
-                ? "bg-white text-zinc-950 shadow-xs border border-zinc-200/50"
-                : "text-zinc-500 hover:text-zinc-900"
-            }`}
           >
             Lowongan DUDI
-          </button>
+          </Button>
         </div>
 
         {/* Search */}
@@ -270,67 +261,15 @@ export default function ViewAnnouncementsPage() {
         )}
       </div>
 
-      {/* Pagination Footer */}
-      {pagination.last_page > 1 && (
-        <div className="flex items-center justify-between border-t border-zinc-200 bg-white px-5 py-4 rounded-lg shadow-sm">
-          <div className="flex flex-1 justify-between sm:hidden">
-            <Button
-              variant="outline"
-              disabled={page <= 1}
-              onClick={() => handlePageChange(page - 1)}
-            >
-              Sebelumnya
-            </Button>
-            <Button
-              variant="outline"
-              disabled={page >= pagination.last_page}
-              onClick={() => handlePageChange(page + 1)}
-            >
-              Selanjutnya
-            </Button>
-          </div>
-          <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
-            <div>
-              <p className="text-sm text-zinc-700 font-semibold leading-relaxed">
-                Menampilkan halaman <span className="font-bold text-zinc-900">{page}</span> dari{" "}
-                <span className="font-bold text-zinc-900">{pagination.last_page}</span> (Total{" "}
-                <span className="font-bold text-zinc-900">{pagination.total}</span> data)
-              </p>
-            </div>
-            <div>
-              <nav className="isolate inline-flex -space-x-px rounded-md shadow-xs bg-white" aria-label="Pagination">
-                <button
-                  onClick={() => handlePageChange(page - 1)}
-                  disabled={page <= 1}
-                  className="relative inline-flex items-center rounded-l-md px-2.5 py-2 text-zinc-400 border border-zinc-200 hover:bg-zinc-50 disabled:bg-zinc-50 disabled:text-zinc-300 transition cursor-pointer"
-                >
-                  <ChevronLeft size={16} />
-                </button>
-                {Array.from({ length: pagination.last_page }, (_, i) => i + 1).map((pNum) => (
-                  <button
-                    key={pNum}
-                    onClick={() => handlePageChange(pNum)}
-                    className={`relative inline-flex items-center px-4 py-2 text-sm font-bold border border-zinc-200 cursor-pointer ${
-                      pNum === page
-                        ? "z-10 bg-primary border-primary text-white"
-                        : "text-zinc-600 hover:bg-zinc-50 bg-white"
-                    }`}
-                  >
-                    {pNum}
-                  </button>
-                ))}
-                <button
-                  onClick={() => handlePageChange(page + 1)}
-                  disabled={page >= pagination.last_page}
-                  className="relative inline-flex items-center rounded-r-md px-2.5 py-2 text-zinc-400 border border-zinc-200 hover:bg-zinc-50 disabled:bg-zinc-50 disabled:text-zinc-300 transition cursor-pointer"
-                >
-                  <ChevronRight size={16} />
-                </button>
-              </nav>
-            </div>
-          </div>
-        </div>
-      )}
+      <TablePagination
+        current_page={page}
+        last_page={pagination.last_page}
+        total={pagination.total}
+        per_page={pagination.per_page}
+        dataCount={announcements.length}
+        onPageChange={handlePageChange}
+        isLoading={isQueryLoading}
+      />
 
       {isDetailOpen && selectedAnnouncement && (
         <Modal

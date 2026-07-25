@@ -34,7 +34,7 @@ export default function CreateCompanyQuestionnairePage() {
   const router = useRouter();
   
   const isSuperAdmin = useMemo(() => hasRole("Super Admin"), [hasRole]);
-  const canCreate = isSuperAdmin || hasPermission("questionnaires:create");
+  const canCreate = isSuperAdmin || hasPermission("company-questionnaires:create");
 
   // Companies (for Super Admin)
   const [companiesList, setCompaniesList] = useState<any[]>([]);

@@ -7,6 +7,7 @@ import Toast from "@/components/ui/Toast";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
+import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
 import Badge from "@/components/ui/Badge";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import SearchInput from "@/components/ui/SearchInput";
@@ -21,7 +22,8 @@ import {
   Building2, 
   BookOpen, 
   CheckCircle2, 
-  FileSpreadsheet
+  FileSpreadsheet,
+  ShieldAlert
 } from "lucide-react";
 
 export default function RekapNilaiPage() {
@@ -96,7 +98,10 @@ export default function RekapNilaiPage() {
           fetchSafe("/v1/school/classes", { per_page: 10 }),
           fetchSafe("/v1/school/placements", { per_page: 10 }),
           fetchSafe("/v1/school/assessments", { per_page: 10 }),
-          fetchSafe("/v1/school/grade-rules")
+          // Hanya fetch grade rules jika punya akses agar tidak 403
+          (hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi") || hasRole("Admin Sekolah") || hasPermission("assessment-templates:read"))
+            ? fetchSafe("/v1/school/grade-rules")
+            : Promise.resolve([])
         ]);
 
         if (!isMounted) return;
@@ -294,6 +299,20 @@ export default function RekapNilaiPage() {
   };
 
   const isLoadingData = isLoadingPlacements || isLoadingAssessments || isLoadingMajors || isLoadingClasses;
+
+  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
+  const companyId = currentUser?.company_id || currentUser?.profile?.company_id || (currentUser as any)?.companySupervisor?.company_id;
+
+  const isSchoolSupervisor = hasRole("Pembimbing Sekolah");
+  const supervisorId = currentUser?.profile?.school_supervisor_id || (currentUser as any)?.schoolSupervisor?.id;
+
+  const classId = currentUser?.profile?.class_id || (currentUser as any)?.teacherClass?.id;
+  const majorId = currentUser?.profile?.major_id || (currentUser as any)?.headOfMajor?.id;
+
+  if (!authLoading && isCompanyUser && !companyId) return <MissingRelationAlert type="company" />;
+  if (!authLoading && isSchoolSupervisor && !supervisorId) return <MissingRelationAlert type="supervisor" />;
+  if (!authLoading && isWaliKelas && !classId) return <MissingRelationAlert type="class" />;
+  if (!authLoading && isKaprog && !majorId) return <MissingRelationAlert type="major" />;
 
   return (
     <div className="w-full space-y-6">

@@ -8,10 +8,9 @@ import { api } from "@/lib/api";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
-import Modal from "@/components/ui/Modal";
 import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { ArrowLeft, Save, Users, ShieldAlert, UserPlus, Eye, EyeOff } from "lucide-react";
+import { Save, Users, ShieldAlert } from "lucide-react";
 
 export default function CreateStaffPage() {
   const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
@@ -21,34 +20,27 @@ export default function CreateStaffPage() {
   const queryCompanyId = searchParams.get("company_id");
   const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
   const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
-  const isSuperAdmin = hasRole("Super Admin");
 
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
     : (user?.profile?.company_id as number | undefined);
 
-  // Queries & Options
+  // States
   const [branches, setBranches] = useState<any[]>([]);
-  const [availableUsers, setAvailableUsers] = useState<any[]>([]);
+  const [roleId, setRoleId] = useState<number | null>(null);
+  const [isLoadingMetadata, setIsLoadingMetadata] = useState(true);
   const isSavingRef = useRef(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [isLoadingUsers, setIsLoadingUsers] = useState(true);
 
   // Form states
-  const [selectedUserId, setSelectedUserId] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
   const [positionSelect, setPositionSelect] = useState("Pembimbing Lapangan");
   const [customPosition, setCustomPosition] = useState("");
   const [selectedBranchIds, setSelectedBranchIds] = useState<number[]>([]);
-
-  // Create User Modal States
-  const [isCreateUserModalOpen, setIsCreateUserModalOpen] = useState(false);
-  const [isCreatingUser, setIsCreatingUser] = useState(false);
-  const [newFullName, setNewFullName] = useState("");
-  const [newEmail, setNewEmail] = useState("");
-  const [newUsername, setNewUsername] = useState("");
-  const [newPhone, setNewPhone] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
 
   const [toast, setToast] = useState({ 
     open: false, 
@@ -57,10 +49,7 @@ export default function CreateStaffPage() {
     type: "success" as "success" | "info" | "error" 
   });
 
-  const canRead = hasRole("Super Admin") || hasPermission("company-staffs:read");
   const canCreate = hasRole("Super Admin") || hasPermission("company-staffs:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("company-staffs:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("company-staffs:delete");
 
   // Guard access
   useEffect(() => {
@@ -71,43 +60,48 @@ export default function CreateStaffPage() {
 
   // Sync title
   useEffect(() => {
-    setHeaderTitle("Kelola Staf > Penugasan Pembimbing");
+    setHeaderTitle("Kelola Staf > Tambah Staf Baru");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  // Fetch branches & company supervisors filtered by target company_id
+  // Fetch branches & roles
   useEffect(() => {
     if (authLoading || !companyId) return;
     let isMounted = true;
 
     const fetchData = async () => {
       try {
-        setIsLoadingUsers(true);
-        const [branchesRes, supervisorsRes] = await Promise.all([
-          api.get("/v1/company/branches", { params: { per_page: 10, company_id: companyId } }),
-          api.get("/v1/company/supervisors", { params: { per_page: 10, company_id: companyId } })
-        ]);
+        setIsLoadingMetadata(true);
+        
+        // Fetch branches
+        const branchesRes = await api.get("/v1/company/branches", { 
+          params: { per_page: 100, company_id: companyId } 
+        });
+
+        // Fetch roles
+        let rolesData = [];
+        try {
+          const rolesRes = await api.get("/v1/system/assignable-roles");
+          rolesData = rolesRes.data?.data || rolesRes.data || [];
+        } catch (e) {
+          const fallbackRes = await api.get("/v1/system/roles");
+          rolesData = fallbackRes.data?.data || fallbackRes.data || [];
+        }
+
+        const targetRole = rolesData.find((r: any) => r.name === "Pembimbing Perusahaan") || 
+                           rolesData.find((r: any) => r.role_type === "company");
 
         if (isMounted) {
           setBranches(branchesRes.data?.data || branchesRes.data || []);
-          
-          const rawSupervisors = supervisorsRes.data?.data?.data || supervisorsRes.data?.data || [];
-
-          const options = rawSupervisors
-            .map((item: any) => ({
-              id: String(item.user_id || item.user?.id || item.id),
-              full_name: item.full_name || item.user?.full_name || item.username,
-              email: item.email || item.user?.email || item.username
-            }))
-            .filter((v: any, idx: number, self: any[]) => v.id && v.id !== "undefined" && self.findIndex(t => t.id === v.id) === idx);
-
-          setAvailableUsers(options);
+          if (targetRole) {
+            setRoleId(targetRole.id);
+          }
         }
       } catch (err) {
-console.error("Gagal mengambil data pembimbing perusahaan:", err);
+        console.error("Gagal mengambil metadata pembimbing perusahaan:", err);
       } finally {
         if (isMounted) {
-          setIsLoadingUsers(false);
+          setIsLoadingMetadata(false);
         }
       }
     };
@@ -120,142 +114,79 @@ console.error("Gagal mengambil data pembimbing perusahaan:", err);
     setToast({ open: true, title, msg, type });
   };
 
-  const handleCreateNewUserSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (isSavingRef.current) return;
-    isSavingRef.current = true;
-    setIsSaving(true);
-    if (!newFullName.trim() || !newEmail.trim() || !newUsername.trim() || !newPassword) {
-      showToast("Validasi Gagal", "Semua field wajib diisi.", "error");
-      isSavingRef.current = false;
-      setIsSaving(false);
-      return;
-    }
-
-    try {
-      setIsCreatingUser(true);
-      let rolesData = [];
-      try {
-        const rolesRes = await api.get("/v1/system/assignable-roles");
-        rolesData = rolesRes.data?.data || rolesRes.data || [];
-      } catch (e) {
-                  isSavingRef.current = false;
-      setIsSaving(false);
-const fallbackRes = await api.get("/v1/system/roles");
-        rolesData = fallbackRes.data?.data || fallbackRes.data || [];
-      }
-      const targetRole = rolesData.find((r: any) => r.name === "Pembimbing Perusahaan") || 
-                         rolesData.find((r: any) => r.role_type === "company");
-
-      if (!targetRole) throw new Error("Role Pembimbing Perusahaan tidak ditemukan.");
-
-      const userPayload = {
-        full_name: newFullName.trim(),
-        email: newEmail.trim(),
-        username: newUsername.trim().toLowerCase(),
-        phone_number: newPhone.trim() || null,
-        password: newPassword,
-        company_id: Number(companyId),
-        role_ids: [targetRole.id]
-      };
-
-      const res = await api.post("/v1/system/users", userPayload);
-      const createdUser = res.data?.data || res.data;
-
-      if (createdUser && createdUser.id) {
-        const newUserObj = {
-          id: String(createdUser.id),
-          full_name: createdUser.full_name || newFullName.trim(),
-          email: createdUser.email || newEmail.trim()
-        };
-        setAvailableUsers(prev => [newUserObj, ...prev]);
-        setSelectedUserId(newUserObj.id);
-        showToast("Berhasil", `Akun pembimbing '${newFullName}' berhasil dibuat & dipilih!`, "success");
-        setIsCreateUserModalOpen(false);
-        // Reset form
-        setNewFullName("");
-        setNewEmail("");
-        setNewUsername("");
-        setNewPhone("");
-        setNewPassword("");
-      }
-    } catch (err: any) {
-                  isSavingRef.current = false;
-      setIsSaving(false);
-console.error("Failed to create supervisor user:", err);
-      const validationErrors = err.response?.data?.errors;
-      const errorText = validationErrors 
-        ? Object.values(validationErrors).flat().join("\n") 
-        : (err.response?.data?.message || "Gagal membuat akun pembimbing baru.");
-      showToast("Gagal Membuat User", errorText, "error");
-    } finally {
-      setIsCreatingUser(false);
-    }
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSavingRef.current) return;
-    isSavingRef.current = true;
-    setIsSaving(true);
 
-    if (!selectedUserId) {
-      showToast("Validasi Gagal", "Silakan pilih User Pengguna terlebih dahulu.", "error");
-      isSavingRef.current = false;
-      setIsSaving(false);
+    if (!fullName.trim() || !email.trim() || !username.trim() || !password) {
+      showToast("Validasi Gagal", "Semua field identitas akun wajib diisi.", "error");
+      return;
+    }
+
+    if (!roleId) {
+      showToast("Error", "Role Pembimbing Perusahaan tidak ditemukan atau belum dimuat.", "error");
       return;
     }
 
     if (!companyId) {
       showToast("Error", "ID perusahaan tidak ditemukan.", "error");
-      isSavingRef.current = false;
-      setIsSaving(false);
       return;
     }
 
     const finalPosition = positionSelect === "Lainnya" ? customPosition.trim() : positionSelect;
     if (positionSelect === "Lainnya" && !customPosition.trim()) {
       showToast("Validasi Gagal", "Nama jabatan manual wajib diisi.", "error");
-      isSavingRef.current = false;
-      setIsSaving(false);
       return;
     }
 
     if (selectedBranchIds.length === 0) {
-      showToast("Validasi Gagal", "Pembimbing Perusahaan wajib ditugaskan ke minimal satu cabang kantor.", "error");
-      isSavingRef.current = false;
-      setIsSaving(false);
+      showToast("Validasi Gagal", "Staf Industri wajib ditugaskan ke minimal satu cabang kantor.", "error");
       return;
     }
 
     try {
-      await api.post("/v1/company/supervisors", {
+      isSavingRef.current = true;
+      setIsSaving(true);
+
+      const userPayload = {
+        full_name: fullName.trim(),
+        email: email.trim(),
+        username: username.trim().toLowerCase(),
+        phone_number: phone.trim() || null,
+        password: password,
         company_id: Number(companyId),
-        user_id: Number(selectedUserId),
+        role_ids: [roleId],
         position: finalPosition,
         company_branch_ids: selectedBranchIds
-      });
+      };
+
+      await api.post("/v1/system/users", userPayload);
 
       if (typeof window !== "undefined") {
-        sessionStorage.setItem("alert_message_success", "Staf pembimbing perusahaan berhasil ditugaskan.");
+        sessionStorage.setItem("alert_message_success", `Akun rekan pembimbing '${fullName}' berhasil terdaftar & ditugaskan.`);
       }
       
       router.push(isSchoolManagement ? `/dashboard/company/staffs?company_id=${companyId}` : "/dashboard/company/staffs");
     } catch (err: any) {
-                  isSavingRef.current = false;
+      isSavingRef.current = false;
       setIsSaving(false);
-      console.error("Gagal menugaskan staf:", err);
+      console.error("Gagal mendaftarkan staf:", err);
       const validationErrors = err.response?.data?.errors;
       const errorText = validationErrors
         ? Object.values(validationErrors).flat().join("\n")
-        : (err.response?.data?.message || "Terjadi kesalahan saat menugaskan staf.");
+        : (err.response?.data?.message || "Terjadi kesalahan saat menyimpan data staf.");
       showToast("Gagal Menyimpan", errorText, "error");
-      isSavingRef.current = false;
-      setIsSaving(false);
     }
   };
 
-  if (authLoading) {
+  const positionOptions = [
+    { value: "Pembimbing Lapangan", label: "Pembimbing Lapangan" },
+    { value: "Supervisor", label: "Supervisor" },
+    { value: "HRD / Admin Industri", label: "HRD / Admin Industri" },
+    { value: "Lainnya", label: "Lainnya (Input Manual)" },
+  ];
+
+  if (authLoading || isLoadingMetadata) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
@@ -287,12 +218,9 @@ console.error("Failed to create supervisor user:", err);
             Halaman ini membutuhkan ID Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
           </p>
           <div className="pt-2">
-            <button
-              onClick={() => router.push("/dashboard/companies")}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-red-600 text-white font-bold text-xs hover:bg-red-700 transition cursor-pointer"
-            >
+            <Button variant="danger" size="sm" onClick={() => router.push("/dashboard/companies")}>
               Kembali ke Kelola Perusahaan
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -311,148 +239,89 @@ console.error("Failed to create supervisor user:", err);
         duration={3000}
       />
 
-      {/* Modal Buat Akun Pembimbing Perusahaan Baru */}
-      <Modal
-        isOpen={isCreateUserModalOpen}
-        onClose={() => setIsCreateUserModalOpen(false)}
-        title="Buat Akun Pembimbing Perusahaan Baru"
-        size="lg"
-      >
-        <form onSubmit={handleCreateNewUserSubmit} className="space-y-4 pt-2">
-          <Input
-            label="Nama Lengkap Pembimbing *"
-            required
-            value={newFullName}
-            onChange={(e) => setNewFullName(e.target.value)}
-            placeholder="Contoh: Budi Santoso, S.T."
-          />
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Input
-              label="Username Akun *"
-              required
-              value={newUsername}
-              onChange={(e) => setNewUsername(e.target.value)}
-              placeholder="budi_santoso"
-            />
-            <Input
-              label="Email Kantor *"
-              type="email"
-              required
-              value={newEmail}
-              onChange={(e) => setNewEmail(e.target.value)}
-              placeholder="budi@perusahaan.com"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Input
-              label="Nomor Telepon (Opsional)"
-              type="tel"
-              value={newPhone}
-              onChange={(e) => setNewPhone(e.target.value)}
-              placeholder="08123456789"
-            />
-            <div className="relative">
-              <Input
-                label="Kata Sandi Akun *"
-                type={showPassword ? "text" : "password"}
-                required
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="Minimal 8 karakter"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-9.5 text-zinc-400 hover:text-zinc-700 transition"
-              >
-                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-              </button>
-            </div>
-          </div>
-
-          <div className="flex justify-end gap-2 pt-4 border-t border-zinc-100">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setIsCreateUserModalOpen(false)}
-              disabled={isCreatingUser}
-            >
-              Batal
-            </Button>
-            <Button
-              type="submit"
-              variant="solid"
-              size="sm"
-              disabled={isCreatingUser}
-              isLoading={isCreatingUser}
-            >
-              Buat & Pilih Akun
-            </Button>
-          </div>
-        </form>
-      </Modal>
-
       {/* Subpage Header */}
       <SubpageHeader
-        title="Formulir Penugasan Pembimbing Perusahaan"
-        subtitle="Tautkan akun pengguna staf pembimbing ke instansi/kantor cabang perusahaan mitra."
+        title="Daftarkan Rekan Pembimbing Lapangan Baru"
+        subtitle="Registrasikan kredensial login akun rekan kerja sejawat baru dan tugaskan ke cabang kantor industri."
         backUrl={isSchoolManagement ? `/dashboard/company/staffs?company_id=${companyId}` : "/dashboard/company/staffs"}
         icon={Users}
       />
 
       <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm w-full">
-        <div className="flex items-center justify-between pb-4 border-b border-zinc-100 mb-6">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setIsCreateUserModalOpen(true)}
-            className="flex items-center gap-1.5 font-bold"
-          >
-            <UserPlus size={14} />
-            + Buat Akun Pembimbing Baru
-          </Button>
-        </div>
-
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             
-            {/* Pilih User Pembimbing */}
-            <div className="sm:col-span-2 space-y-1.5">
-              <Select
-                label="Pilih User Akun Pembimbing *"
+            {/* Identitas Pengguna */}
+            <div className="sm:col-span-2">
+              <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wider border-b border-zinc-100 pb-2 mb-4">
+                Identitas Akun Kredensial
+              </h3>
+            </div>
+
+            <div className="sm:col-span-2">
+              <Input
+                label="Nama Lengkap Staf *"
                 required
-                value={selectedUserId}
-                onChange={(e) => setSelectedUserId(e.target.value)}
-                options={[
-                  { value: "", label: "-- Pilih Akun User Role Pembimbing Perusahaan --" },
-                  ...availableUsers.map((u: any) => ({
-                    value: String(u.id),
-                    label: `${u.full_name || u.username} (${u.email || u.username})`
-                  }))
-                ]}
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Contoh: Budi Santoso, S.T."
               />
+            </div>
+
+            <Input
+              label="Username Akun *"
+              required
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="Contoh: budi_santoso"
+            />
+
+            <Input
+              label="Email Kantor Staf *"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Contoh: budi@perusahaan.com"
+            />
+
+            <Input
+              label="Nomor Telepon (Opsional)"
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="Contoh: 08123456789"
+            />
+
+            <Input
+              label="Kata Sandi Baru *"
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Minimal 8 karakter"
+            />
+
+            {/* Otoritas & Penugasan */}
+            <div className="sm:col-span-2 pt-4">
+              <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wider border-b border-zinc-100 pb-2 mb-4">
+                Jabatan & Otoritas Penugasan
+              </h3>
             </div>
 
             {/* Jabatan / Posisi */}
             <div className="space-y-1.5">
-              <label className="text-sm font-bold text-zinc-950">Jabatan / Posisi <span className="text-red-500">*</span></label>
-              <select
+              <Select
+                id="position"
+                label="Jabatan / Posisi"
+                required
                 value={positionSelect}
                 onChange={(e) => setPositionSelect(e.target.value)}
-                className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer font-semibold"
-              >
-                <option value="Pembimbing Lapangan">Pembimbing Lapangan</option>
-                <option value="Supervisor">Supervisor</option>
-                <option value="HRD / Admin Industri">HRD / Admin Industri</option>
-                <option value="Lainnya">Lainnya (Input Manual)</option>
-              </select>
+                options={positionOptions}
+              />
             </div>
 
-            {positionSelect === "Lainnya" && (
+            {positionSelect === "Lainnya" ? (
               <Input
                 label="Nama Jabatan Kustom *"
                 required
@@ -461,6 +330,8 @@ console.error("Failed to create supervisor user:", err);
                 onChange={(e) => setCustomPosition(e.target.value)}
                 placeholder="Masukkan nama jabatan manual"
               />
+            ) : (
+              <div />
             )}
 
             {/* Branch Assignment */}
@@ -469,11 +340,11 @@ console.error("Failed to create supervisor user:", err);
                 Penugasan Cabang Kantor <span className="text-red-500">*</span>
               </label>
               <p className="text-sm text-zinc-500">
-                Pilih satu atau lebih cabang kantor tempat pembimbing ini akan ditugaskan.
+                Pilih satu atau lebih cabang kantor tempat pembimbing lapangan ini akan ditugaskan memonitor siswa magang.
               </p>
               {branches.length === 0 ? (
                 <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-4 text-center text-sm text-zinc-500">
-                  Belum ada cabang terdaftar untuk perusahaan ini. Silakan buat cabang kantor baru terlebih dahulu.
+                  Belum ada cabang terdaftar untuk perusahaan ini. Silakan buat cabang kantor baru terlebih dahulu di menu perusahaan.
                 </div>
               ) : (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 max-h-48 overflow-y-auto border border-zinc-200 rounded-lg p-3 bg-zinc-50/50">
@@ -519,11 +390,11 @@ console.error("Failed to create supervisor user:", err);
               type="submit"
               variant="solid"
               className="bg-primary hover:bg-primary-hover text-white flex items-center gap-1.5"
-              disabled={isSaving || isLoadingUsers}
+              disabled={isSaving}
               isLoading={isSaving}
             >
               <Save size={14} />
-              Tugaskan Pembimbing
+              Daftarkan Staf
             </Button>
           </div>
         </form>
@@ -531,4 +402,3 @@ console.error("Failed to create supervisor user:", err);
     </div>
   );
 }
-

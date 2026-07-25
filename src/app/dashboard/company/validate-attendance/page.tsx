@@ -8,7 +8,11 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { api } from "@/lib/api";
 import { Student, Attendance, InternshipPlacement } from "@/types";
 import Toast from "@/components/ui/Toast";
+import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
 import SearchInput from "@/components/ui/SearchInput";
+import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
+import Badge from "@/components/ui/Badge";
 import { 
   Table, 
   TableHeader, 
@@ -134,9 +138,12 @@ export default function ValidateAttendancePage() {
         params.company_id = userCompanyId;
       }
       const res = await api.get("/v1/student/attendance", { params });
-      
-      const responseData = res.data?.data || res.data || {};
-      const data = responseData.data || [];
+
+      // api.ts flattens Laravel paginators to { data: T[], ...meta }.
+      // Do not unwrap `data` again; doing so converted the array into an empty list.
+      const data = Array.isArray(res.data) 
+        ? res.data 
+        : (Array.isArray(res.data?.data) ? res.data.data : []);
       setAttendanceData({ data });
     } catch (err) {
       console.error(err);
@@ -324,9 +331,7 @@ export default function ValidateAttendancePage() {
   const getStatusBadge = (attendance: Attendance | null) => {
     if (!attendance) {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-zinc-100 border border-zinc-200 px-2.5 py-0.5 text-xs font-bold text-zinc-500 uppercase tracking-wide">
-          Belum Absen
-        </span>
+        <Badge variant="neutral">Belum Absen</Badge>
       );
     }
 
@@ -334,43 +339,31 @@ export default function ValidateAttendancePage() {
 
     if (verification === "Rejected") {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-red-50 border border-red-200 px-2.5 py-0.5 text-xs font-bold text-red-700 uppercase tracking-wide">
-          Ditolak
-        </span>
+        <Badge variant="danger">Ditolak</Badge>
       );
     }
     if (verification === "Pending") {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-xs font-bold text-amber-700 uppercase tracking-wide animate-pulse">
-          Menunggu Validasi
-        </span>
+        <Badge variant="warning">Menunggu Validasi</Badge>
       );
     }
     
     switch (status) {
       case "Present":
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-bold text-emerald-700 uppercase tracking-wide">
-            Hadir
-          </span>
+        <Badge variant="success">Hadir</Badge>
         );
       case "Late":
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-xs font-bold text-amber-600 uppercase tracking-wide">
-            Terlambat
-          </span>
+        <Badge variant="warning">Terlambat</Badge>
         );
       case "Leave":
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-xs font-bold text-blue-700 uppercase tracking-wide">
-            Izin / Sakit
-          </span>
+        <Badge variant="neutral">Izin / Sakit</Badge>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-zinc-100 border border-zinc-200 px-2.5 py-0.5 text-xs font-bold text-zinc-500 uppercase tracking-wide">
-            {status}
-          </span>
+        <Badge variant="neutral">{status}</Badge>
         );
     }
   };
@@ -380,19 +373,7 @@ export default function ValidateAttendancePage() {
   
   const companyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
 
-  if (!authLoading && isCompanyUser && !companyId) {
-    return (
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
-        <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <h3 className="text-base font-bold text-amber-800">Akun Belum Tertaut Perusahaan</h3>
-          <p className="text-sm text-amber-700 leading-relaxed">
-            Akun Anda tidak terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi pihak Hubin Sekolah untuk mendaftarkan instansi Anda dan menautkan akun Anda ke mitra industri terkait.
-          </p>
-        </div>
-      </div>
-    );
-  }
+  if (!authLoading && isCompanyUser && !companyId) return <MissingRelationAlert type="company" />;
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
@@ -418,20 +399,17 @@ export default function ValidateAttendancePage() {
 
       {/* Filter and search panel */}
       <div className="flex flex-col md:flex-row gap-4 bg-white border border-zinc-200 p-4 rounded-lg shadow-sm">
-        <div className="w-full md:w-48 space-y-1.5">
-          <label htmlFor="date_picker" className="text-sm font-semibold text-zinc-700 block">Tanggal Peninjauan</label>
-          <div className="relative">
-            <input
-              type="date"
-              id="date_picker"
-              value={selectedDate}
-              onChange={(e) => {
-                setSelectedDate(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm md:text-base text-zinc-950 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900 cursor-pointer font-bold"
-            />
-          </div>
+        <div className="w-full md:w-48">
+          <Input
+            type="date"
+            label="Tanggal Peninjauan"
+            id="date_picker"
+            value={selectedDate}
+            onChange={(e) => {
+              setSelectedDate(e.target.value);
+              setCurrentPage(1);
+            }}
+          />
         </div>
 
         <div className="flex-1 space-y-1.5">
@@ -524,9 +502,7 @@ export default function ValidateAttendancePage() {
                       </TableCell>
                       <TableCell className="text-center">
                         {att && att.is_overtime ? (
-                          <span className="inline-flex items-center rounded bg-amber-50 border border-amber-200 px-2 py-0.5 text-sm font-bold text-amber-700 uppercase tracking-wide">
-                            Lembur
-                          </span>
+                          <Badge variant="warning">Lembur</Badge>
                         ) : (
                           <span className="text-sm text-zinc-400 font-semibold">-</span>
                         )}
@@ -536,33 +512,33 @@ export default function ValidateAttendancePage() {
                           {att ? (
                             <>
                               {isCheckoutMissing && isCompanyUser && (
-                                <button
-                                  type="button"
+                                <Button
+                                  variant="danger"
+                                  size="sm"
                                   onClick={() => handleOpenForceCheckout(att)}
-                                  className="px-2 py-1 rounded text-red-600 border border-red-200 bg-red-50 hover:bg-red-100 hover:border-red-400 transition cursor-pointer font-bold text-xs"
                                   title="Paksa Absen Pulang (Force Check-Out)"
                                 >
                                   Force Out
-                                </button>
+                                </Button>
                               )}
-                              <button
-                                type="button"
+                              <Button
+                                variant="outline"
+                                size="sm"
                                 onClick={() => handleOpenVerify(att)}
-                                className="px-2.5 py-1 rounded border border-zinc-200 bg-zinc-50 hover:bg-zinc-950 hover:text-white hover:border-zinc-950 transition cursor-pointer font-bold text-xs"
                               >
                                 Validasi
-                              </button>
+                              </Button>
                             </>
                           ) : (
                             isCompanyUser && item.student && (
-                              <button
-                                type="button"
+                              <Button
+                                variant="outline"
+                                size="sm"
                                 onClick={() => item.student && handleOpenManualAbsen(item.student)}
-                                className="px-2.5 py-1 rounded border border-emerald-200 text-emerald-700 bg-emerald-50 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition cursor-pointer font-bold text-xs flex items-center gap-1"
                               >
                                 <Plus size={12} />
                                 Absen Manual
-                              </button>
+                              </Button>
                             )
                           )}
                         </div>

@@ -1,8 +1,11 @@
 "use client";
 
 import React from "react";
-import { Send, Paperclip, FileText, Download, X, AlertCircle, Loader2 } from "lucide-react";
+import { Send, Paperclip, FileText, Download, X, Loader2 } from "lucide-react";
 import { ChatRoom, ChatMessage, User } from "@/types";
+import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
+import Badge from "@/components/ui/Badge";
 
 interface ChatWindowProps {
   activeRoomId: number | null;
@@ -80,19 +83,9 @@ export default function ChatWindow({
           </h3>
           <div className="flex items-center gap-2 mt-0.5">
             {activeRoomRecipient?.role_type && renderRoleBadge(activeRoomRecipient.role_type)}
-            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-zinc-400 uppercase tracking-wide">
-              {isWsActive ? (
-                <span className="flex items-center gap-1 text-emerald-600">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  WebSocket Terkoneksi
-                </span>
-              ) : (
-                <span className="flex items-center gap-1 text-amber-600">
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                  Polling Otomatis
-                </span>
-              )}
-            </span>
+            <Badge variant={isWsActive ? "success" : "warning"}>
+              {isWsActive ? "Terhubung" : "Terputus"}
+            </Badge>
           </div>
         </div>
         {isSuperAdmin && (
@@ -166,17 +159,14 @@ export default function ChatWindow({
                             {msg.attachment.file_name}
                           </span>
                         </div>
-                        <a
-                          href={getFileUrl(msg.attachment.file_path)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={`p-1 rounded transition shrink-0 ${
-                            isMe ? "hover:bg-zinc-700 text-white" : "hover:bg-zinc-200 text-zinc-600"
-                          }`}
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          onClick={() => msg.attachment && window.open(getFileUrl(msg.attachment.file_path), "_blank")}
                           title="Unduh lampiran"
                         >
                           <Download size={14} />
-                        </a>
+                        </Button>
                       </div>
                     )}
 
@@ -202,13 +192,14 @@ export default function ChatWindow({
                 <FileText size={14} className="text-zinc-500" />
                 {selectedFile.name}
               </span>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon-sm"
                 onClick={() => setSelectedFile(null)}
-                className="text-zinc-400 hover:text-zinc-700 transition cursor-pointer"
               >
                 <X size={14} />
-              </button>
+              </Button>
             </div>
           )}
 
@@ -220,28 +211,28 @@ export default function ChatWindow({
               className="hidden"
               accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.zip"
             />
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="icon-sm"
               onClick={() => fileInputRef.current?.click()}
-              className="p-2 rounded-full hover:bg-zinc-100 text-zinc-500 hover:text-zinc-800 transition border border-zinc-200 shrink-0 cursor-pointer"
               title="Lampirkan berkas (Maks 10MB)"
             >
               <Paperclip size={16} />
-            </button>
+            </Button>
 
-            <input
-              type="text"
-              placeholder="Tulis pesan konsultasi..."
+            <Input
+              placeholder="Ketik pesan..."
               value={messageText}
               onChange={(e) => setMessageText(e.target.value)}
-              className="flex-1 rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 outline-none focus:border-zinc-500 transition"
               disabled={isSendingMessage}
             />
 
-            <button
+            <Button
               type="submit"
+              variant="solid"
+              size="icon-sm"
               disabled={isSendingMessage || (!messageText.trim() && !selectedFile)}
-              className="p-2 rounded-full bg-zinc-950 text-white hover:bg-zinc-800 transition shrink-0 disabled:bg-zinc-100 disabled:text-zinc-400 shadow-sm border border-transparent disabled:border-zinc-200/50 cursor-pointer"
               title="Kirim Pesan"
             >
               {isSendingMessage ? (
@@ -249,7 +240,7 @@ export default function ChatWindow({
               ) : (
                 <Send size={16} />
               )}
-            </button>
+            </Button>
           </div>
         </form>
       )}

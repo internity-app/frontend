@@ -7,6 +7,7 @@ import { api } from "@/lib/api";
 import { useAlertModal } from "@/hooks/useAlertModal";
 
 import Button from "@/components/ui/Button";
+import Badge from "@/components/ui/Badge";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
 import StatCard from "@/components/ui/StatCard";
@@ -34,10 +35,10 @@ export default function CompanyQuestionnairesPage() {
 
   // Otorisasi & Role Checks
   const isSuperAdmin = useMemo(() => hasRole("Super Admin"), [hasRole]);
-  const canRead = isSuperAdmin || hasPermission("questionnaires:read");
-  const canCreate = isSuperAdmin || hasPermission("questionnaires:create");
-  const canUpdate = isSuperAdmin || hasPermission("questionnaires:update");
-  const canDelete = isSuperAdmin || hasPermission("questionnaires:delete");
+  const canRead = isSuperAdmin || hasPermission("company-questionnaires:read");
+  const canCreate = isSuperAdmin || hasPermission("company-questionnaires:create");
+  const canUpdate = isSuperAdmin || hasPermission("company-questionnaires:update");
+  const canDelete = isSuperAdmin || hasPermission("company-questionnaires:delete");
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -60,6 +61,10 @@ export default function CompanyQuestionnairesPage() {
 
   const [questionnairesRes, setQuestionnairesRes] = useState<any>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } });
   const [isQueryLoading, setIsQueryLoading] = useState(true);
+
+  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
+  const userCompanyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
+
 
   // 1. Fetch Companies (if Super Admin)
   useEffect(() => {
@@ -87,7 +92,11 @@ export default function CompanyQuestionnairesPage() {
       setIsQueryLoading(true);
       const params: Record<string, unknown> = { page, per_page: perPage };
       if (search.trim()) params.search = search.trim();
-      if (selectedCompanyId) params.company_id = selectedCompanyId;
+      if (isSuperAdmin && selectedCompanyId) {
+        params.company_id = selectedCompanyId;
+      } else if (isCompanyUser && userCompanyId) {
+        params.company_id = userCompanyId;
+      }
 
       const res = await api.get("/v1/company/questionnaires", { params });
       const rawData = res.data?.data?.data || res.data?.data || res.data || [];
@@ -151,12 +160,7 @@ export default function CompanyQuestionnairesPage() {
 
   if (authLoading) return null;
 
-  if (!canRead) {
-    
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
-  const companyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
-
-  if (!authLoading && isCompanyUser && !companyId) {
+  if (!authLoading && isCompanyUser && !userCompanyId) {
     return (
       <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
         <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
@@ -170,7 +174,8 @@ export default function CompanyQuestionnairesPage() {
     );
   }
 
-  return (
+  if (!canRead) {
+    return (
       <div className="flex min-h-100 flex-col items-center justify-center p-8 text-center bg-white rounded-2xl border border-zinc-200 shadow-xs">
         <HelpCircle size={48} className="text-zinc-400 mb-3" />
         <h3 className="text-lg font-bold text-zinc-900">Akses Ditolak</h3>
@@ -318,19 +323,15 @@ export default function CompanyQuestionnairesPage() {
                       </TableCell>
                     )}
                     <TableCell>
-                      <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold bg-zinc-100 text-zinc-700 px-2.5 py-1 rounded-full border border-zinc-200">
+                      <Badge variant="neutral">
                         <FileText size={12} />
                         {q.questions?.length || 0} Soal
-                      </span>
+                      </Badge>
                     </TableCell>
                     <TableCell>
-                      <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                        q.is_active
-                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                          : "bg-zinc-100 text-zinc-600 border border-zinc-200"
-                      }`}>
+                      <Badge variant={q.is_active ? "success" : "neutral"}>
                         {q.is_active ? "Aktif" : "Non-aktif"}
-                      </span>
+                      </Badge>
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1.5">

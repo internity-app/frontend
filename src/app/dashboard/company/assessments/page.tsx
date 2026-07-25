@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
@@ -9,10 +10,12 @@ import Badge from "@/components/ui/Badge";
 import Modal from "@/components/ui/Modal";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Toast from "@/components/ui/Toast";
+import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
 import { api } from "@/lib/api";
-
+import SubpageHeader from "@/components/ui/SubpageHeader";
+import StatCard from "@/components/ui/StatCard";
+import SearchInput from "@/components/ui/SearchInput";
 import { Building2, 
-  Search, 
   CheckCircle2, 
   AlertTriangle, 
   Lock, 
@@ -25,6 +28,7 @@ import { Building2,
   Layers, ShieldAlert } from "lucide-react";
 
 export default function CompanyAssessmentsPage() {
+  const router = useRouter();
   const { user, isLoading: authLoading, hasRole, hasPermission } = useAuth();
 
   // Role & Scope Resolution
@@ -62,6 +66,12 @@ export default function CompanyAssessmentsPage() {
   const canRead = isSuperAdmin || hasPermission("industry-assessments:read");
   const canCreate = isSuperAdmin || hasPermission("industry-assessments:create");
   const canUpdate = isSuperAdmin || hasPermission("industry-assessments:update");
+
+  useEffect(() => {
+    if (!authLoading && !canRead) {
+      router.push("/dashboard");
+    }
+  }, [authLoading, canRead, router]);
 
   // Manual States
   const [placementsList, setPlacementsList] = useState<any[]>([]);
@@ -217,26 +227,17 @@ export default function CompanyAssessmentsPage() {
     }
   };
 
-  if (!authLoading && !canRead) {
-    
   const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
-  const companyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
+  const userCompanyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
 
-  if (!authLoading && isCompanyUser && !companyId) {
+  const isSchoolSupervisor = hasRole("Pembimbing Sekolah");
+  const supervisorId = user?.profile?.school_supervisor_id || (user as any)?.schoolSupervisor?.id;
+
+  if (!authLoading && isCompanyUser && !userCompanyId) return <MissingRelationAlert type="company" />;
+  if (!authLoading && isSchoolSupervisor && !supervisorId) return <MissingRelationAlert type="supervisor" />;
+
+  if (!authLoading && !canRead) {
     return (
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
-        <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <h3 className="text-base font-bold text-amber-800">Akun Belum Tertaut Perusahaan</h3>
-          <p className="text-sm text-amber-700 leading-relaxed">
-            Akun Anda tidak terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi pihak Hubin Sekolah untuk mendaftarkan instansi Anda dan menautkan akun Anda ke mitra industri terkait.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  return (
       <div className="p-8 text-center bg-white rounded-lg border border-zinc-200">
         <Lock size={40} className="mx-auto text-red-500 mb-3" />
         <h3 className="font-bold text-zinc-900 text-lg">Akses Ditolak</h3>
@@ -254,17 +255,31 @@ export default function CompanyAssessmentsPage() {
         type={toast.type}
         onClose={() => setToast((prev) => ({ ...prev, open: false }))}
       />
-      {/* Header Info */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-lg border border-zinc-200 shadow-xs">
-        <div>
-          <h2 className="text-lg font-bold text-zinc-950 flex items-center gap-2">
-            <Award size={20} className="text-blue-600" />
-            Penilaian Siswa PKL (Industri)
-          </h2>
-          <p className="text-xs text-zinc-500 mt-0.5">
-            Berikan nilai evaluasi kinerja, disiplin, dan keahlian teknis siswa PKL menggunakan kriteria standar perusahaan Anda.
-          </p>
-        </div>
+      {/* Subpage Header */}
+      <SubpageHeader
+        title="Penilaian Siswa PKL (Industri)"
+        subtitle="Berikan nilai evaluasi kinerja, disiplin, dan keahlian teknis siswa PKL menggunakan kriteria standar perusahaan Anda."
+        backUrl="/dashboard"
+        icon={Award}
+      />
+
+      {/* Metrik Statistik StatCard */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatCard
+          title="Total Siswa PKL"
+          value={placementsList.length}
+          icon={User}
+        />
+        <StatCard
+          title="Telah Dinilai"
+          value={placementsList.filter((p: any) => companyAssessmentsList.some((a: any) => a.internship_placement_id === p.id)).length}
+          icon={CheckCircle2}
+        />
+        <StatCard
+          title="Menunggu Penilaian"
+          value={placementsList.filter((p: any) => !companyAssessmentsList.some((a: any) => a.internship_placement_id === p.id)).length}
+          icon={AlertTriangle}
+        />
       </div>
 
       {/* Kasus A: Jika Perusahaan Belum Memiliki Template Penilaian (0 Template) */}
@@ -280,15 +295,13 @@ export default function CompanyAssessmentsPage() {
         </div>
       )}
 
-      {/* Filter Search */}
-      <div className="flex items-center justify-between bg-zinc-50/60 p-3 rounded-lg border border-zinc-200">
-        <div className="relative w-full md:w-80">
-          <Search size={16} className="absolute left-3 top-2.5 text-zinc-400" />
-          <Input
+      {/* Card Filter & Search */}
+      <div className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
+        <div className="w-full md:w-80">
+          <SearchInput
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(val) => setSearch(val)}
             placeholder="Cari nama siswa atau NIS..."
-            className="pl-9 bg-white"
           />
         </div>
       </div>

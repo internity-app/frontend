@@ -8,18 +8,15 @@ import { RoleAdmin, PermissionGroup } from "@/types";
 import { useAuth } from "@/context/AuthContext";
 import Button from "@/components/ui/Button";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
-import Input from "@/components/ui/Input";
 import SearchInput from "@/components/ui/SearchInput";
-import Select from "@/components/ui/Select";
 import Toast from "@/components/ui/Toast";
-import SubpageHeader from "@/components/ui/SubpageHeader";
+import Badge from "@/components/ui/Badge";
 import { 
   Key, 
   Save, 
   RefreshCw, 
   ArrowLeft,
-  Info,
-  Search
+  Info
 } from "lucide-react";
 
 const MATRIX_ACTIONS = [
@@ -267,13 +264,14 @@ export default function RoleDetailPage() {
 
       
       <div className="flex items-center gap-4 bg-white border border-zinc-200 p-5 rounded-lg shadow-sm">
-        <button
+        <Button
+          variant="outline"
+          size="icon"
           onClick={() => router.push("/dashboard/rbac")}
-          className="rounded-md border border-zinc-200 bg-white p-2.5 text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
           title="Kembali ke Daftar Peran"
         >
           <ArrowLeft size={16} />
-        </button>
+        </Button>
         <div className="space-y-0.5">
           <h2 className="text-base md:text-xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
             <Key size={24} className="text-zinc-500" />
@@ -297,15 +295,12 @@ export default function RoleDetailPage() {
               Centang fungsionalitas sistem yang diperbolehkan untuk peran ini.
             </p>
           </div>
-          <div className="relative w-full sm:w-72">
-            <input
-              type="text"
-              placeholder="Cari nama modul / resource..."
+          <div className="w-full sm:w-72">
+            <SearchInput
+              placeholder="Cari nama modul..."
               value={moduleSearch}
-              onChange={(e) => setModuleSearch(e.target.value)}
-              className="w-full rounded-md border border-zinc-200 bg-white pl-9 pr-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition"
+              onChange={setModuleSearch}
             />
-            <Search className="absolute left-3 top-2.5 text-zinc-400" size={14} />
           </div>
         </div>
 
@@ -347,16 +342,16 @@ export default function RoleDetailPage() {
                     <div className="col-span-5">Fungsionalitas / Modul</div>
                     <div className="col-span-7 grid grid-cols-6 text-center gap-2">
                       {MATRIX_ACTIONS.map((act: any) => (
-                        <button
+                        <Button
                           key={act.key}
-                          type="button"
+                          variant="ghost"
+                          size="sm"
                           disabled={role?.name === "Super Admin"}
                           onClick={() => handleToggleColumnAll(act.label)}
-                          className="truncate hover:text-zinc-950 hover:underline cursor-pointer font-bold text-sm md:text-base text-zinc-500 uppercase tracking-wider block w-full text-center disabled:no-underline disabled:cursor-not-allowed"
                           title={`Klik untuk centang/uncheck semua kolom fiter ${act.label}`}
                         >
                           {act.label}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   </div>
@@ -373,20 +368,16 @@ export default function RoleDetailPage() {
                           <div className="col-span-12 md:col-span-5 flex justify-between items-start md:block">
                             <div>
                               <span className="text-sm md:text-base font-bold text-zinc-950 block">{module.label}</span>
-                              <span className="inline-block bg-zinc-100 border border-zinc-200 text-zinc-700 px-2 py-0.5 rounded font-mono text-sm md:text-base font-bold mt-1.5">{module.resource}</span>
+                              <Badge variant="neutral">{module.resource}</Badge>
                             </div>
-                            <button
-                              type="button"
+                            <Button
+                              variant="outline"
+                              size="sm"
                               disabled={role?.name === "Super Admin"}
                               onClick={() => handleToggleRowAll(module.actions)}
-                              className={`text-sm md:text-base font-bold px-3 py-1 rounded border transition mt-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
-                                allChecked || role?.name === "Super Admin"
-                                  ? "bg-zinc-950 border-zinc-950 text-white hover:bg-zinc-900"
-                                  : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900"
-                              }`}
                             >
                               {allChecked ? "Uncheck All" : "Check All"}
-                            </button>
+                            </Button>
                           </div>
 
                           <div className="col-span-12 md:col-span-7 w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 text-center">

@@ -208,12 +208,13 @@ export default function CompanyAllocationsPage() {
             Halaman ini membutuhkan ID Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
           </p>
           <div className="pt-2">
-            <button
+            <Button
+              variant="danger"
+              size="sm"
               onClick={() => router.push("/dashboard/companies")}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-red-600 text-white font-bold text-xs hover:bg-red-700 transition cursor-pointer"
             >
               Kembali ke Kelola Perusahaan
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -226,13 +227,14 @@ export default function CompanyAllocationsPage() {
       {/* Back button for School Management */}
       {isSchoolManagement && (
         <div>
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => router.push("/dashboard/companies")}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-zinc-600 hover:text-zinc-950 transition cursor-pointer"
           >
             <ArrowLeft size={16} />
             Kembali ke Kelola Perusahaan
-          </button>
+          </Button>
         </div>
       )}
       
@@ -264,17 +266,14 @@ export default function CompanyAllocationsPage() {
               { key: "Done", label: "Selesai Magang" },
               { key: "Terminated", label: "Diberhentikan" }
             ].map((statusTab) => (
-              <button
+              <Button
                 key={statusTab.key}
+                variant={statusFilter === statusTab.key ? "solid" : "outline"}
+                size="sm"
                 onClick={() => setStatusFilter(statusTab.key)}
-                className={`px-4 py-2 text-sm font-bold rounded-lg border transition cursor-pointer select-none ${
-                  statusFilter === statusTab.key
-                    ? "bg-primary border-primary text-white shadow-sm"
-                    : "bg-white border-zinc-200 text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900"
-                }`}
               >
                 {statusTab.label}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -319,7 +318,7 @@ export default function CompanyAllocationsPage() {
                       {alloc.company_supervisor ? (
                         <span className="inline-flex items-center gap-1">
                           <User size={14} className="text-zinc-400 shrink-0" />
-                          {alloc.company_supervisor.full_name}
+                          {alloc.company_supervisor?.full_name}
                         </span>
                       ) : (
                         <span className="text-amber-600 font-medium">Belum ditunjuk</span>

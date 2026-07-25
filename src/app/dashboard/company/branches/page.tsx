@@ -12,6 +12,7 @@ import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import { ArrowLeft, ShieldAlert } from "lucide-react";
+import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
 import { 
   Table, 
   TableHeader, 
@@ -233,16 +234,21 @@ export default function CompanyBranchesPage() {
             Halaman ini membutuhkan ID Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
           </p>
           <div className="pt-2">
-            <button
+            <Button
+              variant="danger"
+              size="sm"
               onClick={() => router.push("/dashboard/companies")}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-red-600 text-white font-bold text-xs hover:bg-red-700 transition cursor-pointer"
             >
               Kembali ke Kelola Perusahaan
-            </button>
+            </Button>
           </div>
         </div>
       </div>
     );
+  }
+
+  if (!authLoading && isCompanyUser && !companyId) {
+    return <MissingRelationAlert type="company" />;
   }
 
   return (
@@ -251,13 +257,14 @@ export default function CompanyBranchesPage() {
       {/* Back button for School Management */}
       {isSchoolManagement && (
         <div>
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => router.push("/dashboard/companies")}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-zinc-600 hover:text-zinc-950 transition cursor-pointer"
           >
             <ArrowLeft size={16} />
             Kembali ke Kelola Perusahaan
-          </button>
+          </Button>
         </div>
       )}
       

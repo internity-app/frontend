@@ -5,11 +5,15 @@ import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useParams } from "next/navigation";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { Megaphone, Save, RefreshCw, Upload, FileText } from "lucide-react";
+import { Megaphone, Save, RefreshCw, FileText } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Toast from "@/components/ui/Toast";
 import Select from "@/components/ui/Select";
+import RadioGroup from "@/components/ui/RadioGroup";
+import Checkbox from "@/components/ui/Checkbox";
+import Textarea from "@/components/ui/Textarea";
+import FileUpload from "@/components/ui/FileUpload";
 import { getStorageUrl } from "@/lib/utils";
 import { api } from "@/lib/api";
 
@@ -168,19 +172,6 @@ export default function EditAnnouncementPage() {
     setToast({ open: true, title, msg, type });
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 5 * 1024 * 1024) {
-        showToast("Ukuran File Terlalu Besar", "Maksimal ukuran lampiran dokumen adalah 5MB.", "error");
-        e.target.value = "";
-        return;
-      }
-      setAttachmentFile(file);
-      setExistingAttachmentPath(null);
-    }
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSavingRef.current) return;
@@ -337,44 +328,23 @@ export default function EditAnnouncementPage() {
           />
 
           {/* Scope Target Type Selection */}
-          <div className="space-y-2">
-            <label className="text-sm font-bold text-zinc-950">Target Sasaran Penerima <span className="text-red-500">*</span></label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label className={`flex items-center gap-3 rounded-lg border p-3 cursor-pointer transition ${targetType === "all_school" ? "bg-primary/5 border-primary font-bold text-primary" : "border-zinc-200 bg-white hover:bg-zinc-50"}`}>
-                <input
-                  type="radio"
-                  name="target_type"
-                  checked={targetType === "all_school"}
-                  onChange={() => {
-                    if (!isKaprog) {
-                      setTargetType("all_school");
-                      setSelectedMajorIds([]);
-                    }
-                  }}
-                  disabled={isKaprog}
-                  className="h-4 w-4 text-primary focus:ring-primary"
-                />
-                <div>
-                  <p className="text-sm text-zinc-800">Semua Jurusan (Lintas Sekolah)</p>
-                  <p className="text-xs text-zinc-500 font-normal">Informasi ditujukan untuk seluruh siswa tanpa batasan jurusan</p>
-                </div>
-              </label>
-
-              <label className={`flex items-center gap-3 rounded-lg border p-3 cursor-pointer transition ${targetType === "specific_majors" ? "bg-primary/5 border-primary font-bold text-primary" : "border-zinc-200 bg-white hover:bg-zinc-50"}`}>
-                <input
-                  type="radio"
-                  name="target_type"
-                  checked={targetType === "specific_majors"}
-                  onChange={() => setTargetType("specific_majors")}
-                  className="h-4 w-4 text-primary focus:ring-primary"
-                />
-                <div>
-                  <p className="text-sm text-zinc-800">Jurusan Spesifik</p>
-                  <p className="text-xs text-zinc-500 font-normal">Informasi hanya dikirim ke jurusan kompetensi tertentu</p>
-                </div>
-              </label>
-            </div>
-          </div>
+          <RadioGroup
+            name="target_type"
+            options={[
+              { value: "all_school", label: "Semua Jurusan (Lintas Sekolah)" },
+              { value: "specific_majors", label: "Jurusan Spesifik" }
+            ]}
+            value={targetType}
+            onChange={(val) => {
+              if (val === "all_school" && !isKaprog) {
+                setTargetType("all_school");
+                setSelectedMajorIds([]);
+              } else if (val === "specific_majors") {
+                setTargetType("specific_majors");
+              }
+            }}
+            label="Target Sasaran Penerima"
+          />
 
           {/* Major Checkboxes (Tampil jika specific_majors dipilih) */}
           {targetType === "specific_majors" && (
@@ -386,16 +356,16 @@ export default function EditAnnouncementPage() {
                 {allMajors.map((m: any) => {
                   const isChecked = selectedMajorIds.includes(m.id);
                   return (
-                    <label
+                    <div
                       key={m.id}
-                      className={`flex items-center gap-2.5 rounded-md border p-2 text-xs font-semibold transition cursor-pointer select-none ${
+                      className={`flex items-center gap-2.5 rounded-md border p-2 text-xs font-semibold transition select-none ${
                         isChecked
                           ? "bg-primary text-white border-primary"
                           : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50"
                       }`}
                     >
-                      <input
-                        type="checkbox"
+                      <Checkbox
+                        id={`major-${m.id}`}
                         checked={isChecked}
                         disabled={isKaprog && m.name !== user?.profile?.major_name}
                         onChange={() => {
@@ -405,28 +375,24 @@ export default function EditAnnouncementPage() {
                             setSelectedMajorIds([...selectedMajorIds, m.id]);
                           }
                         }}
-                        className="h-3.5 w-3.5 rounded border-zinc-300 text-primary focus:ring-primary cursor-pointer"
+                        label={`${m.name} (${m.code})`}
                       />
-                      <span>{m.name} ({m.code})</span>
-                    </label>
+                    </div>
                   );
                 })}
               </div>
             </div>
           )}
 
-          <div className="space-y-1.5">
-            <label className="text-sm font-bold text-zinc-950">Isi Pengumuman / Detail Informasi <span className="text-red-500">*</span></label>
-            <textarea
-              id="announcement_content"
-              rows={6}
-              required
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              placeholder="Tuliskan isi detail pengumuman atau deskripsi kualifikasi lowongan PKL di sini..."
-              className="w-full rounded-md border border-zinc-200 px-3.5 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition font-medium"
-            />
-          </div>
+          <Textarea
+            label="Isi Pengumuman / Detail Informasi *"
+            id="announcement_content"
+            rows={6}
+            required
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            placeholder="Tuliskan isi detail pengumuman atau deskripsi kualifikasi lowongan PKL di sini..."
+          />
 
           <div className="space-y-5">
             <Input
@@ -437,40 +403,32 @@ export default function EditAnnouncementPage() {
               onChange={(e) => setPublishedAt(e.target.value)}
             />
 
-            {/* Attachment File upload */}
-            <div className="space-y-1.5">
-              <label className="text-sm font-bold text-zinc-950">Berkas Lampiran Pendukung (Maks 5MB)</label>
-              <div className="relative border border-zinc-200 rounded-md p-2 flex items-center justify-between bg-white">
-                <span className="text-sm text-zinc-500 truncate max-w-50 font-semibold leading-relaxed">
-                  {attachmentFile 
-                    ? attachmentFile.name 
-                    : (existingAttachmentPath ? "Dokumen Terlampir Saat Ini" : "Pilih dokumen (PDF, Docx, JPEG)...")}
-                </span>
-                <label className="bg-zinc-100 border border-zinc-200 text-zinc-700 hover:bg-zinc-200 px-3 py-1.5 rounded-md text-sm font-bold cursor-pointer transition flex items-center gap-1.5">
-                  <Upload size={14} />
-                  Ganti Berkas
-                  <input
-                    type="file"
-                    accept=".jpg,.jpeg,.png,.pdf,.doc,.docx"
-                    onChange={handleFileChange}
-                    className="hidden"
-                  />
-                </label>
+            <FileUpload
+              label="Berkas Lampiran Pendukung (Maks 5MB)"
+              accept=".jpg,.jpeg,.png,.pdf,.doc,.docx"
+              onFileChange={(file) => {
+                if (file && file.size > 5 * 1024 * 1024) {
+                  showToast("Ukuran File Terlalu Besar", "Maksimal ukuran lampiran dokumen adalah 5MB.", "error");
+                  return;
+                }
+                setAttachmentFile(file);
+                if (file) setExistingAttachmentPath(null);
+              }}
+              fileName={attachmentFile?.name}
+            />
+            {existingAttachmentPath && !attachmentFile && (
+              <div className="flex items-center gap-1 mt-1 text-zinc-500 font-semibold text-sm">
+                <FileText size={14} />
+                <a 
+                  href={getStorageUrl(existingAttachmentPath)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-primary hover:underline"
+                >
+                  Unduh Dokumen Lama
+                </a>
               </div>
-              {existingAttachmentPath && (
-                <div className="flex items-center gap-1 mt-1 text-zinc-500 font-semibold text-sm">
-                  <FileText size={14} />
-                  <a 
-                    href={getStorageUrl(existingAttachmentPath)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-primary hover:underline"
-                  >
-                    Unduh Dokumen Lama
-                  </a>
-                </div>
-              )}
-            </div>
+            )}
           </div>
 
           {/* Action buttons */}

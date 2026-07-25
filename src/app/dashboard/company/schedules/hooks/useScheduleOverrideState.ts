@@ -1,15 +1,30 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { api } from "@/lib/api";
 
 export function useScheduleOverrideState(companyId: number | undefined) {
   // View mode states
   const [selectedPlacementId, setSelectedPlacementId] = useState<string>("");
   const [selectedBranchId, setSelectedBranchId] = useState<string>("");
 
+  // Active Tab: "calendar" | "table"
+  const [activeTab, setActiveTab] = useState<"calendar" | "table">("calendar");
+
   // Modals / Overlays States
   const [isStudentModalOpen, setIsStudentModalOpen] = useState(false);
   const [isBranchModalOpen, setIsBranchModalOpen] = useState(false);
+  
+  // Delete confirmation modal state
+  const [deleteConfirmModal, setDeleteConfirmModal] = useState<{
+    isOpen: boolean;
+    id: number | null;
+    branchName?: string;
+    overrideType?: string;
+  }>({
+    isOpen: false,
+    id: null,
+  });
 
   // Form states for Student override
   const [scheduleDate, setScheduleDate] = useState("");
@@ -17,12 +32,15 @@ export function useScheduleOverrideState(companyId: number | undefined) {
   const [notes, setNotes] = useState("");
 
   // Form states for Branch override
+  const [editingOverrideId, setEditingOverrideId] = useState<number | null>(null);
   const [branchStartDate, setBranchStartDate] = useState("");
   const [branchEndDate, setBranchEndDate] = useState("");
   const [overrideType, setOverrideType] = useState("Holiday");
   const [branchNotes, setBranchNotes] = useState("");
 
   const [isSavingOverride, setIsSavingOverride] = useState(false);
+  const [isDeletingOverride, setIsDeletingOverride] = useState(false);
+  const [isLoadingOverrides, setIsLoadingOverrides] = useState(false);
 
   // Interactive Calendar States
   const [currentYear, setCurrentYear] = useState<number>(new Date().getFullYear());
@@ -45,38 +63,70 @@ export function useScheduleOverrideState(companyId: number | undefined) {
     setToast({ open: true, title, msg, type });
   };
 
-  // Load cache overrides from localStorage
-  useEffect(() => {
-    if (typeof window !== "undefined" && companyId) {
-      const storedBranches = localStorage.getItem(`branch_overrides_${companyId}`);
-      if (storedBranches) {
-        try { setBranchOverrides(JSON.parse(storedBranches)); } catch (e) { console.error(e); }
+  // Fetch branch overrides from Backend REST API
+  const fetchBranchOverrides = useCallback(async () => {
+    setIsLoadingOverrides(true);
+    try {
+      const params: any = { per_page: 100 };
+      if (selectedBranchId) {
+        params.company_branch_id = selectedBranchId;
       }
-      const storedStudents = localStorage.getItem(`student_overrides_${companyId}`);
-      if (storedStudents) {
-        try { setStudentOverrides(JSON.parse(storedStudents)); } catch (e) { console.error(e); }
-      }
+      const response = await api.get("/v1/company/branch-calendar-overrides", { params });
+      const items = response.data?.data || response.data || [];
+      setBranchOverrides(Array.isArray(items) ? items : []);
+    } catch (err: any) {
+      console.error("Gagal mengambil data libur cabang:", err);
+    } finally {
+      setIsLoadingOverrides(false);
     }
-  }, [companyId]);
+  }, [selectedBranchId]);
+
+  const [nationalHolidays, setNationalHolidays] = useState<any[]>([]);
+
+  // Fetch National Holidays from Calendar Info Endpoint
+  const fetchNationalHolidays = useCallback(async () => {
+    try {
+      const response = await api.get("/v1/calendar-info", { params: { year: currentYear } });
+      const holidays = response.data?.data?.holidays || response.data?.holidays || [];
+      setNationalHolidays(Array.isArray(holidays) ? holidays : []);
+    } catch (err) {
+      console.error("Gagal mengambil data hari libur nasional:", err);
+    }
+  }, [currentYear]);
+
+  useEffect(() => {
+    fetchBranchOverrides();
+  }, [fetchBranchOverrides]);
+
+  useEffect(() => {
+    fetchNationalHolidays();
+  }, [fetchNationalHolidays]);
 
   return {
     selectedPlacementId, setSelectedPlacementId,
     selectedBranchId, setSelectedBranchId,
+    activeTab, setActiveTab,
     isStudentModalOpen, setIsStudentModalOpen,
     isBranchModalOpen, setIsBranchModalOpen,
+    deleteConfirmModal, setDeleteConfirmModal,
     scheduleDate, setScheduleDate,
     selectedWorkScheduleId, setSelectedWorkScheduleId,
     notes, setNotes,
+    editingOverrideId, setEditingOverrideId,
     branchStartDate, setBranchStartDate,
     branchEndDate, setBranchEndDate,
     overrideType, setOverrideType,
     branchNotes, setBranchNotes,
     isSavingOverride, setIsSavingOverride,
+    isDeletingOverride, setIsDeletingOverride,
+    isLoadingOverrides,
     currentYear, setCurrentYear,
     currentMonth, setCurrentMonth,
     selectedDateStr, setSelectedDateStr,
     branchOverrides, setBranchOverrides,
     studentOverrides, setStudentOverrides,
+    nationalHolidays, setNationalHolidays,
+    fetchBranchOverrides,
     toast, setToast,
     showToast
   };

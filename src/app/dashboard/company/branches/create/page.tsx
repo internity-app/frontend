@@ -161,12 +161,13 @@ export default function CreateBranchPage() {
             Halaman ini membutuhkan ID Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
           </p>
           <div className="pt-2">
-            <button
+            <Button
+              variant="danger"
+              size="sm"
               onClick={() => router.push("/dashboard/companies")}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-red-600 text-white font-bold text-xs hover:bg-red-700 transition cursor-pointer"
             >
               Kembali ke Kelola Perusahaan
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -253,16 +254,16 @@ export default function CreateBranchPage() {
               <label htmlFor="holidayPolicy" className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
                 Kebijakan Hari Libur Cabang
               </label>
-              <select
-                id="holidayPolicy"
-                value={holidayPolicy}
-                onChange={(e) => setHolidayPolicy(e.target.value)}
-                className="block w-full rounded-lg border border-zinc-200 bg-zinc-50 pl-3.5 pr-3.5 py-2 text-sm text-zinc-900 outline-none transition focus:border-zinc-500 focus:bg-white"
-              >
-                <option value="AllHolidays">Seluruh Hari Libur (Nasional + Akhir Pekan)</option>
-                <option value="NationalHolidaysOnly">Hanya Hari Libur Nasional</option>
-                <option value="NoHolidays">Tanpa Hari Libur</option>
-              </select>
+              <Select
+                  id="holidayPolicy"
+                  value={holidayPolicy}
+                  onChange={(e) => setHolidayPolicy(e.target.value)}
+                  options={[
+                    { value: "AllHolidays", label: "Seluruh Hari Libur (Nasional + Akhir Pekan)" },
+                    { value: "NationalHolidaysOnly", label: "Hanya Hari Libur Nasional" },
+                    { value: "NoHolidays", label: "Tanpa Hari Libur" }
+                  ]}
+                />
             </div>
           </div>
 

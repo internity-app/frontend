@@ -11,6 +11,8 @@ import Select from "@/components/ui/Select";
 import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { UserPlus, RefreshCw, Plus } from "lucide-react";
+import Checkbox from "@/components/ui/Checkbox";
+import Textarea from "@/components/ui/Textarea";
 
 const getRoleCategory = (roleName: string): string => {
   const name = roleName.toLowerCase();
@@ -361,38 +363,25 @@ export default function CreateUserPage() {
                 {assignableRoles.map((role: any) => {
                   const isChecked = selectedRoleIds.includes(role.id);
                   return (
-                    <label
+                    <Checkbox
                       key={role.id}
-                      className={`flex items-center gap-3 rounded-lg border p-3 cursor-pointer transition select-none ${
-                        isChecked
-                          ? "bg-zinc-950 border-zinc-950 text-white shadow-sm"
-                          : "bg-white text-zinc-800 border-zinc-200 hover:bg-zinc-50"
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={isChecked}
-                        onChange={() => {
-                          if (isChecked) {
-                            setSelectedRoleIds(prev => prev.filter(id => id !== role.id));
-                          } else {
-                            const newCategory = getRoleCategory(role.name);
-                            const compatibleRoleIds = selectedRoleIds.filter(id => {
-                              const r = assignableRoles.find((ar: any) => ar.id === id);
-                              if (!r) return false;
-                              return getRoleCategory(r.name) === newCategory;
-                            });
-                            setSelectedRoleIds([...compatibleRoleIds, role.id]);
-                          }
-                        }}
-                        className="h-4 w-4 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900 cursor-pointer"
-                      />
-                      <div className="text-left">
-                        <p className={`text-sm md:text-base font-bold leading-none ${isChecked ? "text-white" : "text-zinc-950"}`}>
-                          {role.name}
-                        </p>
-                      </div>
-                    </label>
+                      id={`role-${role.id}`}
+                      label={role.name}
+                      checked={isChecked}
+                      onChange={() => {
+                        if (isChecked) {
+                          setSelectedRoleIds(prev => prev.filter(id => id !== role.id));
+                        } else {
+                          const newCategory = getRoleCategory(role.name);
+                          const compatibleRoleIds = selectedRoleIds.filter(id => {
+                            const r = assignableRoles.find((ar: any) => ar.id === id);
+                            if (!r) return false;
+                            return getRoleCategory(r.name) === newCategory;
+                          });
+                          setSelectedRoleIds([...compatibleRoleIds, role.id]);
+                        }
+                      }}
+                    />
                   );
                 })}
               </div>
@@ -558,16 +547,14 @@ export default function CreateUserPage() {
                         />
                       </div>
 
-                      <div className="space-y-1 col-span-1 sm:col-span-2">
-                        <label className="block text-sm font-semibold uppercase tracking-wider text-zinc-600 mb-2">
-                          Alamat Rumah
-                        </label>
-                        <textarea
+                      <div className="col-span-1 sm:col-span-2">
+                        <Textarea
                           rows={3}
+                          label="Alamat Rumah"
+                          id="guardian_address"
                           value={guardianAddress}
                           onChange={(e) => setGuardianAddress(e.target.value)}
                           placeholder="Alamat lengkap wali murid"
-                          className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition disabled:bg-zinc-50 disabled:text-zinc-400"
                         />
                       </div>
                     </>

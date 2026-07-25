@@ -8,9 +8,12 @@ import SearchInput from "@/components/ui/SearchInput";
 import Modal from "@/components/ui/Modal";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Toast from "@/components/ui/Toast";
+import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
+import Badge from "@/components/ui/Badge";
 import { api } from "@/lib/api";
-
 import { useRouter } from "next/navigation";
+import SubpageHeader from "@/components/ui/SubpageHeader";
+import StatCard from "@/components/ui/StatCard";
 import { 
   Award, 
   Search, 
@@ -20,7 +23,9 @@ import {
   Save, 
   FileText, 
   BookOpen, 
-  AlertCircle 
+  AlertCircle,
+  AlertTriangle,
+  ShieldAlert
 } from "lucide-react";
 
 export default function SchoolSidangAssessmentsPage() {
@@ -215,6 +220,20 @@ export default function SchoolSidangAssessmentsPage() {
     }
   };
 
+  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
+  const companyId = user?.company_id || user?.profile?.company_id || (user as any)?.companySupervisor?.company_id;
+
+  const isSchoolSupervisor = hasRole("Pembimbing Sekolah");
+  const supervisorId = user?.profile?.school_supervisor_id || (user as any)?.schoolSupervisor?.id;
+
+  const classId = user?.profile?.class_id || (user as any)?.teacherClass?.id;
+  const majorId = user?.profile?.major_id || (user as any)?.headOfMajor?.id;
+
+  if (!authLoading && isCompanyUser && !companyId) return <MissingRelationAlert type="company" />;
+  if (!authLoading && isSchoolSupervisor && !supervisorId) return <MissingRelationAlert type="supervisor" />;
+  if (!authLoading && isWaliKelas && !classId) return <MissingRelationAlert type="class" />;
+  if (!authLoading && isKaprog && !majorId) return <MissingRelationAlert type="major" />;
+
   if (!canRead) {
     return (
       <div className="p-8 text-center bg-white rounded-lg border border-zinc-200">
@@ -234,21 +253,35 @@ export default function SchoolSidangAssessmentsPage() {
         type={toast.type}
         onClose={() => setToast((prev) => ({ ...prev, open: false }))}
       />
-      {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-lg border border-zinc-200 shadow-xs">
-        <div>
-          <h2 className="text-lg font-bold text-zinc-950 flex items-center gap-2">
-            <BookOpen size={20} className="text-blue-600" />
-            Penilaian Ujian Sidang PKL (Sekolah)
-          </h2>
-          <p className="text-xs text-zinc-500 mt-0.5">
-            Input skor ujian sidang presentasi & laporan PKL siswa oleh penguji/guru sekolah.
-          </p>
-        </div>
+      {/* Subpage Header */}
+      <SubpageHeader
+        title="Penilaian Ujian Sidang PKL (Sekolah)"
+        subtitle="Input skor ujian sidang presentasi & laporan PKL siswa oleh penguji/guru sekolah."
+        backUrl="/dashboard"
+        icon={BookOpen}
+      />
+
+      {/* Metrik Statistik StatCard */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatCard
+          title="Total Siswa PKL"
+          value={filteredPlacementsList.length}
+          icon={User}
+        />
+        <StatCard
+          title="Telah Dinilai Sidang"
+          value={filteredPlacementsList.filter((p: any) => schoolAssessmentsList.some((a: any) => a.internship_placement_id === p.id)).length}
+          icon={CheckCircle2}
+        />
+        <StatCard
+          title="Menunggu Sidang"
+          value={filteredPlacementsList.filter((p: any) => !schoolAssessmentsList.some((a: any) => a.internship_placement_id === p.id)).length}
+          icon={AlertTriangle}
+        />
       </div>
 
-      {/* Filter Search */}
-      <div className="flex items-center justify-between bg-zinc-50/60 p-3 rounded-lg border border-zinc-200">
+      {/* Card Filter & Search */}
+      <div className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
         <div className="w-full md:w-80">
           <SearchInput
             value={search}
@@ -312,26 +345,42 @@ export default function SchoolSidangAssessmentsPage() {
                     </TableCell>
                     <TableCell className="text-xs">
                       {isEvaluated ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 border border-emerald-200">
-                          <CheckCircle2 size={12} /> Sudah Dinilai (Skor: {existingAssessment?.total_score || "-"})
-                        </span>
+                        <Badge variant="success"><CheckCircle2 size={12} /> Sudah Dinilai (Skor: {existingAssessment?.total_score || "-"})</Badge>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-bold text-zinc-600 border border-zinc-200">
-                          Belum Dinilai
-                        </span>
+                        <Badge variant="neutral">Belum Dinilai</Badge>
                       )}
                     </TableCell>
                     <TableCell className="text-xs">
                       <div className="flex justify-end">
-                        <Button
-                          variant={isEvaluated ? "outline" : "solid"}
-                          size="sm"
-                          onClick={() => handleOpenScoringModal(p)}
-                          className="flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <Award size={14} />
-                          {isEvaluated ? "Sunting Nilai" : "Beri Nilai Sidang"}
-                        </Button>
+                        {isEvaluated ? (
+                          canUpdate ? (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleOpenScoringModal(p)}
+                              className="flex items-center gap-1.5 cursor-pointer"
+                            >
+                              <Award size={14} />
+                              Sunting Nilai
+                            </Button>
+                          ) : (
+                            <span className="text-zinc-400 font-semibold">-</span>
+                          )
+                        ) : (
+                          canCreate ? (
+                            <Button
+                              variant="solid"
+                              size="sm"
+                              onClick={() => handleOpenScoringModal(p)}
+                              className="flex items-center gap-1.5 cursor-pointer"
+                            >
+                              <Award size={14} />
+                              Beri Nilai Sidang
+                            </Button>
+                          ) : (
+                            <span className="text-zinc-400 font-semibold">-</span>
+                          )
+                        )}
                       </div>
                     </TableCell>
                   </TableRow>

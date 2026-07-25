@@ -81,8 +81,6 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
   const isSuperAdmin = hasRole("Super Admin");
 
-  const isSchoolUser = hasRoleType("school") || hasRole("Pembimbing Sekolah") || hasRole("Wali Kelas") || hasRole("Kaprog/Kaprodi") || hasRole("Hubin") || hasRole("Kepala Sekolah");
-
   const MENU_CONFIG: MenuItem[] = [
     {
       name: "Dashboard",
@@ -111,7 +109,17 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         {
           name: "Template Penilaian Industri",
           href: "/dashboard/company/assessment-templates",
-          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("industry-assessments:read"),
+          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("company-assessment-templates:read"),
+        },
+        {
+          name: "Kuesioner Perusahaan",
+          href: "/dashboard/company/questionnaires",
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || checkRoleType("company") || checkPerm("company-questionnaires:read"),
+        },
+        {
+          name: "Feedback Sekolah",
+          href: "/dashboard/feedbacks",
+          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkPerm("school-feedbacks:read"),
         }
       ]
     },
@@ -129,16 +137,11 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           href: "/dashboard/placements",
           show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("placements:read"),
         },
-        {
-          name: "Kuesioner Perusahaan",
-          href: "/dashboard/company/questionnaires",
-          show: (isSA: boolean) => isSA,
-        }
       ]
     },
     {
-      name: "Operasional Industri",
-      icon: Calendar,
+      name: "Operasional Perusahaan",
+      icon: Building2,
       show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkRoleType("company"),
       subItems: [
         {
@@ -169,16 +172,6 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           name: "Alokasi Siswa",
           href: "/dashboard/company/allocations",
           show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => checkPerm("mentor-allocations:read"),
-        },
-        {
-          name: "Template Penilaian Industri",
-          href: "/dashboard/company/assessment-templates",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkRoleType("company") || checkPerm("industry-assessments:read"),
-        },
-        {
-          name: "Kuesioner Perusahaan",
-          href: "/dashboard/company/questionnaires",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkRoleType("company") || checkPerm("questionnaires:read"),
         },
         {
           name: "Penilaian Siswa PKL",
@@ -256,6 +249,11 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           name: "Kelulusan & Arsip",
           href: "/dashboard/kelulusan",
           show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("alumni-archive:read"),
+        },
+        {
+          name: "Isi Feedback Evaluasi",
+          href: "/dashboard/feedbacks/fill",
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkRoleType("company") || checkRoleType("school"),
         }
       ]
     },

@@ -400,6 +400,7 @@ export default function MajorClassPage() {
         isOpen={alertConfig.isOpen}
         title={alertConfig.title}
         message={alertConfig.message}
+        type="warning"
         showCancel={alertConfig.showCancel}
         onConfirm={alertConfig.onConfirm}
         onClose={closeAlert}
@@ -678,31 +679,34 @@ export default function MajorClassPage() {
                           </TableCell>
                           <TableCell className="text-right w-24">
                             <div className="flex justify-end items-center gap-1.5">
-                              <button
+                              <Button
+                                variant="outline"
+                                size="icon-sm"
                                 onClick={() => router.push(`/dashboard/major-class/class/${cls.id}`)}
-                                className="p-1 rounded text-zinc-400 hover:bg-zinc-200 hover:text-zinc-950 transition cursor-pointer"
                                 title="Lihat detail & daftar siswa kelas"
                               >
                                 <Eye size={12} />
-                              </button>
+                              </Button>
                                 <>
                                   {canUpdate && (
-                                    <button
+                                    <Button
+                                      variant="outline"
+                                      size="icon-sm"
                                       onClick={() => router.push(`/dashboard/major-class/class/${cls.id}/edit`)}
-                                      className="p-1 rounded text-zinc-400 hover:bg-zinc-100 hover:text-zinc-950 transition cursor-pointer"
                                       title="Edit kelas"
                                     >
                                       <Edit2 size={12} />
-                                    </button>
+                                    </Button>
                                   )}
                                   {canDelete && (
-                                    <button
+                                    <Button
+                                      variant="danger"
+                                      size="icon-sm"
                                       onClick={() => handleDeleteClassClick(cls)}
-                                      className="p-1 rounded hover:bg-red-100 bg-red-50 text-red-600 hover:border-red-600 border border-transparent transition cursor-pointer"
                                       title="Hapus kelas"
                                     >
                                       <Trash2 size={12} />
-                                    </button>
+                                    </Button>
                                   )}
                                 </>
                             </div>
@@ -747,14 +751,6 @@ export default function MajorClassPage() {
           fetchStaticDependencies();
         }}
         showToast={showToast}
-      />
-
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast((prev) => ({ ...prev, open: false }))}
       />
     </div>
   );

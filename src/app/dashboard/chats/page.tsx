@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
+import Toast from "@/components/ui/Toast";
 import { getEcho } from "@/lib/echo";
 import { getStorageUrl } from "@/lib/utils";
 import { ChatRoom, ChatMessage, ChatMember, User } from "@/types";
@@ -54,6 +55,8 @@ export default function ChatsPage() {
       router.push("/dashboard");
     }
   }, [authLoading, currentUser, isAllowed, router]);
+
+  const [toast, setToast] = useState({ isOpen: false, title: "", message: "", type: "error" as const });
 
   // State variables
   const [activeRoomId, setActiveRoomId] = useState<number | null>(null);
@@ -364,7 +367,7 @@ export default function ChatsPage() {
       fetchRooms();
     } catch (err) {
       console.error(err);
-      alert("Gagal membuat percakapan.");
+      setToast({ isOpen: true, title: "Gagal", message: "Gagal membuat percakapan.", type: "error" });
     } finally {
       isCreatingRef.current = false;
       setIsCreating(false);
@@ -381,7 +384,7 @@ export default function ChatsPage() {
     if (e.target.files && e.target.files.length > 0) {
       const file = e.target.files[0];
       if (file.size > 10 * 1024 * 1024) {
-        alert("Ukuran berkas maksimum adalah 10 MB.");
+        setToast({ isOpen: true, title: "Gagal", message: "Ukuran berkas maksimum adalah 10 MB.", type: "error" });
         return;
       }
       setSelectedFile(file);
@@ -421,7 +424,7 @@ export default function ChatsPage() {
       fetchRooms();
     } catch (err) {
       console.error(err);
-      alert("Gagal mengirim pesan.");
+      setToast({ isOpen: true, title: "Gagal", message: "Gagal mengirim pesan.", type: "error" });
     } finally {
       isSendingMessageRef.current = false;
       setIsSendingMessage(false);
@@ -509,6 +512,14 @@ export default function ChatsPage() {
         setMessageText={setMessageText}
         isSendingMessage={isSendingMessage}
         renderRoleBadge={renderRoleBadge}
+      />
+
+      <Toast
+        isOpen={toast.isOpen}
+        title={toast.title}
+        message={toast.message}
+        type={toast.type}
+        onClose={() => setToast(prev => ({ ...prev, isOpen: false }))}
       />
 
       {/* NEW CHAT / CONTACT SELECTOR MODAL (Backdrop Click Auto-Closes) */}

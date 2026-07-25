@@ -339,6 +339,7 @@ export default function AcademicYearPage() {
         isOpen={alertConfig.isOpen}
         title={alertConfig.title}
         message={alertConfig.message}
+        type="warning"
         showCancel={alertConfig.showCancel}
         onConfirm={alertConfig.onConfirm}
         onClose={closeAlert}
@@ -377,34 +378,28 @@ export default function AcademicYearPage() {
 
       {/* Tab Switcher (Segmented Control) */}
       <div className="bg-zinc-100 p-1 rounded-lg border border-zinc-200 flex max-w-md w-full shadow-inner gap-1">
-        <button
+        <Button
+          variant={activeTab === "year" ? "solid" : "ghost"}
+          className="flex-1 py-2 text-sm md:text-base font-bold rounded-md flex items-center justify-center gap-2"
           onClick={() => {
             setActiveTab("year");
             setErrorMsg("");
           }}
-          className={`flex-1 py-2 text-sm md:text-base font-bold rounded-md transition flex items-center justify-center gap-2 cursor-pointer ${
-            activeTab === "year"
-              ? "bg-white text-zinc-950 shadow-sm border border-zinc-200/50"
-              : "text-zinc-500 hover:text-zinc-900"
-          }`}
         >
           <Calendar size={16} />
           1. Tahun Ajaran
-        </button>
-        <button
+        </Button>
+        <Button
+          variant={activeTab === "period" ? "solid" : "ghost"}
+          className="flex-1 py-2 text-sm md:text-base font-bold rounded-md flex items-center justify-center gap-2"
           onClick={() => {
             setActiveTab("period");
             setErrorMsg("");
           }}
-          className={`flex-1 py-2 text-sm md:text-base font-bold rounded-md transition flex items-center justify-center gap-2 cursor-pointer ${
-            activeTab === "period"
-              ? "bg-white text-zinc-950 shadow-sm border border-zinc-200/50"
-              : "text-zinc-500 hover:text-zinc-900"
-          }`}
         >
           <Clock size={16} />
           2. Periode PKL
-        </button>
+        </Button>
       </div>
 
       {errorMsg && (

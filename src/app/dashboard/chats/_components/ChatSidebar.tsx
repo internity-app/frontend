@@ -1,8 +1,10 @@
 "use client";
 
 import React from "react";
-import { MessageSquare, Plus, Search, User as UserIcon, Loader2 } from "lucide-react";
+import { MessageSquare, Plus, User as UserIcon, Loader2 } from "lucide-react";
 import { ChatRoom } from "@/types";
+import Button from "@/components/ui/Button";
+import SearchInput from "@/components/ui/SearchInput";
 
 interface ChatSidebarProps {
   activeRoomId: number | null;
@@ -40,28 +42,24 @@ export default function ChatSidebar({
           Daftar Obrolan
         </h2>
         {!isSuperAdmin && (
-          <button
+          <Button
+            variant="outline"
+            size="icon-sm"
             onClick={() => setIsNewChatModalOpen(true)}
-            className="p-1.5 rounded-full hover:bg-zinc-100 text-zinc-600 hover:text-zinc-900 border border-zinc-200 transition cursor-pointer"
             title="Obrolan Baru"
           >
             <Plus size={16} />
-          </button>
+          </Button>
         )}
       </div>
 
       {/* Search Input */}
       <div className="p-3 border-b border-zinc-100">
-        <div className="relative">
-          <input
-            type="text"
-            placeholder="Cari obrolan..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-md border border-zinc-200 bg-white pl-9 pr-3 py-1.5 text-xs text-zinc-950 outline-none focus:border-zinc-500 transition"
-          />
-          <Search className="absolute left-3 top-2.5 text-zinc-400" size={12} />
-        </div>
+        <SearchInput
+          placeholder="Cari obrolan..."
+          value={searchQuery}
+          onChange={setSearchQuery}
+        />
       </div>
 
       {/* Rooms Feed */}

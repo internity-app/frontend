@@ -9,8 +9,8 @@ import { PermissionGroup } from "@/types";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Toast from "@/components/ui/Toast";
-import SubpageHeader from "@/components/ui/SubpageHeader";
 import Select from "@/components/ui/Select";
+import Badge from "@/components/ui/Badge";
 import { 
   ShieldAlert, 
   Save, 
@@ -335,15 +335,15 @@ export default function CreateRolePage() {
                     <div className="col-span-5">Fungsionalitas / Modul</div>
                     <div className="col-span-7 grid grid-cols-6 text-center gap-2">
                       {MATRIX_ACTIONS.map((act: any) => (
-                        <button
+                        <Button
                           key={act.key}
-                          type="button"
+                          variant="ghost"
+                          size="sm"
                           onClick={() => handleToggleColumnAll(act.label)}
-                          className="truncate hover:text-zinc-950 hover:underline cursor-pointer font-bold text-sm md:text-base text-zinc-500 uppercase tracking-wider block w-full text-center"
                           title={`Klik untuk centang/uncheck semua kolom fiter ${act.label}`}
                         >
                           {act.label}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   </div>
@@ -360,19 +360,15 @@ export default function CreateRolePage() {
                           <div className="col-span-12 md:col-span-5 flex justify-between items-start md:block">
                             <div>
                               <span className="text-sm md:text-base font-bold text-zinc-900 block">{module.label}</span>
-                              <span className="inline-block bg-zinc-100 border border-zinc-200 text-zinc-700 px-2 py-0.5 rounded font-mono text-sm md:text-base font-bold mt-1.5">{module.resource}</span>
+                              <Badge variant="neutral">{module.resource}</Badge>
                             </div>
-                            <button
-                              type="button"
+                            <Button
+                              variant="outline"
+                              size="sm"
                               onClick={() => handleToggleRowAll(module.actions)}
-                              className={`text-sm md:text-base font-bold px-3 py-1 rounded border transition mt-2 cursor-pointer ${
-                                allChecked
-                                  ? "bg-zinc-950 border-zinc-950 text-white hover:bg-zinc-900"
-                                  : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900"
-                              }`}
                             >
                               {allChecked ? "Uncheck All" : "Check All"}
-                            </button>
+                            </Button>
                           </div>
 
                           <div className="col-span-12 md:col-span-7 w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 text-center">

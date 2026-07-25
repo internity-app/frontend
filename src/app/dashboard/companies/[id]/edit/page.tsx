@@ -12,7 +12,7 @@ import Select from "@/components/ui/Select";
 import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { api } from "@/lib/api";
-import { Building2, Save, X, User, RefreshCw, PlusCircle, CheckCircle2, Eye, EyeOff } from "lucide-react";
+import { Building2, Save, X, User, RefreshCw, PlusCircle, CheckCircle2 } from "lucide-react";
 import Modal from "@/components/ui/Modal";
 
 export default function EditCompanyPage() {
@@ -43,7 +43,6 @@ export default function EditCompanyPage() {
   const [newUserUsername, setNewUserUsername] = useState("");
   const [newUserPassword, setNewUserPassword] = useState("");
   const [newUserPhone, setNewUserPhone] = useState("");
-  const [showNewUserPassword, setShowNewUserPassword] = useState(false);
 
   
   const [isSupervisorLoading, setIsSupervisorLoading] = useState(false);
@@ -458,18 +457,15 @@ export default function EditCompanyPage() {
               {/* Pilih User Kontak */}
               <div className="space-y-1.5">
                 <label className="text-sm font-bold text-zinc-950">Pilih User Kontak Perusahaan</label>
-                <select
+                <Select
+                  label="Pilih User Kontak Perusahaan"
                   value={selectedUserId}
                   onChange={(e) => setSelectedUserId(e.target.value)}
-                  className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer font-medium"
-                >
-                  <option value="">-- Pilih User (Opsional) --</option>
-                  {companyUsers.map((u: any) => (
-                    <option key={u.id} value={u.id}>
-                      {u.full_name} ({u.email || u.username})
-                    </option>
-                  ))}
-                </select>
+                  options={[
+                    { value: "", label: "-- Pilih User (Opsional) --" },
+                    ...companyUsers.map((u: any) => ({ value: String(u.id), label: `${u.full_name} (${u.email || u.username})` }))
+                  ]}
+                />
                 <p className="text-xs text-zinc-500 leading-normal">
                   User dengan role Industri yang bertindak sebagai narahubung utama.
                 </p>
@@ -478,16 +474,17 @@ export default function EditCompanyPage() {
               {/* Jabatan / Posisi Kontak */}
               <div className="space-y-1.5">
                 <label className="text-sm font-bold text-zinc-950">Jabatan Kontak <span className="text-red-500">*</span></label>
-                <select
+                <Select
+                  label="Jabatan Kontak *"
                   value={contactPosition}
                   onChange={(e) => setContactPosition(e.target.value)}
                   disabled={!selectedUserId}
-                  className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-500 transition cursor-pointer disabled:bg-zinc-50 disabled:text-zinc-400 font-semibold"
-                >
-                  <option value="Supervisor Pusat">Supervisor Pusat</option>
-                  <option value="HRD">HRD</option>
-                  <option value="Direktur">Direktur</option>
-                </select>
+                  options={[
+                    { value: "Supervisor Pusat", label: "Supervisor Pusat" },
+                    { value: "HRD", label: "HRD" },
+                    { value: "Direktur", label: "Direktur" }
+                  ]}
+                />
               </div>
             </div>
           </div>
@@ -527,93 +524,70 @@ export default function EditCompanyPage() {
             <form onSubmit={handleCreateNewUser}>
               <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200 bg-zinc-50">
                 <h2 className="text-base font-bold text-zinc-950">Buat Akun Admin Perusahaan Baru</h2>
-                <button 
+<Button
                   type="button"
+                  variant="ghost"
+                  size="icon-sm"
                   onClick={() => setIsUserModalOpen(false)}
-                  className="text-zinc-400 hover:text-zinc-800 transition cursor-pointer"
                 >
                   <X size={18} />
-                </button>
+                </Button>
               </div>
               <div className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
                 <div className="bg-zinc-50 p-3 border border-zinc-200 rounded-md text-xs text-zinc-600 font-medium leading-relaxed">
                   Akun ini akan terdaftar sebagai pengguna sistem dengan role <strong className="text-zinc-900">Admin Perusahaan</strong> secara independen.
                 </div>
                 
-                <div className="space-y-1.5">
-                  <label className="text-sm font-bold text-zinc-950">Nama Lengkap Narahubung <span className="text-red-500">*</span></label>
-                  <input
-                    type="text"
-                    value={newUserFullName}
-                    onChange={(e) => {
-                      setNewUserFullName(e.target.value);
-                      if (!newUserUsername) {
-                        const suggested = e.target.value.toLowerCase().replace(/[^a-z0-9]/g, "").substring(0, 15);
-                        setNewUserUsername(suggested);
-                      }
-                    }}
-                    placeholder="cth. Budi Setiawan"
-                    required
-                    className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition"
-                  />
-                </div>
+                <Input
+                  label="Nama Lengkap Narahubung *"
+                  type="text"
+                  value={newUserFullName}
+                  onChange={(e) => {
+                    setNewUserFullName(e.target.value);
+                    if (!newUserUsername) {
+                      const suggested = e.target.value.toLowerCase().replace(/[^a-z0-9]/g, "").substring(0, 15);
+                      setNewUserUsername(suggested);
+                    }
+                  }}
+                  placeholder="cth. Budi Setiawan"
+                  required
+                />
 
-                <div className="space-y-1.5">
-                  <label className="text-sm font-bold text-zinc-950">Email Akun <span className="text-red-500">*</span></label>
-                  <input
-                    type="email"
-                    value={newUserEmail}
-                    onChange={(e) => setNewUserEmail(e.target.value)}
-                    placeholder="cth. budi@perusahaan.com"
-                    required
-                    className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition font-mono"
-                  />
-                </div>
+                <Input
+                  label="Email Akun *"
+                  type="email"
+                  value={newUserEmail}
+                  onChange={(e) => setNewUserEmail(e.target.value)}
+                  placeholder="cth. budi@perusahaan.com"
+                  required
+                />
 
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-bold text-zinc-950">Username <span className="text-red-500">*</span></label>
-                    <input
-                      type="text"
-                      value={newUserUsername}
-                      onChange={(e) => setNewUserUsername(e.target.value.replace(/[^a-zA-Z0-9_.-]/g, "").toLowerCase())}
-                      placeholder="Username unik"
-                      required
-                      className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition font-semibold"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-bold text-zinc-950">Password <span className="text-red-500">*</span></label>
-                    <div className="relative">
-                      <input
-                        type={showNewUserPassword ? "text" : "password"}
-                        value={newUserPassword}
-                        onChange={(e) => setNewUserPassword(e.target.value)}
-                        placeholder="Min. 8 karakter"
-                        required
-                        className="w-full rounded-md border border-zinc-200 pl-3.5 pr-10 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowNewUserPassword(!showNewUserPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 focus:outline-none"
-                      >
-                        {showNewUserPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-sm font-bold text-zinc-950">Nomor Telepon (Opsional)</label>
-                  <input
-                    type="tel"
-                    value={newUserPhone}
-                    onChange={(e) => setNewUserPhone(e.target.value)}
-                    placeholder="cth. 0812xxxxxxxx"
-                    className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition"
+                  <Input
+                    label="Username *"
+                    type="text"
+                    value={newUserUsername}
+                    onChange={(e) => setNewUserUsername(e.target.value.replace(/[^a-zA-Z0-9_.-]/g, "").toLowerCase())}
+                    placeholder="Username unik"
+                    required
+                  />
+                  <Input
+                    label="Password *"
+                    type="password"
+                    value={newUserPassword}
+                    onChange={(e) => setNewUserPassword(e.target.value)}
+                    placeholder="Min. 8 karakter"
+                    required
                   />
                 </div>
+
+                <Input
+                  label="Nomor Telepon (Opsional)"
+                  type="tel"
+                  value={newUserPhone}
+                  onChange={(e) => setNewUserPhone(e.target.value)}
+                  placeholder="cth. 0812xxxxxxxx"
+                />
               </div>
               
               <div className="flex items-center justify-end gap-3 px-5 py-4 border-t border-zinc-100 bg-zinc-50">

@@ -6,7 +6,12 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import Toast from "@/components/ui/Toast";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
+import SearchInput from "@/components/ui/SearchInput";
+import Badge from "@/components/ui/Badge";
+import AlertModal from "@/components/ui/AlertModal";
+import MissingRelationAlert from "@/components/ui/MissingRelationAlert";
+import { useAlertModal } from "@/hooks/useAlertModal";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import { api } from "@/lib/api";
 import { 
   Loader2, 
@@ -32,18 +37,11 @@ export default function KelulusanPage() {
   // Role & Scope Resolution
   const isKaprog = hasRole("Kaprog") || hasRole("Kaprog/Kaprodi");
   const isWaliKelas = hasRole("Wali Kelas");
-  const isPembimbingSekolah = hasRole("Pembimbing Sekolah");
-  const isAdminPerusahaan = hasRole("Admin Perusahaan");
-  const isPembimbingPerusahaan = hasRole("Pembimbing Perusahaan");
-  const isOrangTua = hasRole("Orang Tua") || hasRole("Wali");
 
   const activeUser = currentUser || null;
-  const myId = activeUser?.profile?.id || activeUser?.id;
   const majorId = activeUser?.profile?.major_id || (activeUser as any)?.major_id || (activeUser?.profile as any)?.major?.id;
   const classId = activeUser?.profile?.class_id || (activeUser as any)?.class_id || (activeUser?.profile as any)?.class?.id;
   const companyId = activeUser?.company_id || activeUser?.profile?.company_id || (activeUser as any)?.companySupervisor?.company_id;
-  const myStudentId = activeUser?.profile?.student_id || (activeUser as any)?.student_id;
-
 
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -79,6 +77,8 @@ export default function KelulusanPage() {
 
   const [isFinalizePending, setIsFinalizePending] = useState(false);
   const isFinalizePendingRef = useRef(false);
+
+  const { alertConfig, showAlert, closeAlert } = useAlertModal();
 
   // ==========================================
   //  MANUAL FETCHING STATE
@@ -166,12 +166,8 @@ export default function KelulusanPage() {
     return matchedCertificate.status === "active";
   }, [selectedPlacement, matchedCertificate]);
 
-  const handleFinalize = async () => {
+  const handleFinalizeConfirm = async () => {
     if (isFinalizePendingRef.current || !selectedPlacement || !isEligibleToFinalize) return;
-
-    if (!confirm(`PENTING: Anda akan memfinalisasi kelulusan PKL untuk "${selectedPlacement.student?.full_name}". Akun siswa akan dinonaktifkan (diarsipkan), sesi token dicabut, dan seluruh data jurnal/presensi akan dikunci secara permanen. Apakah Anda yakin?`)) {
-      return;
-    }
 
     isFinalizePendingRef.current = true;
     setIsFinalizePending(true);
@@ -198,6 +194,28 @@ export default function KelulusanPage() {
     }
   };
 
+  const handleFinalize = () => {
+    if (isFinalizePendingRef.current || !selectedPlacement || !isEligibleToFinalize) return;
+
+    showAlert({
+      title: "Finalisasi Kelulusan",
+      message: `PENTING: Anda akan memfinalisasi kelulusan PKL untuk "${selectedPlacement.student?.full_name}". Akun siswa akan dinonaktifkan (diarsipkan), sesi token dicabut, dan seluruh data jurnal/presensi akan dikunci secara permanen. Apakah Anda yakin?`,
+      variant: "warning",
+      showCancel: true,
+      confirmText: "Ya, Finalisasi",
+      onConfirm: handleFinalizeConfirm
+    });
+  };
+
+  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || hasRole("Admin Pembimbing Perusahaan");
+  const isSchoolSupervisor = hasRole("Pembimbing Sekolah");
+  const supervisorId = currentUser?.profile?.school_supervisor_id || (currentUser as any)?.schoolSupervisor?.id;
+
+  if (!authLoading && isCompanyUser && !companyId) return <MissingRelationAlert type="company" />;
+  if (!authLoading && isSchoolSupervisor && !supervisorId) return <MissingRelationAlert type="supervisor" />;
+  if (!authLoading && isWaliKelas && !classId) return <MissingRelationAlert type="class" />;
+  if (!authLoading && isKaprog && !majorId) return <MissingRelationAlert type="major" />;
+
   return (
     <div className="w-full space-y-6">
       <Toast
@@ -207,6 +225,19 @@ export default function KelulusanPage() {
         type={toast.type}
         onClose={() => setToast(prev => ({ ...prev, isOpen: false }))}
       />
+
+      <AlertModal
+        isOpen={alertConfig.isOpen}
+        onClose={closeAlert}
+        title={alertConfig.title}
+        message={alertConfig.message}
+        type={alertConfig.variant === "danger" ? "error" : alertConfig.variant}
+        showCancel={alertConfig.showCancel}
+        confirmText={alertConfig.confirmText}
+        cancelText={alertConfig.cancelText}
+        onConfirm={alertConfig.onConfirm}
+      />
+
       {/* Header Halaman */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-1.5">
@@ -222,14 +253,11 @@ export default function KelulusanPage() {
 
       {/* Search & Filter bar */}
       <div className="flex flex-wrap gap-4 items-center bg-white border border-zinc-200 rounded-2xl p-4 shadow-xs">
-        <div className="relative flex-1 min-w-60">
-          <Search className="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-zinc-400" />
-          <input
-            type="text"
+        <div className="flex-1 min-w-60">
+          <SearchInput
             placeholder="Cari nama siswa, NIS, tempat magang..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-10 pr-4 py-2.5 text-sm md:text-base text-zinc-900 placeholder-zinc-400 focus:border-zinc-400 focus:bg-white focus:outline-none transition"
+            onChange={(val) => setSearch(val)}
           />
         </div>
 
@@ -295,25 +323,17 @@ export default function KelulusanPage() {
                         </TableCell>
                         <TableCell>
                           {cert ? (
-                            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold ${
-                              cert.status === "active"
-                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                                : "bg-amber-50 text-amber-700 border border-amber-200"
-                            }`}>
+                            <Badge variant={cert.status === "active" ? "success" : "warning"}>
                               {cert.status === "active" ? "Signed" : "Draft"}
-                            </span>
+                            </Badge>
                           ) : (
                             <span className="text-zinc-400 text-xs font-semibold">None</span>
                           )}
                         </TableCell>
                         <TableCell>
-                          <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                            p.status === "Completed"
-                              ? "bg-zinc-100 text-zinc-700 border border-zinc-300"
-                              : "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                          }`}>
+                          <Badge variant={p.status === "Completed" ? "neutral" : "success"}>
                             {p.status === "Completed" ? "Arsip" : "Aktif"}
-                          </span>
+                          </Badge>
                         </TableCell>
                         <TableCell className="text-right">
                           <ChevronRight className="h-5 w-5 text-zinc-400 group-hover:text-zinc-600 inline" />
@@ -326,28 +346,15 @@ export default function KelulusanPage() {
             </div>
           )}
 
-          {/* Pagination */}
-          {pagination.last_page > 1 && (
-            <div className="p-4 border-t border-zinc-100 flex items-center justify-between gap-4 text-sm md:text-base">
-              <button
-                disabled={page === 1}
-                onClick={() => setPage(p => Math.max(p - 1, 1))}
-                className="rounded-lg border border-zinc-200 hover:bg-zinc-50 px-4 py-2 disabled:opacity-40 transition cursor-pointer"
-              >
-                Sebelumnya
-              </button>
-              <span className="text-zinc-500">
-                Halaman {page} dari {pagination.last_page}
-              </span>
-              <button
-                disabled={page === pagination.last_page}
-                onClick={() => setPage(p => Math.min(p + 1, pagination.last_page))}
-                className="rounded-lg border border-zinc-200 hover:bg-zinc-50 px-4 py-2 disabled:opacity-40 transition cursor-pointer"
-              >
-                Berikutnya
-              </button>
-            </div>
-          )}
+          <TablePagination
+            current_page={page}
+            last_page={pagination.last_page}
+            total={pagination.total}
+            per_page={pagination.per_page}
+            dataCount={placements.length}
+            onPageChange={(p) => setPage(p)}
+            isLoading={isLoadingPlacements}
+          />
         </div>
 
         {/* Right Side: Security Review Panel */}

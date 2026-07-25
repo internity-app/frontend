@@ -243,12 +243,9 @@ console.error("Gagal memperbarui shift kerja:", err);
             Halaman ini membutuhkan ID Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
           </p>
           <div className="pt-2">
-            <button
-              onClick={() => router.push("/dashboard/companies")}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-red-600 text-white font-bold text-xs hover:bg-red-700 transition cursor-pointer"
-            >
+            <Button variant="danger" size="sm" onClick={() => router.push("/dashboard/companies")}>
               Kembali ke Kelola Perusahaan
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -286,21 +283,17 @@ console.error("Gagal memperbarui shift kerja:", err);
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             
             <div className="space-y-1.5 w-full">
-              <label htmlFor="branchId" className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
-                Pilih Kantor Cabang
-              </label>
-              <select
+              <Select
                 id="branchId"
+                label="Pilih Kantor Cabang"
+                required
                 value={branchId}
                 onChange={(e) => setBranchId(e.target.value)}
-                className="block w-full rounded-lg border border-zinc-200 bg-zinc-50 pl-3.5 pr-3.5 py-2 text-sm text-zinc-900 outline-none transition focus:border-zinc-500 focus:bg-white"
-                required
-              >
-                <option value="">-- Pilih Kantor Cabang --</option>
-                {branches.map((b: any) => (
-                  <option key={b.id} value={b.id}>{b.name}</option>
-                ))}
-              </select>
+                options={[
+                  { value: "", label: "-- Pilih Kantor Cabang --" },
+                  ...branches.map((b: any) => ({ value: b.id.toString(), label: b.name }))
+                ]}
+              />
             </div>
 
             <Input

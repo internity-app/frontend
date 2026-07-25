@@ -9,6 +9,7 @@ import Button from "@/components/ui/Button";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Modal from "@/components/ui/Modal";
 import Badge from "@/components/ui/Badge";
+import StatCard from "@/components/ui/StatCard";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 
 import { 
@@ -32,7 +33,13 @@ export default function QuestionnaireDetailPage() {
   const id = Number(params.id);
 
   const isSuperAdmin = useMemo(() => hasRole("Super Admin"), [hasRole]);
-  const canRead = isSuperAdmin || hasPermission("questionnaires:read");
+  const canRead = isSuperAdmin || hasPermission("company-questionnaires:read");
+
+  useEffect(() => {
+    if (!authLoading && !canRead) {
+      router.push("/dashboard");
+    }
+  }, [authLoading, canRead, router]);
 
   // Manual Fetching States
   const [questionnaire, setQuestionnaire] = useState<any>(null);
@@ -107,43 +114,26 @@ export default function QuestionnaireDetailPage() {
 
       {/* Summary Info Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="p-5 rounded-2xl border border-zinc-200 bg-white shadow-xs space-y-1">
-          <span className="text-xs font-semibold text-zinc-500 flex items-center gap-1.5">
-            <Building2 size={14} /> Perusahaan Mitra
-          </span>
-          <p className="text-base font-bold text-zinc-950 truncate">
-            {questionnaire.company?.name || `ID #${questionnaire.company_id}`}
-          </p>
-        </div>
-
-        <div className="p-5 rounded-2xl border border-zinc-200 bg-white shadow-xs space-y-1">
-          <span className="text-xs font-semibold text-zinc-500 flex items-center gap-1.5">
-            <CheckCircle2 size={14} /> Status Formulir
-          </span>
-          <div>
-            <Badge variant={questionnaire.is_active ? "success" : "neutral"}>
-              {questionnaire.is_active ? "Aktif (Menerima Pengisian)" : "Non-aktif (Draf)"}
-            </Badge>
-          </div>
-        </div>
-
-        <div className="p-5 rounded-2xl border border-zinc-200 bg-white shadow-xs space-y-1">
-          <span className="text-xs font-semibold text-zinc-500 flex items-center gap-1.5">
-            <FileText size={14} /> Jumlah Soal Pertanyaan
-          </span>
-          <p className="text-lg font-extrabold font-mono text-zinc-950">
-            {questionnaire.questions?.length || 0} Soal
-          </p>
-        </div>
-
-        <div className="p-5 rounded-2xl border border-zinc-200 bg-white shadow-xs space-y-1">
-          <span className="text-xs font-semibold text-zinc-500 flex items-center gap-1.5">
-            <Users size={14} /> Total Siswa Mengisi
-          </span>
-          <p className="text-lg font-extrabold font-mono text-emerald-700">
-            {responses.length} Respon
-          </p>
-        </div>
+        <StatCard
+          title="Perusahaan Mitra"
+          value={questionnaire.company?.name || `ID #${questionnaire.company_id}`}
+          icon={Building2}
+        />
+        <StatCard
+          title="Status Formulir"
+          value={questionnaire.is_active ? "Aktif" : "Non-aktif"}
+          icon={CheckCircle2}
+        />
+        <StatCard
+          title="Jumlah Soal"
+          value={`${questionnaire.questions?.length || 0} Soal`}
+          icon={FileText}
+        />
+        <StatCard
+          title="Total Respon"
+          value={`${responses.length} Respon`}
+          icon={Users}
+        />
       </div>
 
       {/* Questions Preview Accordion / List */}

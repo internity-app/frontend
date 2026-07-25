@@ -5,7 +5,10 @@ import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
+import Badge from "@/components/ui/Badge";
 import Toast from "@/components/ui/Toast";
+import AlertModal from "@/components/ui/AlertModal";
+import { useAlertModal } from "@/hooks/useAlertModal";
 import { api } from "@/lib/api";
 import { getStorageUrl } from "@/lib/utils";
 import { 
@@ -45,6 +48,8 @@ export default function PengaturanPage() {
   const [isUploading, setIsUploading] = useState(false);
   const isUpdatingRef = useRef(false);
   const isUploadingRef = useRef(false);
+
+  const { alertConfig, showAlert, closeAlert } = useAlertModal();
 
   // Signature States & Handlers
   const [signatureData, setSignatureData] = useState<any>(null);
@@ -98,23 +103,31 @@ export default function PengaturanPage() {
     }
   };
 
-  const handleDeleteSignature = async () => {
+  const handleDeleteSignature = () => {
     if (isUpdating) return;
-    if (!confirm("Apakah Anda yakin ingin menghapus tanda tangan master Anda?")) return;
 
-    setIsUpdating(true);
-    try {
-      await api.delete("/v1/auth/signature");
-      showToast("Tanda Tangan Dihapus", "Tanda tangan master berhasil dihapus.", "success");
-      setSignatureData(null);
-      await refreshProfile();
-    } catch (err: any) {
-      console.error(err);
-      const errMsg = err.response?.data?.message || "Gagal menghapus tanda tangan.";
-      showToast("Gagal Menghapus", errMsg, "error");
-    } finally {
-      setIsUpdating(false);
-    }
+    showAlert({
+      title: "Hapus Tanda Tangan Master",
+      message: "Apakah Anda yakin ingin menghapus tanda tangan master Anda?",
+      variant: "warning",
+      showCancel: true,
+      confirmText: "Ya, Hapus",
+      onConfirm: async () => {
+        setIsUpdating(true);
+        try {
+          await api.delete("/v1/auth/signature");
+          showToast("Tanda Tangan Dihapus", "Tanda tangan master berhasil dihapus.", "success");
+          setSignatureData(null);
+          await refreshProfile();
+        } catch (err: any) {
+          console.error(err);
+          const errMsg = err.response?.data?.message || "Gagal menghapus tanda tangan.";
+          showToast("Gagal Menghapus", errMsg, "error");
+        } finally {
+          setIsUpdating(false);
+        }
+      }
+    });
   };
 
   // Toast notifications state
@@ -248,6 +261,18 @@ export default function PengaturanPage() {
         duration={2000}
       />
 
+      <AlertModal
+        isOpen={alertConfig.isOpen}
+        onClose={closeAlert}
+        title={alertConfig.title}
+        message={alertConfig.message}
+        type={alertConfig.variant === "danger" ? "error" : alertConfig.variant}
+        showCancel={alertConfig.showCancel}
+        confirmText={alertConfig.confirmText}
+        cancelText={alertConfig.cancelText}
+        onConfirm={alertConfig.onConfirm}
+      />
+
       {/* Header Halaman */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-1.5">
@@ -312,9 +337,7 @@ export default function PengaturanPage() {
                 {user?.full_name || "Nama Pengguna"}
               </h2>
               <div className="flex items-center justify-center gap-1.5">
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-sm font-bold bg-zinc-100 text-zinc-800 border border-zinc-200 tracking-wide">
-                  @{user?.username}
-                </span>
+                <Badge variant="neutral">@{user?.username}</Badge>
               </div>
             </div>
 

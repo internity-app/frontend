@@ -9,6 +9,7 @@ import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
 import { Building2, Mail, Globe, Users, Save, ShieldAlert } from "lucide-react";
+import Badge from "@/components/ui/Badge";
 
 export default function CompanyProfilePage() {
   const { user, hasPermission, hasRole, isLoading: authLoading } = useAuth();
@@ -196,9 +197,9 @@ export default function CompanyProfilePage() {
               <h2 className="text-lg font-bold text-zinc-950 tracking-tight line-clamp-2">
                 {company?.name || "Nama Perusahaan"}
               </h2>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-sm font-bold bg-zinc-100 text-zinc-800 border border-zinc-200">
+              <Badge variant="neutral">
                 Status Kemitraan: {company?.partnership_status || "Pending"}
-              </span>
+              </Badge>
             </div>
 
             {/* Quick Details List */}

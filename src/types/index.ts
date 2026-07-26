@@ -229,6 +229,47 @@ export interface CompanyQuestionnaireResponse {
   answers?: CompanyQuestionnaireAnswer[];
 }
 
+// Feedback Domain Types
+export interface FeedbackQuestion {
+  id: number;
+  question: string;
+  question_type: "Options" | "Essay" | "Scale";
+  options: string[];
+  is_required: boolean;
+  display_order: number;
+}
+
+export interface Feedback {
+  id: number;
+  title: string;
+  target_role: string;
+  is_active: boolean;
+  questions: FeedbackQuestion[];
+  created_at: string;
+}
+
+export interface FeedbackAnswer {
+  question_id: number;
+  answer_text: string;
+}
+
+// Follow-Up Domain Types
+export type FollowUpCategory = "Recommendation" | "Coaching" | "Note" | "Evaluation";
+export type FollowUpStatusType = "Completed" | "Pending";
+
+export interface FollowUp {
+  id: number;
+  internship_placement_id: number;
+  internship_placement?: InternshipPlacement;
+  category: FollowUpCategory;
+  content: string;
+  status: FollowUpStatusType;
+  created_by: number;
+  created_by_user?: User;
+  created_at: string;
+  updated_at: string;
+}
+
 // API Envelope & Response Type Standards
 export interface PaginationMeta {
   current_page: number;

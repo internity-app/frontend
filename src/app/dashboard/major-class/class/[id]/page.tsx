@@ -5,6 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
+import PermissionGate from "@/components/auth/PermissionGate";
 import Toast from "@/components/ui/Toast";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
@@ -58,13 +59,6 @@ export default function ClassDetailPage() {
   const canCreate = hasRole("Super Admin") || hasPermission("classes:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("classes:update");
   const canDelete = hasRole("Super Admin") || hasPermission("classes:delete");
-
-  // Check read access
-  useEffect(() => {
-    if (!authLoading && !canRead) {
-      router.push("/dashboard/major-class");
-    }
-  }, [authLoading, canRead, router]);
 
   // Set page header title
   useEffect(() => {
@@ -170,7 +164,7 @@ export default function ClassDetailPage() {
   const studentsList = studentsResult.data;
   const pagination = studentsResult.pagination;
 
-  if (authLoading || isClassLoading) {
+  if (isClassLoading) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
         <RefreshCw size={28} className="text-zinc-400 animate-spin" />
@@ -198,6 +192,7 @@ export default function ClassDetailPage() {
   }
 
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
       
       <Toast
@@ -375,5 +370,6 @@ export default function ClassDetailPage() {
       </div>
 
     </div>
+    </PermissionGate>
   );
 }

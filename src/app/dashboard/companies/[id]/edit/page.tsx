@@ -14,6 +14,7 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import { api } from "@/lib/api";
 import { Building2, Save, X, User, RefreshCw, PlusCircle, CheckCircle2 } from "lucide-react";
 import Modal from "@/components/ui/Modal";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function EditCompanyPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
@@ -143,13 +144,6 @@ export default function EditCompanyPage() {
   const canCreate = hasRole("Super Admin") || hasPermission("companies:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("companies:update");
   const canDelete = hasRole("Super Admin") || hasPermission("companies:delete");
-
-  // Guard access
-  useEffect(() => {
-    if (!authLoading && !canUpdate) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canUpdate, router]);
 
   // Sync title
   useEffect(() => {
@@ -305,14 +299,6 @@ export default function EditCompanyPage() {
     }
   };
 
-  if (authLoading || isDetailLoading || isUsersLoading || isSupervisorLoading) {
-    return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <RefreshCw size={28} className="text-zinc-400 animate-spin" />
-      </div>
-    );
-  }
-
   if (isError || !companyDetail) {
     return (
       <div className="p-8 text-center text-zinc-500">
@@ -326,6 +312,7 @@ export default function EditCompanyPage() {
   }
 
   return (
+    <PermissionGate canAccess={canUpdate}>
     <div className="space-y-6 w-full animate-in fade-in duration-200">
       
       <Toast
@@ -615,5 +602,6 @@ export default function EditCompanyPage() {
       )}
 
     </div>
+    </PermissionGate>
   );
 }

@@ -1,5 +1,6 @@
 import Echo from "laravel-echo";
 import Pusher from "pusher-js";
+import { getAccessToken } from "./authToken";
 
 if (typeof window !== "undefined") {
   (window as any).Pusher = Pusher;
@@ -10,7 +11,7 @@ let echoInstance: Echo<any> | null = null;
 export const getEcho = (token?: string | null): Echo<any> | null => {
   if (typeof window === "undefined") return null;
 
-  const activeToken = token || localStorage.getItem("access_token") || sessionStorage.getItem("access_token");
+  const activeToken = token || getAccessToken();
   if (!activeToken) {
     if (echoInstance) {
       echoInstance.disconnect();

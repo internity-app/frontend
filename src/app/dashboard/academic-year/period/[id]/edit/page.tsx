@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
+import PermissionGate from "@/components/auth/PermissionGate";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -18,6 +19,7 @@ export default function EditPeriodPage() {
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const params = useParams();
+  const canRead = hasRole("Super Admin") || hasPermission("academic-years:create");
   const periodId = params.id as string;
 
   // Form States
@@ -37,16 +39,6 @@ export default function EditPeriodPage() {
     msg: "", 
     type: "success" as "success" | "info" | "error" 
   });
-
-  // Check write access
-  useEffect(() => {
-    if (!authLoading) {
-      const allowed = hasRole("Super Admin") || hasPermission("academic-years:create");
-      if (!allowed) {
-        router.push("/dashboard/academic-year");
-      }
-    }
-  }, [authLoading, hasPermission, hasRole, router]);
 
   // Set page header title
   useEffect(() => {
@@ -173,15 +165,8 @@ export default function EditPeriodPage() {
 
   const isLoading = isYearsLoading || isPeriodLoading;
 
-  if (authLoading || isLoading) {
-    return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <RefreshCw size={28} className="text-zinc-400 animate-spin" />
-      </div>
-    );
-  }
-
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 max-w-2xl mx-auto animate-in fade-in duration-200">
       
       <Toast
@@ -283,5 +268,6 @@ export default function EditPeriodPage() {
       </div>
 
     </div>
+    </PermissionGate>
   );
 }

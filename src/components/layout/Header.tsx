@@ -23,8 +23,10 @@ export default function Header({ onMenuToggle, title }: HeaderProps) {
     await logout();
   };
 
-  // Get active role name
-  const roleName = user?.roles && user.roles.length > 0 ? user.roles[0].name : "Peran Pengguna";
+  // Get active role name (backend returns string[], not Role[])
+  const roleName = user?.roles && user.roles.length > 0
+    ? (typeof user.roles[0] === "string" ? user.roles[0] : (user.roles[0] as any).name)
+    : "Peran Pengguna";
 
   // Check announcements read permission
   const canReadAnnouncements = hasRole("Super Admin") || hasPermission("announcements:read");

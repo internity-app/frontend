@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { useLayout } from "@/context/LayoutContext";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import Toast from "@/components/ui/Toast";
 import Button from "@/components/ui/Button";
@@ -28,6 +29,8 @@ import {
   GraduationCap,
   AlertCircle
 } from "lucide-react";
+import PageHeader from "@/components/ui/PageHeader";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function KelulusanPage() {
 
@@ -38,18 +41,17 @@ export default function KelulusanPage() {
   const searchParams = useSearchParams();
   
   const router = useRouter();
+  const { setHeaderTitle } = useLayout();
+
+  useEffect(() => {
+    setHeaderTitle("Kelulusan & Arsip");
+    return () => setHeaderTitle("");
+  }, [setHeaderTitle]);
 
   const canRead = hasRole("Super Admin") || hasPermission("alumni-archive:read");
   const canCreate = hasRole("Super Admin") || hasPermission("alumni-archive:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("alumni-archive:update");
   const canDelete = hasRole("Super Admin") || hasPermission("alumni-archive:delete");
-
-  // Guard access
-  useEffect(() => {
-    if (!authLoading && !canRead) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canRead, router]);
 
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
@@ -221,6 +223,7 @@ export default function KelulusanPage() {
   };
 
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="w-full space-y-6">
       <Toast
         isOpen={toast.isOpen}
@@ -242,18 +245,11 @@ export default function KelulusanPage() {
         onConfirm={alertConfig.onConfirm}
       />
 
-      {/* Header Halaman */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1.5">
-          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <GraduationCap size={24} className="text-zinc-500 shrink-0" />
-            Kelulusan & Pengarsipan Alumni
-          </h1>
-          <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Proses akhir penempatan magang siswa. Finalisasi kelulusan PKL, nonaktifkan akun pengguna, cabut sesi token, dan kunci data arsip secara permanen.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Kelulusan & Pengarsipan Alumni"
+        subtitle="Proses akhir penempatan magang siswa. Finalisasi kelulusan PKL, nonaktifkan akun pengguna, cabut sesi token, dan kunci data arsip secara permanen."
+        icon={GraduationCap}
+      />
 
       {/* Search & Filter bar */}
       <div className="flex flex-wrap gap-4 items-center bg-white border border-zinc-200 rounded-2xl p-4 shadow-xs">
@@ -478,5 +474,6 @@ export default function KelulusanPage() {
         </div>
       </div>
     </div>
+    </PermissionGate>
   );
 }

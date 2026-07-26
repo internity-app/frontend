@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { useLayout } from "@/context/LayoutContext";
 import { api } from "@/lib/api";
 
 import Button from "@/components/ui/Button";
@@ -10,6 +11,7 @@ import StatCard from "@/components/ui/StatCard";
 import Badge from "@/components/ui/Badge";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import SubpageHeader from "@/components/ui/SubpageHeader";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 import { 
   ArrowLeft, 
@@ -18,27 +20,29 @@ import {
   RefreshCw, 
   BarChart3, 
   Users, 
-  CheckCircle2 
+  CheckCircle2,
+  Edit3
 } from "lucide-react";
 
 export default function SchoolFeedbackDetailPage() {
   const { isLoading: authLoading, hasPermission, hasRole } = useAuth();
   const router = useRouter();
+  const { setHeaderTitle } = useLayout();
   const params = useParams();
   const id = Number(params.id);
 
   const isSuperAdmin = hasRole("Super Admin");
   const canRead = isSuperAdmin || hasPermission("school-feedbacks:read");
+  const canUpdate = isSuperAdmin || hasPermission("school-feedbacks:update");
 
   const [feedback, setFeedback] = useState<any>(null);
   const [reportData, setReportData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    if (!authLoading && !canRead) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canRead, router]);
+    setHeaderTitle(feedback ? `Feedback > ${feedback.title}` : "Feedback Evaluasi");
+    return () => setHeaderTitle("");
+  }, [feedback, setHeaderTitle]);
 
   useEffect(() => {
     if (authLoading || !canRead || !id) return;
@@ -77,37 +81,25 @@ export default function SchoolFeedbackDetailPage() {
     };
   }, [id, canRead, authLoading]);
 
-  if (authLoading || isLoading) {
-    return (
-      <div className="flex h-[50vh] flex-col items-center justify-center space-y-3">
-        <RefreshCw size={32} className="text-primary animate-spin" />
-        <span className="text-sm font-bold text-zinc-500">Memuat laporan feedback sekolah...</span>
-      </div>
-    );
-  }
-
-  if (!canRead) {
-    return (
-      <div className="flex min-h-100 flex-col items-center justify-center p-8 text-center bg-white rounded-2xl border border-zinc-200 shadow-xs">
-        <HelpCircle size={48} className="text-zinc-400 mb-3" />
-        <h3 className="text-lg font-bold text-zinc-900">Akses Ditolak</h3>
-        <p className="text-sm text-zinc-500 max-w-sm mt-1">
-          Anda tidak memiliki wewenang untuk melihat laporan Feedback Sekolah.
-        </p>
-      </div>
-    );
-  }
-
   const questions: any[] = feedback?.questions || [];
   const targetRole = feedback?.target_role || "Responden";
 
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
       <SubpageHeader
         title={feedback?.title || "Detail Formulir Feedback"}
         subtitle={`Laporan agregasi dan hasil evaluasi jawaban dari responden (${targetRole}). Status: ${feedback?.is_active ? "Aktif" : "Non-aktif"}`}
         backUrl="/dashboard/feedbacks"
         icon={FileText}
+        action={
+          canUpdate ? (
+            <Button onClick={() => router.push(`/dashboard/feedbacks/${id}/edit`)} className="flex items-center gap-2">
+              <Edit3 size={16} />
+              Edit Feedback
+            </Button>
+          ) : undefined
+        }
       />
 
       {/* Metrics */}
@@ -185,5 +177,6 @@ export default function SchoolFeedbackDetailPage() {
         </div>
       </div>
     </div>
+    </PermissionGate>
   );
 }

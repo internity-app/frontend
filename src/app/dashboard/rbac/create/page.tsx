@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
+import SubpageHeader from "@/components/ui/SubpageHeader";
+import PermissionGate from "@/components/auth/PermissionGate";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
@@ -96,13 +98,6 @@ export default function CreateRolePage() {
   const canCreate = hasRole("Super Admin") || hasPermission("rbac:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("rbac:update");
   const canDelete = hasRole("Super Admin") || hasPermission("rbac:delete");
-
-  // Cek hak akses
-  useEffect(() => {
-    if (!authLoading && !canCreate) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canCreate, router]);
 
   // Sinkronisasi judul header halaman
   useEffect(() => {
@@ -235,15 +230,8 @@ export default function CreateRolePage() {
   };
 
   
-  if (authLoading) {
-    return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <RefreshCw size={28} className="text-zinc-400 animate-spin" />
-      </div>
-    );
-  }
-
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
       
       <Toast
@@ -255,24 +243,12 @@ export default function CreateRolePage() {
       />
 
       
-      <div className="flex items-center gap-4 bg-white border border-zinc-200 p-5 rounded-lg shadow-sm">
-        <button
-          onClick={() => router.push("/dashboard/rbac")}
-          className="rounded-md border border-zinc-200 bg-white p-2.5 text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 transition cursor-pointer"
-          title="Kembali ke Daftar Peran"
-        >
-          <ArrowLeft size={16} />
-        </button>
-        <div className="space-y-0.5">
-          <h2 className="text-base md:text-xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <ShieldAlert size={24} className="text-zinc-500" />
-            Tambah Peran & Matriks Otorisasi
-          </h2>
-          <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Buat nama peran baru dan atur hak perizinan akses modulnya sekaligus.
-          </p>
-        </div>
-      </div>
+      <SubpageHeader
+        title="Tambah Peran & Matriks Otorisasi"
+        subtitle="Buat nama peran baru dan atur hak perizinan akses modulnya sekaligus."
+        backUrl="/dashboard/rbac"
+        icon={ShieldAlert}
+      />
 
       <form onSubmit={handleSubmit} className="space-y-6">
         
@@ -446,5 +422,6 @@ export default function CreateRolePage() {
       </form>
 
     </div>
+    </PermissionGate>
   );
 }

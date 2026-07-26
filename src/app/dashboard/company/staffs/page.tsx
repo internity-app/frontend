@@ -6,6 +6,7 @@ import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import { api } from "@/lib/api";
+import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import Toast from "@/components/ui/Toast";
@@ -36,6 +37,7 @@ import {
   ShieldCheck,
   Briefcase
 } from "lucide-react";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function CompanyStaffsPage() {
   const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
@@ -86,13 +88,6 @@ export default function CompanyStaffsPage() {
   const canCreate = hasRole("Super Admin") || hasPermission("company-staffs:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("company-staffs:update");
   const canDelete = hasRole("Super Admin") || hasPermission("company-staffs:delete");
-
-  // Guard access
-  useEffect(() => {
-    if (!authLoading && !canRead) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canRead, router]);
 
   // Sync title
   useEffect(() => {
@@ -199,14 +194,6 @@ export default function CompanyStaffsPage() {
     });
   };
 
-  if (authLoading || isStaffLoading) {
-    return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-      </div>
-    );
-  }
-
   // 1. Guard for Company Users who are not linked to a company
   
 
@@ -216,6 +203,7 @@ export default function CompanyStaffsPage() {
 
 
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
       
       {/* Back button for School Management */}
@@ -250,28 +238,24 @@ export default function CompanyStaffsPage() {
       />
 
       {/* Header Halaman */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1.5">
-          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <Users size={24} className="text-zinc-500 shrink-0" />
-            Kelola Staf & Pembimbing Lapangan
-          </h1>
-          <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Daftarkan rekan pembimbing lapangan (industri) baru dan kelola hak akses atau jabatan operasional mereka.
-          </p>
-        </div>
-        { canCreate && (
-          <Button
-            variant="solid"
-            size="md"
-            onClick={() => router.push(isSchoolManagement ? `/dashboard/company/staffs/create?company_id=${companyId}` : "/dashboard/company/staffs/create")}
-            className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
-          >
-            <PlusCircle size={14} />
-            Tambah Staf Baru
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        title="Kelola Staf & Pembimbing Lapangan"
+        subtitle="Daftarkan rekan pembimbing lapangan (industri) baru dan kelola hak akses atau jabatan operasional mereka."
+        icon={Users}
+        action={
+          canCreate ? (
+            <Button
+              variant="solid"
+              size="md"
+              onClick={() => router.push(isSchoolManagement ? `/dashboard/company/staffs/create?company_id=${companyId}` : "/dashboard/company/staffs/create")}
+              className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
+            >
+              <PlusCircle size={14} />
+              Tambah Staf Baru
+            </Button>
+          ) : null
+        }
+      />
 
       {/* SEARCH / FILTER CARD */}
       <div className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
@@ -483,5 +467,6 @@ export default function CompanyStaffsPage() {
       </Modal>
 
     </div>
+    </PermissionGate>
   );
 }

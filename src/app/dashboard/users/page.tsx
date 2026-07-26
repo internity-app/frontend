@@ -7,6 +7,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
+import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import Toast from "@/components/ui/Toast";
@@ -25,6 +26,7 @@ import {
   TableCell, 
   TablePagination 
 } from "@/components/ui/Table";
+import PermissionGate from "@/components/auth/PermissionGate";
 import { 
   Users, 
   UserPlus, 
@@ -82,13 +84,6 @@ export default function UsersPage() {
   const canCreate = hasRole("Super Admin") || hasPermission("school-users:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("school-users:update");
   const canDelete = hasRole("Super Admin") || hasPermission("school-users:delete");
-
-  // Guard access
-  useEffect(() => {
-    if (!authLoading && !canRead) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canRead, router]);
 
   // Sync title
   useEffect(() => {
@@ -226,14 +221,6 @@ export default function UsersPage() {
     return (parts[0][0] + parts[1][0]).toUpperCase();
   };
 
-  if (authLoading) {
-    return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <RefreshCw size={28} className="text-zinc-400 animate-spin" />
-      </div>
-    );
-  }
-
   // Calculate current month's new users in the list
   const currentMonthNewUsers = usersList.filter((u: any) => {
     if (!u.created_at) return false;
@@ -243,6 +230,7 @@ export default function UsersPage() {
   }).length;
 
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
       
       <Toast
@@ -265,28 +253,24 @@ export default function UsersPage() {
       />
 
       {/* Header Halaman */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1.5">
-          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <Users size={24} className="text-zinc-500 shrink-0" />
-            Manajemen Pengguna
-          </h1>
-          <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Kelola kredensial akun pengguna sistem, sinkronisasi profil, serta alokasi wewenang operasional.
-          </p>
-        </div>
-        {canCreate && (
-          <Button
-            variant="solid"
-            size="md"
-            onClick={() => router.push("/dashboard/users/create")}
-            className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
-          >
-            <UserPlus size={14} />
-            New User
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        title="Manajemen Pengguna"
+        subtitle="Kelola kredensial akun pengguna sistem, sinkronisasi profil, serta alokasi wewenang operasional."
+        icon={Users}
+        action={
+          canCreate ? (
+            <Button
+              variant="solid"
+              size="md"
+              onClick={() => router.push("/dashboard/users/create")}
+              className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
+            >
+              <UserPlus size={14} />
+              New User
+            </Button>
+          ) : null
+        }
+      />
 
       {/* Grid Statistik Ringkas */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -520,5 +504,6 @@ export default function UsersPage() {
       />
 
     </div>
+    </PermissionGate>
   );
 }

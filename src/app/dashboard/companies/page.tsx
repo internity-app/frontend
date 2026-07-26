@@ -7,6 +7,7 @@ import { useLayout } from "@/context/LayoutContext";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import { getErrorMessage } from "@/lib/utils";
+import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
@@ -36,6 +37,7 @@ import {
   Calendar
 } from "lucide-react";
 import { api } from "@/lib/api";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function CompaniesPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
@@ -104,13 +106,6 @@ export default function CompaniesPage() {
   const canCreate = hasRole("Super Admin") || hasPermission("companies:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("companies:update");
   const canDelete = hasRole("Super Admin") || hasPermission("companies:delete");
-
-  // Guard access
-  useEffect(() => {
-    if (!authLoading && !canRead) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canRead, router]);
 
   // Sync title
   useEffect(() => {
@@ -276,19 +271,12 @@ export default function CompaniesPage() {
     return st;
   };
 
-  if (authLoading) {
-    return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <RefreshCw size={28} className="text-zinc-400 animate-spin" />
-      </div>
-    );
-  }
-
   // Calculate sum of student quotas loaded on the current page
   const totalLoadedQuota = companiesList.reduce((acc: number, curr: any) => acc + (curr.student_quota || 0), 0);
   const activeCompaniesCount = companiesList.filter((c: any) => c.partnership_status === "Active").length;
 
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
       
       <Toast
@@ -389,28 +377,24 @@ export default function CompaniesPage() {
       </Modal>
 
       {/* Header Halaman */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1.5">
-          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <Building2 size={24} className="text-zinc-500 shrink-0" />
-            Kelola Perusahaan (DUDI)
-          </h1>
-          <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Daftarkan profil induk industri/instansi, kuota penerimaan siswa, serta kelola status hubungan kemitraan aktif.
-          </p>
-        </div>
-        { canCreate && (
-          <Button
-            variant="solid"
-            size="md"
-            onClick={() => router.push("/dashboard/companies/create")}
-            className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
-          >
-            <PlusCircle size={14} />
-            Registrasi Mitra Perusahaan
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        title="Kelola Perusahaan (DUDI)"
+        subtitle="Daftarkan profil induk industri/instansi, kuota penerimaan siswa, serta kelola status hubungan kemitraan aktif."
+        icon={Building2}
+        action={
+          canCreate ? (
+            <Button
+              variant="solid"
+              size="md"
+              onClick={() => router.push("/dashboard/companies/create")}
+              className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
+            >
+              <PlusCircle size={14} />
+              Registrasi Mitra Perusahaan
+            </Button>
+          ) : null
+        }
+      />
 
       {/* Metrik Statistik */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -768,5 +752,6 @@ export default function CompaniesPage() {
       </Modal>
 
     </div>
+    </PermissionGate>
   );
 }

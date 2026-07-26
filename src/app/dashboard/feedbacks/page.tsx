@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { useLayout } from "@/context/LayoutContext";
 import { api } from "@/lib/api";
 import { useAlertModal } from "@/hooks/useAlertModal";
 
@@ -14,7 +15,8 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePag
 import AlertModal from "@/components/ui/AlertModal";
 import Toast from "@/components/ui/Toast";
 import Badge from "@/components/ui/Badge";
-import SubpageHeader from "@/components/ui/SubpageHeader";
+import PageHeader from "@/components/ui/PageHeader";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 import { 
   Plus, 
@@ -24,13 +26,20 @@ import {
   Eye,
   HelpCircle,
   BarChart3,
-  Users
+  Users,
+  Edit3
 } from "lucide-react";
 
 export default function SchoolFeedbacksPage() {
   const { user, isLoading: authLoading, hasPermission, hasRole } = useAuth();
   const router = useRouter();
+  const { setHeaderTitle } = useLayout();
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
+
+  useEffect(() => {
+    setHeaderTitle("Feedback Evaluasi");
+    return () => setHeaderTitle("");
+  }, [setHeaderTitle]);
   const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "success" as "success" | "info" | "error" });
   const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => setToast({ open: true, title, msg, type });
 
@@ -121,20 +130,6 @@ export default function SchoolFeedbacksPage() {
     });
   };
 
-  if (authLoading) return null;
-
-  if (!canRead) {
-    return (
-      <div className="flex min-h-100 flex-col items-center justify-center p-8 text-center bg-white rounded-2xl border border-zinc-200 shadow-xs">
-        <HelpCircle size={48} className="text-zinc-400 mb-3" />
-        <h3 className="text-lg font-bold text-zinc-900">Akses Ditolak</h3>
-        <p className="text-sm text-zinc-500 max-w-sm mt-1">
-          Anda tidak memiliki wewenang untuk mengelola Formulir Feedback Sekolah.
-        </p>
-      </div>
-    );
-  }
-
   const getTargetRoleBadge = (role: string) => {
     switch (role) {
       case "CompanySupervisor":
@@ -149,6 +144,7 @@ export default function SchoolFeedbacksPage() {
   };
 
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
       <Toast
         isOpen={toast.open}
@@ -169,10 +165,9 @@ export default function SchoolFeedbacksPage() {
       />
 
       {/* Header */}
-      <SubpageHeader
+      <PageHeader
         title="Kelola Feedback Evaluasi Sekolah (360-Degree)"
         subtitle="Buat dan kelola formulir feedback evaluasi bersilang bagi Pembimbing Industri, Pembimbing Sekolah, dan Siswa."
-        backUrl="/dashboard"
         icon={FileText}
         action={
           canCreate ? (
@@ -183,7 +178,7 @@ export default function SchoolFeedbacksPage() {
               <Plus size={16} />
               Buat Feedback Baru
             </Button>
-          ) : undefined
+          ) : null
         }
       />
 
@@ -291,10 +286,20 @@ export default function SchoolFeedbacksPage() {
                         variant="outline"
                         size="icon-sm"
                         onClick={() => router.push(`/dashboard/feedbacks/${fb.id}`)}
-                        title="Lihat Laporan Agregasi Jawaban"
+                        title="Lihat Detail & Laporan"
                       >
                         <BarChart3 size={14} className="text-zinc-600" />
                       </Button>
+                      {canUpdate && (
+                        <Button
+                          variant="outline"
+                          size="icon-sm"
+                          onClick={() => router.push(`/dashboard/feedbacks/${fb.id}/edit`)}
+                          title="Edit Feedback"
+                        >
+                          <Edit3 size={14} className="text-zinc-600" />
+                        </Button>
+                      )}
                       {canDelete && (
                         <Button
                           variant="danger"
@@ -323,5 +328,6 @@ export default function SchoolFeedbacksPage() {
         />
       </div>
     </div>
+    </PermissionGate>
   );
 }

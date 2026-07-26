@@ -7,9 +7,11 @@ import { useLayout } from "@/context/LayoutContext";
 import { api } from "@/lib/api";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
+import PageHeader from "@/components/ui/PageHeader";
 import Toast from "@/components/ui/Toast";
 import { Building2, Mail, Globe, Users, Save, ShieldAlert } from "lucide-react";
 import Badge from "@/components/ui/Badge";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function CompanyProfilePage() {
   const { user, hasPermission, hasRole, isLoading: authLoading } = useAuth();
@@ -43,17 +45,7 @@ export default function CompanyProfilePage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  // Auth protection check
-  useEffect(() => {
-    if (!authLoading) {
-      const isSuperAdmin = hasRole("Super Admin");
-      const canRead = isSuperAdmin || hasPermission("company-profile:read");
-      const canUpdate = isSuperAdmin || hasPermission("company-profile:update");
-      if (!canRead) {
-        router.push("/dashboard");
-      }
-    }
-  }, [authLoading, hasPermission, hasRole, router]);
+  const canRead = hasRole("Super Admin") || hasPermission("company-profile:read");
 
   // Fetch company detail
   const fetchCompanyDetail = async () => {
@@ -146,6 +138,7 @@ export default function CompanyProfilePage() {
   }
 
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
       <Toast
         isOpen={toast.open}
@@ -154,6 +147,12 @@ export default function CompanyProfilePage() {
         type={toast.type}
         onClose={() => setToast(prev => ({ ...prev, open: false }))}
         duration={3000}
+      />
+
+      <PageHeader
+        title="Profil Perusahaan (DUDI)"
+        subtitle="Kelola identitas utama, kontak penanggung jawab, serta informasi legalitas mitra industri Anda."
+        icon={Building2}
       />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -287,6 +286,7 @@ export default function CompanyProfilePage() {
         </div>
       </div>
     </div>
+    </PermissionGate>
   );
 }
 

@@ -10,6 +10,7 @@ import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
 import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
+import PermissionGate from "@/components/auth/PermissionGate";
 import Modal from "@/components/ui/Modal";
 import { Save, ArrowLeft, RefreshCw, GraduationCap, PlusCircle, CheckCircle2 } from "lucide-react";
 
@@ -47,13 +48,6 @@ export default function EditClassPage() {
   const canCreate = hasRole("Super Admin") || hasPermission("classes:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("classes:update");
   const canDelete = hasRole("Super Admin") || hasPermission("classes:delete");
-
-  // Check write access
-  useEffect(() => {
-    if (!authLoading && !canUpdate && !canCreate) {
-      router.push("/dashboard/major-class");
-    }
-  }, [authLoading, canUpdate, canCreate, router]);
 
   // Set page header title
   useEffect(() => {
@@ -259,7 +253,7 @@ export default function EditClassPage() {
 
   const isLoading = isMajorsLoading || isSupervisorsLoading || isClassLoading;
 
-  if (authLoading || isLoading) {
+  if (isLoading) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
         <RefreshCw size={28} className="text-zinc-400 animate-spin" />
@@ -268,6 +262,7 @@ export default function EditClassPage() {
   }
 
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 max-w-2xl mx-auto animate-in fade-in duration-200">
       
       <Toast
@@ -444,5 +439,6 @@ export default function EditClassPage() {
       </Modal>
 
     </div>
+    </PermissionGate>
   );
 }

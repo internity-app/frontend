@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
+import PageHeader from "@/components/ui/PageHeader";
+import PermissionGate from "@/components/auth/PermissionGate";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -99,13 +101,6 @@ export default function AcademicYearPage() {
   const canCreate = hasRole("Super Admin") || hasPermission("academic-years:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("academic-years:update");
   const canDelete = hasRole("Super Admin") || hasPermission("academic-years:delete");
-
-  // Cek otorisasi baca halaman
-  useEffect(() => {
-    if (!authLoading && !canRead) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canRead, router]);
 
   // Sinkronisasi judul header halaman
   useEffect(() => {
@@ -324,6 +319,7 @@ export default function AcademicYearPage() {
   const periodsPagination = periodsResult.pagination;
 
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
       
       <Toast
@@ -344,18 +340,11 @@ export default function AcademicYearPage() {
         onConfirm={alertConfig.onConfirm}
         onClose={closeAlert}
       />
-      {/* Header Halaman */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1.5">
-          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <Calendar size={24} className="text-zinc-500 shrink-0" />
-            Setup Periode & Tahun Ajaran
-          </h1>
-          <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Kelola periode tahun ajaran aktif dan tahapan periode PKL untuk penempatan dan bimbingan angkatan siswa.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Setup Periode & Tahun Ajaran"
+        subtitle="Kelola periode tahun ajaran aktif dan tahapan periode PKL untuk penempatan dan bimbingan angkatan siswa."
+        icon={Calendar}
+      />
 
       {/* Stat Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -704,5 +693,6 @@ export default function AcademicYearPage() {
       />
 
     </div>
+    </PermissionGate>
   );
 }

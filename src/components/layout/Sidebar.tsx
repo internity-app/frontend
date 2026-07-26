@@ -161,7 +161,8 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         },
         {
           name: "Kalender & Libur Cabang",
-          href: "/dashboard/company/schedules"
+          href: "/dashboard/company/schedules",
+          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => checkPerm("schedules-override:read"),
         },
         {
           name: "Kelola Staf",
@@ -173,7 +174,6 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           href: "/dashboard/company/allocations",
           show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => checkPerm("mentor-allocations:read"),
         },
-        
       ]
     },
     {
@@ -248,10 +248,20 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("alumni-archive:read"),
         },
         {
-          name: "Isi Feedback Evaluasi",
-          href: "/dashboard/feedbacks/fill",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkRoleType("company") || checkRoleType("school"),
-        }
+          name: "Isi Feedback Industri",
+          href: "/dashboard/feedbacks/fill-industry",
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkRoleType("company"),
+        },
+        {
+          name: "Isi Feedback Pembimbing",
+          href: "/dashboard/feedbacks/fill-supervisor",
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkRoleType("school"),
+        },
+        {
+          name: "Catatan Pembinaan",
+          href: "/dashboard/follow-ups",
+          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("follow-ups:read"),
+        },
       ]
     },
     {

@@ -19,9 +19,12 @@ import {
   AlertCircle
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useLayout } from "@/context/LayoutContext";
 import { api } from "@/lib/api";
 import Toast from "@/components/ui/Toast";
 import { getEcho } from "@/lib/echo";
+import PermissionGate from "@/components/auth/PermissionGate";
+import { getAccessToken } from "@/lib/authToken";
 import { getStorageUrl } from "@/lib/utils";
 import { ChatRoom, ChatMessage, ChatMember, User } from "@/types";
 import NewChatModal from "./_components/NewChatModal";
@@ -31,32 +34,29 @@ import ChatWindow from "./_components/ChatWindow";
 export default function ChatsPage() {
   const router = useRouter();
   const { user: currentUser, hasRole, hasPermission, isLoading: authLoading } = useAuth();
+  const { setHeaderTitle } = useLayout();
+
+  useEffect(() => {
+    setHeaderTitle("Konsultasi Chat");
+    return () => setHeaderTitle("");
+  }, [setHeaderTitle]);
 
   const isAllowed = useMemo(() => {
     if (!currentUser) return false;
-    return (
-      hasRole("Super Admin") ||
-      hasPermission("chat-messenger:read") ||
-      hasPermission("chats:read") ||
-      hasRole("Siswa") ||
-      hasRole("Pembimbing Sekolah") ||
-      hasRole("Guru") ||
-      hasRole("Pembimbing Perusahaan") ||
-      hasRole("Mitra Perusahaan") ||
-      hasRole("Admin Pembimbing Perusahaan") ||
-      hasRole("Admin Perusahaan")
-    );
+    return hasRole("Super Admin") || hasPermission("chat-messenger:read") || hasPermission("chats:read");
   }, [currentUser, hasRole, hasPermission]);
 
-  const isSuperAdmin = useMemo(() => {
-    return hasRole("Super Admin");
-  }, [hasRole]);
+  const isReadOnly = useMemo(() => {
+    // Super Admin is strictly for monitoring existing chats (Read-Only mode)
+    if (hasRole("Super Admin")) return true;
 
-  useEffect(() => {
-    if (!authLoading && currentUser && !isAllowed) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, currentUser, isAllowed, router]);
+    const canCreateOrUpdate =
+      hasPermission("chat-messenger:create") ||
+      hasPermission("chat-messenger:update") ||
+      hasPermission("chats:create") ||
+      hasPermission("chats:update");
+    return !canCreateOrUpdate;
+  }, [hasRole, hasPermission]);
 
   const [toast, setToast] = useState({ isOpen: false, title: "", message: "", type: "error" as "success" | "info" | "error" });
 
@@ -97,16 +97,23 @@ export default function ChatsPage() {
     if (authLoading || !currentUser) return;
     try {
       const res = await api.get("/v1/chats/rooms", {
-        params: { page: 1, per_page: 10 },
+        params: { page: 1, per_page: 100 },
       });
-      const responseData = res.data?.data || res.data || {};
-      const data: ChatRoom[] = responseData.data || [];
-      const meta = {
-        current_page: responseData.current_page || 1,
-        last_page: responseData.last_page || 1,
-        total: responseData.total || 0,
-        per_page: responseData.per_page || 100,
-      };
+      const raw = res.data;
+      let data: ChatRoom[] = [];
+      let meta = { current_page: 1, last_page: 1, total: 0, per_page: 100 };
+
+      if (Array.isArray(raw)) {
+        data = raw;
+      } else if (raw && Array.isArray(raw.data)) {
+        data = raw.data;
+        meta = {
+          current_page: raw.current_page || 1,
+          last_page: raw.last_page || 1,
+          total: raw.total || data.length,
+          per_page: raw.per_page || 100,
+        };
+      }
       setRoomsData({ data, meta });
     } catch (err) {
       console.error(err);
@@ -120,16 +127,23 @@ export default function ChatsPage() {
     if (!roomId) return;
     try {
       const res = await api.get(`/v1/chats/rooms/${roomId}/messages`, {
-        params: { page: 1, per_page: 10 },
+        params: { page: 1, per_page: 100 },
       });
-      const responseData = res.data?.data || res.data || {};
-      const data: ChatMessage[] = responseData.data || [];
-      const meta = {
-        current_page: responseData.current_page || 1,
-        last_page: responseData.last_page || 1,
-        total: responseData.total || 0,
-        per_page: responseData.per_page || 50,
-      };
+      const raw = res.data;
+      let data: ChatMessage[] = [];
+      let meta = { current_page: 1, last_page: 1, total: 0, per_page: 100 };
+
+      if (Array.isArray(raw)) {
+        data = raw;
+      } else if (raw && Array.isArray(raw.data)) {
+        data = raw.data;
+        meta = {
+          current_page: raw.current_page || 1,
+          last_page: raw.last_page || 1,
+          total: raw.total || data.length,
+          per_page: raw.per_page || 100,
+        };
+      }
       setMessagesData({ data, meta });
     } catch (err) {
       console.error(err);
@@ -200,7 +214,7 @@ export default function ChatsPage() {
 
   // Initialize Laravel Echo WebSocket listener
   useEffect(() => {
-    const token = localStorage.getItem("access_token") || sessionStorage.getItem("access_token");
+    const token = getAccessToken();
     const echo = getEcho(token);
     if (echo) {
       setIsWsActive(true);
@@ -211,7 +225,7 @@ export default function ChatsPage() {
 
   // Listen to active room events
   useEffect(() => {
-    const token = localStorage.getItem("access_token") || sessionStorage.getItem("access_token");
+    const token = getAccessToken();
     const echo = getEcho(token);
     if (!echo || !activeRoomId) return;
 
@@ -254,15 +268,24 @@ export default function ChatsPage() {
     });
   }, [roomsData?.data, searchQuery, currentUser]);
 
-  // Filtered contacts list (backend already scopes contacts by relationship via /v1/chats/contacts)
+  // Filtered contacts list (scoped by placement relationship & 3 allowed role types)
   const filteredContacts = useMemo(() => {
     if (!allUsers) return [];
+    const allowedRoleKeywords = ["siswa", "pembimbing", "guru", "sekolah", "perusahaan", "dudi", "wali", "admin", "super admin"];
+
     return allUsers.filter((u: User) => {
       if (u.id === currentUser?.id) return false;
       if (contactSearchQuery && !u.full_name.toLowerCase().includes(contactSearchQuery.toLowerCase())) {
         return false;
       }
-      return true;
+
+      // Check if contact user belongs to one of the 3 placement-bound role types
+      const userRoles = u.roles ? u.roles.map((r: any) => (typeof r === "string" ? r.toLowerCase() : r.name?.toLowerCase() || "")) : [];
+      const hasAllowedRole = userRoles.some((roleName) =>
+        allowedRoleKeywords.some((kw) => roleName.includes(kw))
+      );
+
+      return hasAllowedRole;
     });
   }, [allUsers, contactSearchQuery, currentUser]);
 
@@ -314,7 +337,18 @@ export default function ChatsPage() {
         recipient_id: recipientId,
       });
       const room: ChatRoom = res.data?.data || res.data;
-      setActiveRoomId(room.id);
+      if (room && room.id) {
+        setRoomsData((prev) => {
+          const existingIdx = prev.data.findIndex((r) => r.id === room.id);
+          if (existingIdx >= 0) {
+            const updated = [...prev.data];
+            updated[existingIdx] = room;
+            return { ...prev, data: updated };
+          }
+          return { ...prev, data: [room, ...prev.data] };
+        });
+        setActiveRoomId(room.id);
+      }
       setIsNewChatModalOpen(false);
       setContactSearchQuery("");
       fetchRooms();
@@ -358,7 +392,7 @@ export default function ChatsPage() {
       formData.append("message", messageText.trim());
     }
     if (selectedFile) {
-      formData.append("attachment", selectedFile);
+      formData.append("attachment_file", selectedFile);
     }
 
     try {
@@ -425,12 +459,13 @@ export default function ChatsPage() {
   };
 
   return (
+    <PermissionGate canAccess={isAllowed}>
     <div className="flex h-[calc(100vh-140px)] w-full gap-4 overflow-hidden p-1">
       {/* LEFT SPLIT PANEL: Chat Rooms List */}
       <ChatSidebar
         activeRoomId={activeRoomId}
         setActiveRoomId={setActiveRoomId}
-        isSuperAdmin={isSuperAdmin}
+        isReadOnly={isReadOnly}
         setIsNewChatModalOpen={setIsNewChatModalOpen}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
@@ -457,7 +492,7 @@ export default function ChatsPage() {
         messagesEndRef={messagesEndRef}
         selectedFile={selectedFile}
         setSelectedFile={setSelectedFile}
-        isSuperAdmin={isSuperAdmin}
+        isReadOnly={isReadOnly}
         handleSendMessage={handleSendMessage}
         fileInputRef={fileInputRef}
         handleFileChange={handleFileChange}
@@ -488,5 +523,6 @@ export default function ChatsPage() {
         renderRoleBadge={renderRoleBadge}
       />
     </div>
+    </PermissionGate>
   );
 }

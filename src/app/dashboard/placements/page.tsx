@@ -6,6 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
+import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import Toast from "@/components/ui/Toast";
@@ -39,6 +40,7 @@ import {
   Download,
   Loader2
 } from "lucide-react";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function PlacementsPage() {
   const pathname = usePathname();
@@ -87,13 +89,6 @@ export default function PlacementsPage() {
   const canCreate = hasRole("Super Admin") || hasPermission("placements:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("placements:update");
   const canDelete = hasRole("Super Admin") || hasPermission("placements:delete");
-
-  // Guard access
-  useEffect(() => {
-    if (!authLoading && !canRead) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canRead, router]);
 
   // Sync title
   useEffect(() => {
@@ -241,14 +236,6 @@ export default function PlacementsPage() {
     });
   };
 
-  if (authLoading) {
-    return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-      </div>
-    );
-  }
-
   // Count active placements
   const activeCount = placementsList.filter((p: any) => p.status === "Active").length;
 
@@ -277,6 +264,7 @@ export default function PlacementsPage() {
   };
 
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
       
       <Toast
@@ -298,113 +286,108 @@ export default function PlacementsPage() {
         onClose={closeAlert}
       />
 
-      {/* Header Halaman */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1.5">
-          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <MapPin size={24} className="text-zinc-500 shrink-0" />
-            Penempatan & Plotting Siswa
-          </h1>
-          <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Kelola penempatan magang siswa SMK ke mitra industri (DUDI) dan plot guru pembimbing sekolah.
-          </p>
-        </div>
-        <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
-          <Button
-            variant="solid"
-            size="md"
-            onClick={async () => {
-              try {
-                setIsExporting(true);
-                const params: Record<string, any> = { format: "excel" };
-                if (filterCompany) params.company_id = filterCompany;
-                if (filterStatus) params.status = filterStatus;
-                if (searchTerm.trim()) params.search = searchTerm.trim();
-
-                const response = await api.get("/v1/school/reports/placements/export", {
-                  params,
-                  responseType: "blob",
-                });
-
-                const blob = new Blob([response.data], {
-                  type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                });
-                const url = window.URL.createObjectURL(blob);
-                const link = document.createElement("a");
-                link.href = url;
-                link.setAttribute("download", `Rekap_Penempatan_Magang_${new Date().toISOString().split("T")[0]}.xlsx`);
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-                window.URL.revokeObjectURL(url);
-
-                showToast("Berhasil", "Data penempatan magang berhasil diekspor ke Excel.", "success");
-              } catch (err: any) {
-                console.error(err);
-                showToast("Gagal", err?.response?.data?.message || "Gagal mengekspor data penempatan.", "error");
-              } finally {
-                setIsExporting(false);
-              }
-            }}
-            disabled={isExporting || isPlacementsLoading}
-            className="flex items-center gap-2 shadow-sm bg-emerald-700 hover:bg-emerald-600 border-none"
-          >
-            {isExporting ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
-            Ekspor Excel
-          </Button>
-          <Button
-            variant="outline"
-            size="md"
-            onClick={async () => {
-              try {
-                setIsExporting(true);
-                const params: Record<string, any> = { format: "pdf" };
-                if (filterCompany) params.company_id = filterCompany;
-                if (filterStatus) params.status = filterStatus;
-                if (searchTerm.trim()) params.search = searchTerm.trim();
-
-                const response = await api.get("/v1/school/reports/placements/export", {
-                  params,
-                  responseType: "blob",
-                });
-
-                const blob = new Blob([response.data], { type: "application/pdf" });
-                const url = window.URL.createObjectURL(blob);
-                const link = document.createElement("a");
-                link.href = url;
-                link.setAttribute("download", `Rekap_Penempatan_Magang_${new Date().toISOString().split("T")[0]}.pdf`);
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-                window.URL.revokeObjectURL(url);
-
-                showToast("Berhasil", "Data penempatan magang berhasil diekspor ke PDF.", "success");
-              } catch (err: any) {
-                console.error(err);
-                showToast("Gagal", err?.response?.data?.message || "Gagal mengekspor data penempatan ke PDF.", "error");
-              } finally {
-                setIsExporting(false);
-              }
-            }}
-            disabled={isExporting || isPlacementsLoading}
-            className="flex items-center gap-2"
-          >
-            {isExporting ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
-            Ekspor PDF
-          </Button>
-          {canCreate && (
+      <PageHeader
+        title="Penempatan & Plotting Siswa"
+        subtitle="Kelola penempatan magang siswa SMK ke mitra industri (DUDI) dan plot guru pembimbing sekolah."
+        icon={MapPin}
+        action={
+          <div className="flex items-center gap-2">
             <Button
               variant="solid"
               size="md"
-              onClick={() => router.push("/dashboard/placements/create")}
-              className="flex items-center gap-1.5 shadow-sm"
+              onClick={async () => {
+                try {
+                  setIsExporting(true);
+                  const params: Record<string, any> = { format: "excel" };
+                  if (filterCompany) params.company_id = filterCompany;
+                  if (filterStatus) params.status = filterStatus;
+                  if (searchTerm.trim()) params.search = searchTerm.trim();
+
+                  const response = await api.get("/v1/school/reports/placements/export", {
+                    params,
+                    responseType: "blob",
+                  });
+
+                  const blob = new Blob([response.data], {
+                    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                  });
+                  const url = window.URL.createObjectURL(blob);
+                  const link = document.createElement("a");
+                  link.href = url;
+                  link.setAttribute("download", `Rekap_Penempatan_Magang_${new Date().toISOString().split("T")[0]}.xlsx`);
+                  document.body.appendChild(link);
+                  link.click();
+                  link.remove();
+                  window.URL.revokeObjectURL(url);
+
+                  showToast("Berhasil", "Data penempatan magang berhasil diekspor ke Excel.", "success");
+                } catch (err: any) {
+                  console.error(err);
+                  showToast("Gagal", err?.response?.data?.message || "Gagal mengekspor data penempatan.", "error");
+                } finally {
+                  setIsExporting(false);
+                }
+              }}
+              disabled={isExporting || isPlacementsLoading}
+              className="flex items-center gap-2 shadow-sm bg-emerald-700 hover:bg-emerald-600 border-none"
             >
-              <PlusCircle size={14} />
-              Plot Penempatan
+              {isExporting ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+              Ekspor Excel
             </Button>
-          )}
-        </div>
-      </div>
+            <Button
+              variant="outline"
+              size="md"
+              onClick={async () => {
+                try {
+                  setIsExporting(true);
+                  const params: Record<string, any> = { format: "pdf" };
+                  if (filterCompany) params.company_id = filterCompany;
+                  if (filterStatus) params.status = filterStatus;
+                  if (searchTerm.trim()) params.search = searchTerm.trim();
+
+                  const response = await api.get("/v1/school/reports/placements/export", {
+                    params,
+                    responseType: "blob",
+                  });
+
+                  const blob = new Blob([response.data], { type: "application/pdf" });
+                  const url = window.URL.createObjectURL(blob);
+                  const link = document.createElement("a");
+                  link.href = url;
+                  link.setAttribute("download", `Rekap_Penempatan_Magang_${new Date().toISOString().split("T")[0]}.pdf`);
+                  document.body.appendChild(link);
+                  link.click();
+                  link.remove();
+                  window.URL.revokeObjectURL(url);
+
+                  showToast("Berhasil", "Data penempatan magang berhasil diekspor ke PDF.", "success");
+                } catch (err: any) {
+                  console.error(err);
+                  showToast("Gagal", err?.response?.data?.message || "Gagal mengekspor PDF.", "error");
+                } finally {
+                  setIsExporting(false);
+                }
+              }}
+              disabled={isExporting || isPlacementsLoading}
+              className="flex items-center gap-2 shadow-sm"
+            >
+              {isExporting ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+              Ekspor PDF
+            </Button>
+            {canCreate && (
+              <Button
+                variant="solid"
+                size="md"
+                onClick={() => router.push("/dashboard/placements/create")}
+                className="flex items-center gap-1.5 shadow-sm"
+              >
+                <PlusCircle size={14} />
+                Plot Penempatan
+              </Button>
+            )}
+          </div>
+        }
+      />
 
       {/* Grid Statistik */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -668,5 +651,6 @@ export default function PlacementsPage() {
       />
 
     </div>
+    </PermissionGate>
   );
 }

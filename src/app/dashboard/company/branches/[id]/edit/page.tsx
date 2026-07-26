@@ -12,6 +12,7 @@ import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { api } from "@/lib/api";
 import { ArrowLeft, Save, Building2, MapPin, ShieldAlert } from "lucide-react";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function EditBranchPage() {
   const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
@@ -23,7 +24,6 @@ export default function EditBranchPage() {
   const queryCompanyId = searchParams.get("company_id");
   const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
   const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
-  const isSuperAdmin = hasRole("Super Admin");
 
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
@@ -40,24 +40,17 @@ export default function EditBranchPage() {
   const isSavingRef = useRef(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  const [toast, setToast] = useState({ 
-    open: false, 
-    title: "", 
-    msg: "", 
-    type: "success" as "success" | "info" | "error" 
+  const [toast, setToast] = useState({
+    open: false,
+    title: "",
+    msg: "",
+    type: "success" as "success" | "info" | "error"
   });
 
   const canRead = hasRole("Super Admin") || hasPermission("company-branches:read");
   const canCreate = hasRole("Super Admin") || hasPermission("company-branches:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("company-branches:update");
   const canDelete = hasRole("Super Admin") || hasPermission("company-branches:delete");
-
-  // Guard access
-  useEffect(() => {
-    if (!authLoading && !canUpdate) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canUpdate, router]);
 
   // Sync title
   useEffect(() => {
@@ -79,7 +72,7 @@ export default function EditBranchPage() {
         setRadius(data.geofence_radius !== null && data.geofence_radius !== undefined ? data.geofence_radius : "");
         setHolidayPolicy(data.holiday_policy || "AllHolidays");
       } catch (err) {
-console.error("Gagal memuat detail cabang:", err);
+        console.error("Gagal memuat detail cabang:", err);
         showToast("Error", "Gagal memuat data kantor cabang.", "error");
       } finally {
         setIsLoading(false);
@@ -133,12 +126,12 @@ console.error("Gagal memuat detail cabang:", err);
       if (typeof window !== "undefined") {
         sessionStorage.setItem("alert_message_success", `Kantor cabang '${name.trim()}' berhasil diperbarui.`);
       }
-      
+
       router.push(isSchoolManagement ? `/dashboard/company/branches?company_id=${companyId}` : "/dashboard/company/branches");
     } catch (err: any) {
-                  isSavingRef.current = false;
+      isSavingRef.current = false;
       setIsSaving(false);
-console.error("Gagal memperbarui cabang:", err);
+      console.error("Gagal memperbarui cabang:", err);
       const validationErrors = err.response?.data?.errors;
       const errorText = validationErrors
         ? Object.values(validationErrors).flat().join("\n")
@@ -147,139 +140,165 @@ console.error("Gagal memperbarui cabang:", err);
     }
   };
 
-  if (authLoading || isLoading) {
+  if (isCompanyUser && !companyId) {
     return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+      <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
+        <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+        <div className="space-y-1">
+          <h3 className="text-base font-bold text-amber-800">Akun Belum Tertaut Perusahaan</h3>
+          <p className="text-sm text-amber-700 leading-relaxed">
+            Akun Anda tidak terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi pihak Hubin Sekolah untuk mendaftarkan instansi Anda dan menautkan akun Anda ke mitra industri terkait.
+          </p>
+        </div>
       </div>
     );
   }
 
-  // 1. Guard for Company Users who are not linked to a company
-  
-
   // 2. Guard for School Management users who access without company_id
-  
+  if (isSchoolManagement && !companyId) {
+    return (
+      <div className="rounded-lg border border-red-200 bg-red-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
+        <ShieldAlert size={24} className="text-red-600 shrink-0 mt-0.5" />
+        <div className="space-y-1 flex-1">
+          <h3 className="text-base font-bold text-red-800">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
+          <p className="text-sm text-red-700 leading-relaxed">
+            Halaman ini membutuhkan ID Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
+          </p>
+          <div className="pt-2">
+            <Button
+              variant="danger"
+              size="sm"
+              onClick={() => router.push("/dashboard/companies")}
+            >
+              Kembali ke Kelola Perusahaan
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
-      
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, open: false }))}
-        duration={3000}
-      />
+    <PermissionGate canAccess={canUpdate}>
+      <div className="space-y-6 animate-in fade-in duration-200">
 
-      {/* Subpage Header */}
-      <SubpageHeader
-        title="Formulir Edit Kantor Cabang"
-        subtitle="Perbarui titik lokasi kantor cabang dan zona geofencing lokasi presensi."
-        backUrl={isSchoolManagement ? `/dashboard/company/branches?company_id=${companyId}` : "/dashboard/company/branches"}
-        icon={Building2}
-      />
+        <Toast
+          isOpen={toast.open}
+          title={toast.title}
+          message={toast.msg}
+          type={toast.type}
+          onClose={() => setToast(prev => ({ ...prev, open: false }))}
+          duration={3000}
+        />
 
-      <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm w-full">
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2">
+        {/* Subpage Header */}
+        <SubpageHeader
+          title="Formulir Edit Kantor Cabang"
+          subtitle="Perbarui titik lokasi kantor cabang dan zona geofencing lokasi presensi."
+          backUrl={isSchoolManagement ? `/dashboard/company/branches?company_id=${companyId}` : "/dashboard/company/branches"}
+          icon={Building2}
+        />
+
+        <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm w-full">
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <Input
+                  label="Nama Kantor Cabang"
+                  id="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g. Kantor Cabang Bandung"
+                  required
+                />
+              </div>
+
+              <div className="sm:col-span-2 space-y-1.5 w-full">
+                <label htmlFor="address" className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                  Alamat Lengkap Kantor
+                </label>
+                <textarea
+                  id="address"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  placeholder="Masukkan alamat lengkap cabang operasional..."
+                  rows={3}
+                  className="block w-full rounded-lg border border-zinc-200 bg-zinc-50 pl-3.5 pr-3.5 py-2 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-500 focus:bg-white"
+                ></textarea>
+              </div>
+
               <Input
-                label="Nama Kantor Cabang"
-                id="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Kantor Cabang Bandung"
-                required
+                label="Koordinat Latitude GPS"
+                id="latitude"
+                type="text"
+                value={latitude}
+                onChange={(e) => setLatitude(e.target.value)}
+                placeholder="e.g. -6.917464"
               />
-            </div>
 
-            <div className="sm:col-span-2 space-y-1.5 w-full">
-              <label htmlFor="address" className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
-                Alamat Lengkap Kantor
-              </label>
-              <textarea
-                id="address"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                placeholder="Masukkan alamat lengkap cabang operasional..."
-                rows={3}
-                className="block w-full rounded-lg border border-zinc-200 bg-zinc-50 pl-3.5 pr-3.5 py-2 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-500 focus:bg-white"
-              ></textarea>
-            </div>
-
-            <Input
-              label="Koordinat Latitude GPS"
-              id="latitude"
-              type="text"
-              value={latitude}
-              onChange={(e) => setLatitude(e.target.value)}
-              placeholder="e.g. -6.917464"
-            />
-
-            <Input
-              label="Koordinat Longitude GPS"
-              id="longitude"
-              type="text"
-              value={longitude}
-              onChange={(e) => setLongitude(e.target.value)}
-              placeholder="e.g. 107.619122"
-            />
-
-            <Input
-              label="Radius Geofence (Meter)"
-              id="radius"
-              type="number"
-              min="1"
-              value={radius}
-              onChange={(e) => setRadius(e.target.value === "" ? "" : Number(e.target.value))}
-              placeholder="e.g. 50"
-            />
-
-            <div className="space-y-1.5 w-full">
-              <Select
-                id="holidayPolicy"
-                label="Kebijakan Hari Libur Cabang"
-                value={holidayPolicy}
-                onChange={(e) => setHolidayPolicy(e.target.value)}
-                options={[
-                  { value: "AllHolidays", label: "Seluruh Hari Libur (Nasional + Akhir Pekan)" },
-                  { value: "NationalHolidaysOnly", label: "Hanya Hari Libur Nasional" },
-                  { value: "NoHolidays", label: "Tanpa Hari Libur" }
-                ]}
+              <Input
+                label="Koordinat Longitude GPS"
+                id="longitude"
+                type="text"
+                value={longitude}
+                onChange={(e) => setLongitude(e.target.value)}
+                placeholder="e.g. 107.619122"
               />
-            </div>
-          </div>
 
-          <div className="border-t border-zinc-200 pt-4 flex items-center justify-between">
-            <p className="text-sm text-zinc-400 flex items-center gap-1.5">
-              <MapPin size={16} className="text-zinc-400" />
-              Radius menentukan jangkauan absensi siswa di cabang tersebut.
-            </p>
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => router.push(isSchoolManagement ? `/dashboard/company/branches?company_id=${companyId}` : "/dashboard/company/branches")}
-              >
-                Batal
-              </Button>
-              <Button
-                type="submit"
-                variant="solid"
-                className="bg-primary hover:bg-primary-hover text-white flex items-center gap-1.5"
-                disabled={isSaving}
-                isLoading={isSaving}
-              >
-                <Save size={14} />
-                Simpan Perubahan
-              </Button>
+              <Input
+                label="Radius Geofence (Meter)"
+                id="radius"
+                type="number"
+                min="1"
+                value={radius}
+                onChange={(e) => setRadius(e.target.value === "" ? "" : Number(e.target.value))}
+                placeholder="e.g. 50"
+              />
+
+              <div className="space-y-1.5 w-full">
+                <Select
+                  id="holidayPolicy"
+                  label="Kebijakan Hari Libur Cabang"
+                  value={holidayPolicy}
+                  onChange={(e) => setHolidayPolicy(e.target.value)}
+                  options={[
+                    { value: "AllHolidays", label: "Seluruh Hari Libur (Nasional + Akhir Pekan)" },
+                    { value: "NationalHolidaysOnly", label: "Hanya Hari Libur Nasional" },
+                    { value: "NoHolidays", label: "Tanpa Hari Libur" }
+                  ]}
+                />
+              </div>
             </div>
-          </div>
-        </form>
+
+            <div className="border-t border-zinc-200 pt-4 flex items-center justify-between">
+              <p className="text-sm text-zinc-400 flex items-center gap-1.5">
+                <MapPin size={16} className="text-zinc-400" />
+                Radius menentukan jangkauan absensi siswa di cabang tersebut.
+              </p>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => router.push(isSchoolManagement ? `/dashboard/company/branches?company_id=${companyId}` : "/dashboard/company/branches")}
+                >
+                  Batal
+                </Button>
+                <Button
+                  type="submit"
+                  variant="solid"
+                  className="bg-primary hover:bg-primary-hover text-white flex items-center gap-1.5"
+                  disabled={isSaving}
+                  isLoading={isSaving}
+                >
+                  <Save size={14} />
+                  Simpan Perubahan
+                </Button>
+              </div>
+            </div>
+          </form>
+        </div>
       </div>
-    </div>
+    </PermissionGate>
   );
 }
-

@@ -6,6 +6,7 @@ import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import { api } from "@/lib/api";
+import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
@@ -297,29 +298,24 @@ export default function CompanyShiftsPage() {
         onConfirm={alertConfig.onConfirm}
       />
 
-      {/* Header Halaman */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1.5">
-          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <Clock size={24} className="text-zinc-500 shrink-0" />
-            Pengaturan Shift Kerja
-          </h1>
-          <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Atur jam kerja harian, toleransi batas keterlambatan, serta aturan hari kerja operasional untuk siswa magang.
-          </p>
-        </div>
-        {canCreate && (
-          <Button
-            variant="solid"
-            size="md"
-            onClick={() => router.push(isSchoolManagement ? `/dashboard/company/shifts/create?company_id=${companyId}` : "/dashboard/company/shifts/create")}
-            className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
-          >
-            <PlusCircle size={14} />
-            Tambah Shift Baru
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        title="Pengaturan Shift Kerja"
+        subtitle="Atur jam kerja harian, toleransi batas keterlambatan, serta aturan hari kerja operasional untuk siswa magang."
+        icon={Clock}
+        action={
+          canCreate ? (
+            <Button
+              variant="solid"
+              size="md"
+              onClick={() => router.push(isSchoolManagement ? `/dashboard/company/shifts/create?company_id=${companyId}` : "/dashboard/company/shifts/create")}
+              className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
+            >
+              <PlusCircle size={14} />
+              Tambah Shift Baru
+            </Button>
+          ) : null
+        }
+      />
 
       {/* SEARCH / FILTER CARD */}
       <div className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">

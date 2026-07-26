@@ -16,6 +16,7 @@ import Textarea from "@/components/ui/Textarea";
 import FileUpload from "@/components/ui/FileUpload";
 import { getStorageUrl } from "@/lib/utils";
 import { api } from "@/lib/api";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function EditAnnouncementPage() {
   const { user, hasRole, hasPermission, isLoading: authLoading } = useAuth();
@@ -44,16 +45,6 @@ export default function EditAnnouncementPage() {
     msg: "",
     type: "success" as "success" | "info" | "error"
   });
-
-  // Guard access: require announcements:update permission or Super Admin
-  useEffect(() => {
-    if (!authLoading) {
-      const allowed = hasRole("Super Admin") || hasPermission("announcements:update") || hasPermission("announcements:create");
-      if (!allowed) {
-        router.push("/dashboard/announcements");
-      }
-    }
-  }, [authLoading, hasPermission, hasRole, router]);
 
   // Set Header Title
   useEffect(() => {
@@ -284,6 +275,7 @@ export default function EditAnnouncementPage() {
   }
 
   return (
+    <PermissionGate canAccess={hasRole("Super Admin") || hasPermission("announcements:update") || hasPermission("announcements:create")}>
     <div className="space-y-6 w-full animate-in fade-in duration-200">
       <Toast
         isOpen={toast.open}
@@ -455,5 +447,6 @@ export default function EditAnnouncementPage() {
       </div>
 
     </div>
+    </PermissionGate>
   );
 }

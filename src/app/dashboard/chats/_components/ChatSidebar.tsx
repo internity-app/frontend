@@ -9,7 +9,7 @@ import SearchInput from "@/components/ui/SearchInput";
 interface ChatSidebarProps {
   activeRoomId: number | null;
   setActiveRoomId: (id: number | null) => void;
-  isSuperAdmin: boolean;
+  isReadOnly: boolean;
   setIsNewChatModalOpen: (open: boolean) => void;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
@@ -23,7 +23,7 @@ interface ChatSidebarProps {
 export default function ChatSidebar({
   activeRoomId,
   setActiveRoomId,
-  isSuperAdmin,
+  isReadOnly,
   setIsNewChatModalOpen,
   searchQuery,
   setSearchQuery,
@@ -41,7 +41,7 @@ export default function ChatSidebar({
           <MessageSquare size={18} className="text-zinc-500" />
           Daftar Obrolan
         </h2>
-        {!isSuperAdmin && (
+        {!isReadOnly && (
           <Button
             variant="outline"
             size="icon-sm"

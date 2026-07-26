@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import Input from "@/components/ui/Input";
@@ -11,7 +12,7 @@ import Modal from "@/components/ui/Modal";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Toast from "@/components/ui/Toast";
 import { api } from "@/lib/api";
-import SubpageHeader from "@/components/ui/SubpageHeader";
+import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SearchInput from "@/components/ui/SearchInput";
 import { Building2, 
@@ -25,10 +26,17 @@ import { Building2,
   Percent, 
   FileText, 
   Layers, ShieldAlert } from "lucide-react";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function CompanyAssessmentsPage() {
   const router = useRouter();
   const { user, isLoading: authLoading, hasRole, hasPermission } = useAuth();
+  const { setHeaderTitle } = useLayout();
+
+  useEffect(() => {
+    setHeaderTitle("Penilaian Siswa PKL");
+    return () => setHeaderTitle("");
+  }, [setHeaderTitle]);
 
   const isSuperAdmin = hasRole("Super Admin");
 
@@ -51,12 +59,6 @@ export default function CompanyAssessmentsPage() {
   const canRead = isSuperAdmin || hasPermission("industry-assessments:read");
   const canCreate = isSuperAdmin || hasPermission("industry-assessments:create");
   const canUpdate = isSuperAdmin || hasPermission("industry-assessments:update");
-
-  useEffect(() => {
-    if (!authLoading && !canRead) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canRead, router]);
 
   // Manual States
   const [placementsList, setPlacementsList] = useState<any[]>([]);
@@ -230,17 +232,8 @@ export default function CompanyAssessmentsPage() {
   };
 
 
-  if (!authLoading && !canRead) {
-    return (
-      <div className="p-8 text-center bg-white rounded-lg border border-zinc-200">
-        <Lock size={40} className="mx-auto text-red-500 mb-3" />
-        <h3 className="font-bold text-zinc-900 text-lg">Akses Ditolak</h3>
-        <p className="text-sm text-zinc-500 mt-1">Halaman ini khusus untuk Pembimbing dan Admin Perusahaan Mitra.</p>
-      </div>
-    );
-  }
-
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6">
       <Toast
         isOpen={toast.open}
@@ -249,11 +242,10 @@ export default function CompanyAssessmentsPage() {
         type={toast.type}
         onClose={() => setToast((prev) => ({ ...prev, open: false }))}
       />
-      {/* Subpage Header */}
-      <SubpageHeader
+      {/* Header Halaman */}
+      <PageHeader
         title="Penilaian Siswa PKL (Industri)"
         subtitle="Berikan nilai evaluasi kinerja, disiplin, dan keahlian teknis siswa PKL menggunakan kriteria standar perusahaan Anda."
-        backUrl="/dashboard"
         icon={Award}
       />
 
@@ -489,5 +481,6 @@ export default function CompanyAssessmentsPage() {
       </Modal>
 
     </div>
+    </PermissionGate>
   );
 }

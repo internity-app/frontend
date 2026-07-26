@@ -11,6 +11,7 @@ export interface CustomAxiosRequestConfig extends InternalAxiosRequestConfig {
 export const api = axios.create({
   baseURL: API_URL,
   withCredentials: true,
+  timeout: 30000,
   headers: {
     "X-Client-Type": "web",
     "Content-Type": "application/json",
@@ -124,8 +125,8 @@ api.interceptors.response.use(
         errData.errorMessage = errData.message;
       }
       
-      // Global toast for errors
-      if (error.response.status !== 401 && errData.message && typeof window !== "undefined") {
+      // Global toast only for unexpected server errors (5xx) to avoid double-toast with page-level handlers
+      if (error.response.status >= 500 && errData.message && typeof window !== "undefined") {
         window.dispatchEvent(
           new CustomEvent("api-toast", {
             detail: {

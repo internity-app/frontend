@@ -21,6 +21,7 @@ import {
   Loader2,
   ShieldAlert
 } from "lucide-react";
+import PageHeader from "@/components/ui/PageHeader";
 import { api } from "@/lib/api";
 import { useDebounce } from "@/hooks/useDebounce";
 import { handleAsyncExport } from "@/lib/exportUtils";
@@ -31,6 +32,7 @@ import Select from "@/components/ui/Select";
 import Badge from "@/components/ui/Badge";
 import SearchInput from "@/components/ui/SearchInput";
 import Toast from "@/components/ui/Toast";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function AttendanceReportPage() {
   const pathname = usePathname();
@@ -64,13 +66,6 @@ export default function AttendanceReportPage() {
   // canRead and canExport: use rekap-attendances for all roles
   const canRead = isSuperAdmin || hasPermission("rekap-attendances:read");
   const canExport = isSuperAdmin || hasPermission("rekap-attendances:export");
-
-  // Guard access
-  useEffect(() => {
-    if (!authLoading && !canRead) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canRead, router]);
 
   // Set page header title
   useEffect(() => {
@@ -235,17 +230,8 @@ export default function AttendanceReportPage() {
     }
   };
 
-  const isLoading = authLoading;
-
-  if (isLoading) {
-    return (
-      <div className="flex h-[50vh] flex-col items-center justify-center space-y-3">
-        <RefreshCw size={28} className="text-zinc-400 animate-spin" />
-        <span className="text-sm font-bold text-zinc-500">Memuat profil...</span>
-      </div>
-    );
-  }
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
       <Toast
         isOpen={toast.open}
@@ -286,20 +272,13 @@ export default function AttendanceReportPage() {
         }
       `}</style>
 
-      {/* Header Halaman */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 print-full-width">
-        <div className="space-y-1.5">
-          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <Printer size={24} className="text-zinc-500 shrink-0" />
-            Rekapitulasi Kehadiran Siswa
-          </h1>
-          <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Laporan kumulatif persentase kehadiran absensi geofencing siswa magang.
-          </p>
-        </div>
-        <div className="flex items-center gap-2.5 self-start sm:self-auto no-print">
-          { canExport && (
-            <>
+      <PageHeader
+        title="Rekapitulasi Kehadiran Siswa"
+        subtitle="Laporan kumulatif persentase kehadiran absensi geofencing siswa magang."
+        icon={Printer}
+        action={
+          canExport ? (
+            <div className="flex items-center gap-2.5 self-start sm:self-auto no-print">
               <Button
                 variant="solid"
                 onClick={() => handleExportAttendanceBackend("excel")}
@@ -319,11 +298,10 @@ export default function AttendanceReportPage() {
                 {isExportingFormat === "pdf" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
                 Ekspor PDF
               </Button>
-            </>
-            )
-          }
-        </div>
-      </div>
+            </div>
+          ) : null
+        }
+      />
 
       {fetchError && (
         <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-800 text-sm font-semibold flex items-center gap-2">
@@ -538,10 +516,11 @@ export default function AttendanceReportPage() {
           per_page={pagination.per_page}
           dataCount={reports.length}
           onPageChange={handlePageChange}
-          isLoading={isLoading}
+          isLoading={authLoading}
         />
       </div>
     </div>
+    </PermissionGate>
   );
 }
 

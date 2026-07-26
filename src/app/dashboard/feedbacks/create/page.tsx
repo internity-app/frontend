@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { useLayout } from "@/context/LayoutContext";
 import { api } from "@/lib/api";
 
 import Button from "@/components/ui/Button";
@@ -10,6 +11,7 @@ import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 import { 
   ArrowLeft, 
@@ -31,6 +33,12 @@ interface QuestionInput {
 export default function CreateSchoolFeedbackPage() {
   const { isLoading: authLoading, hasPermission, hasRole } = useAuth();
   const router = useRouter();
+  const { setHeaderTitle } = useLayout();
+
+  useEffect(() => {
+    setHeaderTitle("Feedback > Tambah Feedback");
+    return () => setHeaderTitle("");
+  }, [setHeaderTitle]);
 
   const isSuperAdmin = hasRole("Super Admin");
   const canCreate = isSuperAdmin || hasPermission("school-feedbacks:create");
@@ -171,22 +179,9 @@ export default function CreateSchoolFeedbackPage() {
     }
   };
 
-  if (authLoading) return null;
-
-  if (!canCreate) {
-    return (
-      <div className="flex min-h-100 flex-col items-center justify-center p-8 text-center bg-white rounded-2xl border border-zinc-200 shadow-xs">
-        <HelpCircle size={48} className="text-zinc-400 mb-3" />
-        <h3 className="text-lg font-bold text-zinc-900">Akses Ditolak</h3>
-        <p className="text-sm text-zinc-500 max-w-sm mt-1">
-          Anda tidak memiliki izin untuk membuat formulir Feedback Sekolah.
-        </p>
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-6 animate-in fade-in duration-200 max-w-4xl mx-auto">
+    <PermissionGate canAccess={canCreate}>
+    <div className="space-y-6 animate-in fade-in duration-200 w-full">
       <Toast
         isOpen={toast.open}
         title={toast.title}
@@ -376,5 +371,6 @@ export default function CreateSchoolFeedbackPage() {
         </div>
       </form>
     </div>
+    </PermissionGate>
   );
 }

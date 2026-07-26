@@ -19,6 +19,7 @@ import {
   PlusCircle,
   CheckCircle2
 } from "lucide-react";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function CreatePlacementPage() {
   const { user, hasPermission, hasRole, isLoading: authLoading } = useAuth();
@@ -49,13 +50,6 @@ export default function CreatePlacementPage() {
   const [selectedUserToAssign, setSelectedUserToAssign] = useState("");
   const [isAssigningRole, setIsAssigningRole] = useState(false);
   const [rolesList, setRolesList] = useState<any[]>([]);
-
-  // Guard access
-  useEffect(() => {
-    if (!authLoading && !canCreate) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canCreate, router]);
 
   // Sync title
   useEffect(() => {
@@ -300,6 +294,7 @@ export default function CreatePlacementPage() {
   }
 
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 w-full animate-in fade-in duration-200">
       
       <Toast
@@ -603,5 +598,6 @@ export default function CreatePlacementPage() {
       </Modal>
 
     </div>
+    </PermissionGate>
   );
 }

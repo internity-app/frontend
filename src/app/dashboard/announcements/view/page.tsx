@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import PermissionGate from "@/components/auth/PermissionGate";
 import { 
   Megaphone, 
   Calendar, 
@@ -16,6 +17,7 @@ import {
   Eye,
   X
 } from "lucide-react";
+import PageHeader from "@/components/ui/PageHeader";
 import Modal from "@/components/ui/Modal";
 import { api } from "@/lib/api";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -43,11 +45,6 @@ export default function ViewAnnouncementsPage() {
   // Detail Modal State
   const [selectedAnnouncement, setSelectedAnnouncement] = useState<any>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
-
-  // View announcements page is accessible to all authenticated users (general public view)
-  useEffect(() => {
-    // No restrictive redirect for view page
-  }, [authLoading]);
 
   // Set Header Title
   useEffect(() => {
@@ -105,29 +102,16 @@ export default function ViewAnnouncementsPage() {
     setIsDetailOpen(true);
   };
 
-  if (authLoading) {
-    return (
-      <div className="flex h-[50vh] flex-col items-center justify-center space-y-3">
-        <RefreshCw size={28} className="text-zinc-400 animate-spin" />
-        <span className="text-sm font-bold text-zinc-500">Memuat pengumuman...</span>
-      </div>
-    );
-  }
+  const canRead = true;
 
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
-      {/* Header Bar */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white border border-zinc-200 p-5 rounded-lg shadow-sm">
-        <div className="space-y-1">
-          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <Megaphone size={24} className="text-primary" />
-            Daftar Informasi & Lowongan PKL
-          </h1>
-          <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Lihat info terbaru dari sekolah, info pelaksanaan magang, dan lowongan industri terupdate.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Daftar Informasi & Lowongan PKL"
+        subtitle="Lihat info terbaru dari sekolah, info pelaksanaan magang, dan lowongan industri terupdate."
+        icon={Megaphone}
+      />
 
       {/* Filter and Search Bar */}
       <div className="bg-white border border-zinc-200 p-5 rounded-lg shadow-sm flex flex-col md:flex-row gap-4 items-center justify-between">
@@ -342,5 +326,6 @@ export default function ViewAnnouncementsPage() {
         </Modal>
       )}
     </div>
+    </PermissionGate>
   );
 }

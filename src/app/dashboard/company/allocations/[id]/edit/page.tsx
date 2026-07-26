@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
+import PermissionGate from "@/components/auth/PermissionGate";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
+import SubpageHeader from "@/components/ui/SubpageHeader";
 import Toast from "@/components/ui/Toast";
 import { api } from "@/lib/api";
 import { ArrowLeft, Save, UserCheck, Calendar, ShieldAlert, MapPin, User, Clock, AlertCircle } from "lucide-react";
@@ -52,13 +54,6 @@ export default function EditAllocationPage() {
   const canCreate = hasRole("Super Admin") || hasPermission("mentor-allocations:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("mentor-allocations:update");
   const canDelete = hasRole("Super Admin") || hasPermission("mentor-allocations:delete");
-
-  // Guard access
-  useEffect(() => {
-    if (!authLoading && !canUpdate) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canUpdate, router]);
 
   // Sync title
   useEffect(() => {
@@ -258,24 +253,10 @@ export default function EditAllocationPage() {
     }
   };
 
-  if (authLoading || isDataLoading || isMetadataLoading) {
-    return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-      </div>
-    );
-  }
-
-  // 1. Guard for Company Users who are not linked to a company
-  
-
-  // 2. Guard for School Management users who access without company_id
-  
-
-  // Filter schedules that belong to the selected branch
   const filteredSchedules = schedules.filter((s: any) => s.company_branch_id === Number(branchId));
 
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
       
       <Toast
@@ -289,13 +270,13 @@ export default function EditAllocationPage() {
 
 
 
-      {/* Back button */}
-      <div>
-        <Button variant="ghost" size="sm" onClick={() => router.push(isSchoolManagement ? `/dashboard/company/allocations?company_id=${companyId}` : "/dashboard/company/allocations")}>
-          <ArrowLeft size={16} />
-          Kembali ke Daftar Alokasi
-        </Button>
-      </div>
+      {/* Subpage Header */}
+      <SubpageHeader
+        title="Alokasikan Cabang & Pembimbing"
+        subtitle="Konfigurasi lokasi kantor cabang, mentor industri, dan shift jam kerja harian untuk siswa PKL."
+        backUrl={isSchoolManagement ? `/dashboard/company/allocations?company_id=${companyId}` : "/dashboard/company/allocations"}
+        icon={UserCheck}
+      />
 
       {/* Student Details Card (Readonly) */}
       <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-6 shadow-sm w-full">
@@ -427,5 +408,6 @@ export default function EditAllocationPage() {
         </form>
       </div>
     </div>
+    </PermissionGate>
   );
 }

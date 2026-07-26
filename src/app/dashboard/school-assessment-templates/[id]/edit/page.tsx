@@ -11,6 +11,7 @@ import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
+import PermissionGate from "@/components/auth/PermissionGate";
 import { api } from "@/lib/api";
 
 import { 
@@ -49,13 +50,6 @@ export default function EditSchoolAssessmentTemplatePage({ params }: { params: P
   const canCreate = hasRole("Super Admin") || hasPermission("school-assessment-templates:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("school-assessment-templates:update");
   const canDelete = hasRole("Super Admin") || hasPermission("school-assessment-templates:delete");
-
-  // Check Write Access
-  useEffect(() => {
-    if (!authLoading && !canUpdate) {
-      router.push("/dashboard/school-assessment-templates");
-    }
-  }, [authLoading, canUpdate, router]);
 
   // Set Header Title
   useEffect(() => {
@@ -195,6 +189,7 @@ showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat memper
   }
 
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 w-full pb-12">
       {/* Subpage Header Component */}
       <SubpageHeader
@@ -335,5 +330,6 @@ showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat memper
       />
 
           </div>
+    </PermissionGate>
   );
 }

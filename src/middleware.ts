@@ -6,11 +6,7 @@ export function middleware(request: NextRequest) {
 
   // 1. Protect all /dashboard routes at Edge Server level
   if (pathname.startsWith("/dashboard")) {
-    const hasAuthCookie =
-      request.cookies.has("auth_session") ||
-      request.cookies.has("laravel_session") ||
-      request.cookies.has("XSRF-TOKEN") ||
-      request.cookies.has("access_token");
+    const hasAuthCookie = request.cookies.has("internity_refresh_token");
 
     if (!hasAuthCookie) {
       const loginUrl = new URL("/login", request.url);
@@ -21,11 +17,7 @@ export function middleware(request: NextRequest) {
 
   // 2. Redirect authenticated users away from /login
   if (pathname === "/login") {
-    const hasAuthCookie =
-      request.cookies.has("auth_session") ||
-      request.cookies.has("laravel_session") ||
-      request.cookies.has("XSRF-TOKEN") ||
-      request.cookies.has("access_token");
+    const hasAuthCookie = request.cookies.has("internity_refresh_token");
 
     if (hasAuthCookie) {
       return NextResponse.redirect(new URL("/dashboard", request.url));

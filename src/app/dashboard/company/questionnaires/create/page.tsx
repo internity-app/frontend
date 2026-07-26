@@ -3,6 +3,7 @@
 import React, { useRef, useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { useLayout } from "@/context/LayoutContext";
 import { api } from "@/lib/api";
 
 import Button from "@/components/ui/Button";
@@ -21,6 +22,7 @@ import {
   CheckSquare, 
   FileText
 } from "lucide-react";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 interface QuestionInput {
   question_text: string;
@@ -32,6 +34,12 @@ interface QuestionInput {
 export default function CreateCompanyQuestionnairePage() {
   const { user, isLoading: authLoading, hasPermission, hasRole } = useAuth();
   const router = useRouter();
+  const { setHeaderTitle } = useLayout();
+
+  useEffect(() => {
+    setHeaderTitle("Kuesioner Perusahaan > Tambah Kuesioner");
+    return () => setHeaderTitle("");
+  }, [setHeaderTitle]);
   
   const isSuperAdmin = useMemo(() => hasRole("Super Admin"), [hasRole]);
   const canCreate = isSuperAdmin || hasPermission("company-questionnaires:create");
@@ -195,19 +203,8 @@ export default function CreateCompanyQuestionnairePage() {
 
   if (authLoading) return null;
 
-  if (!canCreate) {
-    return (
-      <div className="flex min-h-100 flex-col items-center justify-center p-8 text-center bg-white rounded-2xl border border-zinc-200">
-        <HelpCircle size={48} className="text-zinc-400 mb-3" />
-        <h3 className="text-lg font-bold text-zinc-900">Akses Ditolak</h3>
-        <p className="text-sm text-zinc-500 max-w-sm mt-1">
-          Anda tidak memiliki wewenang untuk membuat kuesioner baru.
-        </p>
-      </div>
-    );
-  }
-
   return (
+    <PermissionGate canAccess={canCreate}>
     <div className="w-full space-y-6">
       <Toast
         isOpen={toast.open}
@@ -426,5 +423,6 @@ export default function CreateCompanyQuestionnairePage() {
         </div>
       </form>
     </div>
+    </PermissionGate>
   );
 }

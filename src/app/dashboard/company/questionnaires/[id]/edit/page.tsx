@@ -3,6 +3,7 @@
 import React, { useRef, useState, useEffect, useMemo } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { useLayout } from "@/context/LayoutContext";
 import { api } from "@/lib/api";
 
 import Button from "@/components/ui/Button";
@@ -22,6 +23,7 @@ import {
   FileText,
   Loader2
 } from "lucide-react";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 interface QuestionInput {
   id?: number;
@@ -33,6 +35,7 @@ interface QuestionInput {
 
 export default function EditCompanyQuestionnairePage() {
   const { user, isLoading: authLoading, hasPermission, hasRole } = useAuth();
+  const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const params = useParams();
   const id = Number(params.id);
@@ -61,6 +64,11 @@ export default function EditCompanyQuestionnairePage() {
   };
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    setHeaderTitle("Kuesioner Perusahaan > Edit Kuesioner");
+    return () => setHeaderTitle("");
+  }, [setHeaderTitle]);
 
   // Fetch Companies & Questionnaire Detail
   useEffect(() => {
@@ -242,20 +250,8 @@ export default function EditCompanyQuestionnairePage() {
       </div>
     );
   }
-
-  if (!canUpdate) {
-    return (
-      <div className="flex min-h-100 flex-col items-center justify-center p-8 text-center bg-white rounded-2xl border border-zinc-200">
-        <HelpCircle size={48} className="text-zinc-400 mb-3" />
-        <h3 className="text-lg font-bold text-zinc-900">Akses Ditolak</h3>
-        <p className="text-sm text-zinc-500 max-w-sm mt-1">
-          Anda tidak memiliki wewenang untuk menyunting kuesioner ini.
-        </p>
-      </div>
-    );
-  }
-
   return (
+    <PermissionGate canAccess={canUpdate}>
     <div className="w-full space-y-6">
             <Toast
         isOpen={toast.open}
@@ -474,5 +470,6 @@ export default function EditCompanyQuestionnairePage() {
         </div>
       </form>
     </div>
+    </PermissionGate>
   );
 }

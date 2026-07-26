@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
+import SubpageHeader from "@/components/ui/SubpageHeader";
+import PermissionGate from "@/components/auth/PermissionGate";
 import { useParams, useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { useLayout } from "@/context/LayoutContext";
@@ -92,13 +94,6 @@ export default function RoleDetailPage() {
   const canCreate = hasRole("Super Admin") || hasPermission("rbac:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("rbac:update");
   const canDelete = hasRole("Super Admin") || hasPermission("rbac:delete");
-
-  // Cek hak akses
-  useEffect(() => {
-    if (!authLoading && !canUpdate && !canRead) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canUpdate, canRead, router]);
 
   // Sinkronisasi judul header halaman dengan Layout Context
   useEffect(() => {
@@ -243,15 +238,8 @@ export default function RoleDetailPage() {
   
   const isLoading = isRolesLoading || isPermsLoading || isActiveLoading;
 
-  if (authLoading) {
-    return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <RefreshCw size={28} className="text-zinc-400 animate-spin" />
-      </div>
-    );
-  }
-
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
       
       <Toast
@@ -263,25 +251,12 @@ export default function RoleDetailPage() {
       />
 
       
-      <div className="flex items-center gap-4 bg-white border border-zinc-200 p-5 rounded-lg shadow-sm">
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={() => router.push("/dashboard/rbac")}
-          title="Kembali ke Daftar Peran"
-        >
-          <ArrowLeft size={16} />
-        </Button>
-        <div className="space-y-0.5">
-          <h2 className="text-base md:text-xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <Key size={24} className="text-zinc-500" />
-            Hak Akses Peran: {role?.name || "Loading..."}
-          </h2>
-          <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Kelola matriks perizinan modul yang dapat diakses oleh peran {role?.name || "..."}.
-          </p>
-        </div>
-      </div>
+      <SubpageHeader
+        title={`Hak Akses Peran: ${role?.name || "..."}`}
+        subtitle={`Kelola matriks perizinan modul yang dapat diakses oleh peran ${role?.name || "..."}.`}
+        backUrl="/dashboard/rbac"
+        icon={Key}
+      />
 
       <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm space-y-6">
         
@@ -454,5 +429,6 @@ export default function RoleDetailPage() {
       </div>
 
     </div>
+    </PermissionGate>
   );
 }

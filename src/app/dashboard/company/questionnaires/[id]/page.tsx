@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { useLayout } from "@/context/LayoutContext";
 import { api } from "@/lib/api";
 
 import Button from "@/components/ui/Button";
@@ -25,10 +26,12 @@ import {
   CheckCircle2
 } from "lucide-react";
 import { CompanyQuestionnaireResponse } from "@/types";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function QuestionnaireDetailPage() {
   const { user, isLoading: authLoading, hasPermission, hasRole } = useAuth();
   const router = useRouter();
+  const { setHeaderTitle } = useLayout();
   const params = useParams();
   const id = Number(params.id);
 
@@ -36,10 +39,9 @@ export default function QuestionnaireDetailPage() {
   const canRead = isSuperAdmin || hasPermission("company-questionnaires:read");
 
   useEffect(() => {
-    if (!authLoading && !canRead) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canRead, router]);
+    setHeaderTitle("Kuesioner Perusahaan > Detail Kuesioner");
+    return () => setHeaderTitle("");
+  }, [setHeaderTitle]);
 
   // Manual Fetching States
   const [questionnaire, setQuestionnaire] = useState<any>(null);
@@ -82,16 +84,7 @@ export default function QuestionnaireDetailPage() {
     return () => { isMounted = false; };
   }, [authLoading, id, canRead]);
 
-  if (authLoading || isDetailLoading) {
-    return (
-      <div className="flex min-h-100 items-center justify-center p-8 text-zinc-500">
-        <Loader2 className="h-6 w-6 animate-spin mr-2" />
-        <span>Memuat detail kuesioner...</span>
-      </div>
-    );
-  }
-
-  if (!canRead || !questionnaire) {
+  if (!questionnaire) {
     return (
       <div className="flex min-h-100 flex-col items-center justify-center p-8 text-center bg-white rounded-2xl border border-zinc-200">
         <HelpCircle size={48} className="text-zinc-400 mb-3" />
@@ -104,6 +97,7 @@ export default function QuestionnaireDetailPage() {
   }
 
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="w-full space-y-6">
       <SubpageHeader
         title={questionnaire.title}
@@ -269,5 +263,6 @@ export default function QuestionnaireDetailPage() {
         </div>
       </Modal>
     </div>
+    </PermissionGate>
   );
 }

@@ -6,6 +6,7 @@ import { useLayout } from "@/context/LayoutContext";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
+import PageHeader from "@/components/ui/PageHeader";
 import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
 import { useAlertModal } from "@/hooks/useAlertModal";
@@ -273,18 +274,11 @@ export default function PengaturanPage() {
         onConfirm={alertConfig.onConfirm}
       />
 
-      {/* Header Halaman */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1.5">
-          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <Settings size={24} className="text-zinc-500 shrink-0" />
-            Pengaturan Profil
-          </h1>
-          <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Kelola data profil personal, kontak telepon, pas foto, serta master tanda tangan digital Anda.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Pengaturan Profil"
+        subtitle="Kelola data profil personal, kontak telepon, pas foto, serta master tanda tangan digital Anda."
+        icon={Settings}
+      />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left Column: Premium Profile Card */}

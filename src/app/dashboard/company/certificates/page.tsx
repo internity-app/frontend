@@ -3,12 +3,16 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { useLayout } from "@/context/LayoutContext";
 import { api } from "@/lib/api";
+import PageHeader from "@/components/ui/PageHeader";
 import Toast from "@/components/ui/Toast";
 import Select from "@/components/ui/Select";
 import Input from "@/components/ui/Input";
 import SearchInput from "@/components/ui/SearchInput";
 import Button from "@/components/ui/Button";
+import AlertModal from "@/components/ui/AlertModal";
+import { useAlertModal } from "@/hooks/useAlertModal";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import { Loader2, 
   Award, 
@@ -23,12 +27,21 @@ import { Loader2,
   Calendar,
   Layers, ShieldAlert } from "lucide-react";
 import { getStorageUrl } from "@/lib/utils";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 
 
 export default function CompanyCertificatesPage() {
   const { user: currentUser, hasRole, hasPermission, isLoading: authLoading } = useAuth();
+  const { setHeaderTitle } = useLayout();
+
+  useEffect(() => {
+    setHeaderTitle("Sertifikat Kelulusan Siswa");
+    return () => setHeaderTitle("");
+  }, [setHeaderTitle]);
   
+  const { alertConfig, showAlert, closeAlert } = useAlertModal();
+
   const isSuperAdmin = hasRole("Super Admin");
 
   const canRead = isSuperAdmin || hasPermission("industry-certificates:read");
@@ -37,12 +50,6 @@ export default function CompanyCertificatesPage() {
   const canDelete = isSuperAdmin || hasPermission("industry-certificates:delete");
   
   const router = useRouter();
-
-  useEffect(() => {
-    if (!authLoading && !canRead) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canRead, router]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -127,16 +134,6 @@ export default function CompanyCertificatesPage() {
   useEffect(() => {
     fetchCertificates();
   }, [search]);
-
-  if (!canRead) {
-    return (
-      <div className="p-8 text-center bg-white rounded-lg border border-zinc-200">
-        <AlertCircle size={40} className="mx-auto text-red-500 mb-3" />
-        <h3 className="font-bold text-zinc-950 text-lg">Akses Ditolak</h3>
-        <p className="text-sm text-zinc-500 mt-1">Anda tidak memiliki izin untuk mengelola Sertifikat Industri.</p>
-      </div>
-    );
-  }
 
   const placements = useMemo(() => {
     return placementsRes?.data || [];
@@ -271,35 +268,38 @@ export default function CompanyCertificatesPage() {
     }
   };
 
-  const handleDelete = async (id: number) => {
+  const deleteTargetRef = useRef<number | null>(null);
+
+  const handleDelete = (id: number) => {
     if (isDeletePendingRef.current) return;
-    if (!confirm("Apakah Anda yakin ingin menghapus/membatalkan sertifikat industri ini?")) return;
-    isDeletePendingRef.current = true;
-    setIsDeletePending(true);
-    try {
-      await api.delete(`/v1/company/certificates/${id}`);
-      setToast({
-        isOpen: true,
-        title: "Berhasil Dihapus",
-        message: "Sertifikat industri berhasil dihapus dari sistem.",
-        type: "success"
-      });
-      fetchCertificates();
-    } catch (err: any) {
-      const errMsg = err?.response?.data?.message || err?.message || "Gagal menghapus sertifikat.";
-      setToast({
-        isOpen: true,
-        title: "Gagal Menghapus",
-        message: errMsg,
-        type: "error"
-      });
-    } finally {
-      isDeletePendingRef.current = false;
-      setIsDeletePending(false);
-    }
+    deleteTargetRef.current = id;
+    showAlert({
+      title: "Konfirmasi Hapus",
+      message: "Apakah Anda yakin ingin menghapus/membatalkan sertifikat industri ini?",
+      variant: "danger",
+      showCancel: true,
+      onConfirm: async () => {
+        const targetId = deleteTargetRef.current;
+        if (!targetId) return;
+        isDeletePendingRef.current = true;
+        setIsDeletePending(true);
+        try {
+          await api.delete(`/v1/company/certificates/${targetId}`);
+          setToast({ isOpen: true, title: "Berhasil Dihapus", message: "Sertifikat industri berhasil dihapus dari sistem.", type: "success" });
+          fetchCertificates();
+        } catch (err: any) {
+          const errMsg = err?.response?.data?.message || err?.message || "Gagal menghapus sertifikat.";
+          setToast({ isOpen: true, title: "Gagal Menghapus", message: errMsg, type: "error" });
+        } finally {
+          isDeletePendingRef.current = false;
+          setIsDeletePending(false);
+        }
+      },
+    });
   };
 
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="w-full space-y-6">
       <Toast
         isOpen={toast.isOpen}
@@ -308,17 +308,21 @@ export default function CompanyCertificatesPage() {
         type={toast.type}
         onClose={() => setToast(prev => ({ ...prev, isOpen: false }))}
       />
+      <AlertModal
+        isOpen={alertConfig.isOpen}
+        onClose={closeAlert}
+        onConfirm={alertConfig.onConfirm}
+        title={alertConfig.title}
+        message={alertConfig.message}
+        type={alertConfig.variant === "danger" ? "error" : "info"}
+        showCancel={alertConfig.showCancel}
+      />
 
-      {/* Page Header */}
-      <div className="flex flex-col gap-2">
-        <h1 className="text-xl md:text-2xl font-bold text-zinc-950 flex items-center gap-2">
-          <Award className="text-zinc-900 h-6 w-6" />
-          Unggah Sertifikat Kelulusan Industri
-        </h1>
-        <p className="text-sm md:text-base text-zinc-500">
-          Unggah sertifikat asli dalam format PDF yang diterbitkan oleh perusahaan untuk melengkapi berkas kelulusan siswa magang.
-        </p>
-      </div>
+      <PageHeader
+        title="Unggah Sertifikat Kelulusan Industri"
+        subtitle="Unggah sertifikat asli dalam format PDF yang diterbitkan oleh perusahaan untuk melengkapi berkas kelulusan siswa magang."
+        icon={Award}
+      />
 
       {/* Main Split Layout: Left Form, Right List */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
@@ -580,5 +584,6 @@ export default function CompanyCertificatesPage() {
         </div>
       </div>
     </div>
+    </PermissionGate>
   );
 }

@@ -1,8 +1,12 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useRef, useMemo, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useRef, useMemo } from "react";
 import { User } from "@/types";
 import { api, ensureTokenRefreshed } from "@/lib/api";
+
+// ---------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------
 
 interface AuthContextType {
   user: User | null;
@@ -16,70 +20,94 @@ interface AuthContextType {
   refreshProfile: () => Promise<void>;
 }
 
+interface RoleEntry {
+  roleType: string;
+  permissionCodes: string[];
+}
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+/** Extract role name from user.roles entry (supports both string and object) */
+function getRoleName(r: unknown): string {
+  if (typeof r === "string") return r;
+  if (r && typeof r === "object" && "name" in (r as Record<string, unknown>)) {
+    return (r as Record<string, string>).name;
+  }
+  return "";
+}
+
+/** Extract all role names from user.roles */
+function getUserRoleNames(roles: unknown[]): string[] {
+  return roles.map(getRoleName).filter(Boolean);
+}
+
+// ---------------------------------------------------------------------------
+// Constants
+// ---------------------------------------------------------------------------
+
+const RESTRICTED_ROLES = new Set(["siswa", "orang tua"]);
+
+// ---------------------------------------------------------------------------
+// Context
+// ---------------------------------------------------------------------------
+
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(() => {
-    if (typeof window !== "undefined") {
-      const cached = localStorage.getItem("user") || sessionStorage.getItem("user");
-      return cached ? JSON.parse(cached) : null;
-    }
-    return null;
-  });
+  const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const fetchPermissionsForUser = async (userData: User): Promise<User> => {
-    if (!userData || !userData.roles || userData.roles.length === 0) {
-      return userData;
+  // Cache: role-name -> { roleType, permissionCodes[] }
+  // Populated once from GET /v1/system/roles
+  const roleMapRef = useRef<Map<string, RoleEntry> | null>(null);
+
+  // Proactive token refresh interval handle
+  const refreshIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  // ---------- Load role map (lazy, cached) ----------
+
+  const ensureRoleMap = async (): Promise<Map<string, RoleEntry>> => {
+    if (roleMapRef.current) return roleMapRef.current;
+
+    const res = await api.get("/v1/system/roles");
+    const roles: any[] = res.data || [];
+
+    const map = new Map<string, RoleEntry>();
+    for (const role of roles) {
+      const codes: string[] = (role.permissions || []).map((p: any) => p.code).filter(Boolean);
+      map.set(role.name, { roleType: role.role_type, permissionCodes: codes });
     }
-    
-    try {
-      const allPermissionCodes: string[] = [];
-      const userRoleNames = userData.roles.map((r: any) => typeof r === "string" ? r : r.name);
 
-      // Fetch all roles to map names to IDs
-      const rolesRes = await api.get("/v1/system/roles");
-      const allRoles = rolesRes.data || [];
-
-      // Find matching role IDs
-      const userRoleIds = allRoles
-        .filter((r: any) => userRoleNames.includes(r.name))
-        .map((r: any) => r.id);
-
-      if (userRoleIds.length > 0) {
-        // Fetch all system permissions to map IDs to codes
-        const sysPermsRes = await api.get("/v1/system/permissions");
-        const flatPerms = sysPermsRes.data || [];
-
-        for (const roleId of userRoleIds) {
-          const permIdsRes = await api.get(`/v1/system/roles/${roleId}/permissions`);
-          const activePermIds = permIdsRes.data || [];
-
-          activePermIds.forEach((id: number) => {
-            const perm = flatPerms.find((p: any) => p.id === id);
-            if (perm && perm.code) {
-              allPermissionCodes.push(perm.code);
-            }
-          });
-        }
-      }
-
-      userData.permissions = [...new Set(allPermissionCodes)];
-    } catch (e) {
-      console.error("Failed to dynamically load user permissions:", e);
-    }
-    
-    return userData;
+    roleMapRef.current = map;
+    return map;
   };
 
+  // ---------- Resolve permissions from role names ----------
+
+  const resolvePermissions = (roleNames: string[], map: Map<string, RoleEntry>): string[] => {
+    const codes = new Set<string>();
+    for (const name of roleNames) {
+      const entry = map.get(name);
+      if (entry) {
+        for (const code of entry.permissionCodes) codes.add(code);
+      }
+    }
+    return [...codes];
+  };
+
+  // ---------- Boot / sync profile ----------
+
   useEffect(() => {
+    let cancelled = false;
+
     async function syncProfile() {
       try {
-        // Ensure token refreshed using shared promise
         try {
           await ensureTokenRefreshed();
         } catch {
-          // Boot refresh failed (not logged in / cookie expired) -> stop immediately
+          if (cancelled) return;
           setUser(null);
           if (typeof window !== "undefined") {
             const { clearAccessToken } = await import("@/lib/authToken");
@@ -89,17 +117,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           return;
         }
 
-        const response = await api.get("/v1/user");
-        let userData = response.data as User;
-        userData = await fetchPermissionsForUser(userData);
+        const [userRes] = await Promise.all([
+          api.get("/v1/user"),
+          ensureRoleMap(), 
+        ]);
 
-        // Block Siswa and Orang Tua roles from web session
-        const isRestricted = userData.roles.some((r) => {
-          const roleName = typeof r === "string" ? r : r.name;
-          return roleName?.toLowerCase() === "siswa" || roleName?.toLowerCase() === "orang tua";
-        });
+        if (cancelled) return;
+        const userData = userRes.data as User;
+        const roleNames = getUserRoleNames(userData.roles as unknown[]);
 
-        if (isRestricted) {
+        // Block restricted roles
+        if (roleNames.some((n) => RESTRICTED_ROLES.has(n.toLowerCase()))) {
           await api.post("/v1/auth/logout").catch(() => {});
           setUser(null);
           if (typeof window !== "undefined") {
@@ -107,85 +135,123 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             clearAccessToken();
           }
         } else {
+          const map = roleMapRef.current!;
+          userData.permissions = resolvePermissions(roleNames, map);
           setUser(userData);
-          if (typeof window !== "undefined") {
-            localStorage.setItem("user", JSON.stringify(userData));
-          }
         }
-      } catch (err) {
+      } catch {
+        if (cancelled) return;
         setUser(null);
         if (typeof window !== "undefined") {
           const { clearAccessToken } = await import("@/lib/authToken");
           clearAccessToken();
         }
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     }
+
     syncProfile();
+    return () => { cancelled = true; };
   }, []);
+
+  // ---------- Proactive token refresh ----------
+
+  useEffect(() => {
+    if (!user) {
+      if (refreshIntervalRef.current) {
+        clearInterval(refreshIntervalRef.current);
+        refreshIntervalRef.current = null;
+      }
+      return;
+    }
+
+    // Phase 1: refresh every 10 min (before 15 min expiry)
+    refreshIntervalRef.current = setInterval(() => {
+      ensureTokenRefreshed().catch(() => {});
+    }, 10 * 60 * 1000);
+
+    // Phase 2: refresh on visibility change (user returns to tab)
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        ensureTokenRefreshed().catch(() => {});
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      if (refreshIntervalRef.current) {
+        clearInterval(refreshIntervalRef.current);
+        refreshIntervalRef.current = null;
+      }
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [user]);
+
+  // ---------- Refresh profile ----------
 
   const refreshProfile = async () => {
     try {
-      const response = await api.get("/v1/user");
-      let userData = response.data as User;
-      userData = await fetchPermissionsForUser(userData);
+      const [userRes] = await Promise.all([
+        api.get("/v1/user"),
+        ensureRoleMap(),
+      ]);
+
+      const userData = userRes.data as User;
+      const roleNames = getUserRoleNames(userData.roles as unknown[]);
+      const map = roleMapRef.current!;
+      userData.permissions = resolvePermissions(roleNames, map);
       setUser(userData);
-      
-      if (typeof window !== "undefined") {
-        localStorage.setItem("user", JSON.stringify(userData));
-      }
     } catch (err) {
       console.error("Failed to refresh profile:", err);
     }
   };
 
+  // ---------- Login ----------
+
   const login = async (identifier: string, password: string, rememberMe = false) => {
-    // 1. Post login request
     await api.post("/v1/auth/login", {
       login: identifier,
-      password: password,
-      remember_me: rememberMe
+      password,
+      remember_me: rememberMe,
     });
 
-    // 2. Fetch fresh profile details
-    const profileResponse = await api.get("/v1/user");
-    let userData = profileResponse.data as User;
-    userData = await fetchPermissionsForUser(userData);
+    const [profileRes] = await Promise.all([
+      api.get("/v1/user"),
+      ensureRoleMap(),
+    ]);
 
-    // Check if role is restricted (Siswa or Orang Tua)
-    const isRestricted = userData.roles.some((r) => {
-      const roleName = typeof r === "string" ? r : r.name;
-      return roleName?.toLowerCase() === "siswa" || roleName?.toLowerCase() === "orang tua";
-    });
+    const userData = profileRes.data as User;
+    const roleNames = getUserRoleNames(userData.roles as unknown[]);
 
-    if (isRestricted) {
-      // Clear token session immediately on backend
+    if (roleNames.some((n) => RESTRICTED_ROLES.has(n.toLowerCase()))) {
       await api.post("/v1/auth/logout").catch(() => {});
       throw new Error("ROLE_RESTRICTED");
     }
 
+    const map = roleMapRef.current!;
+    userData.permissions = resolvePermissions(roleNames, map);
     setUser(userData);
-    if (typeof window !== "undefined") {
-      localStorage.setItem("user", JSON.stringify(userData));
-      document.cookie = "auth_session=true; path=/; SameSite=Lax";
-    }
   };
 
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  // ---------- Logout ----------
+
   const isLoggingOutRef = useRef(false);
 
   const logout = async () => {
     if (isLoggingOutRef.current) return;
     isLoggingOutRef.current = true;
-    setIsLoggingOut(true);
+    // Clean up proactive refresh before navigational logout
+    if (refreshIntervalRef.current) {
+      clearInterval(refreshIntervalRef.current);
+      refreshIntervalRef.current = null;
+    }
     try {
       await api.post("/v1/auth/logout");
-    } catch (err) {
-      console.error("Logout request failed:", err);
+    } catch {
+      // swallow
     } finally {
       isLoggingOutRef.current = false;
-      setIsLoggingOut(false);
       setUser(null);
       const { clearAccessToken } = await import("@/lib/authToken");
       clearAccessToken();
@@ -196,121 +262,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const hasPermission = (permission: string) => {
+  // ---------- RBAC helpers ----------
+
+  const hasPermission = (permission: string): boolean => {
     if (!user) return false;
-
-    // 1. If backend returns permissions, use them directly
-    if (user.permissions && user.permissions.length > 0) {
-      return user.permissions.includes(permission);
-    }
-
-    // 2. Fallback based on roles if permissions array is empty (for VPS compatibility)
-    const userRoles = user.roles.map((r: any) => typeof r === "string" ? r : r.name);
-
-    if (userRoles.some((name: string) => name.toLowerCase() === "super admin")) {
-      return true;
-    }
-
-    if (userRoles.some((name: string) => name.toLowerCase() === "kepala sekolah")) {
-      const kepsekPermissions = [
-        "academic-years:read",
-        "classes:read",
-        "school-users:read",
-        "companies:read",
-        "audit-logs:read"
-      ];
-      return kepsekPermissions.includes(permission);
-    }
-
-    if (userRoles.some((name: string) => name.toLowerCase() === "hubin")) {
-      const hubinPermissions = [
-        "academic-years:read",
-        "academic-years:create",
-        "academic-years:update",
-        "academic-years:delete",
-        "classes:read",
-        "classes:create",
-        "classes:update",
-        "classes:delete",
-        "school-users:read",
-        "school-users:create",
-        "school-users:update",
-        "school-users:delete",
-        "audit-logs:read"
-      ];
-      return hubinPermissions.includes(permission);
-    }
-
-    if (userRoles.some((name: string) => name.toLowerCase() === "kaprog/kaprodi")) {
-      const kaprogPermissions = [
-        "academic-years:read",
-        "classes:read",
-        "school-users:read"
-      ];
-      return kaprogPermissions.includes(permission);
-    }
-
-    if (userRoles.some((name: string) => name.toLowerCase() === "wali kelas")) {
-      const waliPermissions = [
-        "classes:read"
-      ];
-      return waliPermissions.includes(permission);
-    }
-
-    return false;
-  };
-
-  const hasRole = (roleName: string) => {
-    if (!user || !user.roles || user.roles.length === 0) return false;
-    return user.roles.some((r) => {
-      const name = typeof r === "string" ? r : r.name;
-      return name?.toLowerCase() === roleName.toLowerCase();
-    });
-  };
-
-  const hasRoleType = (roleType: string) => {
-    if (!user || !user.roles || user.roles.length === 0) return false;
-    const targetType = roleType.toLowerCase();
-
-    // 1. Cek dari properti role_type/type/roleType pada objek role
-    const hasMatchingRoleTypeObj = user.roles.some((r: any) => {
-      if (typeof r === "object" && r !== null) {
-        const type = r.role_type || r.type || r.roleType;
-        if (type && type.toLowerCase() === targetType) return true;
-      }
-      return false;
-    });
-
-    if (hasMatchingRoleTypeObj) return true;
-
-    // 2. Fallback mapping berdasarkan nama peran
-    const userRoleNames = user.roles.map((r: any) =>
-      typeof r === "string" ? r.toLowerCase() : (r.name ? r.name.toLowerCase() : "")
+    return user.permissions.some(
+      (p) => p.toLowerCase() === permission.toLowerCase()
     );
-
-    if (targetType === "company") {
-      return userRoleNames.some((name: string) =>
-        ["admin perusahaan", "pembimbing perusahaan", "admin pembimbing perusahaan"].includes(name) ||
-        name.includes("perusahaan")
-      );
-    }
-
-    if (targetType === "school") {
-      return userRoleNames.some((name: string) =>
-        ["kepala sekolah", "kepsek", "hubin", "kaprog", "kaprog/kaprodi", "wali kelas", "pembimbing sekolah", "guru"].includes(name)
-      );
-    }
-
-    if (targetType === "student") {
-      return userRoleNames.some((name: string) => name === "siswa");
-    }
-
-    if (targetType === "guardian") {
-      return userRoleNames.some((name: string) => name === "orang tua" || name === "orangtua");
-    }
-
-    return false;
   };
+
+  const hasRole = (roleName: string): boolean => {
+    if (!user || !user.roles || user.roles.length === 0) return false;
+    const target = roleName.toLowerCase();
+    return (user.roles as unknown[]).some((r) => getRoleName(r).toLowerCase() === target);
+  };
+
+  const hasRoleType = (roleType: string): boolean => {
+    if (!user || !user.roles || user.roles.length === 0) return false;
+    if (!roleMapRef.current) return false;
+
+    const target = roleType.toLowerCase();
+    const roleNames = getUserRoleNames(user.roles as unknown[]);
+
+    return roleNames.some((name) => {
+      const entry = roleMapRef.current!.get(name);
+      return entry?.roleType.toLowerCase() === target;
+    });
+  };
+
+  // ---------- Memoised context value ----------
 
   const contextValue = useMemo(
     () => ({
@@ -324,7 +304,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       hasRoleType,
       refreshProfile,
     }),
-    [user, isLoading]
+    [user, isLoading],
   );
 
   return (

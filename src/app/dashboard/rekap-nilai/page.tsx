@@ -2,7 +2,9 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
+import PageHeader from "@/components/ui/PageHeader";
 import Toast from "@/components/ui/Toast";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -24,22 +26,22 @@ import {
   FileSpreadsheet,
   ShieldAlert
 } from "lucide-react";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function RekapNilaiPage() {
   const { user: currentUser, hasRole, hasPermission, isLoading: authLoading } = useAuth();
   const router = useRouter();
+  const { setHeaderTitle } = useLayout();
+
+  useEffect(() => {
+    setHeaderTitle("Rekap Nilai Akhir");
+    return () => setHeaderTitle("");
+  }, [setHeaderTitle]);
 
   const canRead = hasRole("Super Admin") || hasPermission("final-scores:read");
   const canCreate = hasRole("Super Admin") || hasPermission("final-scores:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("final-scores:update");
   const canDelete = hasRole("Super Admin") || hasPermission("final-scores:delete");
-
-  // Guard access
-  useEffect(() => {
-    if (!authLoading && !canRead) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canRead, router]);
 
   // Filters state
   const [selectedMajorId, setSelectedMajorId] = useState<string>("");
@@ -253,6 +255,7 @@ export default function RekapNilaiPage() {
   const isLoadingData = isLoadingPlacements || isCompiling || isLoadingMajors || isLoadingClasses;
 
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="w-full space-y-6">
       <Toast
         isOpen={toast.isOpen}
@@ -261,42 +264,35 @@ export default function RekapNilaiPage() {
         type={toast.type}
         onClose={() => setToast(prev => ({ ...prev, isOpen: false }))}
       />
-      {/* Header Halaman */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1.5">
-          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <ClipboardList size={24} className="text-zinc-500 shrink-0" />
-            Rekapitulasi Nilai Akhir PKL
-          </h1>
-          <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Penyatuan nilai industri dari pembimbing perusahaan dan nilai ujian sidang dari penguji sekolah.
-          </p>
-        </div>
-
-        {/* Export Buttons */}
-        <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
-          <Button
-            variant="solid"
-            size="md"
-            onClick={() => handleExportAssessmentBackend("excel")}
-            disabled={isLoadingData || isExportingFormat !== null}
-            className="flex items-center gap-2 shadow-sm bg-emerald-700 hover:bg-emerald-600 border-none"
-          >
-            {isExportingFormat === "excel" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
-            Ekspor Excel
-          </Button>
-          <Button
-            variant="outline"
-            size="md"
-            onClick={() => handleExportAssessmentBackend("pdf")}
-            disabled={isLoadingData || isExportingFormat !== null}
-            className="flex items-center gap-2"
-          >
-            {isExportingFormat === "pdf" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
-            Ekspor PDF
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        title="Rekapitulasi Nilai Akhir PKL"
+        subtitle="Penyatuan nilai industri dari pembimbing perusahaan dan nilai ujian sidang dari penguji sekolah."
+        icon={ClipboardList}
+        action={
+          <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
+            <Button
+              variant="solid"
+              size="md"
+              onClick={() => handleExportAssessmentBackend("excel")}
+              disabled={isLoadingData || isExportingFormat !== null}
+              className="flex items-center gap-2 shadow-sm bg-emerald-700 hover:bg-emerald-600 border-none"
+            >
+              {isExportingFormat === "excel" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+              Ekspor Excel
+            </Button>
+            <Button
+              variant="outline"
+              size="md"
+              onClick={() => handleExportAssessmentBackend("pdf")}
+              disabled={isLoadingData || isExportingFormat !== null}
+              className="flex items-center gap-2"
+            >
+              {isExportingFormat === "pdf" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+              Ekspor PDF
+            </Button>
+          </div>
+        }
+      />
 
       {/* Advanced Filters */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 bg-white border border-zinc-200 rounded-2xl p-4 shadow-xs">
@@ -419,5 +415,6 @@ export default function RekapNilaiPage() {
         )}
       </div>
     </div>
+    </PermissionGate>
   );
 }

@@ -21,6 +21,7 @@ import {
   Layers,
   RefreshCw
 } from "lucide-react";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function EditCompanyAssessmentTemplatePage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -51,13 +52,6 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
   const canCreate = hasRole("Super Admin") || hasPermission("company-assessment-templates:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("company-assessment-templates:update");
   const canDelete = hasRole("Super Admin") || hasPermission("company-assessment-templates:delete");
-
-  // Check Write Access
-  useEffect(() => {
-    if (!authLoading && !canUpdate) {
-      router.push("/dashboard/company/assessment-templates");
-    }
-  }, [authLoading, canUpdate, router]);
 
   // Set Header Title
   useEffect(() => {
@@ -203,6 +197,7 @@ showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat memper
   }
 
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 w-full pb-12">
       {/* Subpage Header Component */}
       <SubpageHeader
@@ -333,5 +328,6 @@ showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat memper
       />
 
           </div>
+    </PermissionGate>
   );
 }

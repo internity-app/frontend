@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
@@ -11,6 +12,8 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePag
 import AlertModal from "@/components/ui/AlertModal";
 import Toast from "@/components/ui/Toast";
 import { api } from "@/lib/api";
+import PageHeader from "@/components/ui/PageHeader";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 import { 
   Plus, 
@@ -30,6 +33,12 @@ export default function SchoolAssessmentTemplatesPage() {
   const searchParams = useSearchParams();
   const { isLoading: authLoading, hasPermission, hasRole, user } = useAuth();
   const router = useRouter();
+  const { setHeaderTitle } = useLayout();
+
+  useEffect(() => {
+    setHeaderTitle("Template Penilaian Sidang");
+    return () => setHeaderTitle("");
+  }, [setHeaderTitle]);
 
   // Filters & State
   const [page, setPage] = useState(1);
@@ -171,51 +180,28 @@ export default function SchoolAssessmentTemplatesPage() {
     );
   };
 
-  if (!canRead) {
-    return (
-      <div className="p-8 text-center bg-white rounded-lg border border-zinc-200">
-        <AlertCircle size={40} className="mx-auto text-red-500 mb-3" />
-        <h3 className="font-bold text-zinc-950 text-lg">Akses Ditolak</h3>
-        <p className="text-sm text-zinc-500 mt-1">Anda tidak memiliki izin untuk mengelola Template Penilaian Sidang Sekolah.</p>
-      </div>
-    );
-  }
-
-  if (isLoading && !templatesRes) {
-    return (
-      <div className="flex h-[50vh] flex-col items-center justify-center space-y-3">
-        <RefreshCw size={32} className="text-primary animate-spin" />
-        <span className="text-sm font-bold text-zinc-500">Memuat template penilaian...</span>
-      </div>
-    );
-  }
-
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Header Halaman */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1.5">
-          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <BookOpen size={24} className="text-zinc-500 shrink-0" />
-            Template Penilaian Sidang (Sekolah)
-          </h1>
-          <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Kelola bobot dan kriteria aspek penilaian ujian sidang PKL oleh penguji sekolah per jurusan.
-          </p>
-        </div>
-
-        {canCreate && (
-          <Button 
-            variant="solid" 
-            size="md" 
-            onClick={() => router.push("/dashboard/school-assessment-templates/create")} 
-            className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm cursor-pointer"
-          >
-            <Plus size={16} />
-            Tambah Template Sidang
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        title="Template Penilaian Sidang (Sekolah)"
+        subtitle="Kelola bobot dan kriteria aspek penilaian ujian sidang PKL oleh penguji sekolah per jurusan."
+        icon={BookOpen}
+        action={
+          canCreate ? (
+            <Button 
+              variant="solid" 
+              size="md" 
+              onClick={() => router.push("/dashboard/school-assessment-templates/create")} 
+              className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm cursor-pointer"
+            >
+              <Plus size={16} />
+              Tambah Template Sidang
+            </Button>
+          ) : null
+        }
+      />
 
       {/* Metrik Statistik StatCard */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -373,5 +359,6 @@ export default function SchoolAssessmentTemplatesPage() {
         onConfirm={alertConfig.onConfirm}
       />
     </div>
+    </PermissionGate>
   );
 }

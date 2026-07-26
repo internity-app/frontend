@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
+import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import { api } from "@/lib/api";
+import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import Toast from "@/components/ui/Toast";
@@ -82,13 +84,6 @@ export default function CompanyBranchesPage() {
   const canCreate = hasRole("Super Admin") || hasPermission("company-branches:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("company-branches:update");
   const canDelete = hasRole("Super Admin") || hasPermission("company-branches:delete");
-
-  // Guard access
-  useEffect(() => {
-    if (!authLoading && !canRead) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canRead, router]);
 
   // Sync title
   useEffect(() => {
@@ -200,23 +195,8 @@ export default function CompanyBranchesPage() {
     }
   };
 
-  if (authLoading || isBranchesLoading) {
-    return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-      </div>
-    );
-  }
-
-  // 1. Guard for Company Users who are not linked to a company
-  
-
-  // 2. Guard for School Management users who access without company_id
-  
-
-
-
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
       
       {/* Back button for School Management */}
@@ -255,28 +235,24 @@ export default function CompanyBranchesPage() {
       />
 
       {/* Header Halaman */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1.5">
-          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <Building2 size={24} className="text-zinc-500 shrink-0" />
-            Daftar Cabang & Geofence
-          </h1>
-          <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Kelola data alamat operasional kantor cabang mitra industri beserta area radius koordinat (geofencing) presensi siswa.
-          </p>
-        </div>
-        {canCreate && (
-          <Button
-            variant="solid"
-            size="md"
-            onClick={() => router.push(isSchoolManagement ? `/dashboard/company/branches/create?company_id=${companyId}` : "/dashboard/company/branches/create")}
-            className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
-          >
-            <PlusCircle size={14} />
-            Tambah Kantor Cabang
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        title="Daftar Cabang & Geofence"
+        subtitle="Kelola data alamat operasional kantor cabang mitra industri beserta area radius koordinat (geofencing) presensi siswa."
+        icon={Building2}
+        action={
+          canCreate ? (
+            <Button
+              variant="solid"
+              size="md"
+              onClick={() => router.push(isSchoolManagement ? `/dashboard/company/branches/create?company_id=${companyId}` : "/dashboard/company/branches/create")}
+              className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
+            >
+              <PlusCircle size={14} />
+              Tambah Kantor Cabang
+            </Button>
+          ) : null
+        }
+      />
 
       {/* SEARCH / FILTER CARD */}
       <div className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
@@ -452,5 +428,6 @@ export default function CompanyBranchesPage() {
       )}
 
     </div>
+    </PermissionGate>
   );
 }

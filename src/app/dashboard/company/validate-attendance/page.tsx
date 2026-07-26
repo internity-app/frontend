@@ -7,6 +7,7 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import { api } from "@/lib/api";
 import { Student, Attendance, InternshipPlacement } from "@/types";
+import PageHeader from "@/components/ui/PageHeader";
 import Toast from "@/components/ui/Toast";
 import SearchInput from "@/components/ui/SearchInput";
 import Button from "@/components/ui/Button";
@@ -26,6 +27,7 @@ import { UserCheck,
   Info,
   RefreshCw,
   Plus, ShieldAlert } from "lucide-react";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 // Sub-components & Hooks imports
 import { useAttendanceValidationState } from "./hooks/useAttendanceValidationState";
@@ -79,13 +81,6 @@ export default function ValidateAttendancePage() {
   const isSuperAdmin = hasRole("Super Admin");
   const canRead = isSuperAdmin || hasPermission("validate-attendances:read");
   const canValidate = isSuperAdmin || hasPermission("validate-attendances:update");
-
-  // Auth Redirects
-  useEffect(() => {
-    if (!authLoading && !canRead) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canRead, router]);
 
   // ==========================================
   //  MANUAL FETCHING STATE
@@ -360,6 +355,7 @@ export default function ValidateAttendancePage() {
 
   
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
       <Toast
         isOpen={toast.open}
@@ -370,16 +366,11 @@ export default function ValidateAttendancePage() {
         duration={4000}
       />
 
-      {/* Header section */}
-      <div className="space-y-1">
-        <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-          <UserCheck size={22} className="text-zinc-500 shrink-0" />
-          Validasi Presensi & Lembur Siswa
-        </h1>
-        <p className="text-sm md:text-base text-zinc-500">
-          Tinjau absensi harian, verifikasi WFH/lapangan, dan setujui lembur siswa cabang secara langsung.
-        </p>
-      </div>
+      <PageHeader
+        title="Validasi Presensi & Lembur Siswa"
+        subtitle="Tinjau absensi harian, verifikasi WFH/lapangan, dan setujui lembur siswa cabang secara langsung."
+        icon={UserCheck}
+      />
 
       {/* Filter and search panel */}
       <div className="flex flex-col md:flex-row gap-4 bg-white border border-zinc-200 p-4 rounded-lg shadow-sm">
@@ -594,5 +585,6 @@ export default function ValidateAttendancePage() {
         isStoringManual={isStoringManual}
       />
     </div>
+    </PermissionGate>
   );
 }

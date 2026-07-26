@@ -6,10 +6,12 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { RoleAdmin } from "@/types";
+import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 import Toast from "@/components/ui/Toast";
 import { Shield, Users, RefreshCw, ChevronRight, AlertCircle, Plus, Trash2, GraduationCap, Briefcase, User, KeyRound } from "lucide-react";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function RbacPage() {
   const { hasRole, hasPermission, isLoading: authLoading } = useAuth();
@@ -39,13 +41,6 @@ export default function RbacPage() {
   const canCreate = hasRole("Super Admin") || hasPermission("rbac:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("rbac:update");
   const canDelete = hasRole("Super Admin") || hasPermission("rbac:delete");
-
-  // Cek hak akses
-  useEffect(() => {
-    if (!authLoading && !canRead) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canRead, router]);
 
   // Sinkronisasi judul header halaman
   useEffect(() => {
@@ -132,15 +127,8 @@ export default function RbacPage() {
     });
   };
 
-  if (authLoading) {
-    return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <RefreshCw size={28} className="text-zinc-400 animate-spin" />
-      </div>
-    );
-  }
-
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
       
       <Toast
@@ -162,29 +150,24 @@ export default function RbacPage() {
         onClose={closeAlert}
       />
       {/* Header Halaman */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1.5">
-          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <Shield size={24} className="text-zinc-500 shrink-0" />
-            Peran Pengguna & Otorisasi
-          </h1>
-          <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Kelola peran pengguna dan atur hak perizinan modul otorisasi <b>permissions</b> sistem.
-          </p>
-        </div>
-
-        {canCreate && (
-          <Button
-            variant="solid"
-            size="md"
-            onClick={() => router.push("/dashboard/rbac/create")}
-            className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
-          >
-            <Plus size={14} />
-            Create Role
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        title="Peran Pengguna & Otorisasi"
+        subtitle="Kelola peran pengguna dan atur hak perizinan modul otorisasi permissions sistem."
+        icon={Shield}
+        action={
+          canCreate ? (
+            <Button
+              variant="solid"
+              size="md"
+              onClick={() => router.push("/dashboard/rbac/create")}
+              className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
+            >
+              <Plus size={14} />
+              Create Role
+            </Button>
+          ) : null
+        }
+      />
 
       {/* Stat Widgets */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -360,5 +343,6 @@ export default function RbacPage() {
       )}
 
     </div>
+    </PermissionGate>
   );
 }

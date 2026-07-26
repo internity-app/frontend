@@ -12,6 +12,7 @@ import Select from "@/components/ui/Select";
 import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { ArrowLeft, Save, Building2, MapPin, ShieldAlert } from "lucide-react";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function CreateBranchPage() {
   const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
@@ -21,7 +22,6 @@ export default function CreateBranchPage() {
   const queryCompanyId = searchParams.get("company_id");
   const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
   const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
-  const isSuperAdmin = hasRole("Super Admin");
 
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
@@ -49,13 +49,6 @@ export default function CreateBranchPage() {
   const canCreate = hasRole("Super Admin") || hasPermission("company-branches:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("company-branches:update");
   const canDelete = hasRole("Super Admin") || hasPermission("company-branches:delete");
-
-  // Guard access
-  useEffect(() => {
-    if (!authLoading && !canCreate) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canCreate, router]);
 
   // Sync title
   useEffect(() => {
@@ -127,14 +120,6 @@ export default function CreateBranchPage() {
     }
   };
 
-  if (authLoading) {
-    return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-      </div>
-    );
-  }
-
   // 1. Guard for Company Users who are not linked to a company
   if (isCompanyUser && !companyId) {
     return (
@@ -175,6 +160,7 @@ export default function CreateBranchPage() {
   }
 
   return (
+    <PermissionGate canAccess={canCreate}>
     <div className="space-y-6 animate-in fade-in duration-200">
       
       <Toast
@@ -295,5 +281,6 @@ export default function CreateBranchPage() {
         </form>
       </div>
     </div>
+    </PermissionGate>
   );
 }

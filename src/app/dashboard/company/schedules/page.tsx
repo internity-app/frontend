@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect, useRef } from "react";
+import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -11,7 +12,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@
 import Toast from "@/components/ui/Toast";
 import Badge from "@/components/ui/Badge";
 import AlertModal from "@/components/ui/AlertModal";
-import SubpageHeader from "@/components/ui/SubpageHeader";
+import PageHeader from "@/components/ui/PageHeader";
 
 import { 
   Calendar as CalendarIcon, 
@@ -88,13 +89,6 @@ export default function CompanySchedulesPage() {
   const canUpdate = isSuperAdmin || hasPermission("schedules-override:update");
   const canDelete = isSuperAdmin || hasPermission("schedules-override:delete");
   const isAuthorized = !authLoading && canRead;
-
-  // Guard access
-  useEffect(() => {
-    if (!authLoading && !isAuthorized) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, isAuthorized, router]);
 
   // Sync header title
   useEffect(() => {
@@ -489,18 +483,8 @@ export default function CompanySchedulesPage() {
     return getDateStatus(selectedDateStr);
   }, [selectedDateStr, targetBranch, branchOverrides, studentOverrides, selectedPlacementId, selectedBranchId]);
 
-  if (authLoading) {
-    return (
-      <div className="flex h-[50vh] flex-col items-center justify-center space-y-3">
-        <Sparkles size={28} className="text-zinc-400 animate-spin" />
-        <span className="text-sm font-bold text-zinc-500">Memuat profil...</span>
-      </div>
-    );
-  }
-
-
-
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200 w-full pb-12">
       <Toast
         isOpen={toast.open}
@@ -525,11 +509,10 @@ export default function CompanySchedulesPage() {
         isLoading={isDeletingOverride}
       />
 
-      {/* Subpage Header */}
-      <SubpageHeader
+      {/* Header Halaman */}
+      <PageHeader
         title="Kalender & Libur Cabang"
         subtitle="Atur pengecualian shift harian siswa PKL atau catat hari libur kantor cabang instansi."
-        backUrl="/dashboard"
         icon={CalendarIcon}
       />
 
@@ -921,5 +904,6 @@ export default function CompanySchedulesPage() {
         isSubmitting={isSavingOverride}
       />
     </div>
+    </PermissionGate>
   );
 }

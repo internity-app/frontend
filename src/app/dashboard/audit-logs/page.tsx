@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import PermissionGate from "@/components/auth/PermissionGate";
 import { useDebounce } from "@/hooks/useDebounce";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
@@ -15,6 +16,7 @@ import {
   TableCell, 
   TablePagination 
 } from "@/components/ui/Table";
+import PageHeader from "@/components/ui/PageHeader";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
 import StatCard from "@/components/ui/StatCard";
@@ -40,6 +42,7 @@ export default function AuditLogsPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
+  const canRead = hasRole("Super Admin") || hasPermission("audit-logs:read");
 
   // Tab State: "audit" atau "login"
   const [activeTab, setActiveTab] = useState<"audit" | "login">("audit");
@@ -58,16 +61,6 @@ export default function AuditLogsPage() {
   // Detail Modal States
   const [selectedLog, setSelectedLog] = useState<any>(null);
   const [selectedLoginHistory, setSelectedLoginHistory] = useState<any>(null);
-
-  // Cek otorisasi perizinan halaman
-  useEffect(() => {
-    if (!authLoading) {
-      const allowed = hasRole("Super Admin") || hasPermission("audit-logs:read");
-      if (!allowed) {
-        router.push("/dashboard");
-      }
-    }
-  }, [authLoading, hasPermission, hasRole, router]);
 
   // Sinkronisasi judul header
   useEffect(() => {
@@ -201,28 +194,15 @@ export default function AuditLogsPage() {
 
   const isLoading = activeTab === "audit" ? isAuditLoading : isLoginLoading;
 
-  if (authLoading) {
-    return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <RefreshCw size={28} className="text-zinc-400 animate-spin" />
-      </div>
-    );
-  }
-
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Header Halaman */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1.5">
-          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <ClipboardList size={24} className="text-zinc-500 shrink-0" />
-            Pemantauan Jejak Sistem
-          </h1>
-          <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Lacak riwayat transaksi database, modifikasi data pengguna, serta aktivitas login & logout sesi secara real-time.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Pemantauan Jejak Sistem"
+        subtitle="Pantau log jejak audit peraktivitas serta rekam riwayat sesi login seluruh pengguna aplikasi secara real-time."
+        icon={ClipboardList}
+      />
 
       {/* Stat Widgets */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -352,5 +332,6 @@ export default function AuditLogsPage() {
       />
 
     </div>
+    </PermissionGate>
   );
 }

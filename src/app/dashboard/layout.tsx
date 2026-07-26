@@ -18,7 +18,7 @@ export default function DashboardLayout({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
-  const { isAuthenticated, isLoading, hasRole, hasPermission } = useAuth();
+  const { isAuthenticated, isLoading, hasPermission } = useAuth();
   const { headerTitle } = useLayout();
 
   // Success Login Toast state
@@ -43,66 +43,45 @@ export default function DashboardLayout({
   }, []);
 
   const getPageTitle = () => {
-    switch (pathname) {
-      case "/dashboard":
-        return "Dashboard Ringkasan";
-      case "/dashboard/academic-year":
-        return "Periode & Tahun Ajaran";
-      case "/dashboard/rbac":
-        return "Akses Kontrol (RBAC)";
-      case "/dashboard/absensi":
-        return "Presensi Kehadiran";
-      case "/dashboard/jurnal":
-        return "Jurnal Daily Report";
-      case "/dashboard/penilaian":
-        return "Nilai Akhir Magang";
-      case "/dashboard/pengaturan":
-        return "Pengaturan";
-      case "/dashboard/audit-logs":
-        return "Jejak Audit";
-      case "/dashboard/chats":
-        return "Konsultasi Chat";
-      case "/dashboard/company/certificates":
-        return "Sertifikat Kelulusan";
-      case "/dashboard/kelulusan":
-        return "Kelulusan & Arsip";
-      case "/dashboard/rekap-nilai":
-        return "Rekap Nilai Akhir";
-      case "/dashboard/sertifikat":
-        return "Validasi Sertifikat";
-      case "/dashboard/major-class":
-        return "Jurusan & Kelas";
-      case "/dashboard/companies":
-        return "Kelola Perusahaan";
-      case "/dashboard/placements":
-        return "Penempatan Siswa";
-      case "/dashboard/announcements":
-        return "Kelola Pengumuman";
-      case "/dashboard/company/branches":
-        return "Cabang Perusahaan";
-      case "/dashboard/company/shifts":
-        return "Shift Kerja";
-      case "/dashboard/company/staffs":
-        return "Kelola Staf";
-      case "/dashboard/company/allocations":
-        return "Alokasi Siswa";
-      case "/dashboard/school-assessment-templates":
-        return "Template Penilaian Sidang";
-      case "/dashboard/company/assessment-templates":
-        return "Template Penilaian Industri";
-      case "/dashboard/company/assessments":
-        return "Penilaian Siswa PKL";
-      case "/dashboard/penilaian/sidang":
-        return "Penilaian Sidang PKL";
-      default:
-        return "Portal PKL";
-    }
+    if (pathname === "/dashboard") return "Dashboard Ringkasan";
+    if (pathname.startsWith("/dashboard/academic-year")) return "Periode & Tahun Ajaran";
+    if (pathname.startsWith("/dashboard/rbac")) return "Akses Kontrol (RBAC)";
+    if (pathname.startsWith("/dashboard/absensi")) return "Presensi Kehadiran";
+    if (pathname.startsWith("/dashboard/jurnal")) return "Jurnal Daily Report";
+    if (pathname === "/dashboard/pengaturan") return "Pengaturan";
+    if (pathname.startsWith("/dashboard/audit-logs")) return "Jejak Audit";
+    if (pathname.startsWith("/dashboard/chats")) return "Konsultasi Chat";
+    if (pathname.startsWith("/dashboard/company/certificates")) return "Sertifikat Kelulusan";
+    if (pathname.startsWith("/dashboard/kelulusan")) return "Kelulusan & Arsip";
+    if (pathname.startsWith("/dashboard/rekap-nilai")) return "Rekap Nilai Akhir";
+    if (pathname.startsWith("/dashboard/sertifikat")) return "Validasi Sertifikat";
+    if (pathname.startsWith("/dashboard/major-class")) return "Jurusan & Kelas";
+    if (pathname.startsWith("/dashboard/companies")) return "Kelola Perusahaan";
+    if (pathname.startsWith("/dashboard/placements")) return "Penempatan Siswa";
+    if (pathname.startsWith("/dashboard/announcements")) return "Kelola Pengumuman";
+    if (pathname.startsWith("/dashboard/company/branches")) return "Cabang Perusahaan";
+    if (pathname.startsWith("/dashboard/company/shifts")) return "Shift Kerja";
+    if (pathname.startsWith("/dashboard/company/staffs")) return "Kelola Staf";
+    if (pathname.startsWith("/dashboard/company/allocations")) return "Alokasi Siswa";
+    if (pathname.startsWith("/dashboard/school-assessment-templates")) return "Template Penilaian Sidang";
+    if (pathname.startsWith("/dashboard/company/assessment-templates")) return "Template Penilaian Industri";
+    if (pathname.startsWith("/dashboard/company/assessments")) return "Penilaian Siswa PKL";
+    if (pathname.startsWith("/dashboard/penilaian/sidang")) return "Penilaian Sidang PKL";
+    if (pathname.startsWith("/dashboard/company/schedules")) return "Kalender & Libur Cabang";
+    if (pathname.startsWith("/dashboard/company/profile")) return "Profil Perusahaan";
+    if (pathname.startsWith("/dashboard/company/validate-attendance")) return "Validasi Presensi & Lembur";
+    if (pathname.startsWith("/dashboard/company/validate-journal")) return "Validasi Jurnal Harian";
+    if (pathname.startsWith("/dashboard/company/validate-weekly")) return "Persetujuan Jurnal Mingguan";
+    if (pathname.startsWith("/dashboard/feedbacks")) return "Feedback Evaluasi";
+    if (pathname.startsWith("/dashboard/follow-ups")) return "Catatan Pembinaan";
+    if (pathname.startsWith("/dashboard/company/questionnaires")) return "Kuesioner Perusahaan";
+    if (pathname.startsWith("/dashboard/reports/attendance")) return "Rekap Kehadiran Siswa";
+    if (pathname.startsWith("/dashboard/reports/journal")) return "Rekap Laporan Jurnal Harian";
+    if (pathname.startsWith("/dashboard/pengaturan")) return "Pengaturan";
+    return "Portal PKL";
   };
 
-  const canAccessChat = 
-    hasRole("Super Admin") ||
-    hasPermission("chat-messenger:read")
-    ;
+  const canAccessChat = hasPermission("chat-messenger:read") || hasPermission("chats:read");
 
   const isChatPage = pathname === "/dashboard/chats";
   const showChatWidget = !isChatPage && canAccessChat;

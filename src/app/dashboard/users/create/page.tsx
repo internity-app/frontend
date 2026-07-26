@@ -10,6 +10,7 @@ import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
+import PermissionGate from "@/components/auth/PermissionGate";
 import { UserPlus, RefreshCw, Plus } from "lucide-react";
 import Checkbox from "@/components/ui/Checkbox";
 import Textarea from "@/components/ui/Textarea";
@@ -67,13 +68,6 @@ export default function CreateUserPage() {
   const canCreate = hasRole("Super Admin") || hasPermission("school-users:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("school-users:update");
   const canDelete = hasRole("Super Admin") || hasPermission("school-users:delete");
-
-  // Guarding page access
-  useEffect(() => {
-    if (!authLoading && !canCreate) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canCreate, router]);
 
   // Sync title
   useEffect(() => {
@@ -274,7 +268,7 @@ export default function CreateUserPage() {
 
     const isLoading = isMetadataLoading;
 
-  if (authLoading || isLoading) {
+  if (isLoading) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
         <RefreshCw size={28} className="text-zinc-400 animate-spin" />
@@ -283,6 +277,7 @@ export default function CreateUserPage() {
   }
 
   return (
+    <PermissionGate canAccess={canCreate}>
     <div className="space-y-6 w-full animate-in fade-in duration-200">
       
       <Toast
@@ -590,5 +585,6 @@ export default function CreateUserPage() {
       </div>
 
     </div>
+    </PermissionGate>
   );
 }

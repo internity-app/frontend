@@ -3,9 +3,11 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { useLayout } from "@/context/LayoutContext";
 import { api } from "@/lib/api";
 import { useAlertModal } from "@/hooks/useAlertModal";
 
+import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import SearchInput from "@/components/ui/SearchInput";
@@ -23,12 +25,14 @@ import { Plus,
   CheckCircle2, 
   Eye,
   FileText, ShieldAlert } from "lucide-react";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function CompanyQuestionnairesPage() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { isLoading: authLoading, hasPermission, hasRole } = useAuth();
   const router = useRouter();
+  const { setHeaderTitle } = useLayout();
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "success" as "success" | "info" | "error" });
   const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => setToast({ open: true, title, msg, type });
@@ -39,6 +43,11 @@ export default function CompanyQuestionnairesPage() {
   const canCreate = isSuperAdmin || hasPermission("company-questionnaires:create");
   const canUpdate = isSuperAdmin || hasPermission("company-questionnaires:update");
   const canDelete = isSuperAdmin || hasPermission("company-questionnaires:delete");
+
+  useEffect(() => {
+    setHeaderTitle("Kuesioner Perusahaan");
+    return () => setHeaderTitle("");
+  }, [setHeaderTitle]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -154,22 +163,10 @@ export default function CompanyQuestionnairesPage() {
 
   if (authLoading) return null;
 
-
-  if (!canRead) {
-    return (
-      <div className="flex min-h-100 flex-col items-center justify-center p-8 text-center bg-white rounded-2xl border border-zinc-200 shadow-xs">
-        <HelpCircle size={48} className="text-zinc-400 mb-3" />
-        <h3 className="text-lg font-bold text-zinc-900">Akses Ditolak</h3>
-        <p className="text-sm text-zinc-500 max-w-sm mt-1">
-          Anda tidak memiliki wewenang untuk mengakses halaman Kuesioner Perusahaan.
-        </p>
-      </div>
-    );
-  }
-
   const activeCount = questionnaires.filter(q => q.is_active).length;
 
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="w-full space-y-6">
       <Toast isOpen={toast.open} title={toast.title} message={toast.msg} type={toast.type} onClose={() => setToast(prev => ({...prev, open: false}))} />
       <AlertModal
@@ -182,6 +179,23 @@ export default function CompanyQuestionnairesPage() {
         cancelText={alertConfig.cancelText}
         onClose={closeAlert}
         onConfirm={alertConfig.onConfirm}
+      />
+
+      <PageHeader
+        title="Kuesioner & Survei Kepuasan"
+        subtitle="Kelola instrumen kuesioner evaluasi kepuasan industri terhadap pelaksanaan PKL siswa."
+        icon={HelpCircle}
+        action={
+          canCreate ? (
+            <Button
+              variant="solid"
+              onClick={() => router.push("/dashboard/company/questionnaires/create")}
+              className="flex items-center gap-2 shadow-xs"
+            >
+              <Plus size={16} /> Buat Kuesioner Baru
+            </Button>
+          ) : null
+        }
       />
 
       {/* Top StatCards */}
@@ -365,5 +379,6 @@ export default function CompanyQuestionnairesPage() {
         )}
       </div>
     </div>
+    </PermissionGate>
   );
 }

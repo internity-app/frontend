@@ -11,6 +11,7 @@ import Select from "@/components/ui/Select";
 import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Save, Users, ShieldAlert } from "lucide-react";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function EditStaffPage() {
   const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
@@ -53,13 +54,6 @@ export default function EditStaffPage() {
   });
 
   const canUpdate = hasRole("Super Admin") || hasPermission("company-staffs:update");
-
-  // Guard access
-  useEffect(() => {
-    if (!authLoading && !canUpdate) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canUpdate, router]);
 
   // Sync title
   useEffect(() => {
@@ -219,14 +213,6 @@ export default function EditStaffPage() {
     { value: "Lainnya", label: "Lainnya (Input Manual)" },
   ];
 
-  if (authLoading || isLoadingMetadata) {
-    return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-      </div>
-    );
-  }
-
   if (isCompanyUser && !companyId) {
     return (
       <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
@@ -261,6 +247,7 @@ export default function EditStaffPage() {
   }
 
   return (
+    <PermissionGate canAccess={canUpdate}>
     <div className="space-y-6 w-full animate-in fade-in duration-200">
       
       <Toast
@@ -433,5 +420,6 @@ export default function EditStaffPage() {
         </form>
       </div>
     </div>
+    </PermissionGate>
   );
 }

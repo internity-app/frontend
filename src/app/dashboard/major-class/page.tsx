@@ -6,8 +6,10 @@ import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
+import PermissionGate from "@/components/auth/PermissionGate";
 import { MajorDetailModal } from "./_components/MajorDetailModal";
 import { MajorFormModal } from "./_components/MajorFormModal";
+import PageHeader from "@/components/ui/PageHeader";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
@@ -99,13 +101,6 @@ export default function MajorClassPage() {
   const canCreate = hasRole("Super Admin") || hasPermission("classes:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("classes:update");
   const canDelete = hasRole("Super Admin") || hasPermission("classes:delete");
-
-  // Cek otorisasi baca halaman
-  useEffect(() => {
-    if (!authLoading && !canRead) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canRead, router]);
 
   // Sinkronisasi judul header
   useEffect(() => {
@@ -370,6 +365,7 @@ export default function MajorClassPage() {
   };
 
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
       
       <Toast
@@ -391,17 +387,11 @@ export default function MajorClassPage() {
         onClose={closeAlert}
       />
       {/* Header Halaman */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1.5">
-          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <BookOpen size={24} className="text-zinc-500 shrink-0" />
-            Setup Jurusan & Kelas
-          </h1>
-          <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Kelola program keahlian (jurusan) sekolah beserta kelas terkait.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Setup Jurusan & Kelas"
+        subtitle="Kelola program keahlian (jurusan) sekolah beserta kelas terkait."
+        icon={BookOpen}
+      />
 
       {/* Stat Cards (Dua Kolom) */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -737,5 +727,6 @@ export default function MajorClassPage() {
         showToast={showToast}
       />
     </div>
+    </PermissionGate>
   );
 }

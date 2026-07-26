@@ -37,6 +37,8 @@ import { ClipboardCheck,
   Eye,
   FileText,
   X, ShieldAlert } from "lucide-react";
+import PageHeader from "@/components/ui/PageHeader";
+import PermissionGate from "@/components/auth/PermissionGate";
 import Modal from "@/components/ui/Modal";
 
 export default function ValidateJournalPage() {
@@ -74,13 +76,6 @@ export default function ValidateJournalPage() {
   const isSuperAdmin = hasRole("Super Admin");
   const canRead = isSuperAdmin || hasPermission("validate-daily-reports:read");
   const canValidate = isSuperAdmin || hasPermission("validate-daily-reports:update");
-
-  useEffect(() => {
-    if (!authLoading && !canRead) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canRead, router]);
-
 
   // ==========================================
   //  MANUAL FETCHING STATE
@@ -192,6 +187,7 @@ export default function ValidateJournalPage() {
   };
 
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
       <Toast
         isOpen={toast.open}
@@ -201,18 +197,11 @@ export default function ValidateJournalPage() {
         onClose={() => setToast(prev => ({ ...prev, open: false }))}
         duration={4000}
       />
-      {/* Header Halaman */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1.5">
-          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <ClipboardCheck size={24} className="text-zinc-500 shrink-0" />
-            Validasi Jurnal Harian Siswa
-          </h1>
-          <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Tinjau laporan aktivitas siswa, minta revisi jika kurang sesuai, dan berikan persetujuan berparaf digital.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Validasi Jurnal Harian Siswa"
+        subtitle="Tinjau laporan aktivitas siswa, minta revisi jika kurang sesuai, dan berikan persetujuan berparaf digital."
+        icon={ClipboardCheck}
+      />
 
       {/* Filter panel */}
       <div className="flex flex-col md:flex-row gap-4 bg-white border border-zinc-200 p-4 rounded-lg shadow-sm">
@@ -486,5 +475,6 @@ export default function ValidateJournalPage() {
         </Modal>
       )}
     </div>
+    </PermissionGate>
   );
 }

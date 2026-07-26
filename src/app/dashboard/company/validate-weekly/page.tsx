@@ -47,6 +47,8 @@ import { ClipboardCheck,
   AlertTriangle,
   ChevronRight,
   MapPin, ShieldAlert } from "lucide-react";
+import PageHeader from "@/components/ui/PageHeader";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function ValidateWeeklyPage() {
   const pathname = usePathname();
@@ -85,13 +87,6 @@ export default function ValidateWeeklyPage() {
   const canRead = isSuperAdmin || hasPermission("weekly-approvals:read");
   const canValidate = isSuperAdmin || hasPermission("weekly-approvals:update");
   const hasReadPermission = canRead;
-
-  useEffect(() => {
-    if (!authLoading && !hasReadPermission) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, hasReadPermission, router]);
-
 
   // ==========================================
   //  MANUAL FETCHING STATE
@@ -267,6 +262,7 @@ export default function ValidateWeeklyPage() {
   };
 
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
       
       <Toast
@@ -277,18 +273,11 @@ export default function ValidateWeeklyPage() {
         onClose={() => setToast(prev => ({ ...prev, open: false }))}
         duration={4000}
       />
-      {/* Header Halaman */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1.5">
-          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <ClipboardCheck size={24} className="text-zinc-500 shrink-0" />
-            Persetujuan Jurnal Mingguan Siswa
-          </h1>
-          <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Evaluasi dan berikan persetujuan ganda (sekolah & industri) beserta paraf digital terhadap laporan mingguan prakerin siswa.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Persetujuan Jurnal Mingguan Siswa"
+        subtitle="Evaluasi dan berikan persetujuan ganda (sekolah & industri) beserta paraf digital terhadap laporan mingguan prakerin siswa."
+        icon={ClipboardCheck}
+      />
 
       {/* Filters Panel */}
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4 bg-white border border-zinc-200 p-4 rounded-lg shadow-sm">
@@ -502,6 +491,7 @@ export default function ValidateWeeklyPage() {
       />
 
     </div>
+    </PermissionGate>
   );
 }
 interface Building2IconProps extends React.ComponentProps<'svg'> {

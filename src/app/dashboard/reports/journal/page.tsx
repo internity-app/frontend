@@ -22,8 +22,10 @@ import {
   Loader2,
   ShieldAlert
 } from "lucide-react";
+import PageHeader from "@/components/ui/PageHeader";
 import { api } from "@/lib/api";
 import { useDebounce } from "@/hooks/useDebounce";
+import PermissionGate from "@/components/auth/PermissionGate";
 import { handleAsyncExport } from "@/lib/exportUtils";
 import Button from "@/components/ui/Button";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
@@ -68,13 +70,6 @@ export default function JournalReportPage() {
   // canRead and canExport: use rekap-daily-reports for all roles
   const canRead = isSuperAdmin || hasPermission("rekap-daily-reports:read");
   const canExport = isSuperAdmin || hasPermission("rekap-daily-reports:export");
-
-  // Guard access
-  useEffect(() => {
-    if (!authLoading && !canRead) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canRead, router]);
 
   // Set page header title
   useEffect(() => {
@@ -250,15 +245,8 @@ export default function JournalReportPage() {
 
   const isLoading = authLoading;
 
-  if (isLoading) {
-    return (
-      <div className="flex h-[50vh] flex-col items-center justify-center space-y-3">
-        <RefreshCw size={28} className="text-zinc-400 animate-spin" />
-        <span className="text-sm font-bold text-zinc-500">Memuat profil...</span>
-      </div>
-    );
-  }
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
       <Toast
         isOpen={toast.open}
@@ -299,20 +287,13 @@ export default function JournalReportPage() {
         }
       `}</style>
 
-      {/* Header Halaman */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 print-full-width">
-        <div className="space-y-1.5">
-          <h1 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight flex items-center gap-2">
-            <FileText size={24} className="text-zinc-500 shrink-0" />
-            Rekap Jurnal Harian Siswa
-          </h1>
-          <p className="text-sm md:text-base text-zinc-500 leading-normal">
-            Laporan rekapitulasi massal aktivitas pekerjaan harian siswa magang.
-          </p>
-        </div>
-        <div className="flex items-center gap-2.5 self-start sm:self-auto no-print">
-          {canExport && (
-            <>
+      <PageHeader
+        title="Rekap Jurnal Harian Siswa"
+        subtitle="Laporan rekapitulasi massal aktivitas pekerjaan harian siswa magang."
+        icon={FileText}
+        action={
+          canExport ? (
+            <div className="flex items-center gap-2.5 self-start sm:self-auto no-print">
               <Button
                 variant="solid"
                 onClick={() => handleExportJournalBackend("excel")}
@@ -331,10 +312,10 @@ export default function JournalReportPage() {
                 {isExportingFormat === "pdf" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
                 Ekspor PDF
               </Button>
-            </>
-          )}
-        </div>
-      </div>
+            </div>
+          ) : null
+        }
+      />
 
       {fetchError && (
         <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-800 text-sm font-semibold flex items-center gap-2">
@@ -565,6 +546,7 @@ export default function JournalReportPage() {
         />
       </div>
     </div>
+    </PermissionGate>
   );
 }
 

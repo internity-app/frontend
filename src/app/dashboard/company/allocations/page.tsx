@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import PermissionGate from "@/components/auth/PermissionGate";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
+import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import Toast from "@/components/ui/Toast";
@@ -63,13 +65,6 @@ export default function CompanyAllocationsPage() {
   const canCreate = hasRole("Super Admin") || hasPermission("mentor-allocations:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("mentor-allocations:update");
   const canDelete = hasRole("Super Admin") || hasPermission("mentor-allocations:delete");
-
-  // Guard access
-  useEffect(() => {
-    if (!authLoading && !canRead) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canRead, router]);
 
   // Sync title
   useEffect(() => {
@@ -174,21 +169,8 @@ export default function CompanyAllocationsPage() {
     }
   };
 
-  if (authLoading || (isAllocationsLoading && !!companyId)) {
-    return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-      </div>
-    );
-  }
-
-  // 1. Guard for Company Users who are not linked to a company
-  
-
-  // 2. Guard for School Management users who access without company_id
-  
-
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
       
       {/* Back button for School Management */}
@@ -212,6 +194,12 @@ export default function CompanyAllocationsPage() {
         type={toast.type}
         onClose={() => setToast(prev => ({ ...prev, open: false }))}
         duration={3000}
+      />
+
+      <PageHeader
+        title="Alokasi Pembimbing Lapangan"
+        subtitle="Kelola penugasan mentor/pembimbing industri untuk mendampingi siswa magang."
+        icon={UserCheck}
       />
 
       {/* STATUS FILTER CARD */}
@@ -352,5 +340,6 @@ export default function CompanyAllocationsPage() {
       </div>
 
     </div>
+    </PermissionGate>
   );
 }

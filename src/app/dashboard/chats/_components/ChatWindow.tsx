@@ -22,7 +22,7 @@ interface ChatWindowProps {
   messagesEndRef: React.RefObject<HTMLDivElement | null>;
   selectedFile: File | null;
   setSelectedFile: (file: File | null) => void;
-  isSuperAdmin: boolean;
+  isReadOnly: boolean;
   handleSendMessage: (e: React.FormEvent) => void;
   fileInputRef: React.RefObject<HTMLInputElement | null>;
   handleFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -47,7 +47,7 @@ export default function ChatWindow({
   messagesEndRef,
   selectedFile,
   setSelectedFile,
-  isSuperAdmin,
+  isReadOnly,
   handleSendMessage,
   fileInputRef,
   handleFileChange,
@@ -88,7 +88,7 @@ export default function ChatWindow({
             </Badge>
           </div>
         </div>
-        {isSuperAdmin && (
+        {isReadOnly && (
           <span className="text-xs font-bold text-rose-600 border border-rose-200 bg-rose-50 px-2 py-0.5 rounded uppercase">
             Mode Pantau (Read-Only)
           </span>
@@ -183,7 +183,7 @@ export default function ChatWindow({
       </div>
 
       {/* Input Box */}
-      {!isSuperAdmin && (
+      {!isReadOnly && (
         <form onSubmit={handleSendMessage} className="p-3 border-t border-zinc-100 bg-white space-y-2.5">
           {/* File preview alert */}
           {selectedFile && (

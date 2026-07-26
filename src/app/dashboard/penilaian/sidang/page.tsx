@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import SearchInput from "@/components/ui/SearchInput";
@@ -11,7 +12,7 @@ import Toast from "@/components/ui/Toast";
 import Badge from "@/components/ui/Badge";
 import { api } from "@/lib/api";
 import { useRouter } from "next/navigation";
-import SubpageHeader from "@/components/ui/SubpageHeader";
+import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import { 
   Award, 
@@ -26,10 +27,17 @@ import {
   AlertTriangle,
   ShieldAlert
 } from "lucide-react";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function SchoolSidangAssessmentsPage() {
   const { user, isLoading: authLoading, hasRole, hasPermission } = useAuth();
   const router = useRouter();
+  const { setHeaderTitle } = useLayout();
+
+  useEffect(() => {
+    setHeaderTitle("Penilaian Sidang PKL");
+    return () => setHeaderTitle("");
+  }, [setHeaderTitle]);
 
   // Search State
   const [search, setSearch] = useState("");
@@ -49,13 +57,6 @@ export default function SchoolSidangAssessmentsPage() {
   const canCreate = hasRole("Super Admin") || hasPermission("sidang-assessments:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("sidang-assessments:update");
   const canDelete = hasRole("Super Admin") || hasPermission("sidang-assessments:delete");
-
-  // Guard access
-  useEffect(() => {
-    if (!authLoading && !canRead) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canRead, router]);
 
   // ==========================================
   //  MANUAL FETCHING STATE
@@ -225,17 +226,8 @@ export default function SchoolSidangAssessmentsPage() {
     }
   };
 
-  if (!canRead) {
-    return (
-      <div className="p-8 text-center bg-white rounded-lg border border-zinc-200">
-        <Lock size={40} className="mx-auto text-red-500 mb-3" />
-        <h3 className="font-bold text-zinc-900 text-lg">Akses Ditolak</h3>
-        <p className="text-sm text-zinc-500 mt-1">Anda tidak memiliki izin untuk menginput Nilai Ujian Sidang PKL.</p>
-      </div>
-    );
-  }
-
   return (
+    <PermissionGate canAccess={canRead}>
     <div className="space-y-6">
       <Toast
         isOpen={toast.open}
@@ -244,11 +236,9 @@ export default function SchoolSidangAssessmentsPage() {
         type={toast.type}
         onClose={() => setToast((prev) => ({ ...prev, open: false }))}
       />
-      {/* Subpage Header */}
-      <SubpageHeader
+      <PageHeader
         title="Penilaian Ujian Sidang PKL (Sekolah)"
         subtitle="Input skor ujian sidang presentasi & laporan PKL siswa oleh penguji/guru sekolah."
-        backUrl="/dashboard"
         icon={BookOpen}
       />
 
@@ -472,5 +462,6 @@ export default function SchoolSidangAssessmentsPage() {
       </Modal>
 
     </div>
+    </PermissionGate>
   );
 }

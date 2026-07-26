@@ -14,6 +14,7 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Building2, Save, X, User, RefreshCw, PlusCircle, CheckCircle2 } from "lucide-react";
 import Modal from "@/components/ui/Modal";
 import { api } from "@/lib/api";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function CreateCompanyPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
@@ -47,13 +48,6 @@ export default function CreateCompanyPage() {
   const canCreate = hasRole("Super Admin") || hasPermission("companies:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("companies:update");
   const canDelete = hasRole("Super Admin") || hasPermission("companies:delete");
-
-  // Guard access
-  useEffect(() => {
-    if (!authLoading && !canCreate) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canCreate, router]);
 
   // Sync title
   useEffect(() => {
@@ -235,15 +229,8 @@ export default function CreateCompanyPage() {
     showToast("Konfigurasi Berhasil", `Akun baru '${newUserFullName.trim()}' dikonfigurasi. Akun ini akan dibuat secara otomatis setelah mitra perusahaan didaftarkan.`, "success");
   };
 
-  if (authLoading || isUsersLoading) {
-    return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <RefreshCw size={28} className="text-zinc-400 animate-spin" />
-      </div>
-    );
-  }
-
   return (
+    <PermissionGate canAccess={canCreate}>
     <div className="space-y-6 w-full animate-in fade-in duration-200">
       <Toast
         isOpen={toast.open}
@@ -534,5 +521,6 @@ export default function CreateCompanyPage() {
       )}
 
     </div>
+    </PermissionGate>
   );
 }

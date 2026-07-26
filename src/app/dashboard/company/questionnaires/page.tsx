@@ -181,6 +181,23 @@ export default function CompanyQuestionnairesPage() {
         onConfirm={alertConfig.onConfirm}
       />
 
+      <PageHeader
+        title="Kuesioner & Survei Kepuasan"
+        subtitle="Kelola instrumen kuesioner evaluasi kepuasan industri terhadap pelaksanaan PKL siswa."
+        icon={HelpCircle}
+        action={
+          canCreate ? (
+            <Button
+              variant="solid"
+              onClick={() => router.push("/dashboard/company/questionnaires/create")}
+              className="flex items-center gap-2 shadow-xs"
+            >
+              <Plus size={16} /> Buat Kuesioner Baru
+            </Button>
+          ) : null
+        }
+      />
+
       {/* Top StatCards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <StatCard

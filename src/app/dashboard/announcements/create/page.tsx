@@ -16,6 +16,9 @@ import Textarea from "@/components/ui/Textarea";
 import FileUpload from "@/components/ui/FileUpload";
 import { api } from "@/lib/api";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { Major } from "@/types";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export default function CreateAnnouncementPage() {
   const { user, hasRole, hasPermission, isLoading: authLoading } = useAuth();
@@ -36,20 +39,13 @@ export default function CreateAnnouncementPage() {
   const [isSaving, setIsSaving] = useState(false);
   const isSavingRef = useRef(false);
 
-  const [toast, setToast] = useState({
-    open: false,
-    title: "",
-    msg: "",
-    type: "success" as "success" | "info" | "error"
-  });
-
   // Set Header Title
   useEffect(() => {
     setHeaderTitle("Kelola Pengumuman > Tambah Pengumuman");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [allMajors, setAllMajors] = useState<any[]>([]);
+  const [allMajors, setAllMajors] = useState<Major[]>([]);
   const [isMajorsLoading, setIsMajorsLoading] = useState(true);
 
   useEffect(() => {
@@ -74,11 +70,6 @@ export default function CreateAnnouncementPage() {
     return () => { isMounted = false; };
   }, [authLoading]);
 
-
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
-    setToast({ open: true, title, msg, type });
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSavingRef.current) return;
@@ -86,20 +77,20 @@ export default function CreateAnnouncementPage() {
     setIsSaving(true);
 
     if (!title.trim()) {
-      showToast("Judul Wajib", "Silakan masukkan judul pengumuman.", "error");
+      toast.error("Silakan masukkan judul pengumuman.", "Judul Wajib");
       isSavingRef.current = false;
       setIsSaving(false);
       return;
     }
     if (!content.trim()) {
-      showToast("Isi Wajib", "Silakan masukkan isi pengumuman.", "error");
+      toast.error("Silakan masukkan isi pengumuman.", "Isi Wajib");
       isSavingRef.current = false;
       setIsSaving(false);
       return;
     }
 
     if (targetType === "specific_majors" && selectedMajorIds.length === 0) {
-      showToast("Validasi Gagal", "Silakan pilih minimal satu Jurusan Sasaran.", "error");
+      toast.error("Silakan pilih minimal satu Jurusan Sasaran.", "Validasi Gagal");
       isSavingRef.current = false;
       setIsSaving(false);
       return;
@@ -114,8 +105,8 @@ export default function CreateAnnouncementPage() {
       let finalContent = content.trim();
       if (targetType === "specific_majors" && selectedMajorIds.length > 0) {
         const selectedNames = allMajors
-          .filter((m: any) => selectedMajorIds.includes(m.id))
-          .map((m: any) => m.name)
+          .filter((m) => selectedMajorIds.includes(m.id))
+          .map((m) => m.name)
           .join(", ");
         finalContent = `${finalContent}\n\nTarget Jurusan: [${selectedNames}]`;
       } else {
@@ -149,18 +140,11 @@ export default function CreateAnnouncementPage() {
 
       sessionStorage.setItem("alert_message_success", `Informasi '${title}' berhasil diterbitkan dan notifikasi terkirim.`);
       router.push("/dashboard/announcements");
-    } catch (err: any) {
-                  isSavingRef.current = false;
-      setIsSaving(false);
-      console.error(err);
-      const validationErrors = err.response?.data?.errors;
-      const errorText = validationErrors 
-        ? Object.values(validationErrors).flat().join("\n") 
-        : (err.response?.data?.message || "Terjadi kesalahan saat menyimpan data.");
-      showToast("Gagal Menyimpan", errorText, "error");
-
+    } catch (err: unknown) {
       isSavingRef.current = false;
       setIsSaving(false);
+      console.error(err);
+      toast.error(getErrorMessage(err), "Gagal Menyimpan");
     }
   };
 
@@ -177,15 +161,6 @@ export default function CreateAnnouncementPage() {
   return (
     <PermissionGate canAccess={hasRole("Super Admin") || hasPermission("announcements:create")}>
     <div className="space-y-6 w-full animate-in fade-in duration-200">
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, open: false }))}
-        duration={2000}
-      />
-
       <SubpageHeader
         title="Buat Informasi & Lowongan PKL"
         subtitle="Posting pengumuman baru atau info lowongan DUDI untuk siswa."
@@ -244,7 +219,7 @@ export default function CreateAnnouncementPage() {
                 Pilih Jurusan Sasaran <span className="text-red-500">*</span>
               </label>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 max-h-48 overflow-y-auto border border-zinc-200 rounded-lg p-3 bg-zinc-50/50">
-                {allMajors.map((m: any) => {
+                {allMajors.map((m) => {
                   const isChecked = selectedMajorIds.includes(m.id);
                   return (
                     <div
@@ -298,7 +273,7 @@ export default function CreateAnnouncementPage() {
               accept=".jpg,.jpeg,.png,.pdf,.doc,.docx"
               onFileChange={(file) => {
                 if (file && file.size > 5 * 1024 * 1024) {
-                  showToast("Ukuran File Terlalu Besar", "Maksimal ukuran lampiran dokumen adalah 5MB.", "error");
+                  toast.error("Maksimal ukuran lampiran dokumen adalah 5MB.", "Ukuran File Terlalu Besar");
                   return;
                 }
                 setAttachmentFile(file);

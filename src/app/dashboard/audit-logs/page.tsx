@@ -7,6 +7,9 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { AuditLog, LoginHistory, PaginatedMeta } from "@/types";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 import { 
   Table, 
   TableHeader, 
@@ -46,7 +49,6 @@ export default function AuditLogsPage() {
 
   // Tab State: "audit" atau "login"
   const [activeTab, setActiveTab] = useState<"audit" | "login">("audit");
-  const [errorMsg, setErrorMsg] = useState("");
 
   // Pagination States
   const [auditPage, setAuditPage] = useState(1);
@@ -59,8 +61,8 @@ export default function AuditLogsPage() {
   const [perPage, setPerPage] = useState(10);
 
   // Detail Modal States
-  const [selectedLog, setSelectedLog] = useState<any>(null);
-  const [selectedLoginHistory, setSelectedLoginHistory] = useState<any>(null);
+  const [selectedLog, setSelectedLog] = useState<AuditLog | null>(null);
+  const [selectedLoginHistory, setSelectedLoginHistory] = useState<LoginHistory | null>(null);
 
   // Sinkronisasi judul header
   useEffect(() => {
@@ -71,15 +73,15 @@ export default function AuditLogsPage() {
   // ==========================================
   //  MANUAL FETCHING STATE
   // ==========================================
-  const [auditQueryResult, setAuditQueryResult] = useState<any>({
+  const [auditQueryResult, setAuditQueryResult] = useState<{ data: AuditLog[]; pagination: PaginatedMeta }>({
     data: [],
-    pagination: { current_page: 1, last_page: 1, total: 0, per_page: perPage }
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: perPage, from: 0, to: 0 }
   });
   const [isAuditLoading, setIsAuditLoading] = useState(true);
 
-  const [loginQueryResult, setLoginQueryResult] = useState<any>({
+  const [loginQueryResult, setLoginQueryResult] = useState<{ data: LoginHistory[]; pagination: PaginatedMeta }>({
     data: [],
-    pagination: { current_page: 1, last_page: 1, total: 0, per_page: perPage }
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: perPage, from: 0, to: 0 }
   });
   const [isLoginLoading, setIsLoginLoading] = useState(true);
 
@@ -88,7 +90,6 @@ export default function AuditLogsPage() {
     if (authLoading || activeTab !== "audit") return;
     try {
       setIsAuditLoading(true);
-      setErrorMsg("");
       const params: Record<string, unknown> = { page: auditPage, per_page: perPage };
       if (debouncedSearch.trim()) {
         const queryTerm = debouncedSearch.trim();
@@ -108,15 +109,14 @@ export default function AuditLogsPage() {
           current_page: res.data.current_page || 1,
           last_page: res.data.last_page || 1,
           total: res.data.total || 0,
-          per_page: res.data.per_page || perPage
+          per_page: res.data.per_page || 10,
+          from: res.data.from || 1,
+          to: res.data.to || res.data.total || 0
         }
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      const errorText = err.response?.data?.message || "Gagal memuat jejak audit dari server (500).";
-      setErrorMsg(
-        `${errorText} Hal ini disebabkan oleh kesalahan izin file (Permission Denied pada laravel.log) di server remote backend saat mencoba menulis log exception.`
-      );
+      toast.error(getErrorMessage(err));
     } finally {
       setIsAuditLoading(false);
     }
@@ -131,7 +131,6 @@ export default function AuditLogsPage() {
     if (authLoading || activeTab !== "login") return;
     try {
       setIsLoginLoading(true);
-      setErrorMsg("");
       const params: Record<string, unknown> = { page: loginPage, per_page: perPage };
       if (debouncedSearch.trim()) {
         params.search = debouncedSearch.trim();
@@ -140,15 +139,17 @@ export default function AuditLogsPage() {
       setLoginQueryResult({
         data: res.data.data || [],
         pagination: {
-          current_page: res.data.current_page || 1,
-          last_page: res.data.last_page || 1,
-          total: res.data.total || 0,
-          per_page: res.data.per_page || perPage
+          current_page: res.data.meta?.current_page || res.data.current_page || 1,
+          last_page: res.data.meta?.last_page || res.data.last_page || 1,
+          total: res.data.meta?.total || res.data.total || 0,
+          per_page: res.data.meta?.per_page || res.data.per_page || perPage,
+          from: res.data.meta?.from || 0,
+          to: res.data.meta?.to || 0
         }
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setErrorMsg(err.response?.data?.message || "Gagal memuat riwayat login dari server.");
+      toast.error(getErrorMessage(err));
     } finally {
       setIsLoginLoading(false);
     }
@@ -159,10 +160,10 @@ export default function AuditLogsPage() {
   }, [loginPage, perPage, debouncedSearch, activeTab, authLoading]);
 
   const logs = auditQueryResult?.data || [];
-  const auditPagination = auditQueryResult?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: perPage };
+  const auditPagination = auditQueryResult?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: perPage, from: 0, to: 0 };
 
   const loginHistories = loginQueryResult?.data || [];
-  const loginPagination = loginQueryResult?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: perPage };
+  const loginPagination = loginQueryResult?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: perPage, from: 0, to: 0 };
 
 
   const getActionBadgeClass = (action: string) => {
@@ -179,7 +180,7 @@ export default function AuditLogsPage() {
     return "bg-zinc-100 text-zinc-700 border border-zinc-200";
   };
 
-  const formatTimestamp = (dateStr: string) => {
+  const formatTimestamp = (dateStr?: string | null) => {
     if (!dateStr) return "-";
     const date = new Date(dateStr);
     return date.toLocaleString("id-ID", {
@@ -218,7 +219,6 @@ export default function AuditLogsPage() {
           onClick={() => {
             setActiveTab("audit");
             setSearchValue("");
-            setErrorMsg("");
           }}
           className="px-4 py-2 font-bold text-sm md:text-base rounded-md transition flex items-center gap-2"
         >
@@ -230,7 +230,6 @@ export default function AuditLogsPage() {
           onClick={() => {
             setActiveTab("login");
             setSearchValue("");
-            setErrorMsg("");
           }}
           className="px-4 py-2 font-bold text-sm md:text-base rounded-md transition flex items-center gap-2"
         >
@@ -294,7 +293,6 @@ export default function AuditLogsPage() {
             logs={logs}
             auditPagination={auditPagination}
             isLoading={isLoading}
-            errorMsg={errorMsg}
             setAuditPage={setAuditPage}
             formatTimestamp={formatTimestamp}
             getActionBadgeClass={getActionBadgeClass}

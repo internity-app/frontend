@@ -25,10 +25,12 @@ import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import { TablePagination } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
-import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { Announcement, PaginatedMeta } from "@/types";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export default function AnnouncementsPage() {
   const pathname = usePathname();
@@ -47,22 +49,11 @@ export default function AnnouncementsPage() {
   const [deleteId, setDeleteId] = useState<number | string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const isDeletingRef = useRef(false);
-  const [toast, setToast] = useState({
-    open: false,
-    title: "",
-    msg: "",
-    type: "success" as "success" | "info" | "error"
-  });
-
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
-    setToast({ open: true, title, msg, type });
-  };
-
   useEffect(() => {
     if (typeof window !== "undefined") {
       const msg = sessionStorage.getItem("alert_message_success");
       if (msg) {
-        showToast("Berhasil", msg, "success");
+        toast.success(msg, "Berhasil");
         sessionStorage.removeItem("alert_message_success");
       }
     }
@@ -82,9 +73,9 @@ export default function AnnouncementsPage() {
   // ==========================================
   //  MANUAL FETCHING STATE
   // ==========================================
-  const [announcementsData, setAnnouncementsData] = useState<any>({
+  const [announcementsData, setAnnouncementsData] = useState<{ data: Announcement[]; pagination: PaginatedMeta }>({
     data: [],
-    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 }
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 }
   });
   const [isQueryLoading, setIsQueryLoading] = useState(true);
 
@@ -108,8 +99,9 @@ export default function AnnouncementsPage() {
       };
 
       setAnnouncementsData({ data, pagination: meta });
-    } catch (err) {
+    } catch (err: unknown) {
       console.error(err);
+      toast.error(getErrorMessage(err));
     } finally {
       setIsQueryLoading(false);
     }
@@ -128,21 +120,11 @@ export default function AnnouncementsPage() {
     setIsDeleting(true);
     try {
       await api.delete(`/v1/school/announcements/${deleteId}`);
-      setToast({
-        open: true,
-        title: "Berhasil Dihapus",
-        msg: "Pengumuman berhasil dihapus.",
-        type: "success"
-      });
+      toast.success("Pengumuman berhasil dihapus.", "Berhasil Dihapus");
       fetchAnnouncements();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setToast({
-        open: true,
-        title: "Gagal Menghapus",
-        msg: err.response?.data?.message || "Terjadi kesalahan saat menghapus data.",
-        type: "error"
-      });
+      toast.error(getErrorMessage(err), "Gagal Menghapus");
     } finally {
       isDeletingRef.current = false;
       setIsDeleting(false);
@@ -159,15 +141,6 @@ export default function AnnouncementsPage() {
   return (
     <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, open: false }))}
-        duration={2000}
-      />
-
       <AlertModal
         isOpen={deleteId !== null}
         onClose={() => setDeleteId(null)}
@@ -258,7 +231,7 @@ export default function AnnouncementsPage() {
 
         {announcements.length > 0 ? (
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {announcements.map((item: any) => {
+            {announcements.map((item) => {
               const isVacancy = item.title.toUpperCase().includes("[LOWONGAN]") || 
                                 item.title.toUpperCase().includes("LOWONGAN") ||
                                 item.content.toLowerCase().includes("lowongan");

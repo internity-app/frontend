@@ -9,12 +9,14 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePag
 import Input from "@/components/ui/Input";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
-import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Building2, Save, X, User, RefreshCw, PlusCircle, CheckCircle2 } from "lucide-react";
 import Modal from "@/components/ui/Modal";
 import { api } from "@/lib/api";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { User as UserType, Role } from "@/types";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export default function CreateCompanyPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
@@ -41,7 +43,7 @@ export default function CreateCompanyPage() {
   const [newUserUsername, setNewUserUsername] = useState("");
   const [newUserPassword, setNewUserPassword] = useState("");
   const [newUserPhone, setNewUserPhone] = useState("");
-  const [pendingNewUser, setPendingNewUser] = useState<any>(null);
+  const [pendingNewUser, setPendingNewUser] = useState<Partial<UserType> | null>(null);
 
   
   const canRead = hasRole("Super Admin") || hasPermission("companies:read");
@@ -56,7 +58,7 @@ export default function CreateCompanyPage() {
   }, [setHeaderTitle]);
 
   // Fetch all system users
-  const [usersList, setUsersList] = useState<any[]>([]);
+  const [usersList, setUsersList] = useState<UserType[]>([]);
   const [isUsersLoading, setIsUsersLoading] = useState(true);
 
   const fetchUsers = async () => {
@@ -78,21 +80,14 @@ export default function CreateCompanyPage() {
     fetchUsers();
   }, [authLoading]);
 
-  const companyUsers = usersList.filter((u: any) => {
+  const companyUsers = usersList.filter((u: UserType) => {
     const isCompanyRole = u.roles?.some(
-      (r: any) =>
-        typeof r === "string" &&
-        ["Admin Perusahaan"].includes(r)
+      (r: Role) =>
+        r.name === "Admin Perusahaan" || r.name === "Pembimbing Industri" || r.role_type === "company"
     );
     const alreadyAssigned = !!(u.profile?.company_id || u.company_supervisor?.company_id || u.company_supervisor_id || u.company_id);
     return isCompanyRole && !alreadyAssigned;
   });
-
-  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "error" as "success" | "info" | "error" });
-
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "error") => {
-    setToast({ open: true, title, msg, type });
-  };
 
   
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -105,14 +100,14 @@ export default function CreateCompanyPage() {
     setIsSubmitting(true);
 
     if (!name.trim()) {
-      showToast("Validasi Gagal", "Nama perusahaan wajib diisi.", "info");
+      toast.error("Nama perusahaan wajib diisi.");
       isSubmittingRef.current = false;
       setIsSubmitting(false);
       return;
     }
 
     if (studentQuota < 0) {
-      showToast("Validasi Gagal", "Kuota penerimaan siswa minimal adalah 0.", "info");
+      toast.error("Kuota penerimaan siswa minimal adalah 0.");
       isSubmittingRef.current = false;
       setIsSubmitting(false);
       return;
@@ -120,7 +115,7 @@ export default function CreateCompanyPage() {
 
     // Form Validation for Company
     if (!selectedUserId) {
-      showToast("Validasi Gagal", "Silakan pilih atau buat akun Admin Perusahaan terlebih dahulu.", "info");
+      toast.error("Silakan pilih atau buat akun Admin Perusahaan terlebih dahulu.");
       isSubmittingRef.current = false;
       setIsSubmitting(false);
       return;
@@ -151,13 +146,10 @@ export default function CreateCompanyPage() {
           const rolesRes = await api.get("/v1/system/assignable-roles");
           rolesData = rolesRes.data?.data || rolesRes.data || [];
         } catch (e) {
-      isSubmittingRef.current = false;
-      setIsSubmitting(false);
-                      const fallbackRes = await api.get("/v1/system/roles");
+          const fallbackRes = await api.get("/v1/system/roles");
           rolesData = fallbackRes.data?.data || fallbackRes.data || [];
         }
-        const targetRole = rolesData.find((r: any) => r.name === "Admin Perusahaan") || 
-                           rolesData.find((r: any) => r.role_type === "company");
+        const targetRole = rolesData.find((r: Role) => r.name === "Admin Perusahaan" || r.role_type === "company");
 
         if (!targetRole) throw new Error("Role Admin Perusahaan tidak ditemukan.");
 
@@ -184,24 +176,22 @@ export default function CreateCompanyPage() {
             company_id: newCompany.id,
             position: contactPosition.trim() || "Supervisor Pusat"
           });
-        } catch (err: any) {
-      isSubmittingRef.current = false;
-      setIsSubmitting(false);
-                      console.warn("Supervisor assignment warning:", err);
+        } catch (err: unknown) {
+          console.warn("Supervisor assignment warning:", err);
         }
       }
 
       sessionStorage.setItem("alert_message_success", `Mitra perusahaan '${name.trim()}' berhasil didaftarkan!`);
       router.push("/dashboard/companies");
-    } catch (err: any) {
-      isSubmittingRef.current = false;
-      setIsSubmitting(false);
-                  console.error("Failed to create company:", err);
-      const validationErrors = err.response?.data?.errors;
+    } catch (err: unknown) {
+      console.error(err);
+      const axiosError = err as { response?: { data?: { errors?: Record<string, string[]>; message?: string } } };
+      const validationErrors = axiosError.response?.data?.errors;
       const errorText = validationErrors 
         ? Object.values(validationErrors).flat().join("\n") 
-        : (err.response?.data?.message || "Terjadi kesalahan saat menyimpan data.");
-      showToast("Gagal Registrasi", errorText, "error");
+        : (axiosError.response?.data?.message || "Terjadi kesalahan saat menyimpan data.");
+      toast.error(errorText);
+    } finally {
       isSubmittingRef.current = false;
       setIsSubmitting(false);
     }
@@ -210,7 +200,7 @@ export default function CreateCompanyPage() {
   const handleCreateNewUser = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newUserFullName || !newUserEmail || !newUserUsername || !newUserPassword) {
-      showToast("Validasi Gagal", "Lengkapi semua field wajib.", "info");
+      toast.error("Lengkapi semua field wajib.");
       return;
     }
 
@@ -219,27 +209,19 @@ export default function CreateCompanyPage() {
       username: newUserUsername.trim().toLowerCase(),
       full_name: newUserFullName.trim(),
       email: newUserEmail.trim(),
-      phone_number: newUserPhone.trim() || null,
+      phone_number: newUserPhone.trim() || undefined,
       password: newUserPassword,
     });
 
     setSelectedUserId("pending");
     setIsUserModalOpen(false);
 
-    showToast("Konfigurasi Berhasil", `Akun baru '${newUserFullName.trim()}' dikonfigurasi. Akun ini akan dibuat secara otomatis setelah mitra perusahaan didaftarkan.`, "success");
+    toast.success(`Akun baru '${newUserFullName.trim()}' dikonfigurasi. Akun ini akan dibuat secara otomatis setelah mitra perusahaan didaftarkan.`);
   };
 
   return (
     <PermissionGate canAccess={canCreate}>
     <div className="space-y-6 w-full animate-in fade-in duration-200">
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast((prev) => ({ ...prev, open: false }))}
-      />
-      
       
       <SubpageHeader
         title="Registrasi Kemitraan Baru"
@@ -368,7 +350,7 @@ export default function CreateCompanyPage() {
                   options={[
                     { value: "", label: "-- Pilih Akun Terdaftar --" },
                     ...(selectedUserId === "pending" && pendingNewUser ? [{ value: "pending", label: `[Akun Baru] ${pendingNewUser.full_name} (${pendingNewUser.username})` }] : []),
-                    ...companyUsers.map((u: any) => ({ value: String(u.id), label: `${u.full_name} (${u.email || u.username})` }))
+                    ...companyUsers.map((u: UserType) => ({ value: String(u.id), label: `${u.full_name} (${u.email || u.username})` }))
                   ]}
                 />
                 <p className="text-xs text-zinc-500 leading-normal">

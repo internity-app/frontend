@@ -2,11 +2,12 @@ import Modal from "@/components/ui/Modal";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { UserCheck } from "lucide-react";
+import { LoginHistory } from "@/types";
 
 interface LoginHistoryDetailModalProps {
-  selectedLoginHistory: any;
-  setSelectedLoginHistory: (history: any) => void;
-  formatTimestamp: (dateStr: string) => string;
+  selectedLoginHistory: LoginHistory | null;
+  setSelectedLoginHistory: (history: LoginHistory | null) => void;
+  formatTimestamp: (dateStr?: string | null) => string;
 }
 
 export default function LoginHistoryDetailModal({

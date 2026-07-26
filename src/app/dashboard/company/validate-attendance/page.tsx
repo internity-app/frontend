@@ -8,7 +8,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { api } from "@/lib/api";
 import { Student, Attendance, InternshipPlacement } from "@/types";
 import PageHeader from "@/components/ui/PageHeader";
-import Toast from "@/components/ui/Toast";
+import { toast } from "@/lib/toast";
 import SearchInput from "@/components/ui/SearchInput";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -55,8 +55,7 @@ export default function ValidateAttendancePage() {
     searchQuery, setSearchQuery,
     currentPage, setCurrentPage,
     itemsPerPage,
-    toast, setToast,
-    showToast,
+
     selectedAttendance, setSelectedAttendance,
     notes, setNotes,
     isOvertime, setIsOvertime,
@@ -220,13 +219,13 @@ export default function ValidateAttendancePage() {
         is_overtime: isOvertime,
         notes: notes.trim() || undefined
       });
-      showToast("Kehadiran Diverifikasi", "Status absensi berhasil diperbarui.", "success");
+      toast.success("Status absensi berhasil diperbarui.");
       setIsVerifyModalOpen(false);
       setSelectedAttendance(null);
       fetchAttendances();
     } catch (err: any) {
       console.error(err);
-      showToast("Gagal Memvalidasi", err.response?.data?.message || "Terjadi kesalahan saat memproses.", "error");
+      toast.error(err.response?.data?.message || "Terjadi kesalahan saat memproses.");
     } finally {
       isSubmitPendingRef.current = false;
       setIsSubmitPending(false);
@@ -253,16 +252,12 @@ export default function ValidateAttendancePage() {
         notes: notes.trim() || undefined
       });
       
-      showToast(
-        "Force Check-Out Berhasil",
-        `Berhasil mengisi waktu checkout siswa pukul ${forceCheckoutTime}.`,
-        "success"
-      );
+      toast.success(`Berhasil mengisi waktu checkout siswa pukul ${forceCheckoutTime}.`);
       setIsForceCheckoutOpen(false);
       setSelectedAttendance(null);
       fetchAttendances();
     } catch (err: any) {
-      showToast("Gagal Memproses", err.response?.data?.message || "Terjadi kesalahan.", "error");
+      toast.error(err.response?.data?.message || "Terjadi kesalahan.");
     } finally {
       isSubmitPendingRef.current = false;
       setIsSubmitPending(false);
@@ -285,14 +280,14 @@ export default function ValidateAttendancePage() {
         student_id: Number(selectedStudentForManual.id),
         date: selectedDate
       });
-      showToast("Absensi Manual Berhasil", `Kehadiran manual untuk ${selectedStudentForManual.user?.full_name || "Siswa"} berhasil disimpan dan disetujui otomatis.`, "success");
+      toast.success(`Kehadiran manual untuk ${selectedStudentForManual.user?.full_name || "Siswa"} berhasil disimpan dan disetujui otomatis.`);
       setIsManualAbsenOpen(false);
       setSelectedStudentForManual(null);
       fetchAttendances();
     } catch (err: any) {
       console.error(err);
       const errMsg = err.response?.data?.message || err.message || "Gagal menyimpan absensi manual.";
-      showToast("Gagal Memproses", errMsg, "error");
+      toast.error(errMsg);
     } finally {
       setIsStoringManual(false);
     }
@@ -357,14 +352,7 @@ export default function ValidateAttendancePage() {
   return (
     <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, open: false }))}
-        duration={4000}
-      />
+
 
       <PageHeader
         title="Validasi Presensi & Lembur Siswa"

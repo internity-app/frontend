@@ -6,7 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { api } from "@/lib/api";
 import PageHeader from "@/components/ui/PageHeader";
-import Toast from "@/components/ui/Toast";
+import { toast } from "@/lib/toast";
 import Select from "@/components/ui/Select";
 import Input from "@/components/ui/Input";
 import SearchInput from "@/components/ui/SearchInput";
@@ -63,13 +63,7 @@ export default function CompanyCertificatesPage() {
   // Drag and drop visual state
   const [isDragging, setIsDragging] = useState(false);
 
-  // Toast Alert State
-  const [toast, setToast] = useState<{ isOpen: boolean; title: string; message: string; type: "success" | "error" }>({
-    isOpen: false,
-    title: "",
-    message: "",
-    type: "success"
-  });
+
 
   const [isUploadPending, setIsUploadPending] = useState(false);
   const [isDeletePending, setIsDeletePending] = useState(false);
@@ -79,10 +73,10 @@ export default function CompanyCertificatesPage() {
   // ==========================================
   //  MANUAL FETCHING STATE
   // ==========================================
-  const [placementsRes, setPlacementsRes] = useState<any>({ data: [] });
+  const [placementsRes, setPlacementsRes] = useState<Record<string, any>>({ data: [] });
   const [isLoadingPlacements, setIsLoadingPlacements] = useState(true);
 
-  const [certsRes, setCertsRes] = useState<any>({ data: [] });
+  const [certsRes, setCertsRes] = useState<Record<string, any>>({ data: [] });
   const [isLoadingCerts, setIsLoadingCerts] = useState(true);
 
   // 1. Placements list
@@ -113,7 +107,7 @@ export default function CompanyCertificatesPage() {
       
       const certs = res.data?.data?.data || res.data?.data || [];
       
-      const certsWithPlacements = await Promise.all(certs.map(async (c: any) => {
+      const certsWithPlacements = await Promise.all(certs.map(async (c: Record<string, any>) => {
         try {
           const placementRes = await api.get(`/v1/school/placements/${c.internship_placement_id}`);
           const pData = placementRes.data?.data || placementRes.data;
@@ -170,21 +164,11 @@ export default function CompanyCertificatesPage() {
     const file = e.dataTransfer.files?.[0];
     if (file) {
       if (file.type !== "application/pdf") {
-        setToast({
-          isOpen: true,
-          title: "Format Salah",
-          message: "Berkas sertifikat harus berupa file PDF.",
-          type: "error"
-        });
+        toast.error("Berkas sertifikat harus berupa file PDF.");
         return;
       }
       if (file.size > 5 * 1024 * 1024) {
-        setToast({
-          isOpen: true,
-          title: "Ukuran Terlalu Besar",
-          message: "Ukuran berkas tidak boleh melebihi 5 MB.",
-          type: "error"
-        });
+        toast.error("Ukuran berkas tidak boleh melebihi 5 MB.");
         return;
       }
       setSelectedFile(file);
@@ -195,21 +179,11 @@ export default function CompanyCertificatesPage() {
     const file = e.target.files?.[0];
     if (file) {
       if (file.type !== "application/pdf") {
-        setToast({
-          isOpen: true,
-          title: "Format Salah",
-          message: "Berkas sertifikat harus berupa file PDF.",
-          type: "error"
-        });
+        toast.error("Berkas sertifikat harus berupa file PDF.");
         return;
       }
       if (file.size > 5 * 1024 * 1024) {
-        setToast({
-          isOpen: true,
-          title: "Ukuran Terlalu Besar",
-          message: "Ukuran berkas tidak boleh melebihi 5 MB.",
-          type: "error"
-        });
+        toast.error("Ukuran berkas tidak boleh melebihi 5 MB.");
         return;
       }
       setSelectedFile(file);
@@ -223,12 +197,7 @@ export default function CompanyCertificatesPage() {
     setIsUploadPending(true);
 
     if (!selectedPlacementId || !selectedFile) {
-      setToast({
-        isOpen: true,
-        title: "Validasi Gagal",
-        message: "Silakan pilih siswa dan unggah berkas PDF sertifikat industri.",
-        type: "error"
-      });
+      toast.error("Silakan pilih siswa dan unggah berkas PDF sertifikat industri.");
       isUploadPendingRef.current = false;
       setIsUploadPending(false);
       return;
@@ -245,23 +214,13 @@ export default function CompanyCertificatesPage() {
         headers: { "Content-Type": "multipart/form-data" }
       });
 
-      setToast({
-        isOpen: true,
-        title: "Berhasil Diunggah",
-        message: "Sertifikat industri berhasil diunggah dan disimpan.",
-        type: "success"
-      });
+      toast.success("Sertifikat industri berhasil diunggah dan disimpan.");
 
       handleResetForm();
       fetchCertificates();
     } catch (err: any) {
       const errMsg = err?.response?.data?.message || err?.message || "Gagal mengunggah sertifikat.";
-      setToast({
-        isOpen: true,
-        title: "Gagal Mengunggah",
-        message: errMsg,
-        type: "error"
-      });
+      toast.error(errMsg);
     } finally {
       isUploadPendingRef.current = false;
       setIsUploadPending(false);
@@ -285,11 +244,11 @@ export default function CompanyCertificatesPage() {
         setIsDeletePending(true);
         try {
           await api.delete(`/v1/company/certificates/${targetId}`);
-          setToast({ isOpen: true, title: "Berhasil Dihapus", message: "Sertifikat industri berhasil dihapus dari sistem.", type: "success" });
+          toast.success("Sertifikat industri berhasil dihapus dari sistem.");
           fetchCertificates();
         } catch (err: any) {
           const errMsg = err?.response?.data?.message || err?.message || "Gagal menghapus sertifikat.";
-          setToast({ isOpen: true, title: "Gagal Menghapus", message: errMsg, type: "error" });
+          toast.error(errMsg);
         } finally {
           isDeletePendingRef.current = false;
           setIsDeletePending(false);
@@ -301,13 +260,7 @@ export default function CompanyCertificatesPage() {
   return (
     <PermissionGate canAccess={canRead}>
     <div className="w-full space-y-6">
-      <Toast
-        isOpen={toast.isOpen}
-        title={toast.title}
-        message={toast.message}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, isOpen: false }))}
-      />
+
       <AlertModal
         isOpen={alertConfig.isOpen}
         onClose={closeAlert}
@@ -362,7 +315,7 @@ export default function CompanyCertificatesPage() {
                     onChange={(e) => setSelectedPlacementId(e.target.value ? Number(e.target.value) : "")}
                     options={[
                       { value: "", label: "-- Pilih Siswa Magang --" },
-                      ...placements.map((p: any) => ({
+                      ...placements.map((p: Record<string, any>) => ({
                         value: p.id.toString(),
                         label: `${p.student?.full_name} (${p.student?.student_number})`
                       }))
@@ -519,7 +472,7 @@ export default function CompanyCertificatesPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {certificates.map((cert: any) => {
+                  {certificates.map((cert: Record<string, any>) => {
                     return (
                     <TableRow key={cert.id}>
                       <TableCell>

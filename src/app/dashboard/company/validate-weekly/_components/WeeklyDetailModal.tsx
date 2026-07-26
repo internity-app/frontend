@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { X, Calendar, ClipboardCheck, Clock, CheckCircle2, User, AlertCircle, FileText, MapPin, RefreshCw } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { api } from "@/lib/api";
+import { toast } from "@/lib/toast";
 
 interface WeeklyDetailModalProps {
   isOpen: boolean;
@@ -13,7 +14,6 @@ interface WeeklyDetailModalProps {
   getStatusBadge: (status: string) => React.ReactNode;
   canValidate: boolean;
   handleOpenVerify: (app: any) => void;
-  showToast: (title: string, msg: string, type: any) => void;
 }
 
 export function WeeklyDetailModal({
@@ -23,8 +23,7 @@ export function WeeklyDetailModal({
   getWeekDateRange,
   getStatusBadge,
   canValidate,
-  handleOpenVerify,
-  showToast,
+  handleOpenVerify
 }: WeeklyDetailModalProps) {
   const [reports, setReports] = useState<any[]>([]);
   const [attendances, setAttendances] = useState<any[]>([]);
@@ -58,7 +57,7 @@ export function WeeklyDetailModal({
       setAttendances(attendancesRes.data?.data || attendancesRes.data || []);
     } catch (err: any) {
       console.error(err);
-      showToast("Gagal Memuat", "Terjadi kesalahan saat memuat detail jurnal/kehadiran mingguan.", "error");
+      toast.error("Terjadi kesalahan saat memuat detail jurnal/kehadiran mingguan.");
     } finally {
       setLoading(false);
     }

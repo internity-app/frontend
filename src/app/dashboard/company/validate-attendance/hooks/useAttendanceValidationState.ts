@@ -10,12 +10,7 @@ export function useAttendanceValidationState() {
   const [itemsPerPage] = useState<number>(15);
 
   // Modals & States
-  const [toast, setToast] = useState({ 
-    open: false, 
-    title: "", 
-    msg: "", 
-    type: "success" as "success" | "info" | "error" 
-  });
+
   const [selectedAttendance, setSelectedAttendance] = useState<any>(null);
   const [notes, setNotes] = useState<string>("");
   const [isOvertime, setIsOvertime] = useState<boolean>(false);
@@ -31,17 +26,13 @@ export function useAttendanceValidationState() {
   const [selectedStudentForManual, setSelectedStudentForManual] = useState<any>(null);
   const [isStoringManual, setIsStoringManual] = useState<boolean>(false);
 
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
-    setToast({ open: true, title, msg, type });
-  };
 
   return {
     selectedDate, setSelectedDate,
     searchQuery, setSearchQuery,
     currentPage, setCurrentPage,
     itemsPerPage,
-    toast, setToast,
-    showToast,
+
     selectedAttendance, setSelectedAttendance,
     notes, setNotes,
     isOvertime, setIsOvertime,

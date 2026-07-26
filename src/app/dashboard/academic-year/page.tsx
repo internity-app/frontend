@@ -12,7 +12,6 @@ import { AcademicYearFormModal } from "./_components/AcademicYearFormModal";
 import { AcademicDetailModal } from "./_components/AcademicDetailModal";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
-import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
@@ -41,6 +40,9 @@ import {
   X,
   Eye
 } from "lucide-react";
+import { AcademicYear, InternshipPeriod, PaginatedMeta } from "@/types";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export default function AcademicYearPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
@@ -51,7 +53,7 @@ export default function AcademicYearPage() {
   const [activeTab, setActiveTab] = useState<"year" | "period">("year");
 
   // Detail Modal State
-  const [selectedDetail, setSelectedDetail] = useState<{ type: "year" | "period"; data: any } | null>(null);
+  const [selectedDetail, setSelectedDetail] = useState<{ type: "year"; data: AcademicYear } | { type: "period"; data: InternshipPeriod } | null>(null);
 
   // ==========================================
   //  Tahun Ajaran Page & Filter States
@@ -62,7 +64,7 @@ export default function AcademicYearPage() {
 
   // Modal States untuk Tahun Ajaran
   const [isYearModalOpen, setIsYearModalOpen] = useState(false);
-  const [selectedYearForEdit, setSelectedYearForEdit] = useState<any>(null);
+  const [selectedYearForEdit, setSelectedYearForEdit] = useState<AcademicYear | null>(null);
 
   // ==========================================
   //  Periode PKL Page & Filter States
@@ -70,15 +72,6 @@ export default function AcademicYearPage() {
   const [periodsPage, setPeriodsPage] = useState(1);
   const [periodsSearch, setPeriodsSearch] = useState("");
   const periodsDebouncedSearch = useDebounce(periodsSearch, 400);
-
-  // General States
-  const [errorMsg, setErrorMsg] = useState("");
-  const [toast, setToast] = useState({ 
-    open: false, 
-    title: "", 
-    msg: "", 
-    type: "success" as "success" | "info" | "error" 
-  });
 
   const [alertConfig, setAlertConfig] = useState({
     isOpen: false,
@@ -112,37 +105,33 @@ export default function AcademicYearPage() {
     if (typeof window !== "undefined") {
       const msg = sessionStorage.getItem("alert_message_success");
       if (msg) {
-        showToast("Berhasil", msg, "success");
+        toast.success(msg, "Berhasil");
         sessionStorage.removeItem("alert_message_success");
       }
     }
   }, []);
 
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
-    setToast({ open: true, title, msg, type });
-  };
-
   const closeAlert = () => {
-    setAlertConfig((prev: any) => ({ ...prev, isOpen: false }));
+    setAlertConfig(prev => ({ ...prev, isOpen: false }));
   };
 
   // ==========================================
   //  MANUAL FETCHING STATE
   // ==========================================
-  const [yearsResult, setYearsResult] = useState<any>({
+  const [yearsResult, setYearsResult] = useState<{ data: AcademicYear[]; pagination: PaginatedMeta }>({
     data: [],
-    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 }
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 }
   });
   const [isYearsLoading, setIsYearsLoading] = useState(true);
 
-  const [periodsResult, setPeriodsResult] = useState<any>({
+  const [periodsResult, setPeriodsResult] = useState<{ data: InternshipPeriod[]; pagination: PaginatedMeta }>({
     data: [],
-    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 }
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 }
   });
   const [isPeriodsLoading, setIsPeriodsLoading] = useState(true);
 
-  const [allYears, setAllYears] = useState<any[]>([]);
-  const [allPeriods, setAllPeriods] = useState<any[]>([]);
+  const [allYears, setAllYears] = useState<AcademicYear[]>([]);
+  const [allPeriods, setAllPeriods] = useState<InternshipPeriod[]>([]);
 
   const fetchYearsMetadata = async () => {
     try {
@@ -174,14 +163,17 @@ export default function AcademicYearPage() {
       setYearsResult({
         data: res.data?.data || [],
         pagination: {
-          current_page: res.data?.current_page || 1,
-          last_page: res.data?.last_page || 1,
-          total: res.data?.total || 0,
-          per_page: res.data?.per_page || 10
+          current_page: res.data?.meta?.current_page || res.data?.current_page || 1,
+          last_page: res.data?.meta?.last_page || res.data?.last_page || 1,
+          total: res.data?.meta?.total || res.data?.total || 0,
+          per_page: res.data?.meta?.per_page || res.data?.per_page || 10,
+          from: res.data?.meta?.from || 0,
+          to: res.data?.meta?.to || 0
         }
       });
-    } catch (err) {
+    } catch (err: unknown) {
       console.error("Gagal mengambil tahun ajaran:", err);
+      toast.error(getErrorMessage(err));
     } finally {
       setIsYearsLoading(false);
     }
@@ -199,14 +191,17 @@ export default function AcademicYearPage() {
       setPeriodsResult({
         data: res.data?.data || [],
         pagination: {
-          current_page: res.data?.current_page || 1,
-          last_page: res.data?.last_page || 1,
-          total: res.data?.total || 0,
-          per_page: res.data?.per_page || 10
+          current_page: res.data?.meta?.current_page || res.data?.current_page || 1,
+          last_page: res.data?.meta?.last_page || res.data?.last_page || 1,
+          total: res.data?.meta?.total || res.data?.total || 0,
+          per_page: res.data?.meta?.per_page || res.data?.per_page || 10,
+          from: res.data?.meta?.from || 0,
+          to: res.data?.meta?.to || 0
         }
       });
-    } catch (err) {
+    } catch (err: unknown) {
       console.error("Gagal mengambil periode:", err);
+      toast.error(getErrorMessage(err));
     } finally {
       setIsPeriodsLoading(false);
     }
@@ -230,7 +225,7 @@ export default function AcademicYearPage() {
     setIsYearModalOpen(true);
   };
 
-  const handleOpenYearEdit = (year: any) => {
+  const handleOpenYearEdit = (year: AcademicYear) => {
     setSelectedYearForEdit(year);
     setIsYearModalOpen(true);
   };
@@ -240,7 +235,7 @@ export default function AcademicYearPage() {
   const isDeletingYearRef = useRef(false);
   const isDeletingPeriodRef = useRef(false);
 
-  const handleDeleteYearClick = (year: any) => {
+  const handleDeleteYearClick = (year: AcademicYear) => {
     setAlertConfig({
       isOpen: true,
       title: "Hapus Tahun Ajaran",
@@ -252,12 +247,12 @@ export default function AcademicYearPage() {
         setIsDeletingYear(true);
         try {
           await api.delete(`/v1/school/academic-years/${year.id}`);
-          showToast("Tahun Ajaran Hapus", `Tahun ajaran '${year.name}' berhasil dihapus.`, "success");
+          toast.success(`Tahun ajaran '${year.name}' berhasil dihapus.`, "Tahun Ajaran Dihapus");
           fetchYears();
           fetchYearsMetadata();
-        } catch (err: any) {
+        } catch (err: unknown) {
           console.error("Gagal menghapus tahun ajaran:", err);
-          showToast("Gagal Menghapus", err.response?.data?.message || "Terjadi kesalahan saat menghapus data.", "error");
+          toast.error(getErrorMessage(err), "Gagal Menghapus");
         } finally {
           isDeletingYearRef.current = false;
           setIsDeletingYear(false);
@@ -267,7 +262,7 @@ export default function AcademicYearPage() {
     });
   };
 
-  const handleDeletePeriodClick = (period: any) => {
+  const handleDeletePeriodClick = (period: InternshipPeriod) => {
     setAlertConfig({
       isOpen: true,
       title: "Hapus Periode PKL",
@@ -279,12 +274,12 @@ export default function AcademicYearPage() {
         setIsDeletingPeriod(true);
         try {
           await api.delete(`/v1/school/internship-periods/${period.id}`);
-          showToast("Periode PKL Dihapus", `Periode PKL '${period.name}' berhasil dihapus.`, "success");
+          toast.success(`Periode PKL '${period.name}' berhasil dihapus.`, "Periode PKL Dihapus");
           fetchPeriods();
           fetchPeriodsMetadata();
-        } catch (err: any) {
+        } catch (err: unknown) {
           console.error("Gagal menghapus periode PKL:", err);
-          showToast("Gagal Menghapus", err.response?.data?.message || "Terjadi kesalahan saat menghapus data.", "error");
+          toast.error(getErrorMessage(err), "Gagal Menghapus");
         } finally {
           isDeletingPeriodRef.current = false;
           setIsDeletingPeriod(false);
@@ -308,8 +303,8 @@ export default function AcademicYearPage() {
   const hasWriteAccess = hasRole("Super Admin") || hasPermission("academic-years:create");
 
   // Perhitungan dinamis dari data cache utuh (allYears & allPeriods)
-  const activeYearName = allYears.find((y: any) => y.is_active)?.name || "-";
-  const activePeriodName = allPeriods.find((p: any) => p.is_active)?.name || "-";
+  const activeYearName = allYears.find((y: AcademicYear) => y.is_active)?.name || "-";
+  const activePeriodName = allPeriods.find((p: InternshipPeriod) => p.is_active)?.name || "-";
   const totalYears = allYears.length;
 
   const academicYears = yearsResult.data;
@@ -322,15 +317,6 @@ export default function AcademicYearPage() {
     <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
       
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, open: false }))}
-        duration={2000}
-      />
-
       <AlertModal
         isOpen={alertConfig.isOpen}
         title={alertConfig.title}
@@ -372,7 +358,6 @@ export default function AcademicYearPage() {
           className="flex-1 py-2 text-sm md:text-base font-bold rounded-md flex items-center justify-center gap-2"
           onClick={() => {
             setActiveTab("year");
-            setErrorMsg("");
           }}
         >
           <Calendar size={16} />
@@ -383,20 +368,12 @@ export default function AcademicYearPage() {
           className="flex-1 py-2 text-sm md:text-base font-bold rounded-md flex items-center justify-center gap-2"
           onClick={() => {
             setActiveTab("period");
-            setErrorMsg("");
           }}
         >
           <Clock size={16} />
           2. Periode PKL
         </Button>
       </div>
-
-      {errorMsg && (
-        <div className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 p-3.5 text-sm font-semibold text-red-700">
-          <Info className="shrink-0 mt-0.5" size={16} />
-          <span>{errorMsg}</span>
-        </div>
-      )}
 
       {/* ========================================================
           TAB 1: TAHUN AJARAN LIST
@@ -460,7 +437,7 @@ export default function AcademicYearPage() {
                       </TableCell>
                     </TableRow>
                   ) : (
-                    academicYears.map((year: any, index: number) => {
+                    academicYears.map((year, index: number) => {
                       const rowNumber = index + 1 + (yearsPagination.current_page - 1) * yearsPagination.per_page;
                       return (
                         <TableRow key={year.id}>
@@ -597,7 +574,7 @@ export default function AcademicYearPage() {
                       </TableCell>
                     </TableRow>
                   ) : (
-                    internshipPeriods.map((period: any, index: number) => {
+                    internshipPeriods.map((period, index: number) => {
                       const rowNumber = index + 1 + (periodsPagination.current_page - 1) * periodsPagination.per_page;
                       return (
                         <TableRow key={period.id}>
@@ -684,7 +661,6 @@ export default function AcademicYearPage() {
           fetchYears();
           fetchYearsMetadata();
         }}
-        showToast={showToast}
       />
 
       <AcademicDetailModal

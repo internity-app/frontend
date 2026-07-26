@@ -27,7 +27,7 @@ import Input from "@/components/ui/Input";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
 import Badge from "@/components/ui/Badge";
-import Toast from "@/components/ui/Toast";
+import { Announcement, PaginatedMeta, FileEntry } from "@/types";
 
 export default function ViewAnnouncementsPage() {
   const pathname = usePathname();
@@ -43,7 +43,7 @@ export default function ViewAnnouncementsPage() {
   const [page, setPage] = useState(1);
 
   // Detail Modal State
-  const [selectedAnnouncement, setSelectedAnnouncement] = useState<any>(null);
+  const [selectedAnnouncement, setSelectedAnnouncement] = useState<Announcement | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
 
   // Set Header Title
@@ -53,9 +53,9 @@ export default function ViewAnnouncementsPage() {
   }, [setHeaderTitle]);
 
   // Fetch Announcements via manual useEffect
-  const [announcementsData, setAnnouncementsData] = useState<any>({
+  const [announcementsData, setAnnouncementsData] = useState<{ data: Announcement[]; pagination: PaginatedMeta }>({
     data: [],
-    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 }
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 }
   });
   const [isQueryLoading, setIsQueryLoading] = useState(true);
 
@@ -74,7 +74,7 @@ export default function ViewAnnouncementsPage() {
         if (isMounted) {
           setAnnouncementsData({
             data: res.data?.data?.data || res.data?.data || [],
-            pagination: res.data?.data || res.data || { current_page: 1, last_page: 1, total: 0, per_page: 10 }
+            pagination: res.data?.data || res.data || { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 }
           });
         }
       } catch (err) {
@@ -89,7 +89,7 @@ export default function ViewAnnouncementsPage() {
   }, [page, filterType, debouncedSearch, authLoading]);
 
   const announcements = announcementsData?.data || [];
-  const pagination = announcementsData?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: 10 };
+  const pagination = announcementsData?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 };
 
   const handlePageChange = (newPage: number) => {
     if (newPage >= 1 && newPage <= pagination.last_page) {
@@ -97,7 +97,7 @@ export default function ViewAnnouncementsPage() {
     }
   };
 
-  const handleOpenDetail = (item: any) => {
+  const handleOpenDetail = (item: Announcement) => {
     setSelectedAnnouncement(item);
     setIsDetailOpen(true);
   };
@@ -161,7 +161,7 @@ export default function ViewAnnouncementsPage() {
 
         {announcements.length > 0 ? (
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {announcements.map((item: any) => {
+            {announcements.map((item) => {
               const isVacancy = item.title.toUpperCase().includes("[LOWONGAN]") || 
                                 item.title.toUpperCase().includes("LOWONGAN") ||
                                 item.content.toLowerCase().includes("lowongan");
@@ -297,10 +297,10 @@ export default function ViewAnnouncementsPage() {
               <div className="border-t border-zinc-200 pt-4 space-y-2">
                 <span className="text-sm font-bold text-zinc-900 block">Lampiran Dokumen:</span>
                 <div className="space-y-1.5">
-                  {selectedAnnouncement.attachments.map((file: any) => (
+                  {selectedAnnouncement.attachments.map((file) => (
                     <a
                       key={file.id}
-                      href={file.file_url}
+                      href={file.file_url || file.file_path}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center gap-2 p-2 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 transition text-sm text-zinc-700 font-semibold"

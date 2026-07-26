@@ -15,8 +15,9 @@ import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import Select from "@/components/ui/Select";
-import Toast from "@/components/ui/Toast";
 import SearchInput from "@/components/ui/SearchInput";
+import { toast } from "@/lib/toast";
+import { PaginatedMeta } from "@/types";
 import { 
   Table, 
   TableHeader, 
@@ -67,14 +68,9 @@ export default function ValidateWeeklyPage() {
   const [currentPage, setCurrentPage] = useState(1);
 
   // Modal States
-  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "success" as "success" | "info" | "error" });
   const [selectedApproval, setSelectedApproval] = useState<any>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
-
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
-    setToast({ open: true, title, msg, type });
-  };
 
   // Set Header Title
   useEffect(() => {
@@ -97,9 +93,9 @@ export default function ValidateWeeklyPage() {
   const [companyPlacements, setCompanyPlacements] = useState<any[]>([]);
   const [isPlacementsLoading, setIsPlacementsLoading] = useState(true);
 
-  const [approvalsData, setApprovalsData] = useState<any>({
+  const [approvalsData, setApprovalsData] = useState<{ data: any[], meta: PaginatedMeta }>({
     data: [],
-    meta: { current_page: 1, last_page: 1, total: 0, per_page: 10 }
+    meta: { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 }
   });
   const [isApprovalsLoading, setIsApprovalsLoading] = useState(true);
 
@@ -157,7 +153,7 @@ export default function ValidateWeeklyPage() {
       
       const responseData = res.data?.data || res.data || {};
       const data = responseData.data || [];
-      const meta = responseData.meta || { current_page: 1, last_page: 1, total: 0, per_page: 10 };
+      const meta = responseData.meta || { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 };
       setApprovalsData({ data, meta });
     } catch (err) {
       console.error(err);
@@ -265,14 +261,6 @@ export default function ValidateWeeklyPage() {
     <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
       
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, open: false }))}
-        duration={4000}
-      />
       <PageHeader
         title="Persetujuan Jurnal Mingguan Siswa"
         subtitle="Evaluasi dan berikan persetujuan ganda (sekolah & industri) beserta paraf digital terhadap laporan mingguan prakerin siswa."
@@ -478,7 +466,6 @@ export default function ValidateWeeklyPage() {
         getStatusBadge={getStatusBadge}
         canValidate={canValidate}
         handleOpenVerify={handleOpenVerify}
-        showToast={showToast}
       />
       
       <WeeklyVerifyModal
@@ -487,7 +474,6 @@ export default function ValidateWeeklyPage() {
         selectedApproval={selectedApproval}
         getWeekDateRange={getWeekDateRange}
         onSuccess={fetchWeeklyApprovals}
-        showToast={showToast}
       />
 
     </div>

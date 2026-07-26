@@ -6,19 +6,21 @@ import Select from "@/components/ui/Select";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 
+import { InternshipPlacement, WorkSchedule } from "@/types";
+
 interface StudentOverrideModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (e: React.FormEvent) => void;
   selectedPlacementId: string;
   setSelectedPlacementId: (val: string) => void;
-  activePlacements: any[];
-  selectedPlacement: any;
+  activePlacements: InternshipPlacement[];
+  selectedPlacement: InternshipPlacement | undefined;
   scheduleDate: string;
   setScheduleDate: (val: string) => void;
   selectedWorkScheduleId: string;
   setSelectedWorkScheduleId: (val: string) => void;
-  workSchedules: any[];
+  workSchedules: WorkSchedule[];
   notes: string;
   setNotes: (val: string) => void;
   isSavingOverride: boolean;
@@ -67,8 +69,8 @@ export default function StudentOverrideModal({
             onChange={(e) => setSelectedPlacementId(e.target.value)}
             options={[
               { value: "", label: "-- Pilih Siswa --" },
-              ...activePlacements.map((alloc: any) => ({
-                value: alloc.id.toString(),
+              ...activePlacements.map((alloc: InternshipPlacement) => ({
+                value: String(alloc.id),
                 label: `${alloc.student?.full_name} (${alloc.company_branch?.name || "Cabang"})`
               }))
             ]}
@@ -90,8 +92,8 @@ export default function StudentOverrideModal({
           onChange={(e) => setSelectedWorkScheduleId(e.target.value)}
           options={[
             { value: "", label: "-- Pilih Shift Kerja --" },
-            ...workSchedules.map((schedule: any) => ({
-              value: schedule.id.toString(),
+            ...workSchedules.map((schedule: WorkSchedule) => ({
+              value: String(schedule.id),
               label: `${schedule.name} (${schedule.check_in_start} - ${schedule.check_out_end})`
             }))
           ]}

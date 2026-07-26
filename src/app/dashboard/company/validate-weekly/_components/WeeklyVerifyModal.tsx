@@ -5,6 +5,7 @@ import { X, CheckCircle2, ShieldCheck, PenTool, AlertTriangle, Loader2 } from "l
 import Button from "@/components/ui/Button";
 import SignaturePad from "@/components/ui/SignaturePad";
 import { api } from "@/lib/api";
+import { toast } from "@/lib/toast";
 
 interface WeeklyVerifyModalProps {
   isOpen: boolean;
@@ -12,7 +13,6 @@ interface WeeklyVerifyModalProps {
   selectedApproval: any;
   getWeekDateRange: (placement: any, weekNumber: number) => { text: string; start: string; end: string };
   onSuccess: () => void;
-  showToast: (title: string, msg: string, type: any) => void;
 }
 
 export function WeeklyVerifyModal({
@@ -20,8 +20,7 @@ export function WeeklyVerifyModal({
   onClose,
   selectedApproval,
   getWeekDateRange,
-  onSuccess,
-  showToast,
+  onSuccess
 }: WeeklyVerifyModalProps) {
   const [useMasterSignature, setUseMasterSignature] = useState(true);
   const [signatureFile, setSignatureFile] = useState<File | null>(null);
@@ -43,7 +42,7 @@ export function WeeklyVerifyModal({
 
       if (!useMasterSignature) {
         if (!signatureFile) {
-          showToast("Peringatan", "Silakan klik 'Simpan Tanda Tangan' pada Pad terlebih dahulu untuk merekam paraf.", "error");
+          toast.error("Silakan klik 'Simpan Tanda Tangan' pada Pad terlebih dahulu untuk merekam paraf.");
           isSubmittingRef.current = false;
           setIsSubmitting(false);
           return;
@@ -63,13 +62,13 @@ export function WeeklyVerifyModal({
         await api.post(`/v1/student/weekly-approvals/${selectedApproval.id}/sign`, {});
       }
 
-      showToast("Berhasil", "Laporan mingguan berhasil ditandatangani dan disetujui.", "success");
+      toast.success("Laporan mingguan berhasil ditandatangani dan disetujui.");
       onSuccess();
       onClose();
     } catch (err: any) {
       console.error(err);
       const msg = err.response?.data?.message || "Terjadi kesalahan saat menandatangani laporan mingguan.";
-      showToast("Gagal", msg, "error");
+      toast.error(msg);
     } finally {
       isSubmittingRef.current = false;
       setIsSubmitting(false);
@@ -140,7 +139,7 @@ export function WeeklyVerifyModal({
                   onSave={(blob) => {
                     const file = new File([blob], "signature.png", { type: "image/png" });
                     setSignatureFile(file);
-                    showToast("Berhasil", "Paraf berhasil direkam. Silakan klik 'Setujui & Paraf' di bawah.", "success");
+                    toast.success("Paraf berhasil direkam. Silakan klik 'Setujui & Paraf' di bawah.");
                   }}
                   isSaving={isSubmitting}
                 />

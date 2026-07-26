@@ -9,10 +9,12 @@ import { api } from "@/lib/api";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
-import Toast from "@/components/ui/Toast";
 import Badge from "@/components/ui/Badge";
 import AlertModal from "@/components/ui/AlertModal";
 import PageHeader from "@/components/ui/PageHeader";
+import { InternshipPlacement, CompanyBranch, WorkSchedule, PaginatedMeta, BranchOverride, StudentOverride, NationalHoliday } from "@/types";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 import { 
   Calendar as CalendarIcon, 
@@ -52,7 +54,7 @@ export default function CompanySchedulesPage() {
   const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
-    : (user?.profile?.company_id as number | undefined || (user as any)?.company_id);
+    : (user?.profile?.company_id as number | undefined || user?.company_id);
 
   // Utilize custom state hook
   const {
@@ -78,10 +80,8 @@ export default function CompanySchedulesPage() {
     branchOverrides, setBranchOverrides,
     studentOverrides, setStudentOverrides,
     fetchBranchOverrides,
-    toast, setToast,
-    nationalHolidays,
-    showToast
-  } = useScheduleOverrideState(companyId);
+    nationalHolidays
+  } = useScheduleOverrideState(companyId || undefined);
 
   const isSuperAdmin = hasRole("Super Admin");
   const canRead = isSuperAdmin || hasPermission("schedules-override:read");
@@ -97,9 +97,9 @@ export default function CompanySchedulesPage() {
   }, [setHeaderTitle]);
 
   // Manual Fetching States
-  const [allocationsResult, setAllocationsResult] = useState<any>({ data: [] });
-  const [branches, setBranches] = useState<any[]>([]);
-  const [workSchedules, setWorkSchedules] = useState<any[]>([]);
+  const [allocationsResult, setAllocationsResult] = useState<{ data: InternshipPlacement[]; pagination?: PaginatedMeta }>({ data: [] });
+  const [branches, setBranches] = useState<CompanyBranch[]>([]);
+  const [workSchedules, setWorkSchedules] = useState<WorkSchedule[]>([]);
 
   // 1. Fetch Placements & Branches
   useEffect(() => {
@@ -159,7 +159,7 @@ export default function CompanySchedulesPage() {
   const activePlacements = allocationsResult?.data || [];
 
   const selectedPlacement = useMemo(() => {
-    return activePlacements.find((p: any) => String(p.id) === selectedPlacementId);
+    return activePlacements.find((p: InternshipPlacement) => String(p.id) === selectedPlacementId);
   }, [activePlacements, selectedPlacementId]);
 
   // Lock branch view if student is selected
@@ -173,7 +173,7 @@ export default function CompanySchedulesPage() {
   }, [selectedPlacement, setSelectedBranchId]);
 
   const targetBranch = useMemo(() => {
-    return branches.find((b: any) => String(b.id) === selectedBranchId);
+    return branches.find((b: CompanyBranch) => String(b.id) === selectedBranchId);
   }, [branches, selectedBranchId]);
 
   // Submit student override
@@ -185,7 +185,7 @@ export default function CompanySchedulesPage() {
     setIsSavingOverride(true);
 
     if (!selectedPlacementId || !scheduleDate || !selectedWorkScheduleId) {
-      showToast("Gagal", "Silakan lengkapi semua kolom wajib.", "error");
+      toast.error("Silakan lengkapi semua kolom wajib.");
       isSavingOverrideRef.current = false;
       setIsSavingOverride(false);
       return;
@@ -199,7 +199,7 @@ export default function CompanySchedulesPage() {
         notes: notes.trim() || undefined
       });
 
-      const selectedSchedule = workSchedules.find((s: any) => String(s.id) === selectedWorkScheduleId);
+      const selectedSchedule = workSchedules.find((s: WorkSchedule) => String(s.id) === selectedWorkScheduleId);
       const studentName = selectedPlacement?.student?.full_name || "Siswa";
 
       const newOverride = {
@@ -213,14 +213,13 @@ export default function CompanySchedulesPage() {
 
       setStudentOverrides(prev => [newOverride, ...prev.filter(o => !(o.internship_placement_id === Number(selectedPlacementId) && o.schedule_date === scheduleDate))]);
 
-      showToast("Sukses", `Jadwal harian siswa ${studentName} berhasil di-override.`, "success");
+      toast.success(`Jadwal harian siswa ${studentName} berhasil di-override.`);
       setIsStudentModalOpen(false);
       setScheduleDate("");
       setSelectedWorkScheduleId("");
       setNotes("");
-    } catch (err: any) {
-      const errMsg = err?.response?.data?.message || err?.message || "Gagal meng-override jadwal siswa.";
-      showToast("Error", errMsg, "error");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err) || "Gagal meng-override jadwal siswa.");
     } finally {
       isSavingOverrideRef.current = false;
       setIsSavingOverride(false);
@@ -228,13 +227,13 @@ export default function CompanySchedulesPage() {
   };
 
   // Open edit modal for branch override
-  const openEditBranchModal = (ovr: any) => {
+  const openEditBranchModal = (ovr: BranchOverride) => {
     setEditingOverrideId(ovr.id);
     setSelectedBranchId(String(ovr.company_branch_id));
     setBranchStartDate(ovr.start_date ? ovr.start_date.split("T")[0] : "");
     setBranchEndDate(ovr.end_date ? ovr.end_date.split("T")[0] : "");
-    setOverrideType(ovr.override_type || "Holiday");
-    setBranchNotes(ovr.description || ovr.notes || "");
+    setOverrideType(ovr.override_type ?? "Holiday");
+    setBranchNotes(ovr.description ?? ovr.notes ?? "");
     setIsBranchModalOpen(true);
   };
 
@@ -246,14 +245,14 @@ export default function CompanySchedulesPage() {
     setIsSavingOverride(true);
 
     if (!selectedBranchId || !branchStartDate || !branchEndDate || !overrideType) {
-      showToast("Gagal", "Silakan isi semua data wajib.", "error");
+      toast.error("Silakan isi semua data wajib.");
       isSavingOverrideRef.current = false;
       setIsSavingOverride(false);
       return;
     }
 
     if (new Date(branchStartDate) > new Date(branchEndDate)) {
-      showToast("Kesalahan Tanggal", "Tanggal mulai harus sebelum atau sama dengan tanggal selesai.", "error");
+      toast.error("Tanggal mulai harus sebelum atau sama dengan tanggal selesai.");
       isSavingOverrideRef.current = false;
       setIsSavingOverride(false);
       return;
@@ -270,10 +269,10 @@ export default function CompanySchedulesPage() {
 
       if (editingOverrideId) {
         await api.put(`/v1/company/branch-calendar-overrides/${editingOverrideId}`, overridePayload);
-        showToast("Sukses", `Pengecualian kalender cabang berhasil diperbarui.`, "success");
+        toast.success(`Pengecualian kalender cabang berhasil diperbarui.`);
       } else {
         await api.post("/v1/company/branch-calendar-overrides", overridePayload);
-        showToast("Sukses", `Pengecualian kalender cabang berhasil ditambahkan.`, "success");
+        toast.success(`Pengecualian kalender cabang berhasil ditambahkan.`);
       }
 
       setIsBranchModalOpen(false);
@@ -283,9 +282,8 @@ export default function CompanySchedulesPage() {
       setOverrideType("Holiday");
       setBranchNotes("");
       fetchBranchOverrides();
-    } catch (err: any) {
-      const errMsg = err?.response?.data?.message || err?.message || "Gagal menyimpan pengecualian kalender cabang.";
-      showToast("Error", errMsg, "error");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err) || "Gagal menyimpan pengecualian kalender cabang.");
     } finally {
       isSavingOverrideRef.current = false;
       setIsSavingOverride(false);
@@ -308,12 +306,11 @@ export default function CompanySchedulesPage() {
     setIsDeletingOverride(true);
     try {
       await api.delete(`/v1/company/branch-calendar-overrides/${deleteConfirmModal.id}`);
-      showToast("Dihapus", "Pengecualian kalender cabang berhasil dihapus.", "success");
+      toast.success("Pengecualian kalender cabang berhasil dihapus.");
       setDeleteConfirmModal({ isOpen: false, id: null });
       fetchBranchOverrides();
-    } catch (err: any) {
-      const errMsg = err?.response?.data?.message || err?.message || "Gagal menghapus pengecualian kalender cabang.";
-      showToast("Error", errMsg, "error");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err) || "Gagal menghapus pengecualian kalender cabang.");
     } finally {
       setIsDeletingOverride(false);
     }
@@ -370,14 +367,24 @@ export default function CompanySchedulesPage() {
     }
   };
 
+  interface DateStatus {
+    isHoliday: boolean;
+    statusLabel: string;
+    statusType: string;
+    branchOvr?: BranchOverride;
+    studentOvr?: StudentOverride;
+    isWeekend: boolean;
+    dayName: string;
+  }
+
   // Get date status following Backend HolidayService logic
-  const getDateStatus = (dateStr: string) => {
+  const getDateStatus = (dateStr: string): DateStatus => {
     const dateObj = new Date(dateStr);
     const dayOfWeek = dateObj.getDay();
     const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
 
     // 1. Check Student Overrides (Highest priority in UI)
-    const studentOvr = studentOverrides.find((o: any) => 
+    const studentOvr = studentOverrides.find((o: StudentOverride) => 
       o.internship_placement_id === Number(selectedPlacementId) && 
       o.schedule_date === dateStr
     );
@@ -395,7 +402,7 @@ export default function CompanySchedulesPage() {
     }
 
     // 2. Check Branch Calendar Override
-    const branchOvr = branchOverrides.find((o: any) => {
+    const branchOvr = branchOverrides.find((o: BranchOverride) => {
       const matchesBranch = selectedBranchId ? (Number(o.company_branch_id) === Number(selectedBranchId)) : true;
       const startDate = o.start_date ? o.start_date.split("T")[0] : "";
       const endDate = o.end_date ? o.end_date.split("T")[0] : "";
@@ -418,7 +425,7 @@ export default function CompanySchedulesPage() {
     // 3. Check Branch Holiday Policy + National Holidays
     const policy = targetBranch?.holiday_policy;
     if (policy && policy !== "NoHolidays") {
-      const natHoliday = nationalHolidays.find((h: any) => {
+      const natHoliday = nationalHolidays.find((h: NationalHoliday) => {
         const hDate = h.holiday_date ? h.holiday_date.split("T")[0] : "";
         if (hDate !== dateStr) return false;
         if (policy === "NationalHolidaysOnly" && h.is_collective_leave) return false;
@@ -439,11 +446,11 @@ export default function CompanySchedulesPage() {
     }
 
     // 4. Check Weekly Work Schedule
-    const activeSchedule = workSchedules.find((s: any) => Number(s.company_branch_id) === Number(selectedBranchId)) || workSchedules[0];
+    const activeSchedule = workSchedules.find((s: WorkSchedule) => Number(s.company_branch_id) === Number(selectedBranchId)) || workSchedules[0];
     if (activeSchedule) {
       const dayNamesEnglish = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
       const dayEng = dayNamesEnglish[dayOfWeek];
-      const field = `is_${dayEng}`;
+      const field = `is_${dayEng}` as keyof WorkSchedule;
       if (activeSchedule[field] === false || activeSchedule[field] === 0 || activeSchedule[field] === "0") {
         return {
           isHoliday: true,
@@ -486,14 +493,6 @@ export default function CompanySchedulesPage() {
   return (
     <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200 w-full pb-12">
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, open: false }))}
-        duration={3000}
-      />
 
       {/* Alert Confirmation Modal for Delete */}
       <AlertModal
@@ -579,8 +578,8 @@ export default function CompanySchedulesPage() {
               }}
               options={[
                 { value: "", label: "-- Semua Kantor Cabang --" },
-                ...branches.map((b: any) => ({
-                  value: b.id.toString(),
+                ...branches.map((b: CompanyBranch) => ({
+                  value: String(b.id),
                   label: `${b.name} (${b.holiday_policy === "AllHolidays" ? "Sabtu-Minggu Libur" : b.holiday_policy === "NationalHolidaysOnly" ? "Sabtu-Minggu Masuk" : "No Holiday"})`
                 }))
               ]}
@@ -596,15 +595,15 @@ export default function CompanySchedulesPage() {
                 onChange={(e) => {
                   const val = e.target.value;
                   setSelectedPlacementId(val);
-                  const p = activePlacements.find((x: any) => String(x.id) === val);
+                  const p = activePlacements.find((x: InternshipPlacement) => String(x.id) === val);
                   if (p?.company_branch_id) {
                     setSelectedBranchId(String(p.company_branch_id));
                   }
                 }}
                 options={[
                   { value: "", label: "-- Ketik / Pilih Siswa PKL --" },
-                  ...activePlacements.map((p: any) => ({
-                    value: p.id.toString(),
+                  ...activePlacements.map((p: InternshipPlacement) => ({
+                    value: String(p.id),
                     label: `${p.student?.full_name || "Siswa"} - ${p.student?.class?.major?.name || "Keahlian"}`
                   }))
                 ]}
@@ -672,7 +671,7 @@ export default function CompanySchedulesPage() {
             </div>
 
             <div className="grid grid-cols-7 gap-2">
-              {calendarCells.map((cell: any, index: number) => {
+              {calendarCells.map((cell: { day: number, isCurrentMonth: boolean, dateStr: string }, index: number) => {
                 const status = getDateStatus(cell.dateStr);
                 const isSelected = cell.dateStr === selectedDateStr;
                 
@@ -802,7 +801,7 @@ export default function CompanySchedulesPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {branchOverrides.map((ovr: any, idx: number) => {
+                {branchOverrides.map((ovr: BranchOverride, idx: number) => {
                   const startDateStr = ovr.start_date ? ovr.start_date.split("T")[0] : "-";
                   const endDateStr = ovr.end_date ? ovr.end_date.split("T")[0] : "-";
                   const isHoliday = ovr.override_type === "Holiday";

@@ -14,7 +14,7 @@ import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import AlertModal from "@/components/ui/AlertModal";
-import Toast from "@/components/ui/Toast";
+import { toast } from "@/lib/toast";
 
 import { Plus, 
   Trash2, 
@@ -45,9 +45,7 @@ export default function CompanyAssessmentTemplatesPage() {
   const [perPage, setPerPage] = useState(10);
   const [search, setSearch] = useState("");
 
-  // Alert Modal State
-  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "success" as "success" | "info" | "error" });
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => setToast({ open: true, title, msg, type });
+
   const [alertConfig, setAlertConfig] = useState<{
     isOpen: boolean;
     title: string;
@@ -73,7 +71,7 @@ export default function CompanyAssessmentTemplatesPage() {
     if (typeof window !== "undefined") {
       const msg = sessionStorage.getItem("alert_message_success");
       if (msg) {
-        showToast("Berhasil", msg, "success");
+        toast.success(msg);
         sessionStorage.removeItem("alert_message_success");
       }
     }
@@ -85,7 +83,7 @@ export default function CompanyAssessmentTemplatesPage() {
   const canCreate = isSuperAdmin || hasPermission("company-assessment-templates:create");
   const canUpdate = isSuperAdmin || hasPermission("company-assessment-templates:update");
   const canDelete = isSuperAdmin || hasPermission("company-assessment-templates:delete");
-  const [templatesRes, setTemplatesRes] = useState<any>(null);
+  const [templatesRes, setTemplatesRes] = useState<Record<string, any> | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   // Fetch templates on parameter changes
@@ -123,7 +121,7 @@ export default function CompanyAssessmentTemplatesPage() {
 
   // Calculate statistics for StatCards
   const totalTemplatesCount = pagination.total || templatesList.length;
-  const totalAspectsCount = templatesList.reduce((acc: number, t: any) => acc + (t.items?.length || 0), 0);
+  const totalAspectsCount = templatesList.reduce((acc: number, t: Record<string, any>) => acc + (t.items?.length || 0), 0);
   const avgCriteriaCount = templatesList.length > 0 
     ? Math.round(totalAspectsCount / templatesList.length)
     : 3;
@@ -131,7 +129,7 @@ export default function CompanyAssessmentTemplatesPage() {
   const [isDeleting, setIsDeleting] = useState(false);
   const isDeletingRef = useRef(false);
 
-  const handleDelete = (template: any) => {
+  const handleDelete = (template: Record<string, any>) => {
     showAlert(
       "Konfirmasi Hapus",
       `Apakah Anda yakin ingin menghapus template '${template.name}'?`,
@@ -246,7 +244,7 @@ export default function CompanyAssessmentTemplatesPage() {
                 </TableCell>
               </TableRow>
             ) : (
-              templatesList.map((tpl: any) => (
+              templatesList.map((tpl: Record<string, any>) => (
                 <TableRow key={tpl.id}>
                   <TableCell className="font-bold text-zinc-900">
                     <div className="flex items-center gap-2">
@@ -309,7 +307,7 @@ export default function CompanyAssessmentTemplatesPage() {
       </div>
 
       {/* Alert Modal */}
-      <Toast isOpen={toast.open} title={toast.title} message={toast.msg} type={toast.type} onClose={() => setToast(prev => ({...prev, open: false}))} />
+
       <AlertModal
         isOpen={alertConfig.isOpen}
         onClose={closeAlert}

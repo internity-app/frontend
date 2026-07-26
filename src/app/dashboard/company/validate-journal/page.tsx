@@ -11,7 +11,8 @@ import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import Textarea from "@/components/ui/Textarea";
 import Select from "@/components/ui/Select";
-import Toast from "@/components/ui/Toast";
+import { toast } from "@/lib/toast";
+import { PaginatedMeta } from "@/types";
 import SearchInput from "@/components/ui/SearchInput";
 import { 
   Table, 
@@ -55,16 +56,11 @@ export default function ValidateJournalPage() {
   const [currentPage, setCurrentPage] = useState<number>(1);
 
   // States
-  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "success" as "success" | "info" | "error" });
   const [selectedJournal, setSelectedJournal] = useState<any>(null);
   const [feedback, setFeedback] = useState<string>("");
   const [reportStatus, setReportStatus] = useState<string>("Approved");
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState<boolean>(false);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState<boolean>(false);
-
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
-    setToast({ open: true, title, msg, type });
-  };
 
   // Set Header Title
   useEffect(() => {
@@ -80,9 +76,9 @@ export default function ValidateJournalPage() {
   // ==========================================
   //  MANUAL FETCHING STATE
   // ==========================================
-  const [reportData, setReportData] = useState<any>({
+  const [reportData, setReportData] = useState<{ data: any[], meta: PaginatedMeta }>({
     data: [],
-    meta: { current_page: 1, last_page: 1, total: 0, per_page: 10 }
+    meta: { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 }
   });
   const [isReportLoading, setIsReportLoading] = useState(true);
 
@@ -105,7 +101,7 @@ export default function ValidateJournalPage() {
       
       const responseData = res.data?.data || res.data || {};
       const data = responseData.data || [];
-      const meta = responseData.meta || { current_page: 1, last_page: 1, total: 0, per_page: 10 };
+      const meta = responseData.meta || { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 };
       setReportData({ data, meta });
     } catch (err) {
       console.error(err);
@@ -148,13 +144,13 @@ export default function ValidateJournalPage() {
         feedback: feedback.trim() || undefined
       });
 
-      showToast("Jurnal Diverifikasi", "Status jurnal harian berhasil diperbarui.", "success");
+      toast.success("Status jurnal harian berhasil diperbarui.");
       setIsVerifyModalOpen(false);
       setSelectedJournal(null);
       fetchDailyReports();
     } catch (err: any) {
       console.error(err);
-      showToast("Gagal Memvalidasi", err.response?.data?.message || "Terjadi kesalahan saat memproses.", "error");
+      toast.error(err.response?.data?.message || "Terjadi kesalahan saat memproses.");
     } finally {
       isSubmitPendingRef.current = false;
       setIsSubmitPending(false);
@@ -189,14 +185,6 @@ export default function ValidateJournalPage() {
   return (
     <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, open: false }))}
-        duration={4000}
-      />
       <PageHeader
         title="Validasi Jurnal Harian Siswa"
         subtitle="Tinjau laporan aktivitas siswa, minta revisi jika kurang sesuai, dan berikan persetujuan berparaf digital."

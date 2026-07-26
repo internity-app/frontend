@@ -11,10 +11,11 @@ import Button from "@/components/ui/Button";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Select from "@/components/ui/Select";
-import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
 import Modal from "@/components/ui/Modal";
 import SearchInput from "@/components/ui/SearchInput";
+import { CompanyBranch, WorkSchedule, PaginatedMeta } from "@/types";
+import { toast } from "@/lib/toast";
 
 
 import { 
@@ -57,21 +58,23 @@ export default function CompanyShiftsPage() {
   const debouncedSearch = useDebounce(searchTerm, 400);
 
   // Detail Modal State
-  const [selectedShiftDetail, setSelectedShiftDetail] = useState<any>(null);
+  const [selectedShiftDetail, setSelectedShiftDetail] = useState<WorkSchedule | null>(null);
 
   // Reset to page 1 on search change
   useEffect(() => {
     setCurrentPage(1);
   }, [debouncedSearch]);
 
-  const [toast, setToast] = useState({ 
-    open: false, 
-    title: "", 
-    msg: "", 
-    type: "success" as "success" | "info" | "error" 
-  });
-
-  const [alertConfig, setAlertConfig] = useState<any>({
+  const [alertConfig, setAlertConfig] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    type: "error" | "warning" | "info";
+    showCancel?: boolean;
+    confirmText?: string;
+    cancelText?: string;
+    onConfirm: () => void;
+  }>({
     isOpen: false,
     title: "",
     message: "",
@@ -102,27 +105,23 @@ export default function CompanyShiftsPage() {
     if (typeof window !== "undefined") {
       const msg = sessionStorage.getItem("alert_message_success");
       if (msg) {
-        showToast("Berhasil", msg, "success");
+        toast.success(msg);
         sessionStorage.removeItem("alert_message_success");
       }
     }
   }, []);
 
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
-    setToast({ open: true, title, msg, type });
-  };
-
   const closeAlert = () => {
-    setAlertConfig((prev: any) => ({ ...prev, isOpen: false }));
+    setAlertConfig((prev) => ({ ...prev, isOpen: false }));
   };
 
   // ==========================================
   //  MANUAL FETCHING STATE
   // ==========================================
-  const [branches, setBranches] = useState<any[]>([]);
+  const [branches, setBranches] = useState<CompanyBranch[]>([]);
   const [isBranchesLoading, setIsBranchesLoading] = useState(true);
 
-  const [shiftsResult, setShiftsResult] = useState<any>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } });
+  const [shiftsResult, setShiftsResult] = useState<{ data: WorkSchedule[]; pagination: PaginatedMeta }>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 } });
   const [isShiftsLoading, setIsShiftsLoading] = useState(true);
 
   // 1. Fetch branches
@@ -162,8 +161,8 @@ export default function CompanyShiftsPage() {
 
       const res = await api.get("/v1/company/work-schedules", { params });
       setShiftsResult({
-        data: res.data.data || [],
-        pagination: res.data || { current_page: 1, last_page: 1, total: 0, per_page: 10 }
+        data: res.data?.data?.data || res.data?.data || [],
+        pagination: res.data?.data?.meta || res.data?.meta || { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 }
       });
     } catch (err) {
       console.error(err);
@@ -186,7 +185,7 @@ export default function CompanyShiftsPage() {
   const [isDeleting, setIsDeleting] = useState(false);
   const isDeletingRef = useRef(false);
 
-  const handleDeleteShift = (targetShift: any) => {
+  const handleDeleteShift = (targetShift: WorkSchedule) => {
     setAlertConfig({
       isOpen: true,
       title: "Hapus Shift Kerja",
@@ -202,15 +201,12 @@ export default function CompanyShiftsPage() {
         closeAlert();
         try {
           await api.delete(`/v1/company/work-schedules/${targetShift.id}`);
-          showToast("Berhasil Dihapus", `Pola shift kerja '${targetShift.name}' berhasil dihapus.`, "success");
+          toast.success(`Pola shift kerja '${targetShift.name}' berhasil dihapus.`);
           fetchShifts();
-        } catch (err: any) {
+        } catch (err: unknown) {
           console.error("Gagal menghapus shift:", err);
-          showToast(
-            "Gagal Menghapus", 
-            err.response?.data?.message || "Tidak dapat menghapus shift kerja ini karena sedang digunakan oleh siswa aktif.", 
-            "error"
-          );
+          const axiosError = err as { response?: { data?: { message?: string } } };
+          toast.error(axiosError.response?.data?.message || "Tidak dapat menghapus shift kerja ini karena sedang digunakan oleh siswa aktif.");
         } finally {
           isDeletingRef.current = false;
           setIsDeleting(false);
@@ -219,12 +215,13 @@ export default function CompanyShiftsPage() {
     });
   };
 
-  const getBranchName = (branchId: number) => {
-    const found = branches.find((b: any) => b.id === branchId);
+  const getBranchName = (branchId: number | undefined | null) => {
+    if (!branchId) return "Semua Cabang (Pusat)";
+    const found = branches.find((b: CompanyBranch) => b.id === branchId);
     return found ? found.name : `Cabang ID: ${branchId}`;
   };
 
-  const getActiveDaysLabel = (shift: any) => {
+  const getActiveDaysLabel = (shift: WorkSchedule) => {
     const days = [];
     if (shift.is_monday) days.push("Sen");
     if (shift.is_tuesday) days.push("Sel");
@@ -236,10 +233,10 @@ export default function CompanyShiftsPage() {
     return days.length > 0 ? days.join(", ") : "Tidak ada hari kerja";
   };
 
-  const formatTime = (timeStr: string) => {
-    if (!timeStr) return "-";
+  const formatTime = (time: string | undefined) => {
+    if (!time) return "-";
     // If it has seconds like "08:00:00", strip the seconds
-    return timeStr.length > 5 ? timeStr.substring(0, 5) : timeStr;
+    return time.length > 5 ? time.substring(0, 5) : time;
   };
 
   if (authLoading || isShiftsLoading) {
@@ -276,15 +273,6 @@ export default function CompanyShiftsPage() {
           Belum ada kantor cabang terdaftar untuk perusahaan ini. Anda harus mendaftarkan kantor cabang terlebih dahulu sebelum dapat mengkonfigurasi shift kerja.
         </div>
       )}
-      
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, open: false }))}
-        duration={3000}
-      />
 
       <AlertModal
         isOpen={alertConfig.isOpen}
@@ -336,7 +324,7 @@ export default function CompanyShiftsPage() {
                   setSelectedBranchId(e.target.value === "" ? "" : Number(e.target.value));
                   setCurrentPage(1);
                 }}
-                options={branches.map((b: any) => ({
+                options={branches.map((b: CompanyBranch) => ({
                   value: b.id.toString(),
                   label: b.name
                 }))}
@@ -364,7 +352,7 @@ export default function CompanyShiftsPage() {
             </TableHeader>
             <TableBody>
               {shiftsList && shiftsList.length > 0 ? (
-                shiftsList.map((shift: any) => (
+                shiftsList.map((shift: WorkSchedule) => (
                   <TableRow key={shift.id}>
                     <TableCell className="font-bold text-zinc-950">{shift.name}</TableCell>
                     <TableCell className="text-zinc-700">{getBranchName(shift.company_branch_id)}</TableCell>
@@ -494,7 +482,7 @@ export default function CompanyShiftsPage() {
             <div className="grid grid-cols-7 gap-1 mt-1 text-center font-bold">
               {["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"].map((day, idx) => {
                 const keys = ["is_monday", "is_tuesday", "is_wednesday", "is_thursday", "is_friday", "is_saturday", "is_sunday"];
-                const isActive = !!selectedShiftDetail?.[keys[idx]];
+                const isActive = selectedShiftDetail ? !!selectedShiftDetail[keys[idx] as keyof WorkSchedule] : false;
                 return (
                   <div 
                     key={day} 

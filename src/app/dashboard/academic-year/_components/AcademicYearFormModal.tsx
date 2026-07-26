@@ -7,12 +7,15 @@ import Modal from "@/components/ui/Modal";
 import { Save } from "lucide-react";
 import { api } from "@/lib/api";
 
+import { AcademicYear } from "@/types";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
+
 interface AcademicYearFormModalProps {
   isOpen: boolean;
   onClose: () => void;
-  initialData: any;
+  initialData: AcademicYear | null;
   onSuccess: () => void;
-  showToast: (title: string, msg: string, type: any) => void;
 }
 
 export function AcademicYearFormModal({
@@ -20,7 +23,6 @@ export function AcademicYearFormModal({
   onClose,
   initialData,
   onSuccess,
-  showToast,
 }: AcademicYearFormModalProps) {
   const [name, setName] = useState("");
   const [isActive, setIsActive] = useState(false);
@@ -29,7 +31,7 @@ export function AcademicYearFormModal({
 
   useEffect(() => {
     if (initialData) {
-      setName(initialData.name || "");
+      setName(initialData.name);
       setIsActive(!!initialData.is_active);
     } else {
       setName("");
@@ -46,7 +48,7 @@ export function AcademicYearFormModal({
     setIsSubmitting(true);
 
     if (!name.trim()) {
-      showToast("Peringatan", "Nama tahun ajaran wajib diisi", "error");
+      toast.error("Nama tahun ajaran wajib diisi", "Peringatan");
       isSubmittingRef.current = false;
       setIsSubmitting(false);
       return;
@@ -60,18 +62,17 @@ export function AcademicYearFormModal({
 
       if (initialData) {
         await api.put(`/v1/school/academic-years/${initialData.id}`, payload);
-        showToast("Berhasil", "Tahun ajaran berhasil diperbarui.", "success");
+        toast.success("Tahun ajaran berhasil diperbarui.", "Berhasil");
       } else {
         await api.post("/v1/school/academic-years", payload);
-        showToast("Berhasil", "Tahun ajaran berhasil ditambahkan.", "success");
+        toast.success("Tahun ajaran berhasil ditambahkan.", "Berhasil");
       }
 
       onSuccess();
       onClose();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      const msg = err.response?.data?.message || "Terjadi kesalahan saat memproses data.";
-      showToast("Gagal", msg, "error");
+      toast.error(getErrorMessage(err), "Gagal");
     } finally {
       isSubmittingRef.current = false;
       setIsSubmitting(false);

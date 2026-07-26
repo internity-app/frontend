@@ -15,13 +15,15 @@ import {
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 
+import { LoginHistory, PaginatedMeta } from "@/types";
+
 interface LoginHistoryTableProps {
-  loginHistories: any[];
-  loginPagination: any;
+  loginHistories: LoginHistory[];
+  loginPagination: PaginatedMeta;
   isLoading: boolean;
   setLoginPage: (page: number) => void;
-  formatTimestamp: (dateStr: string) => string;
-  setSelectedLoginHistory: (history: any) => void;
+  formatTimestamp: (dateStr?: string | null) => string;
+  setSelectedLoginHistory: (history: LoginHistory) => void;
 }
 
 export default function LoginHistoryTable({
@@ -64,7 +66,7 @@ export default function LoginHistoryTable({
                 </TableCell>
               </TableRow>
             ) : (
-              loginHistories.map((history: any, index: number) => {
+              loginHistories.map((history, index: number) => {
                 const rowNumber =
                   index + 1 + (loginPagination.current_page - 1) * loginPagination.per_page;
                 const isActive = !history.logout_at;

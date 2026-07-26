@@ -9,7 +9,7 @@ import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
-import Toast from "@/components/ui/Toast";
+import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { api } from "@/lib/api";
 
@@ -43,11 +43,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
 
   // Alert State
   
-  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "error" as "success" | "info" | "error" });
 
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "error") => {
-    setToast({ open: true, title, msg, type });
-  };
   
   const canRead = hasRole("Super Admin") || hasPermission("company-assessment-templates:read");
   const canCreate = hasRole("Super Admin") || hasPermission("company-assessment-templates:create");
@@ -61,7 +57,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
   }, [setHeaderTitle]);
 
   // Fetch companies if Super Admin
-  const [companiesList, setCompaniesList] = useState<any[]>([]);
+  const [companiesList, setCompaniesList] = useState<Record<string, any>[]>([]);
   const [isCompaniesLoading, setIsCompaniesLoading] = useState(false);
 
   useEffect(() => {
@@ -92,7 +88,7 @@ console.error(err);
 
   const handleRemoveItem = (index: number) => {
     if (items.length <= 1) {
-      showToast("Peringatan", "Minimal harus ada 1 item kriteria penilaian.", "info");
+      toast.info("Minimal harus ada 1 item kriteria penilaian.");
       return;
     }
     setItems(prev => prev.filter((_, i) => i !== index));
@@ -114,28 +110,28 @@ console.error(err);
     setIsSaving(true);
 
     if (!templateName.trim()) {
-      showToast("Validasi Gagal", "Nama template kriteria wajib diisi.", "info");
+      toast.info("Nama template kriteria wajib diisi.");
       isSavingRef.current = false;
       setIsSaving(false);
       return;
     }
 
     if (!selectedCompanyId) {
-      showToast("Validasi Gagal", "Silakan pilih Perusahaan Mitra pemilik template.", "info");
+      toast.info("Silakan pilih Perusahaan Mitra pemilik template.");
       isSavingRef.current = false;
       setIsSaving(false);
       return;
     }
 
     if (items.some(i => !i.aspect.trim())) {
-      showToast("Validasi Gagal", "Seluruh nama kriteria aspek wajib diisi.", "info");
+      toast.info("Seluruh nama kriteria aspek wajib diisi.");
       isSavingRef.current = false;
       setIsSaving(false);
       return;
     }
 
     if (totalWeight !== 100) {
-      showToast("Validasi Bobot", `Total bobot persentase harus tepat 100%. Total saat ini: ${totalWeight}%.`, "info");
+      toast.info(`Total bobot persentase harus tepat 100%. Total saat ini: ${totalWeight}%.`);
       isSavingRef.current = false;
       setIsSaving(false);
       return;
@@ -154,10 +150,11 @@ console.error(err);
       await api.post("/v1/company/assessment-templates", payload);
       sessionStorage.setItem("alert_message_success", `Template penilaian '${templateName}' berhasil dibuat.`);
       router.push("/dashboard/company/assessment-templates");
-    } catch (err: any) {
-                  isSavingRef.current = false;
+    } catch (err: unknown) {
+      isSavingRef.current = false;
       setIsSaving(false);
-showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat membuat template.", "error");
+      const axiosError = err as { response?: { data?: { message?: string } } };
+      toast.error(axiosError.response?.data?.message || "Terjadi kesalahan saat membuat template.");
     }
   };
 
@@ -188,7 +185,7 @@ showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat membua
               onChange={(e) => setSelectedCompanyId(e.target.value)}
               options={[
                 { value: "", label: "-- Pilih Perusahaan Mitra --" },
-                ...companiesList.map((c: any) => ({ value: c.id.toString(), label: c.name }))
+                ...companiesList.map((c: Record<string, any>) => ({ value: c.id.toString(), label: c.name }))
               ]}
               required
             />
@@ -304,13 +301,7 @@ showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat membua
       </form>
 
       {/* Alert Modal */}
-            <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast((prev) => ({ ...prev, open: false }))}
-      />
+
 
           </div>
     </PermissionGate>

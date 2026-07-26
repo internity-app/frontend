@@ -6,14 +6,16 @@ import Select from "@/components/ui/Select";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 
+import { CompanyBranch } from "@/types";
+
 interface BranchOverrideModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (e: React.FormEvent) => void;
   selectedBranchId: string;
   setSelectedBranchId: (val: string) => void;
-  branches: any[];
-  targetBranch: any;
+  branches: CompanyBranch[];
+  targetBranch: CompanyBranch | undefined;
   editingOverrideId?: number | null;
   branchStartDate: string;
   setBranchStartDate: (val: string) => void;
@@ -73,8 +75,8 @@ export default function BranchOverrideModal({
             onChange={(e) => setSelectedBranchId(e.target.value)}
             options={[
               { value: "", label: "-- Pilih Kantor Cabang --" },
-              ...branches.map((b: any) => ({
-                value: b.id.toString(),
+              ...branches.map((b: CompanyBranch) => ({
+                value: String(b.id),
                 label: b.name
               }))
             ]}

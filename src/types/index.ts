@@ -1,6 +1,7 @@
 export interface Role {
   id: number;
   name: string;
+  role_type?: string;
 }
 
 export interface User {
@@ -8,15 +9,22 @@ export interface User {
   username: string;
   full_name: string;
   email: string;
+  password?: string;
   phone_number?: string;
   avatar: string | null;
   roles: Role[];
   permissions: string[];
+  is_active?: boolean;
+  position?: string;
+  company_branches?: CompanyBranch[];
   company_id?: number | null;
   company?: Record<string, unknown> | null;
   profile?: Record<string, unknown>;
-  signature_file_id?: number | null;
   signature?: Record<string, unknown>;
+  company_supervisor?: Record<string, unknown> | null;
+  company_supervisor_id?: number | null;
+  signature_file_id?: number | null;
+  user?: User;
 }
 
 // RBAC Module Type Definitions
@@ -55,6 +63,14 @@ export interface Student {
   user_id: number;
   user: User;
   full_name?: string; // fallback UI key
+  class?: {
+    id: number;
+    name: string;
+    major?: {
+      id: number;
+      name: string;
+    };
+  };
 }
 
 export interface CompanyBranch {
@@ -65,6 +81,7 @@ export interface CompanyBranch {
   address?: string;
   latitude?: number;
   longitude?: number;
+  geofence_radius?: number;
 }
 
 
@@ -72,12 +89,21 @@ export interface CompanyBranch {
 export interface WorkSchedule {
   id: number;
   company_id: number;
+  company_branch_id?: number;
   name: string;
   check_in_start: string;
   check_in_end: string;
   check_out_start: string;
   check_out_end: string;
+  late_after?: string;
   is_active?: boolean;
+  is_monday?: boolean | number;
+  is_tuesday?: boolean | number;
+  is_wednesday?: boolean | number;
+  is_thursday?: boolean | number;
+  is_friday?: boolean | number;
+  is_saturday?: boolean | number;
+  is_sunday?: boolean | number;
 }
 
 export interface Attendance {
@@ -174,7 +200,12 @@ export interface Company {
   website?: string;
   logo?: string;
   branches?: CompanyBranch[];
+  student_quota?: number;
+  quota_remaining?: number;
+  partnership_status?: string;
+  supervisors?: User[];
   is_active?: boolean;
+  created_at?: string;
 }
 
 export interface InternshipPlacement {
@@ -185,7 +216,9 @@ export interface InternshipPlacement {
   company?: Company;
   company_branch_id?: number;
   company_branch?: CompanyBranch;
-  status: "Active" | "Completed" | "Terminated";
+  company_supervisor?: Record<string, any>;
+  internship_period?: { id?: number; name?: string; [key: string]: any };
+  status: string;
   start_date: string;
   end_date: string;
 }
@@ -290,4 +323,108 @@ export interface ApiErrorResponse {
   status: "error";
   message: string;
   errors?: Record<string, string[]>;
+}
+
+export interface AcademicYear {
+  id: number;
+  name: string;
+  is_active: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface InternshipPeriod {
+  id: number;
+  academic_year_id: number;
+  academic_year?: AcademicYear;
+  name: string;
+  start_date: string;
+  end_date: string;
+  description?: string;
+  is_active: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface Major {
+  id: number;
+  name: string;
+  code?: string;
+}
+
+export interface FileEntry {
+  id: number;
+  file_name: string;
+  file_path: string;
+  file_url?: string;
+  original_name?: string;
+}
+
+export interface Announcement {
+  id: number;
+  title: string;
+  content: string;
+  type?: string;
+  target_type?: string;
+  is_active: boolean;
+  published_at?: string;
+  created_at?: string;
+  updated_at?: string;
+  created_by?: number;
+  author?: User;
+  target_major?: Major | null;
+  majors?: Major[];
+  attachments?: FileEntry[];
+  attachment?: FileEntry | string;
+}
+
+export interface AuditLog {
+  id: number;
+  user_id?: number | null;
+  user?: User;
+  table_name: string;
+  record_id: number;
+  action: string;
+  old_value?: Record<string, unknown> | null;
+  new_value?: Record<string, unknown> | null;
+  ip_address?: string | null;
+  user_agent?: string | null;
+  created_at: string;
+}
+
+export interface LoginHistory {
+  id: number;
+  user_id: number;
+  user?: User;
+  ip_address?: string | null;
+  user_agent?: string | null;
+  login_at: string;
+  logout_at?: string | null;
+  created_at?: string;
+}
+
+export interface BranchOverride {
+  id: number;
+  company_branch_id: number;
+  start_date: string;
+  end_date: string;
+  override_type: string;
+  description?: string;
+  notes?: string;
+  branch_name?: string;
+  company_branch?: { name?: string };
+}
+
+export interface StudentOverride {
+  id: number;
+  internship_placement_id: number;
+  schedule_date: string;
+  schedule_name: string;
+  notes?: string;
+}
+
+export interface NationalHoliday {
+  holiday_date: string;
+  is_collective_leave: boolean;
+  name: string;
 }

@@ -10,10 +10,12 @@ import { api } from "@/lib/api";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
-import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
-import { ArrowLeft, ShieldAlert } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
+import { CompanyBranch, PaginatedMeta } from "@/types";
 
 import { 
   Table, 
@@ -29,11 +31,8 @@ import {
   PlusCircle, 
   Edit2, 
   Trash2, 
-  Info, 
-  MapPin,
-  Calendar,
   Eye,
-  X
+  MapPin
 } from "lucide-react";
 
 export default function CompanyBranchesPage() {
@@ -52,30 +51,31 @@ export default function CompanyBranchesPage() {
   // Pagination & Filter States
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
-  const [perPage, setPerPage] = useState(15);
   
   const debouncedSearch = useDebounce(searchTerm, 400);
 
   // Detail Modal State
-  const [selectedBranchDetail, setSelectedBranchDetail] = useState<any>(null);
+  const [selectedBranchDetail, setSelectedBranchDetail] = useState<CompanyBranch | null>(null);
 
   // Reset to page 1 on search change
   useEffect(() => {
     setCurrentPage(1);
   }, [debouncedSearch]);
 
-  const [toast, setToast] = useState({ 
-    open: false, 
-    title: "", 
-    msg: "", 
-    type: "success" as "success" | "info" | "error" 
-  });
-
-  const [alertConfig, setAlertConfig] = useState<any>({
+  const [alertConfig, setAlertConfig] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    type: "error" | "warning" | "info";
+    showCancel?: boolean;
+    confirmText?: string;
+    cancelText?: string;
+    onConfirm: () => void;
+  }>({
     isOpen: false,
     title: "",
     message: "",
-    type: "error",
+    type: "warning",
     showCancel: false,
     onConfirm: () => {}
   });
@@ -91,28 +91,14 @@ export default function CompanyBranchesPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const msg = sessionStorage.getItem("alert_message_success");
-      if (msg) {
-        showToast("Berhasil", msg, "success");
-        sessionStorage.removeItem("alert_message_success");
-      }
-    }
-  }, []);
-
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
-    setToast({ open: true, title, msg, type });
-  };
-
   const closeAlert = () => {
-    setAlertConfig((prev: any) => ({ ...prev, isOpen: false }));
+    setAlertConfig((prev) => ({ ...prev, isOpen: false }));
   };
 
   // ==========================================
   //  MANUAL FETCHING STATE
   // ==========================================
-  const [branchesResult, setBranchesResult] = useState<any>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } });
+  const [branchesResult, setBranchesResult] = useState<{ data: CompanyBranch[]; pagination: PaginatedMeta }>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 } });
   const [isBranchesLoading, setIsBranchesLoading] = useState(true);
 
   const fetchBranches = async () => {
@@ -125,10 +111,10 @@ export default function CompanyBranchesPage() {
 
       const res = await api.get("/v1/company/branches", { params });
       setBranchesResult({
-        data: res.data.data || [],
-        pagination: res.data || { current_page: 1, last_page: 1, total: 0, per_page: 10 }
+        data: res.data?.data?.data || res.data?.data || [],
+        pagination: res.data?.data?.meta || res.data?.meta || { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 }
       });
-    } catch (err) {
+    } catch (err: unknown) {
       console.error(err);
     } finally {
       setIsBranchesLoading(false);
@@ -149,12 +135,12 @@ export default function CompanyBranchesPage() {
   const [isDeleting, setIsDeleting] = useState(false);
   const isDeletingRef = useRef(false);
 
-  const handleDeleteBranch = (targetBranch: any) => {
+  const handleDeleteBranch = (targetBranch: CompanyBranch) => {
     setAlertConfig({
       isOpen: true,
       title: "Hapus Kantor Cabang",
       message: `Apakah Anda yakin ingin menghapus kantor cabang '${targetBranch.name}'? Seluruh data koordinat geofence dan presensi terasosiasi akan terpengaruh.`,
-      type: "warning",
+      type: "error",
       showCancel: true,
       confirmText: "Hapus Cabang",
       cancelText: "Batal",
@@ -165,15 +151,11 @@ export default function CompanyBranchesPage() {
         closeAlert();
         try {
           await api.delete(`/v1/company/branches/${targetBranch.id}`);
-          showToast("Berhasil Dihapus", `Kantor cabang '${targetBranch.name}' berhasil dihapus dari sistem.`, "success");
+          toast.success("Cabang perusahaan berhasil dihapus");
           fetchBranches();
-        } catch (err: any) {
-          console.error("Gagal menghapus cabang:", err);
-          showToast(
-            "Gagal Menghapus", 
-            err.response?.data?.message || "Tidak dapat menghapus cabang ini karena masih terikat data penempatan aktif.", 
-            "error"
-          );
+        } catch (err: unknown) {
+          console.error(err);
+          toast.error(getErrorMessage(err));
         } finally {
           isDeletingRef.current = false;
           setIsDeleting(false);
@@ -212,15 +194,6 @@ export default function CompanyBranchesPage() {
           </Button>
         </div>
       )}
-      
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, open: false }))}
-        duration={3000}
-      />
 
       <AlertModal
         isOpen={alertConfig.isOpen}
@@ -283,7 +256,7 @@ export default function CompanyBranchesPage() {
             </TableHeader>
             <TableBody>
               {branchesList && branchesList.length > 0 ? (
-                branchesList.map((branch: any) => (
+                branchesList.map((branch: CompanyBranch) => (
                   <TableRow key={branch.id}>
                     <TableCell className="font-bold text-zinc-950">{branch.name}</TableCell>
                     <TableCell className="max-w-xs truncate text-zinc-600" title={branch.address}>

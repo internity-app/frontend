@@ -7,10 +7,12 @@ import { useLayout } from "@/context/LayoutContext";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
-import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { ArrowLeft, Clock, Save, ShieldAlert } from "lucide-react";
 import { api } from "@/lib/api";
+import { CompanyBranch } from "@/types";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export default function EditShiftPage() {
   const { hasPermission, hasRole, hasRoleType ,user, isLoading: authLoading } = useAuth();
@@ -48,17 +50,12 @@ export default function EditShiftPage() {
     is_sunday: false,
   });
 
-  const [branches, setBranches] = useState<any[]>([]);
+  const [branches, setBranches] = useState<CompanyBranch[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const isSavingRef = useRef(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  const [toast, setToast] = useState({ 
-    open: false, 
-    title: "", 
-    msg: "", 
-    type: "success" as "success" | "info" | "error" 
-  });
+
 
   const canRead = hasRole("Super Admin") || hasPermission("work-schedules:read");
   const canCreate = hasRole("Super Admin") || hasPermission("work-schedules:create");
@@ -97,7 +94,7 @@ export default function EditShiftPage() {
         const data = shiftRes.data?.data || shiftRes.data;
 
         setBranchId(data.company_branch_id ? data.company_branch_id.toString() : "");
-        setName(data.name || "");
+        setName(data.name ?? "");
         setCheckInStart(data.check_in_start ? data.check_in_start.substring(0, 5) : "");
         setCheckInEnd(data.check_in_end ? data.check_in_end.substring(0, 5) : "");
         setCheckOutStart(data.check_out_start ? data.check_out_start.substring(0, 5) : "");
@@ -113,9 +110,9 @@ export default function EditShiftPage() {
           is_saturday: data.is_saturday === 1 || data.is_saturday === true,
           is_sunday: data.is_sunday === 1 || data.is_sunday === true,
         });
-      } catch (err) {
-console.error("Gagal memuat detail shift:", err);
-        showToast("Error", "Gagal memuat data shift kerja.", "error");
+      } catch (err: unknown) {
+        console.error(err);
+        toast.error(getErrorMessage(err));
       } finally {
         if (isMounted) setIsLoading(false);
       }
@@ -125,9 +122,7 @@ console.error("Gagal memuat detail shift:", err);
     return () => { isMounted = false; };
   }, [shiftId, companyId, authLoading]);
 
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
-    setToast({ open: true, title, msg, type });
-  };
+
 
   const handleDayChange = (dayKey: string, checked: boolean) => {
     setDays((prev) => ({ ...prev, [dayKey]: checked }));
@@ -140,14 +135,14 @@ console.error("Gagal memuat detail shift:", err);
     setIsSaving(true);
 
     if (!name.trim()) {
-      showToast("Validasi Gagal", "Nama shift kerja wajib diisi.", "error");
+      toast.error("Nama shift kerja wajib diisi.");
       isSavingRef.current = false;
       setIsSaving(false);
       return;
     }
 
     if (!branchId) {
-      showToast("Validasi Gagal", "Pilihan kantor cabang wajib diisi.", "error");
+      toast.error("Pilihan kantor cabang wajib diisi.");
       isSavingRef.current = false;
       setIsSaving(false);
       return;
@@ -155,14 +150,14 @@ console.error("Gagal memuat detail shift:", err);
 
     // Jam Mulai vs Jam Selesai Validations
     if (checkInStart >= checkInEnd) {
-      showToast("Validasi Waktu", "Jam mulai check-in harus sebelum jam selesai check-in.", "error");
+      toast.error("Jam mulai check-in harus sebelum jam selesai check-in.");
       isSavingRef.current = false;
       setIsSaving(false);
       return;
     }
 
     if (checkOutStart >= checkOutEnd) {
-      showToast("Validasi Waktu", "Jam mulai check-out harus sebelum jam selesai check-out.", "error");
+      toast.error("Jam mulai check-out harus sebelum jam selesai check-out.");
       isSavingRef.current = false;
       setIsSaving(false);
       return;
@@ -170,7 +165,7 @@ console.error("Gagal memuat detail shift:", err);
 
     // Toleransi keterlambatan validation
     if (lateAfter < checkInStart || lateAfter > checkInEnd) {
-      showToast("Validasi Waktu", "Batas toleransi keterlambatan harus berada di dalam jendela waktu check-in.", "error");
+      toast.error("Batas toleransi keterlambatan harus berada di dalam jendela waktu check-in.");
       isSavingRef.current = false;
       setIsSaving(false);
       return;
@@ -197,15 +192,11 @@ console.error("Gagal memuat detail shift:", err);
       }
       
       router.push(isSchoolManagement ? `/dashboard/company/shifts?company_id=${companyId}` : "/dashboard/company/shifts");
-    } catch (err: any) {
-                  isSavingRef.current = false;
+    } catch (err: unknown) {
+      console.error(err);
+      toast.error(getErrorMessage(err));
+      isSavingRef.current = false;
       setIsSaving(false);
-console.error("Gagal memperbarui shift kerja:", err);
-      const validationErrors = err.response?.data?.errors;
-      const errorText = validationErrors
-        ? Object.values(validationErrors).flat().join("\n")
-        : (err.response?.data?.message || "Terjadi kesalahan saat memperbarui shift kerja.");
-      showToast("Gagal Menyimpan", errorText, "error");
     }
   };
 
@@ -225,15 +216,6 @@ console.error("Gagal memperbarui shift kerja:", err);
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
-      
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, open: false }))}
-        duration={3000}
-      />
 
       {/* Subpage Header */}
       <SubpageHeader
@@ -262,7 +244,7 @@ console.error("Gagal memperbarui shift kerja:", err);
                 onChange={(e) => setBranchId(e.target.value)}
                 options={[
                   { value: "", label: "-- Pilih Kantor Cabang --" },
-                  ...branches.map((b: any) => ({ value: b.id.toString(), label: b.name }))
+                  ...branches.map((b: CompanyBranch) => ({ value: String(b.id), label: b.name }))
                 ]}
               />
             </div>
@@ -354,7 +336,7 @@ console.error("Gagal memperbarui shift kerja:", err);
                   <label key={item.key} className="flex items-center gap-2.5 p-2 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 transition cursor-pointer select-none">
                     <input
                       type="checkbox"
-                      checked={(days as any)[item.key]}
+                      checked={days[item.key as keyof typeof days]}
                       onChange={(e) => handleDayChange(item.key, e.target.checked)}
                       className="h-4 w-4 rounded border-zinc-300 text-primary focus:ring-primary cursor-pointer"
                     />

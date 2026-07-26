@@ -9,12 +9,14 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePag
 import Input from "@/components/ui/Input";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
-import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { api } from "@/lib/api";
 import { Building2, Save, X, User, RefreshCw, PlusCircle, CheckCircle2 } from "lucide-react";
 import Modal from "@/components/ui/Modal";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { Company, User as UserType, Role, RoleAdmin } from "@/types";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
+import { api } from "@/lib/api";
 
 export default function EditCompanyPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
@@ -49,10 +51,10 @@ export default function EditCompanyPage() {
   const [isSupervisorLoading, setIsSupervisorLoading] = useState(false);
   const [isDetailLoading, setIsDetailLoading] = useState(true);
   const [isError, setIsError] = useState(false);
-  const [companyDetail, setCompanyDetail] = useState<any>(null);
+  const [companyDetail, setCompanyDetail] = useState<Company | null>(null);
 
   // Fetch all users
-  const [usersList, setUsersList] = useState<any[]>([]);
+  const [usersList, setUsersList] = useState<UserType[]>([]);
   const [isUsersLoading, setIsUsersLoading] = useState(true);
 
   const fetchUsers = async () => {
@@ -61,8 +63,9 @@ export default function EditCompanyPage() {
       setIsUsersLoading(true);
       const res = await api.get("/v1/system/users", { params: { per_page: 1000 } });
       setUsersList(res.data?.data || res.data || []);
-    } catch (err) {
-      console.error("Gagal mengambil data user:", err);
+    } catch (err: unknown) {
+      console.error(err);
+      toast.error(getErrorMessage(err));
     } finally {
       setIsUsersLoading(false);
     }
@@ -95,12 +98,12 @@ export default function EditCompanyPage() {
           throw new Error("Data tidak ditemukan");
         }
         setCompanyDetail(resolvedComp);
-        setName(resolvedComp.name || "");
-        setDescription(resolvedComp.description || "");
-        setEmail(resolvedComp.email || "");
-        setWebsite(resolvedComp.website || "");
-        setStudentQuota(resolvedComp.student_quota || 0);
-        setPartnershipStatus(resolvedComp.partnership_status || "Active");
+        setName(resolvedComp.name);
+        setDescription(resolvedComp.description ?? "");
+        setEmail(resolvedComp.email ?? "");
+        setWebsite(resolvedComp.website ?? "");
+        setStudentQuota(resolvedComp.student_quota ?? 0);
+        setPartnershipStatus(resolvedComp.partnership_status ?? "Active");
 
         const supervisorsList = superRes.data?.data || superRes.data || [];
         if (supervisorsList.length > 0) {
@@ -109,8 +112,8 @@ export default function EditCompanyPage() {
           setSelectedUserId(supervisor.user_id ? String(supervisor.user_id) : "");
           setContactPosition(supervisor.position || "Supervisor Pusat");
         }
-      } catch (err) {
-        console.error("Gagal memuat data perusahaan:", err);
+      } catch (err: unknown) {
+        console.error(err);
         if (isMounted) {
           setIsError(true);
         }
@@ -129,11 +132,10 @@ export default function EditCompanyPage() {
     };
   }, [id, authLoading]);
 
-  const companyUsers = usersList.filter((u: any) => {
+  const companyUsers = usersList.filter((u: UserType) => {
     const isCompanyRole = u.roles?.some(
-      (r: any) => 
-        typeof r === "string" && 
-        ["Admin Perusahaan"].includes(r)
+      (r: Role) => 
+        r.name === "Admin Perusahaan" || r.name === "Pembimbing Industri" || (r as RoleAdmin).role_type === "company"
     );
     const isThisCompany = Number(u.profile?.company_id) === Number(id);
     const alreadyAssigned = !!(u.profile?.company_id && Number(u.profile?.company_id) !== Number(id));
@@ -151,13 +153,7 @@ export default function EditCompanyPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "error" as "success" | "info" | "error" });
 
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "error") => {
-    setToast({ open: true, title, msg, type });
-  };
-
-  
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isSubmittingRef = useRef(false);
 
@@ -168,21 +164,21 @@ export default function EditCompanyPage() {
     setIsSubmitting(true);
 
     if (!name.trim()) {
-      showToast("Validasi Gagal", "Nama perusahaan wajib diisi.", "info");
+      toast.error("Nama perusahaan wajib diisi.");
       isSubmittingRef.current = false;
       setIsSubmitting(false);
       return;
     }
 
     if (studentQuota < 0) {
-      showToast("Validasi Gagal", "Kuota penerimaan siswa minimal adalah 0.", "info");
+      toast.error("Kuota penerimaan siswa minimal adalah 0.");
       isSubmittingRef.current = false;
       setIsSubmitting(false);
       return;
     }
 
     if (!selectedUserId) {
-      showToast("Validasi Gagal", "Silakan pilih atau buat akun Admin Perusahaan terlebih dahulu.", "info");
+      toast.info("Silakan pilih atau buat akun Admin Perusahaan terlebih dahulu.", "Validasi Gagal");
       isSubmittingRef.current = false;
       setIsSubmitting(false);
       return;
@@ -220,15 +216,9 @@ export default function EditCompanyPage() {
 
       sessionStorage.setItem("alert_message_success", "Data kemitraan perusahaan dan kontak berhasil diperbarui!");
       router.push("/dashboard/companies");
-    } catch (err: any) {
-      isSubmittingRef.current = false;
-      setIsSubmitting(false);
-                  console.error("Failed to update company:", err);
-      const validationErrors = err.response?.data?.errors;
-      const errorText = validationErrors 
-        ? Object.values(validationErrors).flat().join("\n") 
-        : (err.response?.data?.message || "Terjadi kesalahan saat memperbarui data.");
-      showToast("Gagal Update", errorText, "error");
+    } catch (err: unknown) {
+      console.error(err);
+      toast.error(getErrorMessage(err));
       isSubmittingRef.current = false;
       setIsSubmitting(false);
     }
@@ -237,7 +227,7 @@ export default function EditCompanyPage() {
   const handleCreateNewUser = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newUserFullName || !newUserEmail || !newUserUsername || !newUserPassword) {
-      showToast("Validasi Gagal", "Lengkapi semua field wajib.", "info");
+      toast.info("Lengkapi semua field wajib.", "Validasi Gagal");
       return;
     }
 
@@ -248,13 +238,10 @@ export default function EditCompanyPage() {
         const rolesRes = await api.get("/v1/system/assignable-roles");
         rolesData = rolesRes.data?.data || rolesRes.data || [];
       } catch (e) {
-      isSubmittingRef.current = false;
-      setIsSubmitting(false);
-                    const fallbackRes = await api.get("/v1/system/roles");
+        const fallbackRes = await api.get("/v1/system/roles");
         rolesData = fallbackRes.data?.data || fallbackRes.data || [];
       }
-      const targetRole = rolesData.find((r: any) => r.name === "Admin Perusahaan") || 
-                         rolesData.find((r: any) => r.role_type === "company");
+      const targetRole = rolesData.find((r: Role) => r.name === "Admin Perusahaan" || (r as RoleAdmin).role_type === "company");
 
       if (!targetRole) throw new Error("Role Admin Perusahaan tidak ditemukan.");
 
@@ -284,16 +271,11 @@ export default function EditCompanyPage() {
 
       if (createdUser && createdUser.id) {
         setSelectedUserId(createdUser.id.toString());
-        showToast("Berhasil", "Akun Admin Perusahaan berhasil dibuat dan telah dipilih.", "success");
+        toast.success("Akun Admin Perusahaan berhasil dibuat dan telah dipilih.", "Berhasil");
       }
-    } catch (err: any) {
-      isSubmittingRef.current = false;
-      setIsSubmitting(false);
-                  const validationErrors = err.response?.data?.errors;
-      const errorText = validationErrors 
-        ? Object.values(validationErrors).flat().join("\n") 
-        : (err.response?.data?.message || "Gagal mendaftarkan akun.");
-      showToast("Gagal Membuat Akun", errorText, "error");
+    } catch (err: unknown) {
+      console.error(err);
+      toast.error(getErrorMessage(err));
     } finally {
       setIsCreatingUser(false);
     }
@@ -315,14 +297,6 @@ export default function EditCompanyPage() {
     <PermissionGate canAccess={canUpdate}>
     <div className="space-y-6 w-full animate-in fade-in duration-200">
       
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast((prev) => ({ ...prev, open: false }))}
-      />
-
       
       <SubpageHeader
         title={`Sunting Kemitraan: ${companyDetail.name}`}
@@ -449,7 +423,7 @@ export default function EditCompanyPage() {
                   onChange={(e) => setSelectedUserId(e.target.value)}
                   options={[
                     { value: "", label: "-- Pilih User (Opsional) --" },
-                    ...companyUsers.map((u: any) => ({ value: String(u.id), label: `${u.full_name} (${u.email || u.username})` }))
+                    ...companyUsers.map((u: UserType) => ({ value: String(u.id), label: `${u.full_name} (${u.email || u.username})` }))
                   ]}
                 />
                 <p className="text-xs text-zinc-500 leading-normal">

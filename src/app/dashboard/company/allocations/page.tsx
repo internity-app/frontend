@@ -8,8 +8,9 @@ import { useLayout } from "@/context/LayoutContext";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
-import Toast from "@/components/ui/Toast";
 import { api } from "@/lib/api";
+import { toast } from "@/lib/toast";
+import { InternshipPlacement, PaginatedMeta } from "@/types";
 import { 
   Table, 
   TableHeader, 
@@ -54,13 +55,6 @@ export default function CompanyAllocationsPage() {
     setCurrentPage(1);
   }, [statusFilter]);
 
-  const [toast, setToast] = useState({ 
-    open: false, 
-    title: "", 
-    msg: "", 
-    type: "success" as "success" | "info" | "error" 
-  });
-
   const canRead = hasRole("Super Admin") || hasPermission("mentor-allocations:read");
   const canCreate = hasRole("Super Admin") || hasPermission("mentor-allocations:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("mentor-allocations:update");
@@ -76,22 +70,18 @@ export default function CompanyAllocationsPage() {
     if (typeof window !== "undefined") {
       const msg = sessionStorage.getItem("alert_message_success");
       if (msg) {
-        showToast("Berhasil", msg, "success");
+        toast.success(msg);
         sessionStorage.removeItem("alert_message_success");
       }
     }
   }, []);
 
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
-    setToast({ open: true, title, msg, type });
-  };
-
   // ==========================================
   //  MANUAL FETCHING STATE
   // ==========================================
-  const [allocationsResult, setAllocationsResult] = useState<any>({
+  const [allocationsResult, setAllocationsResult] = useState<{ data: InternshipPlacement[], pagination: PaginatedMeta }>({
     data: [],
-    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 }
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 }
   });
   const [isAllocationsLoading, setIsAllocationsLoading] = useState(true);
 
@@ -116,7 +106,9 @@ export default function CompanyAllocationsPage() {
               current_page: res.data?.current_page || 1,
               last_page: res.data?.last_page || 1,
               total: res.data?.total || 0,
-              per_page: res.data?.per_page || 10
+              per_page: res.data?.per_page || 10,
+              from: res.data?.from || 0,
+              to: res.data?.to || 0
             }
           });
         }
@@ -186,23 +178,11 @@ export default function CompanyAllocationsPage() {
           </Button>
         </div>
       )}
-      
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, open: false }))}
-        duration={3000}
-      />
-
       <PageHeader
         title="Alokasi Pembimbing Lapangan"
         subtitle="Kelola penugasan mentor/pembimbing industri untuk mendampingi siswa magang."
         icon={UserCheck}
       />
-
-      {/* STATUS FILTER CARD */}
       <div className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
@@ -251,7 +231,7 @@ export default function CompanyAllocationsPage() {
             </TableHeader>
             <TableBody>
               {allocationsList && allocationsList.length > 0 ? (
-                allocationsList.map((alloc: any) => (
+                allocationsList.map((alloc: InternshipPlacement) => (
                   <TableRow key={alloc.id}>
                     <TableCell className="font-bold text-zinc-950">
                       {alloc.student?.full_name || "-"}

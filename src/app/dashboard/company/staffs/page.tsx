@@ -9,10 +9,12 @@ import { api } from "@/lib/api";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
-import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
 import Modal from "@/components/ui/Modal";
 import SearchInput from "@/components/ui/SearchInput";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
+import { User as UserType, PaginatedMeta, CompanyBranch, Role } from "@/types";
 import { ArrowLeft, ShieldAlert } from "lucide-react";
 
 import { 
@@ -61,21 +63,25 @@ export default function CompanyStaffsPage() {
   const debouncedSearch = useDebounce(searchTerm, 400);
 
   // Detail Modal State
-  const [selectedStaffDetail, setSelectedStaffDetail] = useState<any>(null);
+  const [selectedStaffDetail, setSelectedStaffDetail] = useState<UserType | null>(null);
 
   // Reset to page 1 on search change
   useEffect(() => {
     setCurrentPage(1);
   }, [debouncedSearch]);
 
-  const [toast, setToast] = useState({ 
-    open: false, 
-    title: "", 
-    msg: "", 
-    type: "success" as "success" | "info" | "error" 
-  });
+  interface AlertConfig {
+    isOpen: boolean;
+    title: string;
+    message: string;
+    type: "error" | "warning" | "info" | "success" | undefined;
+    showCancel?: boolean;
+    confirmText?: string;
+    cancelText?: string;
+    onConfirm: () => void;
+  }
 
-  const [alertConfig, setAlertConfig] = useState<any>({
+  const [alertConfig, setAlertConfig] = useState<AlertConfig>({
     isOpen: false,
     title: "",
     message: "",
@@ -99,24 +105,20 @@ export default function CompanyStaffsPage() {
     if (typeof window !== "undefined") {
       const msg = sessionStorage.getItem("alert_message_success");
       if (msg) {
-        showToast("Berhasil", msg, "success");
+        toast.success(msg);
         sessionStorage.removeItem("alert_message_success");
       }
     }
   }, []);
 
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
-    setToast({ open: true, title, msg, type });
-  };
-
   const closeAlert = () => {
-    setAlertConfig((prev: any) => ({ ...prev, isOpen: false }));
+    setAlertConfig((prev) => ({ ...prev, isOpen: false }));
   };
 
   // ==========================================
   //  MANUAL FETCHING STATE
   // ==========================================
-  const [staffResult, setStaffResult] = useState<any>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } });
+  const [staffResult, setStaffResult] = useState<{ data: UserType[]; pagination: PaginatedMeta }>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 } });
   const [isStaffLoading, setIsStaffLoading] = useState(true);
 
   const fetchStaffs = async () => {
@@ -130,7 +132,7 @@ export default function CompanyStaffsPage() {
       const res = await api.get("/v1/company/supervisors", { params });
       setStaffResult({
         data: res.data?.data?.data || res.data?.data || [],
-        pagination: res.data?.data || res.data || { current_page: 1, last_page: 1, total: 0, per_page: 10 }
+        pagination: res.data?.data || res.data || { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 }
       });
     } catch (err) {
       console.error(err);
@@ -147,21 +149,21 @@ export default function CompanyStaffsPage() {
   const pagination = staffResult.pagination;
 
   const pembimbingList = React.useMemo(() => {
-    return staffList.filter((s: any) => s.role?.name !== "Admin Perusahaan");
+    return staffList.filter((s: UserType) => !s.roles?.some((r: Role) => r.name === "Admin Perusahaan"));
   }, [staffList]);
 
   const adminList = React.useMemo(() => {
-    return staffList.filter((s: any) => s.role?.name === "Admin Perusahaan");
+    return staffList.filter((s: UserType) => s.roles?.some((r: Role) => r.name === "Admin Perusahaan"));
   }, [staffList]);
 
-  const handleEditStaff = (staff: any) => {
+  const handleEditStaff = (staff: UserType) => {
     router.push(isSchoolManagement ? `/dashboard/company/staffs/${staff.id}/edit?company_id=${companyId}` : `/dashboard/company/staffs/${staff.id}/edit`);
   };
 
   const [isDeleting, setIsDeleting] = useState(false);
   const isDeletingRef = useRef(false);
 
-  const handleDeleteStaff = (targetStaff: any) => {
+  const handleDeleteStaff = (targetStaff: UserType) => {
     setAlertConfig({
       isOpen: true,
       title: "Hapus Staf / Pembimbing",
@@ -177,15 +179,11 @@ export default function CompanyStaffsPage() {
         closeAlert();
         try {
           await api.delete(`/v1/company/supervisors/${targetStaff.id}`);
-          showToast("Berhasil Dihapus", `'${targetStaff.full_name}' berhasil dihapus dari daftar staf pembimbing.`, "success");
+          toast.success(`'${targetStaff.full_name}' berhasil dihapus dari daftar staf pembimbing.`);
           fetchStaffs();
-        } catch (err: any) {
+        } catch (err: unknown) {
           console.error("Gagal menghapus supervisor:", err);
-          showToast(
-            "Gagal Menghapus", 
-            err.response?.data?.message || "Tidak dapat menghapus staf ini karena masih mendampingi penempatan PKL aktif siswa.", 
-            "error"
-          );
+          toast.error(getErrorMessage(err) || "Tidak dapat menghapus staf ini karena masih mendampingi penempatan PKL aktif siswa.");
         } finally {
           isDeletingRef.current = false;
           setIsDeleting(false);
@@ -216,15 +214,6 @@ export default function CompanyStaffsPage() {
         </div>
       )}
       
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, open: false }))}
-        duration={3000}
-      />
-
       <AlertModal
         isOpen={alertConfig.isOpen}
         onClose={closeAlert}
@@ -281,7 +270,7 @@ export default function CompanyStaffsPage() {
             Administrator Perusahaan memiliki otorisasi penuh untuk mengelola pengaturan profil perusahaan, cabang kantor/geofence, shift kerja, dan menugaskan pembimbing lapangan.
           </p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 pt-1">
-            {adminList.map((adm: any) => (
+            {adminList.map((adm: UserType) => (
               <div key={adm.id} className="bg-white border border-zinc-200/60 rounded-lg p-3 flex flex-col gap-1 shadow-2xs">
                 <span className="font-bold text-zinc-900 text-sm">{adm.full_name}</span>
                 <span className="text-zinc-500 text-xs flex items-center gap-1">
@@ -311,16 +300,16 @@ export default function CompanyStaffsPage() {
             </TableHeader>
             <TableBody>
               {pembimbingList && pembimbingList.length > 0 ? (
-                pembimbingList.map((staff: any) => (
+                pembimbingList.map((staff: UserType) => (
                   <TableRow key={staff.id}>
                     <TableCell className="font-bold text-zinc-950">{staff.full_name}</TableCell>
                     <TableCell className="text-zinc-600">{staff.email || "-"}</TableCell>
                     <TableCell className="text-zinc-700">
                       {(() => {
-                        const bList = staff.company_branches || staff.companyBranches || staff.branches || staff.user?.company_branches || staff.user?.companyBranches || [];
+                         const bList = staff.company_branches || staff.user?.company_branches || [];
                         return bList && bList.length > 0 ? (
                           <div className="flex flex-wrap gap-1 max-w-60">
-                            {bList.map((b: any) => (
+                            {bList.map((b: CompanyBranch) => (
                               <Badge key={b.id || b.name} variant="neutral">{b.name}</Badge>
                             ))}
                           </div>
@@ -331,7 +320,7 @@ export default function CompanyStaffsPage() {
                     </TableCell>
                     <TableCell className="text-zinc-700">{staff.position || "-"}</TableCell>
                     <TableCell className="text-zinc-700">
-                      <Badge variant="neutral">{staff.role?.name || "-"}</Badge>
+                      <Badge variant="neutral">{staff.roles?.[0]?.name || "-"}</Badge>
                     </TableCell>
                     <TableCell>
                       {staff.is_active ? (
@@ -388,7 +377,7 @@ export default function CompanyStaffsPage() {
         {/* Server-side Pagination integration */}
         {pagination && pagination.last_page > 1 && (
           <TablePagination
-            current_page={currentPage}
+            current_page={pagination.current_page}
             last_page={pagination.last_page}
             total={pagination.total}
             per_page={pagination.per_page}
@@ -443,7 +432,7 @@ export default function CompanyStaffsPage() {
               <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Peran Sistem</span>
               <span className="text-zinc-800 block items-center gap-1.5">
                 <ShieldCheck size={14} className="text-zinc-400" />
-                {selectedStaffDetail?.role?.name || "Pembimbing Perusahaan"}
+                {selectedStaffDetail?.roles?.[0]?.name || "Pembimbing Perusahaan"}
               </span>
             </div>
             <div className="space-y-1">

@@ -8,10 +8,11 @@ import { api } from "@/lib/api";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
-import Toast from "@/components/ui/Toast";
+import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Save, Users, ShieldAlert } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { RoleAdmin, CompanyBranch } from "@/types";
 
 export default function EditStaffPage() {
   const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
@@ -29,7 +30,7 @@ export default function EditStaffPage() {
     : (user?.profile?.company_id as number | undefined);
 
   // States
-  const [branches, setBranches] = useState<any[]>([]);
+  const [branches, setBranches] = useState<CompanyBranch[]>([]);
   const [roleId, setRoleId] = useState<number | null>(null);
   const [selectedUserId, setSelectedUserId] = useState<string>("");
   const [isLoadingMetadata, setIsLoadingMetadata] = useState(true);
@@ -45,13 +46,6 @@ export default function EditStaffPage() {
   const [positionSelect, setPositionSelect] = useState("Pembimbing Lapangan");
   const [customPosition, setCustomPosition] = useState("");
   const [selectedBranchIds, setSelectedBranchIds] = useState<number[]>([]);
-
-  const [toast, setToast] = useState({ 
-    open: false, 
-    title: "", 
-    msg: "", 
-    type: "success" as "success" | "info" | "error" 
-  });
 
   const canUpdate = hasRole("Super Admin") || hasPermission("company-staffs:update");
 
@@ -81,27 +75,26 @@ export default function EditStaffPage() {
           setBranches(branchesRes.data?.data || branchesRes.data || []);
           
           const roles = rolesRes.data?.data || rolesRes.data || [];
-          const targetRole = roles.find((r: any) => r.name === "Pembimbing Perusahaan") || 
-                             roles.find((r: any) => r.role_type === "company");
+          const targetRole = roles.find((r: RoleAdmin) => r.name === "Pembimbing Perusahaan") || 
+                             roles.find((r: RoleAdmin) => r.role_type === "company");
           if (targetRole) {
             setRoleId(targetRole.id);
           }
 
           const staff = staffRes.data?.data || staffRes.data;
           if (staff) {
-            const uId = staff.user_id || staff.user?.id;
+            const uId = staff.user_id ?? staff.user?.id;
             if (uId) setSelectedUserId(String(uId));
 
-            // Set user fields
-            setFullName(staff.full_name || staff.user?.full_name || "");
-            setEmail(staff.email || staff.user?.email || "");
-            setUsername(staff.username || staff.user?.username || "");
-            setPhone(staff.phone_number || staff.user?.phone_number || "");
+            setFullName(staff.full_name ?? staff.user?.full_name ?? "");
+            setEmail(staff.email ?? staff.user?.email ?? "");
+            setUsername(staff.username ?? staff.user?.username ?? "");
+            setPhone(staff.phone_number ?? staff.user?.phone_number ?? "");
 
             // Set branches
-            const rawBranches = staff.company_branches || staff.companyBranches || staff.branches || [];
+            const rawBranches = staff.company_branches ?? staff.companyBranches ?? staff.branches ?? [];
             if (rawBranches.length > 0) {
-              setSelectedBranchIds(rawBranches.map((b: any) => Number(b.id || b)));
+              setSelectedBranchIds(rawBranches.map((b: CompanyBranch) => Number(b.id || b)));
             }
             
             // Set position
@@ -117,7 +110,7 @@ export default function EditStaffPage() {
         }
       } catch (err) {
         console.error("Gagal mengambil data pembimbing perusahaan:", err);
-        showToast("Error", "Gagal memuat data staf pembimbing.", "error");
+        toast.error("Gagal memuat data staf pembimbing.");
       } finally {
         if (isMounted) {
           setIsLoadingMetadata(false);
@@ -129,42 +122,38 @@ export default function EditStaffPage() {
     return () => { isMounted = false; };
   }, [staffId, companyId, authLoading]);
 
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
-    setToast({ open: true, title, msg, type });
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSavingRef.current) return;
 
     if (!fullName.trim() || !email.trim() || !username.trim()) {
-      showToast("Validasi Gagal", "Semua field identitas akun wajib diisi.", "error");
+      toast.error("Semua field identitas akun wajib diisi.");
       return;
     }
 
     if (!selectedUserId) {
-      showToast("Error", "ID user tidak ditemukan.", "error");
+      toast.error("ID user tidak ditemukan.");
       return;
     }
 
     if (!roleId) {
-      showToast("Error", "Role Pembimbing Perusahaan tidak ditemukan.", "error");
+      toast.error("Role Pembimbing Perusahaan tidak ditemukan.");
       return;
     }
 
     if (!companyId) {
-      showToast("Error", "ID perusahaan tidak ditemukan.", "error");
+      toast.error("ID perusahaan tidak ditemukan.");
       return;
     }
 
     const finalPosition = positionSelect === "Lainnya" ? customPosition.trim() : positionSelect;
     if (positionSelect === "Lainnya" && !customPosition.trim()) {
-      showToast("Validasi Gagal", "Nama jabatan manual wajib diisi.", "error");
+      toast.error("Nama jabatan manual wajib diisi.");
       return;
     }
 
     if (selectedBranchIds.length === 0) {
-      showToast("Validasi Gagal", "Staf Industri wajib ditugaskan ke minimal satu cabang kantor.", "error");
+      toast.error("Staf Industri wajib ditugaskan ke minimal satu cabang kantor.");
       return;
     }
 
@@ -172,7 +161,7 @@ export default function EditStaffPage() {
       isSavingRef.current = true;
       setIsSaving(true);
 
-      const userPayload: any = {
+      const userPayload: Record<string, unknown> = {
         full_name: fullName.trim(),
         email: email.trim(),
         username: username.trim().toLowerCase(),
@@ -194,15 +183,16 @@ export default function EditStaffPage() {
       }
       
       router.push(isSchoolManagement ? `/dashboard/company/staffs?company_id=${companyId}` : "/dashboard/company/staffs");
-    } catch (err: any) {
+    } catch (err: unknown) {
       isSavingRef.current = false;
       setIsSaving(false);
       console.error("Gagal memperbarui staf:", err);
-      const validationErrors = err.response?.data?.errors;
+      const axiosError = err as { response?: { data?: { errors?: Record<string, string[]>; message?: string } } };
+      const validationErrors = axiosError.response?.data?.errors;
       const errorText = validationErrors
         ? Object.values(validationErrors).flat().join("\n")
-        : (err.response?.data?.message || "Terjadi kesalahan saat menyimpan data staf.");
-      showToast("Gagal Menyimpan", errorText, "error");
+        : (axiosError.response?.data?.message || "Terjadi kesalahan saat menyimpan data staf.");
+      toast.error(errorText);
     }
   };
 
@@ -250,15 +240,6 @@ export default function EditStaffPage() {
     <PermissionGate canAccess={canUpdate}>
     <div className="space-y-6 w-full animate-in fade-in duration-200">
       
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, open: false }))}
-        duration={3000}
-      />
-
       {/* Subpage Header */}
       <SubpageHeader
         title="Edit Data Rekan Pembimbing Lapangan"
@@ -367,7 +348,7 @@ export default function EditStaffPage() {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 max-h-48 overflow-y-auto border border-zinc-200 rounded-lg p-3 bg-zinc-50/50">
-                  {branches.map((b: any) => (
+                  {branches.map((b: CompanyBranch) => (
                     <label
                       key={b.id}
                       className={`flex items-center gap-3 rounded-lg border p-3 text-sm font-medium transition cursor-pointer select-none ${

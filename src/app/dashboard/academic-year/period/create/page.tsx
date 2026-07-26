@@ -13,6 +13,9 @@ import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Checkbox from "@/components/ui/Checkbox";
 import { Save, RefreshCw, Clock } from "lucide-react";
+import { AcademicYear } from "@/types";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export default function CreatePeriodPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
@@ -30,28 +33,16 @@ export default function CreatePeriodPage() {
   const [isSaving, setIsSaving] = useState(false);
   const isSavingRef = useRef(false);
 
-  // Toast notifications state
-  const [toast, setToast] = useState({ 
-    open: false, 
-    title: "", 
-    msg: "", 
-    type: "success" as "success" | "info" | "error" 
-  });
-
   // Set page header title
   useEffect(() => {
     setHeaderTitle("Periode & Tahun Ajaran > Tambah Periode");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
-    setToast({ open: true, title, msg, type });
-  };
-
   // ==========================================
   //  MANUAL FETCHING STATE
   // ==========================================
-  const [academicYears, setAcademicYears] = useState<any[]>([]);
+  const [academicYears, setAcademicYears] = useState<AcademicYear[]>([]);
   const [isYearsLoading, setIsYearsLoading] = useState(true);
 
   useEffect(() => {
@@ -83,25 +74,25 @@ export default function CreatePeriodPage() {
     setIsSaving(true);
 
     if (!academicYearId) {
-      showToast("Tahun Ajaran Wajib", "Silakan pilih tahun ajaran.", "error");
+      toast.error("Silakan pilih tahun ajaran.", "Tahun Ajaran Wajib");
       isSavingRef.current = false;
       setIsSaving(false);
       return;
     }
     if (!name.trim()) {
-      showToast("Nama Wajib", "Silakan masukkan nama periode PKL.", "error");
+      toast.error("Silakan masukkan nama periode PKL.", "Nama Wajib");
       isSavingRef.current = false;
       setIsSaving(false);
       return;
     }
     if (!startDate) {
-      showToast("Tanggal Mulai Wajib", "Silakan pilih tanggal mulai.", "error");
+      toast.error("Silakan pilih tanggal mulai.", "Tanggal Mulai Wajib");
       isSavingRef.current = false;
       setIsSaving(false);
       return;
     }
     if (!endDate) {
-      showToast("Tanggal Selesai Wajib", "Silakan pilih tanggal selesai.", "error");
+      toast.error("Silakan pilih tanggal selesai.", "Tanggal Selesai Wajib");
       isSavingRef.current = false;
       setIsSaving(false);
       return;
@@ -109,7 +100,7 @@ export default function CreatePeriodPage() {
 
     // Client-side date order validation
     if (new Date(startDate) >= new Date(endDate)) {
-      showToast("Rentang Tanggal Salah", "Tanggal Mulai harus sebelum Tanggal Selesai.", "error");
+      toast.error("Tanggal Mulai harus sebelum Tanggal Selesai.", "Rentang Tanggal Salah");
       isSavingRef.current = false;
       setIsSaving(false);
       return;
@@ -128,15 +119,11 @@ export default function CreatePeriodPage() {
       
       sessionStorage.setItem("alert_message_success", `Periode '${name}' berhasil didaftarkan.`);
       router.push("/dashboard/academic-year");
-    } catch (err: any) {
+    } catch (err: unknown) {
       isSavingRef.current = false;
       setIsSaving(false);
       console.error("Gagal menyimpan periode PKL:", err);
-      const validationErrors = err.response?.data?.errors;
-      const errorText = validationErrors 
-        ? Object.values(validationErrors).flat().join("\n") 
-        : (err.response?.data?.message || "Terjadi kesalahan saat menyimpan data.");
-      showToast("Gagal Menyimpan", errorText, "error");
+      toast.error(getErrorMessage(err), "Gagal Menyimpan");
 
       // Reset guard HANYA jika gagal, agar user dapat mencoba submit kembali
       isSavingRef.current = false;
@@ -147,16 +134,6 @@ export default function CreatePeriodPage() {
   return (
     <PermissionGate canAccess={canRead}>
     <div className="space-y-6 w-full animate-in fade-in duration-200">
-      
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, open: false }))}
-        duration={2000}
-      />
-
       <SubpageHeader
         title="Tambah Periode PKL Baru"
         subtitle="Daftarkan periode tahapan pelaksanaan PKL siswa."
@@ -176,7 +153,7 @@ export default function CreatePeriodPage() {
             onChange={(e) => setAcademicYearId(e.target.value)}
             options={[
               { value: "", label: "Pilih Tahun Ajaran" },
-              ...academicYears.map((y: any) => ({ value: String(y.id), label: y.name }))
+              ...academicYears.map((y) => ({ value: String(y.id), label: y.name }))
             ]}
           />
 

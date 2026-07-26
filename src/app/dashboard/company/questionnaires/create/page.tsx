@@ -10,7 +10,7 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import Toast from "@/components/ui/Toast";
+import { toast } from "@/lib/toast";
 
 import { 
   HelpCircle, 
@@ -47,11 +47,7 @@ export default function CreateCompanyQuestionnairePage() {
   // Companies (for Super Admin)
   const [companiesList, setCompaniesList] = useState<any[]>([]);
   const isSubmittingRef = useRef(false);
-  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "error" as "success" | "info" | "error" });
 
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "error") => {
-    setToast({ open: true, title, msg, type });
-  };
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -94,7 +90,7 @@ export default function CreateCompanyQuestionnairePage() {
 
   const handleRemoveQuestion = (index: number) => {
     if (questions.length === 1) {
-      showToast("Peringatan", "Minimal harus ada 1 butir pertanyaan.", "error");
+      toast.error("Minimal harus ada 1 butir pertanyaan.");
       isSubmittingRef.current = false;
       setIsSubmitting(false);
       return;
@@ -144,14 +140,14 @@ export default function CreateCompanyQuestionnairePage() {
     isSubmittingRef.current = true;
     setIsSubmitting(true);
     if (!title.trim()) {
-      showToast("Validasi Gagal", "Judul kuesioner tidak boleh kosong.", "error");
+      toast.error("Judul kuesioner tidak boleh kosong.");
       isSubmittingRef.current = false;
       setIsSubmitting(false);
       return;
     }
 
     if (!selectedCompanyId) {
-      showToast("Validasi Gagal", "Silakan pilih Perusahaan Mitra tujuan.", "error");
+      toast.error("Silakan pilih Perusahaan Mitra tujuan.");
       isSubmittingRef.current = false;
       setIsSubmitting(false);
       return;
@@ -160,7 +156,7 @@ export default function CreateCompanyQuestionnairePage() {
     // Validate questions
     for (let i = 0; i < questions.length; i++) {
       if (!questions[i].question_text.trim()) {
-        showToast("Validasi Gagal", `Teks pertanyaan #${i + 1} belum diisi.`, "error");
+        toast.error(`Teks pertanyaan #${i + 1} belum diisi.`);
         isSubmittingRef.current = false;
       setIsSubmitting(false);
       return;
@@ -168,7 +164,7 @@ export default function CreateCompanyQuestionnairePage() {
       if (questions[i].type === "Options") {
         const validOpts = (questions[i].options || []).filter(o => o.trim().length > 0);
         if (validOpts.length < 2) {
-          showToast("Validasi Gagal", `Pertanyaan #${i + 1} tipe pilihan ganda minimal harus memiliki 2 opsi.`, "error");
+          toast.error(`Pertanyaan #${i + 1} tipe pilihan ganda minimal harus memiliki 2 opsi.`);
           isSubmittingRef.current = false;
       setIsSubmitting(false);
       return;
@@ -197,7 +193,7 @@ export default function CreateCompanyQuestionnairePage() {
       isSubmittingRef.current = false;
       setIsSubmitting(false);
       const errMsg = err?.response?.data?.message || err?.message || "Gagal membuat kuesioner.";
-      showToast("Gagal Simpan", errMsg, "error");
+      toast.error(errMsg);
     }
   };
 
@@ -206,13 +202,6 @@ export default function CreateCompanyQuestionnairePage() {
   return (
     <PermissionGate canAccess={canCreate}>
     <div className="w-full space-y-6">
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast((prev) => ({ ...prev, open: false }))}
-      />
 
 
       <SubpageHeader
@@ -239,7 +228,7 @@ export default function CreateCompanyQuestionnairePage() {
                 onChange={(e) => setSelectedCompanyId(e.target.value)}
                 options={[
                   { value: "", label: "-- Pilih Perusahaan Mitra --" },
-                  ...companiesList.map((c: any) => ({
+                  ...companiesList.map((c: Record<string, any>) => ({
                     value: c.id.toString(),
                     label: c.name
                   }))

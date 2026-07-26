@@ -8,9 +8,11 @@ import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import Toast from "@/components/ui/Toast";
 import { api } from "@/lib/api";
 import { ArrowLeft, Save, UserCheck, Calendar, ShieldAlert, MapPin, User, Clock, AlertCircle } from "lucide-react";
+import { Company, CompanyBranch, InternshipPlacement, WorkSchedule, User as UserType } from "@/types";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export default function EditAllocationPage() {
   const { hasPermission, hasRole, hasRoleType, user, isLoading: authLoading } = useAuth();
@@ -32,23 +34,9 @@ export default function EditAllocationPage() {
   const [supervisorId, setSupervisorId] = useState("");
   const [scheduleId, setScheduleId] = useState("");
   
-  const [placement, setPlacement] = useState<any>(null);
+  const [placement, setPlacement] = useState<InternshipPlacement | null>(null);
   const [isDataLoading, setIsDataLoading] = useState(true);
 
-  const [toast, setToast] = useState({ 
-    open: false, 
-    title: "", 
-    msg: "", 
-    type: "success" as "success" | "info" | "error" 
-  });
-
-  const [alertConfig, setAlertConfig] = useState<any>({
-    isOpen: false,
-    title: "",
-    message: "",
-    type: "error",
-    onConfirm: () => {}
-  });
 
   const canRead = hasRole("Super Admin") || hasPermission("mentor-allocations:read");
   const canCreate = hasRole("Super Admin") || hasPermission("mentor-allocations:create");
@@ -62,11 +50,11 @@ export default function EditAllocationPage() {
   }, [setHeaderTitle]);
 
   // Load manual metadata states
-  const [companyDetail, setCompanyDetail] = useState<any>(null);
+  const [companyDetail, setCompanyDetail] = useState<Company | null>(null);
   const [activeAllocationsCount, setActiveAllocationsCount] = useState(0);
-  const [branches, setBranches] = useState<any[]>([]);
-  const [supervisors, setSupervisors] = useState<any[]>([]);
-  const [schedules, setSchedules] = useState<any[]>([]);
+  const [branches, setBranches] = useState<CompanyBranch[]>([]);
+  const [supervisors, setSupervisors] = useState<UserType[]>([]);
+  const [schedules, setSchedules] = useState<WorkSchedule[]>([]);
   const [isMetadataLoading, setIsMetadataLoading] = useState(true);
 
   // Fetch placement details
@@ -84,7 +72,7 @@ export default function EditAllocationPage() {
               params: { per_page: 10, company_id: companyId }
             });
             const list = listRes.data?.data || listRes.data || [];
-            const found = list.find((item: any) => item.id === placementId);
+            const found = list.find((item: InternshipPlacement) => item.id === placementId);
             if (found) {
               data = { ...data, ...found };
             }
@@ -104,9 +92,9 @@ export default function EditAllocationPage() {
         setBranchId(resolvedBranchId ? String(resolvedBranchId) : "");
         setSupervisorId(resolvedSupervisorId ? String(resolvedSupervisorId) : "");
         setScheduleId(resolvedScheduleId ? String(resolvedScheduleId) : "");
-      } catch (err) {
-        console.error("Gagal memuat detail penempatan:", err);
-        showToast("Error", "Gagal memuat data penempatan siswa.", "error");
+      } catch (err: unknown) {
+        console.error(err);
+        toast.error(getErrorMessage(err));
       } finally {
         setIsDataLoading(false);
       }
@@ -137,8 +125,8 @@ export default function EditAllocationPage() {
         setActiveAllocationsCount(activeAllocRes.data?.total || activeAllocRes.data?.data?.length || 0);
         setBranches(branchesRes.data?.data || []);
         setSupervisors(supervisorsRes.data?.data || []);
-      } catch (err) {
-        console.error("Gagal memuat metadata alokasi:", err);
+      } catch (err: unknown) {
+        console.error(err);
       } finally {
         if (isMounted) {
           setIsMetadataLoading(false);
@@ -164,17 +152,14 @@ export default function EditAllocationPage() {
         if (isMounted) {
           setSchedules(res.data?.data || res.data || []);
         }
-      } catch (err) {
-        console.error("Gagal memuat shift kerja cabang:", err);
+      } catch (err: unknown) {
+        console.error(err);
       }
     };
     fetchSchedules();
     return () => { isMounted = false; };
   }, [branchId]);
 
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
-    setToast({ open: true, title, msg, type });
-  };
 
 
 
@@ -188,14 +173,14 @@ export default function EditAllocationPage() {
     setIsSaving(true);
 
     if (!branchId || !supervisorId || !scheduleId) {
-      showToast("Validasi Gagal", "Cabang kantor, pembimbing lapangan, dan shift kerja wajib dipilih.", "error");
+      toast.error("Cabang kantor, pembimbing lapangan, dan shift kerja wajib dipilih.");
       isSavingRef.current = false;
       setIsSaving(false);
       return;
     }
 
     if (!companyId || !placementId || !placement) {
-      showToast("Error", "Data penempatan tidak valid.", "error");
+      toast.error("Data penempatan tidak valid.");
       isSavingRef.current = false;
       setIsSaving(false);
       return;
@@ -208,11 +193,7 @@ export default function EditAllocationPage() {
       const quota = companyDetail?.student_quota || 0;
 
       if (activeCount >= quota) {
-        showToast(
-          "Kuota Perusahaan Penuh", 
-          `Batas maksimal penempatan aktif untuk perusahaan Anda adalah ${quota} siswa (Saat ini aktif: ${activeCount} siswa). Silakan hubungi Hubin sekolah jika ingin meminta peningkatan kapasitas kuota.`,
-          "error"
-        );
+        toast.error(`Batas maksimal penempatan aktif untuk perusahaan Anda adalah ${quota} siswa (Saat ini aktif: ${activeCount} siswa). Silakan hubungi Hubin sekolah jika ingin meminta peningkatan kapasitas kuota.`);
         isSavingRef.current = false;
         setIsSaving(false);
         return;
@@ -238,37 +219,19 @@ export default function EditAllocationPage() {
       }
       
       router.push(isSchoolManagement ? `/dashboard/company/allocations?company_id=${companyId}` : "/dashboard/company/allocations");
-    } catch (err: any) {
-                  isSavingRef.current = false;
-      setIsSaving(false);
-      console.error("Gagal melakukan alokasi siswa:", err);
-      const validationErrors = err.response?.data?.errors;
-      const errorText = validationErrors
-        ? Object.values(validationErrors).flat().join("\n")
-        : (err.response?.data?.message || "Terjadi kesalahan saat mengalokasikan siswa.");
-      showToast("Gagal Menyimpan", errorText, "error");
-
+    } catch (err: unknown) {
+      console.error(err);
+      toast.error(getErrorMessage(err));
       isSavingRef.current = false;
       setIsSaving(false);
     }
   };
 
-  const filteredSchedules = schedules.filter((s: any) => s.company_branch_id === Number(branchId));
+  const filteredSchedules = schedules.filter((s: WorkSchedule) => s.company_branch_id === Number(branchId));
 
   return (
     <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
-      
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, open: false }))}
-        duration={3000}
-      />
-
-
 
       {/* Subpage Header */}
       <SubpageHeader
@@ -290,24 +253,24 @@ export default function EditAllocationPage() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-sm text-zinc-700">
           <div className="space-y-1">
             <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Nama Siswa</span>
-            <span className="text-zinc-900 font-bold text-base block">{placement.student?.full_name || "-"}</span>
+            <span className="text-zinc-900 font-bold text-base block">{placement?.student?.full_name || "-"}</span>
           </div>
 
           <div className="space-y-1">
             <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Nomor Induk Siswa (NIS)</span>
-            <span className="text-zinc-800 font-mono block">{placement.student?.student_number || "-"}</span>
+            <span className="text-zinc-800 font-mono block">{placement?.student?.student_number || "-"}</span>
           </div>
 
           <div className="space-y-1">
             <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Periode PKL</span>
-            <span className="text-zinc-800 block">{placement.internship_period?.name || "-"}</span>
+            <span className="text-zinc-800 block">{placement?.internship_period?.name || "-"}</span>
           </div>
 
           <div className="space-y-1">
             <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Durasi Rencana Magang</span>
             <span className="text-zinc-800 block items-center gap-1.5">
               <Calendar size={14} className="text-zinc-400" />
-              {placement.start_date} s/d {placement.end_date}
+              {placement?.start_date} s/d {placement?.end_date}
             </span>
           </div>
         </div>
@@ -331,7 +294,7 @@ export default function EditAllocationPage() {
               label="Pilih Kantor Cabang Penugasan"
               value={branchId}
               onChange={(e) => setBranchId(e.target.value)}
-              options={[{ value: "", label: "-- Pilih Kantor Cabang --" }, ...branches.map((b: any) => ({ value: b.id, label: b.name }))]}
+              options={[{ value: "", label: "-- Pilih Kantor Cabang --" }, ...branches.map((b: CompanyBranch) => ({ value: String(b.id), label: b.name }))]}
               required
             />
 
@@ -344,12 +307,12 @@ export default function EditAllocationPage() {
               options={[
                 { value: "", label: !branchId ? "-- Pilih kantor cabang terlebih dahulu --" : "-- Pilih Pembimbing Lapangan --" }, 
                 ...supervisors
-                  .filter((s: any) => {
-                    const hasRole = s.role?.name === "Pembimbing Perusahaan" || s.roles?.includes("Pembimbing Perusahaan");
+                  .filter((s: UserType) => {
+                    const hasRole = s.roles?.some((r: any) => r.name === "Pembimbing Perusahaan");
                     const belongsToBranch = !branchId || s.company_branches?.some((b: any) => String(b.id) === String(branchId));
                     return hasRole && belongsToBranch;
                   })
-                  .map((s: any) => ({ value: s.id, label: `${s.full_name} (${s.position || "Staff"})` }))
+                  .map((s: UserType) => ({ value: String(s.id), label: `${s.full_name} (${s.position || "Staff"})` }))
               ]}
               required
               disabled={!branchId}
@@ -367,10 +330,10 @@ export default function EditAllocationPage() {
                 onChange={(e) => setScheduleId(e.target.value)}
                 options={[
                   { value: "", label: !branchId ? "-- Pilih kantor cabang terlebih dahulu --" : "-- Pilih Shift Kerja --" },
-                  ...filteredSchedules.map((s: any) => {
+                  ...filteredSchedules.map((s: WorkSchedule) => {
                     const checkInTime = s.check_in_start ? s.check_in_start.substring(0, 5) : "";
                     const checkOutTime = s.check_out_end ? s.check_out_end.substring(0, 5) : "";
-                    return { value: s.id, label: `${s.name} (${checkInTime} - ${checkOutTime})` };
+                    return { value: String(s.id), label: `${s.name} (${checkInTime} - ${checkOutTime})` };
                   })
                 ]}
                 required

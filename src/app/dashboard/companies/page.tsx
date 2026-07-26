@@ -12,7 +12,6 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import Select from "@/components/ui/Select";
-import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
 import Modal from "@/components/ui/Modal";
 import SearchInput from "@/components/ui/SearchInput";
@@ -38,6 +37,8 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { Company, CompanyBranch, User, PaginatedMeta } from "@/types";
+import { toast } from "@/lib/toast";
 
 export default function CompaniesPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
@@ -48,10 +49,9 @@ export default function CompaniesPage() {
 
   const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
 
-  // Read initial query params from URL
   const initialPage = Number(searchParams.get("page")) || 1;
-  const initialSearch = searchParams.get("search") || "";
-  const initialStatus = searchParams.get("partnership_status") || "";
+  const initialSearch = searchParams.get("search") ?? "";
+  const initialStatus = searchParams.get("partnership_status") ?? "";
 
   // Pagination & Filter States
   const [currentPage, setCurrentPage] = useState(initialPage);
@@ -72,31 +72,31 @@ export default function CompaniesPage() {
   }, [debouncedSearch, currentPage, filterStatus, pathname, router]);
 
   // Detail Modal State
-  const [selectedCompanyDetail, setSelectedCompanyDetail] = useState<any>(null);
+  const [selectedCompanyDetail, setSelectedCompanyDetail] = useState<Company | null>(null);
 
   // Reset to page 1 on search change
   useEffect(() => {
     setCurrentPage(1);
   }, [debouncedSearch]);
 
-  const [toast, setToast] = useState({ 
-    open: false, 
-    title: "", 
-    msg: "", 
-    type: "success" as "success" | "info" | "error" 
-  });
-
-  const [alertConfig, setAlertConfig] = useState<any>({
+  const [alertConfig, setAlertConfig] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    type: "error" | "warning" | "info";
+    showCancel?: boolean;
+    onConfirm: () => void;
+  }>({
     isOpen: false,
     title: "",
     message: "",
-    type: "error",
+    type: "warning",
     showCancel: false,
     onConfirm: () => {}
   });
 
   // Quota Management Modal State
-  const [quotaModal, setQuotaModal] = useState<{ isOpen: boolean; company: any; quota: number }>({
+  const [quotaModal, setQuotaModal] = useState<{ isOpen: boolean; company: Company | null; quota: number }>({
     isOpen: false,
     company: null,
     quota: 0
@@ -117,30 +117,26 @@ export default function CompaniesPage() {
     if (typeof window !== "undefined") {
       const msg = sessionStorage.getItem("alert_message_success");
       if (msg) {
-        showToast("Berhasil", msg, "success");
+        toast.success(msg);
         sessionStorage.removeItem("alert_message_success");
       }
     }
   }, []);
 
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
-    setToast({ open: true, title, msg, type });
-  };
-
   const closeAlert = () => {
-    setAlertConfig((prev: any) => ({ ...prev, isOpen: false }));
+    setAlertConfig((prev) => ({ ...prev, isOpen: false }));
   };
 
   // ==========================================
   //  MANUAL FETCHING STATE
   // ==========================================
-  const [companiesResult, setCompaniesResult] = useState<any>({
+  const [companiesResult, setCompaniesResult] = useState<{ data: Company[]; pagination: PaginatedMeta }>({
     data: [],
-    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 }
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 }
   });
   const [isCompaniesLoading, setIsCompaniesLoading] = useState(true);
 
-  const fetchCompanies = async (signal?: AbortSignal) => {
+  const fetchCompaniesData = async (signal?: AbortSignal) => {
     if (authLoading) return;
     try {
       setIsCompaniesLoading(true);
@@ -153,15 +149,10 @@ export default function CompaniesPage() {
       }
       const res = await api.get("/v1/school/companies", { params, signal });
       setCompaniesResult({
-        data: res.data?.data || [],
-        pagination: {
-          current_page: res.data?.current_page || 1,
-          last_page: res.data?.last_page || 1,
-          total: res.data?.total || 0,
-          per_page: res.data?.per_page || perPage
-        }
+        data: res.data?.data?.data || res.data?.data || [],
+        pagination: res.data?.data?.meta || res.data?.meta || { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 }
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (axios.isCancel(err)) return;
       console.error("Gagal mengambil data mitra industri:", err);
     } finally {
@@ -171,14 +162,14 @@ export default function CompaniesPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchCompanies(controller.signal);
+    fetchCompaniesData(controller.signal);
     return () => {
       controller.abort();
     };
   }, [currentPage, perPage, debouncedSearch, filterStatus, authLoading]);
 
-  const companiesList = companiesResult.data;
-  const pagination = companiesResult.pagination;
+  const companiesList = companiesResult?.data || [];
+  const pagination = companiesResult?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 };
 
   const handleEditCompany = (id: number) => {
     router.push(`/dashboard/companies/${id}/edit`);
@@ -187,12 +178,12 @@ export default function CompaniesPage() {
   const [isDeletingCompany, setIsDeletingCompany] = useState(false);
   const isDeletingCompanyRef = useRef(false);
 
-  const handleDeleteCompany = (targetCompany: any) => {
+  const handleDeleteCompany = (targetCompany: Company) => {
     setAlertConfig({
       isOpen: true,
       title: "Hapus Kemitraan Perusahaan",
       message: `Apakah Anda yakin ingin menghapus mitra perusahaan '${targetCompany.name}' dari database sekolah?`,
-      type: "warning",
+      type: "error",
       showCancel: true,
       onConfirm: async () => {
         if (isDeletingCompanyRef.current) return;
@@ -200,12 +191,11 @@ export default function CompaniesPage() {
         setIsDeletingCompany(true);
         try {
           await api.delete(`/v1/school/companies/${targetCompany.id}`);
-          showToast("Berhasil", "Kemitraan perusahaan berhasil dihapus.", "success");
-          fetchCompanies();
-        } catch (err: any) {
-          console.error("Failed to delete company:", err);
-          const errorMsg = getErrorMessage(err, "Gagal menghapus data kemitraan perusahaan.");
-          showToast("Gagal", errorMsg, "error");
+          toast.success("Data mitra perusahaan berhasil dihapus");
+          fetchCompaniesData();
+        } catch (err: unknown) {
+          console.error(err);
+          toast.error(getErrorMessage(err));
         } finally {
           isDeletingCompanyRef.current = false;
           setIsDeletingCompany(false);
@@ -216,7 +206,7 @@ export default function CompaniesPage() {
   };
 
   // Manage Quota modal open
-  const handleManageQuota = (company: any) => {
+  const handleManageQuota = (company: Company) => {
     setQuotaModal({
       isOpen: true,
       company,
@@ -238,13 +228,12 @@ export default function CompaniesPage() {
       await api.put(`/v1/school/companies/${quotaModal.company.id}`, {
         student_quota: quotaModal.quota
       });
-      showToast("Berhasil", `Kuota penerimaan siswa untuk ${quotaModal.company.name} berhasil diperbarui menjadi ${quotaModal.quota}.`, "success");
+      toast.success(`Kuota penerimaan siswa untuk ${quotaModal.company.name} berhasil diperbarui menjadi ${quotaModal.quota}.`);
+      fetchCompaniesData();
       setQuotaModal({ isOpen: false, company: null, quota: 0 });
-      fetchCompanies();
-    } catch (err: any) {
-      console.error("Failed to update quota:", err);
-      const errorMsg = err.response?.data?.message || "Gagal memperbarui kuota penerimaan.";
-      showToast("Gagal", errorMsg, "error");
+    } catch (err: unknown) {
+      console.error(err);
+      toast.error(getErrorMessage(err));
     } finally {
       isSubmittingQuotaRef.current = false;
       setIsSubmittingQuota(false);
@@ -272,21 +261,12 @@ export default function CompaniesPage() {
   };
 
   // Calculate sum of student quotas loaded on the current page
-  const totalLoadedQuota = companiesList.reduce((acc: number, curr: any) => acc + (curr.student_quota || 0), 0);
-  const activeCompaniesCount = companiesList.filter((c: any) => c.partnership_status === "Active").length;
+  const totalLoadedQuota = companiesList.reduce((acc: number, curr: Company) => acc + (curr.student_quota || 0), 0);
+  const activeCompaniesCount = companiesList.filter((c: Company) => c.partnership_status === "Active").length;
 
   return (
     <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
-      
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, open: false }))}
-        duration={2000}
-      />
 
       <AlertModal
         isOpen={alertConfig.isOpen}
@@ -489,7 +469,7 @@ export default function CompaniesPage() {
                   </TableCell>
                 </TableRow>
               ) : (
-                companiesList.map((c: any, index: number) => {
+                companiesList.map((c: Company, index: number) => {
                   const rowNumber = index + 1 + (pagination.current_page - 1) * pagination.per_page;
                   
                   return (
@@ -713,7 +693,7 @@ export default function CompaniesPage() {
                 <div className="col-span-2 border-t border-zinc-100 pt-3">
                   <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Cabang Perusahaan ({selectedCompanyDetail.branches.length})</span>
                   <div className="space-y-1.5 max-h-32 overflow-y-auto pr-1">
-                    {selectedCompanyDetail.branches.map((b: any) => (
+                    {selectedCompanyDetail.branches.map((b: CompanyBranch) => (
                       <div key={b.id} className="p-2 bg-zinc-50 border border-zinc-200 rounded flex justify-between items-center text-xs">
                         <span className="font-bold text-zinc-800">{b.name}</span>
                         <span className="text-zinc-500 font-mono">{b.address || "Tidak ada detail alamat"}</span>
@@ -727,7 +707,7 @@ export default function CompaniesPage() {
                 <div className="col-span-2 border-t border-zinc-100 pt-3">
                   <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Pembimbing Lapangan (DUDI) ({selectedCompanyDetail.supervisors.length})</span>
                   <div className="space-y-1.5 max-h-32 overflow-y-auto pr-1">
-                    {selectedCompanyDetail.supervisors.map((s: any) => (
+                    {selectedCompanyDetail.supervisors.map((s: User) => (
                       <div key={s.id} className="p-2 bg-zinc-50 border border-zinc-200 rounded flex justify-between items-center text-xs">
                         <span className="font-bold text-zinc-800">{s.full_name || s.user?.full_name || "Pembimbing"}</span>
                         <span className="text-zinc-500 font-mono">{s.position || "Staff"}</span>

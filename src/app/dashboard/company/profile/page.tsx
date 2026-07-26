@@ -8,7 +8,7 @@ import { api } from "@/lib/api";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import PageHeader from "@/components/ui/PageHeader";
-import Toast from "@/components/ui/Toast";
+import { toast } from "@/lib/toast";
 import { Building2, Mail, Globe, Users, Save, ShieldAlert } from "lucide-react";
 import Badge from "@/components/ui/Badge";
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -31,13 +31,7 @@ export default function CompanyProfilePage() {
   const [website, setWebsite] = useState("");
   const [quota, setQuota] = useState<number | "">("");
 
-  // Toast notification state
-  const [toast, setToast] = useState({
-    open: false,
-    title: "",
-    msg: "",
-    type: "success" as "success" | "info" | "error"
-  });
+
 
   // Sync header title
   useEffect(() => {
@@ -61,7 +55,7 @@ export default function CompanyProfilePage() {
       setQuota(comp.student_quota !== undefined && comp.student_quota !== null ? comp.student_quota : "");
     } catch (err) {
       console.error("Gagal mengambil profil perusahaan:", err);
-      showToast("Error", "Gagal memuat profil perusahaan.", "error");
+      toast.error("Gagal memuat profil perusahaan.");
     } finally {
       setIsCompanyLoading(false);
     }
@@ -71,9 +65,7 @@ export default function CompanyProfilePage() {
     fetchCompanyDetail();
   }, [companyId, authLoading]);
 
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
-    setToast({ open: true, title, msg, type });
-  };
+
 
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,7 +74,7 @@ export default function CompanyProfilePage() {
     setIsSaving(true);
 
     if (!name.trim()) {
-      showToast("Validasi Gagal", "Nama perusahaan wajib diisi.", "error");
+      toast.error("Nama perusahaan wajib diisi.");
       isSavingRef.current = false;
       setIsSaving(false);
       return;
@@ -98,7 +90,7 @@ export default function CompanyProfilePage() {
 
       await api.put(`/v1/school/companies/${companyId}`, payload);
       
-      showToast("Berhasil", "Profil perusahaan berhasil diperbarui.", "success");
+      toast.success("Profil perusahaan berhasil diperbarui.");
       
       // Update local state
       setCompany((prev: any) => ({
@@ -108,7 +100,7 @@ export default function CompanyProfilePage() {
       
     } catch (err: any) {
       console.error(err);
-      showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat memperbarui profil.", "error");
+      toast.error(err.response?.data?.message || "Terjadi kesalahan saat memperbarui profil.");
     } finally {
       isSavingRef.current = false;
       setIsSaving(false);
@@ -140,15 +132,6 @@ export default function CompanyProfilePage() {
   return (
     <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, open: false }))}
-        duration={3000}
-      />
-
       <PageHeader
         title="Profil Perusahaan (DUDI)"
         subtitle="Kelola identitas utama, kontak penanggung jawab, serta informasi legalitas mitra industri Anda."

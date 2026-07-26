@@ -15,7 +15,7 @@ import Select from "@/components/ui/Select";
 import StatCard from "@/components/ui/StatCard";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import AlertModal from "@/components/ui/AlertModal";
-import Toast from "@/components/ui/Toast";
+import { toast } from "@/lib/toast";
 
 import { Plus, 
   Trash2, 
@@ -34,8 +34,7 @@ export default function CompanyQuestionnairesPage() {
   const router = useRouter();
   const { setHeaderTitle } = useLayout();
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
-  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "success" as "success" | "info" | "error" });
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => setToast({ open: true, title, msg, type });
+
 
   // Otorisasi & Role Checks
   const isSuperAdmin = useMemo(() => hasRole("Super Admin"), [hasRole]);
@@ -53,7 +52,7 @@ export default function CompanyQuestionnairesPage() {
     if (typeof window !== "undefined") {
       const msg = sessionStorage.getItem("alert_message_success");
       if (msg) {
-        showToast("Berhasil", msg, "success");
+        toast.success(msg);
         sessionStorage.removeItem("alert_message_success");
       }
     }
@@ -66,9 +65,9 @@ export default function CompanyQuestionnairesPage() {
   const [selectedCompanyId, setSelectedCompanyId] = useState<string>("");
 
   // Manual Fetching States
-  const [companiesList, setCompaniesList] = useState<any[]>([]);
+  const [companiesList, setCompaniesList] = useState<Record<string, any>[]>([]);
 
-  const [questionnairesRes, setQuestionnairesRes] = useState<any>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } });
+  const [questionnairesRes, setQuestionnairesRes] = useState<Record<string, any>>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } });
   const [isQueryLoading, setIsQueryLoading] = useState(true);
 
   // 1. Fetch Companies
@@ -130,7 +129,7 @@ export default function CompanyQuestionnairesPage() {
     fetchQuestionnaires();
   }, [page, perPage, search, selectedCompanyId, canRead, authLoading]);
 
-  const questionnaires: any[] = questionnairesRes.data || [];
+  const questionnaires: Record<string, any>[] = questionnairesRes.data || [];
   const pagination = questionnairesRes.pagination || { current_page: 1, last_page: 1, total: 0, per_page: 10 };
 
   const [isDeleting, setIsDeleting] = useState(false);
@@ -168,7 +167,7 @@ export default function CompanyQuestionnairesPage() {
   return (
     <PermissionGate canAccess={canRead}>
     <div className="w-full space-y-6">
-      <Toast isOpen={toast.open} title={toast.title} message={toast.msg} type={toast.type} onClose={() => setToast(prev => ({...prev, open: false}))} />
+
       <AlertModal
         isOpen={alertConfig.isOpen}
         title={alertConfig.title}
@@ -268,7 +267,7 @@ export default function CompanyQuestionnairesPage() {
               }}
               options={[
                 { value: "", label: "-- Semua Perusahaan --" },
-                ...companiesList.map((c: any) => ({
+                ...companiesList.map((c: Record<string, any>) => ({
                   value: c.id ? c.id.toString() : "",
                   label: c.name || "Perusahaan"
                 }))
@@ -311,7 +310,7 @@ export default function CompanyQuestionnairesPage() {
                       {q.title}
                     </TableCell>
                     <TableCell className="text-xs text-zinc-600 font-medium">
-                      {q.company?.name || companiesList.find((c: any) => String(c.id) === String(q.company_id))?.name || (q.company_id ? "Kantor Pusat / Industri" : "Semua Perusahaan")}
+                      {q.company?.name || companiesList.find((c: Record<string, any>) => String(c.id) === String(q.company_id))?.name || (q.company_id ? "Kantor Pusat / Industri" : "Semua Perusahaan")}
                     </TableCell>
                     <TableCell>
                       <Badge variant="neutral">

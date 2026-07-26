@@ -10,7 +10,7 @@ import Input from "@/components/ui/Input";
 import Badge from "@/components/ui/Badge";
 import Modal from "@/components/ui/Modal";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
-import Toast from "@/components/ui/Toast";
+import { toast } from "@/lib/toast";
 import { api } from "@/lib/api";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
@@ -45,15 +45,11 @@ export default function CompanyAssessmentsPage() {
   const [search, setSearch] = useState("");
 
   // Scoring Modal State
-  const [selectedPlacement, setSelectedPlacement] = useState<any>(null);
+  const [selectedPlacement, setSelectedPlacement] = useState<Record<string, any> | null>(null);
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>("");
   const [scoresMap, setScoresMap] = useState<Record<number, number>>({});
 
-  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "success" as "success" | "info" | "error" });
 
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
-    setToast({ open: true, title, msg, type });
-  };
 
   // Queries
   const canRead = isSuperAdmin || hasPermission("industry-assessments:read");
@@ -61,13 +57,13 @@ export default function CompanyAssessmentsPage() {
   const canUpdate = isSuperAdmin || hasPermission("industry-assessments:update");
 
   // Manual States
-  const [placementsList, setPlacementsList] = useState<any[]>([]);
+  const [placementsList, setPlacementsList] = useState<Record<string, any>[]>([]);
   const [isLoadingPlacements, setIsLoadingPlacements] = useState(true);
 
-  const [templatesList, setTemplatesList] = useState<any[]>([]);
+  const [templatesList, setTemplatesList] = useState<Record<string, any>[]>([]);
   const [isLoadingTemplates, setIsLoadingTemplates] = useState(true);
 
-  const [companyAssessmentsList, setCompanyAssessmentsList] = useState<any[]>([]);
+  const [companyAssessmentsList, setCompanyAssessmentsList] = useState<Record<string, any>[]>([]);
   const [isSubmitPending, setIsSubmitPending] = useState(false);
   const isSubmitPendingRef = useRef(false);
 
@@ -138,7 +134,7 @@ export default function CompanyAssessmentsPage() {
   const [isLoadingScores, setIsLoadingScores] = useState(false);
 
   // Handle open modal scoring for a placement
-  const handleOpenScoringModal = async (placement: any, existingAssessment?: any) => {
+  const handleOpenScoringModal = async (placement: Record<string, any>, existingAssessment?: Record<string, any>) => {
     setSelectedPlacement(placement);
 
     setScoresMap({});
@@ -151,7 +147,7 @@ export default function CompanyAssessmentsPage() {
         const detail = res.data?.data || res.data;
         if (detail && detail.scores) {
           const initialMap: Record<number, number> = {};
-          detail.scores.forEach((s: any) => {
+          detail.scores.forEach((s: Record<string, any>) => {
             const itemId = s.company_assessment_template_item_id || s.template_item_id;
             if (itemId !== undefined && s.score !== undefined) {
               initialMap[itemId] = Number(s.score);
@@ -170,7 +166,7 @@ export default function CompanyAssessmentsPage() {
     }
   };
 
-  const selectedTemplate = templatesList.find((t: any) => String(t.id) === selectedTemplateId);
+  const selectedTemplate = templatesList.find((t: Record<string, any>) => String(t.id) === selectedTemplateId);
 
   const handleScoreChange = (itemId: number, value: string) => {
     const num = Math.min(100, Math.max(0, Number(value) || 0));
@@ -184,7 +180,7 @@ export default function CompanyAssessmentsPage() {
     setIsSubmitPending(true);
 
     if (!selectedTemplateId || !selectedTemplate) {
-      showToast("Validasi Gagal", "Silakan pilih standar template penilaian PKL terlebih dahulu.", "info");
+      toast.info("Silakan pilih standar template penilaian PKL terlebih dahulu.");
       isSubmitPendingRef.current = false;
       setIsSubmitPending(false);
       return;
@@ -192,7 +188,7 @@ export default function CompanyAssessmentsPage() {
 
     const items = selectedTemplate.items || [];
     if (items.length === 0) {
-      showToast("Validasi Gagal", "Template yang dipilih belum memiliki item kriteria aspek.", "info");
+      toast.info("Template yang dipilih belum memiliki item kriteria aspek.");
       isSubmitPendingRef.current = false;
       setIsSubmitPending(false);
       return;
@@ -201,7 +197,7 @@ export default function CompanyAssessmentsPage() {
     // Check all scores entered
     for (const item of items) {
       if (scoresMap[item.id] === undefined || scoresMap[item.id] === null) {
-        showToast("Validasi Gagal", `Skor untuk aspek '${item.component_name || item.aspect || item.name}' wajib diisi.`, "info");
+        toast.info(`Skor untuk aspek '${item.component_name || item.aspect || item.name}' wajib diisi.`);
         isSubmitPendingRef.current = false;
         setIsSubmitPending(false);
         return;
@@ -211,7 +207,7 @@ export default function CompanyAssessmentsPage() {
     const payload = {
       internship_placement_id: selectedPlacement.id,
       company_assessment_template_id: Number(selectedTemplateId),
-      scores: items.map((i: any) => ({
+      scores: items.map((i: Record<string, any>) => ({
         template_item_id: i.id,
         score: Number(scoresMap[i.id]) || 0
       }))
@@ -219,12 +215,12 @@ export default function CompanyAssessmentsPage() {
 
     try {
       await api.post("/v1/company/assessments", payload);
-      showToast("Penilaian Berhasil", `Nilai evaluasi PKL untuk ${selectedPlacement.student?.full_name} berhasil disimpan!`, "success");
+      toast.success(`Nilai evaluasi PKL untuk ${selectedPlacement.student?.full_name} berhasil disimpan!`);
       setSelectedPlacement(null);
       fetchAssessments();
       fetchPlacements();
     } catch (err: any) {
-      showToast("Gagal Menyimpan", err.response?.data?.message || "Terjadi kesalahan saat menyimpan nilai industri.", "error");
+      toast.error(err.response?.data?.message || "Terjadi kesalahan saat menyimpan nilai industri.");
     } finally {
       isSubmitPendingRef.current = false;
       setIsSubmitPending(false);
@@ -235,13 +231,7 @@ export default function CompanyAssessmentsPage() {
   return (
     <PermissionGate canAccess={canRead}>
     <div className="space-y-6">
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast((prev) => ({ ...prev, open: false }))}
-      />
+
       {/* Header Halaman */}
       <PageHeader
         title="Penilaian Siswa PKL (Industri)"
@@ -258,12 +248,12 @@ export default function CompanyAssessmentsPage() {
         />
         <StatCard
           title="Telah Dinilai"
-          value={placementsList.filter((p: any) => companyAssessmentsList.some((a: any) => a.internship_placement_id === p.id)).length}
+          value={placementsList.filter((p: Record<string, any>) => companyAssessmentsList.some((a: Record<string, any>) => a.internship_placement_id === p.id)).length}
           icon={CheckCircle2}
         />
         <StatCard
           title="Menunggu Penilaian"
-          value={placementsList.filter((p: any) => !companyAssessmentsList.some((a: any) => a.internship_placement_id === p.id)).length}
+          value={placementsList.filter((p: Record<string, any>) => !companyAssessmentsList.some((a: Record<string, any>) => a.internship_placement_id === p.id)).length}
           icon={AlertTriangle}
         />
       </div>
@@ -318,8 +308,8 @@ export default function CompanyAssessmentsPage() {
                 </TableCell>
               </TableRow>
             ) : (
-              placementsList.map((p: any) => {
-                const existingAssessment = companyAssessmentsList.find((a: any) => a.internship_placement_id === p.id);
+              placementsList.map((p: Record<string, any>) => {
+                const existingAssessment = companyAssessmentsList.find((a: Record<string, any>) => a.internship_placement_id === p.id);
                 const isEvaluated = Boolean(existingAssessment);
 
                 return (
@@ -396,7 +386,7 @@ export default function CompanyAssessmentsPage() {
               }}
               options={[
                 { value: "", label: "-- Pilih Template Kriteria Industri --" },
-                ...templatesList.map((t: any) => ({
+                ...templatesList.map((t: Record<string, any>) => ({
                   value: t.id.toString(),
                   label: `${t.name} (${t.items?.length || 0} Aspek Kriteria)`
                 }))
@@ -420,7 +410,7 @@ export default function CompanyAssessmentsPage() {
               </div>
 
               <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
-                {selectedTemplate.items?.map((item: any, idx: number) => (
+                {selectedTemplate.items?.map((item: Record<string, any>, idx: number) => (
                   <div key={item.id} className="p-3 bg-zinc-50 rounded-lg border border-zinc-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
                     <div className="space-y-0.5">
                       <span className="text-xs font-bold text-zinc-900 flex items-center gap-1.5">

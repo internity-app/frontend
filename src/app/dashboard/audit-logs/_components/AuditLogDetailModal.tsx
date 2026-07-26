@@ -4,19 +4,13 @@ import React from "react";
 import { X, Server } from "lucide-react";
 import Button from "@/components/ui/Button";
 
-interface AuditLogDetailModalProps {
-  selectedLog: any;
-  setSelectedLog: (log: any) => void;
-  formatTimestamp: (dateStr: string) => string;
-  getActionBadgeClass: (action: string) => string;
-}
-
+import { AuditLog } from "@/types";
 import Modal from "@/components/ui/Modal";
 
 interface AuditLogDetailModalProps {
-  selectedLog: any;
-  setSelectedLog: (log: any) => void;
-  formatTimestamp: (dateStr: string) => string;
+  selectedLog: AuditLog | null;
+  setSelectedLog: (log: AuditLog | null) => void;
+  formatTimestamp: (dateStr?: string | null) => string;
   getActionBadgeClass: (action: string) => string;
 }
 
@@ -73,19 +67,19 @@ export default function AuditLogDetailModal({
               {selectedLog.user_agent || "-"}
             </span>
           </div>
-          {selectedLog.old_values && Object.keys(selectedLog.old_values).length > 0 && (
+          {selectedLog.old_value && Object.keys(selectedLog.old_value).length > 0 && (
             <div className="col-span-2">
               <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1">Nilai Lama (Sebelum)</span>
               <pre className="text-[10px] font-mono bg-zinc-50 p-3 border border-zinc-200 rounded max-h-40 overflow-y-auto text-zinc-700">
-                {JSON.stringify(selectedLog.old_values, null, 2)}
+                {JSON.stringify(selectedLog.old_value, null, 2)}
               </pre>
             </div>
           )}
-          {selectedLog.new_values && Object.keys(selectedLog.new_values).length > 0 && (
+          {selectedLog.new_value && Object.keys(selectedLog.new_value).length > 0 && (
             <div className="col-span-2">
               <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1">Nilai Baru (Sesudah)</span>
               <pre className="text-[10px] font-mono bg-zinc-50 p-3 border border-zinc-200 rounded max-h-40 overflow-y-auto text-zinc-700">
-                {JSON.stringify(selectedLog.new_values, null, 2)}
+                {JSON.stringify(selectedLog.new_value, null, 2)}
               </pre>
             </div>
           )}

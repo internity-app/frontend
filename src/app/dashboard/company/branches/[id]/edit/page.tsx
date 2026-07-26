@@ -8,11 +8,12 @@ import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import Select from "@/components/ui/Select";
-import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { api } from "@/lib/api";
 import { ArrowLeft, Save, Building2, MapPin, ShieldAlert } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export default function EditBranchPage() {
   const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
@@ -40,12 +41,7 @@ export default function EditBranchPage() {
   const isSavingRef = useRef(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  const [toast, setToast] = useState({
-    open: false,
-    title: "",
-    msg: "",
-    type: "success" as "success" | "info" | "error"
-  });
+
 
   const canRead = hasRole("Super Admin") || hasPermission("company-branches:read");
   const canCreate = hasRole("Super Admin") || hasPermission("company-branches:create");
@@ -65,15 +61,15 @@ export default function EditBranchPage() {
       try {
         const res = await api.get(`/v1/company/branches/${branchId}`);
         const data = res.data?.data || res.data;
-        setName(data.name || "");
-        setAddress(data.address || "");
+        setName(data.name ?? "");
+        setAddress(data.address ?? "");
         setLatitude(data.latitude ? data.latitude.toString() : "");
         setLongitude(data.longitude ? data.longitude.toString() : "");
         setRadius(data.geofence_radius !== null && data.geofence_radius !== undefined ? data.geofence_radius : "");
-        setHolidayPolicy(data.holiday_policy || "AllHolidays");
-      } catch (err) {
-        console.error("Gagal memuat detail cabang:", err);
-        showToast("Error", "Gagal memuat data kantor cabang.", "error");
+        setHolidayPolicy(data.holiday_policy ?? "AllHolidays");
+      } catch (err: unknown) {
+        console.error(err);
+        toast.error(getErrorMessage(err));
       } finally {
         setIsLoading(false);
       }
@@ -84,9 +80,7 @@ export default function EditBranchPage() {
     }
   }, [branchId, authLoading]);
 
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
-    setToast({ open: true, title, msg, type });
-  };
+
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -95,14 +89,14 @@ export default function EditBranchPage() {
     setIsSaving(true);
 
     if (!name.trim()) {
-      showToast("Validasi Gagal", "Nama kantor cabang wajib diisi.", "error");
+      toast.error("Nama kantor cabang wajib diisi.");
       isSavingRef.current = false;
       setIsSaving(false);
       return;
     }
 
     if (!address.trim()) {
-      showToast("Validasi Gagal", "Alamat lengkap wajib diisi.", "error");
+      toast.error("Alamat lengkap wajib diisi.");
       isSavingRef.current = false;
       setIsSaving(false);
       return;
@@ -110,7 +104,7 @@ export default function EditBranchPage() {
 
     try {
       setIsSaving(true);
-      const payload: any = {
+      const payload: Record<string, unknown> = {
         company_id: companyId,
         name: name.trim(),
         address: address.trim(),
@@ -128,15 +122,11 @@ export default function EditBranchPage() {
       }
 
       router.push(isSchoolManagement ? `/dashboard/company/branches?company_id=${companyId}` : "/dashboard/company/branches");
-    } catch (err: any) {
+    } catch (err: unknown) {
+      console.error(err);
+      toast.error(getErrorMessage(err));
       isSavingRef.current = false;
       setIsSaving(false);
-      console.error("Gagal memperbarui cabang:", err);
-      const validationErrors = err.response?.data?.errors;
-      const errorText = validationErrors
-        ? Object.values(validationErrors).flat().join("\n")
-        : (err.response?.data?.message || "Terjadi kesalahan saat memperbarui cabang.");
-      showToast("Gagal Menyimpan", errorText, "error");
     }
   };
 
@@ -178,21 +168,9 @@ export default function EditBranchPage() {
     );
   }
 
-
   return (
     <PermissionGate canAccess={canUpdate}>
       <div className="space-y-6 animate-in fade-in duration-200">
-
-        <Toast
-          isOpen={toast.open}
-          title={toast.title}
-          message={toast.msg}
-          type={toast.type}
-          onClose={() => setToast(prev => ({ ...prev, open: false }))}
-          duration={3000}
-        />
-
-        {/* Subpage Header */}
         <SubpageHeader
           title="Formulir Edit Kantor Cabang"
           subtitle="Perbarui titik lokasi kantor cabang dan zona geofencing lokasi presensi."

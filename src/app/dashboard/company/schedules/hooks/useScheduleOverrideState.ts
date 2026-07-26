@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { api } from "@/lib/api";
+import { BranchOverride, StudentOverride, NationalHoliday } from "@/types";
 
 export function useScheduleOverrideState(companyId: number | undefined) {
   // View mode states
@@ -48,40 +49,30 @@ export function useScheduleOverrideState(companyId: number | undefined) {
   const [selectedDateStr, setSelectedDateStr] = useState<string>(new Date().toISOString().split("T")[0]);
 
   // Persistent lists
-  const [branchOverrides, setBranchOverrides] = useState<any[]>([]);
-  const [studentOverrides, setStudentOverrides] = useState<any[]>([]);
+  const [branchOverrides, setBranchOverrides] = useState<BranchOverride[]>([]);
+  const [studentOverrides, setStudentOverrides] = useState<StudentOverride[]>([]);
 
-  // Toast notifications state
-  const [toast, setToast] = useState({ 
-    open: false, 
-    title: "", 
-    msg: "", 
-    type: "success" as "success" | "info" | "error" 
-  });
 
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
-    setToast({ open: true, title, msg, type });
-  };
 
   // Fetch branch overrides from Backend REST API
   const fetchBranchOverrides = useCallback(async () => {
     setIsLoadingOverrides(true);
     try {
-      const params: any = { per_page: 100 };
+      const params: Record<string, unknown> = { per_page: 100 };
       if (selectedBranchId) {
         params.company_branch_id = selectedBranchId;
       }
       const response = await api.get("/v1/company/branch-calendar-overrides", { params });
       const items = response.data?.data || response.data || [];
       setBranchOverrides(Array.isArray(items) ? items : []);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Gagal mengambil data libur cabang:", err);
     } finally {
       setIsLoadingOverrides(false);
     }
   }, [selectedBranchId]);
 
-  const [nationalHolidays, setNationalHolidays] = useState<any[]>([]);
+  const [nationalHolidays, setNationalHolidays] = useState<NationalHoliday[]>([]);
 
   // Fetch National Holidays from Calendar Info Endpoint
   const fetchNationalHolidays = useCallback(async () => {
@@ -126,8 +117,6 @@ export function useScheduleOverrideState(companyId: number | undefined) {
     branchOverrides, setBranchOverrides,
     studentOverrides, setStudentOverrides,
     nationalHolidays, setNationalHolidays,
-    fetchBranchOverrides,
-    toast, setToast,
-    showToast
+    fetchBranchOverrides
   };
 }

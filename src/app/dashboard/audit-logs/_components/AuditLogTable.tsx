@@ -14,35 +14,27 @@ import {
 
 import Button from "@/components/ui/Button";
 
+import { AuditLog, PaginatedMeta } from "@/types";
+
 interface AuditLogTableProps {
-  logs: any[];
-  auditPagination: any;
+  logs: AuditLog[];
+  auditPagination: PaginatedMeta;
   isLoading: boolean;
-  errorMsg: string;
   setAuditPage: (page: number) => void;
-  formatTimestamp: (dateStr: string) => string;
+  formatTimestamp: (dateStr?: string | null) => string;
   getActionBadgeClass: (action: string) => string;
-  setSelectedLog: (log: any) => void;
+  setSelectedLog: (log: AuditLog) => void;
 }
 
 export default function AuditLogTable({
   logs,
   auditPagination,
   isLoading,
-  errorMsg,
   setAuditPage,
   formatTimestamp,
   getActionBadgeClass,
   setSelectedLog,
 }: AuditLogTableProps) {
-  if (errorMsg) {
-    return (
-      <div className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">
-        <Info className="shrink-0 mt-0.5" size={16} />
-        <span>{errorMsg}</span>
-      </div>
-    );
-  }
 
   return (
     <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative animate-in fade-in duration-200">
@@ -76,7 +68,7 @@ export default function AuditLogTable({
                 </TableCell>
               </TableRow>
             ) : (
-              logs.map((log: any, index: number) => {
+              logs.map((log, index: number) => {
                 const rowNumber =
                   index + 1 + (auditPagination.current_page - 1) * auditPagination.per_page;
                 return (

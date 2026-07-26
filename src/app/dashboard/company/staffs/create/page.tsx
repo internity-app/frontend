@@ -8,9 +8,10 @@ import { api } from "@/lib/api";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
-import Toast from "@/components/ui/Toast";
+import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Save, Users, ShieldAlert } from "lucide-react";
+import { RoleAdmin, CompanyBranch } from "@/types";
 
 export default function CreateStaffPage() {
   const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
@@ -26,7 +27,7 @@ export default function CreateStaffPage() {
     : (user?.profile?.company_id as number | undefined);
 
   // States
-  const [branches, setBranches] = useState<any[]>([]);
+  const [branches, setBranches] = useState<CompanyBranch[]>([]);
   const [roleId, setRoleId] = useState<number | null>(null);
   const [isLoadingMetadata, setIsLoadingMetadata] = useState(true);
   const isSavingRef = useRef(false);
@@ -41,13 +42,6 @@ export default function CreateStaffPage() {
   const [positionSelect, setPositionSelect] = useState("Pembimbing Lapangan");
   const [customPosition, setCustomPosition] = useState("");
   const [selectedBranchIds, setSelectedBranchIds] = useState<number[]>([]);
-
-  const [toast, setToast] = useState({ 
-    open: false, 
-    title: "", 
-    msg: "", 
-    type: "success" as "success" | "info" | "error" 
-  });
 
   const canCreate = hasRole("Super Admin") || hasPermission("company-staffs:create");
 
@@ -88,8 +82,8 @@ export default function CreateStaffPage() {
           rolesData = fallbackRes.data?.data || fallbackRes.data || [];
         }
 
-        const targetRole = rolesData.find((r: any) => r.name === "Pembimbing Perusahaan") || 
-                           rolesData.find((r: any) => r.role_type === "company");
+        const targetRole = rolesData.find((r: RoleAdmin) => r.name === "Pembimbing Perusahaan") || 
+                           rolesData.find((r: RoleAdmin) => r.role_type === "company");
 
         if (isMounted) {
           setBranches(branchesRes.data?.data || branchesRes.data || []);
@@ -110,37 +104,33 @@ export default function CreateStaffPage() {
     return () => { isMounted = false; };
   }, [companyId, authLoading]);
 
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
-    setToast({ open: true, title, msg, type });
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSavingRef.current) return;
 
     if (!fullName.trim() || !email.trim() || !username.trim() || !password) {
-      showToast("Validasi Gagal", "Semua field identitas akun wajib diisi.", "error");
+      toast.error("Semua field identitas akun wajib diisi.");
       return;
     }
 
     if (!roleId) {
-      showToast("Error", "Role Pembimbing Perusahaan tidak ditemukan atau belum dimuat.", "error");
+      toast.error("Role Pembimbing Perusahaan tidak ditemukan atau belum dimuat.");
       return;
     }
 
     if (!companyId) {
-      showToast("Error", "ID perusahaan tidak ditemukan.", "error");
+      toast.error("ID perusahaan tidak ditemukan.");
       return;
     }
 
     const finalPosition = positionSelect === "Lainnya" ? customPosition.trim() : positionSelect;
     if (positionSelect === "Lainnya" && !customPosition.trim()) {
-      showToast("Validasi Gagal", "Nama jabatan manual wajib diisi.", "error");
+      toast.error("Nama jabatan manual wajib diisi.");
       return;
     }
 
     if (selectedBranchIds.length === 0) {
-      showToast("Validasi Gagal", "Staf Industri wajib ditugaskan ke minimal satu cabang kantor.", "error");
+      toast.error("Staf Industri wajib ditugaskan ke minimal satu cabang kantor.");
       return;
     }
 
@@ -167,15 +157,16 @@ export default function CreateStaffPage() {
       }
       
       router.push(isSchoolManagement ? `/dashboard/company/staffs?company_id=${companyId}` : "/dashboard/company/staffs");
-    } catch (err: any) {
+    } catch (err: unknown) {
       isSavingRef.current = false;
       setIsSaving(false);
       console.error("Gagal mendaftarkan staf:", err);
-      const validationErrors = err.response?.data?.errors;
+      const axiosError = err as { response?: { data?: { errors?: Record<string, string[]>; message?: string } } };
+      const validationErrors = axiosError.response?.data?.errors;
       const errorText = validationErrors
         ? Object.values(validationErrors).flat().join("\n")
-        : (err.response?.data?.message || "Terjadi kesalahan saat menyimpan data staf.");
-      showToast("Gagal Menyimpan", errorText, "error");
+        : (axiosError.response?.data?.message || "Terjadi kesalahan saat menyimpan data staf.");
+      toast.error(errorText);
     }
   };
 
@@ -230,15 +221,6 @@ export default function CreateStaffPage() {
   return (
     <div className="space-y-6 w-full animate-in fade-in duration-200">
       
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, open: false }))}
-        duration={3000}
-      />
-
       {/* Subpage Header */}
       <SubpageHeader
         title="Daftarkan Rekan Pembimbing Lapangan Baru"
@@ -348,7 +330,7 @@ export default function CreateStaffPage() {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 max-h-48 overflow-y-auto border border-zinc-200 rounded-lg p-3 bg-zinc-50/50">
-                  {branches.map((b: any) => (
+                  {branches.map((b: CompanyBranch) => (
                     <label
                       key={b.id}
                       className={`flex items-center gap-3 rounded-lg border p-3 text-sm font-medium transition cursor-pointer select-none ${

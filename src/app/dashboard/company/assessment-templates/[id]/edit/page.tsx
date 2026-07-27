@@ -22,6 +22,7 @@ import {
   RefreshCw
 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { Company, AssessmentTemplate } from "@/types";
 
 export default function EditCompanyAssessmentTemplatePage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -52,8 +53,8 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [companiesList, setCompaniesList] = useState<Record<string, any>[]>([]);
-  const [templateDetail, setTemplateDetail] = useState<Record<string, any> | null>(null);
+  const [companiesList, setCompaniesList] = useState<Company[]>([]);
+  const [templateDetail, setTemplateDetail] = useState<AssessmentTemplate | null>(null);
   const [isDetailLoading, setIsDetailLoading] = useState(true);
 
   useEffect(() => {
@@ -75,16 +76,16 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
         setTemplateDetail(detail);
 
         if (detail) {
-          setTemplateName(detail.name || "");
+          setTemplateName(detail.name ?? "");
           const cid = detail.company_id || detail.company?.id;
           setSelectedCompanyId(cid ? String(cid) : "");
           const rawItems = (detail.items && detail.items.length > 0) 
             ? detail.items 
             : (detail.company_assessment_template_items || detail.assessment_template_items || []);
           if (rawItems && rawItems.length > 0) {
-            setItems(rawItems.map((i: Record<string, any>) => ({
-              id: i.id,
-              aspect: i.component_name || i.aspect || i.name || "",
+            setItems(rawItems.map((i: Record<string, unknown>) => ({
+              id: i.id as number | undefined,
+              aspect: (i.component_name as string) ?? (i.aspect as string) ?? (i.name as string) ?? "",
               weight: Number(i.weight) || 0
             })));
           } else {
@@ -116,7 +117,7 @@ console.error(err);
     setItems(prev => prev.filter((_, i) => i !== index));
   };
 
-  const handleItemChange = (index: number, field: "aspect" | "weight", value: any) => {
+  const handleItemChange = (index: number, field: "aspect" | "weight", value: unknown) => {
     setItems(prev => prev.map((item, i) => i === index ? { ...item, [field]: value } : item));
   };
 
@@ -219,7 +220,7 @@ console.error(err);
             onChange={(e) => setSelectedCompanyId(e.target.value)}
             options={[
               { value: "", label: "-- Pilih Perusahaan Mitra --" },
-              ...companiesList.map((c: Record<string, any>) => ({ value: c.id.toString(), label: c.name }))
+              ...companiesList.map((c: Company) => ({ value: c.id.toString(), label: c.name }))
             ]}
             required
           />

@@ -4,11 +4,13 @@ import React from "react";
 import { UserCheck, Info, X } from "lucide-react";
 import Button from "@/components/ui/Button";
 
+import { Student } from "@/types";
+
 interface ManualAttendanceModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (e: React.FormEvent) => void;
-  selectedStudentForManual: any;
+  selectedStudentForManual: Student | null;
   selectedDate: string;
   isStoringManual: boolean;
 }

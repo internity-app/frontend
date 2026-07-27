@@ -3,9 +3,10 @@ import Image from "next/image";
 import Modal from "@/components/ui/Modal";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
+import { User, Role } from "@/types";
 
 interface UserDetailModalProps {
-  user: any;
+  user: User | null;
   onClose: () => void;
 }
 
@@ -81,45 +82,53 @@ export default function UserDetailModal({ user, onClose }: UserDetailModalProps)
           <div className="col-span-2">
             <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Daftar Peran (Roles)</span>
             <div className="flex flex-wrap gap-1 mt-1">
-              {user.roles?.map((rName: string) => (
-                <span key={rName} className="inline-flex items-center rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-xs font-bold text-zinc-700">
-                  {rName}
-                </span>
-              )) || "-"}
+              {user.roles?.map((r: Role | string) => {
+                const rName = typeof r === "string" ? r : r.name;
+                return (
+                  <span key={rName} className="inline-flex items-center rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-xs font-bold text-zinc-700">
+                    {rName}
+                  </span>
+                );
+              }) || "-"}
             </div>
           </div>
 
-          {user.profile && (
-            <div className="col-span-2 border-t border-zinc-100 pt-3.5 mt-1 space-y-3">
-              <span className="block text-xs font-bold text-zinc-500 uppercase tracking-wider">Informasi Profil Sekolah ({user.profile.type})</span>
-              <div className="grid grid-cols-2 gap-3 text-sm">
-                {user.profile.nis && (
-                  <div>
-                    <span className="block text-xs font-bold text-zinc-400">NIS</span>
-                    <span className="font-semibold text-zinc-800 font-mono">{user.profile.nis}</span>
-                  </div>
-                )}
-                {user.profile.nip && (
-                  <div>
-                    <span className="block text-xs font-bold text-zinc-400">NIP</span>
-                    <span className="font-semibold text-zinc-800 font-mono">{user.profile.nip}</span>
-                  </div>
-                )}
-                {user.profile.class?.name && (
-                  <div>
-                    <span className="block text-xs font-bold text-zinc-400">Kelas</span>
-                    <span className="font-semibold text-zinc-800">{user.profile.class.name}</span>
-                  </div>
-                )}
-                {user.profile.major?.name && (
-                  <div>
-                    <span className="block text-xs font-bold text-zinc-400">Jurusan</span>
-                    <span className="font-semibold text-zinc-800">{user.profile.major.name}</span>
-                  </div>
-                )}
+          {user.profile && (() => {
+            const prof = user.profile as Record<string, unknown>;
+            const clsObj = prof.class as Record<string, unknown> | undefined;
+            const majObj = prof.major as Record<string, unknown> | undefined;
+            return (
+              <div className="col-span-2 border-t border-zinc-100 pt-3.5 mt-1 space-y-3">
+                <span className="block text-xs font-bold text-zinc-500 uppercase tracking-wider">Informasi Profil Sekolah ({String(prof.type ?? "")})</span>
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  {Boolean(prof.nis) && (
+                    <div>
+                      <span className="block text-xs font-bold text-zinc-400">NIS</span>
+                      <span className="font-semibold text-zinc-800 font-mono">{String(prof.nis)}</span>
+                    </div>
+                  )}
+                  {Boolean(prof.nip) && (
+                    <div>
+                      <span className="block text-xs font-bold text-zinc-400">NIP</span>
+                      <span className="font-semibold text-zinc-800 font-mono">{String(prof.nip)}</span>
+                    </div>
+                  )}
+                  {Boolean(clsObj?.name) && (
+                    <div>
+                      <span className="block text-xs font-bold text-zinc-400">Kelas</span>
+                      <span className="font-semibold text-zinc-800">{String(clsObj?.name)}</span>
+                    </div>
+                  )}
+                  {Boolean(majObj?.name) && (
+                    <div>
+                      <span className="block text-xs font-bold text-zinc-400">Jurusan</span>
+                      <span className="font-semibold text-zinc-800">{String(majObj?.name)}</span>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
         </div>
 
         <div className="pt-4 border-t border-zinc-100 flex justify-end">

@@ -12,13 +12,17 @@ import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import AlertModal from "@/components/ui/AlertModal";
-import Toast from "@/components/ui/Toast";
+import { toast } from "@/lib/toast";
 import Badge from "@/components/ui/Badge";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { FollowUpsTableComponent } from "./_components/FollowUpsTableComponent";
+import { systemService } from "@/services";
 
 import { Plus, Trash2, Eye, Edit3, FileText, MessageSquareWarning } from "lucide-react";
-import { FollowUp, FollowUpCategory, FollowUpStatusType } from "@/types";
+import { FollowUp, FollowUpCategory, FollowUpStatusType, PaginatedMeta } from "@/types";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { usePagination } from "@/hooks";
 
 const categoryLabels: Record<string, string> = {
   Recommendation: "Rekomendasi",
@@ -43,8 +47,7 @@ export default function FollowUpsPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "success" as "success" | "info" | "error" });
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => setToast({ open: true, title, msg, type });
+
 
   const isSuperAdmin = hasRole("Super Admin");
   const canRead = isSuperAdmin || hasPermission("follow-ups:read");
@@ -52,13 +55,13 @@ export default function FollowUpsPage() {
   const canUpdate = isSuperAdmin || hasPermission("follow-ups:update");
   const canDelete = isSuperAdmin || hasPermission("follow-ups:delete");
 
-  const [page, setPage] = useState(1);
-  const [perPage, setPerPage] = useState(10);
+  // Filters & State using custom usePagination hook
+  const { currentPage: page, perPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination();
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
 
-  const [followUpsRes, setFollowUpsRes] = useState<any>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } });
+  const [followUpsRes, setFollowUpsRes] = useState<{ data: FollowUp[]; pagination: PaginatedMeta }>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE, from: 0, to: 0 } });
   const [isLoading, setIsLoading] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
   const isDeletingRef = useRef(false);
@@ -72,22 +75,10 @@ export default function FollowUpsPage() {
       if (categoryFilter) params.category = categoryFilter;
       if (statusFilter) params.status = statusFilter;
 
-      const res = await api.get("/v1/school/follow-ups", { params });
-      const rawData = res.data?.data?.data || res.data?.data || res.data || [];
-      const data = Array.isArray(rawData) ? rawData : [];
-      const totalCount = typeof res.data?.data?.total === "number"
-        ? res.data.data.total
-        : (typeof res.data?.meta?.total === "number" ? res.data.meta.total : data.length);
-
-      setFollowUpsRes({
-        data,
-        pagination: {
-          current_page: res.data?.data?.current_page || res.data?.meta?.current_page || 1,
-          last_page: res.data?.data?.last_page || res.data?.meta?.last_page || 1,
-          total: totalCount,
-          per_page: perPage,
-        },
-      });
+      const res = await systemService.getFollowUps(params);
+      const fetchedData = res.data?.data || [];
+      const meta = res.data?.meta || { current_page: page, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
+      setFollowUpsRes({ data: fetchedData, pagination: meta });
     } catch (err) {
       console.error(err);
     } finally {
@@ -99,7 +90,7 @@ export default function FollowUpsPage() {
     fetchFollowUps();
   }, [page, perPage, search, categoryFilter, statusFilter, canRead, authLoading]);
 
-  const followUps: any[] = followUpsRes.data || [];
+  const followUps: FollowUp[] = followUpsRes.data || [];
   const pagination = followUpsRes.pagination;
 
   const handleDelete = (id: number, studentName: string) => {
@@ -113,12 +104,13 @@ export default function FollowUpsPage() {
         isDeletingRef.current = true;
         setIsDeleting(true);
         try {
-          await api.delete(`/v1/school/follow-ups/${id}`);
-          showToast("Berhasil", "Catatan pembinaan berhasil dihapus.", "success");
+          await systemService.deleteFollowUp(id);
+          toast.success("Catatan pembinaan berhasil dihapus.");
           fetchFollowUps();
-        } catch (err: any) {
-          const errMsg = err?.response?.data?.message || err?.message || "Gagal menghapus.";
-          showToast("Gagal", errMsg, "error");
+        } catch (err: unknown) {
+          const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };
+          const errMsg = axiosErr?.response?.data?.message || axiosErr?.message || "Gagal menghapus.";
+          toast.error(errMsg);
         } finally {
           isDeletingRef.current = false;
           setIsDeleting(false);
@@ -130,7 +122,7 @@ export default function FollowUpsPage() {
   return (
     <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
-      <Toast isOpen={toast.open} title={toast.title} message={toast.msg} type={toast.type} onClose={() => setToast(prev => ({ ...prev, open: false }))} />
+
       <AlertModal isOpen={alertConfig.isOpen} onClose={closeAlert} onConfirm={alertConfig.onConfirm} title={alertConfig.title} message={alertConfig.message} type={alertConfig.variant === "danger" ? "error" : "info"} showCancel={alertConfig.showCancel} />
 
       <PageHeader
@@ -196,7 +188,7 @@ export default function FollowUpsPage() {
                 <TableCell colSpan={7} className="py-8 text-center text-zinc-400 italic">Belum ada catatan pembinaan.</TableCell>
               </TableRow>
             ) : (
-              followUps.map((fu: any, idx: number) => (
+              followUps.map((fu: FollowUp, idx: number) => (
                 <TableRow key={fu.id}>
                   <TableCell className="text-center font-mono font-medium text-zinc-400">{(page - 1) * perPage + idx + 1}</TableCell>
                   <TableCell className="font-bold text-zinc-900">{fu.student_name || "-"}</TableCell>
@@ -218,7 +210,7 @@ export default function FollowUpsPage() {
                         <Edit3 size={14} className="text-zinc-600" />
                       </Button>
                       {canDelete && (
-                        <Button variant="danger" size="icon-sm" onClick={() => handleDelete(fu.id, fu.student_name)} title="Hapus">
+                        <Button variant="danger" size="icon-sm" onClick={() => handleDelete(fu.id, fu.student_name || "Siswa")} title="Hapus">
                           <Trash2 size={14} />
                         </Button>
                       )}

@@ -15,7 +15,11 @@ import SearchInput from "@/components/ui/SearchInput";
 import { ArrowLeft } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
-import { CompanyBranch, PaginatedMeta } from "@/types";
+import { BranchesTableComponent } from "./_components/BranchesTableComponent";
+import { companyService } from "@/services";
+import { CompanyBranch, Company, PaginatedMeta } from "@/types";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { usePagination, useModalState } from "@/hooks";
 
 import { 
   Table, 
@@ -48,14 +52,14 @@ export default function CompanyBranchesPage() {
     ? Number(queryCompanyId)
     : (user?.profile?.company_id as number | undefined);
 
-  // Pagination & Filter States
-  const [currentPage, setCurrentPage] = useState(1);
+  // Pagination & Filter States using custom usePagination hook
+  const { currentPage, perPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination();
   const [searchTerm, setSearchTerm] = useState("");
   
   const debouncedSearch = useDebounce(searchTerm, 400);
 
-  // Detail Modal State
-  const [selectedBranchDetail, setSelectedBranchDetail] = useState<CompanyBranch | null>(null);
+  // Detail Modal State using custom useModalState hook
+  const { isOpen: isDetailOpen, selectedData: selectedBranchDetail, setSelectedData: setSelectedBranchDetail, openView: openBranchModal, closeModal: closeBranchModal } = useModalState<CompanyBranch>();
 
   // Reset to page 1 on search change
   useEffect(() => {
@@ -98,7 +102,7 @@ export default function CompanyBranchesPage() {
   // ==========================================
   //  MANUAL FETCHING STATE
   // ==========================================
-  const [branchesResult, setBranchesResult] = useState<{ data: CompanyBranch[]; pagination: PaginatedMeta }>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 } });
+  const [branchesResult, setBranchesResult] = useState<{ data: CompanyBranch[]; pagination: PaginatedMeta }>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE, from: 0, to: 0 } });
   const [isBranchesLoading, setIsBranchesLoading] = useState(true);
 
   const fetchBranches = async () => {
@@ -109,13 +113,14 @@ export default function CompanyBranchesPage() {
       if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
       if (companyId) params.company_id = companyId;
 
-      const res = await api.get("/v1/company/branches", { params });
-      setBranchesResult({
-        data: res.data?.data?.data || res.data?.data || [],
-        pagination: res.data?.data?.meta || res.data?.meta || { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 }
-      });
+      const res = await companyService.getBranches(params);
+      const fetchedData = res.data?.data || [];
+      const meta = res.data?.meta || { current_page: currentPage, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
+      setBranchesResult({ data: fetchedData, pagination: meta });
+      setPaginationMeta(meta);
     } catch (err: unknown) {
       console.error(err);
+      toast.error(getErrorMessage(err, "Gagal mengambil data cabang"));
     } finally {
       setIsBranchesLoading(false);
     }

@@ -37,7 +37,11 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { companyService } from "@/services";
+import { CompaniesTableComponent } from "./_components/CompaniesTableComponent";
 import { Company, CompanyBranch, User, PaginatedMeta } from "@/types";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { usePagination, useModalState } from "@/hooks";
 import { toast } from "@/lib/toast";
 
 export default function CompaniesPage() {
@@ -53,26 +57,15 @@ export default function CompaniesPage() {
   const initialSearch = searchParams.get("search") ?? "";
   const initialStatus = searchParams.get("partnership_status") ?? "";
 
-  // Pagination & Filter States
-  const [currentPage, setCurrentPage] = useState(initialPage);
+  // Pagination & Filter States using custom usePagination hook
+  const { currentPage, perPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination();
   const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [filterStatus, setFilterStatus] = useState(initialStatus);
-  const [perPage, setPerPage] = useState(10);
   
   const debouncedSearch = useDebounce(searchTerm, 400);
 
-  // Sync state to URL Query Params
-  useEffect(() => {
-    const params = new URLSearchParams();
-    if (debouncedSearch.trim()) params.set("search", debouncedSearch.trim());
-    if (currentPage > 1) params.set("page", String(currentPage));
-    if (filterStatus) params.set("partnership_status", filterStatus);
-    const queryStr = params.toString();
-    router.replace(queryStr ? `${pathname}?${queryStr}` : pathname, { scroll: false });
-  }, [debouncedSearch, currentPage, filterStatus, pathname, router]);
-
-  // Detail Modal State
-  const [selectedCompanyDetail, setSelectedCompanyDetail] = useState<Company | null>(null);
+  // Detail Modal State using custom useModalState hook
+  const { isOpen: isDetailOpen, selectedData: selectedCompanyDetail, setSelectedData: setSelectedCompanyDetail, openView: openDetailModal, closeModal: closeDetailModal } = useModalState<Company>();
 
   // Reset to page 1 on search change
   useEffect(() => {
@@ -132,7 +125,7 @@ export default function CompaniesPage() {
   // ==========================================
   const [companiesResult, setCompaniesResult] = useState<{ data: Company[]; pagination: PaginatedMeta }>({
     data: [],
-    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 }
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE, from: 0, to: 0 }
   });
   const [isCompaniesLoading, setIsCompaniesLoading] = useState(true);
 
@@ -147,13 +140,12 @@ export default function CompaniesPage() {
       if (filterStatus) {
         params.partnership_status = filterStatus;
       }
-      const res = await api.get("/v1/school/companies", { params, signal });
-      setCompaniesResult({
-        data: res.data?.data?.data || res.data?.data || [],
-        pagination: res.data?.data?.meta || res.data?.meta || { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 }
-      });
+      const res = await companyService.getCompanies(params);
+      const fetchedData = res.data?.data || [];
+      const meta = res.data?.meta || { current_page: currentPage, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
+      setCompaniesResult({ data: fetchedData, pagination: meta });
+      setPaginationMeta(meta);
     } catch (err: unknown) {
-      if (axios.isCancel(err)) return;
       console.error("Gagal mengambil data mitra industri:", err);
     } finally {
       setIsCompaniesLoading(false);

@@ -23,6 +23,7 @@ import {
   RefreshCw
 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { Company } from "@/types";
 
 export default function CreateCompanyAssessmentTemplatePage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
@@ -57,7 +58,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
   }, [setHeaderTitle]);
 
   // Fetch companies if Super Admin
-  const [companiesList, setCompaniesList] = useState<Record<string, any>[]>([]);
+  const [companiesList, setCompaniesList] = useState<Company[]>([]);
   const [isCompaniesLoading, setIsCompaniesLoading] = useState(false);
 
   useEffect(() => {
@@ -94,7 +95,7 @@ console.error(err);
     setItems(prev => prev.filter((_, i) => i !== index));
   };
 
-  const handleItemChange = (index: number, field: "aspect" | "weight", value: any) => {
+  const handleItemChange = (index: number, field: "aspect" | "weight", value: unknown) => {
     setItems(prev => prev.map((item, i) => i === index ? { ...item, [field]: value } : item));
   };
 
@@ -185,7 +186,7 @@ console.error(err);
               onChange={(e) => setSelectedCompanyId(e.target.value)}
               options={[
                 { value: "", label: "-- Pilih Perusahaan Mitra --" },
-                ...companiesList.map((c: Record<string, any>) => ({ value: c.id.toString(), label: c.name }))
+                ...companiesList.map((c: Company) => ({ value: c.id.toString(), label: c.name }))
               ]}
               required
             />

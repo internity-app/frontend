@@ -9,7 +9,7 @@ import { api } from "@/lib/api";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
-import Toast from "@/components/ui/Toast";
+import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 
@@ -38,8 +38,7 @@ export default function EditSchoolFeedbackPage() {
   const canUpdate = isSuperAdmin || hasPermission("school-feedbacks:update");
   const canRead = isSuperAdmin || hasPermission("school-feedbacks:read");
 
-  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "error" as "success" | "info" | "error" });
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "error") => setToast({ open: true, title, msg, type });
+
 
   const [title, setTitle] = useState("");
   const [targetRole, setTargetRole] = useState("Student");
@@ -58,19 +57,19 @@ export default function EditSchoolFeedbackPage() {
       setIsLoadingData(true);
       const res = await api.get(`/v1/school/feedbacks/${id}`);
       const data = res.data?.data || res.data;
-      setTitle(data.title || "");
+      setTitle(data.title ?? "");
       setTargetRole(data.target_role || "Student");
       setIsActive(data.is_active !== false);
       const rawQuestions = Array.isArray(data.questions) ? data.questions : [];
-      const mappedQuestions = rawQuestions.map((q: any) => ({
-        question_text: q.question_text || q.question || q.text || "",
-        type: q.question_type || q.type || "Essay",
-        options: Array.isArray(q.options) && q.options.length > 0 ? q.options : [""],
+      const mappedQuestions = rawQuestions.map((q: Record<string, unknown>) => ({
+        question_text: (q.question_text as string) ?? (q.question as string) ?? (q.text as string) ?? "",
+        type: ((q.question_type || q.type || "Essay") as "Options" | "Essay" | "Scale"),
+        options: Array.isArray(q.options) && q.options.length > 0 ? (q.options as string[]) : [""],
         is_required: q.is_required !== false,
       }));
       setQuestions(mappedQuestions.length > 0 ? mappedQuestions : [{ question_text: "", type: "Essay", options: [""], is_required: true }]);
-    } catch (err: any) {
-      showToast("Gagal", "Gagal memuat data feedback.");
+    } catch (err: unknown) {
+      toast.error("Gagal memuat data feedback.");
     } finally {
       setIsLoadingData(false);
     }
@@ -82,13 +81,13 @@ export default function EditSchoolFeedbackPage() {
 
   const handleRemoveQuestion = (index: number) => {
     if (questions.length === 1) {
-      showToast("Peringatan", "Formulir wajib memiliki minimal 1 pertanyaan.", "info");
+      toast.info("Formulir wajib memiliki minimal 1 pertanyaan.");
       return;
     }
     setQuestions(prev => prev.filter((_, i) => i !== index));
   };
 
-  const handleQuestionChange = (index: number, field: keyof QuestionInput, value: any) => {
+  const handleQuestionChange = (index: number, field: keyof QuestionInput, value: unknown) => {
     setQuestions(prev => {
       const updated = [...prev];
       updated[index] = { ...updated[index], [field]: value };
@@ -128,20 +127,20 @@ export default function EditSchoolFeedbackPage() {
     if (isSubmitting) return;
 
     if (!title.trim()) {
-      showToast("Validasi Gagal", "Judul formulir feedback wajib diisi.");
+      toast.error("Judul formulir feedback wajib diisi.");
       return;
     }
 
     for (let i = 0; i < questions.length; i++) {
       const q = questions[i];
       if (!q.question_text.trim()) {
-        showToast("Validasi Gagal", `Pertanyaan #${i + 1} belum diisi.`);
+        toast.error(`Pertanyaan #${i + 1} belum diisi.`);
         return;
       }
       if (q.type === "Options") {
         const validOpts = q.options.filter(o => o.trim() !== "");
         if (validOpts.length < 2) {
-          showToast("Validasi Gagal", `Pertanyaan pilihan ganda #${i + 1} harus memiliki minimal 2 opsi.`);
+          toast.error(`Pertanyaan pilihan ganda #${i + 1} harus memiliki minimal 2 opsi.`);
           return;
         }
       }
@@ -165,9 +164,10 @@ export default function EditSchoolFeedbackPage() {
 
       sessionStorage.setItem("alert_message_success", "Formulir feedback berhasil diperbarui.");
       router.push("/dashboard/feedbacks");
-    } catch (err: any) {
-      const errMsg = err?.response?.data?.message || err?.message || "Gagal memperbarui feedback.";
-      showToast("Gagal", errMsg, "error");
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };
+      const errMsg = axiosErr?.response?.data?.message || axiosErr?.message || "Gagal memperbarui feedback.";
+      toast.error(errMsg);
     } finally {
       setIsSubmitting(false);
     }
@@ -192,7 +192,7 @@ export default function EditSchoolFeedbackPage() {
   return (
     <PermissionGate canAccess={canUpdate}>
     <div className="space-y-6 animate-in fade-in duration-200 w-full">
-      <Toast isOpen={toast.open} title={toast.title} message={toast.msg} type={toast.type} onClose={() => setToast(prev => ({ ...prev, open: false }))} />
+
 
       <SubpageHeader
         title={`Ubah Formulir Feedback: ${title || "..."}`}

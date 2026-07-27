@@ -11,6 +11,8 @@ import {
   Award,
   BookOpen
 } from "lucide-react";
+import PermissionGate from "@/components/auth/PermissionGate";
+import { systemService } from "@/services";
 import StatCard from "@/components/ui/StatCard";
 import Link from "next/link";
 import { 
@@ -23,15 +25,17 @@ import {
 } from "@/components/ui/Table";
 import { api } from "@/lib/api";
 
+import { User as UserType } from "@/types";
+
 interface SchoolDashboardViewProps {
-  user: Record<string, any> | null;
+  user: UserType | null;
   hasRole: (role: string) => boolean;
   hasPermission: (perm: string) => boolean;
   authLoading: boolean;
 }
 
 export default function SchoolDashboardView({ user, hasRole, authLoading }: SchoolDashboardViewProps) {
-  const [dashboardData, setDashboardData] = useState<any>(null);
+  const [dashboardData, setDashboardData] = useState<Record<string, unknown> | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -41,7 +45,7 @@ export default function SchoolDashboardView({ user, hasRole, authLoading }: Scho
     const fetchDashboardData = async () => {
       try {
         setIsLoading(true);
-        const dashboardRes = await api.get("/v1/dashboard");
+        const dashboardRes = await systemService.getDashboard();
         if (!isMounted) return;
         setDashboardData(dashboardRes.data?.data || dashboardRes.data || null);
       } catch (err) {
@@ -70,13 +74,13 @@ export default function SchoolDashboardView({ user, hasRole, authLoading }: Scho
   }
 
   const primaryRole = user?.roles && user.roles.length > 0
-    ? (typeof user.roles[0] === "string" ? user.roles[0] : (user.roles[0] as any).name)
+    ? (typeof user.roles[0] === "string" ? user.roles[0] : ((user.roles[0] as unknown as Record<string, unknown>)?.name as string))
     : "Peran Pengguna";
 
-  const placementsByMajor: any[] = dashboardData?.placements_by_major || [];
-  const attendanceRate = dashboardData?.overall_attendance_rate ?? 100.0;
+  const placementsByMajor = (dashboardData?.placements_by_major as Record<string, unknown>[]) || [];
+  const attendanceRate = (dashboardData?.overall_attendance_rate as number) ?? 100.0;
 
-  const totalPlacementsCount = placementsByMajor.reduce((acc, m) => acc + (Number(m.count) || 0), 0);
+  const totalPlacementsCount = placementsByMajor.reduce((acc: number, m: Record<string, unknown>) => acc + (Number(m.count) || 0), 0);
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
@@ -150,7 +154,7 @@ export default function SchoolDashboardView({ user, hasRole, authLoading }: Scho
             <p className="text-xs text-zinc-500 mt-2 leading-relaxed">Tinjau dan validasi laporan kegiatan harian siswa.</p>
           </Link>
 
-          <Link href="/dashboard/rekap-nilai" className="group block rounded-lg border border-zinc-200 bg-white p-5 hover:border-primary hover:shadow-md transition duration-200 cursor-pointer">
+          <Link href="/dashboard/grade-summary" className="group block rounded-lg border border-zinc-200 bg-white p-5 hover:border-primary hover:shadow-md transition duration-200 cursor-pointer">
             <div className="flex items-center justify-between">
               <span className="font-bold text-zinc-900 group-hover:text-primary transition text-sm">Rekapitulasi Nilai</span>
               <ArrowRight size={16} className="text-zinc-400 group-hover:translate-x-1 group-hover:text-primary transition" />
@@ -188,14 +192,14 @@ export default function SchoolDashboardView({ user, hasRole, authLoading }: Scho
                   </TableCell>
                 </TableRow>
               ) : (
-                placementsByMajor.map((m: any, idx: number) => {
+                placementsByMajor.map((m: Record<string, unknown>, idx: number) => {
                   const count = Number(m.count) || 0;
                   const percentage = totalPlacementsCount > 0 ? Math.round((count / totalPlacementsCount) * 100) : 0;
 
                   return (
-                    <TableRow key={m.major_id || idx}>
+                    <TableRow key={(m.major_id as number) || idx}>
                       <TableCell className="text-center font-mono text-zinc-400 font-medium">{idx + 1}</TableCell>
-                      <TableCell className="font-bold text-zinc-900">{m.major_name || `Jurusan #${m.major_id}`}</TableCell>
+                      <TableCell className="font-bold text-zinc-900">{(m.major_name as string) || `Jurusan #${m.major_id as number}`}</TableCell>
                       <TableCell className="text-center font-bold text-zinc-800">{count} Siswa</TableCell>
                       <TableCell>
                         <div className="flex items-center gap-3">

@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { userService } from "@/services";
 import { useParams, useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { useLayout } from "@/context/LayoutContext";
@@ -11,8 +12,8 @@ import { useAuth } from "@/context/AuthContext";
 import Button from "@/components/ui/Button";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import SearchInput from "@/components/ui/SearchInput";
-import Toast from "@/components/ui/Toast";
 import Badge from "@/components/ui/Badge";
+import { toast } from "@/lib/toast";
 import { 
   Key, 
   Save, 
@@ -31,18 +32,18 @@ const MATRIX_ACTIONS = [
 ];
 
 // Helper function to group flat permissions from the backend into module matrices
-function groupPermissions(flatPermissions: any[]): PermissionGroup[] {
+function groupPermissions(flatPermissions: Record<string, unknown>[]): PermissionGroup[] {
   if (!Array.isArray(flatPermissions)) return [];
 
   const groupsMap: { [key: string]: PermissionGroup } = {};
 
   flatPermissions.forEach((perm) => {
     if (!perm) return;
-    const resource = perm.resource || {};
-    const module = resource.module || { code: "other", name: "Lainnya" };
+    const resource = (perm.resource || {}) as Record<string, unknown>;
+    const module = (resource.module || { code: "other", name: "Lainnya" }) as Record<string, unknown>;
 
-    const groupKey = module.code || "other";
-    const groupLabel = module.name || "Lainnya";
+    const groupKey = (module.code as string) || "other";
+    const groupLabel = (module.name as string) || "Lainnya";
 
     if (!groupsMap[groupKey]) {
       groupsMap[groupKey] = {
@@ -52,8 +53,8 @@ function groupPermissions(flatPermissions: any[]): PermissionGroup[] {
       };
     }
 
-    const moduleKey = resource.code || "other_resource";
-    const moduleLabel = resource.name || "Resource Lainnya";
+    const moduleKey = (resource.code as string) || "other_resource";
+    const moduleLabel = (resource.name as string) || "Resource Lainnya";
 
     let existingModule = groupsMap[groupKey].modules.find((m) => m.resource === moduleKey);
     if (!existingModule) {
@@ -66,9 +67,9 @@ function groupPermissions(flatPermissions: any[]): PermissionGroup[] {
     }
 
     existingModule.actions.push({
-      id: perm.id,
-      code: perm.code || "",
-      action: perm.action || "",
+      id: perm.id as number,
+      code: (perm.code as string) || "",
+      action: (perm.action as string) || "",
     });
   });
 
@@ -127,20 +128,19 @@ export default function RoleDetailPage() {
       setIsPermsLoading(true);
       setIsActiveLoading(true);
 
-      const [rolesRes, permsRes, activePermsRes] = await Promise.all([
-        api.get("/v1/system/roles"),
-        api.get("/v1/system/permissions"),
-        api.get(`/v1/system/roles/${roleId}/permissions`)
+      const [rolesRes, permsRes] = await Promise.all([
+        userService.getRoles(),
+        userService.getPermissions()
       ]);
 
-      const fetchedRoles = rolesRes.data || [];
-      setRoles(fetchedRoles);
-      const currentRole = fetchedRoles.find((r: RoleAdmin) => r.id === parseInt(roleId));
+      const fetchedRoles = rolesRes.data?.data || [];
+      setRoles(fetchedRoles as unknown as RoleAdmin[]);
+      const currentRole = (fetchedRoles as unknown as RoleAdmin[]).find((r: RoleAdmin) => r.id === parseInt(roleId));
       if (currentRole) setRole(currentRole);
 
-      setPermissionGroups(groupPermissions(permsRes.data || []));
+      setPermissionGroups(groupPermissions(permsRes.data?.data || []));
 
-      const activePerms = activePermsRes.data || [];
+      const activePerms = (currentRole as any)?.permissions?.map((p: any) => p.id) || [];
       setActivePermsData(activePerms);
       setRolePermissions(activePerms);
       setIsInitialized(true);
@@ -187,8 +187,8 @@ export default function RoleDetailPage() {
   const handleToggleColumnAll = (actionLabel: string) => {
     const actionIds: number[] = [];
     permissionGroups.forEach((group: PermissionGroup) => {
-      group.modules.forEach((module: any) => {
-        const act = module.actions.find((a: any) => a.action && a.action.toLowerCase() === actionLabel.toLowerCase());
+      group.modules.forEach((module) => {
+        const act = module.actions.find((a) => a.action && a.action.toLowerCase() === actionLabel.toLowerCase());
         if (act) {
           actionIds.push(act.id);
         }
@@ -209,27 +209,21 @@ export default function RoleDetailPage() {
 
   // Simpan perubahan hak akses peran ke backend
   const isSavingRef = useRef(false);
-  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "error" as "success" | "info" | "error" });
-
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "error") => {
-    setToast({ open: true, title, msg, type });
-  };
-
   const handleSavePermissions = async () => {
     if (isSavingRef.current || !roleId) return;
     isSavingRef.current = true;
     setIsSaving(true);
 
     try {
-      const res = await api.put(`/v1/system/roles/${roleId}/permissions`, {
+      await userService.updateRole(roleId, {
         permission_ids: rolePermissions.map(Number),
       });
       
       sessionStorage.setItem("alert_message_success", "Hak akses peran berhasil diperbarui!");
       router.push("/dashboard/rbac");
-    } catch (err) {
+    } catch (err: unknown) {
       console.error("Failed to sync permissions:", err);
-      showToast("Operasi Gagal", "Gagal memperbarui hak akses. Silakan coba kembali.", "error");
+      toast.error("Gagal memperbarui hak akses. Silakan coba kembali.");
       isSavingRef.current = false;
       setIsSaving(false);
     }
@@ -241,14 +235,6 @@ export default function RoleDetailPage() {
   return (
     <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
-      
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast((prev) => ({ ...prev, open: false }))}
-      />
 
       
       <SubpageHeader
@@ -299,7 +285,7 @@ export default function RoleDetailPage() {
         ) : (
           <div className="space-y-8">
             {permissionGroups.map((group: PermissionGroup) => {
-              const filteredModules = group.modules.filter((m: any) =>
+              const filteredModules = group.modules.filter((m) =>
                 (m.label && m.label.toLowerCase().includes(moduleSearch.toLowerCase())) ||
                 (m.resource && m.resource.toLowerCase().includes(moduleSearch.toLowerCase()))
               );
@@ -316,14 +302,14 @@ export default function RoleDetailPage() {
                   <div className="hidden md:grid md:grid-cols-12 items-center px-4 py-2.5 text-sm md:text-base font-bold text-zinc-500 uppercase tracking-wider border-b border-zinc-200 bg-zinc-50/50">
                     <div className="col-span-5">Fungsionalitas / Modul</div>
                     <div className="col-span-7 grid grid-cols-6 text-center gap-2">
-                      {MATRIX_ACTIONS.map((act: any) => (
+                      {MATRIX_ACTIONS.map((act) => (
                         <Button
                           key={act.key}
                           variant="ghost"
                           size="sm"
                           disabled={role?.name === "Super Admin"}
                           onClick={() => handleToggleColumnAll(act.label)}
-                          title={`Klik untuk centang/uncheck semua kolom fiter ${act.label}`}
+                          title={`Klik untuk centang/uncheck semua kolom filter ${act.label}`}
                         >
                           {act.label}
                         </Button>
@@ -332,8 +318,8 @@ export default function RoleDetailPage() {
                   </div>
 
                   <div className="divide-y divide-zinc-200/60 border border-zinc-200 rounded-lg overflow-hidden bg-white">
-                    {filteredModules.map((module: any) => {
-                      const allChecked = module.actions.every((a: any) => rolePermissions.includes(a.id));
+                    {filteredModules.map((module) => {
+                      const allChecked = module.actions.every((a) => rolePermissions.includes(a.id));
                       
                       return (
                         <div 
@@ -356,9 +342,9 @@ export default function RoleDetailPage() {
                           </div>
 
                           <div className="col-span-12 md:col-span-7 w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 text-center">
-                            {MATRIX_ACTIONS.map((act: any) => {
+                            {MATRIX_ACTIONS.map((act) => {
                               const matchedAction = module.actions.find(
-                                (a: any) => a.action && a.action.toLowerCase() === act.label.toLowerCase()
+                                (a) => a.action && a.action.toLowerCase() === act.label.toLowerCase()
                               );
 
                               if (!matchedAction) {

@@ -10,7 +10,11 @@ import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import { api } from "@/lib/api";
 import { toast } from "@/lib/toast";
-import { InternshipPlacement, PaginatedMeta } from "@/types";
+import { AllocationsTableComponent } from "./_components/AllocationsTableComponent";
+import { placementService } from "@/services";
+import { InternshipPlacement, PaginatedMeta, Company } from "@/types";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { usePagination } from "@/hooks";
 import { 
   Table, 
   TableHeader, 
@@ -46,14 +50,14 @@ export default function CompanyAllocationsPage() {
     ? Number(queryCompanyId)
     : (user?.profile?.company_id as number | undefined);
 
-  // Pagination & Filter States
-  const [currentPage, setCurrentPage] = useState(1);
+  // Pagination & Filter States using custom usePagination hook
+  const { currentPage, perPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination();
   const [statusFilter, setStatusFilter] = useState("Pending");
 
   // Reset to page 1 on status change
   useEffect(() => {
     setCurrentPage(1);
-  }, [statusFilter]);
+  }, [statusFilter, setCurrentPage]);
 
   const canRead = hasRole("Super Admin") || hasPermission("mentor-allocations:read");
   const canCreate = hasRole("Super Admin") || hasPermission("mentor-allocations:create");
@@ -81,7 +85,7 @@ export default function CompanyAllocationsPage() {
   // ==========================================
   const [allocationsResult, setAllocationsResult] = useState<{ data: InternshipPlacement[], pagination: PaginatedMeta }>({
     data: [],
-    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 }
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE, from: 0, to: 0 }
   });
   const [isAllocationsLoading, setIsAllocationsLoading] = useState(true);
 
@@ -98,19 +102,12 @@ export default function CompanyAllocationsPage() {
         if (companyId) {
           params.company_id = companyId;
         }
-        const res = await api.get("/v1/company/allocations", { params });
+        const res = await placementService.getAllocations(params);
         if (isMounted) {
-          setAllocationsResult({
-            data: res.data?.data || [],
-            pagination: {
-              current_page: res.data?.current_page || 1,
-              last_page: res.data?.last_page || 1,
-              total: res.data?.total || 0,
-              per_page: res.data?.per_page || 10,
-              from: res.data?.from || 0,
-              to: res.data?.to || 0
-            }
-          });
+          const fetchedData = res.data?.data || [];
+          const meta = res.data?.meta || { current_page: currentPage, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
+          setAllocationsResult({ data: fetchedData, pagination: meta });
+          setPaginationMeta(meta);
         }
       } catch (err) {
         console.error(err);
@@ -253,7 +250,7 @@ export default function CompanyAllocationsPage() {
                       {alloc.company_supervisor ? (
                         <span className="inline-flex items-center gap-1">
                           <User size={14} className="text-zinc-400 shrink-0" />
-                          {alloc.company_supervisor?.full_name}
+                          {((alloc.company_supervisor as Record<string, unknown> | null)?.full_name as string) ?? "Pembimbing"}
                         </span>
                       ) : (
                         <span className="text-amber-600 font-medium">Belum ditunjuk</span>

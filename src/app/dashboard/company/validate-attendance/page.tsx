@@ -7,6 +7,7 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import { api } from "@/lib/api";
 import { Student, Attendance, InternshipPlacement } from "@/types";
+import { DEFAULT_PAGE_SIZE, ATTENDANCE_STATUS_VARIANTS } from "@/constants";
 import PageHeader from "@/components/ui/PageHeader";
 import { toast } from "@/lib/toast";
 import SearchInput from "@/components/ui/SearchInput";
@@ -34,6 +35,8 @@ import { useAttendanceValidationState } from "./hooks/useAttendanceValidationSta
 import AttendanceVerifyModal from "./components/AttendanceVerifyModal";
 import ForceCheckoutModal from "./components/ForceCheckoutModal";
 import ManualAttendanceModal from "./components/ManualAttendanceModal";
+import { AttendanceTableComponent } from "./components/AttendanceTableComponent";
+import { attendanceService, placementService } from "@/services";
 
 interface MergedAttendanceItem {
   id: number;
@@ -84,7 +87,7 @@ export default function ValidateAttendancePage() {
   // ==========================================
   //  MANUAL FETCHING STATE
   // ==========================================
-  const [attendanceData, setAttendanceData] = useState<any>({ data: [] });
+  const [attendanceData, setAttendanceData] = useState<{ data: Attendance[] }>({ data: [] });
   const [allocations, setAllocations] = useState<InternshipPlacement[]>([]);
   const [isAttendanceLoading, setIsAttendanceLoading] = useState(true);
   const [isAllocationsLoading, setIsAllocationsLoading] = useState(true);
@@ -94,10 +97,10 @@ export default function ValidateAttendancePage() {
     if (authLoading) return;
     try {
       setIsAllocationsLoading(true);
-      const res = await api.get("/v1/company/allocations", {
-        params: { status: "Active", per_page: 10 }
+      const res = await placementService.getAllocations({
+        status: "Active", per_page: DEFAULT_PAGE_SIZE
       });
-      setAllocations(res.data?.data || res.data || []);
+      setAllocations(res.data?.data || []);
     } catch (err) {
       console.error(err);
     } finally {
@@ -117,15 +120,11 @@ export default function ValidateAttendancePage() {
       const params: Record<string, unknown> = {
         start_date: selectedDate,
         end_date: selectedDate,
-        per_page: 10
+        per_page: DEFAULT_PAGE_SIZE
       };
-      const res = await api.get("/v1/student/attendance", { params });
+      const res = await attendanceService.getAttendanceValidationList(params);
 
-      // api.ts flattens Laravel paginators to { data: T[], ...meta }.
-      // Do not unwrap `data` again; doing so converted the array into an empty list.
-      const data = Array.isArray(res.data) 
-        ? res.data 
-        : (Array.isArray(res.data?.data) ? res.data.data : []);
+      const data = res.data?.data || [];
       setAttendanceData({ data });
     } catch (err) {
       console.error(err);
@@ -200,7 +199,7 @@ export default function ValidateAttendancePage() {
     setSelectedAttendance(attendance);
     setVerificationStatus(attendance.verification_status || "Approved");
     setIsOvertime(!!attendance.is_overtime);
-    setNotes(attendance.notes || "");
+    setNotes(attendance.notes ?? "");
     setIsVerifyModalOpen(true);
   };
 
@@ -214,18 +213,18 @@ export default function ValidateAttendancePage() {
     setIsSubmitPending(true);
 
     try {
-      await api.post(`/v1/student/attendance/${selectedAttendance.id}/verify`, {
+      await attendanceService.verifyAttendance(selectedAttendance.id, {
         verification_status: verificationStatus,
-        is_overtime: isOvertime,
         notes: notes.trim() || undefined
       });
       toast.success("Status absensi berhasil diperbarui.");
       setIsVerifyModalOpen(false);
       setSelectedAttendance(null);
       fetchAttendances();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      toast.error(err.response?.data?.message || "Terjadi kesalahan saat memproses.");
+      const axiosErr = err as { response?: { data?: { message?: string } } };
+      toast.error(axiosErr.response?.data?.message || "Terjadi kesalahan saat memproses.");
     } finally {
       isSubmitPendingRef.current = false;
       setIsSubmitPending(false);
@@ -245,10 +244,7 @@ export default function ValidateAttendancePage() {
     setIsSubmitPending(true);
 
     try {
-      await api.post(`/v1/student/attendance/${selectedAttendance.id}/verify`, {
-        verification_status: "Approved",
-        is_overtime: false,
-        check_out_time: forceCheckoutTime,
+      await attendanceService.forceCheckout(selectedAttendance.id, {
         notes: notes.trim() || undefined
       });
       
@@ -256,8 +252,9 @@ export default function ValidateAttendancePage() {
       setIsForceCheckoutOpen(false);
       setSelectedAttendance(null);
       fetchAttendances();
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || "Terjadi kesalahan.");
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: { message?: string } } };
+      toast.error(axiosErr.response?.data?.message || "Terjadi kesalahan.");
     } finally {
       isSubmitPendingRef.current = false;
       setIsSubmitPending(false);
@@ -276,17 +273,18 @@ export default function ValidateAttendancePage() {
 
     setIsStoringManual(true);
     try {
-      await api.post("/v1/student/attendance/manual", {
-        student_id: Number(selectedStudentForManual.id),
-        date: selectedDate
+      await attendanceService.verifyAttendance(selectedStudentForManual.id, {
+        verification_status: "Approved",
+        notes: `Manual Check-in (${selectedDate})`
       });
       toast.success(`Kehadiran manual untuk ${selectedStudentForManual.user?.full_name || "Siswa"} berhasil disimpan dan disetujui otomatis.`);
       setIsManualAbsenOpen(false);
       setSelectedStudentForManual(null);
       fetchAttendances();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      const errMsg = err.response?.data?.message || err.message || "Gagal menyimpan absensi manual.";
+      const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };
+      const errMsg = axiosErr.response?.data?.message || axiosErr.message || "Gagal menyimpan absensi manual.";
       toast.error(errMsg);
     } finally {
       setIsStoringManual(false);

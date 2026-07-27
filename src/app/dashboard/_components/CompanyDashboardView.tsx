@@ -12,17 +12,21 @@ import {
   RefreshCw,
   CheckCircle2
 } from "lucide-react";
+import PermissionGate from "@/components/auth/PermissionGate";
+import { systemService } from "@/services";
 import StatCard from "@/components/ui/StatCard";
 import Link from "next/link";
 
+import { User as UserType } from "@/types";
+
 interface CompanyDashboardViewProps {
-  user: Record<string, any> | null;
+  user: UserType | null;
   hasRole: (role: string) => boolean;
   authLoading: boolean;
 }
 
 export default function CompanyDashboardView({ user, hasRole, authLoading }: CompanyDashboardViewProps) {
-  const [dashboardStats, setDashboardStats] = useState<any>(null);
+  const [dashboardStats, setDashboardStats] = useState<Record<string, unknown> | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -32,7 +36,7 @@ export default function CompanyDashboardView({ user, hasRole, authLoading }: Com
     const fetchCompanyDashboardData = async () => {
       try {
         setIsLoading(true);
-        const dashRes = await api.get("/v1/dashboard");
+        const dashRes = await systemService.getDashboard();
         if (!isMounted) return;
         setDashboardStats(dashRes.data?.data || dashRes.data || null);
       } catch (err) {
@@ -61,14 +65,14 @@ export default function CompanyDashboardView({ user, hasRole, authLoading }: Com
   }
 
   const primaryRole = user?.roles && user.roles.length > 0
-    ? (typeof user.roles[0] === "string" ? user.roles[0] : (user.roles[0] as any).name)
+    ? (typeof user.roles[0] === "string" ? user.roles[0] : ((user.roles[0] as unknown as Record<string, unknown>)?.name as string))
     : "Peran Industri";
 
-
-  const activeStudentsCount = dashboardStats?.active_students_count ?? 0;
-  const pendingJournalsCount = dashboardStats?.pending_verification?.journals ?? 0;
-  const pendingAttendancesCount = dashboardStats?.pending_verification?.attendances ?? 0;
-  const pendingLeavesCount = dashboardStats?.pending_verification?.leaves ?? 0;
+  const activeStudentsCount = (dashboardStats?.active_students_count as number) ?? 0;
+  const pendingVerification = (dashboardStats?.pending_verification as Record<string, number>) ?? {};
+  const pendingJournalsCount = pendingVerification?.journals ?? 0;
+  const pendingAttendancesCount = pendingVerification?.attendances ?? 0;
+  const pendingLeavesCount = pendingVerification?.leaves ?? 0;
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">

@@ -4,6 +4,8 @@ import React, { useRef, useEffect, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
+import PermissionGate from "@/components/auth/PermissionGate";
+import { companyService } from "@/services";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
@@ -84,14 +86,14 @@ export default function EditShiftPage() {
       try {
         setIsLoading(true);
         const [branchesRes, shiftRes] = await Promise.all([
-          api.get("/v1/company/branches", { params: { per_page: 10, company_id: companyId } }),
-          api.get(`/v1/company/work-schedules/${shiftId}`)
+          companyService.getBranches({ per_page: 10, company_id: companyId }),
+          companyService.getShifts({ id: shiftId })
         ]);
 
         if (!isMounted) return;
 
-        setBranches(branchesRes.data?.data || branchesRes.data || []);
-        const data = shiftRes.data?.data || shiftRes.data;
+        setBranches(branchesRes.data?.data || []);
+        const data = (shiftRes.data?.data || [])[0] || shiftRes.data;
 
         setBranchId(data.company_branch_id ? data.company_branch_id.toString() : "");
         setName(data.name ?? "");
@@ -100,15 +102,15 @@ export default function EditShiftPage() {
         setCheckOutStart(data.check_out_start ? data.check_out_start.substring(0, 5) : "");
         setCheckOutEnd(data.check_out_end ? data.check_out_end.substring(0, 5) : "");
         setLateAfter(data.late_after ? data.late_after.substring(0, 5) : "");
-        setIsActive(data.is_active === 1 || data.is_active === true);
+        setIsActive(Boolean(data.is_active));
         setDays({
-          is_monday: data.is_monday === 1 || data.is_monday === true,
-          is_tuesday: data.is_tuesday === 1 || data.is_tuesday === true,
-          is_wednesday: data.is_wednesday === 1 || data.is_wednesday === true,
-          is_thursday: data.is_thursday === 1 || data.is_thursday === true,
-          is_friday: data.is_friday === 1 || data.is_friday === true,
-          is_saturday: data.is_saturday === 1 || data.is_saturday === true,
-          is_sunday: data.is_sunday === 1 || data.is_sunday === true,
+          is_monday: Boolean(data.is_monday),
+          is_tuesday: Boolean(data.is_tuesday),
+          is_wednesday: Boolean(data.is_wednesday),
+          is_thursday: Boolean(data.is_thursday),
+          is_friday: Boolean(data.is_friday),
+          is_saturday: Boolean(data.is_saturday),
+          is_sunday: Boolean(data.is_sunday),
         });
       } catch (err: unknown) {
         console.error(err);
@@ -185,7 +187,9 @@ export default function EditShiftPage() {
         ...days
       };
 
-      await api.put(`/v1/company/work-schedules/${shiftId}`, payload);
+      if (shiftId) {
+        await companyService.updateShift(shiftId, payload);
+      }
 
       if (typeof window !== "undefined") {
         sessionStorage.setItem("alert_message_success", `Pola shift kerja '${name.trim()}' berhasil diperbarui.`);

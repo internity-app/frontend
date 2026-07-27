@@ -25,7 +25,7 @@ import {
   Building2,
   CheckCircle2
 } from "lucide-react";
-import { CompanyQuestionnaireResponse } from "@/types";
+import { CompanyQuestionnaireResponse, CompanyQuestionnaire, CompanyQuestionnaireQuestion } from "@/types";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function QuestionnaireDetailPage() {
@@ -44,7 +44,7 @@ export default function QuestionnaireDetailPage() {
   }, [setHeaderTitle]);
 
   // Manual Fetching States
-  const [questionnaire, setQuestionnaire] = useState<any>(null);
+  const [questionnaire, setQuestionnaire] = useState<CompanyQuestionnaire | null>(null);
   const [responses, setResponses] = useState<CompanyQuestionnaireResponse[]>([]);
 
   const [isDetailLoading, setIsDetailLoading] = useState(true);
@@ -138,7 +138,7 @@ export default function QuestionnaireDetailPage() {
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {questionnaire.questions?.map((q: any, idx: number) => (
+          {questionnaire.questions?.map((q: CompanyQuestionnaireQuestion, idx: number) => (
             <div key={idx} className="p-4 rounded-xl border border-zinc-200 bg-zinc-50/60 space-y-2">
               <div className="flex items-start justify-between gap-2">
                 <span className="text-xs font-bold font-mono text-zinc-600 bg-zinc-200 px-2 py-0.5 rounded">
@@ -149,11 +149,11 @@ export default function QuestionnaireDetailPage() {
                 </Badge>
               </div>
               <p className="text-sm font-bold text-zinc-900 leading-snug">
-                {q.question_text || (q as any).question}
+                {q.question_text}
               </p>
               {q.options && q.options.length > 0 && (
                 <div className="text-xs text-zinc-500 pt-1 flex flex-wrap gap-1">
-                  {q.options.map((opt: any, oIdx: number) => (
+                  {q.options.map((opt: string, oIdx: number) => (
                     <span key={oIdx} className="bg-white px-2 py-0.5 rounded border border-zinc-200 font-medium">
                       • {opt}
                     </span>
@@ -247,7 +247,7 @@ export default function QuestionnaireDetailPage() {
                     Soal #{aIdx + 1}
                   </span>
                   <p className="text-xs md:text-sm font-bold text-zinc-900">
-                    {ans.question_text || (ans as any).question?.question_text || `Pertanyaan #${ans.question_id}`}
+                    {ans.question_text || `Pertanyaan #${ans.question_id}`}
                   </p>
                   <div className="p-3 rounded-lg bg-zinc-50 border border-zinc-200 text-xs md:text-sm text-zinc-800 font-medium">
                     {ans.answer_text || "(Kosong)"}

@@ -16,6 +16,7 @@ import StatCard from "@/components/ui/StatCard";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import AlertModal from "@/components/ui/AlertModal";
 import { toast } from "@/lib/toast";
+import { Company, Questionnaire, PaginatedMeta } from "@/types";
 
 import { Plus, 
   Trash2, 
@@ -26,6 +27,7 @@ import { Plus,
   Eye,
   FileText, ShieldAlert } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { usePagination } from "@/hooks";
 
 export default function CompanyQuestionnairesPage() {
   const pathname = usePathname();
@@ -58,16 +60,15 @@ export default function CompanyQuestionnairesPage() {
     }
   }, [showAlert]);
 
-  // Filters & State
-  const [page, setPage] = useState(1);
-  const [perPage, setPerPage] = useState(10);
+  // Filters & State using custom usePagination hook
+  const { currentPage: page, perPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination();
   const [search, setSearch] = useState("");
   const [selectedCompanyId, setSelectedCompanyId] = useState<string>("");
 
   // Manual Fetching States
-  const [companiesList, setCompaniesList] = useState<Record<string, any>[]>([]);
+  const [companiesList, setCompaniesList] = useState<Company[]>([]);
 
-  const [questionnairesRes, setQuestionnairesRes] = useState<Record<string, any>>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } });
+  const [questionnairesRes, setQuestionnairesRes] = useState<{ data: Questionnaire[]; pagination: PaginatedMeta }>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } });
   const [isQueryLoading, setIsQueryLoading] = useState(true);
 
   // 1. Fetch Companies
@@ -129,7 +130,7 @@ export default function CompanyQuestionnairesPage() {
     fetchQuestionnaires();
   }, [page, perPage, search, selectedCompanyId, canRead, authLoading]);
 
-  const questionnaires: Record<string, any>[] = questionnairesRes.data || [];
+  const questionnaires: Questionnaire[] = questionnairesRes.data || [];
   const pagination = questionnairesRes.pagination || { current_page: 1, last_page: 1, total: 0, per_page: 10 };
 
   const [isDeleting, setIsDeleting] = useState(false);
@@ -147,11 +148,12 @@ export default function CompanyQuestionnairesPage() {
         setIsDeleting(true);
         try {
           await api.delete(`/v1/company/questionnaires/${id}`);
-          showAlert({ title: "Berhasil", message: "Kuesioner berhasil dihapus dari sistem.", variant: "success" });
+          toast.success("Kuesioner berhasil dihapus dari sistem.");
           fetchQuestionnaires();
-        } catch (err: any) {
-          const errMsg = err?.response?.data?.message || err?.message || "Gagal menghapus kuesioner.";
-          showAlert({ title: "Gagal Hapus", message: errMsg, variant: "danger" });
+        } catch (err: unknown) {
+          const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };
+          const errMsg = axiosErr?.response?.data?.message || axiosErr?.message || "Gagal menghapus kuesioner.";
+          toast.error(errMsg);
         } finally {
           isDeletingRef.current = false;
           setIsDeleting(false);
@@ -267,9 +269,9 @@ export default function CompanyQuestionnairesPage() {
               }}
               options={[
                 { value: "", label: "-- Semua Perusahaan --" },
-                ...companiesList.map((c: Record<string, any>) => ({
+                ...companiesList.map((c: Company) => ({
                   value: c.id ? c.id.toString() : "",
-                  label: c.name || "Perusahaan"
+                  label: c.name ?? "Perusahaan"
                 }))
               ]}
             />
@@ -310,7 +312,7 @@ export default function CompanyQuestionnairesPage() {
                       {q.title}
                     </TableCell>
                     <TableCell className="text-xs text-zinc-600 font-medium">
-                      {q.company?.name || companiesList.find((c: Record<string, any>) => String(c.id) === String(q.company_id))?.name || (q.company_id ? "Kantor Pusat / Industri" : "Semua Perusahaan")}
+                      {q.company?.name ?? companiesList.find((c: Company) => String(c.id) === String(q.company_id))?.name ?? (q.company_id ? "Kantor Pusat / Industri" : "Semua Perusahaan")}
                     </TableCell>
                     <TableCell>
                       <Badge variant="neutral">

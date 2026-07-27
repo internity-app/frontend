@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { api } from "@/lib/api";
+import PermissionGate from "@/components/auth/PermissionGate";
+import { companyService, userService } from "@/services";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
@@ -68,25 +70,19 @@ export default function CreateStaffPage() {
         setIsLoadingMetadata(true);
         
         // Fetch branches
-        const branchesRes = await api.get("/v1/company/branches", { 
-          params: { per_page: 100, company_id: companyId } 
+        const branchesRes = await companyService.getBranches({ 
+          per_page: 100, company_id: companyId 
         });
 
         // Fetch roles
-        let rolesData = [];
-        try {
-          const rolesRes = await api.get("/v1/system/assignable-roles");
-          rolesData = rolesRes.data?.data || rolesRes.data || [];
-        } catch (e) {
-          const fallbackRes = await api.get("/v1/system/roles");
-          rolesData = fallbackRes.data?.data || fallbackRes.data || [];
-        }
+        const rolesRes = await userService.getRoles();
+        const rolesData = rolesRes.data?.data || [];
 
-        const targetRole = rolesData.find((r: RoleAdmin) => r.name === "Pembimbing Perusahaan") || 
-                           rolesData.find((r: RoleAdmin) => r.role_type === "company");
+        const targetRole = (rolesData as any[]).find((r: any) => r.name === "Pembimbing Perusahaan") || 
+                           (rolesData as any[]).find((r: any) => r.role_type === "company");
 
         if (isMounted) {
-          setBranches(branchesRes.data?.data || branchesRes.data || []);
+          setBranches(branchesRes.data?.data || []);
           if (targetRole) {
             setRoleId(targetRole.id);
           }
@@ -150,7 +146,7 @@ export default function CreateStaffPage() {
         company_branch_ids: selectedBranchIds
       };
 
-      await api.post("/v1/system/users", userPayload);
+      await userService.createUser(userPayload);
 
       if (typeof window !== "undefined") {
         sessionStorage.setItem("alert_message_success", `Akun rekan pembimbing '${fullName}' berhasil terdaftar & ditugaskan.`);

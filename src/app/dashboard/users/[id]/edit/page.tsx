@@ -8,10 +8,12 @@ import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
-import Toast from "@/components/ui/Toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { Edit, RefreshCw, Save, Camera, User } from "lucide-react";
+import { userService, academicService, companyService } from "@/services";
+import { toast } from "@/lib/toast";
+import { User, Role, ClassModel, Major, Company, CompanyBranch, Student } from "@/types";
+import { Edit, RefreshCw, Save, Camera, User as UserIcon } from "lucide-react";
 import Checkbox from "@/components/ui/Checkbox";
 import Textarea from "@/components/ui/Textarea";
 
@@ -55,7 +57,7 @@ export default function EditUserPage() {
   const [companyId, setCompanyId] = useState("");
   const [position, setPosition] = useState("");
   const [companyBranchIds, setCompanyBranchIds] = useState<number[]>([]);
-  const [companyBranchesList, setCompanyBranchesList] = useState<any[]>([]);
+  const [companyBranchesList, setCompanyBranchesList] = useState<CompanyBranch[]>([]);
   
   // Siswa Spesifik
   const [studentGuardianId, setStudentGuardianId] = useState("");
@@ -78,14 +80,14 @@ export default function EditUserPage() {
   }, [setHeaderTitle]);
 
   // Load metadata manual states
-  const [assignableRoles, setAssignableRoles] = useState<any[]>([]);
-  const [targetUser, setTargetUser] = useState<any>(null);
-  const [classesList, setClassesList] = useState<any[]>([]);
-  const [guardians, setGuardians] = useState<any[]>([]);
-  const [companies, setCompanies] = useState<any[]>([]);
-  const [majors, setMajors] = useState<any[]>([]);
-  const [studentProfile, setStudentProfile] = useState<any>(null);
-  const [guardianProfile, setGuardianProfile] = useState<any>(null);
+  const [assignableRoles, setAssignableRoles] = useState<Role[]>([]);
+  const [targetUser, setTargetUser] = useState<User | null>(null);
+  const [classesList, setClassesList] = useState<ClassModel[]>([]);
+  const [guardians, setGuardians] = useState<Record<string, unknown>[]>([]);
+  const [companies, setCompanies] = useState<Company[]>([]);
+  const [majors, setMajors] = useState<Major[]>([]);
+  const [studentProfile, setStudentProfile] = useState<Student | null>(null);
+  const [guardianProfile, setGuardianProfile] = useState<Record<string, unknown> | null>(null);
   const [isMetadataLoading, setIsMetadataLoading] = useState(true);
 
   useEffect(() => {
@@ -95,77 +97,58 @@ export default function EditUserPage() {
       try {
         setIsMetadataLoading(true);
 
-        const fetchRolesPromise = (async () => {
-          try {
-            const res = await api.get("/v1/system/assignable-roles");
-            return res.data?.data || res.data || [];
-          } catch (err) {
-            const fallbackRes = await api.get("/v1/system/roles");
-            return fallbackRes.data?.data || fallbackRes.data || [];
-          }
-        })();
-
-        const [userRes, roles, classesRes, guardiansRes, companiesRes, majorsRes] = await Promise.all([
-          api.get(`/v1/system/users/${userId}`),
-          fetchRolesPromise,
-          api.get("/v1/school/classes", { params: { per_page: 1000 } }),
-          api.get("/v1/school/guardians", { params: { per_page: 1000 } }),
-          api.get("/v1/school/companies", { params: { per_page: 1000 } }),
-          api.get("/v1/school/majors", { params: { per_page: 100 } })
+        const [userRes, rolesRes, classesRes, companiesRes, majorsRes] = await Promise.all([
+          userService.getUserById(userId),
+          userService.getRoles(),
+          academicService.getClasses({ per_page: 1000 }),
+          companyService.getCompanies({ per_page: 1000 }),
+          academicService.getMajors({ per_page: 100 })
         ]);
 
         if (!isMounted) return;
 
-        const resolvedUser = userRes.data || null;
+        const resolvedUser = (userRes.data?.data || userRes.data) as User | null;
         setTargetUser(resolvedUser);
-        setAssignableRoles(roles);
-        setClassesList(classesRes.data?.data?.data || classesRes.data?.data || []);
-        setGuardians(guardiansRes.data?.data || guardiansRes.data || []);
+        const roleList = (rolesRes.data?.data || []) as Role[];
+        setAssignableRoles(roleList);
+        setClassesList(classesRes.data?.data || []);
         setCompanies(companiesRes.data?.data || []);
-        setMajors(majorsRes.data?.data?.data || majorsRes.data?.data || []);
+        setMajors(majorsRes.data?.data || []);
 
         if (resolvedUser) {
           setFullName(resolvedUser.full_name || "");
           setUsername(resolvedUser.username || "");
           setEmail(resolvedUser.email || "");
           setPhone(resolvedUser.phone_number || "");
-          setIsActive(resolvedUser.is_active);
+          setIsActive(!!resolvedUser.is_active);
 
-          // Populate roles
-          if (resolvedUser.roles && roles.length > 0) {
-            const mappedIds = resolvedUser.roles.map((roleVal: any) => {
+          if (resolvedUser.roles && roleList.length > 0) {
+            const mappedIds = (resolvedUser.roles as any[]).map((roleVal: any) => {
               if (typeof roleVal === "string") {
-                const found = roles.find((r: any) => r.name.toLowerCase() === roleVal.toLowerCase());
+                const found = roleList.find((r: Role) => r.name.toLowerCase() === roleVal.toLowerCase());
                 return found ? found.id : null;
               } else if (roleVal && typeof roleVal === "object") {
                 return roleVal.id;
               }
               return null;
-            }).filter((id: any) => id !== null);
+            }).filter((id: number | null): id is number => id !== null);
             setSelectedRoleIds(mappedIds);
           }
 
           // Populate profile details
-          const profile = resolvedUser.profile || {};
+          const profile = (resolvedUser as any).profile || {};
           if (profile.type === "Siswa") {
-            setNis(profile.nis || "");
-            setClassId(profile.class_id || "");
-            setStudentStatus(profile.status || "Active");
+            setNis(String(profile.nis || ""));
+            setClassId(String(profile.class_id || ""));
+            setStudentStatus(String(profile.status || "Active"));
           } else if (profile.type === "Guru") {
-            setNip(profile.nip || "");
-            setClassId(resolvedUser.school_supervisor?.homeroom_class?.id || "");
-            setMajorId(resolvedUser.school_supervisor?.homeroom_class?.major_id || "");
+            setNip(String(profile.nip || ""));
           } else if (profile.type === "Mitra Perusahaan") {
             setCompanyId(profile.company_id ? String(profile.company_id) : "");
-            setPosition(profile.position || "");
-            if (resolvedUser.company_supervisor?.company_branches) {
-              setCompanyBranchIds(resolvedUser.company_supervisor.company_branches.map((b: any) => b.id));
-            } else if (profile.company_branch_ids) {
-              setCompanyBranchIds(profile.company_branch_ids);
-            }
+            setPosition(String(profile.position || ""));
           } else if (profile.type === "Orang Tua/Wali") {
-            setGuardianRelationship(profile.relationship || "Orang Tua/Wali");
-            setGuardianAddress(profile.address || "");
+            setGuardianRelationship(String(profile.relationship || "Orang Tua/Wali"));
+            setGuardianAddress(String(profile.address || ""));
           }
 
           // Fetch student/guardian profile search based on username
@@ -176,14 +159,14 @@ export default function EditUserPage() {
 
           if (isMounted) {
             const studentSearchList = studentSearchRes.data?.data || [];
-            const foundStudent = studentSearchList.find((s: any) => s.user_id === resolvedUser.id);
+            const foundStudent = studentSearchList.find((s: Student) => s.user_id === resolvedUser.id);
             setStudentProfile(foundStudent || null);
             if (foundStudent) {
-              setStudentGuardianId(foundStudent.guardian?.id || "");
+              setStudentGuardianId(foundStudent.guardian?.id ? String(foundStudent.guardian.id) : "");
             }
 
             const guardianSearchList = guardianSearchRes.data?.data || [];
-            const foundGuardian = guardianSearchList.find((g: any) => g.user_id === resolvedUser.id);
+            const foundGuardian = guardianSearchList.find((g: Record<string, unknown>) => g.user_id === resolvedUser.id);
             setGuardianProfile(foundGuardian || null);
           }
         }
@@ -224,9 +207,9 @@ export default function EditUserPage() {
   const guardianProfileId = guardianProfile?.id || null;
 
   // Cari nama & tipe peran berdasarkan ID yang dipilih
-  const selectedRoles = assignableRoles.filter((r: any) => selectedRoleIds.includes(r.id));
-  const selectedRoleNames = selectedRoles.map((r: any) => r.name);
-  const selectedRoleTypes = selectedRoles.map((r: any) => r.role_type?.toLowerCase() || "");
+  const selectedRoles = assignableRoles.filter((r: Role) => selectedRoleIds.includes(r.id));
+  const selectedRoleNames = selectedRoles.map((r: Role) => r.name);
+  const selectedRoleTypes = selectedRoles.map((r: Role) => r.role_type?.toLowerCase() ?? "");
 
   const isSiswa = selectedRoleNames.some((name: string) => name.toLowerCase() === "siswa") || selectedRoleTypes.includes("student");
   const isOrangTua = selectedRoleNames.some((name: string) => name.toLowerCase() === "orang tua" || name.toLowerCase() === "orangtua") || selectedRoleTypes.includes("guardian");
@@ -247,16 +230,16 @@ export default function EditUserPage() {
     setIsSubmitting(true);
 
     if (selectedRoleIds.length === 0) {
-      showToast("Validasi Gagal", "Wajib memilih minimal satu peran pengguna.", "info");
+      toast.info("Wajib memilih minimal satu peran pengguna.");
       isSubmittingRef.current = false;
       setIsSubmitting(false);
       return;
     }
 
     // Validasi Mutual Exclusion
-    const categories = new Set(selectedRoles.map((r: any) => getRoleCategory(r.name)));
+    const categories = new Set(selectedRoles.map((r: Role) => getRoleCategory(r.name)));
     if (categories.size > 1) {
-      showToast("Pelanggaran Kategori Peran", "Pengguna tidak boleh memiliki kombinasi peran lintas kategori (Siswa, Sekolah, Perusahaan, atau Orang Tua) secara bersamaan.", "info");
+      toast.info("Pengguna tidak boleh memiliki kombinasi peran lintas kategori (Siswa, Sekolah, Perusahaan, atau Orang Tua) secara bersamaan.");
       isSubmittingRef.current = false;
       setIsSubmitting(false);
       return;
@@ -277,7 +260,7 @@ export default function EditUserPage() {
           student_number: nis,
           status: studentStatus
         };
-        if (password) (payload as any).password = password;
+        if (password) (payload as Record<string, unknown>).password = password;
         await api.put(`/v1/school/students/${studentProfileId}`, payload);
       } else if (isOrangTua && guardianProfileId) {
         // Update Guardian API
@@ -288,11 +271,11 @@ export default function EditUserPage() {
           relationship: guardianRelationship,
           address: guardianAddress || null
         };
-        if (password) (payload as any).password = password;
+        if (password) (payload as Record<string, unknown>).password = password;
         await api.put(`/v1/school/guardians/${guardianProfileId}`, payload);
       } else {
         // Update Generic User API
-        const payload: any = {
+        const payload: Record<string, unknown> = {
           username,
           full_name: fullName,
           email,
@@ -309,29 +292,24 @@ export default function EditUserPage() {
           payload.position = position || null;
         }
 
-        await api.put(`/v1/system/users/${userId}`, payload);
+        await userService.updateUser(userId, payload);
       }
 
       sessionStorage.setItem("alert_message_success", "Profil pengguna berhasil diperbarui!");
       router.push("/dashboard/users");
-    } catch (err: any) {
+    } catch (err: unknown) {
       isSubmittingRef.current = false;
       setIsSubmitting(false);
-                  console.error("Failed to update user:", err);
-      const validationErrors = err.response?.data?.errors;
+      console.error("Failed to update user:", err);
+      const axiosErr = err as { response?: { data?: { message?: string; errors?: Record<string, string[]> } } };
+      const validationErrors = axiosErr.response?.data?.errors;
       const errorText = validationErrors 
         ? Object.values(validationErrors).flat().join("\n") 
-        : (err.response?.data?.message || "Terjadi kesalahan pada server.");
-      showToast("Gagal Menyimpan Perubahan", errorText, "error");
+        : (axiosErr.response?.data?.message || "Terjadi kesalahan pada server.");
+      toast.error(errorText);
       isSubmittingRef.current = false;
       setIsSubmitting(false);
     }
-  };
-
-  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "error" as "success" | "info" | "error" });
-
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "error") => {
-    setToast({ open: true, title, msg, type });
   };
 
   
@@ -348,14 +326,6 @@ export default function EditUserPage() {
   return (
     <PermissionGate canAccess={canRead}>
     <div className="space-y-6 w-full animate-in fade-in duration-200">
-      
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast((prev) => ({ ...prev, open: false }))}
-      />
 
       
       <SubpageHeader
@@ -433,7 +403,7 @@ export default function EditUserPage() {
                 Pilih Peran Pengguna (Dapat Lebih dari Satu) <span className="text-red-500">*</span>
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-lg border border-zinc-200 bg-zinc-50 p-4 max-h-55 overflow-y-auto">
-                {assignableRoles.map((role: any) => {
+                {assignableRoles.map((role: Role) => {
                   const isChecked = selectedRoleIds.includes(role.id);
                   return (
                     <Checkbox
@@ -447,7 +417,7 @@ export default function EditUserPage() {
                         } else {
                           const newCategory = getRoleCategory(role.name);
                           const compatibleRoleIds = selectedRoleIds.filter(id => {
-                            const r = assignableRoles.find((ar: any) => ar.id === id);
+                            const r = assignableRoles.find((ar: Role) => ar.id === id);
                             if (!r) return false;
                             return getRoleCategory(r.name) === newCategory;
                           });
@@ -500,8 +470,8 @@ export default function EditUserPage() {
                         onChange={(e) => setClassId(e.target.value)}
                         options={[
                           { value: "", label: "-- Pilih Kelas --" },
-                          ...classesList.map((cls: any) => ({
-                            value: cls.id.toString(),
+                          ...classesList.map((cls: ClassModel) => ({
+                            value: String(cls.id),
                             label: `Kelas ${cls.level} - ${cls.name}`
                           }))
                         ]}
@@ -518,8 +488,8 @@ export default function EditUserPage() {
                         onChange={(e) => setMajorId(e.target.value)}
                         options={[
                           { value: "", label: "-- Pilih Jurusan --" },
-                          ...majors.map((mj: any) => ({
-                            value: mj.id.toString(),
+                          ...majors.map((mj: Major) => ({
+                            value: String(mj.id),
                             label: `${mj.code} - ${mj.name}`
                           }))
                         ]}
@@ -537,8 +507,8 @@ export default function EditUserPage() {
                           onChange={(e) => setCompanyId(e.target.value)}
                           options={[
                             { value: "", label: "-- Pilih Perusahaan --" },
-                            ...companies.map((cp: any) => ({
-                              value: cp.id.toString(),
+                            ...companies.map((cp: Company) => ({
+                              value: String(cp.id),
                               label: cp.name
                             }))
                           ]}
@@ -565,7 +535,7 @@ export default function EditUserPage() {
                             </div>
                           ) : (
                             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 max-h-40 overflow-y-auto border border-zinc-200 rounded-lg p-3 bg-zinc-50/50">
-                              {companyBranchesList.map((branch: any) => {
+                              {companyBranchesList.map((branch: CompanyBranch) => {
                                 const isChecked = companyBranchIds.includes(branch.id);
                                 return (
                                   <Checkbox
@@ -599,9 +569,9 @@ export default function EditUserPage() {
                           onChange={(e) => setStudentGuardianId(e.target.value)}
                           options={[
                             { value: "", label: "-- Tanpa Orang Tua/Wali --" },
-                            ...guardians.map((gd: any) => ({
-                              value: gd.id.toString(),
-                              label: `${gd.full_name} (${gd.relationship || "Wali"})`
+                            ...guardians.map((gd: Record<string, unknown>) => ({
+                              value: String(gd.id),
+                              label: `${gd.full_name as string} (${(gd.relationship as string) || "Wali"})`
                             }))
                           ]}
                         />

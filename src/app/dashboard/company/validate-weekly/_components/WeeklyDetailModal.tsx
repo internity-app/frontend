@@ -5,15 +5,16 @@ import { X, Calendar, ClipboardCheck, Clock, CheckCircle2, User, AlertCircle, Fi
 import Button from "@/components/ui/Button";
 import { api } from "@/lib/api";
 import { toast } from "@/lib/toast";
+import { WeeklyApproval, InternshipPlacement, DailyReport, Attendance } from "@/types";
 
 interface WeeklyDetailModalProps {
   isOpen: boolean;
   onClose: () => void;
-  selectedApproval: any;
-  getWeekDateRange: (placement: any, weekNumber: number) => { text: string; start: string; end: string };
+  selectedApproval: WeeklyApproval | null;
+  getWeekDateRange: (placement: InternshipPlacement | undefined, weekNumber: number) => { text: string; start: string; end: string };
   getStatusBadge: (status: string) => React.ReactNode;
   canValidate: boolean;
-  handleOpenVerify: (app: any) => void;
+  handleOpenVerify: (app: WeeklyApproval) => void;
 }
 
 export function WeeklyDetailModal({
@@ -25,8 +26,8 @@ export function WeeklyDetailModal({
   canValidate,
   handleOpenVerify
 }: WeeklyDetailModalProps) {
-  const [reports, setReports] = useState<any[]>([]);
-  const [attendances, setAttendances] = useState<any[]>([]);
+  const [reports, setReports] = useState<DailyReport[]>([]);
+  const [attendances, setAttendances] = useState<Attendance[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -36,6 +37,7 @@ export function WeeklyDetailModal({
   }, [selectedApproval, isOpen]);
 
   const fetchWeeklyLogs = async () => {
+    if (!selectedApproval) return;
     try {
       setLoading(true);
       const dateRange = getWeekDateRange(selectedApproval.placement, selectedApproval.week_number);
@@ -55,7 +57,7 @@ export function WeeklyDetailModal({
 
       setReports(reportsRes.data?.data || reportsRes.data || []);
       setAttendances(attendancesRes.data?.data || attendancesRes.data || []);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
       toast.error("Terjadi kesalahan saat memuat detail jurnal/kehadiran mingguan.");
     } finally {
@@ -66,7 +68,6 @@ export function WeeklyDetailModal({
   if (!isOpen || !selectedApproval) return null;
 
   const dateRange = getWeekDateRange(selectedApproval.placement, selectedApproval.week_number);
-  const student = selectedApproval.placement?.student?.user || {};
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/40 backdrop-blur-sm animate-in fade-in duration-200">
@@ -85,7 +86,7 @@ export function WeeklyDetailModal({
                 <User size={22} />
               </div>
               <div>
-                <h3 className="font-bold text-zinc-900 text-base">{student.full_name || "-"}</h3>
+                <h3 className="font-bold text-zinc-900 text-base">{selectedApproval.placement?.student?.user?.full_name || selectedApproval.placement?.student?.full_name || "-"}</h3>
                 <p className="text-xs text-zinc-500 font-mono">
                   {selectedApproval.placement?.student?.student_number || selectedApproval.placement?.student?.nis || "-"} | {selectedApproval.placement?.student?.class?.name || "-"}
                 </p>
@@ -118,14 +119,14 @@ export function WeeklyDetailModal({
                   {reports.length === 0 ? (
                     <p className="text-xs text-zinc-400 italic py-6">Tidak ada laporan jurnal untuk minggu ini.</p>
                   ) : (
-                    reports.map((rep: any) => (
+                    reports.map((rep: DailyReport) => (
                       <div key={rep.id} className="p-3 border rounded bg-white shadow-sm space-y-2">
                         <div className="flex justify-between items-center text-xs">
                           <span className="font-bold text-zinc-800 font-mono">{rep.report_date}</span>
                           <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold border ${
-                            rep.status === "Approved" ? "bg-emerald-50 text-emerald-700 border-emerald-100" : "bg-blue-50 text-blue-700 border-blue-100"
+                            rep.status === "Approved" || rep.report_status === "Approved" ? "bg-emerald-50 text-emerald-700 border-emerald-100" : "bg-blue-50 text-blue-700 border-blue-100"
                           }`}>
-                            {rep.status}
+                            {rep.status || rep.report_status}
                           </span>
                         </div>
                         <p className="text-xs text-zinc-700 leading-relaxed font-medium">{rep.work_description}</p>
@@ -150,7 +151,7 @@ export function WeeklyDetailModal({
                   {attendances.length === 0 ? (
                     <p className="text-xs text-zinc-400 italic py-6">Tidak ada catatan kehadiran minggu ini.</p>
                   ) : (
-                    attendances.map((att: any) => (
+                    attendances.map((att: Attendance) => (
                       <div key={att.id} className="p-3 border rounded bg-white shadow-sm flex items-center justify-between gap-4">
                         <div className="min-w-0">
                           <span className="font-bold text-zinc-800 font-mono text-xs block">{att.check_in_at ? att.check_in_at.split("T")[0] : "-"}</span>

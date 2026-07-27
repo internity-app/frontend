@@ -9,7 +9,7 @@ import { api } from "@/lib/api";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
-import Toast from "@/components/ui/Toast";
+import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 
@@ -29,8 +29,7 @@ export default function CreateFollowUpPage() {
   const isSuperAdmin = hasRole("Super Admin");
   const canCreate = isSuperAdmin || hasPermission("follow-ups:create");
 
-  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "error" as "success" | "info" | "error" });
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "error") => setToast({ open: true, title, msg, type });
+
 
   const [placements, setPlacements] = useState<InternshipPlacement[]>([]);
   const [isLoadingPlacements, setIsLoadingPlacements] = useState(true);
@@ -67,11 +66,11 @@ export default function CreateFollowUpPage() {
     if (isSubmitting) return;
 
     if (!placementId) {
-      showToast("Validasi Gagal", "Pilih siswa/penempatan terlebih dahulu.");
+      toast.error("Pilih siswa/penempatan terlebih dahulu.");
       return;
     }
     if (!content.trim()) {
-      showToast("Validasi Gagal", "Isi catatan pembinaan wajib diisi.");
+      toast.error("Isi catatan pembinaan wajib diisi.");
       return;
     }
 
@@ -85,9 +84,10 @@ export default function CreateFollowUpPage() {
       });
       sessionStorage.setItem("alert_message_success", "Catatan pembinaan berhasil dibuat.");
       router.push("/dashboard/follow-ups");
-    } catch (err: any) {
-      const errMsg = err?.response?.data?.message || err?.message || "Gagal menyimpan.";
-      showToast("Gagal", errMsg, "error");
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };
+      const errMsg = axiosErr?.response?.data?.message || axiosErr?.message || "Gagal menyimpan.";
+      toast.error(errMsg);
     } finally {
       setIsSubmitting(false);
     }
@@ -96,7 +96,7 @@ export default function CreateFollowUpPage() {
   return (
     <PermissionGate canAccess={canCreate}>
     <div className="space-y-6 animate-in fade-in duration-200 max-w-3xl mx-auto">
-      <Toast isOpen={toast.open} title={toast.title} message={toast.msg} type={toast.type} onClose={() => setToast(prev => ({ ...prev, open: false }))} />
+
 
       <SubpageHeader
         title="Buat Catatan Pembinaan Baru"

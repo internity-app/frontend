@@ -44,18 +44,16 @@ export default function DashboardLayout({
 
   const getPageTitle = () => {
     if (pathname === "/dashboard") return "Dashboard Ringkasan";
-    if (pathname.startsWith("/dashboard/academic-year")) return "Periode & Tahun Ajaran";
+    if (pathname.startsWith("/dashboard/academic-years")) return "Periode & Tahun Ajaran";
     if (pathname.startsWith("/dashboard/rbac")) return "Akses Kontrol (RBAC)";
-    if (pathname.startsWith("/dashboard/absensi")) return "Presensi Kehadiran";
-    if (pathname.startsWith("/dashboard/jurnal")) return "Jurnal Daily Report";
-    if (pathname === "/dashboard/pengaturan") return "Pengaturan";
+    if (pathname.startsWith("/dashboard/settings")) return "Pengaturan";
     if (pathname.startsWith("/dashboard/audit-logs")) return "Jejak Audit";
     if (pathname.startsWith("/dashboard/chats")) return "Konsultasi Chat";
     if (pathname.startsWith("/dashboard/company/certificates")) return "Sertifikat Kelulusan";
-    if (pathname.startsWith("/dashboard/kelulusan")) return "Kelulusan & Arsip";
-    if (pathname.startsWith("/dashboard/rekap-nilai")) return "Rekap Nilai Akhir";
-    if (pathname.startsWith("/dashboard/sertifikat")) return "Validasi Sertifikat";
-    if (pathname.startsWith("/dashboard/major-class")) return "Jurusan & Kelas";
+    if (pathname.startsWith("/dashboard/graduation")) return "Kelulusan & Arsip";
+    if (pathname.startsWith("/dashboard/grade-summary")) return "Rekap Nilai Akhir";
+    if (pathname.startsWith("/dashboard/school-certificates")) return "Validasi Sertifikat";
+    if (pathname.startsWith("/dashboard/majors-classes")) return "Jurusan & Kelas";
     if (pathname.startsWith("/dashboard/companies")) return "Kelola Perusahaan";
     if (pathname.startsWith("/dashboard/placements")) return "Penempatan Siswa";
     if (pathname.startsWith("/dashboard/announcements")) return "Kelola Pengumuman";
@@ -66,7 +64,7 @@ export default function DashboardLayout({
     if (pathname.startsWith("/dashboard/school-assessment-templates")) return "Template Penilaian Sidang";
     if (pathname.startsWith("/dashboard/company/assessment-templates")) return "Template Penilaian Industri";
     if (pathname.startsWith("/dashboard/company/assessments")) return "Penilaian Siswa PKL";
-    if (pathname.startsWith("/dashboard/penilaian/sidang")) return "Penilaian Sidang PKL";
+    if (pathname.startsWith("/dashboard/assessments/defense")) return "Penilaian Sidang PKL";
     if (pathname.startsWith("/dashboard/company/schedules")) return "Kalender & Libur Cabang";
     if (pathname.startsWith("/dashboard/company/profile")) return "Profil Perusahaan";
     if (pathname.startsWith("/dashboard/company/validate-attendance")) return "Validasi Presensi & Lembur";
@@ -77,7 +75,6 @@ export default function DashboardLayout({
     if (pathname.startsWith("/dashboard/company/questionnaires")) return "Kuesioner Perusahaan";
     if (pathname.startsWith("/dashboard/reports/attendance")) return "Rekap Kehadiran Siswa";
     if (pathname.startsWith("/dashboard/reports/journal")) return "Rekap Laporan Jurnal Harian";
-    if (pathname.startsWith("/dashboard/pengaturan")) return "Pengaturan";
     return "Portal PKL";
   };
 

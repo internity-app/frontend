@@ -4,11 +4,13 @@ import React from "react";
 import { AlertTriangle, X } from "lucide-react";
 import Button from "@/components/ui/Button";
 
+import { Attendance } from "@/types";
+
 interface ForceCheckoutModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (e: React.FormEvent) => void;
-  selectedAttendance: any;
+  selectedAttendance: Attendance | null;
   forceCheckoutTime: string;
   setForceCheckoutTime: (val: string) => void;
   notes: string;

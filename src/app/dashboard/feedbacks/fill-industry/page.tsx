@@ -9,7 +9,6 @@ import { api } from "@/lib/api";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
-import Toast from "@/components/ui/Toast";
 import PageHeader from "@/components/ui/PageHeader";
 import { Feedback } from "@/types";
 
@@ -77,8 +76,6 @@ export default function FillIndustryFeedbackPage() {
   return (
     <PermissionGate canAccess={canAccess}>
     <div className="space-y-6 animate-in fade-in duration-200 w-full">
-      <Toast isOpen={toast.open} title={toast.title} message={toast.msg} type={toast.type} onClose={() => setToast(prev => ({ ...prev, open: false }))} />
-
       <PageHeader
         title="Isi Feedback Industri / DUDI"
         subtitle="Pilih formulir feedback untuk diisi — berikan evaluasi untuk siswa PKL binaan di industri Anda."

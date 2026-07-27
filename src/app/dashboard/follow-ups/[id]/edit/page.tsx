@@ -9,7 +9,7 @@ import { api } from "@/lib/api";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
-import Toast from "@/components/ui/Toast";
+import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 
@@ -31,8 +31,7 @@ export default function EditFollowUpPage() {
   const canUpdate = isSuperAdmin || hasPermission("follow-ups:update");
   const canRead = isSuperAdmin || hasPermission("follow-ups:read");
 
-  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "error" as "success" | "info" | "error" });
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "error") => setToast({ open: true, title, msg, type });
+
 
   const [category, setCategory] = useState("");
   const [content, setContent] = useState("");
@@ -51,12 +50,12 @@ export default function EditFollowUpPage() {
       setIsLoadingData(true);
       const res = await api.get(`/v1/school/follow-ups/${id}`);
       const data = res.data?.data || res.data;
-      setCategory(data.category || "Coaching");
-      setContent(data.content || "");
-      setStatus(data.status || "Pending");
+      setCategory(data.category ?? "Coaching");
+      setContent(data.content ?? "");
+      setStatus(data.status ?? "Pending");
       setStudentInfo([data.student_name, data.class_name, data.company_name].filter(Boolean).join(" — "));
-    } catch (err: any) {
-      showToast("Gagal", "Gagal memuat data catatan.");
+    } catch (err: unknown) {
+      toast.error("Gagal memuat data catatan.");
     } finally {
       setIsLoadingData(false);
     }
@@ -67,7 +66,7 @@ export default function EditFollowUpPage() {
     if (isSubmitting) return;
 
     if (!content.trim()) {
-      showToast("Validasi Gagal", "Isi catatan pembinaan wajib diisi.");
+      toast.error("Isi catatan pembinaan wajib diisi.");
       return;
     }
 
@@ -80,9 +79,10 @@ export default function EditFollowUpPage() {
       });
       sessionStorage.setItem("alert_message_success", "Catatan pembinaan berhasil diperbarui.");
       router.push("/dashboard/follow-ups");
-    } catch (err: any) {
-      const errMsg = err?.response?.data?.message || err?.message || "Gagal menyimpan.";
-      showToast("Gagal", errMsg, "error");
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };
+      const errMsg = axiosErr?.response?.data?.message || axiosErr?.message || "Gagal menyimpan.";
+      toast.error(errMsg);
     } finally {
       setIsSubmitting(false);
     }
@@ -107,7 +107,7 @@ export default function EditFollowUpPage() {
   return (
     <PermissionGate canAccess={canUpdate}>
     <div className="space-y-6 animate-in fade-in duration-200 max-w-3xl mx-auto">
-      <Toast isOpen={toast.open} title={toast.title} message={toast.msg} type={toast.type} onClose={() => setToast(prev => ({ ...prev, open: false }))} />
+
 
       <SubpageHeader
         title="Ubah Catatan Pembinaan"

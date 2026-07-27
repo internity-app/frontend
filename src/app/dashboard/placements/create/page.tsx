@@ -8,9 +8,12 @@ import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
-import Toast from "@/components/ui/Toast";
-import SubpageHeader from "@/components/ui/SubpageHeader";
 import Modal from "@/components/ui/Modal";
+import SubpageHeader from "@/components/ui/SubpageHeader";
+import PermissionGate from "@/components/auth/PermissionGate";
+import { placementService, academicService, companyService, assessmentService, userService } from "@/services";
+import { toast } from "@/lib/toast";
+import { Student, InternshipPeriod, Company, Role, AssessmentTemplate, InternshipPlacement, User } from "@/types";
 import { 
   MapPin, 
   Save, 
@@ -19,7 +22,6 @@ import {
   PlusCircle,
   CheckCircle2
 } from "lucide-react";
-import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function CreatePlacementPage() {
   const { user, hasPermission, hasRole, isLoading: authLoading } = useAuth();
@@ -27,13 +29,16 @@ export default function CreatePlacementPage() {
   const router = useRouter();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const isSavingRef = useRef(false);
 
   // Form Fields
   const [studentId, setStudentId] = useState("");
   const [periodId, setPeriodId] = useState("");
   const [placementType, setPlacementType] = useState("Industry");
   const [companyId, setCompanyId] = useState("");
+  const [companyBranchId, setCompanyBranchId] = useState("");
   const [schoolSupervisorId, setSchoolSupervisorId] = useState("");
+  const [companySupervisorId, setCompanySupervisorId] = useState("");
   const [assessmentTemplateId, setAssessmentTemplateId] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -41,15 +46,12 @@ export default function CreatePlacementPage() {
   const [notes, setNotes] = useState("");
 
   const canRead = hasRole("Super Admin") || hasPermission("placements:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("placements:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("placements:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("placements:delete");
 
   // Quick Assign Role Modal state
   const [isAssignRoleModalOpen, setIsAssignRoleModalOpen] = useState(false);
   const [selectedUserToAssign, setSelectedUserToAssign] = useState("");
   const [isAssigningRole, setIsAssigningRole] = useState(false);
-  const [rolesList, setRolesList] = useState<any[]>([]);
+  const [rolesList, setRolesList] = useState<Role[]>([]);
 
   // Sync title
   useEffect(() => {
@@ -58,201 +60,181 @@ export default function CreatePlacementPage() {
   }, [setHeaderTitle]);
 
   // Load Dropdown Options
-  const [allPeriods, setAllPeriods] = useState<any[]>([]);
-  const [allStudents, setAllStudents] = useState<any[]>([]);
-  const [allCompanies, setAllCompanies] = useState<any[]>([]);
-  const [allPlacements, setAllPlacements] = useState<any[]>([]);
-  const [allSupervisors, setAllSupervisors] = useState<any[]>([]);
-  const [allTemplates, setAllTemplates] = useState<any[]>([]);
-  const [classesList, setClassesList] = useState<any[]>([]);
-  const [allMajors, setAllMajors] = useState<any[]>([]);
+  const [allPeriods, setAllPeriods] = useState<InternshipPeriod[]>([]);
+  const [allStudents, setAllStudents] = useState<Student[]>([]);
+  const [allCompanies, setAllCompanies] = useState<Company[]>([]);
+  const [allPlacements, setAllPlacements] = useState<InternshipPlacement[]>([]);
+  const [allSupervisors, setAllSupervisors] = useState<User[]>([]);
+  const [allTemplates, setAllTemplates] = useState<AssessmentTemplate[]>([]);
   const [isLoadingMetadata, setIsLoadingMetadata] = useState(true);
 
+  const fetchMetadata = async () => {
+    try {
+      setIsLoadingMetadata(true);
+      const [
+        periodsRes,
+        studentsRes,
+        companiesRes,
+        placementsRes,
+        supervisorsRes,
+        templatesRes,
+        usersRes
+      ] = await Promise.all([
+        academicService.getInternshipPeriods({ per_page: 100 }),
+        academicService.getStudents({ per_page: 1000 }),
+        companyService.getCompanies({ per_page: 1000 }),
+        placementService.getPlacements({ per_page: 1000 }),
+        companyService.getStaffs({ per_page: 1000 }),
+        assessmentService.getSchoolTemplates({ per_page: 1000 }),
+        userService.getUsers({ per_page: 1000 })
+      ]);
+
+      setAllPeriods(periodsRes.data?.data || []);
+      setAllStudents(studentsRes.data?.data || []);
+      setAllCompanies(companiesRes.data?.data || []);
+      setAllPlacements(placementsRes.data?.data || []);
+      
+      const usersData = usersRes.data?.data || [];
+      const mappedSupervisors = (supervisorsRes.data?.data || []).map((s: any) => {
+        const u = usersData.find((user: any) => user.id === s.user_id);
+        return { ...s, roles: u?.roles || [] };
+      });
+      setAllSupervisors(mappedSupervisors as any);
+      setAllTemplates(templatesRes.data?.data || []);
+    } catch (err) {
+      console.error("Gagal memuat metadata:", err);
+    } finally {
+      setIsLoadingMetadata(false);
+    }
+  };
+
   useEffect(() => {
-    if (authLoading) return;
-    let isMounted = true;
-    const fetchMetadata = async () => {
-      try {
-        setIsLoadingMetadata(true);
-        const [
-          periodsRes,
-          studentsRes,
-          companiesRes,
-          placementsRes,
-          supervisorsRes,
-          templatesRes,
-          classesRes,
-          majorsRes,
-          usersRes
-        ] = await Promise.all([
-          api.get("/v1/school/internship-periods", { params: { per_page: 100 } }),
-          api.get("/v1/school/students", { params: { per_page: 1000 } }),
-          api.get("/v1/school/companies", { params: { per_page: 1000 } }),
-          api.get("/v1/school/placements", { params: { per_page: 1000 } }),
-          api.get("/v1/school/supervisors", { params: { per_page: 1000 } }),
-          api.get("/v1/school/assessment-templates", { params: { per_page: 1000 } }),
-          api.get("/v1/school/classes", { params: { per_page: 1000 } }),
-          api.get("/v1/school/majors", { params: { per_page: 100 } }),
-          api.get("/v1/system/users", { params: { per_page: 1000 } })
-        ]);
-
-        if (!isMounted) return;
-
-        setAllPeriods(periodsRes.data?.data || []);
-        setAllStudents(studentsRes.data?.data || []);
-        setAllCompanies(companiesRes.data?.data || []);
-        setAllPlacements(placementsRes.data?.data || []);
-        
-        const usersData = usersRes.data?.data?.data || usersRes.data?.data || [];
-        const mappedSupervisors = (supervisorsRes.data?.data?.data || supervisorsRes.data?.data || []).map((s: any) => {
-          const u = usersData.find((user: any) => user.id === s.user_id);
-          return { ...s, roles: u?.roles || [] };
-        });
-        setAllSupervisors(mappedSupervisors);
-        
-        setAllTemplates(templatesRes.data?.data || []);
-        setClassesList(classesRes.data?.data?.data || classesRes.data?.data || []);
-        setAllMajors(majorsRes.data?.data?.data || majorsRes.data?.data || []);
-      } catch (err) {
-        console.error("Gagal memuat dropdown penempatan:", err);
-      } finally {
-        if (isMounted) {
-          setIsLoadingMetadata(false);
-        }
-      }
-    };
-
-    fetchMetadata();
-    return () => { isMounted = false; };
+    if (!authLoading) fetchMetadata();    
   }, [authLoading]);
 
-  // Fetch roles list when quick assign modal is opened
+  const filteredStudents = allStudents;
+  const filteredTemplates = allTemplates;
+  const eligibleSupervisors = allSupervisors.filter((s: User) => {
+    const r = s.roles?.map(role => typeof role === "string" ? role : role.name) || [];
+    return r.includes("Pembimbing Sekolah") || r.includes("Pembimbing");
+  });
+  const ineligibleSupervisors = allSupervisors.filter((s: User) => {
+    const r = s.roles?.map(role => typeof role === "string" ? role : role.name) || [];
+    return !r.includes("Pembimbing Sekolah") && !r.includes("Pembimbing");
+  });
+
   useEffect(() => {
     if (isAssignRoleModalOpen && rolesList.length === 0) {
-      api.get("/v1/system/roles").then((res) => {
-        setRolesList(res.data?.data || res.data || []);
+      userService.getRoles().then((res) => {
+        setRolesList(res.data?.data || []);
       }).catch(err => console.error(err));
     }
   }, [isAssignRoleModalOpen, rolesList.length]);
 
-  const filteredStudents = allStudents;
-  const filteredTemplates = allTemplates;
-
-  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "error" as "success" | "info" | "error" });
-
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "error") => {
-    setToast({ open: true, title, msg, type });
-  };
-
-  const isSubmittingRef = useRef(false);
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isSubmittingRef.current) return;
-    isSubmittingRef.current = true;
+    if (isSavingRef.current) return;
+    isSavingRef.current = true;
     setIsSubmitting(true);
 
     if (!studentId) {
-      showToast("Validasi Gagal", "Siswa wajib dipilih.", "info");
-      isSubmittingRef.current = false;
+      toast.info("Siswa wajib dipilih.");
+      isSavingRef.current = false;
       setIsSubmitting(false);
       return;
     }
 
     if (!periodId) {
-      showToast("Validasi Gagal", "Periode PKL wajib dipilih.", "info");
-      isSubmittingRef.current = false;
+      toast.info("Periode PKL wajib dipilih.");
+      isSavingRef.current = false;
       setIsSubmitting(false);
       return;
     }
 
     if (placementType === "Industry" && !companyId) {
-      showToast("Validasi Gagal", "Perusahaan Mitra wajib dipilih untuk tipe penempatan Industri.", "info");
-      isSubmittingRef.current = false;
+      toast.info("Perusahaan Mitra wajib dipilih untuk tipe penempatan Industri.");
+      isSavingRef.current = false;
       setIsSubmitting(false);
       return;
     }
 
     if (!schoolSupervisorId) {
-      showToast("Validasi Gagal", "Guru Pembimbing Sekolah wajib dipilih.", "info");
-      isSubmittingRef.current = false;
+      toast.info("Guru Pembimbing Sekolah wajib dipilih.");
+      isSavingRef.current = false;
       setIsSubmitting(false);
       return;
     }
 
     if (!assessmentTemplateId) {
-      showToast("Validasi Gagal", "Template Penilaian wajib dipilih.", "info");
-      isSubmittingRef.current = false;
+      toast.info("Template Penilaian wajib dipilih.");
+      isSavingRef.current = false;
       setIsSubmitting(false);
       return;
     }
 
     if (!startDate || !endDate) {
-      showToast("Validasi Gagal", "Tanggal Mulai dan Tanggal Selesai wajib ditentukan.", "info");
-      isSubmittingRef.current = false;
+      toast.info("Tanggal Mulai dan Tanggal Selesai wajib ditentukan.");
+      isSavingRef.current = false;
       setIsSubmitting(false);
       return;
     }
 
     try {
-      const payload: any = {
+      const payload: Record<string, unknown> = {
         student_id: parseInt(studentId),
         internship_period_id: parseInt(periodId),
         placement_type: placementType,
+        company_id: placementType === "Industry" && companyId ? parseInt(companyId) : null,
+        company_branch_id: placementType === "Industry" && companyBranchId ? parseInt(companyBranchId) : null,
         school_supervisor_id: parseInt(schoolSupervisorId),
+        company_supervisor_id: placementType === "Industry" && companySupervisorId ? parseInt(companySupervisorId) : null,
         school_assessment_template_id: parseInt(assessmentTemplateId),
-        assessment_template_id: parseInt(assessmentTemplateId),
         start_date: startDate,
         end_date: endDate,
         status: status,
         notes: notes.trim() || null
       };
 
-      if (placementType === "Industry") {
-        payload.company_id = parseInt(companyId);
-      }
+      await placementService.createPlacement(payload);
 
-      await api.post("/v1/school/placements", payload);
-
-      sessionStorage.setItem("alert_message_success", "Plotting penempatan siswa berhasil diinisialisasi!");
+      sessionStorage.setItem("alert_message_success", "Penempatan dan plotting siswa berhasil didaftarkan.");
       router.push("/dashboard/placements");
-    } catch (err: any) {
-      isSubmittingRef.current = false;
+    } catch (err: unknown) {
+      isSavingRef.current = false;
       setIsSubmitting(false);
-                  console.error("Failed to create placement:", err);
-      const validationErrors = err.response?.data?.errors;
+      console.error("Gagal menyimpan penempatan:", err);
+      const axiosErr = err as { response?: { data?: { message?: string, errors?: Record<string, string[]> } } };
+      const validationErrors = axiosErr.response?.data?.errors;
       const errorText = validationErrors 
         ? Object.values(validationErrors).flat().join("\n") 
-        : (err.response?.data?.message || "Terjadi kesalahan saat memproses penempatan.");
-      showToast("Gagal Plotting", errorText, "error");
-      isSubmittingRef.current = false;
-      setIsSubmitting(false);
+        : (axiosErr.response?.data?.message || "Terjadi kesalahan saat menyimpan data.");
+      toast.error(errorText);
     }
   };
 
   const handleAssignRole = async () => {
     if (!selectedUserToAssign) return;
     
-    const psRole = rolesList.find(r => r.name === "Pembimbing Sekolah");
+    const psRole = rolesList.find(r => r.name === "Pembimbing Sekolah" || r.name === "Pembimbing");
     if (!psRole) {
-      showToast("Error", "Role Pembimbing Sekolah tidak ditemukan di sistem.", "error");
+      toast.error("Role Pembimbing Sekolah tidak ditemukan di sistem.");
       return;
     }
 
-    const targetSupervisor = allSupervisors.find(s => s.id.toString() === selectedUserToAssign);
-    if (!targetSupervisor?.user_id) {
-      showToast("Error", "ID Pengguna tidak valid.", "error");
+    const targetSupervisor = allSupervisors.find(s => String(s.id) === selectedUserToAssign);
+    if (!targetSupervisor?.id) {
+      toast.error("ID Pengguna tidak valid.");
       return;
     }
 
     setIsAssigningRole(true);
     try {
-      const existingRoles = targetSupervisor.roles || [];
+      const existingRoleNames = targetSupervisor.roles?.map(role => typeof role === "string" ? role : role.name) || [];
       const roleIdsToKeep = rolesList
-        .filter(r => existingRoles.includes(r.name))
+        .filter(r => existingRoleNames.includes(r.name))
         .map(r => r.id);
       
-      const payload: any = {
+      const payload: Record<string, unknown> = {
         role_ids: [...roleIdsToKeep, psRole.id]
       };
       
@@ -260,30 +242,21 @@ export default function CreatePlacementPage() {
         payload.nip = targetSupervisor.employee_number;
       }
 
-      await api.put(`/v1/system/users/${targetSupervisor.user_id}`, payload);
-      showToast("Berhasil", "Role Pembimbing Sekolah berhasil ditambahkan kepada pengguna.", "success");
+      await userService.updateUser(targetSupervisor.id, payload);
+      toast.success("Role Pembimbing Sekolah berhasil ditambahkan kepada pengguna.");
       
-      setSchoolSupervisorId(targetSupervisor.id.toString());
+      setSchoolSupervisorId(String(targetSupervisor.id));
       setIsAssignRoleModalOpen(false);
       setSelectedUserToAssign("");
       
-      api.get("/v1/system/users", { params: { per_page: 1000 } }).then(usersRes => {
-        const usersData = usersRes.data?.data?.data || usersRes.data?.data || [];
-        setAllSupervisors(prev => prev.map(s => {
-          const u = usersData.find((user: any) => user.id === s.user_id);
-          return { ...s, roles: u?.roles || [] };
-        }));
-      });
-    } catch (err: any) {
+      fetchMetadata();
+    } catch (err: unknown) {
       console.error(err);
-      showToast("Gagal", "Terjadi kesalahan saat menugaskan role.", "error");
+      toast.error("Terjadi kesalahan saat menugaskan role.");
     } finally {
       setIsAssigningRole(false);
     }
   };
-
-  const eligibleSupervisors = allSupervisors.filter(s => s.roles?.includes("Pembimbing Sekolah"));
-  const ineligibleSupervisors = allSupervisors.filter(s => !s.roles?.includes("Pembimbing Sekolah"));
 
   if (authLoading || isLoadingMetadata) {
     return (
@@ -297,14 +270,6 @@ export default function CreatePlacementPage() {
     <PermissionGate canAccess={canRead}>
     <div className="space-y-6 w-full animate-in fade-in duration-200">
       
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast((prev) => ({ ...prev, open: false }))}
-      />
-
       <SubpageHeader
         title="Plot Penempatan PKL Siswa"
         subtitle="Petakan siswa ke perusahaan mitra (DUDI) induk beserta guru pembimbing dan rancangan penilaian."
@@ -337,13 +302,13 @@ export default function CreatePlacementPage() {
                 required
                 options={[
                   { value: "", label: "Pilih Siswa" },
-                  ...filteredStudents.map((s: any) => ({
-                    value: s.id.toString(),
-                    label: s.full_name || s.user?.full_name || "Siswa"
+                  ...filteredStudents.map((s: Student) => ({
+                    value: String(s.id),
+                    label: s.full_name || ((s.user as unknown as Record<string, unknown>)?.full_name as string) || "Siswa"
                   }))
                 ]}
               />
-              {studentId && allPlacements.some((p: any) => String(p.student?.id) === studentId && ["Active", "Pending"].includes(p.status)) && (
+              {studentId && allPlacements.some((p: InternshipPlacement) => String(p.student?.id) === studentId && ["Active", "Pending"].includes(p.status)) && (
                 <p className="text-xs text-amber-600 font-semibold leading-relaxed">
                   ⚠️ Siswa ini sudah memiliki penempatan aktif/pending. Penggandaan hanya diperbolehkan untuk PKL Paralel (DKV/Paralel) di cabang industri yang berbeda.
                 </p>
@@ -359,8 +324,8 @@ export default function CreatePlacementPage() {
                 required
                 options={[
                   { value: "", label: "Pilih Periode" },
-                  ...allPeriods.map((p: any) => ({
-                    value: p.id.toString(),
+                  ...allPeriods.map((p: InternshipPeriod) => ({
+                    value: String(p.id),
                     label: p.name
                   }))
                 ]}
@@ -391,13 +356,13 @@ export default function CreatePlacementPage() {
                   required
                   options={[
                     { value: "", label: "Pilih Perusahaan Mitra" },
-                    ...allCompanies.map((c: any) => {
+                    ...allCompanies.map((c: Company) => {
                       const activeCount = allPlacements.filter(
-                        (p: any) => p.company?.id === c.id && ["Active", "Pending", "Completed"].includes(p.status)
+                        (p: InternshipPlacement) => p.company?.id === c.id && ["Active", "Pending", "Completed"].includes(p.status)
                       ).length;
                       const quotaRemaining = Math.max(0, (c.student_quota || 0) - activeCount);
                       return {
-                        value: c.id.toString(),
+                        value: String(c.id),
                         label: `${c.name} (Kuota: ${quotaRemaining} Tersisa)`
                       };
                     })
@@ -428,9 +393,9 @@ export default function CreatePlacementPage() {
                 className="w-full rounded-md border text-zinc-600 border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-500 transition cursor-pointer"
               >
                 <option value="">-- Pilih Guru Pembimbing --</option>
-                {eligibleSupervisors.map((s: any) => (
+                {eligibleSupervisors.map((s: User) => (
                   <option key={s.id} value={s.id}>
-                    {s.full_name || s.user?.full_name || s.employee_number || "Guru"}
+                    {s.full_name || ((s.user as unknown as Record<string, unknown>)?.full_name as string) || s.employee_number || "Guru"}
                   </option>
                 ))}
               </select>
@@ -448,8 +413,8 @@ export default function CreatePlacementPage() {
                 required
                 options={[
                   { value: "", label: "Pilih Template Penilaian Sidang" },
-                  ...filteredTemplates.map((t: any) => ({
-                    value: t.id.toString(),
+                  ...filteredTemplates.map((t: AssessmentTemplate) => ({
+                    value: String(t.id),
                     label: t.name
                   }))
                 ]}
@@ -559,9 +524,9 @@ export default function CreatePlacementPage() {
               className="w-full rounded-md border text-zinc-600 border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-500 transition cursor-pointer"
             >
               <option value="">-- Pilih Guru --</option>
-              {ineligibleSupervisors.map((s: any) => (
+              {ineligibleSupervisors.map((s: User) => (
                 <option key={s.id} value={s.id}>
-                  {s.full_name || s.user?.full_name || s.employee_number || "Guru"}
+                  {s.full_name || (s.user as unknown as Record<string, unknown>)?.full_name as string || s.employee_number || "Guru"}
                 </option>
               ))}
             </select>

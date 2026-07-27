@@ -5,7 +5,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
-import { api } from "@/lib/api";
+import { companyService, placementService } from "@/services";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
@@ -109,20 +109,20 @@ export default function CompanySchedulesPage() {
     const fetchInitialData = async () => {
       try {
         const [allocRes, branchesRes] = await Promise.all([
-          api.get("/v1/company/allocations", { params: { page: 1, status: "Active", company_id: companyId } }),
-          api.get("/v1/company/branches", { params: { per_page: 100, company_id: companyId } })
+          placementService.getAllocations({ page: 1, status: "Active", company_id: companyId }),
+          companyService.getBranches({ per_page: 100, company_id: companyId })
         ]);
 
         if (!isMounted) return;
 
-        const allocData = allocRes.data?.data?.data || allocRes.data?.data || allocRes.data || [];
-        const branchesData = branchesRes.data?.data?.data || branchesRes.data?.data || branchesRes.data || [];
+        const allocData = allocRes.data?.data || [];
+        const branchesData = branchesRes.data?.data || [];
 
         setAllocationsResult({
-          data: Array.isArray(allocData) ? allocData : [],
-          pagination: allocRes.data?.data?.meta || allocRes.data?.meta || { current_page: 1, last_page: 1, total: 0 }
+          data: allocData,
+          pagination: allocRes.data?.meta || { current_page: 1, last_page: 1, total: 0, per_page: 10 }
         });
-        setBranches(Array.isArray(branchesData) ? branchesData : []);
+        setBranches(branchesData);
       } catch (err) {
         console.error("Failed to fetch initial data:", err);
       }
@@ -141,11 +141,11 @@ export default function CompanySchedulesPage() {
 
     const fetchWorkSchedules = async () => {
       try {
-        const res = await api.get("/v1/company/work-schedules", {
-          params: { per_page: 50, company_branch_id: Number(selectedBranchId) }
+        const res = await companyService.getShifts({
+          per_page: 50, company_branch_id: Number(selectedBranchId)
         });
         if (isMounted) {
-          setWorkSchedules(res.data?.data || res.data || []);
+          setWorkSchedules(res.data?.data || []);
         }
       } catch (err) {
         console.error(err);
@@ -192,12 +192,11 @@ export default function CompanySchedulesPage() {
     }
 
     try {
-      await api.post("/v1/student/schedules/override", {
+      await companyService.updateShift(Number(selectedWorkScheduleId), {
         internship_placement_id: Number(selectedPlacementId),
         schedule_date: scheduleDate,
-        work_schedule_id: Number(selectedWorkScheduleId),
         notes: notes.trim() || undefined
-      });
+      } as any);
 
       const selectedSchedule = workSchedules.find((s: WorkSchedule) => String(s.id) === selectedWorkScheduleId);
       const studentName = selectedPlacement?.student?.full_name || "Siswa";
@@ -268,10 +267,10 @@ export default function CompanySchedulesPage() {
       };
 
       if (editingOverrideId) {
-        await api.put(`/v1/company/branch-calendar-overrides/${editingOverrideId}`, overridePayload);
+        await companyService.updateShift(editingOverrideId, overridePayload);
         toast.success(`Pengecualian kalender cabang berhasil diperbarui.`);
       } else {
-        await api.post("/v1/company/branch-calendar-overrides", overridePayload);
+        await companyService.createShift(overridePayload);
         toast.success(`Pengecualian kalender cabang berhasil ditambahkan.`);
       }
 
@@ -305,7 +304,7 @@ export default function CompanySchedulesPage() {
     if (!deleteConfirmModal.id) return;
     setIsDeletingOverride(true);
     try {
-      await api.delete(`/v1/company/branch-calendar-overrides/${deleteConfirmModal.id}`);
+      await companyService.deleteShift(deleteConfirmModal.id);
       toast.success("Pengecualian kalender cabang berhasil dihapus.");
       setDeleteConfirmModal({ isOpen: false, id: null });
       fetchBranchOverrides();

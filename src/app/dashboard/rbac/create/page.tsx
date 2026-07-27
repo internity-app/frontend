@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { userService } from "@/services";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
@@ -10,9 +11,9 @@ import { useLayout } from "@/context/LayoutContext";
 import { PermissionGroup } from "@/types";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import Toast from "@/components/ui/Toast";
 import Select from "@/components/ui/Select";
 import Badge from "@/components/ui/Badge";
+import { toast } from "@/lib/toast";
 import { 
   ShieldAlert, 
   Save, 
@@ -30,18 +31,18 @@ const MATRIX_ACTIONS = [
 ];
 
 // Helper function to group flat permissions from the backend into module matrices
-function groupPermissions(flatPermissions: any[]): PermissionGroup[] {
+function groupPermissions(flatPermissions: Record<string, unknown>[]): PermissionGroup[] {
   if (!Array.isArray(flatPermissions)) return [];
 
   const groupsMap: { [key: string]: PermissionGroup } = {};
 
   flatPermissions.forEach((perm) => {
     if (!perm) return;
-    const resource = perm.resource || {};
-    const module = resource.module || { code: "other", name: "Lainnya" };
+    const resource = (perm.resource || {}) as Record<string, unknown>;
+    const module = (resource.module || { code: "other", name: "Lainnya" }) as Record<string, unknown>;
 
-    const groupKey = module.code || "other";
-    const groupLabel = module.name || "Lainnya";
+    const groupKey = (module.code as string) || "other";
+    const groupLabel = (module.name as string) || "Lainnya";
 
     if (!groupsMap[groupKey]) {
       groupsMap[groupKey] = {
@@ -51,8 +52,8 @@ function groupPermissions(flatPermissions: any[]): PermissionGroup[] {
       };
     }
 
-    const moduleKey = resource.code || "other_resource";
-    const moduleLabel = resource.name || "Resource Lainnya";
+    const moduleKey = (resource.code as string) || "other_resource";
+    const moduleLabel = (resource.name as string) || "Resource Lainnya";
 
     let existingModule = groupsMap[groupKey].modules.find((m) => m.resource === moduleKey);
     if (!existingModule) {
@@ -65,9 +66,9 @@ function groupPermissions(flatPermissions: any[]): PermissionGroup[] {
     }
 
     existingModule.actions.push({
-      id: perm.id,
-      code: perm.code || "",
-      action: perm.action || "",
+      id: perm.id as number,
+      code: (perm.code as string) ?? "",
+      action: (perm.action as string) ?? "",
     });
   });
 
@@ -117,9 +118,9 @@ export default function CreateRolePage() {
     const fetchPermissions = async () => {
       try {
         setIsLoading(true);
-        const res = await api.get("/v1/system/permissions");
+        const res = await userService.getPermissions();
         if (isMounted) {
-          setPermissionGroups(groupPermissions(res.data || []));
+          setPermissionGroups(groupPermissions(res.data?.data || []));
         }
       } catch (err) {
         console.error(err);
@@ -157,8 +158,8 @@ export default function CreateRolePage() {
   const handleToggleColumnAll = (actionLabel: string) => {
     const actionIds: number[] = [];
     permissionGroups.forEach((group: PermissionGroup) => {
-      group.modules.forEach((module: any) => {
-        const act = module.actions.find((a: any) => a.action && a.action.toLowerCase() === actionLabel.toLowerCase());
+      group.modules.forEach((module) => {
+        const act = module.actions.find((a) => a.action && a.action.toLowerCase() === actionLabel.toLowerCase());
         if (act) {
           actionIds.push(act.id);
         }
@@ -177,12 +178,6 @@ export default function CreateRolePage() {
     }
   };
 
-  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "error" as "success" | "info" | "error" });
-
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "error") => {
-    setToast({ open: true, title, msg, type });
-  };
-
   const isSavingRef = useRef(false);
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -191,39 +186,33 @@ export default function CreateRolePage() {
     setIsSaving(true);
 
     if (!roleName.trim()) {
-      showToast("Validasi Gagal", "Nama Peran wajib diisi.", "info");
+      toast.info("Nama Peran wajib diisi.");
       isSavingRef.current = false;
       setIsSaving(false);
       return;
     }
 
     try {
-      const roleRes = await api.post("/v1/system/roles", {
+      const roleRes = await userService.createRole({
         name: roleName,
         role_type: roleType,
-        description: roleDescription
+        description: roleDescription,
+        permission_ids: checkedPermissions
       });
-
-      const newRoleId = roleRes.data.id;
-
-      if (checkedPermissions.length > 0 && newRoleId) {
-        await api.put(`/v1/system/roles/${newRoleId}/permissions`, {
-          permission_ids: checkedPermissions
-        });
-      }
 
       sessionStorage.setItem("alert_message_success", `Peran '${roleName}' beserta otorisasi modul terpilih berhasil dibuat!`);
       
       router.push("/dashboard/rbac");
-    } catch (err: any) {
-                  isSavingRef.current = false;
+    } catch (err: unknown) {
+      isSavingRef.current = false;
       setIsSaving(false);
       console.error("Failed to save new role:", err);
-      const validationErrors = err.response?.data?.errors;
+      const axiosErr = err as { response?: { data?: { message?: string; errors?: Record<string, string[]> } } };
+      const validationErrors = axiosErr.response?.data?.errors;
       const errorText = validationErrors 
         ? Object.values(validationErrors).flat().join("\n") 
-        : (err.response?.data?.message || "Terjadi kesalahan saat menyimpan peran.");
-      showToast("Gagal Membuat Peran", errorText, "error");
+        : (axiosErr.response?.data?.message || "Terjadi kesalahan saat menyimpan peran.");
+      toast.error(errorText);
       isSavingRef.current = false;
       setIsSaving(false);
     }
@@ -233,14 +222,6 @@ export default function CreateRolePage() {
   return (
     <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
-      
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast((prev) => ({ ...prev, open: false }))}
-      />
 
       
       <SubpageHeader
@@ -310,13 +291,13 @@ export default function CreateRolePage() {
                   <div className="hidden md:grid md:grid-cols-12 items-center px-4 py-2.5 text-sm md:text-base font-bold text-zinc-500 uppercase tracking-wider border-b border-zinc-200 bg-zinc-50/50">
                     <div className="col-span-5">Fungsionalitas / Modul</div>
                     <div className="col-span-7 grid grid-cols-6 text-center gap-2">
-                      {MATRIX_ACTIONS.map((act: any) => (
+                      {MATRIX_ACTIONS.map((act) => (
                         <Button
                           key={act.key}
                           variant="ghost"
                           size="sm"
                           onClick={() => handleToggleColumnAll(act.label)}
-                          title={`Klik untuk centang/uncheck semua kolom fiter ${act.label}`}
+                          title={`Klik untuk centang/uncheck semua kolom filter ${act.label}`}
                         >
                           {act.label}
                         </Button>
@@ -325,8 +306,8 @@ export default function CreateRolePage() {
                   </div>
 
                   <div className="divide-y divide-zinc-200/60 border border-zinc-200 rounded-lg overflow-hidden bg-white">
-                    {group.modules.map((module: any) => {
-                      const allChecked = module.actions.every((a: any) => checkedPermissions.includes(a.id));
+                    {group.modules.map((module) => {
+                      const allChecked = module.actions.every((a) => checkedPermissions.includes(a.id));
                       
                       return (
                         <div 
@@ -348,9 +329,9 @@ export default function CreateRolePage() {
                           </div>
 
                           <div className="col-span-12 md:col-span-7 w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 text-center">
-                            {MATRIX_ACTIONS.map((act: any) => {
+                            {MATRIX_ACTIONS.map((act) => {
                               const matchedAction = module.actions.find(
-                                (a: any) => a.action && a.action.toLowerCase() === act.label.toLowerCase()
+                                (a) => a.action && a.action.toLowerCase() === act.label.toLowerCase()
                               );
 
                               if (!matchedAction) {

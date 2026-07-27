@@ -27,6 +27,10 @@ import { Plus,
   CheckCircle2,
   RefreshCw, ShieldAlert } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { AssessmentTemplatesTableComponent } from "./_components/AssessmentTemplatesTableComponent";
+import { AssessmentTemplate, PaginatedMeta } from "@/types";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { usePagination } from "@/hooks";
 
 export default function CompanyAssessmentTemplatesPage() {
   const pathname = usePathname();
@@ -40,9 +44,8 @@ export default function CompanyAssessmentTemplatesPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  // Filters & State
-  const [page, setPage] = useState(1);
-  const [perPage, setPerPage] = useState(10);
+  // Filters & State using custom usePagination hook
+  const { currentPage: page, perPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination();
   const [search, setSearch] = useState("");
 
 
@@ -83,7 +86,7 @@ export default function CompanyAssessmentTemplatesPage() {
   const canCreate = isSuperAdmin || hasPermission("company-assessment-templates:create");
   const canUpdate = isSuperAdmin || hasPermission("company-assessment-templates:update");
   const canDelete = isSuperAdmin || hasPermission("company-assessment-templates:delete");
-  const [templatesRes, setTemplatesRes] = useState<Record<string, any> | null>(null);
+  const [templatesRes, setTemplatesRes] = useState<{ data: AssessmentTemplate[]; pagination: PaginatedMeta } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   // Fetch templates on parameter changes
@@ -102,7 +105,9 @@ export default function CompanyAssessmentTemplatesPage() {
           current_page: res.data?.current_page || 1,
           last_page: res.data?.last_page || 1,
           total: res.data?.total || 0,
-          per_page: res.data?.per_page || perPage
+          per_page: res.data?.per_page || perPage,
+          from: res.data?.from || 0,
+          to: res.data?.to || 0,
         }
       });
     } catch (err) {
@@ -121,7 +126,7 @@ export default function CompanyAssessmentTemplatesPage() {
 
   // Calculate statistics for StatCards
   const totalTemplatesCount = pagination.total || templatesList.length;
-  const totalAspectsCount = templatesList.reduce((acc: number, t: Record<string, any>) => acc + (t.items?.length || 0), 0);
+  const totalAspectsCount = templatesList.reduce((acc: number, t: AssessmentTemplate) => acc + (t.items?.length || 0), 0);
   const avgCriteriaCount = templatesList.length > 0 
     ? Math.round(totalAspectsCount / templatesList.length)
     : 3;
@@ -129,7 +134,7 @@ export default function CompanyAssessmentTemplatesPage() {
   const [isDeleting, setIsDeleting] = useState(false);
   const isDeletingRef = useRef(false);
 
-  const handleDelete = (template: Record<string, any>) => {
+  const handleDelete = (template: AssessmentTemplate) => {
     showAlert(
       "Konfirmasi Hapus",
       `Apakah Anda yakin ingin menghapus template '${template.name}'?`,
@@ -140,10 +145,11 @@ export default function CompanyAssessmentTemplatesPage() {
         setIsDeleting(true);
         try {
           await api.delete(`/v1/company/assessment-templates/${template.id}`);
-          showAlert("Dihapus", "Template penilaian industri berhasil dihapus.", "success");
+          toast.success("Template penilaian industri berhasil dihapus.");
           fetchTemplates();
-        } catch (err: any) {
-          showAlert("Gagal Hapus", err.response?.data?.message || "Gagal menghapus template.", "error");
+        } catch (err: unknown) {
+          const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };
+          toast.error(axiosErr.response?.data?.message || "Gagal menghapus template.");
         } finally {
           isDeletingRef.current = false;
           setIsDeleting(false);
@@ -244,7 +250,7 @@ export default function CompanyAssessmentTemplatesPage() {
                 </TableCell>
               </TableRow>
             ) : (
-              templatesList.map((tpl: Record<string, any>) => (
+              templatesList.map((tpl: AssessmentTemplate) => (
                 <TableRow key={tpl.id}>
                   <TableCell className="font-bold text-zinc-900">
                     <div className="flex items-center gap-2">
@@ -257,7 +263,7 @@ export default function CompanyAssessmentTemplatesPage() {
                     </div>
                   </TableCell>
                   <TableCell className="text-xs text-zinc-600">
-                    <span className="font-semibold text-zinc-800">{tpl.company?.name || "Umum"}</span>
+                    <span className="font-semibold text-zinc-800">{((tpl.company as Record<string, unknown>)?.name as string) || "Umum"}</span>
                   </TableCell>
                   <TableCell className="text-xs text-zinc-700 font-medium">
                     {tpl.items?.length || 0} Kriteria Aspek

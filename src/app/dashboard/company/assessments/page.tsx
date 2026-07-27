@@ -27,6 +27,8 @@ import { Building2,
   FileText, 
   Layers, ShieldAlert } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { InternshipPlacement, AssessmentTemplate, AssessmentTemplateItem } from "@/types";
+import { usePagination, useModalState } from "@/hooks";
 
 export default function CompanyAssessmentsPage() {
   const router = useRouter();
@@ -41,11 +43,12 @@ export default function CompanyAssessmentsPage() {
   const isSuperAdmin = hasRole("Super Admin");
 
 
-  // Search & Filter State
+  // Search & Filter State using custom usePagination hook
   const [search, setSearch] = useState("");
+  const { currentPage, perPage, setPaginationMeta, goToPage } = usePagination();
 
-  // Scoring Modal State
-  const [selectedPlacement, setSelectedPlacement] = useState<Record<string, any> | null>(null);
+  // Scoring Modal State using custom useModalState hook
+  const { isOpen: isModalOpen, selectedData: selectedPlacement, setSelectedData: setSelectedPlacement, openEdit: openScoringModal, closeModal } = useModalState<InternshipPlacement>();
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>("");
   const [scoresMap, setScoresMap] = useState<Record<number, number>>({});
 
@@ -57,13 +60,13 @@ export default function CompanyAssessmentsPage() {
   const canUpdate = isSuperAdmin || hasPermission("industry-assessments:update");
 
   // Manual States
-  const [placementsList, setPlacementsList] = useState<Record<string, any>[]>([]);
+  const [placementsList, setPlacementsList] = useState<InternshipPlacement[]>([]);
   const [isLoadingPlacements, setIsLoadingPlacements] = useState(true);
 
-  const [templatesList, setTemplatesList] = useState<Record<string, any>[]>([]);
+  const [templatesList, setTemplatesList] = useState<AssessmentTemplate[]>([]);
   const [isLoadingTemplates, setIsLoadingTemplates] = useState(true);
 
-  const [companyAssessmentsList, setCompanyAssessmentsList] = useState<Record<string, any>[]>([]);
+  const [companyAssessmentsList, setCompanyAssessmentsList] = useState<Record<string, unknown>[]>([]);
   const [isSubmitPending, setIsSubmitPending] = useState(false);
   const isSubmitPendingRef = useRef(false);
 
@@ -134,7 +137,7 @@ export default function CompanyAssessmentsPage() {
   const [isLoadingScores, setIsLoadingScores] = useState(false);
 
   // Handle open modal scoring for a placement
-  const handleOpenScoringModal = async (placement: Record<string, any>, existingAssessment?: Record<string, any>) => {
+  const handleOpenScoringModal = async (placement: InternshipPlacement, existingAssessment?: Record<string, unknown>) => {
     setSelectedPlacement(placement);
 
     setScoresMap({});
@@ -147,8 +150,8 @@ export default function CompanyAssessmentsPage() {
         const detail = res.data?.data || res.data;
         if (detail && detail.scores) {
           const initialMap: Record<number, number> = {};
-          detail.scores.forEach((s: Record<string, any>) => {
-            const itemId = s.company_assessment_template_item_id || s.template_item_id;
+          detail.scores.forEach((s: Record<string, unknown>) => {
+            const itemId = (s.company_assessment_template_item_id as number) ?? (s.template_item_id as number);
             if (itemId !== undefined && s.score !== undefined) {
               initialMap[itemId] = Number(s.score);
             }
@@ -166,7 +169,7 @@ export default function CompanyAssessmentsPage() {
     }
   };
 
-  const selectedTemplate = templatesList.find((t: Record<string, any>) => String(t.id) === selectedTemplateId);
+  const selectedTemplate = templatesList.find((t: AssessmentTemplate) => String(t.id) === selectedTemplateId);
 
   const handleScoreChange = (itemId: number, value: string) => {
     const num = Math.min(100, Math.max(0, Number(value) || 0));
@@ -204,23 +207,24 @@ export default function CompanyAssessmentsPage() {
       }
     }
 
-    const payload = {
-      internship_placement_id: selectedPlacement.id,
-      company_assessment_template_id: Number(selectedTemplateId),
-      scores: items.map((i: Record<string, any>) => ({
-        template_item_id: i.id,
-        score: Number(scoresMap[i.id]) || 0
-      }))
-    };
-
     try {
+      const payload = {
+        internship_placement_id: selectedPlacement.id,
+        company_assessment_template_id: Number(selectedTemplateId),
+        scores: items.map((i: AssessmentTemplateItem) => ({
+          template_item_id: i.id,
+          score: Number(scoresMap[i.id]) || 0
+        }))
+      };
+
       await api.post("/v1/company/assessments", payload);
       toast.success(`Nilai evaluasi PKL untuk ${selectedPlacement.student?.full_name} berhasil disimpan!`);
       setSelectedPlacement(null);
       fetchAssessments();
       fetchPlacements();
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || "Terjadi kesalahan saat menyimpan nilai industri.");
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: { message?: string } } };
+      toast.error(axiosErr.response?.data?.message || "Terjadi kesalahan saat menyimpan nilai industri.");
     } finally {
       isSubmitPendingRef.current = false;
       setIsSubmitPending(false);
@@ -248,12 +252,12 @@ export default function CompanyAssessmentsPage() {
         />
         <StatCard
           title="Telah Dinilai"
-          value={placementsList.filter((p: Record<string, any>) => companyAssessmentsList.some((a: Record<string, any>) => a.internship_placement_id === p.id)).length}
+          value={placementsList.filter((p: InternshipPlacement) => companyAssessmentsList.some((a: Record<string, unknown>) => a.internship_placement_id === p.id)).length}
           icon={CheckCircle2}
         />
         <StatCard
           title="Menunggu Penilaian"
-          value={placementsList.filter((p: Record<string, any>) => !companyAssessmentsList.some((a: Record<string, any>) => a.internship_placement_id === p.id)).length}
+          value={placementsList.filter((p: InternshipPlacement) => !companyAssessmentsList.some((a: Record<string, unknown>) => a.internship_placement_id === p.id)).length}
           icon={AlertTriangle}
         />
       </div>
@@ -308,8 +312,8 @@ export default function CompanyAssessmentsPage() {
                 </TableCell>
               </TableRow>
             ) : (
-              placementsList.map((p: Record<string, any>) => {
-                const existingAssessment = companyAssessmentsList.find((a: Record<string, any>) => a.internship_placement_id === p.id);
+              placementsList.map((p: InternshipPlacement) => {
+                const existingAssessment = companyAssessmentsList.find((a: Record<string, unknown>) => a.internship_placement_id === p.id);
                 const isEvaluated = Boolean(existingAssessment);
 
                 return (
@@ -328,7 +332,7 @@ export default function CompanyAssessmentsPage() {
                       </div>
                     </TableCell>
                     <TableCell className="text-xs text-zinc-700 font-medium">
-                      {p.student?.school?.name || "SMK Mitra"}
+                      {p.student?.class?.name || "SMK Mitra"}
                     </TableCell>
                     <TableCell className="text-xs text-zinc-600">
                       <span className="font-semibold text-zinc-800">{p.internship_period?.name || "-"}</span>
@@ -336,7 +340,7 @@ export default function CompanyAssessmentsPage() {
                     <TableCell className="text-xs">
                       {isEvaluated ? (
                         <Badge variant="success">
-                          Sudah Dinilai (Skor: {existingAssessment?.total_score || "-"})
+                          Sudah Dinilai (Skor: {String(existingAssessment?.total_score || "-")})
                         </Badge>
                       ) : (
                         <Badge variant="neutral">
@@ -386,7 +390,7 @@ export default function CompanyAssessmentsPage() {
               }}
               options={[
                 { value: "", label: "-- Pilih Template Kriteria Industri --" },
-                ...templatesList.map((t: Record<string, any>) => ({
+                ...templatesList.map((t: AssessmentTemplate) => ({
                   value: t.id.toString(),
                   label: `${t.name} (${t.items?.length || 0} Aspek Kriteria)`
                 }))
@@ -410,7 +414,7 @@ export default function CompanyAssessmentsPage() {
               </div>
 
               <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
-                {selectedTemplate.items?.map((item: Record<string, any>, idx: number) => (
+                {selectedTemplate.items?.map((item: AssessmentTemplateItem, idx: number) => (
                   <div key={item.id} className="p-3 bg-zinc-50 rounded-lg border border-zinc-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
                     <div className="space-y-0.5">
                       <span className="text-xs font-bold text-zinc-900 flex items-center gap-1.5">

@@ -3,6 +3,8 @@
 import React, { useEffect, useState, useRef } from "react";
 import axios from "axios";
 import { api } from "@/lib/api";
+import PermissionGate from "@/components/auth/PermissionGate";
+import { userService } from "@/services";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
@@ -10,12 +12,16 @@ import { useDebounce } from "@/hooks/useDebounce";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
-import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 import Badge from "@/components/ui/Badge";
+import { toast } from "@/lib/toast";
 import UserDetailModal from "./_components/UserDetailModal";
+import { UsersTableComponent } from "./_components/UsersTableComponent";
+import { User, Role, PaginatedMeta } from "@/types";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { usePagination, useModalState } from "@/hooks";
 import { formatJoinedDate } from "@/lib/utils";
 import { 
   Table, 
@@ -26,7 +32,6 @@ import {
   TableCell, 
   TablePagination 
 } from "@/components/ui/Table";
-import PermissionGate from "@/components/auth/PermissionGate";
 import { 
   Users, 
   UserPlus, 
@@ -47,31 +52,29 @@ export default function UsersPage() {
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
-  // Pagination & Filter States
-  const [currentPage, setCurrentPage] = useState(1);
+  // Pagination & Filter States using custom usePagination hook
+  const { currentPage, perPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination();
   const [searchTerm, setSearchTerm] = useState("");
   const [filterRoleId, setFilterRoleId] = useState("");
-  const [perPage, setPerPage] = useState(10);
   
   const debouncedSearch = useDebounce(searchTerm, 400);
 
   // Detail Modal State
-  const [selectedUserDetail, setSelectedUserDetail] = useState<any>(null);
+  const [selectedUserDetail, setSelectedUserDetail] = useState<User | null>(null);
 
   // Reset to page 1 on search change
   useEffect(() => {
     setCurrentPage(1);
   }, [debouncedSearch]);
 
-  // Toast notifications state
-  const [toast, setToast] = useState({ 
-    open: false, 
-    title: "", 
-    msg: "", 
-    type: "success" as "success" | "info" | "error" 
-  });
-
-  const [alertConfig, setAlertConfig] = useState<any>({
+  const [alertConfig, setAlertConfig] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    type: "info" | "success" | "error" | "warning";
+    showCancel: boolean;
+    onConfirm: () => void;
+  }>({
     isOpen: false,
     title: "",
     message: "",
@@ -95,27 +98,26 @@ export default function UsersPage() {
     if (typeof window !== "undefined") {
       const msg = sessionStorage.getItem("alert_message_success");
       if (msg) {
-        showToast("Berhasil", msg, "success");
+        toast.success(msg);
         sessionStorage.removeItem("alert_message_success");
       }
     }
   }, []);
 
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
-    setToast({ open: true, title, msg, type });
-  };
-
   const closeAlert = () => {
-    setAlertConfig((prev: any) => ({ ...prev, isOpen: false }));
+    setAlertConfig(prev => ({ ...prev, isOpen: false }));
   };
 
   // ==========================================
   //  MANUAL FETCHING STATE
   // ==========================================
-  const [rolesData, setRolesData] = useState<any[]>([]);
-  const [usersResult, setUsersResult] = useState<any>({
+  const [rolesData, setRolesData] = useState<Role[]>([]);
+  const [usersResult, setUsersResult] = useState<{
+    data: User[];
+    pagination: PaginatedMeta;
+  }>({
     data: [],
-    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 }
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE }
   });
   const [isUsersLoading, setIsUsersLoading] = useState(true);
 
@@ -125,9 +127,9 @@ export default function UsersPage() {
     let isMounted = true;
     const fetchRoles = async () => {
       try {
-        const res = await api.get("/v1/system/assignable-roles");
+        const res = await userService.getRoles();
         if (isMounted) {
-          setRolesData(res.data?.data || res.data || []);
+          setRolesData(res.data?.data || []);
         }
       } catch (err) {
         console.error(err);
@@ -150,18 +152,12 @@ export default function UsersPage() {
       if (filterRoleId) {
         params.role_id = filterRoleId;
       }
-      const res = await api.get("/v1/system/users", { params, signal });
-      setUsersResult({
-        data: res.data?.data || [],
-        pagination: {
-          current_page: res.data?.current_page || 1,
-          last_page: res.data?.last_page || 1,
-          total: res.data?.total || 0,
-          per_page: res.data?.per_page || perPage
-        }
-      });
-    } catch (err: any) {
-      if (axios.isCancel(err)) return;
+      const res = await userService.getUsers(params);
+      const fetchedData = res.data?.data || [];
+      const meta = res.data?.meta || { current_page: currentPage, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
+      setUsersResult({ data: fetchedData, pagination: meta });
+      setPaginationMeta(meta);
+    } catch (err: unknown) {
       console.error(err);
     } finally {
       setIsUsersLoading(false);
@@ -179,14 +175,14 @@ export default function UsersPage() {
   const usersList = usersResult.data;
   const pagination = usersResult.pagination;
 
-  const handleEditUser = (targetUser: any) => {
+  const handleEditUser = (targetUser: User) => {
     router.push(`/dashboard/users/${targetUser.id}/edit`);
   };
 
   const [isDeleting, setIsDeleting] = useState(false);
   const isDeletingRef = useRef(false);
 
-  const handleDeleteUser = (targetUser: any) => {
+  const handleDeleteUser = (targetUser: User) => {
     setAlertConfig({
       isOpen: true,
       title: "Hapus Akun Pengguna",
@@ -198,13 +194,14 @@ export default function UsersPage() {
         isDeletingRef.current = true;
         setIsDeleting(true);
         try {
-          await api.delete(`/v1/system/users/${targetUser.id}`);
-          showToast("Pengguna Dihapus", "Akun pengguna berhasil dinonaktifkan.", "success");
+          await userService.deleteUser(targetUser.id);
+          toast.success("Akun pengguna berhasil dinonaktifkan.");
           fetchUsers();
-        } catch (err: any) {
+        } catch (err: unknown) {
           console.error("Failed to delete user:", err);
-          const errorMsg = err.response?.data?.message || "Gagal menghapus pengguna dari sistem.";
-          showToast("Gagal Menonaktifkan", errorMsg, "error");
+          const axiosErr = err as { response?: { data?: { message?: string } } };
+          const errorMsg = axiosErr.response?.data?.message || "Gagal menghapus pengguna dari sistem.";
+          toast.error(errorMsg);
         } finally {
           isDeletingRef.current = false;
           setIsDeleting(false);
@@ -222,7 +219,7 @@ export default function UsersPage() {
   };
 
   // Calculate current month's new users in the list
-  const currentMonthNewUsers = usersList.filter((u: any) => {
+  const currentMonthNewUsers = usersList.filter((u: User) => {
     if (!u.created_at) return false;
     const date = new Date(u.created_at);
     const now = new Date();
@@ -233,15 +230,6 @@ export default function UsersPage() {
     <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
       
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, open: false }))}
-        duration={2000}
-      />
-
       <AlertModal
         isOpen={alertConfig.isOpen}
         title={alertConfig.title}
@@ -309,7 +297,7 @@ export default function UsersPage() {
               }}
               options={[
                 { value: "", label: "Semua Peran / Role" },
-                ...roles.map((r: any) => ({ value: r.id.toString(), label: r.name }))
+                ...roles.map((r: Role) => ({ value: String(r.id), label: r.name }))
               ]}
             />
           </div>
@@ -363,7 +351,7 @@ export default function UsersPage() {
                   </TableCell>
                 </TableRow>
               ) : (
-                usersList.map((u: any, index: number) => {
+                usersList.map((u: User, index: number) => {
                   const rowNumber = index + 1 + (pagination.current_page - 1) * pagination.per_page;
                   
                   return (
@@ -405,7 +393,8 @@ export default function UsersPage() {
                       <TableCell className="text-start w-40">
                         <div className="flex flex-wrap gap-1">
                           {u.roles && u.roles.length > 0 ? (
-                            u.roles.map((rName: string) => {
+                            u.roles.map((r: Role | string) => {
+                              const rName = typeof r === "string" ? r : r.name;
                               const getRoleBadgeClasses = (name: string) => {
                                 const n = name.toLowerCase();
                                 if (n.includes("super admin")) return "bg-red-50 text-red-700 border-red-200";

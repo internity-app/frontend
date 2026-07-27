@@ -8,7 +8,6 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Megaphone, Save, RefreshCw } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import Toast from "@/components/ui/Toast";
 import Select from "@/components/ui/Select";
 import RadioGroup from "@/components/ui/RadioGroup";
 import Checkbox from "@/components/ui/Checkbox";

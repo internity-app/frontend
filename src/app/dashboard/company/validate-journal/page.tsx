@@ -12,7 +12,11 @@ import Badge from "@/components/ui/Badge";
 import Textarea from "@/components/ui/Textarea";
 import Select from "@/components/ui/Select";
 import { toast } from "@/lib/toast";
-import { PaginatedMeta } from "@/types";
+import { ValidateJournalTableComponent } from "./_components/ValidateJournalTableComponent";
+import { journalService } from "@/services";
+import { PaginatedMeta, DailyReport } from "@/types";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { usePagination, useModalState } from "@/hooks";
 import SearchInput from "@/components/ui/SearchInput";
 import { 
   Table, 
@@ -49,18 +53,17 @@ export default function ValidateJournalPage() {
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
-  // Filters State
+  // Filters State using custom usePagination hook
   const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().split("T")[0]);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const debouncedSearch = useDebounce(searchQuery, 400);
-  const [currentPage, setCurrentPage] = useState<number>(1);
+  const { currentPage, perPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination();
 
-  // States
-  const [selectedJournal, setSelectedJournal] = useState<any>(null);
+  // States using custom useModalState hook
+  const { isOpen: isDetailModalOpen, setIsOpen: setIsDetailModalOpen, selectedData: selectedJournal, setSelectedData: setSelectedJournal } = useModalState<DailyReport>();
   const [feedback, setFeedback] = useState<string>("");
   const [reportStatus, setReportStatus] = useState<string>("Approved");
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState<boolean>(false);
-  const [isDetailModalOpen, setIsDetailModalOpen] = useState<boolean>(false);
 
   // Set Header Title
   useEffect(() => {
@@ -76,9 +79,9 @@ export default function ValidateJournalPage() {
   // ==========================================
   //  MANUAL FETCHING STATE
   // ==========================================
-  const [reportData, setReportData] = useState<{ data: any[], meta: PaginatedMeta }>({
+  const [reportData, setReportData] = useState<{ data: DailyReport[], meta: PaginatedMeta }>({
     data: [],
-    meta: { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 }
+    meta: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE, from: 0, to: 0 }
   });
   const [isReportLoading, setIsReportLoading] = useState(true);
 
@@ -90,19 +93,18 @@ export default function ValidateJournalPage() {
         start_date: selectedDate,
         end_date: selectedDate,
         page: currentPage,
-        per_page: 10
+        per_page: DEFAULT_PAGE_SIZE
       };
 
       if (debouncedSearch.trim()) {
         params.search = debouncedSearch.trim();
       }
 
-      const res = await api.get("/v1/student/daily-reports", { params });
-      
-      const responseData = res.data?.data || res.data || {};
-      const data = responseData.data || [];
-      const meta = responseData.meta || { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 };
-      setReportData({ data, meta });
+      const res = await journalService.getJournalValidationList(params);
+      const fetchedData = res.data?.data || [];
+      const meta = res.data?.meta || { current_page: currentPage, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
+      setReportData({ data: fetchedData, meta });
+      setPaginationMeta(meta);
     } catch (err) {
       console.error(err);
     } finally {
@@ -117,14 +119,14 @@ export default function ValidateJournalPage() {
   const journals = reportData.data;
   const pagination = reportData.meta;
 
-  const handleOpenVerify = (journal: any) => {
+  const handleOpenVerify = (journal: DailyReport) => {
     setSelectedJournal(journal);
     setReportStatus(journal.report_status || "Approved");
-    setFeedback(journal.feedback || "");
+    setFeedback(journal.feedback ?? "");
     setIsVerifyModalOpen(true);
   };
 
-  const handleOpenDetail = (journal: any) => {
+  const handleOpenDetail = (journal: DailyReport) => {
     setSelectedJournal(journal);
     setIsDetailModalOpen(true);
   };
@@ -139,7 +141,7 @@ export default function ValidateJournalPage() {
     setIsSubmitPending(true);
 
     try {
-      await api.post(`/v1/student/daily-reports/${selectedJournal.id}/verify`, {
+      await journalService.validateDailyReport(selectedJournal.id, {
         report_status: reportStatus,
         feedback: feedback.trim() || undefined
       });
@@ -148,9 +150,10 @@ export default function ValidateJournalPage() {
       setIsVerifyModalOpen(false);
       setSelectedJournal(null);
       fetchDailyReports();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      toast.error(err.response?.data?.message || "Terjadi kesalahan saat memproses.");
+      const axiosErr = err as { response?: { data?: { message?: string } } };
+      toast.error(axiosErr.response?.data?.message || "Terjadi kesalahan saat memproses.");
     } finally {
       isSubmitPendingRef.current = false;
       setIsSubmitPending(false);
@@ -247,7 +250,7 @@ export default function ValidateJournalPage() {
                   </TableCell>
                 </TableRow>
               ) : (
-                journals.map((journal: any, index: number) => {
+                journals.map((journal: DailyReport, index: number) => {
                   const rowNumber = index + 1 + (pagination.current_page - 1) * pagination.per_page;
                   return (
                     <TableRow key={journal.id}>

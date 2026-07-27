@@ -10,9 +10,9 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import Badge from "@/components/ui/Badge";
-import Toast from "@/components/ui/Toast";
+import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { Feedback, InternshipPlacement } from "@/types";
+import { Feedback, FeedbackQuestion, InternshipPlacement } from "@/types";
 
 export default function FillIndustryFeedbackDetailPage() {
   const router = useRouter();
@@ -28,8 +28,7 @@ export default function FillIndustryFeedbackDetailPage() {
 
   const canAccess = hasRole("Pembimbing Perusahaan") || hasRole("Mentor") || hasRole("Admin Perusahaan");
 
-  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "success" as "success" | "info" | "error" });
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "error") => setToast({ open: true, title, msg, type });
+
 
   const [activeFeedback, setActiveFeedback] = useState<Feedback | null>(null);
   const [isLoadingFeedback, setIsLoadingFeedback] = useState(true);
@@ -51,7 +50,7 @@ export default function FillIndustryFeedbackDetailPage() {
   const fetchFeedbackDetail = async () => {
     try {
       setIsLoadingFeedback(true);
-      let data: any = null;
+      let data: Feedback | null = null;
       try {
         const res = await api.get(`/v1/company/feedback-responses/${feedbackId}`);
         data = res.data?.data?.id ? res.data.data : res.data;
@@ -64,10 +63,11 @@ export default function FillIndustryFeedbackDetailPage() {
       if (data && data.id) {
         setActiveFeedback(data);
       } else {
-        showToast("Error", "Formulir feedback tidak ditemukan.");
+        toast.error("Formulir feedback tidak ditemukan.");
       }
-    } catch (err: any) {
-      showToast("Gagal", err?.response?.data?.message || "Gagal memuat detail feedback.");
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };
+      toast.error(axiosErr?.response?.data?.message || "Gagal memuat detail feedback.");
     } finally {
       setIsLoadingFeedback(false);
     }
@@ -105,12 +105,12 @@ export default function FillIndustryFeedbackDetailPage() {
   const validate = (): boolean => {
     const newErrors: Record<number, string> = {};
     if (!selectedPlacementId) {
-      showToast("Validasi Gagal", "Pilih siswa/penempatan terlebih dahulu.");
+      toast.error("Pilih siswa/penempatan terlebih dahulu.");
       return false;
     }
     if (!activeFeedback || !activeFeedback.questions) return false;
     for (const q of activeFeedback.questions) {
-      const val = (answers[q.id] || "").trim();
+      const val = (answers[q.id] ?? "").trim();
       if (q.is_required && !val) {
         newErrors[q.id] = "Pertanyaan ini wajib diisi.";
       }
@@ -135,9 +135,10 @@ export default function FillIndustryFeedbackDetailPage() {
       });
       sessionStorage.setItem("alert_message_success", "Feedback industri berhasil dikirim.");
       router.push("/dashboard/feedbacks/fill-industry");
-    } catch (err: any) {
-      const errMsg = err?.response?.data?.message || err?.message || "Gagal mengirim feedback.";
-      showToast("Gagal", errMsg, "error");
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };
+      const errMsg = axiosErr?.response?.data?.message || axiosErr?.message || "Gagal mengirim feedback.";
+      toast.error(errMsg);
     } finally {
       setIsSubmitting(false);
     }
@@ -162,7 +163,7 @@ export default function FillIndustryFeedbackDetailPage() {
   return (
     <PermissionGate canAccess={canAccess}>
     <div className="space-y-6 animate-in fade-in duration-200 w-full">
-      <Toast isOpen={toast.open} title={toast.title} message={toast.msg} type={toast.type} onClose={() => setToast(prev => ({ ...prev, open: false }))} />
+
 
       <SubpageHeader
         title={activeFeedback.title}
@@ -211,7 +212,7 @@ export default function FillIndustryFeedbackDetailPage() {
 
         {/* Questions */}
         <div className="space-y-4">
-          {(activeFeedback.questions || []).map((q: any, idx: number) => (
+          {(activeFeedback.questions || []).map((q: FeedbackQuestion, idx: number) => (
             <div key={q.id} className="bg-white border border-zinc-200 rounded-xl p-5 shadow-xs space-y-4">
               <div className="flex items-start justify-between gap-3 border-b border-zinc-100 pb-3">
                 <label className="text-sm font-bold text-zinc-900">
@@ -225,7 +226,7 @@ export default function FillIndustryFeedbackDetailPage() {
 
               {(q.question_type || q.type) === "Options" && q.options?.length ? (
                 <Select
-                  value={answers[q.id] || ""}
+                  value={answers[q.id] ?? ""}
                   onChange={(e) => handleAnswerChange(q.id, e.target.value)}
                   options={[
                     { value: "", label: "-- Pilih --" },
@@ -234,7 +235,7 @@ export default function FillIndustryFeedbackDetailPage() {
                 />
               ) : (q.question_type || q.type) === "Scale" ? (
                 <Select
-                  value={answers[q.id] || ""}
+                  value={answers[q.id] ?? ""}
                   onChange={(e) => handleAnswerChange(q.id, e.target.value)}
                   options={[
                     { value: "", label: "-- Pilih Skala 1-5 --" },
@@ -248,7 +249,7 @@ export default function FillIndustryFeedbackDetailPage() {
               ) : (
                 <div className="w-full">
                   <textarea
-                    value={answers[q.id] || ""}
+                    value={answers[q.id] ?? ""}
                     onChange={(e) => handleAnswerChange(q.id, e.target.value)}
                     placeholder="Tulis jawaban Anda..."
                     rows={3}

@@ -79,7 +79,10 @@ export default function LoginPage() {
     try {
       await login(identifier, password, rememberMe);
       sessionStorage.setItem("show_login_toast", "true");
-      router.push("/dashboard");
+      
+      const searchParams = new URLSearchParams(window.location.search);
+      const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
+      router.push(callbackUrl);
     } catch (err: any) {
       console.error("Login failed:", err);
       

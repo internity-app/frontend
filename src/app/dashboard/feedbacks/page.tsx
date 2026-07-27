@@ -13,10 +13,15 @@ import Select from "@/components/ui/Select";
 import StatCard from "@/components/ui/StatCard";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import AlertModal from "@/components/ui/AlertModal";
-import Toast from "@/components/ui/Toast";
+import { toast } from "@/lib/toast";
 import Badge from "@/components/ui/Badge";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { FeedbacksTableComponent } from "./_components/FeedbacksTableComponent";
+import { systemService } from "@/services";
+import { Feedback, PaginatedMeta } from "@/types";
+import { DEFAULT_PAGE_SIZE, FEEDBACK_TARGET_ROLE_OPTIONS } from "@/constants";
+import { usePagination } from "@/hooks";
 
 import { 
   Plus, 
@@ -40,8 +45,7 @@ export default function SchoolFeedbacksPage() {
     setHeaderTitle("Feedback Evaluasi");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
-  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "success" as "success" | "info" | "error" });
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => setToast({ open: true, title, msg, type });
+
 
   // Otorisasi & Role Checks
   const isSuperAdmin = useMemo(() => hasRole("Super Admin"), [hasRole]);
@@ -50,15 +54,14 @@ export default function SchoolFeedbacksPage() {
   const canUpdate = isSuperAdmin || hasPermission("school-feedbacks:update");
   const canDelete = isSuperAdmin || hasPermission("school-feedbacks:delete");
 
-  // Filters & State
-  const [page, setPage] = useState(1);
-  const [perPage, setPerPage] = useState(10);
+  // Filters & State using custom usePagination hook
+  const { currentPage: page, perPage, setPaginationMeta, goToPage: setPage } = usePagination();
   const [search, setSearch] = useState("");
   const [targetRoleFilter, setTargetRoleFilter] = useState<string>("");
 
-  const [feedbacksRes, setFeedbacksRes] = useState<any>({ 
+  const [feedbacksRes, setFeedbacksRes] = useState<{ data: Feedback[]; pagination: PaginatedMeta }>({ 
     data: [], 
-    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } 
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE, from: 0, to: 0 } 
   });
   const [isLoading, setIsLoading] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -73,24 +76,10 @@ export default function SchoolFeedbacksPage() {
       if (search.trim()) params.search = search.trim();
       if (targetRoleFilter) params.target_role = targetRoleFilter;
 
-      const res = await api.get("/v1/school/feedbacks", { params });
-      const rawData = res.data?.data?.data || res.data?.data || res.data || [];
-      const data = Array.isArray(rawData) ? rawData : [];
-      const totalCount = typeof res.data?.data?.total === "number"
-        ? res.data.data.total
-        : (typeof res.data?.meta?.total === "number"
-          ? res.data.meta.total
-          : data.length);
-
-      setFeedbacksRes({
-        data,
-        pagination: {
-          current_page: res.data?.data?.current_page || res.data?.meta?.current_page || 1,
-          last_page: res.data?.data?.last_page || res.data?.meta?.last_page || 1,
-          total: totalCount,
-          per_page: perPage
-        }
-      });
+      const res = await systemService.getFeedbacks(params);
+      const fetchedData = res.data?.data || [];
+      const meta = res.data?.meta || { current_page: page, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
+      setFeedbacksRes({ data: fetchedData, pagination: meta });
     } catch (err) {
       console.error(err);
     } finally {
@@ -102,7 +91,7 @@ export default function SchoolFeedbacksPage() {
     fetchFeedbacks();
   }, [page, perPage, search, targetRoleFilter, canRead, authLoading]);
 
-  const feedbacks: any[] = feedbacksRes.data || [];
+  const feedbacks: Feedback[] = feedbacksRes.data || [];
   const pagination = feedbacksRes.pagination;
 
   const handleDelete = (id: number, title: string) => {
@@ -116,12 +105,13 @@ export default function SchoolFeedbacksPage() {
         isDeletingRef.current = true;
         setIsDeleting(true);
         try {
-          await api.delete(`/v1/school/feedbacks/${id}`);
-          showToast("Berhasil", "Formulir feedback berhasil dihapus dari sistem.", "success");
+          await systemService.deleteFeedback(id);
+          toast.success("Formulir feedback berhasil dihapus dari sistem.");
           fetchFeedbacks();
-        } catch (err: any) {
-          const errMsg = err?.response?.data?.message || err?.message || "Gagal menghapus feedback.";
-          showToast("Gagal Hapus", errMsg, "error");
+        } catch (err: unknown) {
+          const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };
+          const errMsg = axiosErr?.response?.data?.message || axiosErr?.message || "Gagal menghapus feedback.";
+          toast.error(errMsg);
         } finally {
           isDeletingRef.current = false;
           setIsDeleting(false);
@@ -146,13 +136,7 @@ export default function SchoolFeedbacksPage() {
   return (
     <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, open: false }))}
-      />
+
 
       <AlertModal
         isOpen={alertConfig.isOpen}
@@ -261,7 +245,7 @@ export default function SchoolFeedbacksPage() {
                 </TableCell>
               </TableRow>
             ) : (
-              feedbacks.map((fb: any, idx: number) => (
+              feedbacks.map((fb: Feedback, idx: number) => (
                 <TableRow key={fb.id}>
                   <TableCell className="text-center font-mono font-medium text-zinc-400">
                     {(page - 1) * perPage + idx + 1}

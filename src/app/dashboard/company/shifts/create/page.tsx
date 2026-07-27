@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { api } from "@/lib/api";
+import { companyService } from "@/services";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
@@ -79,8 +80,8 @@ export default function CreateShiftPage() {
 
     const fetchBranches = async () => {
       try {
-        const res = await api.get("/v1/company/branches", { params: { per_page: 10, company_id: companyId } });
-        const list = res.data?.data || res.data || [];
+        const res = await companyService.getBranches({ per_page: 10, company_id: companyId });
+        const list = res.data?.data || [];
         if (isMounted) {
           setBranches(list);
           if (list.length > 0 && !branchId) {
@@ -97,8 +98,6 @@ export default function CreateShiftPage() {
     fetchBranches();
     return () => { isMounted = false; };
   }, [companyId, authLoading]);
-
-
 
   const handleDayChange = (dayKey: string, checked: boolean) => {
     setDays((prev) => ({ ...prev, [dayKey]: checked }));
@@ -161,7 +160,7 @@ export default function CreateShiftPage() {
         ...days
       };
 
-      const res = await api.post("/v1/company/work-schedules", payload);
+      const res = await companyService.createShift(payload);
       const newShift = res.data?.data || res.data;
 
       if (typeof window !== "undefined") {

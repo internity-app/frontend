@@ -13,6 +13,11 @@ import SearchInput from "@/components/ui/SearchInput";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 import { useAlertModal } from "@/hooks/useAlertModal";
+import { CompanyCertificatesTableComponent } from "./_components/CompanyCertificatesTableComponent";
+import { certificateService } from "@/services";
+import { Certificate, PaginatedMeta, Placement } from "@/types";
+import { DEFAULT_PAGE_SIZE, MAX_LOOKUP_PAGE_SIZE, CERTIFICATE_STATUS_VARIANTS } from "@/constants";
+import { usePagination, useModalState } from "@/hooks";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import { Loader2, 
   Award, 
@@ -73,17 +78,17 @@ export default function CompanyCertificatesPage() {
   // ==========================================
   //  MANUAL FETCHING STATE
   // ==========================================
-  const [placementsRes, setPlacementsRes] = useState<Record<string, any>>({ data: [] });
+  const [placementsRes, setPlacementsRes] = useState<{ data: Placement[] }>({ data: [] });
   const [isLoadingPlacements, setIsLoadingPlacements] = useState(true);
 
-  const [certsRes, setCertsRes] = useState<Record<string, any>>({ data: [] });
+  const [certsRes, setCertsRes] = useState<{ data: Record<string, unknown>[] }>({ data: [] });
   const [isLoadingCerts, setIsLoadingCerts] = useState(true);
 
   // 1. Placements list
   const fetchPlacements = async () => {
     try {
       setIsLoadingPlacements(true);
-      const params: Record<string, any> = { page: 1, per_page: 15, status: "Active" };
+      const params: Record<string, unknown> = { page: 1, per_page: DEFAULT_PAGE_SIZE, status: "Active" };
       const res = await api.get("/v1/school/placements", { params });
       setPlacementsRes({ data: res.data?.data?.data || res.data?.data || [] });
     } catch (err) {
@@ -103,21 +108,10 @@ export default function CompanyCertificatesPage() {
       setIsLoadingCerts(true);
       const params: Record<string, unknown> = { per_page: 50 };
       if (search.trim()) params.search = search.trim();
-      const res = await api.get("/v1/company/certificates", { params });
+      const res = await certificateService.getCompanyCertificates(params);
       
-      const certs = res.data?.data?.data || res.data?.data || [];
-      
-      const certsWithPlacements = await Promise.all(certs.map(async (c: Record<string, any>) => {
-        try {
-          const placementRes = await api.get(`/v1/school/placements/${c.internship_placement_id}`);
-          const pData = placementRes.data?.data || placementRes.data;
-          return { ...c, placement_detail: pData };
-        } catch (e) {
-          return { ...c, placement_detail: null };
-        }
-      }));
-
-      setCertsRes({ data: certsWithPlacements });
+      const certs = res.data?.data || [];
+      setCertsRes({ data: certs as unknown as Record<string, unknown>[] });
     } catch (err) {
       console.error(err);
     } finally {
@@ -218,8 +212,9 @@ export default function CompanyCertificatesPage() {
 
       handleResetForm();
       fetchCertificates();
-    } catch (err: any) {
-      const errMsg = err?.response?.data?.message || err?.message || "Gagal mengunggah sertifikat.";
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };
+      const errMsg = axiosErr?.response?.data?.message || axiosErr?.message || "Gagal mengunggah sertifikat.";
       toast.error(errMsg);
     } finally {
       isUploadPendingRef.current = false;
@@ -246,8 +241,9 @@ export default function CompanyCertificatesPage() {
           await api.delete(`/v1/company/certificates/${targetId}`);
           toast.success("Sertifikat industri berhasil dihapus dari sistem.");
           fetchCertificates();
-        } catch (err: any) {
-          const errMsg = err?.response?.data?.message || err?.message || "Gagal menghapus sertifikat.";
+        } catch (err: unknown) {
+          const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };
+          const errMsg = axiosErr?.response?.data?.message || axiosErr?.message || "Gagal menghapus sertifikat.";
           toast.error(errMsg);
         } finally {
           isDeletePendingRef.current = false;
@@ -315,9 +311,9 @@ export default function CompanyCertificatesPage() {
                     onChange={(e) => setSelectedPlacementId(e.target.value ? Number(e.target.value) : "")}
                     options={[
                       { value: "", label: "-- Pilih Siswa Magang --" },
-                      ...placements.map((p: Record<string, any>) => ({
+                      ...placements.map((p: Placement) => ({
                         value: p.id.toString(),
-                        label: `${p.student?.full_name} (${p.student?.student_number})`
+                        label: `${p.student?.full_name ?? "Siswa"} (${p.student?.student_number ?? "-"})`
                       }))
                     ]}
                   />
@@ -472,14 +468,17 @@ export default function CompanyCertificatesPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {certificates.map((cert: Record<string, any>) => {
+                  {certificates.map((cert: Record<string, unknown>) => {
+                    const pDetail = cert.placement_detail as Placement | undefined;
+                    const pStudent = pDetail?.student;
+                    const certFile = cert.file as { url?: string } | undefined;
                     return (
-                    <TableRow key={cert.id}>
+                    <TableRow key={cert.id as number}>
                       <TableCell>
-                        {cert.placement_detail ? (
+                        {pDetail ? (
                           <>
-                            <p className="font-bold text-zinc-950">{cert.placement_detail.student?.full_name || "Siswa"}</p>
-                            <p className="text-xs text-zinc-500 font-mono">NIS: {cert.placement_detail.student?.student_number || "-"}</p>
+                            <p className="font-bold text-zinc-950">{pStudent?.full_name ?? "Siswa"}</p>
+                            <p className="text-xs text-zinc-500 font-mono">NIS: {pStudent?.student_number ?? "-"}</p>
                           </>
                         ) : (
                           <div className="text-xs text-zinc-400">Data Siswa Tidak Ditemukan</div>
@@ -487,24 +486,24 @@ export default function CompanyCertificatesPage() {
                       </TableCell>
                       <TableCell>
                         <p className="text-sm text-zinc-900 font-medium">
-                          {cert.placement_detail?.student?.class?.major?.name || cert.placement_detail?.student?.major?.name || "-"}
+                          {pStudent?.class?.major?.name ?? pStudent?.major?.name ?? "-"}
                         </p>
                       </TableCell>
                       <TableCell>
                         <span className="font-mono text-xs md:text-sm bg-zinc-100 text-zinc-800 px-2 py-1 rounded">
-                          {cert.certificate_number || "-"}
+                          {(cert.certificate_number as string) ?? "-"}
                         </span>
                       </TableCell>
                       <TableCell className="text-zinc-600">
                         <span className="flex items-center gap-1 text-xs md:text-sm">
                           <Calendar size={14} className="text-zinc-400" />
-                          {cert.issue_date || "-"}
+                          {(cert.issue_date as string) ?? "-"}
                         </span>
                       </TableCell>
                       <TableCell>
-                        {cert.file?.url && (
+                        {certFile?.url && (
                           <a
-                            href={cert.file.url}
+                            href={certFile.url}
                             target="_blank"
                             rel="noreferrer"
                             className="inline-flex items-center gap-1 text-xs md:text-sm text-emerald-700 hover:text-emerald-800 font-bold transition"
@@ -519,7 +518,7 @@ export default function CompanyCertificatesPage() {
                           <Button
                             variant="ghost"
                             size="icon-sm"
-                            onClick={() => handleDelete(cert.id)}
+                            onClick={() => handleDelete(Number(cert.id))}
                             title="Hapus Sertifikat"
                           >
                             <Trash2 size={16} />

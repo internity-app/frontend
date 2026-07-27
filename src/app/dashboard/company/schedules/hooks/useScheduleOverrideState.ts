@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { api } from "@/lib/api";
 import { BranchOverride, StudentOverride, NationalHoliday } from "@/types";
+import { useModalState } from "@/hooks";
 
 export function useScheduleOverrideState(companyId: number | undefined) {
   // View mode states
@@ -12,9 +13,9 @@ export function useScheduleOverrideState(companyId: number | undefined) {
   // Active Tab: "branch" | "student"
   const [activeTab, setActiveTab] = useState<"branch" | "student">("branch");
 
-  // Modals / Overlays States
-  const [isStudentModalOpen, setIsStudentModalOpen] = useState(false);
-  const [isBranchModalOpen, setIsBranchModalOpen] = useState(false);
+  // Modals / Overlays States using custom useModalState hook
+  const { isOpen: isStudentModalOpen, setIsOpen: setIsStudentModalOpen } = useModalState();
+  const { isOpen: isBranchModalOpen, setIsOpen: setIsBranchModalOpen } = useModalState();
   
   // Delete confirmation modal state
   const [deleteConfirmModal, setDeleteConfirmModal] = useState<{

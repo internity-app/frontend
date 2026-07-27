@@ -1,0 +1,25 @@
+import { InternshipPlacement } from "./placement";
+import { FileEntry } from "./common";
+
+export interface Certificate {
+  id: number;
+  certificate_number?: string;
+  internship_placement_id: number;
+  internship_placement?: InternshipPlacement;
+  issue_date?: string;
+  status: "Draft" | "Signed" | "Issued" | "Revoked" | "Active" | string;
+  pdf_path?: string;
+  file?: FileEntry | string | null;
+  student_name?: string;
+  final_score?: number | null;
+  predicate?: string;
+  created_at?: string;
+}
+
+export interface DigitalSignature {
+  id: number;
+  user_id: number;
+  signature_file_id: number;
+  signature_file?: FileEntry;
+  created_at?: string;
+}

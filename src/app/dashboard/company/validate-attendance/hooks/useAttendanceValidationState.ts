@@ -1,31 +1,28 @@
 "use client";
 
 import { useState } from "react";
+import { AttendanceRecord, Student } from "@/types";
+import { usePagination, useModalState } from "@/hooks";
 
 export function useAttendanceValidationState() {
-  // Filters State
+  // Filters State using custom usePagination hook
   const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().split("T")[0]);
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [currentPage, setCurrentPage] = useState<number>(1);
-  const [itemsPerPage] = useState<number>(15);
+  const { currentPage, perPage: itemsPerPage, goToPage: setCurrentPage } = usePagination({ initialPerPage: 15 });
 
-  // Modals & States
-
-  const [selectedAttendance, setSelectedAttendance] = useState<any>(null);
+  // Modals & States using custom useModalState hook
+  const { isOpen: isVerifyModalOpen, setIsOpen: setIsVerifyModalOpen, selectedData: selectedAttendance, setSelectedData: setSelectedAttendance } = useModalState<AttendanceRecord>();
   const [notes, setNotes] = useState<string>("");
   const [isOvertime, setIsOvertime] = useState<boolean>(false);
   const [verificationStatus, setVerificationStatus] = useState<string>("Approved");
-  const [isVerifyModalOpen, setIsVerifyModalOpen] = useState<boolean>(false);
 
   // Force Check-Out Modal
   const [isForceCheckoutOpen, setIsForceCheckoutOpen] = useState<boolean>(false);
   const [forceCheckoutTime, setForceCheckoutTime] = useState<string>("17:05");
 
-  // Manual Attendance Modal (HP Rusak)
-  const [isManualAbsenOpen, setIsManualAbsenOpen] = useState<boolean>(false);
-  const [selectedStudentForManual, setSelectedStudentForManual] = useState<any>(null);
+  // Manual Attendance Modal (HP Rusak) using custom useModalState hook
+  const { isOpen: isManualAbsenOpen, setIsOpen: setIsManualAbsenOpen, selectedData: selectedStudentForManual, setSelectedData: setSelectedStudentForManual } = useModalState<Student>();
   const [isStoringManual, setIsStoringManual] = useState<boolean>(false);
-
 
   return {
     selectedDate, setSelectedDate,

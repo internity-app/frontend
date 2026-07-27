@@ -9,9 +9,13 @@ import { RoleAdmin } from "@/types";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
-import Toast from "@/components/ui/Toast";
+import { toast } from "@/lib/toast";
 import { Shield, Users, RefreshCw, ChevronRight, AlertCircle, Plus, Trash2, GraduationCap, Briefcase, User, KeyRound } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { RbacTableComponent } from "./_components/RbacTableComponent";
+import { userService } from "@/services";
+import { Role, PaginatedMeta } from "@/types";
+import { usePagination, useModalState } from "@/hooks";
 
 export default function RbacPage() {
   const { hasRole, hasPermission, isLoading: authLoading } = useAuth();
@@ -20,15 +24,14 @@ export default function RbacPage() {
   
   const [errorMsg, setErrorMsg] = useState("");
   
-  // Toast notifications state
-  const [toast, setToast] = useState({ 
-    open: false, 
-    title: "", 
-    msg: "", 
-    type: "success" as "success" | "info" | "error" 
-  });
-
-  const [alertConfig, setAlertConfig] = useState<any>({
+  const [alertConfig, setAlertConfig] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    type: "info" | "success" | "error" | "warning";
+    showCancel: boolean;
+    onConfirm: () => void;
+  }>({
     isOpen: false,
     title: "",
     message: "",
@@ -52,18 +55,14 @@ export default function RbacPage() {
     if (typeof window !== "undefined") {
       const msg = sessionStorage.getItem("alert_message_success");
       if (msg) {
-        showToast("Berhasil", msg, "success");
+        toast.success(msg);
         sessionStorage.removeItem("alert_message_success");
       }
     }
   }, []);
 
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
-    setToast({ open: true, title, msg, type });
-  };
-
   const closeAlert = () => {
-    setAlertConfig((prev: any) => ({ ...prev, isOpen: false }));
+    setAlertConfig(prev => ({ ...prev, isOpen: false }));
   };
 
   // ==========================================
@@ -77,11 +76,12 @@ export default function RbacPage() {
     try {
       setIsLoadingRoles(true);
       setErrorMsg("");
-      const res = await api.get("/v1/system/roles");
-      setRoles(res.data || []);
-    } catch (err: any) {
+      const res = await userService.getRoles();
+      setRoles((res.data?.data || []) as unknown as RoleAdmin[]);
+    } catch (err: unknown) {
       console.error(err);
-      setErrorMsg(err.response?.data?.message || "Gagal memuat peran pengguna.");
+      const axiosErr = err as { response?: { data?: { message?: string } } };
+      setErrorMsg(axiosErr.response?.data?.message || "Gagal memuat peran pengguna.");
     } finally {
       setIsLoadingRoles(false);
     }
@@ -97,7 +97,7 @@ export default function RbacPage() {
   // Aksi hapus peran pengguna
   const handleDeleteRole = (role: RoleAdmin) => {
     if (role.name === "Super Admin") {
-      showToast("Tindakan Ditolak", "Peran 'Super Admin' adalah sistem utama dan tidak dapat dihapus.", "error");
+      toast.error("Peran 'Super Admin' adalah sistem utama dan tidak dapat dihapus.");
       return;
     }
 
@@ -112,12 +112,12 @@ export default function RbacPage() {
         isDeletingRef.current = true;
         setIsDeleting(true);
         try {
-          await api.delete(`/v1/system/roles/${role.id}`);
-          showToast("Peran Dihapus", "Peran pengguna berhasil dihapus dari sistem.", "success");
+          await userService.deleteRole(role.id);
+          toast.success("Peran pengguna berhasil dihapus dari sistem.");
           fetchRoles();
-        } catch (err: any) {
+        } catch (err: unknown) {
           console.error("Failed to delete role:", err);
-          showToast("Gagal Menghapus", "Gagal menghapus peran. Pastikan tidak ada pengguna yang sedang aktif menggunakan peran ini.", "error");
+          toast.error("Gagal menghapus peran. Pastikan tidak ada pengguna yang sedang aktif menggunakan peran ini.");
         } finally {
           isDeletingRef.current = false;
           setIsDeleting(false);
@@ -130,15 +130,6 @@ export default function RbacPage() {
   return (
     <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
-      
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, open: false }))}
-        duration={1500}
-      />
 
       <AlertModal
         isOpen={alertConfig.isOpen}
@@ -218,7 +209,7 @@ export default function RbacPage() {
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {roles.map((role: RoleAdmin) => {
             const getRoleBadgeConfig = (type?: string) => {
-              const t = type?.toLowerCase() || "";
+              const t = type?.toLowerCase() ?? "";
               if (t === "admin") {
                 return {
                   label: "Admin Sistem",
@@ -295,7 +286,7 @@ export default function RbacPage() {
                       </span>
                     ) : permissionsList.length > 0 ? (
                       <div className="flex flex-wrap gap-1.5">
-                        {permissionsList.slice(0, 3).map((p: any) => (
+                        {permissionsList.slice(0, 3).map((p: { id: number; code: string }) => (
                           <span key={p.id} className="font-mono text-zinc-600 bg-zinc-50 border border-zinc-200 px-2 py-0.5 rounded text-sm font-bold tracking-tight">
                             {p.code}
                           </span>

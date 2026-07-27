@@ -1,0 +1,63 @@
+import { Major } from "./school";
+
+export interface AssessmentTemplateItem {
+  id: number;
+  school_assessment_template_id?: number;
+  company_assessment_template_id?: number;
+  aspect?: string;
+  component_name?: string;
+  name?: string;
+  weight: number;
+}
+
+export interface AssessmentTemplate {
+  id: number;
+  name: string;
+  major_id?: number | null;
+  major?: Major | null;
+  company_id?: number | null;
+  company?: Record<string, unknown> | null;
+  items?: AssessmentTemplateItem[];
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface SchoolAssessmentScore {
+  id: number;
+  school_assessment_id: number;
+  school_assessment_template_item_id: number;
+  score: number;
+}
+
+export interface SchoolAssessment {
+  id: number;
+  internship_placement_id: number;
+  school_assessment_template_id: number;
+  total_score: number;
+  scores?: SchoolAssessmentScore[];
+  created_at?: string;
+}
+
+export interface CompanyAssessmentScore {
+  id: number;
+  company_assessment_id: number;
+  company_assessment_template_item_id: number;
+  score: number;
+}
+
+export interface CompanyAssessment {
+  id: number;
+  internship_placement_id: number;
+  company_assessment_template_id: number;
+  total_score: number;
+  scores?: CompanyAssessmentScore[];
+  created_at?: string;
+}
+
+export interface GradeRule {
+  id: number;
+  min_score: number;
+  max_score: number;
+  predicate: string;
+  description?: string;
+}

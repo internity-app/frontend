@@ -21,12 +21,12 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { api } from "@/lib/api";
-import Toast from "@/components/ui/Toast";
+import { toast } from "@/lib/toast";
 import { getEcho } from "@/lib/echo";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { getAccessToken } from "@/lib/authToken";
 import { getStorageUrl } from "@/lib/utils";
-import { ChatRoom, ChatMessage, ChatMember, User } from "@/types";
+import { ChatRoom, ChatMessage, ChatMember, User, Placement, PaginatedMeta, Role } from "@/types";
 import NewChatModal from "./_components/NewChatModal";
 import ChatSidebar from "./_components/ChatSidebar";
 import ChatWindow from "./_components/ChatWindow";
@@ -58,8 +58,6 @@ export default function ChatsPage() {
     return !canCreateOrUpdate;
   }, [hasRole, hasPermission]);
 
-  const [toast, setToast] = useState({ isOpen: false, title: "", message: "", type: "error" as "success" | "info" | "error" });
-
   // State variables
   const [activeRoomId, setActiveRoomId] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -81,16 +79,16 @@ export default function ChatsPage() {
   // ==========================================
   //  MANUAL FETCHING STATE
   // ==========================================
-  const [roomsData, setRoomsData] = useState<{ data: ChatRoom[]; meta: any }>({ data: [], meta: {} });
+  const [roomsData, setRoomsData] = useState<{ data: ChatRoom[]; meta: PaginatedMeta | Record<string, unknown> }>({ data: [], meta: {} });
   const [isLoadingRooms, setIsLoadingRooms] = useState(true);
 
-  const [messagesData, setMessagesData] = useState<{ data: ChatMessage[]; meta: any }>({ data: [], meta: {} });
+  const [messagesData, setMessagesData] = useState<{ data: ChatMessage[]; meta: PaginatedMeta | Record<string, unknown> }>({ data: [], meta: {} });
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
 
   const [allUsers, setAllUsers] = useState<User[]>([]);
   const [isLoadingUsers, setIsLoadingUsers] = useState(false);
 
-  const [placementsData, setPlacementsData] = useState<any>({ data: [] });
+  const [placementsData, setPlacementsData] = useState<{ data: Placement[] }>({ data: [] });
 
   // 1. Fetch Chat Rooms
   const fetchRooms = async () => {
@@ -198,10 +196,11 @@ export default function ChatsPage() {
         const res = await api.get("/v1/chats/contacts", { params: { search: contactSearchQuery.trim() } });
         if (!isMounted) return;
         setAllUsers(res.data?.data || res.data || []);
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error(err);
-        if (err?.response?.status === 422) {
-          setToast({ isOpen: true, title: "Pencarian Kontak", message: "Ketik minimal 3 karakter untuk mencari kontak.", type: "info" });
+        const axiosErr = err as { response?: { status?: number } };
+        if (axiosErr?.response?.status === 422) {
+          toast.info("Ketik minimal 3 karakter untuk mencari kontak.");
         }
       } finally {
         if (isMounted) setIsLoadingUsers(false);
@@ -231,11 +230,11 @@ export default function ChatsPage() {
 
     // Subscribing to the private channel defined in Laravel
     const channel = echo.private(`chat.room.${activeRoomId}`)
-      .listen(".App.Events.MessageSent", (e: any) => {
+      .listen(".App.Events.MessageSent", () => {
         fetchMessages(activeRoomId);
         fetchRooms();
       })
-      .listen("MessageSent", (e: any) => {
+      .listen("MessageSent", () => {
         fetchMessages(activeRoomId);
         fetchRooms();
       });
@@ -280,7 +279,7 @@ export default function ChatsPage() {
       }
 
       // Check if contact user belongs to one of the 3 placement-bound role types
-      const userRoles = u.roles ? u.roles.map((r: any) => (typeof r === "string" ? r.toLowerCase() : r.name?.toLowerCase() || "")) : [];
+      const userRoles = u.roles ? u.roles.map((r: Role | string) => (typeof r === "string" ? r.toLowerCase() : r.name?.toLowerCase() ?? "")) : [];
       const hasAllowedRole = userRoles.some((roleName) =>
         allowedRoleKeywords.some((kw) => roleName.includes(kw))
       );
@@ -354,7 +353,7 @@ export default function ChatsPage() {
       fetchRooms();
     } catch (err) {
       console.error(err);
-      setToast({ isOpen: true, title: "Gagal", message: "Gagal membuat percakapan.", type: "error" });
+      toast.error("Gagal membuat percakapan.");
     } finally {
       isCreatingRef.current = false;
       setIsCreating(false);
@@ -371,7 +370,7 @@ export default function ChatsPage() {
     if (e.target.files && e.target.files.length > 0) {
       const file = e.target.files[0];
       if (file.size > 10 * 1024 * 1024) {
-        setToast({ isOpen: true, title: "Gagal", message: "Ukuran berkas maksimum adalah 10 MB.", type: "error" });
+        toast.error("Ukuran berkas maksimum adalah 10 MB.");
         return;
       }
       setSelectedFile(file);
@@ -411,7 +410,7 @@ export default function ChatsPage() {
       fetchRooms();
     } catch (err) {
       console.error(err);
-      setToast({ isOpen: true, title: "Gagal", message: "Gagal mengirim pesan.", type: "error" });
+      toast.error("Gagal mengirim pesan.");
     } finally {
       isSendingMessageRef.current = false;
       setIsSendingMessage(false);
@@ -502,13 +501,7 @@ export default function ChatsPage() {
         renderRoleBadge={renderRoleBadge}
       />
 
-      <Toast
-        isOpen={toast.isOpen}
-        title={toast.title}
-        message={toast.message}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, isOpen: false }))}
-      />
+
 
       {/* NEW CHAT / CONTACT SELECTOR MODAL (Backdrop Click Auto-Closes) */}
       <NewChatModal

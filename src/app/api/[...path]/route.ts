@@ -29,10 +29,21 @@ async function handleProxy(req: NextRequest, paramsPromise: Promise<{ path: stri
 
   const headers = new Headers();
   req.headers.forEach((value, key) => {
-    if (key.toLowerCase() !== "host" && key.toLowerCase() !== "connection") {
+    const lowerKey = key.toLowerCase();
+    if (lowerKey !== "host" && lowerKey !== "connection") {
       headers.set(key, value);
     }
   });
+
+  // Explicitly inject Web Client identifier for Laravel Sanctum
+  headers.set("X-Client-Type", "web");
+
+  // Pass Client Physical IP and User-Agent to backend for AuditLog & LoginHistory
+  const clientIp = req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip");
+  if (clientIp) {
+    headers.set("X-Forwarded-For", clientIp);
+    headers.set("X-Real-IP", clientIp);
+  }
 
   let body: ReadableStream<Uint8Array> | null = null;
   if (req.method !== "GET" && req.method !== "HEAD" && req.body) {
@@ -63,7 +74,7 @@ async function handleProxy(req: NextRequest, paramsPromise: Promise<{ path: stri
       return new NextResponse(blob, { status: res.status, headers: resHeaders });
     }
   } catch (error: any) {
-    console.error("Proxy error:", error);
-    return NextResponse.json({ message: error.message || "Proxy error" }, { status: 502 });
+    console.error("BFF Proxy Error:", error);
+    return NextResponse.json({ message: error.message || "BFF Proxy Error" }, { status: 502 });
   }
 }

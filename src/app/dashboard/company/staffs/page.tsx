@@ -14,7 +14,11 @@ import Modal from "@/components/ui/Modal";
 import SearchInput from "@/components/ui/SearchInput";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
+import { StaffsTableComponent } from "./_components/StaffsTableComponent";
+import { companyService } from "@/services";
 import { User as UserType, PaginatedMeta, CompanyBranch, Role } from "@/types";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { usePagination, useModalState } from "@/hooks";
 import { ArrowLeft, ShieldAlert } from "lucide-react";
 
 import { 
@@ -56,14 +60,14 @@ export default function CompanyStaffsPage() {
     ? Number(queryCompanyId)
     : (user?.profile?.company_id as number | undefined);
 
-  // Pagination & Filter States
-  const [currentPage, setCurrentPage] = useState(1);
+  // Pagination & Filter States using custom usePagination hook
+  const { currentPage, perPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination();
   const [searchTerm, setSearchTerm] = useState("");
   
   const debouncedSearch = useDebounce(searchTerm, 400);
 
-  // Detail Modal State
-  const [selectedStaffDetail, setSelectedStaffDetail] = useState<UserType | null>(null);
+  // Detail Modal State using custom useModalState hook
+  const { isOpen: isDetailOpen, selectedData: selectedStaffDetail, setSelectedData: setSelectedStaffDetail, openView: openStaffModal, closeModal: closeStaffModal } = useModalState<UserType>();
 
   // Reset to page 1 on search change
   useEffect(() => {
@@ -118,7 +122,7 @@ export default function CompanyStaffsPage() {
   // ==========================================
   //  MANUAL FETCHING STATE
   // ==========================================
-  const [staffResult, setStaffResult] = useState<{ data: UserType[]; pagination: PaginatedMeta }>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 } });
+  const [staffResult, setStaffResult] = useState<{ data: UserType[]; pagination: PaginatedMeta }>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE, from: 0, to: 0 } });
   const [isStaffLoading, setIsStaffLoading] = useState(true);
 
   const fetchStaffs = async () => {
@@ -129,11 +133,11 @@ export default function CompanyStaffsPage() {
       if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
       if (companyId) params.company_id = companyId;
 
-      const res = await api.get("/v1/company/supervisors", { params });
-      setStaffResult({
-        data: res.data?.data?.data || res.data?.data || [],
-        pagination: res.data?.data || res.data || { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 }
-      });
+      const res = await companyService.getStaffs(params);
+      const fetchedData = res.data?.data || [];
+      const meta = res.data?.meta || { current_page: currentPage, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
+      setStaffResult({ data: fetchedData, pagination: meta });
+      setPaginationMeta(meta);
     } catch (err) {
       console.error(err);
     } finally {
@@ -178,7 +182,7 @@ export default function CompanyStaffsPage() {
         setIsDeleting(true);
         closeAlert();
         try {
-          await api.delete(`/v1/company/supervisors/${targetStaff.id}`);
+          await companyService.deleteStaff(targetStaff.id);
           toast.success(`'${targetStaff.full_name}' berhasil dihapus dari daftar staf pembimbing.`);
           fetchStaffs();
         } catch (err: unknown) {

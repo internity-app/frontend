@@ -2,11 +2,13 @@ import Modal from "@/components/ui/Modal";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
 
+import { Attendance } from "@/types";
+
 interface AttendanceVerifyModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (e: React.FormEvent) => void;
-  selectedAttendance: any;
+  selectedAttendance: Attendance | null;
   verificationStatus: string;
   setVerificationStatus: (val: string) => void;
   isOvertime: boolean;

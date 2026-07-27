@@ -93,12 +93,12 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       subItems: [
         {
           name: "Periode & Tahun Ajaran",
-          href: "/dashboard/academic-year",
+          href: "/dashboard/academic-years",
           show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("academic-years:read"),
         },
         {
           name: "Jurusan & Kelas",
-          href: "/dashboard/major-class",
+          href: "/dashboard/majors-classes",
           show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("classes:read"),
         },
         {
@@ -224,7 +224,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         },
         {
           name: "Penilaian Siswa Sidang PKL",
-          href: "/dashboard/penilaian/sidang",
+          href: "/dashboard/assessments/defense",
           show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("sidang-assessments:read"),
         },
         {
@@ -234,17 +234,17 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         },
         {
           name: "Validasi Sertifikat",
-          href: "/dashboard/sertifikat",
+          href: "/dashboard/school-certificates",
           show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("certificates:read"),
         },
         {
           name: "Rekap Nilai Akhir",
-          href: "/dashboard/rekap-nilai",
+          href: "/dashboard/grade-summary",
           show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || checkPerm("final-scores:read"),
         },
         {
           name: "Kelulusan & Arsip",
-          href: "/dashboard/kelulusan",
+          href: "/dashboard/graduation",
           show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("alumni-archive:read"),
         },
         {
@@ -532,9 +532,9 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         {/* Sidebar Footer (Settings & Logout) */}
         <div className="border-t border-zinc-200 px-4 py-2 space-y-1">
           <Link
-            href="/dashboard/pengaturan"
+            href="/dashboard/settings"
             className={`flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium transition ${
-              pathname === "/dashboard/pengaturan"
+              pathname === "/dashboard/settings"
                 ? "bg-primary text-white"
                 : "text-zinc-600 hover:bg-primary-hover hover:text-text-light"
             }`}

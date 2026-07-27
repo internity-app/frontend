@@ -12,6 +12,7 @@ import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Save, Users, ShieldAlert } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { companyService, userService } from "@/services";
 import { RoleAdmin, CompanyBranch } from "@/types";
 
 export default function EditStaffPage() {
@@ -66,24 +67,24 @@ export default function EditStaffPage() {
         
         // Fetch branches, roles, and staff details in parallel
         const [branchesRes, rolesRes, staffRes] = await Promise.all([
-          api.get("/v1/company/branches", { params: { per_page: 100, company_id: companyId } }),
-          api.get("/v1/system/assignable-roles").catch(() => api.get("/v1/system/roles")),
-          api.get(`/v1/company/supervisors/${staffId}`)
+          companyService.getBranches({ per_page: 100, company_id: companyId }),
+          userService.getRoles(),
+          companyService.getStaffs({ id: staffId })
         ]);
 
         if (isMounted) {
-          setBranches(branchesRes.data?.data || branchesRes.data || []);
+          setBranches(branchesRes.data?.data || []);
           
-          const roles = rolesRes.data?.data || rolesRes.data || [];
-          const targetRole = roles.find((r: RoleAdmin) => r.name === "Pembimbing Perusahaan") || 
-                             roles.find((r: RoleAdmin) => r.role_type === "company");
+          const roles = (rolesRes.data?.data || []) as any[];
+          const targetRole = roles.find((r: any) => r.name === "Pembimbing Perusahaan") || 
+                             roles.find((r: any) => r.role_type === "company");
           if (targetRole) {
             setRoleId(targetRole.id);
           }
 
-          const staff = staffRes.data?.data || staffRes.data;
+          const staff = ((staffRes.data?.data || [])[0] || staffRes.data) as any;
           if (staff) {
-            const uId = staff.user_id ?? staff.user?.id;
+            const uId = staff.user_id ?? staff.user?.id ?? staff.id;
             if (uId) setSelectedUserId(String(uId));
 
             setFullName(staff.full_name ?? staff.user?.full_name ?? "");
@@ -92,9 +93,9 @@ export default function EditStaffPage() {
             setPhone(staff.phone_number ?? staff.user?.phone_number ?? "");
 
             // Set branches
-            const rawBranches = staff.company_branches ?? staff.companyBranches ?? staff.branches ?? [];
+            const rawBranches = staff.company_branches ?? staff.company_branch_ids ?? [];
             if (rawBranches.length > 0) {
-              setSelectedBranchIds(rawBranches.map((b: CompanyBranch) => Number(b.id || b)));
+              setSelectedBranchIds(rawBranches.map((b: any) => Number(b.id || b)));
             }
             
             // Set position
@@ -176,7 +177,7 @@ export default function EditStaffPage() {
         userPayload.password = password;
       }
 
-      await api.put(`/v1/system/users/${selectedUserId}`, userPayload);
+      await userService.updateUser(selectedUserId, userPayload);
 
       if (typeof window !== "undefined") {
         sessionStorage.setItem("alert_message_success", `Akun rekan pembimbing '${fullName}' berhasil diperbarui.`);

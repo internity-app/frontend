@@ -9,9 +9,11 @@ import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import PageHeader from "@/components/ui/PageHeader";
 import { toast } from "@/lib/toast";
+import { useAsyncFetch } from "@/hooks";
 import { Building2, Mail, Globe, Users, Save, ShieldAlert } from "lucide-react";
 import Badge from "@/components/ui/Badge";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { Company } from "@/types";
 
 export default function CompanyProfilePage() {
   const { user, hasPermission, hasRole, isLoading: authLoading } = useAuth();
@@ -21,7 +23,7 @@ export default function CompanyProfilePage() {
   const companyId = user?.profile?.company_id;
 
   // Form states
-  const [company, setCompany] = useState<any>(null);
+  const [company, setCompany] = useState<Company | null>(null);
   const [isCompanyLoading, setIsCompanyLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const isSavingRef = useRef(false);
@@ -30,8 +32,6 @@ export default function CompanyProfilePage() {
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState("");
   const [quota, setQuota] = useState<number | "">("");
-
-
 
   // Sync header title
   useEffect(() => {
@@ -49,9 +49,9 @@ export default function CompanyProfilePage() {
       const res = await api.get(`/v1/school/companies/${companyId}`);
       const comp = res.data?.data || res.data || {};
       setCompany(comp);
-      setName(comp.name || "");
-      setEmail(comp.email || "");
-      setWebsite(comp.website || "");
+      setName(comp.name ?? "");
+      setEmail(comp.email ?? "");
+      setWebsite(comp.website ?? "");
       setQuota(comp.student_quota !== undefined && comp.student_quota !== null ? comp.student_quota : "");
     } catch (err) {
       console.error("Gagal mengambil profil perusahaan:", err);
@@ -64,8 +64,6 @@ export default function CompanyProfilePage() {
   useEffect(() => {
     fetchCompanyDetail();
   }, [companyId, authLoading]);
-
-
 
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,14 +91,12 @@ export default function CompanyProfilePage() {
       toast.success("Profil perusahaan berhasil diperbarui.");
       
       // Update local state
-      setCompany((prev: any) => ({
-        ...prev,
-        ...payload
-      }));
+      setCompany((prev) => (prev ? { ...prev, ...payload } : null));
       
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      toast.error(err.response?.data?.message || "Terjadi kesalahan saat memperbarui profil.");
+      const axiosErr = err as { response?: { data?: { message?: string } } };
+      toast.error(axiosErr.response?.data?.message || "Terjadi kesalahan saat memperbarui profil.");
     } finally {
       isSavingRef.current = false;
       setIsSaving(false);

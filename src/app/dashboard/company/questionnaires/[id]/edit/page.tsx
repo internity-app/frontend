@@ -11,6 +11,7 @@ import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { toast } from "@/lib/toast";
+import { Company } from "@/types";
 
 import { 
   HelpCircle, 
@@ -24,6 +25,7 @@ import {
   Loader2
 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { CompanyQuestionnaireQuestion } from "@/types";
 
 interface QuestionInput {
   id?: number;
@@ -45,7 +47,7 @@ export default function EditCompanyQuestionnairePage() {
   const canUpdate = isSuperAdmin || hasPermission("company-questionnaires:update");
 
   // Companies (for Super Admin)
-  const [companiesList, setCompaniesList] = useState<Record<string, any>[]>([]);
+  const [companiesList, setCompaniesList] = useState<Company[]>([]);
 
   // Form State
   const [selectedCompanyId, setSelectedCompanyId] = useState<string>("");
@@ -83,22 +85,20 @@ export default function EditCompanyQuestionnairePage() {
         const questionnaire = qRes.data?.data || qRes.data;
 
         if (questionnaire) {
-          setTitle(questionnaire.title || "");
+          setTitle(questionnaire.title ?? "");
           setIsActive(questionnaire.is_active ?? true);
           setSelectedCompanyId(questionnaire.company_id ? questionnaire.company_id.toString() : "");
 
-          const rawQuestions = (questionnaire.questions && questionnaire.questions.length > 0)
-            ? questionnaire.questions
-            : (questionnaire.company_questionnaire_questions || questionnaire.companyQuestionnaireQuestions || []);
-
-          if (rawQuestions && rawQuestions.length > 0) {
-            setQuestions(rawQuestions.map((q: Record<string, any>) => ({
-              id: q.id,
-              question_text: q.question_text || q.question || "",
-              type: (q.type || q.question_type || "Essay") as "Options" | "Essay" | "Scale",
-              options: Array.isArray(q.options) && q.options.length > 0 ? q.options : [""],
-              is_required: q.is_required ?? true
-            })));
+          const qList = questionnaire.questions || [];
+          if (qList.length > 0) {
+            setQuestions(
+              qList.map((q: CompanyQuestionnaireQuestion) => ({
+                question_text: q.question_text ?? q.question ?? "",
+                type: q.type ?? "Essay",
+                options: q.options && q.options.length > 0 ? q.options : [""],
+                is_required: q.is_required !== false
+              }))
+            );
           } else {
             setQuestions([{ question_text: "", type: "Essay", options: [""], is_required: true }]);
           }
@@ -107,9 +107,10 @@ export default function EditCompanyQuestionnairePage() {
         if (companiesRes) {
           setCompaniesList(companiesRes.data?.data?.data || companiesRes.data?.data || []);
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error("Gagal mengambil detail kuesioner:", err);
-        toast.error(err.response?.data?.message || "Data kuesioner tidak ditemukan.");
+        const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };
+        toast.error(axiosErr?.response?.data?.message || "Data kuesioner tidak ditemukan.");
       } finally {
         if (isMounted) setIsDetailLoading(false);
       }
@@ -137,7 +138,7 @@ export default function EditCompanyQuestionnairePage() {
     setQuestions(prev => prev.filter((_, i) => i !== index));
   };
 
-  const handleQuestionChange = (index: number, field: keyof QuestionInput, value: any) => {
+  const handleQuestionChange = (index: number, field: keyof QuestionInput, value: unknown) => {
     setQuestions(prev => {
       const updated = [...prev];
       updated[index] = { ...updated[index], [field]: value };
@@ -228,12 +229,11 @@ export default function EditCompanyQuestionnairePage() {
       await api.put(`/v1/company/questionnaires/${id}`, payload);
       sessionStorage.setItem("alert_message_success", `Formulir kuesioner '${title.trim()}' berhasil diperbarui.`);
       router.push("/dashboard/company/questionnaires");
-    } catch (err: any) {
+    } catch (err: unknown) {
       isSubmittingRef.current = false;
       setIsSubmitting(false);
-                  isSubmittingRef.current = false;
-      setIsSubmitting(false);
-      const errMsg = err?.response?.data?.message || err?.message || "Gagal memperbarui kuesioner.";
+      const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };
+      const errMsg = axiosErr?.response?.data?.message || axiosErr?.message || "Gagal memperbarui kuesioner.";
       toast.error(errMsg);
     }
   };
@@ -276,7 +276,7 @@ export default function EditCompanyQuestionnairePage() {
                 onChange={(e) => setSelectedCompanyId(e.target.value)}
                 options={[
                   { value: "", label: "-- Pilih Perusahaan Mitra --" },
-                  ...companiesList.map((c: Record<string, any>) => ({
+                  ...companiesList.map((c: Company) => ({
                     value: c.id.toString(),
                     label: c.name
                   }))
@@ -364,7 +364,7 @@ export default function EditCompanyQuestionnairePage() {
                     <Select
                       label="Tipe Jawaban"
                       value={q.type}
-                      onChange={(e) => handleQuestionChange(qIdx, "type", e.target.value as any)}
+                      onChange={(e) => handleQuestionChange(qIdx, "type", e.target.value as QuestionInput["type"])}
                       options={[
                         { value: "Essay", label: "Isian Bebas (Essay)" },
                         { value: "Options", label: "Pilihan Ganda (Options)" },

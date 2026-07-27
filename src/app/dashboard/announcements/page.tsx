@@ -28,7 +28,11 @@ import Badge from "@/components/ui/Badge";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { AnnouncementsTableComponent } from "./_components/AnnouncementsTableComponent";
+import { systemService } from "@/services";
 import { Announcement, PaginatedMeta } from "@/types";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { usePagination } from "@/hooks";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
 
@@ -39,11 +43,11 @@ export default function AnnouncementsPage() {
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
-  // Search & Filters State
+  // Search & Filters State using custom usePagination hook
+  const { currentPage: page, perPage, setPaginationMeta, goToPage: setPage } = usePagination();
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 300);
   const [filterType, setFilterType] = useState<"" | "announcement" | "vacancy">("");
-  const [page, setPage] = useState(1);
 
   // Modal & Toast States
   const [deleteId, setDeleteId] = useState<number | string | null>(null);
@@ -87,18 +91,10 @@ export default function AnnouncementsPage() {
       if (filterType) params.type = filterType;
       if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
 
-      const res = await api.get("/v1/school/announcements", { params });
-
-      const responseData = res.data?.data || res.data || {};
-      const data = Array.isArray(responseData) ? responseData : (responseData.data || []);
-      const meta = res.data?.meta || responseData.meta || {
-        current_page: responseData.current_page || 1,
-        last_page: responseData.last_page || 1,
-        total: responseData.total || 0,
-        per_page: responseData.per_page || 15
-      };
-
-      setAnnouncementsData({ data, pagination: meta });
+      const res = await systemService.getAnnouncements(params);
+      const fetchedData = res.data?.data || [];
+      const meta = res.data?.meta || { current_page: page, last_page: 1, total: fetchedData.length, per_page: 10, from: 1, to: fetchedData.length };
+      setAnnouncementsData({ data: fetchedData, pagination: meta });
     } catch (err: unknown) {
       console.error(err);
       toast.error(getErrorMessage(err));

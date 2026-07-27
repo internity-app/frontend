@@ -10,10 +10,14 @@ import Select from "@/components/ui/Select";
 import StatCard from "@/components/ui/StatCard";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import AlertModal from "@/components/ui/AlertModal";
-import Toast from "@/components/ui/Toast";
+import { toast } from "@/lib/toast";
 import { api } from "@/lib/api";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { SchoolTemplatesTableComponent } from "./_components/SchoolTemplatesTableComponent";
+import { assessmentService, academicService } from "@/services";
+import { Major, AssessmentTemplate, PaginatedMeta } from "@/types";
+import { usePagination } from "@/hooks";
 
 import { 
   Plus, 
@@ -41,14 +45,12 @@ export default function SchoolAssessmentTemplatesPage() {
   }, [setHeaderTitle]);
 
   // Filters & State
-  const [page, setPage] = useState(1);
-  const [perPage, setPerPage] = useState(10);
+  // Filters & State using custom usePagination hook
+  const { currentPage: page, perPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination();
   const [search, setSearch] = useState("");
   const [selectedMajorFilter, setSelectedMajorFilter] = useState("");
 
-  // Alert Modal State
-  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "success" as "success" | "info" | "error" });
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => setToast({ open: true, title, msg, type });
+
   const [alertConfig, setAlertConfig] = useState<{
     isOpen: boolean;
     title: string;
@@ -74,7 +76,7 @@ export default function SchoolAssessmentTemplatesPage() {
     if (typeof window !== "undefined") {
       const msg = sessionStorage.getItem("alert_message_success");
       if (msg) {
-        showToast("Berhasil", msg, "success");
+        toast.success(msg);
         sessionStorage.removeItem("alert_message_success");
       }
     }
@@ -86,8 +88,8 @@ export default function SchoolAssessmentTemplatesPage() {
   const canUpdate = hasRole("Super Admin") || hasPermission("school-assessment-templates:update");
   const canDelete = hasRole("Super Admin") || hasPermission("school-assessment-templates:delete");
 
-  const [majorsList, setMajorsList] = useState<any[]>([]);
-  const [templatesRes, setTemplatesRes] = useState<any>(null);
+  const [majorsList, setMajorsList] = useState<Major[]>([]);
+  const [templatesRes, setTemplatesRes] = useState<{ data: AssessmentTemplate[]; pagination: PaginatedMeta } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   // 1. Fetch majors on mount
@@ -96,9 +98,9 @@ export default function SchoolAssessmentTemplatesPage() {
     let isMounted = true;
     const fetchMajors = async () => {
       try {
-        const res = await api.get("/v1/school/majors", { params: { per_page: 10 } });
+        const res = await academicService.getMajors({ per_page: 10 });
         if (isMounted) {
-          const list = res.data?.data?.data || res.data?.data || [];
+          const list = res.data?.data || [];
           setMajorsList(list);
         }
       } catch (err) {
@@ -113,7 +115,6 @@ export default function SchoolAssessmentTemplatesPage() {
   const fetchTemplates = async () => {
     if (authLoading || !canRead) return;
 
-
     try {
       setIsLoading(true);
       const params: Record<string, unknown> = { page, per_page: perPage };
@@ -123,16 +124,10 @@ export default function SchoolAssessmentTemplatesPage() {
       if (selectedMajorFilter) {
         params.major_id = selectedMajorFilter;
       }
-      const res = await api.get("/v1/school/assessment-templates", { params });
-      setTemplatesRes({
-        data: res.data?.data || [],
-        pagination: {
-          current_page: res.data?.current_page || 1,
-          last_page: res.data?.last_page || 1,
-          total: res.data?.total || 0,
-          per_page: res.data?.per_page || perPage
-        }
-      });
+      const res = await assessmentService.getSchoolTemplates(params);
+      const fetchedData = res.data?.data || [];
+      const meta = res.data?.meta || { current_page: page, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
+      setTemplatesRes({ data: fetchedData, pagination: meta });
     } catch (err) {
       console.error(err);
     } finally {
@@ -151,13 +146,13 @@ export default function SchoolAssessmentTemplatesPage() {
   const totalTemplatesCount = pagination.total || templatesList.length;
   const totalMajorsCount = majorsList.length;
   const avgCriteriaCount = templatesList.length > 0 
-    ? Math.round(templatesList.reduce((acc: number, t: any) => acc + (t.items?.length || 0), 0) / templatesList.length)
+    ? Math.round(templatesList.reduce((acc: number, t: AssessmentTemplate) => acc + (t.items?.length || 0), 0) / templatesList.length)
     : 3;
 
   const [isDeleting, setIsDeleting] = useState(false);
   const isDeletingRef = useRef(false);
 
-  const handleDelete = (template: any) => {
+  const handleDelete = (template: AssessmentTemplate) => {
     showAlert(
       "Konfirmasi Hapus",
       `Apakah Anda yakin ingin menghapus template '${template.name}'?`,
@@ -167,11 +162,12 @@ export default function SchoolAssessmentTemplatesPage() {
         isDeletingRef.current = true;
         setIsDeleting(true);
         try {
-          await api.delete(`/v1/school/assessment-templates/${template.id}`);
-          showAlert("Dihapus", "Template penilaian sidang berhasil dihapus.", "success");
+          await assessmentService.deleteSchoolTemplate(template.id);
+          toast.success("Template penilaian sidang berhasil dihapus.");
           fetchTemplates();
-        } catch (err: any) {
-          showAlert("Gagal Hapus", err.response?.data?.message || "Gagal menghapus template.", "error");
+        } catch (err: unknown) {
+          const axiosErr = err as { response?: { data?: { message?: string } } };
+          toast.error(axiosErr.response?.data?.message || "Gagal menghapus template.");
         } finally {
           isDeletingRef.current = false;
           setIsDeleting(false);
@@ -237,7 +233,7 @@ export default function SchoolAssessmentTemplatesPage() {
               onChange={(e) => { setSelectedMajorFilter(e.target.value); setPage(1); }}
               options={[
                 { value: "", label: "Semua Jurusan" },
-                ...majorsList.map((m: any) => ({ value: m.id.toString(), label: `${m.name} (${m.code})` }))
+                ...majorsList.map((m: Major) => ({ value: m.id.toString(), label: `${m.name} (${m.code})` }))
               ]}
             />
           </div>
@@ -282,7 +278,7 @@ export default function SchoolAssessmentTemplatesPage() {
                 </TableCell>
               </TableRow>
             ) : (
-              templatesList.map((tpl: any) => (
+              templatesList.map((tpl: AssessmentTemplate) => (
                 <TableRow key={tpl.id}>
                   <TableCell className="font-bold text-zinc-900">
                     <div className="flex items-center gap-2">
@@ -349,7 +345,6 @@ export default function SchoolAssessmentTemplatesPage() {
       </div>
 
       {/* Alert Modal */}
-      <Toast isOpen={toast.open} title={toast.title} message={toast.msg} type={toast.type} onClose={() => setToast(prev => ({...prev, open: false}))} />
       <AlertModal
         isOpen={alertConfig.isOpen}
         onClose={closeAlert}

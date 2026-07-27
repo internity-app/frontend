@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { AuditLogsTableComponent } from "./_components/AuditLogsTableComponent";
+import { systemService } from "@/services";
 import { useDebounce } from "@/hooks/useDebounce";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
@@ -38,6 +40,8 @@ import AuditLogDetailModal from "./_components/AuditLogDetailModal";
 import LoginHistoryDetailModal from "./_components/LoginHistoryDetailModal";
 import AuditLogTable from "./_components/AuditLogTable";
 import LoginHistoryTable from "./_components/LoginHistoryTable";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { usePagination, useModalState } from "@/hooks";
 
 export default function AuditLogsPage() {
   const pathname = usePathname();
@@ -50,19 +54,18 @@ export default function AuditLogsPage() {
   // Tab State: "audit" atau "login"
   const [activeTab, setActiveTab] = useState<"audit" | "login">("audit");
 
-  // Pagination States
-  const [auditPage, setAuditPage] = useState(1);
-  const [loginPage, setLoginPage] = useState(1);
+  // Pagination States using custom usePagination hook
+  const { currentPage: auditPage, perPage, setPerPage, goToPage: setAuditPage, setPaginationMeta: setAuditPaginationMeta } = usePagination();
+  const { currentPage: loginPage, goToPage: setLoginPage, setPaginationMeta: setLoginPaginationMeta } = usePagination();
+
+  // Modal States using custom useModalState hook
+  const { isOpen: isAuditModalOpen, selectedData: selectedLog, setSelectedData: setSelectedLog, openView: openAuditModal, closeModal: closeAuditModal } = useModalState<AuditLog>();
+  const { isOpen: isLoginModalOpen, selectedData: selectedLoginHistory, setSelectedData: setSelectedLoginHistory, openView: openLoginModal, closeModal: closeLoginModal } = useModalState<LoginHistory>();
 
   // Filter States
   const [searchValue, setSearchValue] = useState("");
   const debouncedSearch = useDebounce(searchValue, 400);
   const [filterAction, setFilterAction] = useState("");
-  const [perPage, setPerPage] = useState(10);
-
-  // Detail Modal States
-  const [selectedLog, setSelectedLog] = useState<AuditLog | null>(null);
-  const [selectedLoginHistory, setSelectedLoginHistory] = useState<LoginHistory | null>(null);
 
   // Sinkronisasi judul header
   useEffect(() => {
@@ -102,21 +105,12 @@ export default function AuditLogsPage() {
       if (filterAction) {
         params.action = filterAction;
       }
-      const res = await api.get("/v1/system/audit-logs", { params });
-      setAuditQueryResult({
-        data: res.data.data || [],
-        pagination: {
-          current_page: res.data.current_page || 1,
-          last_page: res.data.last_page || 1,
-          total: res.data.total || 0,
-          per_page: res.data.per_page || 10,
-          from: res.data.from || 1,
-          to: res.data.to || res.data.total || 0
-        }
-      });
-    } catch (err: unknown) {
+      const res = await systemService.getAuditLogs(params);
+      const fetchedData = res.data?.data || [];
+      const meta = res.data?.meta || { current_page: auditPage, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
+      setAuditQueryResult({ data: fetchedData, pagination: meta });
+    } catch (err) {
       console.error(err);
-      toast.error(getErrorMessage(err));
     } finally {
       setIsAuditLoading(false);
     }

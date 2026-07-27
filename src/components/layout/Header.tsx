@@ -106,7 +106,7 @@ export default function Header({ onMenuToggle, title }: HeaderProps) {
       return "/dashboard/placements";
     }
     if (text.includes("jurusan") || text.includes("kelas") || text.includes("major")) {
-      return "/dashboard/major-class";
+      return "/dashboard/majors-classes";
     }
     return "/dashboard";
   };
@@ -376,7 +376,7 @@ export default function Header({ onMenuToggle, title }: HeaderProps) {
 
           <div className="space-y-0.5">
             <Link
-              href="/dashboard/pengaturan"
+              href="/dashboard/settings"
               onClick={() => setDropdownOpen(false)}
               className="flex items-center gap-2.5 rounded-md px-3 py-2 text-xs md:text-base font-medium text-zinc-700 hover:bg-zinc-50 hover:text-zinc-950 transition cursor-pointer"
             >

@@ -11,7 +11,7 @@ interface ChatWindowProps {
   activeRoomId: number | null;
   setActiveRoomId: (id: number | null) => void;
   activeRoom: ChatRoom | null;
-  activeRoomRecipient: any;
+  activeRoomRecipient: { id?: number; full_name?: string; role_type?: string | null } | null;
   isWsActive: boolean;
   isLoadingMessages: boolean;
   chronologicalMessages: ChatMessage[];

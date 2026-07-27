@@ -5,8 +5,10 @@ import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 
+import { InternshipPlacement } from "@/types";
+
 interface PlacementDetailModalProps {
-  placement: any;
+  placement: InternshipPlacement | null;
   onClose: () => void;
 }
 
@@ -35,11 +37,10 @@ export default function PlacementDetailModal({ placement, onClose }: PlacementDe
     }
   };
 
-  const getPlacementTypeLabel = (type: string) => {
+  const getPlacementTypeLabel = (type?: string | null) => {
     switch (type) {
-      case "Industry": return "Industri (Mitra DUDI)";
-      case "School": return "Internal Sekolah";
-      case "Entrepreneurship": return "Wirausaha Mandiri";
+      case "Industry": return "Industri (DUDI)";
+      case "Entrepreneurship": return "Wirausaha";
       default: return type || "-";
     }
   };
@@ -111,11 +112,11 @@ export default function PlacementDetailModal({ placement, onClose }: PlacementDe
           <div className="col-span-2 border-t border-zinc-100 pt-3 grid grid-cols-2 gap-3">
             <div>
               <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Guru Pembimbing</span>
-              <span className="font-semibold text-zinc-800">{placement.school_supervisor?.full_name || "-"}</span>
+              <span className="font-semibold text-zinc-800">{((placement.school_supervisor as Record<string, unknown> | null)?.full_name as string) ?? "-"}</span>
             </div>
             <div>
               <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Pembimbing Lapangan (DUDI)</span>
-              <span className="font-semibold text-zinc-800">{placement.company_supervisor?.full_name || "-"}</span>
+              <span className="font-semibold text-zinc-800">{((placement.company_supervisor as Record<string, unknown> | null)?.full_name as string) ?? "-"}</span>
             </div>
           </div>
 

@@ -6,20 +6,41 @@ import { useAuth } from "@/context/AuthContext";
 import { Loader2 } from "lucide-react";
 
 interface PermissionGateProps {
-  canAccess: boolean;
+  canAccess?: boolean;
+  permission?: string;
+  role?: string;
+  roleType?: string;
   redirectTo?: string;
   children: React.ReactNode;
 }
 
-export default function PermissionGate({ canAccess, redirectTo = "/dashboard", children }: PermissionGateProps) {
-  const { isLoading } = useAuth();
+export default function PermissionGate({
+  canAccess,
+  permission,
+  role,
+  roleType,
+  redirectTo = "/dashboard",
+  children,
+}: PermissionGateProps) {
+  const { isLoading, hasPermission, hasRole, hasRoleType } = useAuth();
   const router = useRouter();
 
+  // Determine access rights
+  let isAllowed = true;
+
+  if (canAccess !== undefined) {
+    isAllowed = canAccess;
+  } else {
+    if (permission && !hasPermission(permission)) isAllowed = false;
+    if (role && !hasRole(role)) isAllowed = false;
+    if (roleType && !hasRoleType(roleType)) isAllowed = false;
+  }
+
   useEffect(() => {
-    if (!isLoading && !canAccess) {
+    if (!isLoading && !isAllowed) {
       router.push(redirectTo);
     }
-  }, [isLoading, canAccess, redirectTo, router]);
+  }, [isLoading, isAllowed, redirectTo, router]);
 
   if (isLoading) {
     return (
@@ -30,7 +51,7 @@ export default function PermissionGate({ canAccess, redirectTo = "/dashboard", c
     );
   }
 
-  if (!canAccess) return null;
+  if (!isAllowed) return null;
 
   return <>{children}</>;
 }

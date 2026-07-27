@@ -11,6 +11,7 @@ import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { toast } from "@/lib/toast";
+import { Company } from "@/types";
 
 import { 
   HelpCircle, 
@@ -45,7 +46,7 @@ export default function CreateCompanyQuestionnairePage() {
   const canCreate = isSuperAdmin || hasPermission("company-questionnaires:create");
 
   // Companies (for Super Admin)
-  const [companiesList, setCompaniesList] = useState<any[]>([]);
+  const [companiesList, setCompaniesList] = useState<Company[]>([]);
   const isSubmittingRef = useRef(false);
 
 
@@ -98,7 +99,7 @@ export default function CreateCompanyQuestionnairePage() {
     setQuestions(prev => prev.filter((_, i) => i !== index));
   };
 
-  const handleQuestionChange = (index: number, field: keyof QuestionInput, value: any) => {
+  const handleQuestionChange = (index: number, field: keyof QuestionInput, value: unknown) => {
     setQuestions(prev => {
       const updated = [...prev];
       updated[index] = { ...updated[index], [field]: value };
@@ -189,10 +190,11 @@ export default function CreateCompanyQuestionnairePage() {
       await api.post("/v1/company/questionnaires", payload);
       sessionStorage.setItem("alert_message_success", `Formulir kuesioner '${title.trim()}' berhasil dibuat.`);
       router.push("/dashboard/company/questionnaires");
-    } catch (err: any) {
+    } catch (err: unknown) {
       isSubmittingRef.current = false;
       setIsSubmitting(false);
-      const errMsg = err?.response?.data?.message || err?.message || "Gagal membuat kuesioner.";
+      const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };
+      const errMsg = axiosErr?.response?.data?.message || axiosErr?.message || "Gagal membuat kuesioner.";
       toast.error(errMsg);
     }
   };
@@ -228,7 +230,7 @@ export default function CreateCompanyQuestionnairePage() {
                 onChange={(e) => setSelectedCompanyId(e.target.value)}
                 options={[
                   { value: "", label: "-- Pilih Perusahaan Mitra --" },
-                  ...companiesList.map((c: Record<string, any>) => ({
+                  ...companiesList.map((c: Company) => ({
                     value: c.id.toString(),
                     label: c.name
                   }))
@@ -316,7 +318,7 @@ export default function CreateCompanyQuestionnairePage() {
                     <Select
                       label="Tipe Jawaban"
                       value={q.type}
-                      onChange={(e) => handleQuestionChange(qIdx, "type", e.target.value as any)}
+                      onChange={(e) => handleQuestionChange(qIdx, "type", e.target.value as QuestionInput["type"])}
                       options={[
                         { value: "Essay", label: "Isian Bebas (Essay)" },
                         { value: "Options", label: "Pilihan Ganda (Options)" },

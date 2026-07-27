@@ -14,7 +14,11 @@ import Select from "@/components/ui/Select";
 import AlertModal from "@/components/ui/AlertModal";
 import Modal from "@/components/ui/Modal";
 import SearchInput from "@/components/ui/SearchInput";
-import { CompanyBranch, WorkSchedule, PaginatedMeta } from "@/types";
+import { ShiftsTableComponent } from "./_components/ShiftsTableComponent";
+import { companyService } from "@/services";
+import { WorkSchedule, CompanyBranch, PaginatedMeta } from "@/types";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { usePagination, useModalState } from "@/hooks";
 import { toast } from "@/lib/toast";
 
 
@@ -50,15 +54,14 @@ export default function CompanyShiftsPage() {
   // Branch filter state
   const [selectedBranchId, setSelectedBranchId] = useState<number | "">("");
 
-  // Pagination & Filter States
-  const [currentPage, setCurrentPage] = useState(1);
+  // Pagination & Filter States using custom usePagination hook
+  const { currentPage, perPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination({ initialPerPage: 15 });
   const [searchTerm, setSearchTerm] = useState("");
-  const [perPage, setPerPage] = useState(15);
   
   const debouncedSearch = useDebounce(searchTerm, 400);
 
-  // Detail Modal State
-  const [selectedShiftDetail, setSelectedShiftDetail] = useState<WorkSchedule | null>(null);
+  // Detail Modal State using custom useModalState hook
+  const { isOpen: isDetailOpen, selectedData: selectedShiftDetail, setSelectedData: setSelectedShiftDetail, openView: openShiftModal, closeModal: closeShiftModal } = useModalState<WorkSchedule>();
 
   // Reset to page 1 on search change
   useEffect(() => {
@@ -121,7 +124,7 @@ export default function CompanyShiftsPage() {
   const [branches, setBranches] = useState<CompanyBranch[]>([]);
   const [isBranchesLoading, setIsBranchesLoading] = useState(true);
 
-  const [shiftsResult, setShiftsResult] = useState<{ data: WorkSchedule[]; pagination: PaginatedMeta }>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 } });
+  const [shiftsResult, setShiftsResult] = useState<{ data: WorkSchedule[]; pagination: PaginatedMeta }>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE, from: 0, to: 0 } });
   const [isShiftsLoading, setIsShiftsLoading] = useState(true);
 
   // 1. Fetch branches
@@ -132,8 +135,8 @@ export default function CompanyShiftsPage() {
     const fetchBranches = async () => {
       try {
         setIsBranchesLoading(true);
-        const res = await api.get("/v1/company/branches", { params: { per_page: 10, company_id: companyId } });
-        const list = res.data?.data || res.data || [];
+        const res = await companyService.getBranches({ per_page: 10, company_id: companyId });
+        const list = res.data?.data || [];
         if (isMounted) {
           setBranches(list);
           if (list.length > 0 && selectedBranchId === "") {
@@ -151,20 +154,21 @@ export default function CompanyShiftsPage() {
     return () => { isMounted = false; };
   }, [companyId, authLoading]);
 
-  // 2. Fetch shifts
+  // 2. Fetch shifts paginated
   const fetchShifts = async () => {
-    if (authLoading || !selectedBranchId) return;
+    if (authLoading || !companyId) return;
     try {
       setIsShiftsLoading(true);
-      const params: Record<string, unknown> = { page: currentPage, company_branch_id: Number(selectedBranchId) };
+      const params: Record<string, unknown> = { page: currentPage, per_page: DEFAULT_PAGE_SIZE, company_id: companyId };
       if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
+      if (selectedBranchId) params.company_branch_id = selectedBranchId;
 
-      const res = await api.get("/v1/company/work-schedules", { params });
-      setShiftsResult({
-        data: res.data?.data?.data || res.data?.data || [],
-        pagination: res.data?.data?.meta || res.data?.meta || { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 }
-      });
-    } catch (err) {
+      const res = await companyService.getShifts(params);
+      const fetchedData = res.data?.data || [];
+      const meta = res.data?.meta || { current_page: currentPage, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
+      setShiftsResult({ data: fetchedData, pagination: meta });
+      setPaginationMeta(meta);
+    } catch (err: unknown) {
       console.error(err);
     } finally {
       setIsShiftsLoading(false);
@@ -200,7 +204,7 @@ export default function CompanyShiftsPage() {
         setIsDeleting(true);
         closeAlert();
         try {
-          await api.delete(`/v1/company/work-schedules/${targetShift.id}`);
+          await companyService.deleteShift(targetShift.id);
           toast.success(`Pola shift kerja '${targetShift.name}' berhasil dihapus.`);
           fetchShifts();
         } catch (err: unknown) {

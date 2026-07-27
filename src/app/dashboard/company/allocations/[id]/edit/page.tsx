@@ -10,7 +10,7 @@ import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { api } from "@/lib/api";
 import { ArrowLeft, Save, UserCheck, Calendar, ShieldAlert, MapPin, User, Clock, AlertCircle } from "lucide-react";
-import { Company, CompanyBranch, InternshipPlacement, WorkSchedule, User as UserType } from "@/types";
+import { Company, CompanyBranch, InternshipPlacement, WorkSchedule, User as UserType, Role } from "@/types";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
 
@@ -308,8 +308,8 @@ export default function EditAllocationPage() {
                 { value: "", label: !branchId ? "-- Pilih kantor cabang terlebih dahulu --" : "-- Pilih Pembimbing Lapangan --" }, 
                 ...supervisors
                   .filter((s: UserType) => {
-                    const hasRole = s.roles?.some((r: any) => r.name === "Pembimbing Perusahaan");
-                    const belongsToBranch = !branchId || s.company_branches?.some((b: any) => String(b.id) === String(branchId));
+                    const hasRole = s.roles?.some((r: Role | string) => typeof r === "string" ? r === "Pembimbing Perusahaan" : r.name === "Pembimbing Perusahaan");
+                    const belongsToBranch = !branchId || s.company_branches?.some((b: CompanyBranch | Record<string, unknown>) => String(b.id) === String(branchId));
                     return hasRole && belongsToBranch;
                   })
                   .map((s: UserType) => ({ value: String(s.id), label: `${s.full_name} (${s.position || "Staff"})` }))

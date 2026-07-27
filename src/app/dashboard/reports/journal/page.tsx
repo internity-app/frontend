@@ -26,14 +26,17 @@ import PageHeader from "@/components/ui/PageHeader";
 import { api } from "@/lib/api";
 import { useDebounce } from "@/hooks/useDebounce";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { handleAsyncExport } from "@/lib/exportUtils";
 import Button from "@/components/ui/Button";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Badge from "@/components/ui/Badge";
 import SearchInput from "@/components/ui/SearchInput";
-import Toast from "@/components/ui/Toast";
+import { toast } from "@/lib/toast";
+import { JournalReportTableComponent } from "./_components/JournalReportTableComponent";
+import { journalService, academicService, companyService } from "@/services";
+import { Major, ClassModel, Company, PaginatedMeta, DailyReport } from "@/types";
+import { usePagination } from "@/hooks";
 
 export default function JournalReportPage() {
   const pathname = usePathname();
@@ -51,19 +54,12 @@ export default function JournalReportPage() {
   const [selectedStatus, setSelectedStatus] = useState("");
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 300);
-  const [page, setPage] = useState(1);
+  
+  // Pagination State using custom usePagination hook
+  const { currentPage: page, perPage, setPaginationMeta, goToPage: setPage } = usePagination();
   const [fetchError, setFetchError] = useState<string | null>(null);
 
-  // Toast notifications state
-  const [toast, setToast] = useState({ 
-    open: false, 
-    title: "", 
-    msg: "", 
-    type: "success" as "success" | "info" | "error" 
-  });
-
   const isSuperAdmin = hasRole("Super Admin");
-  // Determine role type from profile to select the correct endpoint & permission
   const isCompanyType = user?.profile?.type === "Mitra Perusahaan";
   const isCompanyUser = isCompanyType;
 
@@ -77,24 +73,19 @@ export default function JournalReportPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
-    setToast({ open: true, title, msg, type });
-  };
-
-
   // ==========================================
   //  MANUAL FETCHING STATE
   // ==========================================
-  const [allMajors, setAllMajors] = useState<any[]>([]);
+  const [allMajors, setAllMajors] = useState<Major[]>([]);
   const [isMajorsLoading, setIsMajorsLoading] = useState(true);
 
-  const [allClasses, setAllClasses] = useState<any[]>([]);
+  const [allClasses, setAllClasses] = useState<ClassModel[]>([]);
   const [isClassesLoading, setIsClassesLoading] = useState(true);
 
-  const [allCompanies, setAllCompanies] = useState<any[]>([]);
+  const [allCompanies, setAllCompanies] = useState<Company[]>([]);
   const [isCompaniesLoading, setIsCompaniesLoading] = useState(true);
 
-  const [reportResult, setReportResult] = useState<any>({ data: [], meta: { current_page: 1, last_page: 1, total: 0 } });
+  const [reportResult, setReportResult] = useState<{ data: Record<string, unknown>[]; meta: PaginatedMeta }>({ data: [], meta: { current_page: 1, last_page: 1, total: 0, per_page: 10 } });
   const [isReportLoading, setIsReportLoading] = useState(true);
 
   // 1. Fetch static data (Majors, Classes, Companies)
@@ -109,16 +100,16 @@ export default function JournalReportPage() {
         setIsCompaniesLoading(true);
 
         const [majorsRes, classesRes, companiesRes] = await Promise.all([
-          api.get("/v1/school/majors", { params: { per_page: 10 } }),
-          api.get("/v1/school/classes", { params: { per_page: 10 } }),
-          api.get("/v1/school/companies", { params: { per_page: 10 } })
+          academicService.getMajors({ per_page: 10 }),
+          academicService.getClasses({ per_page: 10 }),
+          companyService.getCompanies({ per_page: 10 })
         ]);
 
         if (!isMounted) return;
 
-        setAllMajors(majorsRes.data?.data?.data || majorsRes.data?.data || []);
-        setAllClasses(classesRes.data?.data?.data || classesRes.data?.data || []);
-        setAllCompanies(companiesRes.data?.data?.data || companiesRes.data?.data || []);
+        setAllMajors(majorsRes.data?.data || []);
+        setAllClasses(classesRes.data?.data || []);
+        setAllCompanies(companiesRes.data?.data || []);
       } catch (err) {
         console.error(err);
       } finally {
@@ -134,11 +125,10 @@ export default function JournalReportPage() {
     return () => { isMounted = false; };
   }, [authLoading]);
 
-
   // Filter classes based on selected major
   const filteredClassesList = useMemo(() => {
     if (!selectedMajorId) return allClasses;
-    return allClasses.filter((c: any) => String(c.major?.id) === selectedMajorId);
+    return allClasses.filter((c: ClassModel) => String(c.major?.id) === selectedMajorId);
   }, [allClasses, selectedMajorId]);
 
   // 2. Fetch Daily Report List
@@ -157,26 +147,18 @@ export default function JournalReportPage() {
       if (selectedCompanyId) params.company_id = selectedCompanyId;
       if (selectedStatus) params.report_status = selectedStatus;
       if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
-      const endpoint = isCompanyType ? "/v1/company/reports/daily-reports" : "/v1/school/reports/daily-reports";
-      const res = await api.get(endpoint, { params });
-      const resObj = res.data?.data || res.data || {};
-      const data = Array.isArray(resObj) 
-        ? resObj 
-        : (Array.isArray(resObj.data) ? resObj.data : []);
 
-      const meta = {
-        current_page: resObj.current_page || resObj.meta?.current_page || 1,
-        last_page: resObj.last_page || resObj.meta?.last_page || 1,
-        total: typeof resObj.total === "number" ? resObj.total : (resObj.meta?.total || data.length || 0),
-        per_page: resObj.per_page || resObj.meta?.per_page || 15
-      };
+      const res = await journalService.getJournalReport(params);
+      const fetchedData = res.data?.data || [];
+      const meta = res.data?.meta || { current_page: page, last_page: 1, total: fetchedData.length, per_page: 15, from: 1, to: fetchedData.length };
 
-      setReportResult({ data, meta });
-    } catch (err: any) {
+      setReportResult({ data: fetchedData as unknown as Record<string, unknown>[], meta });
+    } catch (err: unknown) {
       console.error("Gagal mengambil rekap jurnal harian:", err);
-      const errMsg = err?.response?.data?.message || err?.message || "Terjadi kesalahan pada server (HTTP 500).";
+      const axiosErr = err as { response?: { data?: { message?: string } }, message?: string };
+      const errMsg = axiosErr.response?.data?.message || axiosErr.message || "Terjadi kesalahan pada server (HTTP 500).";
       setFetchError(`Gagal mengambil data laporan: ${errMsg}`);
-      setReportResult({ data: [], meta: { current_page: 1, last_page: 1, total: 0 } });
+      setReportResult({ data: [], meta: { current_page: 1, last_page: 1, total: 0, per_page: 10 } });
     } finally {
       setIsReportLoading(false);
     }
@@ -192,9 +174,9 @@ export default function JournalReportPage() {
   const reports = useMemo(() => {
     let list = rawReports;
     if (selectedCompanyId) {
-      list = list.filter((item: any) => {
-        const placement = item.internship_placement || item.placement || {};
-        const cId = placement.company_id || placement.company?.id || item.company?.id;
+      list = list.filter((item: Record<string, unknown>) => {
+        const placement = (item.internship_placement || item.placement || {}) as Record<string, unknown>;
+        const cId = placement.company_id || (placement.company as Record<string, unknown>)?.id || (item.company as Record<string, unknown>)?.id;
         return String(cId) === selectedCompanyId;
       });
     }
@@ -217,7 +199,9 @@ export default function JournalReportPage() {
   const handleExportJournalBackend = async (format: "excel" | "pdf") => {
     try {
       setIsExportingFormat(format);
-      const params: Record<string, any> = { format };
+      toast.info(`Status ekspor ${format.toUpperCase()} sedang diproses...`);
+      
+      const params: Record<string, unknown> = { format };
       if (startDate) params.start_date = startDate;
       if (endDate) params.end_date = endDate;
       if (selectedClassId) params.class_id = selectedClassId;
@@ -225,19 +209,22 @@ export default function JournalReportPage() {
       if (selectedStatus) params.report_status = selectedStatus;
       if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
 
-      const endpoint = isCompanyUser ? "/v1/company/reports/daily-reports/export" : "/v1/school/reports/daily-reports/export";
-      const response = await api.get(endpoint, { params });
-      const downloadUrl = await handleAsyncExport(response, {
-        onStatusChange: (status) => {
-          showToast("Proses Ekspor", `Status ekspor ${format.toUpperCase()}: ${status}...`, "info");
-        }
-      });
+      const response = await journalService.getJournalReport(params);
+      
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `Rekap_Jurnal_${new Date().toISOString().split("T")[0]}.${format === "excel" ? "xlsx" : "pdf"}`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
 
-      window.open(downloadUrl, "_blank");
-      showToast("Ekspor Berhasil", `Berkas rekapitulasi jurnal harian (${format.toUpperCase()}) berhasil diunduh.`, "success");
-    } catch (err: any) {
+      toast.success(`Berkas rekapitulasi jurnal harian (${format.toUpperCase()}) berhasil diunduh.`);
+    } catch (err: unknown) {
       console.error(err);
-      showToast("Ekspor Gagal", err?.message || "Gagal mengekspor data rekapitulasi jurnal harian.", "error");
+      const axiosErr = err as { response?: { data?: { message?: string } }, message?: string };
+      toast.error(axiosErr.response?.data?.message || axiosErr.message || "Gagal mengekspor data rekapitulasi jurnal harian.");
     } finally {
       setIsExportingFormat(null);
     }
@@ -248,15 +235,6 @@ export default function JournalReportPage() {
   return (
     <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, open: false }))}
-        duration={2000}
-      />
-
       {/* CSS print overrides to format full print screen nicely */}
       <style jsx global>{`
         @media print {
@@ -345,7 +323,6 @@ export default function JournalReportPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {/* Rentang Tanggal Mulai */}
           <div>
             <Input
               label="Tanggal Awal"
@@ -354,8 +331,6 @@ export default function JournalReportPage() {
               onChange={(e) => setStartDate(e.target.value)}
             />
           </div>
-
-          {/* Rentang Tanggal Akhir */}
           <div>
             <Input
               label="Tanggal Akhir"
@@ -364,24 +339,20 @@ export default function JournalReportPage() {
               onChange={(e) => setEndDate(e.target.value)}
             />
           </div>
-
-          {/* Filter Jurusan */}
           <div>
             <Select
               label="Kompetensi Keahlian (Jurusan)"
               value={selectedMajorId}
               onChange={(e) => {
                 setSelectedMajorId(e.target.value);
-                setSelectedClassId(""); // Reset class
+                setSelectedClassId("");
               }}
               options={[
                 { value: "", label: "Semua Jurusan" },
-                ...allMajors.map((m: any) => ({ value: m.id.toString(), label: m.name }))
+                ...allMajors.map((m: Major) => ({ value: String(m.id), label: m.name }))
               ]}
             />
           </div>
-
-          {/* Filter Kelas */}
           <div>
             <Select
               label="Rombel Kelas"
@@ -389,14 +360,13 @@ export default function JournalReportPage() {
               onChange={(e) => setSelectedClassId(e.target.value)}
               options={[
                 { value: "", label: "Semua Kelas" },
-                ...filteredClassesList.map((c: any) => ({ value: c.id.toString(), label: c.name }))
+                ...filteredClassesList.map((c: ClassModel) => ({ value: String(c.id), label: c.name }))
               ]}
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 pt-2">
-          {/* Filter Perusahaan */}
           <div>
             <Select
               label="Perusahaan Mitra DUDI"
@@ -404,14 +374,10 @@ export default function JournalReportPage() {
               onChange={(e) => setSelectedCompanyId(e.target.value)}
               options={[
                 { value: "", label: "Semua Perusahaan" },
-                ...allCompanies.map((c: any) => ({ value: c.id.toString(), label: c.name }))
+                ...allCompanies.map((c: Company) => ({ value: String(c.id), label: c.name }))
               ]}
             />
           </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 pt-2">
-          {/* Status Jurnal */}
           <Select
             label="Status Verifikasi Jurnal"
             id="filter_status"
@@ -425,20 +391,18 @@ export default function JournalReportPage() {
               { value: "Rejected", label: "Ditolak" }
             ]}
           />
-
-          {/* Input Pencarian */}
-          <div className="space-y-1.5">
+        </div>
+        
+        <div className="space-y-1.5">
             <label className="text-sm font-bold text-zinc-700">Nama Siswa / Deskripsi Pekerjaan</label>
             <SearchInput
               placeholder="Cari berdasarkan kata kunci..."
               value={search}
               onChange={setSearch}
             />
-          </div>
         </div>
       </div>
 
-      {/* Reports Print Header (Visible only when printing) */}
       <div className="hidden print:block text-center space-y-2 pb-6 border-b border-zinc-200">
         <h1 className="text-xl font-bold uppercase tracking-tight">LAPORAN REKAPITULASI JURNAL HARIAN SISWA PKL</h1>
         <p className="text-sm text-zinc-600 font-semibold">
@@ -446,7 +410,6 @@ export default function JournalReportPage() {
         </p>
       </div>
 
-      {/* Main Table Card */}
       <div className="bg-white border border-zinc-200 rounded-lg shadow-sm overflow-hidden print-full-width relative">
         {isReportLoading && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[1px] transition-all">
@@ -466,31 +429,34 @@ export default function JournalReportPage() {
               </TableRow>
             </TableHeader>
             <TableBody className="divide-y divide-zinc-200">
-              {reports.map((item: any, index: number) => {
-                const placement = item.internship_placement || item.placement || {};
-                const studentName = placement.student?.user?.full_name || item.student?.user?.full_name || "-";
-                const className = placement.student?.class?.name || item.student?.class?.name || "-";
-                const companyName = placement.company?.name || item.company?.name || "-";
+              {reports.map((item: Record<string, unknown>, index: number) => {
+                const placement = (item.internship_placement || item.placement || {}) as Record<string, unknown>;
+                const student = (placement.student || item.student || {}) as Record<string, unknown>;
+                const userObj = (student.user || {}) as Record<string, unknown>;
+                const studentName = (userObj.full_name as string) || (student.full_name as string) || "-";
+                const classObj = (student.class || {}) as Record<string, unknown>;
+                const className = (classObj.name as string) || "-";
+                const companyObj = (placement.company || item.company || {}) as Record<string, unknown>;
+                const companyName = (companyObj.name as string) || "-";
                 
                 const formattedDate = item.report_date 
-                  ? new Date(item.report_date).toLocaleDateString("id-ID", {
+                  ? new Date(item.report_date as string).toLocaleDateString("id-ID", {
                       day: "numeric",
                       month: "long",
                       year: "numeric"
                     })
                   : "-";
 
-                // Format status
-                const statusConfig: any = {
+                const statusConfig: Record<string, { label: string; variant: "warning" | "success" | "neutral" | "danger" }> = {
                   Submitted: { label: "Pending", variant: "warning" },
                   Approved: { label: "Disetujui", variant: "success" },
                   Revision: { label: "Revisi", variant: "neutral" },
                   Rejected: { label: "Ditolak", variant: "danger" }
                 };
-                const statusMeta = statusConfig[item.report_status] || { label: item.report_status || "-", variant: "neutral" };
+                const statusMeta = statusConfig[item.report_status as string] || { label: (item.report_status as string) || "-", variant: "neutral" };
 
                 return (
-                  <TableRow key={item.id} className="hover:bg-zinc-50/50 transition">
+                  <TableRow key={item.id ? String(item.id) : index} className="hover:bg-zinc-50/50 transition">
                     <TableCell className="px-5 py-4 text-sm font-semibold">{((page - 1) * 15) + index + 1}</TableCell>
                     <TableCell className="px-5 py-4">
                       <div className="space-y-0.5">
@@ -509,7 +475,7 @@ export default function JournalReportPage() {
                       {formattedDate}
                     </TableCell>
                     <TableCell className="px-5 py-4 text-sm text-zinc-700 leading-relaxed max-w-sm whitespace-pre-wrap font-medium">
-                      {item.work_description || "-"}
+                      {(item.work_description as string) || (item.activity_summary as string) || "-"}
                     </TableCell>
                     <TableCell className="px-5 py-4 text-center">
                       <Badge variant={statusMeta.variant}>

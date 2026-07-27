@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useMemo, useRef } from "react";
 import { api } from "@/lib/api";
+import { placementService, academicService, companyService } from "@/services";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
@@ -9,20 +10,24 @@ import { useDebounce } from "@/hooks/useDebounce";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
-import Toast from "@/components/ui/Toast";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 import Badge from "@/components/ui/Badge";
+import { toast } from "@/lib/toast";
 import PlacementDetailModal from "./_components/PlacementDetailModal";
+import { PlacementsTableComponent } from "./_components/PlacementsTableComponent";
+import { InternshipPlacement, Company, InternshipPeriod, PaginatedMeta } from "@/types";
+import { DEFAULT_PAGE_SIZE, PLACEMENT_STATUS_VARIANTS } from "@/constants";
+import { usePagination, useModalState } from "@/hooks";
 import { 
   Table, 
   TableHeader, 
   TableBody, 
   TableRow, 
   TableHead, 
-  TableCell, 
-  TablePagination 
+  TableCell,
+  TablePagination
 } from "@/components/ui/Table";
 import { 
   MapPin, 
@@ -31,14 +36,10 @@ import {
   Edit2, 
   Trash2, 
   Info,
-  Calendar,
-  Building2,
-  CheckCircle,
   Eye,
-  X,
-  ShieldAlert,
   Download,
-  Loader2
+  Loader2,
+  CheckCircle2
 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 
@@ -49,38 +50,29 @@ export default function PlacementsPage() {
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
-  // Pagination & Filter States
-  const [currentPage, setCurrentPage] = useState(1);
+  // Pagination & Filter States using custom usePagination hook
+  const { currentPage, perPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination();
   const [searchTerm, setSearchTerm] = useState("");
   const [filterPeriod, setFilterPeriod] = useState("");
   const [filterCompany, setFilterCompany] = useState("");
   const [filterSupervisor, setFilterSupervisor] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
-  const [perPage, setPerPage] = useState(10);
   const [isExporting, setIsExporting] = useState(false);
   
   const debouncedSearch = useDebounce(searchTerm, 400);
 
-  // Detail Modal State
-  const [selectedPlacementDetail, setSelectedPlacementDetail] = useState<any>(null);
+  // Detail Modal State using custom useModalState hook
+  const { isOpen: isDetailOpen, selectedData: selectedPlacementDetail, setSelectedData: setSelectedPlacementDetail, openView: openDetailModal, closeModal: closeDetailModal } = useModalState<InternshipPlacement>();
 
-  // Reset to page 1 on search or filter change
   useEffect(() => {
     setCurrentPage(1);
   }, [debouncedSearch, filterPeriod, filterCompany, filterSupervisor, filterStatus]);
 
-  const [toast, setToast] = useState({ 
-    open: false, 
-    title: "", 
-    msg: "", 
-    type: "success" as "success" | "info" | "error" 
-  });
-
-  const [alertConfig, setAlertConfig] = useState<any>({
+  const [alertConfig, setAlertConfig] = useState({
     isOpen: false,
     title: "",
     message: "",
-    type: "error",
+    type: "error" as "error" | "warning" | "success",
     showCancel: false,
     onConfirm: () => {}
   });
@@ -90,59 +82,38 @@ export default function PlacementsPage() {
   const canUpdate = hasRole("Super Admin") || hasPermission("placements:update");
   const canDelete = hasRole("Super Admin") || hasPermission("placements:delete");
 
-  // Sync title
   useEffect(() => {
     setHeaderTitle("Penempatan & Plotting Siswa");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const msg = sessionStorage.getItem("alert_message_success");
-      if (msg) {
-        showToast("Berhasil", msg, "success");
-        sessionStorage.removeItem("alert_message_success");
-      }
-    }
-  }, []);
-
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "success") => {
-    setToast({ open: true, title, msg, type });
-  };
-
   const closeAlert = () => {
-    setAlertConfig((prev: any) => ({ ...prev, isOpen: false }));
+    setAlertConfig(prev => ({ ...prev, isOpen: false }));
   };
 
-  // ==========================================
-  //  MANUAL FETCHING STATE
-  // ==========================================
-  const [allPeriods, setAllPeriods] = useState<any[]>([]);
-  const [allCompanies, setAllCompanies] = useState<any[]>([]);
-  const [allSupervisors, setAllSupervisors] = useState<any[]>([]);
-  const [profileStudentsData, setProfileStudentsData] = useState<any[]>([]);
-  const [placementsResult, setPlacementsResult] = useState<any>({
+  const [allPeriods, setAllPeriods] = useState<InternshipPeriod[]>([]);
+  const [allCompanies, setAllCompanies] = useState<Company[]>([]);
+  const [allSupervisors, setAllSupervisors] = useState<Record<string, unknown>[]>([]);
+  const [placementsResult, setPlacementsResult] = useState<{ data: InternshipPlacement[]; pagination: PaginatedMeta }>({
     data: [],
-    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 }
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE }
   });
   const [isPlacementsLoading, setIsPlacementsLoading] = useState(true);
 
-  // Fetch metadata on mount
   useEffect(() => {
     if (authLoading) return;
     let isMounted = true;
     const fetchMetadata = async () => {
       try {
         const [periodsRes, companiesRes, supervisorsRes] = await Promise.all([
-          api.get("/v1/school/internship-periods", { params: { per_page: 10 } }),
-          api.get("/v1/school/companies", { params: { per_page: 10 } }),
-          api.get("/v1/school/supervisors", { params: { per_page: 10 } })
+          academicService.getInternshipPeriods({ per_page: 10 }),
+          companyService.getCompanies({ per_page: 10 }),
+          companyService.getStaffs({ per_page: 10 })
         ]);
         if (!isMounted) return;
         setAllPeriods(periodsRes.data?.data || []);
         setAllCompanies(companiesRes.data?.data || []);
-        setAllSupervisors(supervisorsRes.data?.data?.data || supervisorsRes.data?.data || []);
+        setAllSupervisors((supervisorsRes.data?.data || []) as unknown as Record<string, unknown>[]);
 
       } catch (err) {
         console.error("Gagal mengambil metadata:", err);
@@ -175,16 +146,11 @@ export default function PlacementsPage() {
         params.status = filterStatus;
       }
 
-      const res = await api.get("/v1/school/placements", { params });
-      setPlacementsResult({
-        data: res.data?.data || [],
-        pagination: {
-          current_page: res.data?.current_page || 1,
-          last_page: res.data?.last_page || 1,
-          total: res.data?.total || 0,
-          per_page: res.data?.per_page || perPage
-        }
-      });
+      const res = await placementService.getPlacements(params);
+      const fetchedData = res.data?.data || [];
+      const meta = res.data?.meta || { current_page: currentPage, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
+      setPlacementsResult({ data: fetchedData, pagination: meta });
+      setPaginationMeta(meta);
     } catch (err) {
       console.error("Gagal mengambil penempatan:", err);
     } finally {
@@ -198,7 +164,6 @@ export default function PlacementsPage() {
 
   const placementsList = placementsResult.data;
   const pagination = placementsResult.pagination;
-
   const filteredPlacementsList = placementsList;
 
   const handleEditPlacement = (id: number) => {
@@ -208,7 +173,7 @@ export default function PlacementsPage() {
   const [isDeleting, setIsDeleting] = useState(false);
   const isDeletingRef = useRef(false);
 
-  const handleDeletePlacement = (targetPlacement: any) => {
+  const handleDeletePlacement = (targetPlacement: InternshipPlacement) => {
     setAlertConfig({
       isOpen: true,
       title: "Hapus Penempatan Siswa",
@@ -220,13 +185,14 @@ export default function PlacementsPage() {
         isDeletingRef.current = true;
         setIsDeleting(true);
         try {
-          await api.delete(`/v1/school/placements/${targetPlacement.id}`);
-          showToast("Berhasil", "Plotting penempatan siswa berhasil dihapus.", "success");
+          await placementService.deletePlacement(targetPlacement.id);
+          toast.success("Plotting penempatan siswa berhasil dihapus.");
           fetchPlacements();
-        } catch (err: any) {
+        } catch (err: unknown) {
           console.error("Failed to delete placement:", err);
-          const errorMsg = err.response?.data?.message || "Gagal menghapus penempatan siswa.";
-          showToast("Gagal", errorMsg, "error");
+          const axiosErr = err as { response?: { data?: { message?: string } } };
+          const errorMsg = axiosErr.response?.data?.message || "Gagal menghapus penempatan siswa.";
+          toast.error(errorMsg);
         } finally {
           isDeletingRef.current = false;
           setIsDeleting(false);
@@ -236,16 +202,7 @@ export default function PlacementsPage() {
     });
   };
 
-  // Count active placements
-  const activeCount = placementsList.filter((p: any) => p.status === "Active").length;
-
-  const getStatusBadge = (status: string) => {
-    if (status === "Active") return "bg-emerald-100/60 text-emerald-800 border-emerald-200";
-    if (status === "Pending") return "bg-amber-100/60 text-amber-800 border-amber-200";
-    if (status === "Draft") return "bg-blue-100/60 text-blue-800 border-blue-200";
-    if (status === "Completed") return "bg-zinc-100 text-zinc-800 border-zinc-200";
-    return "bg-red-100/60 text-red-800 border-red-200";
-  };
+  const activeCount = placementsList.filter((p: InternshipPlacement) => p.status === "Active").length;
 
   const translateStatus = (status: string) => {
     if (status === "Active") return "Aktif";
@@ -257,25 +214,16 @@ export default function PlacementsPage() {
     return status;
   };
 
-  const getPlacementTypeLabel = (type: string) => {
+  const getPlacementTypeLabel = (type?: string | null) => {
     if (type === "Industry") return "Industri";
     if (type === "Entrepreneurship") return "Wirausaha";
-    return type;
+    return type || "-";
   };
 
   return (
     <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
       
-      <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast(prev => ({ ...prev, open: false }))}
-        duration={2000}
-      />
-
       <AlertModal
         isOpen={alertConfig.isOpen}
         title={alertConfig.title}
@@ -284,6 +232,11 @@ export default function PlacementsPage() {
         showCancel={alertConfig.showCancel}
         onConfirm={alertConfig.onConfirm}
         onClose={closeAlert}
+      />
+
+      <PlacementDetailModal
+        placement={selectedPlacementDetail}
+        onClose={() => setSelectedPlacementDetail(null)}
       />
 
       <PageHeader
@@ -298,15 +251,12 @@ export default function PlacementsPage() {
               onClick={async () => {
                 try {
                   setIsExporting(true);
-                  const params: Record<string, any> = { format: "excel" };
+                  const params: Record<string, unknown> = { format: "excel" };
                   if (filterCompany) params.company_id = filterCompany;
                   if (filterStatus) params.status = filterStatus;
                   if (searchTerm.trim()) params.search = searchTerm.trim();
 
-                  const response = await api.get("/v1/school/reports/placements/export", {
-                    params,
-                    responseType: "blob",
-                  });
+                  const response = await placementService.getPlacementsReport(params);
 
                   const blob = new Blob([response.data], {
                     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -320,10 +270,11 @@ export default function PlacementsPage() {
                   link.remove();
                   window.URL.revokeObjectURL(url);
 
-                  showToast("Berhasil", "Data penempatan magang berhasil diekspor ke Excel.", "success");
-                } catch (err: any) {
+                  toast.success("Data penempatan magang berhasil diekspor ke Excel.");
+                } catch (err: unknown) {
                   console.error(err);
-                  showToast("Gagal", err?.response?.data?.message || "Gagal mengekspor data penempatan.", "error");
+                  const axiosErr = err as { response?: { data?: { message?: string } } };
+                  toast.error(axiosErr.response?.data?.message || "Gagal mengekspor data penempatan.");
                 } finally {
                   setIsExporting(false);
                 }
@@ -340,15 +291,12 @@ export default function PlacementsPage() {
               onClick={async () => {
                 try {
                   setIsExporting(true);
-                  const params: Record<string, any> = { format: "pdf" };
+                  const params: Record<string, unknown> = { format: "pdf" };
                   if (filterCompany) params.company_id = filterCompany;
                   if (filterStatus) params.status = filterStatus;
                   if (searchTerm.trim()) params.search = searchTerm.trim();
 
-                  const response = await api.get("/v1/school/reports/placements/export", {
-                    params,
-                    responseType: "blob",
-                  });
+                  const response = await placementService.getPlacementsReport(params);
 
                   const blob = new Blob([response.data], { type: "application/pdf" });
                   const url = window.URL.createObjectURL(blob);
@@ -360,10 +308,11 @@ export default function PlacementsPage() {
                   link.remove();
                   window.URL.revokeObjectURL(url);
 
-                  showToast("Berhasil", "Data penempatan magang berhasil diekspor ke PDF.", "success");
-                } catch (err: any) {
+                  toast.success("Data penempatan magang berhasil diekspor ke PDF.");
+                } catch (err: unknown) {
                   console.error(err);
-                  showToast("Gagal", err?.response?.data?.message || "Gagal mengekspor PDF.", "error");
+                  const axiosErr = err as { response?: { data?: { message?: string } } };
+                  toast.error(axiosErr.response?.data?.message || "Gagal mengekspor PDF.");
                 } finally {
                   setIsExporting(false);
                 }
@@ -389,7 +338,6 @@ export default function PlacementsPage() {
         }
       />
 
-      {/* Grid Statistik */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <StatCard
           title="Total Penempatan Siswa"
@@ -399,11 +347,10 @@ export default function PlacementsPage() {
         <StatCard
           title="Siswa Status Aktif"
           value={activeCount}
-          icon={CheckCircle}
+          icon={CheckCircle2}
         />
       </div>
 
-      {/* Filter & Pencarian */}
       <div className="bg-white border border-zinc-200 p-4 rounded-lg shadow-sm space-y-3">
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 md:grid-cols-5">
           
@@ -421,18 +368,19 @@ export default function PlacementsPage() {
               onChange={(e) => setFilterPeriod(e.target.value)}
               options={[
                 { value: "", label: "Semua Periode PKL" },
-                ...allPeriods.map((p: any) => ({ value: p.id.toString(), label: p.name }))
+                ...allPeriods.map((p: InternshipPeriod) => ({ value: String(p.id), label: p.name }))
               ]}
             />
           </div>
 
           <div>
             <Select
+              label="Mitra Industri (Perusahaan)"
               value={filterCompany}
               onChange={(e) => setFilterCompany(e.target.value)}
               options={[
-                { value: "", label: "Semua Perusahaan" },
-                ...allCompanies.map((c: any) => ({ value: c.id.toString(), label: c.name }))
+                { value: "", label: "Semua Perusahaan Mitra" },
+                ...allCompanies.map((c: Company) => ({ value: String(c.id), label: c.name }))
               ]}
             />
           </div>
@@ -463,9 +411,9 @@ export default function PlacementsPage() {
                 onChange={(e) => setFilterSupervisor(e.target.value)}
                 options={[
                   { value: "", label: "Semua Guru Pembimbing" },
-                  ...allSupervisors.map((s: any) => ({
-                    value: s.id.toString(),
-                    label: s.full_name || s.user?.full_name || s.employee_number || "Guru"
+                  ...allSupervisors.map((s: Record<string, unknown>) => ({
+                    value: String(s.id),
+                    label: (s.full_name as string) || ((s.user as Record<string, unknown>)?.full_name as string) || "Guru"
                   }))
                 ]}
               />
@@ -523,7 +471,7 @@ export default function PlacementsPage() {
                   </TableCell>
                 </TableRow>
               ) : (
-                filteredPlacementsList.map((p: any, index: number) => {
+                filteredPlacementsList.map((p: InternshipPlacement, index: number) => {
                   const rowNumber = index + 1 + (pagination.current_page - 1) * pagination.per_page;
 
                   const formatDate = (dateStr?: string) => {
@@ -567,7 +515,7 @@ export default function PlacementsPage() {
                       </TableCell>
 
                       <TableCell className="font-semibold text-zinc-800">
-                        {p.school_supervisor?.full_name || p.school_supervisor?.employee_number || "-"}
+                        {((p.school_supervisor as Record<string, unknown> | null)?.full_name as string) ?? ((p.school_supervisor as Record<string, unknown> | null)?.employee_number as string) ?? "-"}
                       </TableCell>
 
                       <TableCell className="font-semibold text-zinc-800 text-sm">
@@ -616,7 +564,7 @@ export default function PlacementsPage() {
                             <Button
                               variant="danger"
                               size="icon-sm"
-                              onClick={() => handleDeletePlacement(p.id)}
+                              onClick={() => handleDeletePlacement(p)}
                               title="Hapus Penempatan"
                               aria-label={`Hapus penempatan ${p.student?.user?.full_name || p.student?.full_name || "Siswa"}`}
                             >

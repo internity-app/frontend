@@ -8,7 +8,6 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Megaphone, Save, RefreshCw, FileText } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import Toast from "@/components/ui/Toast";
 import Select from "@/components/ui/Select";
 import RadioGroup from "@/components/ui/RadioGroup";
 import Checkbox from "@/components/ui/Checkbox";
@@ -116,13 +115,13 @@ export default function EditAnnouncementPage() {
   useEffect(() => {
     if (targetAnnouncement && allMajors.length > 0) {
       // 1. Sync Title (and determine vacancy type if prefixed with [LOWONGAN])
-      const rawTitle = targetAnnouncement.title || "";
+      const rawTitle = targetAnnouncement.title ?? "";
       setTitle(rawTitle.replace(/^\[LOWONGAN\]\s*/i, ""));
       
       const isVac = (targetAnnouncement.type === "vacancy") ||
                     rawTitle.toUpperCase().includes("[LOWONGAN]") || 
                     rawTitle.toUpperCase().includes("LOWONGAN") ||
-                    (targetAnnouncement.content || "").toLowerCase().includes("lowongan");
+                    (targetAnnouncement.content ?? "").toLowerCase().includes("lowongan");
       setContentType(isVac ? "vacancy" : "announcement");
 
       // 2. Target Scope
@@ -135,7 +134,7 @@ export default function EditAnnouncementPage() {
       }
 
       // 3. Sync Content
-      let rawContent = targetAnnouncement.content || "";
+      let rawContent = targetAnnouncement.content ?? "";
       const targetRegex = /\n\nTarget Jurusan: \[(.*?)\]/;
       const match = rawContent.match(targetRegex);
       if (match) {

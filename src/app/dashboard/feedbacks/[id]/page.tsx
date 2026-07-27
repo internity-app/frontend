@@ -12,6 +12,7 @@ import Badge from "@/components/ui/Badge";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { Feedback, FeedbackQuestion } from "@/types";
 
 import { 
   ArrowLeft, 
@@ -35,8 +36,8 @@ export default function SchoolFeedbackDetailPage() {
   const canRead = isSuperAdmin || hasPermission("school-feedbacks:read");
   const canUpdate = isSuperAdmin || hasPermission("school-feedbacks:update");
 
-  const [feedback, setFeedback] = useState<any>(null);
-  const [reportData, setReportData] = useState<any>(null);
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [reportData, setReportData] = useState<Record<string, unknown> | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -81,7 +82,7 @@ export default function SchoolFeedbackDetailPage() {
     };
   }, [id, canRead, authLoading]);
 
-  const questions: any[] = feedback?.questions || [];
+  const questions: FeedbackQuestion[] = feedback?.questions || [];
   const targetRole = feedback?.target_role || "Responden";
 
   return (
@@ -150,7 +151,7 @@ export default function SchoolFeedbackDetailPage() {
                   </TableCell>
                 </TableRow>
               ) : (
-                questions.map((q: any, idx: number) => (
+                questions.map((q: FeedbackQuestion, idx: number) => (
                   <TableRow key={q.id || idx}>
                     <TableCell className="text-center font-mono font-medium text-zinc-400">{idx + 1}</TableCell>
                     <TableCell className="font-bold text-zinc-900">{q.question_text}</TableCell>

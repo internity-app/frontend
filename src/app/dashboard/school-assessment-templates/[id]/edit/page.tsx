@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useEffect, useState, use } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 
@@ -9,10 +9,11 @@ import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
-import Toast from "@/components/ui/Toast";
+import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { api } from "@/lib/api";
+import { academicService, assessmentService } from "@/services";
+import { Major, AssessmentTemplate } from "@/types";
 
 import { 
   Save, 
@@ -23,9 +24,9 @@ import {
   RefreshCw
 } from "lucide-react";
 
-export default function EditSchoolAssessmentTemplatePage({ params }: { params: Promise<{ id: string }> }) {
-  const resolvedParams = use(params);
-  const templateId = Number(resolvedParams.id);
+export default function EditSchoolAssessmentTemplatePage() {
+  const params = useParams();
+  const templateId = Number(params?.id);
 
   const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
@@ -35,21 +36,8 @@ export default function EditSchoolAssessmentTemplatePage({ params }: { params: P
   const [templateName, setTemplateName] = useState("");
   const [selectedMajorId, setSelectedMajorId] = useState("");
   const [items, setItems] = useState<Array<{ id?: number; aspect: string; weight: number }>>([]);
-
-  // Alert State
-  
-  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "error" as "success" | "info" | "error" });
-
-  const showToast = (title: string, msg: string, type: "success" | "info" | "error" = "error") => {
-    setToast({ open: true, title, msg, type });
-  };
-
-  
   
   const canRead = hasRole("Super Admin") || hasPermission("school-assessment-templates:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("school-assessment-templates:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("school-assessment-templates:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("school-assessment-templates:delete");
 
   // Set Header Title
   useEffect(() => {
@@ -57,8 +45,8 @@ export default function EditSchoolAssessmentTemplatePage({ params }: { params: P
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [majorsList, setMajorsList] = useState<any[]>([]);
-  const [templateDetail, setTemplateDetail] = useState<any>(null);
+  const [majorsList, setMajorsList] = useState<Major[]>([]);
+  const [templateDetail, setTemplateDetail] = useState<AssessmentTemplate | null>(null);
   const [isDetailLoading, setIsDetailLoading] = useState(true);
 
   useEffect(() => {
@@ -68,24 +56,24 @@ export default function EditSchoolAssessmentTemplatePage({ params }: { params: P
       try {
         setIsDetailLoading(true);
         const [majorsRes, templateRes] = await Promise.all([
-          api.get("/v1/school/majors", { params: { per_page: 10 } }),
-          api.get(`/v1/school/assessment-templates/${templateId}`)
+          academicService.getMajors({ per_page: 10 }),
+          assessmentService.getSchoolTemplates({ id: templateId })
         ]);
 
         if (!isMounted) return;
 
-        setMajorsList(majorsRes.data?.data?.data || majorsRes.data?.data || []);
-        let rawDetail = templateRes.data?.data || templateRes.data || null;
-        setTemplateDetail(rawDetail);
+        setMajorsList(majorsRes.data?.data || []);
+        let rawDetail = (templateRes.data?.data || [])[0] || templateRes.data || null;
+        setTemplateDetail(rawDetail as any);
 
         if (rawDetail) {
-          setTemplateName(rawDetail.name || "");
+          setTemplateName(rawDetail.name ?? "");
           const majorIdVal = rawDetail.major?.id || rawDetail.major_id;
           setSelectedMajorId(majorIdVal ? String(majorIdVal) : "");
           if (rawDetail.items && rawDetail.items.length > 0) {
-            setItems(rawDetail.items.map((i: any) => ({
-              id: i.id,
-              aspect: i.aspect || i.component_name || i.name || "",
+            setItems((rawDetail.items as any[]).map((i: any) => ({
+              id: i.id as number | undefined,
+              aspect: (i.aspect as string) ?? (i.component_name as string) ?? (i.name as string) ?? "",
               weight: Number(i.weight) || 0
             })));
           } else {
@@ -93,7 +81,7 @@ export default function EditSchoolAssessmentTemplatePage({ params }: { params: P
           }
         }
       } catch (err) {
-console.error(err);
+        console.error(err);
       } finally {
         if (isMounted) {
           setIsDetailLoading(false);
@@ -111,13 +99,13 @@ console.error(err);
 
   const handleRemoveItem = (index: number) => {
     if (items.length <= 1) {
-      showToast("Peringatan", "Minimal harus ada 1 item kriteria penilaian.", "info");
+      toast.info("Minimal harus ada 1 item kriteria penilaian.");
       return;
     }
     setItems(prev => prev.filter((_, i) => i !== index));
   };
 
-  const handleItemChange = (index: number, field: "aspect" | "weight", value: any) => {
+  const handleItemChange = (index: number, field: "aspect" | "weight", value: unknown) => {
     setItems(prev => prev.map((item, i) => i === index ? { ...item, [field]: value } : item));
   };
 
@@ -133,26 +121,26 @@ console.error(err);
     setIsSaving(true);
 
     if (!templateName.trim()) {
-      showToast("Validasi Gagal", "Nama template wajib diisi.", "info");
+      toast.info("Nama template wajib diisi.");
       isSavingRef.current = false;
       setIsSaving(false);
       return;
     }
 
     if (!selectedMajorId) {
-      showToast("Validasi Gagal", "Silakan pilih Program Keahlian (Jurusan) pemilik template.", "info");
+      toast.info("Silakan pilih Program Keahlian (Jurusan) pemilik template.");
       return;
     }
 
     if (items.some(i => !i.aspect.trim())) {
-      showToast("Validasi Gagal", "Seluruh nama kriteria aspek wajib diisi.", "info");
+      toast.info("Seluruh nama kriteria aspek wajib diisi.");
       isSavingRef.current = false;
       setIsSaving(false);
       return;
     }
 
     if (totalWeight !== 100) {
-      showToast("Validasi Bobot", `Total bobot persentase harus tepat 100%. Total saat ini: ${totalWeight}%.`, "info");
+      toast.info(`Total bobot persentase harus tepat 100%. Total saat ini: ${totalWeight}%.`);
       isSavingRef.current = false;
       setIsSaving(false);
       return;
@@ -169,13 +157,14 @@ console.error(err);
     };
 
     try {
-      await api.put(`/v1/school/assessment-templates/${templateId}`, payload);
+      await assessmentService.updateSchoolTemplate(templateId, payload);
       sessionStorage.setItem("alert_message_success", `Template penilaian '${templateName}' berhasil diperbarui.`);
       router.push("/dashboard/school-assessment-templates");
-    } catch (err: any) {
-                  isSavingRef.current = false;
+    } catch (err: unknown) {
+      isSavingRef.current = false;
       setIsSaving(false);
-showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat memperbarui template.", "error");
+      const axiosErr = err as { response?: { data?: { message?: string } } };
+      toast.error(axiosErr.response?.data?.message || "Terjadi kesalahan saat memperbarui template.");
     }
   };
 
@@ -220,11 +209,11 @@ showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat memper
               options={
                 hasRole("Kaprog/Kaprodi") && selectedMajorId
                   ? majorsList
-                      .filter((m: any) => m.id.toString() === selectedMajorId)
-                      .map((m: any) => ({ value: m.id.toString(), label: `${m.name} (${m.code})` }))
+                      .filter((m: Major) => m.id.toString() === selectedMajorId)
+                      .map((m: Major) => ({ value: m.id.toString(), label: `${m.name} (${m.code})` }))
                   : [
                       { value: "", label: "-- Umum / Semua Jurusan --" },
-                      ...majorsList.map((m: any) => ({ value: m.id.toString(), label: `${m.name} (${m.code})` }))
+                      ...majorsList.map((m: Major) => ({ value: m.id.toString(), label: `${m.name} (${m.code})` }))
                     ]
               }
             />
@@ -320,14 +309,7 @@ showToast("Gagal", err.response?.data?.message || "Terjadi kesalahan saat memper
         </div>
       </form>
 
-      {/* Alert Modal */}
-            <Toast
-        isOpen={toast.open}
-        title={toast.title}
-        message={toast.msg}
-        type={toast.type}
-        onClose={() => setToast((prev) => ({ ...prev, open: false }))}
-      />
+
 
           </div>
     </PermissionGate>

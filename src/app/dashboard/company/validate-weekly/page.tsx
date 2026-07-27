@@ -17,7 +17,8 @@ import Badge from "@/components/ui/Badge";
 import Select from "@/components/ui/Select";
 import SearchInput from "@/components/ui/SearchInput";
 import { toast } from "@/lib/toast";
-import { PaginatedMeta } from "@/types";
+import { PaginatedMeta, Major, ClassModel, InternshipPlacement, WeeklyApproval } from "@/types";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { 
   Table, 
   TableHeader, 
@@ -50,6 +51,9 @@ import { ClipboardCheck,
   MapPin, ShieldAlert } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { ValidateWeeklyTableComponent } from "./_components/ValidateWeeklyTableComponent";
+import { journalService, academicService, placementService } from "@/services";
+import { usePagination, useModalState } from "@/hooks";
 
 export default function ValidateWeeklyPage() {
   const pathname = usePathname();
@@ -58,18 +62,17 @@ export default function ValidateWeeklyPage() {
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
-  // Filters State
+  // Filters State using custom usePagination hook
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearch = useDebounce(searchQuery, 400);
   const [selectedMajorId, setSelectedMajorId] = useState("");
   const [selectedClassId, setSelectedClassId] = useState("");
   const [schoolStatus, setSchoolStatus] = useState("");
   const [companyStatus, setCompanyStatus] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
+  const { currentPage, perPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination();
 
-  // Modal States
-  const [selectedApproval, setSelectedApproval] = useState<any>(null);
-  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  // Modal States using custom useModalState hook
+  const { isOpen: isDetailModalOpen, setIsOpen: setIsDetailModalOpen, selectedData: selectedApproval, setSelectedData: setSelectedApproval } = useModalState<WeeklyApproval>();
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
 
   // Set Header Title
@@ -87,15 +90,15 @@ export default function ValidateWeeklyPage() {
   // ==========================================
   //  MANUAL FETCHING STATE
   // ==========================================
-  const [allMajors, setAllMajors] = useState<any[]>([]);
-  const [allClasses, setAllClasses] = useState<any[]>([]);
+  const [allMajors, setAllMajors] = useState<Major[]>([]);
+  const [allClasses, setAllClasses] = useState<ClassModel[]>([]);
   
-  const [companyPlacements, setCompanyPlacements] = useState<any[]>([]);
+  const [companyPlacements, setCompanyPlacements] = useState<InternshipPlacement[]>([]);
   const [isPlacementsLoading, setIsPlacementsLoading] = useState(true);
 
-  const [approvalsData, setApprovalsData] = useState<{ data: any[], meta: PaginatedMeta }>({
+  const [approvalsData, setApprovalsData] = useState<{ data: WeeklyApproval[], meta: PaginatedMeta }>({
     data: [],
-    meta: { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 }
+    meta: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE, from: 0, to: 0 }
   });
   const [isApprovalsLoading, setIsApprovalsLoading] = useState(true);
 
@@ -107,20 +110,16 @@ export default function ValidateWeeklyPage() {
     const fetchStaticAndPlacements = async () => {
       try {
         setIsPlacementsLoading(true);
-        const [majorsRes, classesRes] = await Promise.all([
-          api.get("/v1/school/majors", { params: { per_page: 10 } }),
-          api.get("/v1/school/classes", { params: { per_page: 10 } })
+        const [majorsRes, classesRes, placementsRes] = await Promise.all([
+          academicService.getMajors({ per_page: DEFAULT_PAGE_SIZE }),
+          academicService.getClasses({ per_page: DEFAULT_PAGE_SIZE }),
+          placementService.getAllocations({ status: "Active", per_page: DEFAULT_PAGE_SIZE })
         ]);
 
         if (!isMounted) return;
-        setAllMajors(majorsRes.data?.data?.data || majorsRes.data?.data || []);
-        const classList = classesRes.data?.data?.data || classesRes.data?.data || [];
-        setAllClasses(classList);
-
-        const res = await api.get("/v1/company/allocations", {
-          params: { status: "Active", per_page: 10 }
-        });
-        if (isMounted) setCompanyPlacements(res.data?.data || res.data || []);
+        setAllMajors(majorsRes.data?.data || []);
+        setAllClasses(classesRes.data?.data || []);
+        setCompanyPlacements(placementsRes.data?.data || []);
       } catch (err) {
         console.error(err);
       } finally {
@@ -140,7 +139,7 @@ export default function ValidateWeeklyPage() {
     if (authLoading || !hasReadPermission) return;
     try {
       setIsApprovalsLoading(true);
-      const params: any = {
+      const params: Record<string, unknown> = {
         page: currentPage,
         per_page: 10
       };
@@ -149,12 +148,11 @@ export default function ValidateWeeklyPage() {
       if (schoolStatus) params.school_status = schoolStatus;
       if (companyStatus) params.company_status = companyStatus;
 
-      const res = await api.get("/v1/student/weekly-approvals", { params });
-      
-      const responseData = res.data?.data || res.data || {};
-      const data = responseData.data || [];
-      const meta = responseData.meta || { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 };
-      setApprovalsData({ data, meta });
+      const res = await journalService.getWeeklyValidationList(params);
+      const fetchedData = res.data?.data || [];
+      const meta = res.data?.meta || { current_page: currentPage, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
+      setApprovalsData({ data: fetchedData, meta });
+      setPaginationMeta(meta);
     } catch (err) {
       console.error(err);
     } finally {
@@ -169,7 +167,7 @@ export default function ValidateWeeklyPage() {
   // Filter classes based on selected major
   const filteredClassesList = useMemo(() => {
     if (!selectedMajorId) return allClasses;
-    return allClasses.filter((c: any) => String(c.major?.id) === selectedMajorId);
+    return allClasses.filter((c: ClassModel) => String(c.major?.id) === selectedMajorId);
   }, [allClasses, selectedMajorId]);
 
   const activePlacements = companyPlacements;
@@ -179,17 +177,18 @@ export default function ValidateWeeklyPage() {
 
   // Enrich approvals with placement details & filter by student name locally
   const enrichedApprovals = useMemo(() => {
-    return rawApprovals.map((app: any) => {
-      const placement = activePlacements.find((p: any) => p.id === app.internship_placement_id);
+    return rawApprovals.map((app: WeeklyApproval) => {
+      const placement = activePlacements.find((p: InternshipPlacement) => p.id === app.internship_placement_id);
       return {
         ...app,
         placement
       };
-    }).filter((app: any) => {
+    }).filter((app: WeeklyApproval) => {
       // If student search is provided, filter client side
-      if (debouncedSearch.trim() && app.placement) {
-        const studentName = app.placement.student?.user?.full_name || "";
-        const studentNis = app.placement.student?.student_number || app.placement.student?.nis || "";
+      const placement = app.placement as InternshipPlacement | undefined;
+      if (debouncedSearch.trim() && placement) {
+        const studentName = placement.student?.user?.full_name ?? "";
+        const studentNis = placement.student?.student_number ?? placement.student?.nis ?? "";
         return (
           studentName.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
           studentNis.toLowerCase().includes(debouncedSearch.toLowerCase())
@@ -207,10 +206,11 @@ export default function ValidateWeeklyPage() {
   }, [selectedClassId, selectedMajorId, schoolStatus, companyStatus, debouncedSearch]);
 
   // Calculate week date ranges
-  const getWeekDateRange = (placement: any, weekNumber: number) => {
-    if (!placement || !placement.start_date) return { text: "-", start: "", end: "" };
+  const getWeekDateRange = (placement: InternshipPlacement | undefined, weekNumber: number) => {
+    const startDate = placement?.start_date ?? "";
+    if (!placement || !startDate) return { text: "-", start: "", end: "" };
     
-    const start = new Date(placement.start_date);
+    const start = new Date(startDate);
     
     // start date of the week: start_date + (weekNumber - 1) * 7 days
     const weekStart = new Date(start.getTime() + (weekNumber - 1) * 7 * 24 * 60 * 60 * 1000);
@@ -233,12 +233,12 @@ export default function ValidateWeeklyPage() {
     };
   };
 
-  const handleOpenDetail = (app: any) => {
+  const handleOpenDetail = (app: WeeklyApproval) => {
     setSelectedApproval(app);
     setIsDetailModalOpen(true);
   };
 
-  const handleOpenVerify = (app: any) => {
+  const handleOpenVerify = (app: WeeklyApproval) => {
     setSelectedApproval(app);
     setIsVerifyModalOpen(true);
   };
@@ -291,7 +291,7 @@ export default function ValidateWeeklyPage() {
             }}
             options={[
               { value: "", label: "Semua Jurusan" },
-              ...allMajors.map((m: any) => ({ value: m.id.toString(), label: m.name }))
+              ...allMajors.map((m: Major) => ({ value: m.id.toString(), label: m.name }))
             ]}
           />
         </div>
@@ -304,7 +304,7 @@ export default function ValidateWeeklyPage() {
             onChange={(e) => setSelectedClassId(e.target.value)}
             options={[
               { value: "", label: "Semua Kelas" },
-              ...filteredClassesList.map((c: any) => ({ value: c.id.toString(), label: c.name }))
+              ...filteredClassesList.map((c: ClassModel) => ({ value: c.id.toString(), label: c.name }))
             ]}
           />
         </div>
@@ -372,7 +372,7 @@ export default function ValidateWeeklyPage() {
                   </TableCell>
                 </TableRow>
               ) : (
-                finalApprovals.map((app: any, index: number) => {
+                finalApprovals.map((app: WeeklyApproval, index: number) => {
                   const dateRange = getWeekDateRange(app.placement, app.week_number);
                   const rowNumber = index + 1 + (pagination.current_page - 1) * pagination.per_page;
                   
@@ -397,7 +397,7 @@ export default function ValidateWeeklyPage() {
                             {app.placement?.company?.name || "-"}
                           </span>
                           <span className="text-xs md:text-sm text-zinc-400 block truncate">
-                            {app.placement?.companyBranch?.name || "Pusat"}
+                            {app.placement?.company_branch?.name || "Pusat"}
                           </span>
                         </div>
                       </TableCell>

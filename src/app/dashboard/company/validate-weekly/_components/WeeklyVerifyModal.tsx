@@ -6,12 +6,13 @@ import Button from "@/components/ui/Button";
 import SignaturePad from "@/components/ui/SignaturePad";
 import { api } from "@/lib/api";
 import { toast } from "@/lib/toast";
+import { WeeklyApproval, InternshipPlacement } from "@/types";
 
 interface WeeklyVerifyModalProps {
   isOpen: boolean;
   onClose: () => void;
-  selectedApproval: any;
-  getWeekDateRange: (placement: any, weekNumber: number) => { text: string; start: string; end: string };
+  selectedApproval: WeeklyApproval | null;
+  getWeekDateRange: (placement: InternshipPlacement | undefined, weekNumber: number) => { text: string; start: string; end: string };
   onSuccess: () => void;
 }
 
@@ -65,9 +66,10 @@ export function WeeklyVerifyModal({
       toast.success("Laporan mingguan berhasil ditandatangani dan disetujui.");
       onSuccess();
       onClose();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      const msg = err.response?.data?.message || "Terjadi kesalahan saat menandatangani laporan mingguan.";
+      const axiosErr = err as { response?: { data?: { message?: string } } };
+      const msg = axiosErr.response?.data?.message || "Terjadi kesalahan saat menandatangani laporan mingguan.";
       toast.error(msg);
     } finally {
       isSubmittingRef.current = false;
@@ -87,7 +89,7 @@ export function WeeklyVerifyModal({
         <div className="p-6 space-y-4">
           <div className="p-3 border border-zinc-150 bg-zinc-50/50 rounded-lg space-y-1">
             <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Verifikasi Laporan</h4>
-            <div className="text-sm font-bold text-zinc-900">{student.full_name || "-"}</div>
+            <div className="text-sm font-bold text-zinc-900">{selectedApproval.placement?.student?.user?.full_name || selectedApproval.placement?.student?.full_name || "-"}</div>
             <div className="text-xs text-zinc-500 font-medium">
               Minggu Ke-{selectedApproval.week_number} ({dateRange.text})
             </div>

@@ -302,6 +302,10 @@ export default function EditUserPage() {
 
         if (password) payload.password = password;
         if (showNipField) payload.nip = nip || null;
+        if (showNisField) {
+          payload.nis = nis || null;
+          payload.student_status = studentStatus || "Active";
+        }
         if (showClassField) payload.class_id = classId ? parseInt(classId) : null;
         if (showMajorField) payload.major_id = majorId ? parseInt(majorId) : null;
         if (showCompanyField) {

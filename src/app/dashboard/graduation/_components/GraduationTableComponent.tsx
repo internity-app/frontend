@@ -32,7 +32,7 @@ export function GraduationTableComponent({
       <TableBody>
         {placements.map((placement) => (
           <TableRow key={placement.id}>
-            <TableCell className="font-semibold text-slate-900 dark:text-slate-100">
+            <TableCell className="font-semibold text-slate-900">
               {placement.student?.user?.username || (placement as any).student_name || "-"}
             </TableCell>
             <TableCell>{placement.company?.name || "-"}</TableCell>

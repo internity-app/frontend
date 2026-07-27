@@ -6,6 +6,7 @@ import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { usePagination } from "@/hooks";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import SubpageHeader from "@/components/ui/SubpageHeader";
@@ -31,6 +32,7 @@ import {
   Phone,
   Bookmark
 } from "lucide-react";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 export default function ClassDetailPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
@@ -39,8 +41,8 @@ export default function ClassDetailPage() {
   const params = useParams();
   const classId = params.id as string;
 
-  // Search and Pagination States for Students Table
-  const [studentsPage, setStudentsPage] = useState(1);
+  // Search and Pagination States for Students Table using usePagination
+  const { currentPage: studentsPage, perPage, setPerPage, setPaginationMeta, goToPage: setStudentsPage } = usePagination();
   const [studentsSearch, setStudentsSearch] = useState("");
   const studentsDebouncedSearch = useDebounce(studentsSearch, 400);
 
@@ -69,7 +71,7 @@ export default function ClassDetailPage() {
 
   const [studentsResult, setStudentsResult] = useState<{ data: Student[]; pagination: PaginatedMeta }>({
     data: [],
-    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 }
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE }
   });
   const [isStudentsLoading, setIsStudentsLoading] = useState(true);
 
@@ -83,8 +85,9 @@ export default function ClassDetailPage() {
         setClassError(null);
         let found = null;
         try {
-          const res = await academicService.getClasses({ per_page: 10 });
-          const classes = res.data?.data || [];
+          const res = await academicService.getClasses();
+          const resObj = res.data as Record<string, unknown>;
+          const classes = Array.isArray(resObj?.data) ? resObj.data : (Array.isArray(res.data) ? res.data : []);
           found = classes.find((c: { id: number | string }) => String(c.id) === String(classId));
         } catch (e) {
           console.error(e);
@@ -123,21 +126,28 @@ export default function ClassDetailPage() {
     const fetchStudents = async () => {
       try {
         setIsStudentsLoading(true);
-        const params: Record<string, unknown> = { page: studentsPage, class_id: classId };
+        const params: Record<string, unknown> = { page: studentsPage, per_page: perPage, class_id: classId };
         if (studentsDebouncedSearch.trim()) {
           params.search = studentsDebouncedSearch.trim();
         }
         const res = await academicService.getStudents(params);
         if (isMounted) {
+          const resObj = res.data as Record<string, unknown>;
+          const fetchedData = Array.isArray(resObj?.data) ? (resObj.data as Student[]) : (Array.isArray(res.data) ? (res.data as Student[]) : []);
+          const rawMeta = (resObj?.meta || resObj || {}) as Record<string, unknown>;
+          const meta: PaginatedMeta = {
+            current_page: Number(rawMeta.current_page || studentsPage),
+            last_page: Number(rawMeta.last_page || 1),
+            total: Number(rawMeta.total ?? fetchedData.length),
+            per_page: Number(rawMeta.per_page || perPage),
+            from: Number(rawMeta.from || 1),
+            to: Number(rawMeta.to || fetchedData.length),
+          };
           setStudentsResult({
-            data: res.data?.data || [],
-            pagination: res.data?.meta || {
-              current_page: 1,
-              last_page: 1,
-              total: 0,
-              per_page: 10
-            }
+            data: fetchedData,
+            pagination: meta
           });
+          setPaginationMeta(meta);
         }
       } catch (err) {
         console.error(err);
@@ -149,7 +159,7 @@ export default function ClassDetailPage() {
     };
     fetchStudents();
     return () => { isMounted = false; };
-  }, [classId, studentsPage, studentsDebouncedSearch, authLoading]);
+  }, [classId, studentsPage, perPage, studentsDebouncedSearch, authLoading]);
 
   const studentsList = studentsResult.data;
   const pagination = studentsResult.pagination;

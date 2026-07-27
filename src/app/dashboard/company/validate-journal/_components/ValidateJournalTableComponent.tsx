@@ -30,38 +30,51 @@ export function ValidateJournalTableComponent({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {journals.map((journal) => (
-          <TableRow key={journal.id}>
-            <TableCell className="font-semibold text-slate-900 dark:text-slate-100">
-              <div>
-                <div>{(journal as any).student_name || (journal as any).student?.user?.name || "-"}</div>
-                <div className="text-xs text-slate-400 font-normal">{(journal as any).date || (journal as any).created_at}</div>
-              </div>
-            </TableCell>
-            <TableCell className="max-w-xs truncate text-xs text-slate-600 dark:text-slate-300">
-              {(journal as any).activities || (journal as any).summary || "-"}
-            </TableCell>
-            <TableCell>
-              <Badge variant={APPROVAL_STATUS_VARIANTS[(journal as any).status] === "error" ? "danger" : (APPROVAL_STATUS_VARIANTS[(journal as any).status] as any) || "neutral"}>
-                {(journal as any).status || "Pending"}
-              </Badge>
-            </TableCell>
-            <TableCell className="text-right">
-              <div className="flex justify-end gap-1">
-                <Button variant="ghost" size="sm" onClick={() => onDetail(journal)}>
-                  <FileText className="w-4 h-4 text-slate-500 mr-1" />
-                  Detail
-                </Button>
-                {canValidate && (
-                  <Button variant="outline" size="sm" onClick={() => onVerify(journal)}>
-                    <ShieldCheck className="w-4 h-4 mr-1 text-blue-600" />
-                    Validasi
+        {journals.map((journal) => {
+          const item = (journal as unknown) as Record<string, unknown>;
+          const studentObj = item.student as Record<string, unknown> | undefined;
+          const userObj = studentObj?.user as Record<string, unknown> | undefined;
+
+          const studentName = (item.student_name as string) || (studentObj?.full_name as string) || (userObj?.name as string) || (userObj?.full_name as string) || "-";
+          const dateStr = (item.date as string) || (item.created_at as string) || "-";
+          const activities = (item.activities as string) || (item.summary as string) || (item.activity_summary as string) || "-";
+          const statusStr = (item.status as string) || (item.verification_status as string) || "Pending";
+          const variantMapped = APPROVAL_STATUS_VARIANTS[statusStr];
+          const badgeVariant = variantMapped === "error" ? "danger" : (variantMapped === "success" ? "success" : "neutral");
+
+          return (
+            <TableRow key={journal.id}>
+              <TableCell className="font-semibold text-slate-900">
+                <div>
+                  <div>{studentName}</div>
+                  <div className="text-xs text-slate-400 font-normal">{dateStr}</div>
+                </div>
+              </TableCell>
+              <TableCell className="max-w-xs truncate text-xs text-slate-600">
+                {activities}
+              </TableCell>
+              <TableCell>
+                <Badge variant={badgeVariant}>
+                  {statusStr}
+                </Badge>
+              </TableCell>
+              <TableCell className="text-right">
+                <div className="flex justify-end gap-1">
+                  <Button variant="ghost" size="sm" onClick={() => onDetail(journal)}>
+                    <FileText className="w-4 h-4 text-slate-500 mr-1" />
+                    Detail
                   </Button>
-                )}
-              </div>
-            </TableCell>
-          </TableRow>
-        ))}
+                  {canValidate && (
+                    <Button variant="outline" size="sm" onClick={() => onVerify(journal)}>
+                      <ShieldCheck className="w-4 h-4 mr-1 text-blue-600" />
+                      Validasi
+                    </Button>
+                  )}
+                </div>
+              </TableCell>
+            </TableRow>
+          );
+        })}
       </TableBody>
     </Table>
   );

@@ -19,6 +19,15 @@ export const userService = {
     return await api.put(`/v1/system/users/${id}`, data);
   },
 
+  // Profile Management (self)
+  updateProfile: async (data: Record<string, unknown>) => {
+    return await api.put("/v1/auth/profile", data);
+  },
+
+  changePassword: async (data: Record<string, unknown>) => {
+    return await api.post("/v1/auth/change-password", data);
+  },
+
   deleteUser: async (id: number | string) => {
     return await api.delete(`/v1/system/users/${id}`);
   },
@@ -46,5 +55,9 @@ export const userService = {
 
   getPermissions: async () => {
     return await api.get<{ data: any[] }>("/v1/system/permissions");
+  },
+
+  getRolePermissions: async (id: number | string) => {
+    return await api.get<{ data: number[] }>(`/v1/system/roles/${id}/permissions`);
   },
 };

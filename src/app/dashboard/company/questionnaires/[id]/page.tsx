@@ -137,32 +137,76 @@ export default function QuestionnaireDetailPage() {
           Daftar Pertanyaan Kuesioner
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {questionnaire.questions?.map((q: CompanyQuestionnaireQuestion, idx: number) => (
-            <div key={idx} className="p-4 rounded-xl border border-zinc-200 bg-zinc-50/60 space-y-2">
-              <div className="flex items-start justify-between gap-2">
-                <span className="text-xs font-bold font-mono text-zinc-600 bg-zinc-200 px-2 py-0.5 rounded">
-                  #{idx + 1}
-                </span>
-                <Badge variant="neutral">
-                  {q.type === "Options" ? "Pilihan Ganda" : q.type === "Scale" ? "Skala 1-5" : "Essay"}
-                </Badge>
+        {(() => {
+          const qRec = (questionnaire as unknown) as Record<string, unknown>;
+          const rawQuestions = questionnaire.questions || qRec.items || qRec.question_list || [];
+          const questionList = Array.isArray(rawQuestions) ? rawQuestions : [];
+
+          if (questionList.length === 0) {
+            return (
+              <div className="py-8 text-center text-xs text-zinc-400 italic">
+                Belum ada butir pertanyaan pada kuesioner ini.
               </div>
-              <p className="text-sm font-bold text-zinc-900 leading-snug">
-                {q.question_text}
-              </p>
-              {q.options && q.options.length > 0 && (
-                <div className="text-xs text-zinc-500 pt-1 flex flex-wrap gap-1">
-                  {q.options.map((opt: string, oIdx: number) => (
-                    <span key={oIdx} className="bg-white px-2 py-0.5 rounded border border-zinc-200 font-medium">
-                      • {opt}
-                    </span>
-                  ))}
-                </div>
-              )}
+            );
+          }
+
+          return (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {questionList.map((qItem: unknown, idx: number) => {
+                const q = (qItem as unknown) as Record<string, unknown>;
+                const qText = (q.question_text as string) || (q.question as string) || (q.text as string) || (q.title as string) || "-";
+                
+                const rawType = (q.type || q.question_type || "Essay").toString();
+                const lowerType = rawType.toLowerCase();
+                let typeLabel = "Essay";
+                let isOptions = false;
+
+                if (lowerType === "options" || lowerType === "pilihan" || lowerType === "pg" || lowerType === "multiple_choice") {
+                  typeLabel = "Pilihan Ganda";
+                  isOptions = true;
+                } else if (lowerType === "scale" || lowerType === "skala") {
+                  typeLabel = "Skala 1-5";
+                } else {
+                  typeLabel = "Essay";
+                }
+
+                let qOptions: string[] = [];
+                if (isOptions) {
+                  if (Array.isArray(q.options)) {
+                    qOptions = q.options as string[];
+                  } else if (typeof q.options === "string") {
+                    try { qOptions = JSON.parse(q.options); } catch { qOptions = []; }
+                  }
+                }
+
+                return (
+                  <div key={String(q.id || idx)} className="p-4 rounded-xl border border-zinc-200 bg-zinc-50/60 space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-xs font-bold font-mono text-zinc-600 bg-zinc-200 px-2 py-0.5 rounded">
+                        #{idx + 1}
+                      </span>
+                      <Badge variant="neutral">
+                        {typeLabel}
+                      </Badge>
+                    </div>
+                    <p className="text-sm font-bold text-zinc-900 leading-snug">
+                      {qText}
+                    </p>
+                    {isOptions && qOptions.length > 0 && (
+                      <div className="text-xs text-zinc-500 pt-1 flex flex-wrap gap-1">
+                        {qOptions.map((opt: string, oIdx: number) => (
+                          <span key={oIdx} className="bg-white px-2 py-0.5 rounded border border-zinc-200 font-medium">
+                            • {opt}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
-          ))}
-        </div>
+          );
+        })()}
       </div>
 
       {/* Student Responses Table Section */}

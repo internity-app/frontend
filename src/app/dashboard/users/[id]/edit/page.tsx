@@ -96,9 +96,17 @@ export default function EditUserPage() {
       try {
         setIsMetadataLoading(true);
 
-        const [userRes, rolesRes, classesRes, companiesRes, majorsRes] = await Promise.all([
+        let rolesList: Role[] = [];
+        try {
+          const rolesRes = await userService.getAssignableRoles();
+          rolesList = (rolesRes.data as any)?.data || rolesRes.data || [];
+        } catch {
+          const rolesRes = await userService.getRoles();
+          rolesList = (rolesRes.data as any)?.data || rolesRes.data || [];
+        }
+
+        const [userRes, classesRes, companiesRes, majorsRes] = await Promise.all([
           userService.getUserById(userId),
-          userService.getRoles(),
           academicService.getClasses({ per_page: 1000 }),
           companyService.getCompanies({ per_page: 1000 }),
           academicService.getMajors({ per_page: 100 })
@@ -108,11 +116,11 @@ export default function EditUserPage() {
 
         const resolvedUser = (userRes.data?.data || userRes.data) as User | null;
         setTargetUser(resolvedUser);
-        const roleList = (rolesRes.data?.data || []) as Role[];
+        const roleList = (Array.isArray(rolesList) ? rolesList : []) as Role[];
         setAssignableRoles(roleList);
-        setClassesList(classesRes.data?.data || []);
-        setCompanies(companiesRes.data?.data || []);
-        setMajors(majorsRes.data?.data || []);
+        setClassesList(Array.isArray(classesRes.data?.data) ? classesRes.data.data : (Array.isArray(classesRes.data) ? classesRes.data : []));
+        setCompanies(Array.isArray(companiesRes.data?.data) ? companiesRes.data.data : (Array.isArray(companiesRes.data) ? companiesRes.data : []));
+        setMajors(Array.isArray(majorsRes.data?.data) ? majorsRes.data.data : (Array.isArray(majorsRes.data) ? majorsRes.data : []));
 
         if (resolvedUser) {
           setFullName(resolvedUser.full_name ?? "");

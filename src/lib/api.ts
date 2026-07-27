@@ -166,6 +166,7 @@ api.interceptors.response.use(
             processQueue(refreshErr);
             clearAccessToken();
             if (typeof window !== "undefined") {
+              document.cookie = "internity_refresh_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;";
               if (
                 window.location.pathname !== "/login" &&
                 window.location.pathname !== "/login/" &&

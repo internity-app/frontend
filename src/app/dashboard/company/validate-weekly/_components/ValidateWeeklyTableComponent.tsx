@@ -30,38 +30,52 @@ export function ValidateWeeklyTableComponent({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {approvals.map((item) => (
-          <TableRow key={item.id}>
-            <TableCell className="font-semibold text-slate-900 dark:text-slate-100">
-              <div>
-                <div>{(item as any).student_name || (item as any).student?.user?.name || "-"}</div>
-                <div className="text-xs text-slate-400 font-normal">Minggu Ke-{(item as any).week_number || 1}</div>
-              </div>
-            </TableCell>
-            <TableCell className="text-xs text-slate-500 font-medium">
-              {(item as any).start_date || "-"} s/d {(item as any).end_date || "-"}
-            </TableCell>
-            <TableCell>
-              <Badge variant={APPROVAL_STATUS_VARIANTS[(item as any).company_status || (item as any).status] === "error" ? "danger" : (APPROVAL_STATUS_VARIANTS[(item as any).company_status || (item as any).status] as any) || "neutral"}>
-                {(item as any).company_status || (item as any).status || "Pending"}
-              </Badge>
-            </TableCell>
-            <TableCell className="text-right">
-              <div className="flex justify-end gap-1">
-                <Button variant="ghost" size="sm" onClick={() => onDetail(item)}>
-                  <FileText className="w-4 h-4 text-slate-500 mr-1" />
-                  Detail
-                </Button>
-                {canValidate && (
-                  <Button variant="outline" size="sm" onClick={() => onVerify(item)}>
-                    <ShieldCheck className="w-4 h-4 mr-1 text-blue-600" />
-                    Validasi
+        {approvals.map((item) => {
+          const rec = (item as unknown) as Record<string, unknown>;
+          const studentObj = rec.student as Record<string, unknown> | undefined;
+          const userObj = studentObj?.user as Record<string, unknown> | undefined;
+
+          const studentName = (rec.student_name as string) || (studentObj?.full_name as string) || (userObj?.name as string) || (userObj?.full_name as string) || "-";
+          const weekNum = (rec.week_number as number) || 1;
+          const startDate = (rec.start_date as string) || "-";
+          const endDate = (rec.end_date as string) || "-";
+          const statusStr = (rec.company_status as string) || (rec.status as string) || "Pending";
+          const variantMapped = APPROVAL_STATUS_VARIANTS[statusStr];
+          const badgeVariant = variantMapped === "error" ? "danger" : (variantMapped === "success" ? "success" : "neutral");
+
+          return (
+            <TableRow key={item.id}>
+              <TableCell className="font-semibold text-slate-900">
+                <div>
+                  <div>{studentName}</div>
+                  <div className="text-xs text-slate-400 font-normal">Minggu Ke-{weekNum}</div>
+                </div>
+              </TableCell>
+              <TableCell className="text-xs text-slate-500 font-medium">
+                {startDate} s/d {endDate}
+              </TableCell>
+              <TableCell>
+                <Badge variant={badgeVariant}>
+                  {statusStr}
+                </Badge>
+              </TableCell>
+              <TableCell className="text-right">
+                <div className="flex justify-end gap-1">
+                  <Button variant="ghost" size="sm" onClick={() => onDetail(item)}>
+                    <FileText className="w-4 h-4 text-slate-500 mr-1" />
+                    Detail
                   </Button>
-                )}
-              </div>
-            </TableCell>
-          </TableRow>
-        ))}
+                  {canValidate && (
+                    <Button variant="outline" size="sm" onClick={() => onVerify(item)}>
+                      <ShieldCheck className="w-4 h-4 mr-1 text-blue-600" />
+                      Validasi
+                    </Button>
+                  )}
+                </div>
+              </TableCell>
+            </TableRow>
+          );
+        })}
       </TableBody>
     </Table>
   );

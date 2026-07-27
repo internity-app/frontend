@@ -37,7 +37,7 @@ export function UsersTableComponent({
       <TableBody>
         {users.map((user) => (
           <TableRow key={user.id}>
-            <TableCell className="font-semibold text-slate-900 dark:text-slate-100">{user.username || user.email}</TableCell>
+            <TableCell className="font-semibold text-slate-900">{user.username || user.email}</TableCell>
             <TableCell>{user.email}</TableCell>
             <TableCell>
               <div className="flex items-center gap-1.5">

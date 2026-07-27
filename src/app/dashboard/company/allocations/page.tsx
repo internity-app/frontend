@@ -50,7 +50,7 @@ export default function CompanyAllocationsPage() {
     : (user?.profile?.company_id as number | undefined);
 
   // Pagination & Filter States using custom usePagination hook
-  const { currentPage, perPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination();
+  const { currentPage, perPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination();
   const [statusFilter, setStatusFilter] = useState("Pending");
 
   // Reset to page 1 on status change
@@ -89,12 +89,12 @@ export default function CompanyAllocationsPage() {
   const [isAllocationsLoading, setIsAllocationsLoading] = useState(true);
 
   useEffect(() => {
-    if (authLoading || !companyId) return;
+    if (authLoading) return;
     let isMounted = true;
     const fetchAllocations = async () => {
       try {
         setIsAllocationsLoading(true);
-        const params: Record<string, unknown> = { page: currentPage };
+        const params: Record<string, unknown> = { page: currentPage, per_page: perPage };
         if (statusFilter) {
           params.status = statusFilter;
         }
@@ -303,14 +303,15 @@ export default function CompanyAllocationsPage() {
         </div>
 
         {/* Server-side Pagination integration */}
-        {pagination && pagination.last_page > 1 && (
+        {allocationsList && allocationsList.length > 0 && (
           <TablePagination
             current_page={currentPage}
-            last_page={pagination.last_page}
-            total={pagination.total}
-            per_page={pagination.per_page}
+            last_page={pagination.last_page || 1}
+            total={pagination.total || allocationsList.length}
+            per_page={perPage}
             dataCount={allocationsList.length}
             onPageChange={setCurrentPage}
+            onPerPageChange={setPerPage}
           />
         )}
       </div>

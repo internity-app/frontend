@@ -9,6 +9,8 @@ import { feedbackService, placementService } from "@/services";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
+import Input from "@/components/ui/Input";
+import Textarea from "@/components/ui/Textarea";
 import Badge from "@/components/ui/Badge";
 import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
@@ -75,7 +77,7 @@ export default function FillSupervisorFeedbackDetailPage() {
   const fetchPlacements = async () => {
     try {
       setIsLoadingPlacements(true);
-      const res = await placementService.getPlacements({ per_page: 1000, status: "Active" });
+      const res = await placementService.getPlacements({ status: "Active" });
       const raw = res.data?.data || res.data || [];
       setPlacements(Array.isArray(raw) ? raw : []);
     } catch {
@@ -247,14 +249,12 @@ export default function FillSupervisorFeedbackDetailPage() {
                 />
               ) : (
                 <div className="w-full">
-                  <textarea
-                    value={answers[q.id] ?? ""}
+                  <Textarea
+                    value={(answers[q.id] as string) || ""}
                     onChange={(e) => handleAnswerChange(q.id, e.target.value)}
-                    placeholder="Tulis jawaban Anda..."
-                    rows={3}
-                    className={`block w-full rounded-lg border bg-zinc-50 px-3.5 py-2 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-500 focus:bg-white resize-y ${
-                      errors[q.id] ? "border-rose-400" : "border-zinc-200"
-                    }`}
+                    placeholder="Tuliskan masukan dan evaluasi Anda secara rinci..."
+                    rows={4}
+                    className={errors[q.id] ? "border-rose-400" : ""}
                   />
                 </div>
               )}

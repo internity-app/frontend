@@ -59,15 +59,15 @@ export default function CreateClassPage() {
       setIsMajorsLoading(true);
       setIsSupervisorsLoading(true);
       const [majorsRes, supervisorsRes, usersRes] = await Promise.all([
-        academicService.getMajors({ per_page: 10 }),
-        academicService.getSupervisors({ per_page: 1000 }),
-        userService.getUsers({ per_page: 1000 })
+        academicService.getMajors(),
+        academicService.getSupervisors(),
+        userService.getUsers()
       ]);
       setMajors(majorsRes.data?.data || []);
       
       const usersData = usersRes.data?.data || [];
-      const mappedSupervisors = (supervisorsRes.data?.data || []).map((s: any) => {
-        const u = usersData.find((user: any) => user.id === s.user_id);
+      const mappedSupervisors = (supervisorsRes.data?.data || []).map((s: Record<string, unknown>) => {
+        const u = ((usersData as unknown) as Record<string, unknown>[]).find((user) => user.id === s.user_id);
         return { ...s, roles: u?.roles || [] };
       });
       setSupervisors(mappedSupervisors);
@@ -276,19 +276,18 @@ export default function CreateClassPage() {
                 Tugaskan Role
               </button>
             </div>
-            <select
+            <Select
               id="class_homeroom_teacher"
               value={homeroomTeacherId}
               onChange={(e) => setHomeroomTeacherId(e.target.value)}
-              className="w-full rounded-md border text-zinc-600 border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-500 transition cursor-pointer"
-            >
-              <option value="">-- Pilih Wali Kelas --</option>
-              {eligibleSupervisors.map((s: Record<string, unknown>) => (
-                <option key={s.id as number} value={s.id as number}>
-                  {s.employee_number ? `${(s.full_name as string) || "Guru"} (${s.employee_number as string})` : ((s.full_name as string) || "Guru")}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: "", label: "-- Pilih Wali Kelas --" },
+                ...eligibleSupervisors.map((s: Record<string, unknown>) => ({
+                  value: String(s.id),
+                  label: s.employee_number ? `${(s.full_name as string) || "Guru"} (${s.employee_number as string})` : ((s.full_name as string) || "Guru")
+                }))
+              ]}
+            />
             <p className="text-xs text-zinc-500 mt-1.5">
               Hanya menampilkan guru yang memiliki role Wali Kelas. Jika guru tidak ada, klik "Tugaskan Role" di atas.
             </p>
@@ -333,24 +332,21 @@ export default function CreateClassPage() {
           <p className="text-sm text-zinc-600">
             Pilih guru yang ingin Anda jadikan Wali Kelas. Sistem akan secara otomatis menambahkan Role Wali Kelas kepada pengguna tersebut.
           </p>
-          <div>
-            <label className="block text-sm font-medium text-zinc-700 mb-1">Pilih Guru</label>
-            <select
-              value={selectedUserToAssign}
-              onChange={(e) => setSelectedUserToAssign(e.target.value)}
-              className="w-full rounded-md border text-zinc-600 border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-500 transition cursor-pointer"
-            >
-              <option value="">-- Pilih Guru --</option>
-              {ineligibleSupervisors.map((s: Record<string, unknown>) => (
-                <option key={s.id as number} value={s.id as number}>
-                  {(s.full_name as string) || "Guru"} {s.employee_number ? `(${s.employee_number as string})` : ""}
-                </option>
-              ))}
-            </select>
-            {ineligibleSupervisors.length === 0 && (
-              <p className="text-xs text-amber-600 mt-1">Semua guru sudah memiliki role Wali Kelas.</p>
-            )}
-          </div>
+          <Select
+            label="Pilih Guru"
+            value={selectedUserToAssign}
+            onChange={(e) => setSelectedUserToAssign(e.target.value)}
+            options={[
+              { value: "", label: "-- Pilih Guru --" },
+              ...ineligibleSupervisors.map((s: Record<string, unknown>) => ({
+                value: String(s.id),
+                label: `${(s.full_name as string) || "Guru"} ${s.employee_number ? `(${s.employee_number as string})` : ""}`
+              }))
+            ]}
+          />
+          {ineligibleSupervisors.length === 0 && (
+            <p className="text-xs text-amber-600 mt-1">Semua guru sudah memiliki role Wali Kelas.</p>
+          )}
         </div>
         <div className="flex items-center justify-end mt-6 pt-4 border-t border-zinc-100 gap-2">
           <Button 

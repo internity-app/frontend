@@ -115,8 +115,8 @@ export default function EditAllocationPage() {
         const [detailRes, activeAllocRes, branchesRes, supervisorsRes] = await Promise.all([
           companyService.getSchoolCompanyById(companyId as string | number),
           placementService.getAllocations({ page: 1, status: "Active", company_id: companyId }),
-          companyService.getBranches({ per_page: 10, company_id: companyId }),
-          companyService.getSupervisors({ per_page: 10, company_id: companyId })
+          companyService.getBranches({ company_id: companyId }),
+          companyService.getSupervisors({ company_id: companyId })
         ]);
 
         if (!isMounted) return;
@@ -298,7 +298,6 @@ export default function EditAllocationPage() {
               required
             />
 
-            {/* Supervisor Selection */}
             <Select
               id="supervisorId"
               label="Pilih Pembimbing Lapangan (Staf Industri)"
@@ -307,12 +306,12 @@ export default function EditAllocationPage() {
               options={[
                 { value: "", label: !branchId ? "-- Pilih kantor cabang terlebih dahulu --" : "-- Pilih Pembimbing Lapangan --" }, 
                 ...supervisors
-                  .filter((s: UserType) => {
-                    const hasRole = s.roles?.some((r: Role | string) => typeof r === "string" ? r === "Pembimbing Perusahaan" : r.name === "Pembimbing Perusahaan");
-                    const belongsToBranch = !branchId || s.company_branches?.some((b: CompanyBranch | Record<string, unknown>) => String(b.id) === String(branchId));
-                    return hasRole && belongsToBranch;
+                  .filter((s: any) => {
+                    if (!branchId) return true;
+                    const bList = s.company_branches || [];
+                    return bList.length === 0 || bList.some((b: any) => String(b.id) === String(branchId));
                   })
-                  .map((s: UserType) => ({ value: String(s.id), label: `${s.full_name} (${s.position || "Staff"})` }))
+                  .map((s: any) => ({ value: String(s.id), label: `${s.full_name || s.user?.full_name || "Staf"} (${s.position || "Pembimbing"})` }))
               ]}
               required
               disabled={!branchId}

@@ -133,48 +133,70 @@ export default function SchoolFeedbackDetailPage() {
         </h2>
 
         <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-12 text-center">No</TableHead>
-                <TableHead>Teks Pertanyaan</TableHead>
-                <TableHead className="text-center">Tipe Jawaban</TableHead>
-                <TableHead className="text-center">Wajib Diisi</TableHead>
-                <TableHead>Opsi Pilihan (Jika Pilihan Ganda)</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {questions.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={5} className="py-6 text-center text-zinc-400 italic">
-                    Belum ada butir pertanyaan pada formulir ini.
-                  </TableCell>
-                </TableRow>
-              ) : (
-                questions.map((q: FeedbackQuestion, idx: number) => (
-                  <TableRow key={q.id || idx}>
-                    <TableCell className="text-center font-mono font-medium text-zinc-400">{idx + 1}</TableCell>
-                    <TableCell className="font-bold text-zinc-900">{q.question_text}</TableCell>
-                    <TableCell className="text-center font-mono text-xs font-bold text-zinc-600">
-                      {q.type}
-                    </TableCell>
-                    <TableCell className="text-center">
-                      <Badge variant={q.is_required ? "danger" : "neutral"}>
-                        {q.is_required ? "Wajib" : "Opsional"}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-xs text-zinc-600">
-                      {q.type === "Options" && Array.isArray(q.options)
-                        ? q.options.join(", ")
-                        : q.type === "Scale"
-                        ? "Skala Penilaian (1 - 5)"
-                        : "Teks Bebas / Esai"}
-                    </TableCell>
+          {(() => {
+            const fbRec = feedback as Record<string, unknown> | null;
+            const rawQuestions = feedback?.questions || fbRec?.items || [];
+            const questionList = Array.isArray(rawQuestions) ? rawQuestions : [];
+
+            return (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-12 text-center">No</TableHead>
+                    <TableHead>Teks Pertanyaan</TableHead>
+                    <TableHead className="text-center">Tipe Jawaban</TableHead>
+                    <TableHead className="text-center">Wajib Diisi</TableHead>
+                    <TableHead>Opsi Pilihan (Jika Pilihan Ganda)</TableHead>
                   </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
+                </TableHeader>
+                <TableBody>
+                  {questionList.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={5} className="py-6 text-center text-zinc-400 italic">
+                        Belum ada butir pertanyaan pada formulir ini.
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    questionList.map((item: unknown, idx: number) => {
+                      const q = item as Record<string, unknown>;
+                      const qText = (q.question_text as string) || (q.question as string) || (q.text as string) || "-";
+                      const qType = (q.type as string) || (q.question_type as string) || "Essay";
+                      const qIsRequired = q.is_required !== false;
+                      let qOptions: string[] = [];
+                      if (Array.isArray(q.options)) {
+                        qOptions = q.options;
+                      } else if (typeof q.options === "string") {
+                        try { qOptions = JSON.parse(q.options); } catch { qOptions = []; }
+                      }
+
+                      const qId = (q.id as number | string) ?? idx;
+                      return (
+                        <TableRow key={qId}>
+                          <TableCell className="text-center font-mono font-medium text-zinc-400">{idx + 1}</TableCell>
+                          <TableCell className="font-bold text-zinc-900">{qText}</TableCell>
+                          <TableCell className="text-center font-mono text-xs font-bold text-zinc-600">
+                            {qType === "Options" || qType === "options" ? "Pilihan Ganda" : (qType === "Scale" || qType === "scale" ? "Skala 1-5" : "Essay")}
+                          </TableCell>
+                          <TableCell className="text-center">
+                            <Badge variant={qIsRequired ? "danger" : "neutral"}>
+                              {qIsRequired ? "Wajib" : "Opsional"}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-xs text-zinc-600">
+                            {(qType === "Options" || qType === "options") && qOptions.length > 0
+                              ? qOptions.join(", ")
+                              : (qType === "Scale" || qType === "scale")
+                              ? "Skala Penilaian (1 - 5)"
+                              : "Teks Bebas / Esai"}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })
+                  )}
+                </TableBody>
+              </Table>
+            );
+          })()}
         </div>
       </div>
     </div>

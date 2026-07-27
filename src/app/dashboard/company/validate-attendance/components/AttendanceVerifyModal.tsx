@@ -1,4 +1,5 @@
 import Modal from "@/components/ui/Modal";
+import Textarea from "@/components/ui/Textarea";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
 
@@ -83,16 +84,13 @@ export default function AttendanceVerifyModal({
             </p>
           </div>
 
-          <div className="space-y-1.5">
-            <label htmlFor="verify_notes" className="text-sm font-semibold text-zinc-700 block">Catatan Pembimbing</label>
-            <textarea
-              id="verify_notes"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Tuliskan catatan evaluasi atau alasan penolakan..."
-              className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm md:text-base text-zinc-950 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900 min-h-22.5"
-            />
-          </div>
+          <Textarea
+            label="Catatan Pembimbing (Opsional)"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="Tuliskan catatan verifikasi..."
+            rows={3}
+          />
         </div>
 
         <div className="pt-4 border-t border-zinc-100 flex justify-end gap-2 mt-6">

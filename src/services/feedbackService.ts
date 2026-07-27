@@ -2,6 +2,10 @@ import { api } from "@/lib/api";
 
 export const feedbackService = {
   // School Feedbacks
+  getFeedbacks: async (params?: Record<string, any>) => {
+    return await api.get("/v1/school/feedbacks", { params });
+  },
+
   getSchoolFeedbacks: async (params?: Record<string, any>) => {
     return await api.get("/v1/school/feedbacks", { params });
   },

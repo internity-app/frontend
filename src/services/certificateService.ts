@@ -19,14 +19,14 @@ export const certificateService = {
 
   // School Certificates
   getSchoolCertificates: async (params?: Record<string, any>) => {
-    return await api.get<{ data: Certificate[]; meta?: PaginatedMeta }>("/v1/school-certificates", { params });
+    return await api.get<{ data: Certificate[]; meta?: PaginatedMeta }>("/v1/school/certificates", { params });
   },
 
   generateCertificate: async (data: Record<string, any>) => {
-    return await api.post<{ data: Certificate }>("/v1/certificates/generate", data);
+    return await api.post<{ data: Certificate }>("/v1/school/certificates/generate", data);
   },
 
   downloadCertificate: async (id: number | string) => {
-    return await api.get(`/v1/certificates/${id}/download`, { responseType: "blob" });
+    return await api.get(`/v1/school/certificates/${id}`, { responseType: "blob" });
   },
 };

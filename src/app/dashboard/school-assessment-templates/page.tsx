@@ -16,6 +16,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { SchoolTemplatesTableComponent } from "./_components/SchoolTemplatesTableComponent";
 import { assessmentService, academicService } from "@/services";
 import { Major, AssessmentTemplate, PaginatedMeta } from "@/types";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination } from "@/hooks";
 
 import { 
@@ -97,7 +98,7 @@ export default function SchoolAssessmentTemplatesPage() {
     let isMounted = true;
     const fetchMajors = async () => {
       try {
-        const res = await academicService.getMajors({ per_page: 10 });
+        const res = await academicService.getMajors({ per_page: DEFAULT_PAGE_SIZE });
         if (isMounted) {
           const list = res.data?.data || [];
           setMajorsList(list);
@@ -139,7 +140,7 @@ export default function SchoolAssessmentTemplatesPage() {
   }, [page, perPage, search, selectedMajorFilter, authLoading]);
 
   const templatesList = templatesRes?.data || [];
-  const pagination = templatesRes?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: 10 };
+  const pagination = templatesRes?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE };
 
   // Calculate statistics for StatCards
   const totalTemplatesCount = pagination.total || templatesList.length;
@@ -219,7 +220,7 @@ export default function SchoolAssessmentTemplatesPage() {
 
       {/* Card Filter & Search */}
       <div className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <SearchInput
             placeholder="Cari nama template sidang..."
             value={search}
@@ -233,18 +234,6 @@ export default function SchoolAssessmentTemplatesPage() {
               options={[
                 { value: "", label: "Semua Jurusan" },
                 ...majorsList.map((m: Major) => ({ value: m.id.toString(), label: `${m.name} (${m.code})` }))
-              ]}
-            />
-          </div>
-
-          <div>
-            <Select
-              value={perPage.toString()}
-              onChange={(e) => { setPerPage(parseInt(e.target.value)); setPage(1); }}
-              options={[
-                { value: "10", label: "10 per halaman" },
-                { value: "25", label: "25 per halaman" },
-                { value: "50", label: "50 per halaman" }
               ]}
             />
           </div>
@@ -339,6 +328,7 @@ export default function SchoolAssessmentTemplatesPage() {
           per_page={pagination.per_page}
           dataCount={templatesList.length}
           onPageChange={setPage}
+          onPerPageChange={setPerPage}
           isLoading={isLoading}
         />
       </div>

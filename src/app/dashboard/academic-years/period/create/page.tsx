@@ -50,7 +50,7 @@ export default function CreatePeriodPage() {
     const fetchYears = async () => {
       try {
         setIsYearsLoading(true);
-        const res = await academicService.getAcademicYears({ params: { per_page: 10 } });
+        const res = await academicService.getAcademicYears();
         if (isMounted) {
           setAcademicYears(res.data?.data || []);
         }

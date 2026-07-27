@@ -29,41 +29,41 @@ export const systemService = {
 
   // Feedbacks
   getFeedbacks: async (params?: Record<string, any>) => {
-    return await api.get<{ data: Feedback[]; meta?: PaginatedMeta }>("/v1/feedbacks", { params });
+    return await api.get<{ data: Feedback[]; meta?: PaginatedMeta }>("/v1/school/feedbacks", { params });
   },
 
   createFeedback: async (data: Record<string, any>) => {
-    return await api.post("/v1/feedbacks", data);
+    return await api.post("/v1/school/feedbacks", data);
   },
 
   updateFeedback: async (id: number | string, data: Record<string, any>) => {
-    return await api.put(`/v1/feedbacks/${id}`, data);
+    return await api.put(`/v1/school/feedbacks/${id}`, data);
   },
 
   deleteFeedback: async (id: number | string) => {
-    return await api.delete(`/v1/feedbacks/${id}`);
+    return await api.delete(`/v1/school/feedbacks/${id}`);
   },
 
   // Follow Ups
   getFollowUps: async (params?: Record<string, any>) => {
-    return await api.get<{ data: FollowUp[]; meta?: PaginatedMeta }>("/v1/follow-ups", { params });
+    return await api.get<{ data: FollowUp[]; meta?: PaginatedMeta }>("/v1/school/follow-ups", { params });
   },
 
   createFollowUp: async (data: Record<string, any>) => {
-    return await api.post("/v1/follow-ups", data);
+    return await api.post("/v1/school/follow-ups", data);
   },
 
   updateFollowUp: async (id: number | string, data: Record<string, any>) => {
-    return await api.put(`/v1/follow-ups/${id}`, data);
+    return await api.put(`/v1/school/follow-ups/${id}`, data);
   },
 
   deleteFollowUp: async (id: number | string) => {
-    return await api.delete(`/v1/follow-ups/${id}`);
+    return await api.delete(`/v1/school/follow-ups/${id}`);
   },
 
   // Audit Logs
   getAuditLogs: async (params?: Record<string, any>) => {
-    return await api.get<{ data: AuditLog[]; meta?: PaginatedMeta }>("/v1/audit-logs", { params });
+    return await api.get<{ data: AuditLog[]; meta?: PaginatedMeta }>("/v1/system/audit-logs", { params });
   },
 
   // Login Histories
@@ -76,13 +76,20 @@ export const systemService = {
     return await api.get("/v1/system/calendar-info", { params });
   },
 
-  // Settings
-  getSettings: async () => {
-    return await api.get<{ data: Record<string, any> }>("/v1/settings");
+  // Signature / Settings
+  // Master Digital Signature
+  getSignature: async () => {
+    return await api.get<{ data: Record<string, unknown> }>("/v1/auth/signature");
   },
 
-  updateSettings: async (data: Record<string, any>) => {
-    return await api.put("/v1/settings", data);
+  uploadSignature: async (data: FormData) => {
+    return await api.post("/v1/auth/signature", data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  },
+
+  deleteSignature: async () => {
+    return await api.delete("/v1/auth/signature");
   },
 
   // Dashboard

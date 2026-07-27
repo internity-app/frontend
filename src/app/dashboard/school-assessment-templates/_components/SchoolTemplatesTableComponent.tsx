@@ -33,11 +33,11 @@ export function SchoolTemplatesTableComponent({
       <TableBody>
         {templates.map((tpl) => (
           <TableRow key={tpl.id}>
-            <TableCell className="font-semibold text-slate-900 dark:text-slate-100">{(tpl as any).title || tpl.name}</TableCell>
-            <TableCell>{(tpl as any).major?.name || "Semua Jurusan"}</TableCell>
+            <TableCell className="font-semibold text-slate-900">{tpl.name}</TableCell>
+            <TableCell>{tpl.major?.name || "Semua Jurusan"}</TableCell>
             <TableCell>
-              <Badge variant={(tpl as any).is_active ? "success" : "neutral"}>
-                {(tpl as any).is_active ? "Aktif" : "Non-aktif"}
+              <Badge variant="success">
+                Aktif
               </Badge>
             </TableCell>
             <TableCell className="text-right">

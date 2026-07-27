@@ -54,7 +54,7 @@ export default function SchoolFeedbacksPage() {
   const canDelete = isSuperAdmin || hasPermission("school-feedbacks:delete");
 
   // Filters & State using custom usePagination hook
-  const { currentPage: page, perPage, setPaginationMeta, goToPage: setPage } = usePagination();
+  const { currentPage: page, perPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination();
   const [search, setSearch] = useState("");
   const [targetRoleFilter, setTargetRoleFilter] = useState<string>("");
 
@@ -308,6 +308,7 @@ export default function SchoolFeedbacksPage() {
           per_page={perPage}
           dataCount={feedbacks.length}
           onPageChange={(p) => setPage(p)}
+          onPerPageChange={setPerPage}
         />
       </div>
     </div>

@@ -27,29 +27,43 @@ export function CompanyCertificatesTableComponent({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {certificates.map((cert) => (
-          <TableRow key={cert.id}>
-            <TableCell className="font-semibold text-slate-900 dark:text-slate-100">
-              <div className="flex items-center gap-1.5">
-                <Award className="w-4 h-4 text-emerald-600" />
-                <span>{cert.certificate_number || (cert as any).number || "-"}</span>
-              </div>
-            </TableCell>
-            <TableCell>{(cert as any).student_name || (cert as any).placement?.student?.user?.name || "-"}</TableCell>
-            <TableCell className="text-xs text-slate-500">{(cert as any).issued_at || (cert as any).created_at || "-"}</TableCell>
-            <TableCell>
-              <Badge variant={CERTIFICATE_STATUS_VARIANTS[(cert as any).status] === "error" ? "danger" : (CERTIFICATE_STATUS_VARIANTS[(cert as any).status] as any) || "neutral"}>
-                {(cert as any).status || "Issued"}
-              </Badge>
-            </TableCell>
-            <TableCell className="text-right">
-              <Button variant="ghost" size="sm" onClick={() => onDetail(cert)}>
-                <Eye className="w-4 h-4 text-slate-500 mr-1" />
-                Detail
-              </Button>
-            </TableCell>
-          </TableRow>
-        ))}
+        {certificates.map((cert) => {
+          const rec = (cert as unknown) as Record<string, unknown>;
+          const placementObj = rec.placement as Record<string, unknown> | undefined;
+          const studentObj = (placementObj?.student || rec.student) as Record<string, unknown> | undefined;
+          const userObj = studentObj?.user as Record<string, unknown> | undefined;
+
+          const certNum = cert.certificate_number || (rec.number as string) || "-";
+          const studentName = (rec.student_name as string) || (studentObj?.full_name as string) || (userObj?.name as string) || (userObj?.full_name as string) || "-";
+          const issuedAt = (rec.issued_at as string) || (rec.created_at as string) || "-";
+          const statusStr = (rec.status as string) || "Issued";
+          const variantMapped = CERTIFICATE_STATUS_VARIANTS[statusStr];
+          const badgeVariant = variantMapped === "error" ? "danger" : (variantMapped === "success" ? "success" : "neutral");
+
+          return (
+            <TableRow key={cert.id}>
+              <TableCell className="font-semibold text-slate-900">
+                <div className="flex items-center gap-1.5">
+                  <Award className="w-4 h-4 text-emerald-600" />
+                  <span>{certNum}</span>
+                </div>
+              </TableCell>
+              <TableCell>{studentName}</TableCell>
+              <TableCell className="text-xs text-slate-500">{issuedAt}</TableCell>
+              <TableCell>
+                <Badge variant={badgeVariant}>
+                  {statusStr}
+                </Badge>
+              </TableCell>
+              <TableCell className="text-right">
+                <Button variant="ghost" size="sm" onClick={() => onDetail(cert)}>
+                  <Eye className="w-4 h-4 text-slate-500 mr-1" />
+                  Detail
+                </Button>
+              </TableCell>
+            </TableRow>
+          );
+        })}
       </TableBody>
     </Table>
   );

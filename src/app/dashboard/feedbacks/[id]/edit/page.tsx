@@ -60,13 +60,42 @@ export default function EditSchoolFeedbackPage() {
       setTitle(data.title ?? "");
       setTargetRole(data.target_role || "Student");
       setIsActive(data.is_active !== false);
-      const rawQuestions = Array.isArray(data.questions) ? data.questions : [];
-      const mappedQuestions = rawQuestions.map((q: Record<string, unknown>) => ({
-        question_text: (q.question_text as string) ?? (q.question as string) ?? (q.text as string) ?? "",
-        type: ((q.question_type || q.type || "Essay") as "Options" | "Essay" | "Scale"),
-        options: Array.isArray(q.options) && q.options.length > 0 ? (q.options as string[]) : [""],
-        is_required: q.is_required !== false,
-      }));
+      const dataRec = data as Record<string, unknown>;
+      const rawQuestions = Array.isArray(data.questions) ? data.questions : (Array.isArray(dataRec.items) ? dataRec.items : []);
+      const mappedQuestions = rawQuestions.map((q: Record<string, unknown>) => {
+        const rawType = ((q.question_type || q.type || "Essay") as string).toString();
+        const lowerType = rawType.toLowerCase();
+        let resolvedType: "Options" | "Essay" | "Scale" = "Essay";
+
+        if (lowerType.includes("option") || lowerType.includes("pilihan") || lowerType === "pg" || lowerType === "multiple_choice") {
+          resolvedType = "Options";
+        } else if (lowerType.includes("scale") || lowerType.includes("skala")) {
+          resolvedType = "Scale";
+        } else {
+          resolvedType = "Essay";
+        }
+
+        let parsedOptions: string[] = [""];
+        if (Array.isArray(q.options) && q.options.length > 0) {
+          parsedOptions = q.options as string[];
+        } else if (typeof q.options === "string" && (q.options as string).trim()) {
+          try {
+            const parsed = JSON.parse(q.options as string);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              parsedOptions = parsed as string[];
+            }
+          } catch {
+            // fallback
+          }
+        }
+
+        return {
+          question_text: (q.question_text as string) ?? (q.question as string) ?? (q.text as string) ?? "",
+          type: resolvedType,
+          options: parsedOptions,
+          is_required: q.is_required !== false,
+        };
+      });
       setQuestions(mappedQuestions.length > 0 ? mappedQuestions : [{ question_text: "", type: "Essay", options: [""], is_required: true }]);
     } catch (err: unknown) {
       toast.error("Gagal memuat data feedback.");

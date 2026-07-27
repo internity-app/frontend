@@ -58,7 +58,7 @@ export default function CreateCompanyQuestionnairePage() {
 
     const fetchCompanies = async () => {
       try {
-        const res = await companyService.getSchoolCompanies({ per_page: 10 });
+        const res = await companyService.getSchoolCompanies();
         if (isMounted) {
           setCompaniesList(res.data?.data || []);
         }

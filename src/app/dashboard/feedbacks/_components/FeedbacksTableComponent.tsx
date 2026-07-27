@@ -33,16 +33,19 @@ export function FeedbacksTableComponent({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {feedbacks.map((item) => (
-          <TableRow key={item.id}>
-            <TableCell className="font-semibold text-slate-900 dark:text-slate-100">
-              <div className="flex items-center gap-1.5">
-                <MessageSquare className="w-4 h-4 text-emerald-600" />
-                <span>{(item as any).subject || (item as any).title || "Feedback PKL"}</span>
-              </div>
-            </TableCell>
-            <TableCell>{(item as any).company_name || (item as any).company?.name || "-"}</TableCell>
-            <TableCell className="text-xs text-slate-500">{(item as any).created_at || "-"}</TableCell>
+        {feedbacks.map((item) => {
+          const rec = (item as unknown) as Record<string, unknown>;
+          const companyObj = rec.company as Record<string, unknown> | undefined;
+          return (
+            <TableRow key={item.id}>
+              <TableCell className="font-semibold text-slate-900">
+                <div className="flex items-center gap-1.5">
+                  <MessageSquare className="w-4 h-4 text-emerald-600" />
+                  <span>{item.title || (rec.subject as string) || "Feedback PKL"}</span>
+                </div>
+              </TableCell>
+              <TableCell>{(rec.company_name as string) || (companyObj?.name as string) || "-"}</TableCell>
+              <TableCell className="text-xs text-slate-500">{(rec.created_at as string) || "-"}</TableCell>
             <TableCell className="text-right">
               <div className="flex justify-end gap-1">
                 <Button variant="ghost" size="sm" onClick={() => onDetail(item)}>
@@ -61,7 +64,8 @@ export function FeedbacksTableComponent({
               </div>
             </TableCell>
           </TableRow>
-        ))}
+          );
+        })}
       </TableBody>
     </Table>
   );

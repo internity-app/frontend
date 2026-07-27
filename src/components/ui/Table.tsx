@@ -112,6 +112,7 @@ interface TablePaginationProps {
   per_page: number;
   dataCount: number;
   onPageChange: (page: number) => void;
+  onPerPageChange?: (perPage: number) => void;
   isLoading?: boolean;
 }
 
@@ -122,33 +123,53 @@ export function TablePagination({
   per_page,
   dataCount,
   onPageChange,
+  onPerPageChange,
   isLoading = false
 }: TablePaginationProps) {
   if (total === 0) return null;
   
   return (
-    <div className="flex items-center justify-between px-4 py-3 border-t border-zinc-100 bg-white">
-      <div className="flex-1 text-[10px] md:text-sm text-zinc-500">
-        Menampilkan <span className="font-medium text-zinc-900">{dataCount}</span> dari <span className="font-medium text-zinc-900">{total}</span> data
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-zinc-100 bg-white">
+      <div className="flex items-center gap-4 text-xs md:text-sm text-zinc-500">
+        <div>
+          Menampilkan <span className="font-medium text-zinc-900">{dataCount}</span> dari <span className="font-medium text-zinc-900">{total}</span> data
+        </div>
+        
+        {onPerPageChange && (
+          <div className="flex items-center gap-1.5 border-l border-zinc-200 pl-3">
+            <span>Tampilkan</span>
+            <select
+              value={per_page}
+              onChange={(e) => onPerPageChange(Number(e.target.value))}
+              className="h-8 rounded-md border border-zinc-200 bg-white px-2 py-0 text-xs font-medium text-zinc-900 focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+            >
+              <option value={10}>10</option>
+              <option value={25}>25</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+            </select>
+            <span>per halaman</span>
+          </div>
+        )}
       </div>
       
       <div className="flex items-center gap-2">
-        <div className="flex items-center justify-center text-[10px] md:text-sm font-medium text-zinc-900">
-          Halaman {current_page} dari {last_page}
+        <div className="flex items-center justify-center text-xs md:text-sm font-medium text-zinc-900">
+          Halaman {current_page} dari {last_page || 1}
         </div>
         <div className="flex items-center space-x-1.5">
           <button
             onClick={() => onPageChange(current_page - 1)}
-            disabled={current_page === 1 || isLoading}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-zinc-200 bg-transparent p-0 text-zinc-900 hover:bg-zinc-50 hover:text-zinc-900 disabled:pointer-events-none disabled:opacity-50 transition-colors cursor-pointer"
+            disabled={current_page <= 1 || isLoading}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-zinc-200 bg-transparent p-0 text-zinc-900 hover:bg-zinc-50 disabled:pointer-events-none disabled:opacity-50 transition-colors cursor-pointer"
           >
             <span className="sr-only">Halaman sebelumnya</span>
             <ChevronLeft size={16} />
           </button>
           <button
             onClick={() => onPageChange(current_page + 1)}
-            disabled={current_page === last_page || isLoading}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-zinc-200 bg-transparent p-0 text-zinc-900 hover:bg-zinc-50 hover:text-zinc-900 disabled:pointer-events-none disabled:opacity-50 transition-colors cursor-pointer"
+            disabled={current_page >= last_page || isLoading}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-zinc-200 bg-transparent p-0 text-zinc-900 hover:bg-zinc-50 disabled:pointer-events-none disabled:opacity-50 transition-colors cursor-pointer"
           >
             <span className="sr-only">Halaman selanjutnya</span>
             <ChevronRight size={16} />

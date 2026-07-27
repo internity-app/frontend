@@ -59,10 +59,10 @@ export default function PengaturanPage() {
   const fetchSignature = async () => {
     try {
       setIsFetchingSignature(true);
-      const res = await systemService.getSettings();
+      const res = await systemService.getSignature();
       // Safe check since interceptor might unwrap response.data directly or keep structure
       const sig = res?.data !== undefined ? res.data : res;
-      setSignatureData(sig && typeof sig === "object" && (sig as any).file_path ? (sig as any) : null);
+      setSignatureData(sig && typeof sig === "object" && (sig as Record<string, unknown>).file_path ? (sig as Record<string, unknown>) : null);
     } catch (err) {
       console.error("Gagal mengambil tanda tangan:", err);
     } finally {
@@ -86,7 +86,7 @@ export default function PengaturanPage() {
       const formData = new FormData();
       formData.append("signature_file", file);
 
-      const res = await systemService.updateSettings(formData as any);
+      const res = await systemService.uploadSignature(formData);
       toast.success("Tanda tangan master digital berhasil dibuat.");
       const sig = res?.data !== undefined ? res.data : res;
       setSignatureData(sig && typeof sig === "object" && (sig as Record<string, unknown>).file_path ? (sig as Record<string, unknown>) : null);
@@ -113,7 +113,7 @@ export default function PengaturanPage() {
       onConfirm: async () => {
         setIsUpdating(true);
         try {
-          await systemService.updateSettings({ action: "delete_signature" });
+          await systemService.deleteSignature();
           toast.success("Tanda tangan master berhasil dihapus.");
           setSignatureData(null);
           await refreshProfile();
@@ -165,7 +165,7 @@ export default function PengaturanPage() {
         payload.password_confirmation = confirmPassword;
       }
 
-      await systemService.updateSettings(payload);
+      await userService.updateProfile(payload);
       await refreshProfile();
       
       toast.success("Data profil Anda berhasil disimpan.");
@@ -234,7 +234,7 @@ export default function PengaturanPage() {
   };
 
   const roleName = user?.roles && user.roles.length > 0 
-    ? (typeof user.roles[0] === "string" ? user.roles[0] : user.roles[0].name)
+    ? (typeof user.roles[0] === "string" ? user.roles[0] : (user.roles[0] as { name: string }).name)
     : "Peran Pengguna";
   const profileMeta: Record<string, unknown> = (user?.profile as Record<string, unknown>) || {};
 

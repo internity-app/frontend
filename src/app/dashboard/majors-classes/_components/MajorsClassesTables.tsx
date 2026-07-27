@@ -39,8 +39,8 @@ export function MajorsTable({
         {majors.map((major) => (
           <TableRow key={major.id}>
             <TableCell className="font-semibold">{major.code || "-"}</TableCell>
-            <TableCell className="font-medium text-slate-900 dark:text-slate-100">{major.name}</TableCell>
-            <TableCell>{(major as any).classes_count || 0} Kelas</TableCell>
+            <TableCell className="font-medium text-slate-900">{major.name}</TableCell>
+            <TableCell>{((major as unknown) as Record<string, unknown>).classes_count as number || 0} Kelas</TableCell>
             <TableCell className="text-right">
               <div className="flex justify-end gap-1">
                 <Button variant="ghost" size="sm" onClick={() => onDetail(major)}>
@@ -92,11 +92,14 @@ export function ClassesTable({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {classesList.map((cls) => (
-          <TableRow key={cls.id}>
-            <TableCell className="font-semibold text-slate-900 dark:text-slate-100">{cls.name}</TableCell>
-            <TableCell>{cls.major?.name || "-"}</TableCell>
-            <TableCell>{(cls as any).homeroom_teacher?.name || (cls as any).teacher_name || "-"}</TableCell>
+        {classesList.map((cls) => {
+          const ht = cls.homeroom_teacher as Record<string, unknown> | undefined;
+          const teacherName = (ht?.full_name as string) || (ht?.name as string) || "-";
+          return (
+            <TableRow key={cls.id}>
+              <TableCell className="font-semibold text-slate-900">{cls.name}</TableCell>
+              <TableCell>{cls.major?.name || "-"}</TableCell>
+              <TableCell>{teacherName}</TableCell>
             <TableCell className="text-right">
               <div className="flex justify-end gap-1">
                 {canUpdate && (
@@ -112,7 +115,8 @@ export function ClassesTable({
               </div>
             </TableCell>
           </TableRow>
-        ))}
+          );
+        })}
       </TableBody>
     </Table>
   );

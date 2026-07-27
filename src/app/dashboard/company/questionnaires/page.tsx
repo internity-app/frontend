@@ -27,6 +27,7 @@ import { Plus,
   Eye,
   FileText, ShieldAlert } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination } from "@/hooks";
 
 export default function CompanyQuestionnairesPage() {
@@ -68,7 +69,7 @@ export default function CompanyQuestionnairesPage() {
   // Manual Fetching States
   const [companiesList, setCompaniesList] = useState<Company[]>([]);
 
-  const [questionnairesRes, setQuestionnairesRes] = useState<{ data: Questionnaire[]; pagination: PaginatedMeta }>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10 } });
+  const [questionnairesRes, setQuestionnairesRes] = useState<{ data: Questionnaire[]; pagination: PaginatedMeta }>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE } });
   const [isQueryLoading, setIsQueryLoading] = useState(true);
 
   // 1. Fetch Companies
@@ -77,7 +78,7 @@ export default function CompanyQuestionnairesPage() {
     let isMounted = true;
     const fetchCompanies = async () => {
       try {
-        const res = await companyService.getSchoolCompanies({ per_page: 10 });
+        const res = await companyService.getSchoolCompanies({ per_page: DEFAULT_PAGE_SIZE });
         if (isMounted) {
           setCompaniesList(res.data?.data || []);
         }
@@ -131,7 +132,7 @@ export default function CompanyQuestionnairesPage() {
   }, [page, perPage, search, selectedCompanyId, canRead, authLoading]);
 
   const questionnaires: Questionnaire[] = questionnairesRes.data || [];
-  const pagination = questionnairesRes.pagination || { current_page: 1, last_page: 1, total: 0, per_page: 10 };
+  const pagination = questionnairesRes.pagination || { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE };
 
   const [isDeleting, setIsDeleting] = useState(false);
   const isDeletingRef = useRef(false);
@@ -233,18 +234,6 @@ export default function CompanyQuestionnairesPage() {
               Formulir kuesioner monitoring harian/mingguan khusus siswa magang di perusahaan mitra DUDI.
             </p>
           </div>
-
-          {canCreate && (
-            <Button
-              variant="solid"
-              size="sm"
-              onClick={() => router.push("/dashboard/company/questionnaires/create")}
-              className="flex items-center gap-2 shrink-0 cursor-pointer shadow-xs"
-            >
-              <Plus size={16} />
-              Tambah Kuesioner
-            </Button>
-          )}
         </div>
 
         {/* Filter & Search Bar */}
@@ -375,6 +364,7 @@ export default function CompanyQuestionnairesPage() {
               per_page={pagination.per_page}
               dataCount={questionnaires.length}
               onPageChange={(p) => setPage(p)}
+              onPerPageChange={setPerPage}
             />
           </>
         )}

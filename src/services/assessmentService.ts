@@ -72,15 +72,15 @@ export const assessmentService = {
 
   // Generic Assessments
   getAssessments: async (params?: Record<string, unknown>) => {
-    return await api.get<{ data: (SchoolAssessment | CompanyAssessment)[]; meta?: PaginatedMeta }>("/v1/assessments", { params });
+    return await api.get<{ data: (SchoolAssessment | CompanyAssessment)[]; meta?: PaginatedMeta }>("/v1/school/assessments", { params });
   },
 
   submitAssessment: async (data: Record<string, unknown>) => {
-    return await api.post("/v1/assessments", data);
+    return await api.post("/v1/school/assessments", data);
   },
 
   // Grade Summary
   getGradeSummary: async (params?: Record<string, unknown>) => {
-    return await api.get("/v1/grade-summary", { params, responseType: "blob" });
+    return await api.get("/v1/school/reports/assessments/export", { params, responseType: "blob" });
   },
 };

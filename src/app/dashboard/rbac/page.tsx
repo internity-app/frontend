@@ -16,6 +16,15 @@ import { userService } from "@/services";
 import { Role, PaginatedMeta } from "@/types";
 import { usePagination, useModalState } from "@/hooks";
 
+function extractArrayData<T>(payload: unknown): T[] {
+  if (!payload) return [];
+  if (Array.isArray(payload)) return payload as T[];
+  if (typeof payload === "object" && "data" in payload && Array.isArray((payload as { data: unknown }).data)) {
+    return (payload as { data: T[] }).data;
+  }
+  return [];
+}
+
 export default function RbacPage() {
   const { hasRole, hasPermission, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
@@ -76,7 +85,7 @@ export default function RbacPage() {
       setIsLoadingRoles(true);
       setErrorMsg("");
       const res = await userService.getRoles();
-      setRoles((res.data?.data || []) as unknown as RoleAdmin[]);
+      setRoles(extractArrayData<RoleAdmin>(res.data));
     } catch (err: unknown) {
       console.error(err);
       const axiosErr = err as { response?: { data?: { message?: string } } };

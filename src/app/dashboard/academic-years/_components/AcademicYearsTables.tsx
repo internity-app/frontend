@@ -38,13 +38,13 @@ export function AcademicYearTable({
       <TableBody>
         {years.map((year) => (
           <TableRow key={year.id}>
-            <TableCell className="font-semibold text-slate-900 dark:text-slate-100">{year.name}</TableCell>
+            <TableCell className="font-semibold text-slate-900">{year.name}</TableCell>
             <TableCell>
               <Badge variant={year.is_active ? "success" : "neutral"}>
                 {year.is_active ? "Aktif" : "Tidak Aktif"}
               </Badge>
             </TableCell>
-            <TableCell>{(year as any).internship_periods_count || (year as any).internship_periods?.length || 0} Periode</TableCell>
+            <TableCell>{((year as unknown) as Record<string, unknown>).internship_periods_count as number || (((year as unknown) as Record<string, unknown>).internship_periods as unknown[])?.length || 0} Periode</TableCell>
             <TableCell className="text-right">
               <div className="flex justify-end gap-1">
                 <Button variant="ghost" size="sm" onClick={() => onDetail(year)}>
@@ -100,14 +100,14 @@ export function InternshipPeriodTable({
       <TableBody>
         {periods.map((period) => (
           <TableRow key={period.id}>
-            <TableCell className="font-semibold text-slate-900 dark:text-slate-100">{(period as any).title || period.name}</TableCell>
+            <TableCell className="font-semibold text-slate-900">{period.name}</TableCell>
             <TableCell>{period.academic_year?.name || "-"}</TableCell>
             <TableCell className="text-xs text-slate-500">
               {period.start_date} s/d {period.end_date}
             </TableCell>
             <TableCell>
-              <Badge variant={(period as any).status === "Active" ? "success" : "neutral"}>
-                {(period as any).status || "Active"}
+              <Badge variant={period.is_active ? "success" : "neutral"}>
+                {period.is_active ? "Aktif" : "Tidak Aktif"}
               </Badge>
             </TableCell>
             <TableCell className="text-right">

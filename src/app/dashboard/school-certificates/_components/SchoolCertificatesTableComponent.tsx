@@ -29,7 +29,7 @@ export function SchoolCertificatesTableComponent({
       <TableBody>
         {certificates.map((cert) => (
           <TableRow key={cert.id}>
-            <TableCell className="font-semibold text-slate-900 dark:text-slate-100">
+            <TableCell className="font-semibold text-slate-900">
               <div className="flex items-center gap-1.5">
                 <Award className="w-4 h-4 text-emerald-600" />
                 <span>{cert.certificate_number || (cert as any).number || "-"}</span>

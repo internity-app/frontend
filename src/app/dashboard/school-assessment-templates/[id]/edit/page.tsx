@@ -56,7 +56,7 @@ export default function EditSchoolAssessmentTemplatePage() {
       try {
         setIsDetailLoading(true);
         const [majorsRes, templateRes] = await Promise.all([
-          academicService.getMajors({ per_page: 10 }),
+          academicService.getMajors(),
           assessmentService.getSchoolTemplates({ id: templateId })
         ]);
 
@@ -64,14 +64,14 @@ export default function EditSchoolAssessmentTemplatePage() {
 
         setMajorsList(majorsRes.data?.data || []);
         let rawDetail = (templateRes.data?.data || [])[0] || templateRes.data || null;
-        setTemplateDetail(rawDetail as any);
+        setTemplateDetail(rawDetail as AssessmentTemplate | null);
 
         if (rawDetail) {
           setTemplateName(rawDetail.name ?? "");
           const majorIdVal = rawDetail.major?.id || rawDetail.major_id;
           setSelectedMajorId(majorIdVal ? String(majorIdVal) : "");
           if (rawDetail.items && rawDetail.items.length > 0) {
-            setItems((rawDetail.items as any[]).map((i: any) => ({
+            setItems(((rawDetail.items as unknown) as Record<string, unknown>[]).map((i) => ({
               id: i.id as number | undefined,
               aspect: (i.aspect as string) ?? (i.component_name as string) ?? (i.name as string) ?? "",
               weight: Number(i.weight) || 0

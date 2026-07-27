@@ -65,43 +65,51 @@ export const companyService = {
     return await api.delete(`/v1/company/supervisors/${id}`);
   },
 
-  // Staffs & Mentors
+  // Staffs & Mentors (Company Supervisors)
   getStaffs: async (params?: Record<string, any>) => {
-    return await api.get<{ data: User[]; meta?: PaginatedMeta }>("/v1/company/staffs", { params });
+    return await api.get<{ data: User[]; meta?: PaginatedMeta }>("/v1/company/supervisors", { params });
   },
 
-  createStaff: async (data: Partial<User>) => {
-    return await api.post("/v1/company/staffs", data);
+  createStaff: async (data: Record<string, any>) => {
+    return await api.post("/v1/company/supervisors", data);
   },
 
-  updateStaff: async (id: number | string, data: Partial<User>) => {
-    return await api.put(`/v1/company/staffs/${id}`, data);
+  updateStaff: async (id: number | string, data: Record<string, any>) => {
+    return await api.put(`/v1/company/supervisors/${id}`, data);
+  },
+
+  getStaffById: async (id: number | string) => {
+    return await api.get<{ data: User }>(`/v1/company/supervisors/${id}`);
   },
 
   deleteStaff: async (id: number | string) => {
-    return await api.delete(`/v1/company/staffs/${id}`);
+    return await api.delete(`/v1/company/supervisors/${id}`);
   },
 
   // Shifts / Work Schedules
   getShifts: async (params?: Record<string, any>) => {
-    return await api.get<{ data: WorkSchedule[]; meta?: PaginatedMeta }>("/v1/company/shifts", { params });
+    return await api.get<{ data: WorkSchedule[]; meta?: PaginatedMeta }>("/v1/company/work-schedules", { params });
   },
 
   createShift: async (data: Partial<WorkSchedule>) => {
-    return await api.post("/v1/company/shifts", data);
+    return await api.post("/v1/company/work-schedules", data);
   },
 
   updateShift: async (id: number | string, data: Partial<WorkSchedule>) => {
-    return await api.put(`/v1/company/shifts/${id}`, data);
+    return await api.put(`/v1/company/work-schedules/${id}`, data);
   },
 
   deleteShift: async (id: number | string) => {
-    return await api.delete(`/v1/company/shifts/${id}`);
+    return await api.delete(`/v1/company/work-schedules/${id}`);
   },
 
   // Work Schedules (detailed)
   getWorkSchedules: async (params?: Record<string, any>) => {
-    return await api.get("/v1/company/work-schedules", { params });
+    return await api.get<{ data: WorkSchedule[]; meta?: PaginatedMeta }>("/v1/company/work-schedules", { params });
+  },
+
+  getWorkScheduleById: async (id: number | string) => {
+    return await api.get<{ data: WorkSchedule }>(`/v1/company/work-schedules/${id}`);
   },
 
   // Branch Calendar Overrides

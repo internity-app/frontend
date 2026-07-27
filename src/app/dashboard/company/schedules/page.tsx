@@ -8,13 +8,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { companyService, placementService } from "@/services";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import AlertModal from "@/components/ui/AlertModal";
 import PageHeader from "@/components/ui/PageHeader";
 import { InternshipPlacement, CompanyBranch, WorkSchedule, PaginatedMeta, BranchOverride, StudentOverride, NationalHoliday } from "@/types";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 import { 
   Calendar as CalendarIcon, 
@@ -103,14 +104,21 @@ export default function CompanySchedulesPage() {
 
   // 1. Fetch Placements & Branches
   useEffect(() => {
-    if (authLoading || !companyId) return;
+    if (authLoading) return;
     let isMounted = true;
 
     const fetchInitialData = async () => {
       try {
+        const params: Record<string, unknown> = { page: 1, status: "Active" };
+        const branchParams: Record<string, unknown> = { per_page: 100 };
+        if (companyId) {
+          params.company_id = companyId;
+          branchParams.company_id = companyId;
+        }
+
         const [allocRes, branchesRes] = await Promise.all([
-          placementService.getAllocations({ page: 1, status: "Active", company_id: companyId }),
-          companyService.getBranches({ per_page: 100, company_id: companyId })
+          placementService.getAllocations(params),
+          companyService.getBranches(branchParams)
         ]);
 
         if (!isMounted) return;
@@ -196,7 +204,7 @@ export default function CompanySchedulesPage() {
         internship_placement_id: Number(selectedPlacementId),
         schedule_date: scheduleDate,
         notes: notes.trim() || undefined
-      } as any);
+      } as Parameters<typeof companyService.updateShift>[1]);
 
       const selectedSchedule = workSchedules.find((s: WorkSchedule) => String(s.id) === selectedWorkScheduleId);
       const studentName = selectedPlacement?.student?.full_name || "Siswa";
@@ -860,6 +868,17 @@ export default function CompanySchedulesPage() {
               </TableBody>
             </Table>
           </div>
+
+          {branchOverrides.length > 0 && (
+            <TablePagination
+              current_page={1}
+              last_page={1}
+              total={branchOverrides.length}
+              per_page={DEFAULT_PAGE_SIZE}
+              dataCount={branchOverrides.length}
+              onPageChange={() => {}}
+            />
+          )}
         </div>
       )}
 

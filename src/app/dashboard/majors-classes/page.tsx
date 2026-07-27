@@ -56,8 +56,8 @@ export default function MajorClassPage() {
   const [selectedMajorId, setSelectedMajorId] = useState<number | null>(null);
 
   // States using custom hooks
-  const { currentPage: majorsPage, goToPage: setMajorsPage, setPaginationMeta: setMajorsPaginationMeta } = usePagination();
-  const { currentPage: classesPage, goToPage: setClassesPage, setPaginationMeta: setClassesPaginationMeta } = usePagination();
+  const { currentPage: majorsPage, perPage: majorsPerPage, setPerPage: setMajorsPerPage, goToPage: setMajorsPage, setPaginationMeta: setMajorsPaginationMeta } = usePagination();
+  const { currentPage: classesPage, perPage: classesPerPage, setPerPage: setClassesPerPage, goToPage: setClassesPage, setPaginationMeta: setClassesPaginationMeta } = usePagination();
   const [majorsSearch, setMajorsSearch] = useState("");
   const [classesSearch, setClassesSearch] = useState("");
   const majorsDebouncedSearch = useDebounce(majorsSearch, 400);
@@ -133,14 +133,14 @@ export default function MajorClassPage() {
     if (authLoading) return;
     try {
       const [supervisorsRes, allMajorsRes, allClassesRes, usersRes] = await Promise.all([
-        companyService.getStaffs({ per_page: 1000 }),
+        academicService.getSupervisors(),
         academicService.getMajors({ per_page: DEFAULT_PAGE_SIZE }),
         academicService.getClasses({ per_page: DEFAULT_PAGE_SIZE }),
-        userService.getUsers({ per_page: 1000 })
+        userService.getUsers()
       ]);
       const usersData = usersRes.data?.data || [];
-      const mappedSupervisors = (supervisorsRes.data?.data || []).map((s: any) => {
-        const u = usersData.find((user: any) => user.id === s.user_id);
+      const mappedSupervisors = (supervisorsRes.data?.data || []).map((s: Record<string, unknown>) => {
+        const u = ((usersData as unknown) as Record<string, unknown>[]).find((user) => user.id === s.user_id);
         return { ...s, roles: u?.roles || [] };
       });
       setSupervisors(mappedSupervisors);
@@ -160,18 +160,21 @@ export default function MajorClassPage() {
     if (authLoading) return;
     try {
       setIsMajorsLoading(true);
-      const params: Record<string, unknown> = { page: majorsPage, per_page: DEFAULT_PAGE_SIZE };
+      const params: Record<string, unknown> = { page: majorsPage, per_page: majorsPerPage };
       if (majorsDebouncedSearch.trim()) {
         params.search = majorsDebouncedSearch.trim();
       }
       const res = await academicService.getMajors(params);
+      const resData = res.data as Record<string, unknown>;
+      const fetchedMajors = Array.isArray(resData?.data) ? resData.data : (Array.isArray(res.data) ? res.data : []);
+      const rawMeta = (resData?.meta || resData || {}) as Record<string, unknown>;
       setMajorsResult({
-        data: (res as any).data?.data?.data || (res as any).data?.data || [],
+        data: fetchedMajors as Major[],
         pagination: {
-          current_page: (res as any).data?.current_page || 1,
-          last_page: (res as any).data?.last_page || 1,
-          total: (res as any).data?.total || 0,
-          per_page: (res as any).data?.per_page || 10,
+          current_page: Number(rawMeta.current_page || majorsPage),
+          last_page: Number(rawMeta.last_page || 1),
+          total: Number(rawMeta.total ?? fetchedMajors.length),
+          per_page: Number(rawMeta.per_page || majorsPerPage),
         }
       });
     } catch (err: unknown) {
@@ -184,14 +187,14 @@ export default function MajorClassPage() {
 
   useEffect(() => {
     fetchMajors();
-  }, [majorsPage, majorsDebouncedSearch, authLoading]);
+  }, [majorsPage, majorsPerPage, majorsDebouncedSearch, authLoading]);
 
   // 3. Fetch classes paginated/searched
   const fetchClasses = async () => {
     if (authLoading) return;
     try {
       setIsClassesLoading(true);
-      const params: Record<string, unknown> = { page: classesPage, per_page: DEFAULT_PAGE_SIZE };
+      const params: Record<string, unknown> = { page: classesPage, per_page: classesPerPage };
       if (classesDebouncedSearch.trim()) {
         params.search = classesDebouncedSearch.trim();
       }
@@ -199,8 +202,9 @@ export default function MajorClassPage() {
         params.major_id = selectedMajorId;
       }
       const res = await academicService.getClasses(params);
-      const fetchedData = (res as any).data?.data || [];
-      const meta = (res as any).data?.meta || { current_page: classesPage, last_page: 1, total: fetchedData.length, per_page: DEFAULT_PAGE_SIZE, from: 1, to: fetchedData.length };
+      const resData = res.data as Record<string, unknown>;
+      const fetchedData = Array.isArray(resData?.data) ? (resData.data as ClassModel[]) : (Array.isArray(res.data) ? (res.data as ClassModel[]) : []);
+      const meta = (resData?.meta || { current_page: classesPage, last_page: 1, total: fetchedData.length, per_page: classesPerPage, from: 1, to: fetchedData.length }) as PaginatedMeta;
       setClassesResult({ data: fetchedData, pagination: meta });
       setClassesPaginationMeta(meta);
     } catch (err: unknown) {
@@ -213,7 +217,7 @@ export default function MajorClassPage() {
 
   useEffect(() => {
     fetchClasses();
-  }, [selectedMajorId, classesPage, classesDebouncedSearch, authLoading]);
+  }, [selectedMajorId, classesPage, classesPerPage, classesDebouncedSearch, authLoading]);
 
   const majors = majorsResult.data;
   const majorsPagination = majorsResult.pagination;
@@ -533,6 +537,7 @@ export default function MajorClassPage() {
                 per_page={majorsPagination.per_page}
                 dataCount={filteredMajors.length}
                 onPageChange={(page) => setMajorsPage(page)}
+                onPerPageChange={setMajorsPerPage}
                 isLoading={isMajorsLoading}
               />
             )}
@@ -676,6 +681,7 @@ export default function MajorClassPage() {
                 per_page={classesPagination.per_page}
                 dataCount={filteredClasses.length}
                 onPageChange={(page) => setClassesPage(page)}
+                onPerPageChange={setClassesPerPage}
                 isLoading={isClassesLoading}
               />
             )}

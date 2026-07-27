@@ -7,6 +7,7 @@ import { useLayout } from "@/context/LayoutContext";
 import { companyService } from "@/services";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
+import Textarea from "@/components/ui/Textarea";
 import Button from "@/components/ui/Button";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Building2, Save, MapPin, ShieldAlert } from "lucide-react";
@@ -162,18 +163,15 @@ export default function CreateBranchPage() {
               />
             </div>
 
-            <div className="sm:col-span-2 space-y-1.5 w-full">
-              <label htmlFor="address" className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
-                Alamat Lengkap Kantor
-              </label>
-              <textarea
+            <div className="sm:col-span-2">
+              <Textarea
+                label="Alamat Lengkap Kantor"
                 id="address"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                placeholder="Masukkan alamat lengkap cabang operasional..."
+                placeholder="Tuliskan jalan, kota, provinsi, dan kode pos..."
                 rows={3}
-                className="block w-full rounded-lg border border-zinc-200 bg-zinc-50 pl-3.5 pr-3.5 py-2 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-500 focus:bg-white"
-              ></textarea>
+              />
             </div>
 
             <Input

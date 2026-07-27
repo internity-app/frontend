@@ -60,8 +60,8 @@ export default function AcademicYearPage() {
   const [selectedDetail, setSelectedDetail] = useState<{ type: "year"; data: AcademicYear } | { type: "period"; data: InternshipPeriod } | null>(null);
 
   // State using custom usePagination hook
-  const { currentPage: yearsPage, goToPage: setYearsPage, setPaginationMeta: setYearsPaginationMeta } = usePagination();
-  const { currentPage: periodsPage, goToPage: setPeriodsPage, setPaginationMeta: setPeriodsPaginationMeta } = usePagination();
+  const { currentPage: yearsPage, perPage: yearsPerPage, setPerPage: setYearsPerPage, goToPage: setYearsPage, setPaginationMeta: setYearsPaginationMeta } = usePagination();
+  const { currentPage: periodsPage, perPage: periodsPerPage, setPerPage: setPeriodsPerPage, goToPage: setPeriodsPage, setPaginationMeta: setPeriodsPaginationMeta } = usePagination();
   const [yearsSearch, setYearsSearch] = useState("");
   const [periodsSearch, setPeriodsSearch] = useState("");
   const [periodStatusFilter, setPeriodStatusFilter] = useState("");
@@ -154,13 +154,13 @@ export default function AcademicYearPage() {
     if (authLoading) return;
     try {
       setIsYearsLoading(true);
-      const params: Record<string, unknown> = { page: yearsPage, per_page: DEFAULT_PAGE_SIZE };
+      const params: Record<string, unknown> = { page: yearsPage, per_page: yearsPerPage };
       if (yearsDebouncedSearch.trim()) {
         params.search = yearsDebouncedSearch.trim();
       }
       const res = await academicService.getAcademicYears(params);
       const fetchedData = res.data?.data || [];
-      const meta = res.data?.meta || { current_page: yearsPage, last_page: 1, total: fetchedData.length, per_page: DEFAULT_PAGE_SIZE, from: 1, to: fetchedData.length };
+      const meta = res.data?.meta || { current_page: yearsPage, last_page: 1, total: fetchedData.length, per_page: yearsPerPage, from: 1, to: fetchedData.length };
       setYearsResult({ data: fetchedData, pagination: meta });
       setYearsPaginationMeta(meta);
     } catch (err: unknown) {
@@ -175,7 +175,7 @@ export default function AcademicYearPage() {
     if (authLoading) return;
     try {
       setIsPeriodsLoading(true);
-      const params: Record<string, unknown> = { page: periodsPage, per_page: DEFAULT_PAGE_SIZE };
+      const params: Record<string, unknown> = { page: periodsPage, per_page: periodsPerPage };
       if (periodsDebouncedSearch.trim()) {
         params.search = periodsDebouncedSearch.trim();
       }
@@ -184,7 +184,7 @@ export default function AcademicYearPage() {
       }
       const res = await academicService.getInternshipPeriods(params);
       const fetchedData = res.data?.data || [];
-      const meta = res.data?.meta || { current_page: periodsPage, last_page: 1, total: fetchedData.length, per_page: DEFAULT_PAGE_SIZE, from: 1, to: fetchedData.length };
+      const meta = res.data?.meta || { current_page: periodsPage, last_page: 1, total: fetchedData.length, per_page: periodsPerPage, from: 1, to: fetchedData.length };
       setPeriodsResult({ data: fetchedData, pagination: meta });
       setPeriodsPaginationMeta(meta);
     } catch (err: unknown) {
@@ -202,11 +202,11 @@ export default function AcademicYearPage() {
 
   useEffect(() => {
     fetchYears();
-  }, [yearsPage, yearsDebouncedSearch, authLoading]);
+  }, [yearsPage, yearsPerPage, yearsDebouncedSearch, authLoading]);
 
   useEffect(() => {
     fetchPeriods();
-  }, [periodsPage, periodsDebouncedSearch, authLoading]);
+  }, [periodsPage, periodsPerPage, periodsDebouncedSearch, authLoading]);
 
   const handleOpenYearCreate = () => {
     setSelectedYearForEdit(null);
@@ -492,6 +492,7 @@ export default function AcademicYearPage() {
               per_page={yearsPagination.per_page}
               dataCount={academicYears.length}
               onPageChange={(page) => setYearsPage(page)}
+              onPerPageChange={setYearsPerPage}
               isLoading={isYearsLoading}
             />
           </div>
@@ -635,6 +636,7 @@ export default function AcademicYearPage() {
               per_page={periodsPagination.per_page}
               dataCount={internshipPeriods.length}
               onPageChange={(page) => setPeriodsPage(page)}
+              onPerPageChange={setPeriodsPerPage}
               isLoading={isPeriodsLoading}
             />
           </div>

@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { assessmentService } from "@/services";
+import { assessmentService, companyService } from "@/services";
 
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
@@ -28,7 +28,7 @@ import { Plus,
   RefreshCw, ShieldAlert } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { AssessmentTemplatesTableComponent } from "./_components/AssessmentTemplatesTableComponent";
-import { AssessmentTemplate, PaginatedMeta } from "@/types";
+import { AssessmentTemplate, Company, PaginatedMeta } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination } from "@/hooks";
 
@@ -47,7 +47,28 @@ export default function CompanyAssessmentTemplatesPage() {
   // Filters & State using custom usePagination hook
   const { currentPage: page, perPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination();
   const [search, setSearch] = useState("");
+  const [selectedCompanyId, setSelectedCompanyId] = useState<string>("");
+  const [companiesList, setCompaniesList] = useState<Company[]>([]);
 
+  // Fetch Companies List without per_page parameter (normal get)
+  useEffect(() => {
+    if (authLoading) return;
+    let isMounted = true;
+    const fetchCompanies = async () => {
+      try {
+        const res = await companyService.getCompanies();
+        if (isMounted) {
+          const resObj = res.data as Record<string, unknown>;
+          const list = Array.isArray(resObj?.data) ? resObj.data : (Array.isArray(res.data) ? res.data : []);
+          setCompaniesList(list as Company[]);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    fetchCompanies();
+    return () => { isMounted = false; };
+  }, [authLoading]);
 
   const [alertConfig, setAlertConfig] = useState<{
     isOpen: boolean;
@@ -98,14 +119,20 @@ export default function CompanyAssessmentTemplatesPage() {
       if (search.trim()) {
         params.search = search.trim();
       }
+      if (selectedCompanyId) {
+        params.company_id = selectedCompanyId;
+      }
       const res = await assessmentService.getCompanyTemplates(params);
+      const resObj = res.data as Record<string, unknown>;
+      const fetchedData = Array.isArray(resObj?.data) ? (resObj.data as AssessmentTemplate[]) : (Array.isArray(res.data) ? (res.data as AssessmentTemplate[]) : []);
+      const rawMeta = (resObj?.meta || resObj || {}) as Record<string, unknown>;
       setTemplatesRes({
-        data: res.data?.data || [],
-        pagination: res.data?.meta || {
-          current_page: 1,
-          last_page: 1,
-          total: 0,
-          per_page: perPage,
+        data: fetchedData,
+        pagination: {
+          current_page: Number(rawMeta.current_page || page),
+          last_page: Number(rawMeta.last_page || 1),
+          total: Number(rawMeta.total ?? fetchedData.length),
+          per_page: Number(rawMeta.per_page || perPage),
         }
       });
     } catch (err) {
@@ -117,10 +144,10 @@ export default function CompanyAssessmentTemplatesPage() {
 
   useEffect(() => {
     fetchTemplates();
-  }, [page, perPage, search, authLoading]);
+  }, [page, perPage, search, selectedCompanyId, authLoading]);
 
   const templatesList = templatesRes?.data || [];
-  const pagination = templatesRes?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: 10 };
+  const pagination = templatesRes?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE };
 
   // Calculate statistics for StatCards
   const totalTemplatesCount = pagination.total || templatesList.length;
@@ -210,12 +237,14 @@ export default function CompanyAssessmentTemplatesPage() {
 
           <div>
             <Select
-              value={String(perPage)}
-              onChange={(e) => { setPerPage(parseInt(e.target.value)); setPage(1); }}
+              value={selectedCompanyId}
+              onChange={(e) => { setSelectedCompanyId(e.target.value); setPage(1); }}
               options={[
-                { value: "10", label: "10 per halaman" },
-                { value: "25", label: "25 per halaman" },
-                { value: "50", label: "50 per halaman" }
+                { value: "", label: "-- Semua Perusahaan Mitra --" },
+                ...companiesList.map((cp: Company) => ({
+                  value: String(cp.id),
+                  label: cp.name
+                }))
               ]}
             />
           </div>
@@ -306,6 +335,7 @@ export default function CompanyAssessmentTemplatesPage() {
           per_page={pagination.per_page}
           dataCount={templatesList.length}
           onPageChange={setPage}
+          onPerPageChange={setPerPage}
           isLoading={isLoading}
         />
       </div>

@@ -3,6 +3,7 @@
 import React from "react";
 import { AlertTriangle, X } from "lucide-react";
 import Button from "@/components/ui/Button";
+import Textarea from "@/components/ui/Textarea";
 
 import { Attendance } from "@/types";
 
@@ -72,17 +73,15 @@ export default function ForceCheckoutModal({
               </p>
             </div>
 
-            <div className="space-y-1.5">
-              <label htmlFor="force_notes" className="text-sm font-semibold text-zinc-700 block">Alasan / Catatan</label>
-              <textarea
-                id="force_notes"
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="Alasan pengisian paksa (misal: Siswa HP mati/lupa)..."
-                className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm md:text-base text-zinc-950 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900 min-h-[80px]"
-                required
-              />
-            </div>
+            <Textarea
+              label="Alasan / Catatan"
+              id="force_notes"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Alasan pengisian paksa (misal: Siswa HP mati/lupa)..."
+              rows={3}
+              required
+            />
           </div>
 
           <div className="px-6 py-4 border-t border-zinc-100 bg-zinc-50 flex justify-end gap-2">

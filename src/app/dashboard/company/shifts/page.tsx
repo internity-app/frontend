@@ -13,7 +13,6 @@ import Select from "@/components/ui/Select";
 import AlertModal from "@/components/ui/AlertModal";
 import Modal from "@/components/ui/Modal";
 import SearchInput from "@/components/ui/SearchInput";
-import { ShiftsTableComponent } from "./_components/ShiftsTableComponent";
 import { companyService } from "@/services";
 import { WorkSchedule, CompanyBranch, PaginatedMeta } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
@@ -54,7 +53,7 @@ export default function CompanyShiftsPage() {
   const [selectedBranchId, setSelectedBranchId] = useState<number | "">("");
 
   // Pagination & Filter States using custom usePagination hook
-  const { currentPage, perPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination({ initialPerPage: 15 });
+  const { currentPage, perPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination();
   const [searchTerm, setSearchTerm] = useState("");
   
   const debouncedSearch = useDebounce(searchTerm, 400);
@@ -126,24 +125,25 @@ export default function CompanyShiftsPage() {
   const [shiftsResult, setShiftsResult] = useState<{ data: WorkSchedule[]; pagination: PaginatedMeta }>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE, from: 0, to: 0 } });
   const [isShiftsLoading, setIsShiftsLoading] = useState(true);
 
-  // 1. Fetch branches
+  // 1. Fetch branches for the specified company
   useEffect(() => {
-    if (authLoading || !companyId) return;
+    if (authLoading) return;
     let isMounted = true;
 
     const fetchBranches = async () => {
+      if (!companyId) {
+        setIsBranchesLoading(false);
+        return;
+      }
       try {
         setIsBranchesLoading(true);
-        const res = await companyService.getBranches({ per_page: 10, company_id: companyId });
+        const res = await companyService.getBranches({ company_id: companyId });
         const list = res.data?.data || [];
         if (isMounted) {
           setBranches(list);
-          if (list.length > 0 && selectedBranchId === "") {
-            setSelectedBranchId(list[0].id);
-          }
         }
       } catch (err) {
-        console.error(err);
+        console.error("Gagal mengambil cabang:", err);
       } finally {
         if (isMounted) setIsBranchesLoading(false);
       }
@@ -153,19 +153,28 @@ export default function CompanyShiftsPage() {
     return () => { isMounted = false; };
   }, [companyId, authLoading]);
 
-  // 2. Fetch shifts paginated
+  // 2. Fetch shifts
   const fetchShifts = async () => {
-    if (authLoading || !companyId) return;
+    if (authLoading) return;
     try {
       setIsShiftsLoading(true);
-      const params: Record<string, unknown> = { page: currentPage, per_page: DEFAULT_PAGE_SIZE, company_id: companyId };
+      const params: Record<string, unknown> = {
+        page: currentPage,
+        per_page: perPage
+      };
+      if (companyId) params.company_id = companyId;
+      if (selectedBranchId !== "") params.company_branch_id = selectedBranchId;
       if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
-      if (selectedBranchId) params.company_branch_id = selectedBranchId;
 
       const res = await companyService.getShifts(params);
-      const fetchedData = res.data?.data || [];
-      const meta = res.data?.meta || { current_page: currentPage, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
-      setShiftsResult({ data: fetchedData, pagination: meta });
+      const resObj = res.data as Record<string, unknown>;
+      const fetchedShiftsList = (resObj?.data || res.data || []) as WorkSchedule[];
+      const meta = (resObj?.meta || { current_page: currentPage, last_page: 1, total: fetchedShiftsList.length, per_page: perPage }) as PaginatedMeta;
+
+      setShiftsResult({
+        data: Array.isArray(fetchedShiftsList) ? fetchedShiftsList : [],
+        pagination: meta
+      });
       setPaginationMeta(meta);
     } catch (err: unknown) {
       console.error(err);
@@ -175,10 +184,16 @@ export default function CompanyShiftsPage() {
   };
 
   useEffect(() => {
+    if (isBranchesLoading && companyId) return;
     fetchShifts();
-  }, [currentPage, debouncedSearch, selectedBranchId, authLoading]);
+  }, [currentPage, perPage, debouncedSearch, selectedBranchId, branches, companyId, authLoading, isBranchesLoading]);
 
-  const shiftsList = shiftsResult.data;
+  const rawShiftsList = shiftsResult.data;
+  const shiftsList = rawShiftsList.filter((shift) => {
+    if (!debouncedSearch.trim()) return true;
+    const query = debouncedSearch.toLowerCase();
+    return shift.name?.toLowerCase().includes(query);
+  });
   const pagination = shiftsResult.pagination;
 
   const handleEditShift = (id: number) => {
@@ -327,10 +342,13 @@ export default function CompanyShiftsPage() {
                   setSelectedBranchId(e.target.value === "" ? "" : Number(e.target.value));
                   setCurrentPage(1);
                 }}
-                options={branches.map((b: CompanyBranch) => ({
-                  value: b.id.toString(),
-                  label: b.name
-                }))}
+                options={[
+                  { value: "", label: "Semua Kantor Cabang" },
+                  ...branches.map((b: CompanyBranch) => ({
+                    value: b.id.toString(),
+                    label: b.name
+                  }))
+                ]}
               />
             </div>
           )}
@@ -422,14 +440,15 @@ export default function CompanyShiftsPage() {
         </div>
 
         {/* Server-side Pagination integration */}
-        {pagination && pagination.last_page > 1 && (
+        {shiftsList && shiftsList.length > 0 && (
           <TablePagination
             current_page={currentPage}
-            last_page={pagination.last_page}
-            total={pagination.total}
-            per_page={pagination.per_page}
+            last_page={pagination.last_page || 1}
+            total={pagination.total || shiftsList.length}
+            per_page={perPage}
             dataCount={shiftsList.length}
             onPageChange={setCurrentPage}
+            onPerPageChange={setPerPage}
           />
         )}
       </div>

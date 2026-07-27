@@ -374,7 +374,6 @@ export default function PlacementsPage() {
 
           <div>
             <Select
-              label="Mitra Industri (Perusahaan)"
               value={filterCompany}
               onChange={(e) => setFilterCompany(e.target.value)}
               options={[

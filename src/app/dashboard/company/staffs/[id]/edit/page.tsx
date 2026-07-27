@@ -1,406 +1,265 @@
 "use client";
 
-import React, { useRef, useEffect, useState } from "react";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import React, { useEffect, useState, useRef } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import Select from "@/components/ui/Select";
-import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { Save, Users, ShieldAlert } from "lucide-react";
+import { Users, Save, X, Building2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { companyService, userService } from "@/services";
-import { RoleAdmin, CompanyBranch } from "@/types";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
+import { companyService } from "@/services";
 
 export default function EditStaffPage() {
-  const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const params = useParams();
-  const staffId = params?.id ? Number(params.id) : null;
-  const searchParams = useSearchParams();
-  const queryCompanyId = searchParams.get("company_id");
-  const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
+  const id = params?.id ? String(params.id) : "";
 
-  const companyId = isSchoolManagement && queryCompanyId
-    ? Number(queryCompanyId)
-    : (user?.profile?.company_id as number | undefined);
+  const [position, setPosition] = useState("");
+  const [companyId, setCompanyId] = useState<number | string>("");
+  const [companyName, setCompanyName] = useState("");
+  const [staffName, setStaffName] = useState("");
+  const [staffEmail, setStaffEmail] = useState("");
 
-  // States
-  const [branches, setBranches] = useState<CompanyBranch[]>([]);
-  const [roleId, setRoleId] = useState<number | null>(null);
-  const [selectedUserId, setSelectedUserId] = useState<string>("");
-  const [isLoadingMetadata, setIsLoadingMetadata] = useState(true);
-  const isSavingRef = useRef(false);
-  const [isSaving, setIsSaving] = useState(false);
-
-  // Form states
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [username, setUsername] = useState("");
-  const [phone, setPhone] = useState("");
-  const [password, setPassword] = useState("");
-  const [positionSelect, setPositionSelect] = useState("Pembimbing Lapangan");
-  const [customPosition, setCustomPosition] = useState("");
+  const [branches, setBranches] = useState<Record<string, unknown>[]>([]);
   const [selectedBranchIds, setSelectedBranchIds] = useState<number[]>([]);
+
+  const [isDetailLoading, setIsDetailLoading] = useState(true);
+  const [isError, setIsError] = useState(false);
 
   const canUpdate = hasRole("Super Admin") || hasPermission("company-staffs:update");
 
   // Sync title
   useEffect(() => {
-    setHeaderTitle("Kelola Staf > Edit Data Staf");
+    setHeaderTitle("Kelola Perusahaan > Edit Staf Pembimbing");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  // Fetch branches, roles, and supervisor detail
+  // Fetch staff detail
   useEffect(() => {
-    if (authLoading || !staffId || !companyId) return;
+    if (authLoading || !id) return;
     let isMounted = true;
-
-    const fetchData = async () => {
+    const fetchDetail = async () => {
       try {
-        setIsLoadingMetadata(true);
-        
-        // Fetch branches, roles, and staff details in parallel
-        const [branchesRes, rolesRes, staffRes] = await Promise.all([
-          companyService.getBranches({ per_page: 100, company_id: companyId }),
-          userService.getRoles(),
-          companyService.getStaffs({ id: staffId })
-        ]);
+        setIsDetailLoading(true);
+        setIsError(false);
 
-        if (isMounted) {
-          setBranches(branchesRes.data?.data || []);
-          
-          const roles = (rolesRes.data?.data || []) as any[];
-          const targetRole = roles.find((r: any) => r.name === "Pembimbing Perusahaan") || 
-                             roles.find((r: any) => r.role_type === "company");
-          if (targetRole) {
-            setRoleId(targetRole.id);
-          }
+        const res = await companyService.getStaffById(id);
+        const resObj = res.data as Record<string, unknown>;
+        const data = (resObj?.data || resObj) as Record<string, unknown>;
 
-          const staff = ((staffRes.data?.data || [])[0] || staffRes.data) as any;
-          if (staff) {
-            const uId = staff.user_id ?? staff.user?.id ?? staff.id;
-            if (uId) setSelectedUserId(String(uId));
+        if (!isMounted) return;
 
-            setFullName(staff.full_name ?? staff.user?.full_name ?? "");
-            setEmail(staff.email ?? staff.user?.email ?? "");
-            setUsername(staff.username ?? staff.user?.username ?? "");
-            setPhone(staff.phone_number ?? staff.user?.phone_number ?? "");
+        if (!data) {
+          throw new Error("Data staf tidak ditemukan.");
+        }
 
-            // Set branches
-            const rawBranches = staff.company_branches ?? staff.company_branch_ids ?? [];
-            if (rawBranches.length > 0) {
-              setSelectedBranchIds(rawBranches.map((b: any) => Number(b.id || b)));
-            }
-            
-            // Set position
-            const pos = staff.position || "Pembimbing Lapangan";
-            if (pos === "Supervisor" || pos === "Pembimbing Lapangan" || pos === "HRD / Admin Industri") {
-              setPositionSelect(pos);
-              setCustomPosition("");
-            } else {
-              setPositionSelect("Lainnya");
-              setCustomPosition(pos);
-            }
+        const compObj = data.company as Record<string, unknown> | undefined;
+        const userObj = data.user as Record<string, unknown> | undefined;
+
+        setCompanyId((data.company_id as number) || (compObj?.id as number) || "");
+        setCompanyName((compObj?.name as string) || "");
+        setPosition((data.position as string) || (userObj?.position as string) || "");
+        setStaffName(
+          (data.full_name as string) ||
+          (data.username as string) ||
+          (userObj?.full_name as string) ||
+          (userObj?.name as string) ||
+          (userObj?.username as string) ||
+          (data.name as string) ||
+          "-"
+        );
+        setStaffEmail((data.email as string) || (userObj?.email as string) || "-");
+
+        const existingBranches = (data.company_branches as Record<string, unknown>[]) || (data.companyBranches as Record<string, unknown>[]) || [];
+        if (Array.isArray(existingBranches)) {
+          setSelectedBranchIds(existingBranches.map((b) => Number(b.id)));
+        }
+
+        // Fetch company branches
+        const compIdToUse = data.company_id || compObj?.id;
+        if (compIdToUse) {
+          const branchRes = await companyService.getBranches({ company_id: compIdToUse });
+          const branchObj = branchRes.data as Record<string, unknown>;
+          const bList = Array.isArray(branchObj?.data) ? branchObj.data : (Array.isArray(branchRes.data) ? branchRes.data : []);
+          if (isMounted) {
+            setBranches(bList as Record<string, unknown>[]);
           }
         }
-      } catch (err) {
-        console.error("Gagal mengambil data pembimbing perusahaan:", err);
-        toast.error("Gagal memuat data staf pembimbing.");
+      } catch (err: unknown) {
+        console.error("Gagal mengambil detail staf:", err);
+        if (isMounted) setIsError(true);
       } finally {
-        if (isMounted) {
-          setIsLoadingMetadata(false);
-        }
+        if (isMounted) setIsDetailLoading(false);
       }
     };
 
-    fetchData();
+    fetchDetail();
     return () => { isMounted = false; };
-  }, [staffId, companyId, authLoading]);
+  }, [id, authLoading]);
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const isSubmittingRef = useRef(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isSavingRef.current) return;
+    if (isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
+    setIsSubmitting(true);
 
-    if (!fullName.trim() || !email.trim() || !username.trim()) {
-      toast.error("Semua field identitas akun wajib diisi.");
-      return;
-    }
-
-    if (!selectedUserId) {
-      toast.error("ID user tidak ditemukan.");
-      return;
-    }
-
-    if (!roleId) {
-      toast.error("Role Pembimbing Perusahaan tidak ditemukan.");
-      return;
-    }
-
-    if (!companyId) {
-      toast.error("ID perusahaan tidak ditemukan.");
-      return;
-    }
-
-    const finalPosition = positionSelect === "Lainnya" ? customPosition.trim() : positionSelect;
-    if (positionSelect === "Lainnya" && !customPosition.trim()) {
-      toast.error("Nama jabatan manual wajib diisi.");
-      return;
-    }
-
-    if (selectedBranchIds.length === 0) {
-      toast.error("Staf Industri wajib ditugaskan ke minimal satu cabang kantor.");
+    if (!position.trim()) {
+      toast.error("Jabatan staf wajib diisi.");
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
       return;
     }
 
     try {
-      isSavingRef.current = true;
-      setIsSaving(true);
-
-      const userPayload: Record<string, unknown> = {
-        full_name: fullName.trim(),
-        email: email.trim(),
-        username: username.trim().toLowerCase(),
-        phone_number: phone.trim() || null,
-        company_id: Number(companyId),
-        role_ids: [roleId],
-        position: finalPosition,
+      const updatePayload = {
+        position: position.trim(),
         company_branch_ids: selectedBranchIds
       };
 
-      if (password) {
-        userPayload.password = password;
-      }
+      await companyService.updateStaff(id, updatePayload);
 
-      await userService.updateUser(selectedUserId, userPayload);
-
-      if (typeof window !== "undefined") {
-        sessionStorage.setItem("alert_message_success", `Akun rekan pembimbing '${fullName}' berhasil diperbarui.`);
-      }
-      
-      router.push(isSchoolManagement ? `/dashboard/company/staffs?company_id=${companyId}` : "/dashboard/company/staffs");
+      toast.success("Data staf pembimbing berhasil diperbarui!");
+      router.push(`/dashboard/company/staffs${companyId ? `?company_id=${companyId}` : ""}`);
     } catch (err: unknown) {
-      isSavingRef.current = false;
-      setIsSaving(false);
-      console.error("Gagal memperbarui staf:", err);
-      const axiosError = err as { response?: { data?: { errors?: Record<string, string[]>; message?: string } } };
-      const validationErrors = axiosError.response?.data?.errors;
-      const errorText = validationErrors
-        ? Object.values(validationErrors).flat().join("\n")
-        : (axiosError.response?.data?.message || "Terjadi kesalahan saat menyimpan data staf.");
-      toast.error(errorText);
+      console.error("Gagal memperbarui data staf:", err);
+      toast.error(getErrorMessage(err));
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
     }
   };
 
-  const positionOptions = [
-    { value: "Pembimbing Lapangan", label: "Pembimbing Lapangan" },
-    { value: "Supervisor", label: "Supervisor" },
-    { value: "HRD / Admin Industri", label: "HRD / Admin Industri" },
-    { value: "Lainnya", label: "Lainnya (Input Manual)" },
-  ];
-
-  if (isCompanyUser && !companyId) {
+  if (isError || (!isDetailLoading && !staffName)) {
     return (
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
-        <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <h3 className="text-base font-bold text-amber-800">Akun Belum Tertaut Perusahaan</h3>
-          <p className="text-sm text-amber-700 leading-relaxed">
-            Akun Anda tidak terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi pihak Hubin Sekolah untuk mendaftarkan instansi Anda dan menautkan akun Anda ke mitra industri terkait.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (isSchoolManagement && !companyId) {
-    return (
-      <div className="rounded-lg border border-red-200 bg-red-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
-        <ShieldAlert size={24} className="text-red-600 shrink-0 mt-0.5" />
-        <div className="space-y-1 flex-1">
-          <h3 className="text-base font-bold text-red-800">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
-          <p className="text-sm text-red-700 leading-relaxed">
-            Halaman ini membutuhkan ID Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
-          </p>
-          <div className="pt-2">
-            <Button variant="danger" size="sm" onClick={() => router.push("/dashboard/companies")}>
-              Kembali ke Kelola Perusahaan
-            </Button>
-          </div>
-        </div>
+      <div className="p-8 text-center text-zinc-500">
+        <p className="font-semibold text-lg">Gagal Memuat Detail Staf</p>
+        <p className="text-sm mt-1">Data tidak ditemukan atau Anda tidak memiliki akses.</p>
+        <Button variant="solid" size="sm" onClick={() => router.push("/dashboard/company/staffs")} className="mt-4">
+          Kembali ke Daftar Staf
+        </Button>
       </div>
     );
   }
 
   return (
     <PermissionGate canAccess={canUpdate}>
-    <div className="space-y-6 w-full animate-in fade-in duration-200">
-      
-      {/* Subpage Header */}
-      <SubpageHeader
-        title="Edit Data Rekan Pembimbing Lapangan"
-        subtitle="Ubah informasi profil login atau ubah kantor cabang penugasan rekan kerja industri."
-        backUrl={isSchoolManagement ? `/dashboard/company/staffs?company_id=${companyId}` : "/dashboard/company/staffs"}
-        icon={Users}
-      />
+      <div className="space-y-6 w-full animate-in fade-in duration-200">
+        <SubpageHeader
+          title={`Sunting Staf: ${staffName}`}
+          subtitle="Ubah informasi jabatan dan penugasan cabang untuk staf pembimbing ini."
+          backUrl={`/dashboard/company/staffs${companyId ? `?company_id=${companyId}` : ""}`}
+          icon={Users}
+        />
 
-      <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm w-full">
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            
-            {/* Identitas Pengguna */}
-            <div className="sm:col-span-2">
-              <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wider border-b border-zinc-100 pb-2 mb-4">
-                Identitas Akun Kredensial
-              </h3>
-            </div>
-
-            <div className="sm:col-span-2">
-              <Input
-                label="Nama Lengkap Staf *"
-                required
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="Contoh: Budi Santoso, S.T."
-              />
-            </div>
-
-            <Input
-              label="Username Akun *"
-              required
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="Contoh: budi_santoso"
-            />
-
-            <Input
-              label="Email Kantor Staf *"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Contoh: budi@perusahaan.com"
-            />
-
-            <Input
-              label="Nomor Telepon (Opsional)"
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="Contoh: 08123456789"
-            />
-
-            <Input
-              label="Ubah Kata Sandi (Kosongkan jika tidak diubah)"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Masukkan minimal 8 karakter"
-            />
-
-            {/* Otoritas & Penugasan */}
-            <div className="sm:col-span-2 pt-4">
-              <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wider border-b border-zinc-100 pb-2 mb-4">
-                Jabatan & Otoritas Penugasan
-              </h3>
-            </div>
-
-            {/* Jabatan / Posisi */}
-            <div className="space-y-1.5">
-              <Select
-                id="position"
-                label="Jabatan / Posisi"
-                required
-                value={positionSelect}
-                onChange={(e) => setPositionSelect(e.target.value)}
-                options={positionOptions}
-              />
-            </div>
-
-            {positionSelect === "Lainnya" ? (
-              <Input
-                label="Nama Jabatan Kustom *"
-                required
-                id="custom_position"
-                value={customPosition}
-                onChange={(e) => setCustomPosition(e.target.value)}
-                placeholder="Masukkan nama jabatan manual"
-              />
-            ) : (
-              <div />
-            )}
-
-            {/* Branch Assignment */}
-            <div className="sm:col-span-2 space-y-2">
-              <label className="text-sm font-bold text-zinc-950 uppercase tracking-wider block">
-                Penugasan Cabang Kantor <span className="text-red-500">*</span>
-              </label>
-              <p className="text-sm text-zinc-500">
-                Pilih satu atau lebih cabang kantor tempat pembimbing lapangan ini akan ditugaskan memonitor siswa magang.
-              </p>
-              {branches.length === 0 ? (
-                <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-4 text-center text-sm text-zinc-500">
-                  Belum ada cabang terdaftar untuk perusahaan ini. Silakan buat cabang kantor baru terlebih dahulu di menu perusahaan.
+        <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+          {isDetailLoading ? (
+            <div className="p-8 text-center text-zinc-500 text-sm">Memuat data staf...</div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Profil Ringkas */}
+              <div className="p-4 rounded-xl border border-zinc-200 bg-zinc-50/60 flex flex-wrap gap-4 items-center justify-between">
+                <div>
+                  <p className="text-xs font-medium text-zinc-500 uppercase tracking-wider">Nama Staf & Email</p>
+                  <p className="text-sm font-bold text-zinc-900">{staffName}</p>
+                  <p className="text-xs text-zinc-600">{staffEmail}</p>
                 </div>
-              ) : (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 max-h-48 overflow-y-auto border border-zinc-200 rounded-lg p-3 bg-zinc-50/50">
-                  {branches.map((b: CompanyBranch) => (
-                    <label
-                      key={b.id}
-                      className={`flex items-center gap-3 rounded-lg border p-3 text-sm font-medium transition cursor-pointer select-none ${
-                        selectedBranchIds.includes(Number(b.id))
-                          ? "bg-primary/5 border-primary text-primary font-semibold"
-                          : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50"
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={selectedBranchIds.includes(Number(b.id))}
-                        onChange={() => {
-                          const branchId = Number(b.id);
-                          if (selectedBranchIds.includes(branchId)) {
-                            setSelectedBranchIds(selectedBranchIds.filter(id => id !== branchId));
-                          } else {
-                            setSelectedBranchIds([...selectedBranchIds, branchId]);
-                          }
-                        }}
-                        className="h-4 w-4 rounded border-zinc-300 text-primary focus:ring-primary cursor-pointer"
-                      />
-                      <span>{b.name}</span>
-                    </label>
-                  ))}
+                {companyName && (
+                  <div className="text-right">
+                    <p className="text-xs font-medium text-zinc-500 uppercase tracking-wider">Perusahaan Mitra</p>
+                    <p className="text-sm font-semibold text-zinc-800 flex items-center gap-1 justify-end">
+                      <Building2 size={14} className="text-zinc-500" />
+                      {companyName}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Form Input Jabatan & Cabang */}
+              <div className="space-y-4">
+                <h4 className="text-sm font-bold text-zinc-950 uppercase tracking-wider border-b border-zinc-100 pb-2">
+                  Jabatan & Penugasan Cabang
+                </h4>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="sm:col-span-2">
+                    <Input
+                      label="Jabatan / Position *"
+                      type="text"
+                      value={position}
+                      onChange={(e) => setPosition(e.target.value)}
+                      placeholder="cth. Pembimbing Lapangan / HRD Staff"
+                      required
+                    />
+                  </div>
+
+                  {branches.length > 0 && (
+                    <div className="space-y-2 sm:col-span-2">
+                      <label className="text-sm font-bold text-zinc-950">
+                        Penugasan Cabang (Opsional - Kosongkan jika berlaku di seluruh cabang)
+                      </label>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-3 rounded-xl border border-zinc-200 bg-zinc-50/50">
+                        {branches.map((b) => {
+                          const bId = Number(b.id);
+                          const isChecked = selectedBranchIds.includes(bId);
+                          return (
+                            <label key={bId} className="flex items-center gap-2 text-xs font-medium text-zinc-700 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={isChecked}
+                                onChange={(e) => {
+                                  if (e.target.checked) {
+                                    setSelectedBranchIds([...selectedBranchIds, bId]);
+                                  } else {
+                                    setSelectedBranchIds(selectedBranchIds.filter((id) => id !== bId));
+                                  }
+                                }}
+                                className="h-3.5 w-3.5 rounded border-zinc-300 text-primary focus:ring-primary"
+                              />
+                              <span>{(b.name as string) || `Cabang ${bId}`}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
+              </div>
 
-          </div>
-
-          <div className="border-t border-zinc-200 pt-4 flex justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => router.push(isSchoolManagement ? `/dashboard/company/staffs?company_id=${companyId}` : "/dashboard/company/staffs")}
-            >
-              Batal
-            </Button>
-            <Button
-              type="submit"
-              variant="solid"
-              className="bg-primary hover:bg-primary-hover text-white flex items-center gap-1.5"
-              disabled={isSaving}
-              isLoading={isSaving}
-            >
-              <Save size={14} />
-              Simpan Perubahan
-            </Button>
-          </div>
-        </form>
+              <div className="flex items-center justify-end gap-3 pt-6 border-t border-zinc-100">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => router.push(`/dashboard/company/staffs${companyId ? `?company_id=${companyId}` : ""}`)}
+                  disabled={isSubmitting}
+                  className="flex items-center gap-1.5 cursor-pointer"
+                >
+                  <X size={14} />
+                  Batal
+                </Button>
+                <Button
+                  type="submit"
+                  variant="solid"
+                  size="sm"
+                  disabled={isSubmitting}
+                  className="flex items-center gap-1.5 shadow-sm cursor-pointer"
+                >
+                  <Save size={14} />
+                  {isSubmitting ? "Menyimpan..." : "Simpan Perubahan"}
+                </Button>
+              </div>
+            </form>
+          )}
+        </div>
       </div>
-    </div>
     </PermissionGate>
   );
 }

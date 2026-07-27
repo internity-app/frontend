@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useRef, useMemo } from "react";
 import { User } from "@/types";
-import { api } from "@/lib/api";
+import { api, ensureTokenRefreshed } from "@/lib/api";
 import { clearAccessToken, getAccessToken } from "@/lib/authToken";
 
 // ---------------------------------------------------------------------------
@@ -66,8 +66,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (roleMapRef.current) return roleMapRef.current;
 
     try {
+      const token = getAccessToken();
+      if (!token) return new Map();
       const res = await api.get("/v1/system/roles");
-      const roles: any[] = res.data || [];
+      const roles: any[] = res.data?.data || res.data || [];
 
       const map = new Map<string, RoleEntry>();
       for (const role of roles) {
@@ -78,7 +80,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       roleMapRef.current = map;
       return map;
     } catch {
-      return new Map<string, RoleEntry>();
+      const emptyMap = new Map<string, RoleEntry>();
+      roleMapRef.current = emptyMap;
+      return emptyMap;
     }
   };
 
@@ -111,6 +115,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       try {
+        // Silent Token Restoration: If in-memory token is empty (e.g. on hard refresh),
+        // restore token via refresh cookie first to avoid initial 401 noise.
+        if (!getAccessToken()) {
+          await ensureTokenRefreshed();
+        }
+
         const [userRes] = await Promise.all([
           api.get("/v1/user"),
           ensureRoleMap(),

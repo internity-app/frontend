@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { companyService, systemService } from "@/services";
 import { BranchOverride, StudentOverride, NationalHoliday } from "@/types";
 import { useModalState } from "@/hooks";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 export function useScheduleOverrideState(companyId: number | undefined) {
   // View mode states
@@ -53,13 +54,11 @@ export function useScheduleOverrideState(companyId: number | undefined) {
   const [branchOverrides, setBranchOverrides] = useState<BranchOverride[]>([]);
   const [studentOverrides, setStudentOverrides] = useState<StudentOverride[]>([]);
 
-
-
   // Fetch branch overrides from Backend REST API
   const fetchBranchOverrides = useCallback(async () => {
     setIsLoadingOverrides(true);
     try {
-      const params: Record<string, unknown> = { per_page: 100 };
+      const params: Record<string, unknown> = { per_page: DEFAULT_PAGE_SIZE };
       if (selectedBranchId) {
         params.company_branch_id = selectedBranchId;
       }

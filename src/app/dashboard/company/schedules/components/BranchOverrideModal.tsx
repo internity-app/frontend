@@ -4,6 +4,7 @@ import React from "react";
 import Modal from "@/components/ui/Modal";
 import Select from "@/components/ui/Select";
 import Input from "@/components/ui/Input";
+import Textarea from "@/components/ui/Textarea";
 import Button from "@/components/ui/Button";
 
 import { CompanyBranch } from "@/types";
@@ -112,18 +113,13 @@ export default function BranchOverrideModal({
           required
         />
 
-        <div className="space-y-1.5">
-          <label className="block text-xs font-bold text-zinc-700 uppercase tracking-wider">
-            Catatan / Alasan Pengecualian
-          </label>
-          <textarea
-            value={branchNotes}
-            onChange={(e) => setBranchNotes(e.target.value)}
-            placeholder="Misalnya: Libur darurat banjir, cuti bersama internal..."
-            rows={3}
-            className="w-full rounded-md border border-zinc-200 bg-white px-3.5 py-2 text-sm text-zinc-900 outline-none transition focus:border-zinc-500"
-          />
-        </div>
+        <Textarea
+          label="Keterangan / Alasan Libur"
+          value={branchNotes}
+          onChange={(e) => setBranchNotes(e.target.value)}
+          placeholder="Tuliskan keterangan libur khusus..."
+          rows={3}
+        />
 
         <div className="flex justify-end gap-2 pt-4 border-t border-zinc-100">
           <Button

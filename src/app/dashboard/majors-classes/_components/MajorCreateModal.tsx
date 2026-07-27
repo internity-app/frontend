@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from "react";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
+import Select from "@/components/ui/Select";
+import Textarea from "@/components/ui/Textarea";
 import Modal from "@/components/ui/Modal";
 import { Save, PlusCircle, CheckCircle2 } from "lucide-react";
 import { toast } from "@/lib/toast";
@@ -158,25 +160,26 @@ export function MajorCreateModal({
                 Ketua Program Keahlian (Kaprog)
               </label>
               <div className="flex gap-2">
-                <select
+                <Select
                   value={headOfMajorId}
                   onChange={(e) => setHeadOfMajorId(e.target.value)}
-                  className="flex-1 rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-                >
-                  <option value="">-- Pilih Pembimbing / Kaprog --</option>
-                  {supervisors.map((sup) => {
-                    const u = sup.user as Record<string, unknown> | undefined;
-                    const roles = (sup.roles as string[]) || [];
-                    const isKaprog = roles.includes("Kaprog") || roles.includes("Kaprog/Kaprodi");
-                    return (
-                      <option key={sup.id as number} value={sup.id as number}>
-                        {(sup.employee_number as string) ? `[${sup.employee_number}] ` : ""}
-                        {(u?.full_name as string) || (sup.full_name as string) || "Tanpa Nama"}
-                        {isKaprog ? " (Kaprog)" : ""}
-                      </option>
-                    );
-                  })}
-                </select>
+                  className="flex-1"
+                  options={[
+                    { value: "", label: "-- Pilih Pembimbing / Kaprog --" },
+                    ...supervisors.map((sup) => {
+                      const u = sup.user as Record<string, unknown> | undefined;
+                      const roles = (sup.roles as string[]) || [];
+                      const isKaprog = roles.includes("Kaprog") || roles.includes("Kaprog/Kaprodi");
+                      const nipPrefix = (sup.employee_number as string) ? `[${sup.employee_number}] ` : "";
+                      const nameStr = (u?.full_name as string) || (sup.full_name as string) || "Tanpa Nama";
+                      const kaprogSuffix = isKaprog ? " (Kaprog)" : "";
+                      return {
+                        value: sup.id as number,
+                        label: `${nipPrefix}${nameStr}${kaprogSuffix}`
+                      };
+                    })
+                  ]}
+                />
 
                 <Button
                   type="button"
@@ -192,16 +195,13 @@ export function MajorCreateModal({
               </div>
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-zinc-700 mb-1">Deskripsi</label>
-              <textarea
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Deskripsi singkat mengenai jurusan ini..."
-                rows={3}
-                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-              />
-            </div>
+            <Textarea
+              label="Deskripsi"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Deskripsi singkat mengenai jurusan ini..."
+              rows={3}
+            />
           </div>
 
           <div className="flex items-center justify-end mt-6 pt-4 border-t border-zinc-100 gap-2">
@@ -228,30 +228,26 @@ export function MajorCreateModal({
             Pilih staf pembimbing yang akan diberikan akses role <strong>Kaprog / Kaprodi</strong> di sistem.
           </p>
 
-          <div>
-            <label className="block text-sm font-medium text-zinc-700 mb-1">
-              Pilih Pengguna Pembimbing
-            </label>
-            <select
-              value={selectedUserToAssign}
-              onChange={(e) => setSelectedUserToAssign(e.target.value)}
-              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-            >
-              <option value="">-- Pilih Staf --</option>
-              {supervisors.map((sup) => {
+          <Select
+            label="Pilih Pengguna Pembimbing"
+            value={selectedUserToAssign}
+            onChange={(e) => setSelectedUserToAssign(e.target.value)}
+            options={[
+              { value: "", label: "-- Pilih Staf --" },
+              ...supervisors.map((sup) => {
                 const u = sup.user as Record<string, unknown> | undefined;
                 const roles = (sup.roles as string[]) || [];
                 const hasRole = roles.includes("Kaprog") || roles.includes("Kaprog/Kaprodi");
-                return (
-                  <option key={sup.id as number} value={sup.id as number}>
-                    {(sup.employee_number as string) ? `[${sup.employee_number}] ` : ""}
-                    {(u?.full_name as string) || (sup.full_name as string) || "Tanpa Nama"}
-                    {hasRole ? " (Sudah Kaprog)" : ""}
-                  </option>
-                );
-              })}
-            </select>
-          </div>
+                const nipPrefix = (sup.employee_number as string) ? `[${sup.employee_number}] ` : "";
+                const nameStr = (u?.full_name as string) || (sup.full_name as string) || "Tanpa Nama";
+                const roleSuffix = hasRole ? " (Sudah Kaprog)" : "";
+                return {
+                  value: sup.id as number,
+                  label: `${nipPrefix}${nameStr}${roleSuffix}`
+                };
+              })
+            ]}
+          />
 
           <div className="flex items-center justify-end mt-6 pt-4 border-t border-zinc-100 gap-2">
             <Button type="button" variant="outline" size="sm" onClick={() => setIsAssignRoleModalOpen(false)} disabled={isAssigningRole}>

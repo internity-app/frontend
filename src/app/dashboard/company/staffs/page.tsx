@@ -1,464 +1,278 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useDebounce } from "@/hooks/useDebounce";
-import PageHeader from "@/components/ui/PageHeader";
+import SubpageHeader from "@/components/ui/SubpageHeader";
+import { Users, Plus, Search, Building2 } from "lucide-react";
 import Button from "@/components/ui/Button";
-import Badge from "@/components/ui/Badge";
-import AlertModal from "@/components/ui/AlertModal";
+import Input from "@/components/ui/Input";
+import Select from "@/components/ui/Select";
+import { TablePagination } from "@/components/ui/Table";
 import Modal from "@/components/ui/Modal";
-import SearchInput from "@/components/ui/SearchInput";
+import PermissionGate from "@/components/auth/PermissionGate";
+import { companyService } from "@/services";
+import { StaffsTableComponent } from "./_components/StaffsTableComponent";
+import { usePagination } from "@/hooks/usePagination";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
-import { StaffsTableComponent } from "./_components/StaffsTableComponent";
-import { companyService } from "@/services";
-import { User as UserType, PaginatedMeta, CompanyBranch, Role } from "@/types";
-import { DEFAULT_PAGE_SIZE } from "@/constants";
-import { usePagination, useModalState } from "@/hooks";
-import { ArrowLeft, ShieldAlert } from "lucide-react";
 
-import { 
-  Table, 
-  TableHeader, 
-  TableBody, 
-  TableRow, 
-  TableHead, 
-  TableCell, 
-  TablePagination 
-} from "@/components/ui/Table";
-import { 
-  Users, 
-  PlusCircle, 
-  Edit2, 
-  Trash2, 
-  Eye, 
-  X,
-  Phone,
-  Mail,
-  User,
-  ShieldCheck,
-  Briefcase
-} from "lucide-react";
-import PermissionGate from "@/components/auth/PermissionGate";
-
-export default function CompanyStaffsPage() {
-  const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
+export default function StaffListPage() {
+  const { user, hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
-  const isSuperAdmin = hasRole("Super Admin");
+
+  const [staffs, setStaffs] = useState<unknown[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [selectedCompanyIdFilter, setSelectedCompanyIdFilter] = useState(queryCompanyId || "");
+  const [companies, setCompanies] = useState<Record<string, unknown>[]>([]);
+
+  // Delete modal state
+  const [deleteTargetId, setDeleteTargetId] = useState<number | string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const isDeletingRef = useRef(false);
 
   const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
+  const userRec = (user as unknown) as Record<string, unknown> | null;
+  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || (!isSchoolManagement && !!userRec?.company_id);
 
-  const companyId = isSchoolManagement && queryCompanyId
-    ? Number(queryCompanyId)
-    : (user?.profile?.company_id as number | undefined);
+  // Multi-tenant company_id determination:
+  // If company user, read automatically from user profile
+  // If school management / super admin, read from URL queryCompanyId or filter state
+  const userProfileCompId = userRec?.company_id || (userRec?.profile as Record<string, unknown>)?.company_id;
+  const effectiveCompanyId = isCompanyUser
+    ? (userProfileCompId ? String(userProfileCompId) : "")
+    : (selectedCompanyIdFilter || (queryCompanyId ? String(queryCompanyId) : ""));
 
-  // Pagination & Filter States using custom usePagination hook
-  const { currentPage, perPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination();
-  const [searchTerm, setSearchTerm] = useState("");
-  
-  const debouncedSearch = useDebounce(searchTerm, 400);
+  const {
+    currentPage,
+    lastPage,
+    total,
+    perPage,
+    setPerPage,
+    goToPage,
+    setPaginationMeta,
+  } = usePagination();
 
-  // Detail Modal State using custom useModalState hook
-  const { isOpen: isDetailOpen, selectedData: selectedStaffDetail, setSelectedData: setSelectedStaffDetail, openView: openStaffModal, closeModal: closeStaffModal } = useModalState<UserType>();
-
-  // Reset to page 1 on search change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [debouncedSearch]);
-
-  interface AlertConfig {
-    isOpen: boolean;
-    title: string;
-    message: string;
-    type: "error" | "warning" | "info" | "success" | undefined;
-    showCancel?: boolean;
-    confirmText?: string;
-    cancelText?: string;
-    onConfirm: () => void;
-  }
-
-  const [alertConfig, setAlertConfig] = useState<AlertConfig>({
-    isOpen: false,
-    title: "",
-    message: "",
-    type: "error",
-    showCancel: false,
-    onConfirm: () => {}
-  });
-
-  const canRead = hasRole("Super Admin") || hasPermission("company-staffs:read");
   const canCreate = hasRole("Super Admin") || hasPermission("company-staffs:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("company-staffs:update");
   const canDelete = hasRole("Super Admin") || hasPermission("company-staffs:delete");
 
   // Sync title
   useEffect(() => {
-    setHeaderTitle("Kelola Staf & Pembimbing Lapangan");
+    setHeaderTitle("Kelola Perusahaan > Staf Pembimbing");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
+  // Debounce search
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const msg = sessionStorage.getItem("alert_message_success");
-      if (msg) {
-        toast.success(msg);
-        sessionStorage.removeItem("alert_message_success");
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+      goToPage(1);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [search, goToPage]);
+
+  // Fetch companies dropdown list for School Management / Super Admin
+  useEffect(() => {
+    if (authLoading || !isSchoolManagement) return;
+    let isMounted = true;
+    const fetchCompanies = async () => {
+      try {
+        const res = await companyService.getCompanies();
+        const resObj = res.data as Record<string, unknown>;
+        const list = Array.isArray(resObj?.data) ? resObj.data : (Array.isArray(res.data) ? res.data : []);
+        if (isMounted) {
+          setCompanies(list as Record<string, unknown>[]);
+        }
+      } catch (err) {
+        console.error("Gagal mengambil daftar perusahaan untuk filter:", err);
       }
-    }
-  }, []);
+    };
+    fetchCompanies();
+    return () => { isMounted = false; };
+  }, [authLoading, isSchoolManagement]);
 
-  const closeAlert = () => {
-    setAlertConfig((prev) => ({ ...prev, isOpen: false }));
-  };
-
-  // ==========================================
-  //  MANUAL FETCHING STATE
-  // ==========================================
-  const [staffResult, setStaffResult] = useState<{ data: UserType[]; pagination: PaginatedMeta }>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE, from: 0, to: 0 } });
-  const [isStaffLoading, setIsStaffLoading] = useState(true);
-
-  const fetchStaffs = async () => {
+  // Main data fetch function
+  const fetchStaffs = useCallback(async () => {
     if (authLoading) return;
     try {
-      setIsStaffLoading(true);
-      const params: Record<string, unknown> = { page: currentPage };
-      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
-      if (companyId) params.company_id = companyId;
+      setIsLoading(true);
+      const params: Record<string, unknown> = {
+        page: currentPage,
+        per_page: perPage,
+      };
+
+      if (debouncedSearch.trim()) {
+        params.search = debouncedSearch.trim();
+      }
+
+      if (effectiveCompanyId) {
+        params.company_id = effectiveCompanyId;
+      }
 
       const res = await companyService.getStaffs(params);
-      const fetchedData = res.data?.data || [];
-      const meta = res.data?.meta || { current_page: currentPage, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
-      setStaffResult({ data: fetchedData, pagination: meta });
-      setPaginationMeta(meta);
+      const resObj = res.data as Record<string, unknown>;
+      const items = Array.isArray(resObj?.data) ? resObj.data : (Array.isArray(res.data) ? res.data : []);
+      setStaffs(items as unknown[]);
+
+      if (resObj?.meta) {
+        setPaginationMeta(resObj.meta as Parameters<typeof setPaginationMeta>[0]);
+      }
     } catch (err) {
-      console.error(err);
+      console.error("Gagal mengambil data staf pembimbing:", err);
+      toast.error(getErrorMessage(err));
     } finally {
-      setIsStaffLoading(false);
+      setIsLoading(false);
     }
-  };
+  }, [authLoading, currentPage, perPage, debouncedSearch, effectiveCompanyId, setPaginationMeta]);
 
   useEffect(() => {
     fetchStaffs();
-  }, [currentPage, debouncedSearch, companyId, authLoading]);
+  }, [fetchStaffs]);
 
-  const staffList = staffResult.data || [];
-  const pagination = staffResult.pagination;
+  // Delete handler
+  const handleDeleteConfirm = async () => {
+    if (!deleteTargetId || isDeletingRef.current) return;
+    isDeletingRef.current = true;
+    setIsDeleting(true);
 
-  const pembimbingList = React.useMemo(() => {
-    return staffList.filter((s: UserType) => !s.roles?.some((r: Role) => r.name === "Admin Perusahaan"));
-  }, [staffList]);
-
-  const adminList = React.useMemo(() => {
-    return staffList.filter((s: UserType) => s.roles?.some((r: Role) => r.name === "Admin Perusahaan"));
-  }, [staffList]);
-
-  const handleEditStaff = (staff: UserType) => {
-    router.push(isSchoolManagement ? `/dashboard/company/staffs/${staff.id}/edit?company_id=${companyId}` : `/dashboard/company/staffs/${staff.id}/edit`);
+    try {
+      await companyService.deleteStaff(deleteTargetId);
+      toast.success("Staf pembimbing perusahaan berhasil dihapus!");
+      setDeleteTargetId(null);
+      fetchStaffs();
+    } catch (err: unknown) {
+      console.error("Gagal menghapus staf:", err);
+      toast.error(getErrorMessage(err));
+    } finally {
+      isDeletingRef.current = false;
+      setIsDeleting(false);
+    }
   };
-
-  const [isDeleting, setIsDeleting] = useState(false);
-  const isDeletingRef = useRef(false);
-
-  const handleDeleteStaff = (targetStaff: UserType) => {
-    setAlertConfig({
-      isOpen: true,
-      title: "Hapus Staf / Pembimbing",
-      message: `Apakah Anda yakin ingin menghapus '${targetStaff.full_name}' dari pembimbing lapangan perusahaan? Pengguna ini tidak akan memiliki akses bimbingan lagi.`,
-      type: "warning",
-      showCancel: true,
-      confirmText: "Hapus Staf",
-      cancelText: "Batal",
-      onConfirm: async () => {
-        if (isDeletingRef.current) return;
-        isDeletingRef.current = true;
-        setIsDeleting(true);
-        closeAlert();
-        try {
-          await companyService.deleteStaff(targetStaff.id);
-          toast.success(`'${targetStaff.full_name}' berhasil dihapus dari daftar staf pembimbing.`);
-          fetchStaffs();
-        } catch (err: unknown) {
-          console.error("Gagal menghapus supervisor:", err);
-          toast.error(getErrorMessage(err) || "Tidak dapat menghapus staf ini karena masih mendampingi penempatan PKL aktif siswa.");
-        } finally {
-          isDeletingRef.current = false;
-          setIsDeleting(false);
-        }
-      }
-    });
-  };
-
-  // 1. Guard for Company Users who are not linked to a company
-  
-
-  // 2. Guard for School Management users who access without company_id
-  
-
-
 
   return (
-    <PermissionGate canAccess={canRead}>
-    <div className="space-y-6 animate-in fade-in duration-200">
-      
-      {/* Back button for School Management */}
-      {isSchoolManagement && (
-        <div>
-          <Button variant="ghost" size="sm" onClick={() => router.push("/dashboard/companies")} className="inline-flex items-center gap-1">
-            <ArrowLeft size={16} />
-            Kembali ke Kelola Perusahaan
-          </Button>
-        </div>
-      )}
-      
-      <AlertModal
-        isOpen={alertConfig.isOpen}
-        onClose={closeAlert}
-        title={alertConfig.title}
-        message={alertConfig.message}
-        type={alertConfig.type}
-        showCancel={alertConfig.showCancel}
-        confirmText={alertConfig.confirmText}
-        cancelText={alertConfig.cancelText}
-        onConfirm={alertConfig.onConfirm}
-      />
+    <PermissionGate canAccess={hasRole("Super Admin") || hasPermission("company-staffs:read")}>
+      <div className="space-y-6 w-full animate-in fade-in duration-200">
+        <SubpageHeader
+          title="Kelola Staf Pembimbing Perusahaan"
+          subtitle="Kelola akun dan penugasan pembimbing lapangan / admin perusahaan mitra."
+          backUrl="/dashboard/companies"
+          icon={Users}
+          action={
+            canCreate ? (
+              <Button
+                variant="solid"
+                size="sm"
+                onClick={() => {
+                  const targetUrl = effectiveCompanyId
+                    ? `/dashboard/company/staffs/create?company_id=${effectiveCompanyId}`
+                    : `/dashboard/company/staffs/create`;
+                  router.push(targetUrl);
+                }}
+                className="flex items-center gap-1.5 cursor-pointer shadow-sm"
+              >
+                <Plus size={14} />
+                Tambah Staf
+              </Button>
+            ) : undefined
+          }
+        />
 
-      {/* Header Halaman */}
-      <PageHeader
-        title="Kelola Staf & Pembimbing Lapangan"
-        subtitle="Daftarkan rekan pembimbing lapangan (industri) baru dan kelola hak akses atau jabatan operasional mereka."
-        icon={Users}
-        action={
-          canCreate ? (
-            <Button
-              variant="solid"
-              size="md"
-              onClick={() => router.push(isSchoolManagement ? `/dashboard/company/staffs/create?company_id=${companyId}` : "/dashboard/company/staffs/create")}
-              className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
-            >
-              <PlusCircle size={14} />
-              Tambah Staf Baru
-            </Button>
-          ) : null
-        }
-      />
-
-      {/* SEARCH / FILTER CARD */}
-      <div className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="w-full">
-            <SearchInput
-              placeholder="Cari nama staf atau email..."
-              value={searchTerm}
-              onChange={setSearchTerm}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* ADMINISTRATOR COMPANY CARD (CONTACT PUSAT) */}
-      {adminList.length > 0 && (
-        <div className="rounded-lg border border-primary/20 bg-primary/5 p-5 space-y-4">
-          <div className="flex items-center gap-2 text-primary font-bold text-sm uppercase tracking-wider">
-            <ShieldCheck size={18} />
-            Administrator Perusahaan (Kontak Pusat / Admin Pusat)
-          </div>
-          <p className="text-sm text-zinc-600 leading-relaxed font-medium">
-            Administrator Perusahaan memiliki otorisasi penuh untuk mengelola pengaturan profil perusahaan, cabang kantor/geofence, shift kerja, dan menugaskan pembimbing lapangan.
-          </p>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 pt-1">
-            {adminList.map((adm: UserType) => (
-              <div key={adm.id} className="bg-white border border-zinc-200/60 rounded-lg p-3 flex flex-col gap-1 shadow-2xs">
-                <span className="font-bold text-zinc-900 text-sm">{adm.full_name}</span>
-                <span className="text-zinc-500 text-xs flex items-center gap-1">
-                  <Mail size={12} className="text-zinc-400" />
-                  {adm.email || "-"}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* DATA TABLE CARD */}
-      <div className="rounded-lg border border-zinc-200 bg-white overflow-hidden shadow-sm">
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Nama Staf</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Penugasan Cabang</TableHead>
-                <TableHead>Jabatan / Posisi</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Status Akses</TableHead>
-                <TableHead className="w-28 text-center">Aksi</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {pembimbingList && pembimbingList.length > 0 ? (
-                pembimbingList.map((staff: UserType) => (
-                  <TableRow key={staff.id}>
-                    <TableCell className="font-bold text-zinc-950">{staff.full_name}</TableCell>
-                    <TableCell className="text-zinc-600">{staff.email || "-"}</TableCell>
-                    <TableCell className="text-zinc-700">
-                      {(() => {
-                         const bList = staff.company_branches || staff.user?.company_branches || [];
-                        return bList && bList.length > 0 ? (
-                          <div className="flex flex-wrap gap-1 max-w-60">
-                            {bList.map((b: CompanyBranch) => (
-                              <Badge key={b.id || b.name} variant="neutral">{b.name}</Badge>
-                            ))}
-                          </div>
-                        ) : (
-                          <span className="text-zinc-400 font-medium italic">-</span>
-                        );
-                      })()}
-                    </TableCell>
-                    <TableCell className="text-zinc-700">{staff.position || "-"}</TableCell>
-                    <TableCell className="text-zinc-700">
-                      <Badge variant="neutral">{staff.roles?.[0]?.name || "-"}</Badge>
-                    </TableCell>
-                    <TableCell>
-                      {staff.is_active ? (
-                        <Badge variant="success">Aktif</Badge>
-                      ) : (
-                        <Badge variant="neutral">Non-aktif</Badge>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center justify-center gap-1">
-                        <Button
-                          variant="outline"
-                          size="icon-sm"
-                          onClick={() => setSelectedStaffDetail(staff)}
-                          title="Detail Profil Staf"
-                        >
-                          <Eye size={14} />
-                        </Button>
-                        { canUpdate && (
-                          <Button
-                            variant="outline"
-                            size="icon-sm"
-                            onClick={() => handleEditStaff(staff)}
-                            title="Edit Profil Staf"
-                          >
-                            <Edit2 size={14} />
-                          </Button>
-                        )}
-                        { canDelete && (
-                          <Button
-                            variant="danger"
-                            size="icon-sm"
-                            onClick={() => handleDeleteStaff(staff)}
-                            title="Hapus Staf"
-                          >
-                            <Trash2 size={14} />
-                          </Button>
-                        )}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={7} className="text-center py-10 text-zinc-400">
-                    Belum ada data staf pembimbing terdaftar.
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-
-        {/* Server-side Pagination integration */}
-        {pagination && pagination.last_page > 1 && (
-          <TablePagination
-            current_page={pagination.current_page}
-            last_page={pagination.last_page}
-            total={pagination.total}
-            per_page={pagination.per_page}
-            dataCount={staffList.length}
-            onPageChange={setCurrentPage}
+        {/* Search Card */}
+        <div className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
+          <Input
+            type="text"
+            placeholder="Cari nama, email, atau jabatan staf..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
           />
-        )}
+        </div>
+
+        {/* Table Section */}
+        <div className="rounded-lg border border-zinc-200 bg-white shadow-sm overflow-hidden">
+          {isLoading ? (
+            <div className="p-8 text-center text-zinc-500 text-sm">
+              Memuat daftar staf pembimbing...
+            </div>
+          ) : staffs.length === 0 ? (
+            <div className="p-12 text-center text-zinc-500">
+              <Users className="mx-auto h-12 w-12 text-zinc-300 mb-3" />
+              <p className="font-semibold text-base text-zinc-900">Belum Ada Staf Pembimbing</p>
+              <p className="text-sm text-zinc-500 mt-1">
+                {effectiveCompanyId
+                  ? "Tidak ada data staf pembimbing terdaftar untuk perusahaan ini."
+                  : "Belum ada data staf pembimbing perusahaan dalam sistem."}
+              </p>
+            </div>
+          ) : (
+            <>
+              <StaffsTableComponent
+                staffs={staffs}
+                canUpdate={canUpdate}
+                canDelete={canDelete}
+                showCompanyColumn={isSchoolManagement && !effectiveCompanyId}
+                onEdit={(staff) => {
+                  const rec = staff as Record<string, unknown>;
+                  router.push(`/dashboard/company/staffs/${rec.id}/edit`);
+                }}
+                onDelete={(id) => setDeleteTargetId(id)}
+              />
+
+              {staffs.length > 0 && (
+                <TablePagination
+                  current_page={currentPage}
+                  last_page={lastPage}
+                  total={total}
+                  per_page={perPage}
+                  dataCount={staffs.length}
+                  onPageChange={goToPage}
+                  onPerPageChange={setPerPage}
+                />
+              )}
+            </>
+          )}
+        </div>
+
+        {/* Delete Confirmation Modal */}
+        <Modal
+          isOpen={deleteTargetId !== null}
+          onClose={() => setDeleteTargetId(null)}
+          title="Konfirmasi Hapus Staf"
+        >
+          <div className="space-y-4">
+            <p className="text-sm text-zinc-600">
+              Apakah Anda yakin ingin menghapus data staf pembimbing perusahaan ini? Tindakan ini tidak dapat dibatalkan.
+            </p>
+            <div className="flex justify-end gap-3 pt-4 border-t border-zinc-100">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setDeleteTargetId(null)}
+                disabled={isDeleting}
+              >
+                Batal
+              </Button>
+              <Button
+                type="button"
+                variant="danger"
+                size="sm"
+                onClick={handleDeleteConfirm}
+                disabled={isDeleting}
+              >
+                {isDeleting ? "Menghapus..." : "Hapus Staf"}
+              </Button>
+            </div>
+          </div>
+        </Modal>
       </div>
-
-      <Modal
-        isOpen={!!selectedStaffDetail}
-        onClose={() => setSelectedStaffDetail(null)}
-        title="Detail Profil Staf & Pembimbing"
-      >
-        {/* Modal Body */}
-        <div className="space-y-4 text-sm text-zinc-700">
-          <div className="space-y-1">
-            <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Nama Lengkap</span>
-            <span className="text-zinc-900 font-bold text-base block">{selectedStaffDetail?.full_name}</span>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1">
-              <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Username</span>
-              <span className="text-zinc-800 block">{selectedStaffDetail?.username || "-"}</span>
-            </div>
-            <div className="space-y-1">
-              <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Jabatan / Posisi</span>
-              <span className="text-zinc-800 font-bold block">{selectedStaffDetail?.position || "-"}</span>
-            </div>
-          </div>
-
-          <div className="border-t border-zinc-100 pt-3 grid grid-cols-2 gap-4">
-            <div className="space-y-1">
-              <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Email Kantor</span>
-              <span className="text-zinc-800 block items-center gap-1.5">
-                <Mail size={14} className="text-zinc-400" />
-                {selectedStaffDetail?.email || "-"}
-              </span>
-            </div>
-            <div className="space-y-1">
-              <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Nomor Telepon</span>
-              <span className="text-zinc-800 block items-center gap-1.5">
-                <Phone size={14} className="text-zinc-400" />
-                {selectedStaffDetail?.phone_number || "-"}
-              </span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1">
-              <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Peran Sistem</span>
-              <span className="text-zinc-800 block items-center gap-1.5">
-                <ShieldCheck size={14} className="text-zinc-400" />
-                {selectedStaffDetail?.roles?.[0]?.name || "Pembimbing Perusahaan"}
-              </span>
-            </div>
-            <div className="space-y-1">
-              <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Status Akun</span>
-              <Badge variant="neutral">{selectedStaffDetail?.is_active ? "Aktif" : "Non-aktif"}</Badge>
-            </div>
-          </div>
-        </div>
-
-        {/* Modal Footer */}
-        <div className="flex justify-end pt-4 border-t border-zinc-100">
-          <Button 
-            variant="outline" 
-            size="sm" 
-            onClick={() => setSelectedStaffDetail(null)}
-            className="cursor-pointer"
-          >
-            Tutup
-          </Button>
-        </div>
-      </Modal>
-
-    </div>
     </PermissionGate>
   );
 }

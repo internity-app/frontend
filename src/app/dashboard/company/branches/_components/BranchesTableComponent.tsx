@@ -33,16 +33,21 @@ export function BranchesTableComponent({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {branches.map((branch) => (
-          <TableRow key={branch.id}>
-            <TableCell className="font-semibold text-slate-900 dark:text-slate-100">
-              <div className="flex items-center gap-1.5">
-                <MapPin className="w-4 h-4 text-emerald-600" />
-                <span>{branch.name}</span>
-              </div>
-            </TableCell>
-            <TableCell>{branch.address || (branch as any).phone || "-"}</TableCell>
-            <TableCell>{(branch as any).manager_name || (branch as any).pic_name || "-"}</TableCell>
+        {branches.map((branch) => {
+          const rec = (branch as unknown) as Record<string, unknown>;
+          const contact = branch.address || (rec.phone as string) || "-";
+          const picName = (rec.manager_name as string) || (rec.pic_name as string) || "-";
+
+          return (
+            <TableRow key={branch.id}>
+              <TableCell className="font-semibold text-slate-900">
+                <div className="flex items-center gap-1.5">
+                  <MapPin className="w-4 h-4 text-emerald-600" />
+                  <span>{branch.name}</span>
+                </div>
+              </TableCell>
+              <TableCell>{contact}</TableCell>
+              <TableCell>{picName}</TableCell>
             <TableCell className="text-right">
               <div className="flex justify-end gap-1">
                 <Button variant="ghost" size="sm" onClick={() => onDetail(branch)}>
@@ -60,8 +65,9 @@ export function BranchesTableComponent({
                 )}
               </div>
             </TableCell>
-          </TableRow>
-        ))}
+            </TableRow>
+          );
+        })}
       </TableBody>
     </Table>
   );

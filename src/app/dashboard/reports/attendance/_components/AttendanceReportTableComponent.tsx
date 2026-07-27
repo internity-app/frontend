@@ -24,7 +24,7 @@ export function AttendanceReportTableComponent({
       <TableBody>
         {reports.map((item, idx) => (
           <TableRow key={idx}>
-            <TableCell className="font-semibold text-slate-900 dark:text-slate-100">{item.student_name || item.name || "-"}</TableCell>
+            <TableCell className="font-semibold text-slate-900">{item.student_name || item.name || "-"}</TableCell>
             <TableCell>{item.company_name || "-"}</TableCell>
             <TableCell className="font-medium text-emerald-600">{item.present_count || item.hadir || 0}</TableCell>
             <TableCell className="font-medium text-amber-600">{item.permit_count || item.izin || 0}</TableCell>

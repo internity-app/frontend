@@ -7,6 +7,7 @@ import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
+import Textarea from "@/components/ui/Textarea";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Modal from "@/components/ui/Modal";
 import { toast } from "@/lib/toast";
@@ -98,7 +99,7 @@ export default function EditPlacementPage() {
           academicService.getInternshipPeriods({ per_page: 100 }),
           academicService.getStudents({ per_page: 1000 }),
           companyService.getCompanies({ per_page: 1000 }),
-          companyService.getStaffs({ per_page: 1000 }),
+          academicService.getSupervisors({ per_page: 1000 }),
           assessmentService.getSchoolTemplates({ per_page: 1000 }),
           placementService.getPlacements({ per_page: 1000 }),
           userService.getUsers({ per_page: 1000 })
@@ -114,12 +115,8 @@ export default function EditPlacementPage() {
         setAllStudents(studentsRes.data?.data || []);
         setAllCompanies(companiesRes.data?.data || []);
         
-        const usersData = usersRes.data?.data || [];
-        const mappedSupervisors = (supervisorsRes.data?.data || []).map((s: any) => {
-          const u = usersData.find((user: any) => user.id === s.user_id);
-          return { ...s, roles: u?.roles || [] };
-        });
-        setAllSupervisors(mappedSupervisors as any);
+        const rawSupervisors = supervisorsRes.data?.data || [];
+        setAllSupervisors(rawSupervisors as any);
         setAllTemplates(templatesRes.data?.data || []);
         setAllPlacements(placementsRes.data?.data || []);
       } catch (err) {
@@ -312,14 +309,8 @@ export default function EditPlacementPage() {
     }
   };
 
-  const eligibleSupervisors = allSupervisors.filter(s => {
-    const r = (s.roles as string[]) || [];
-    return r.includes("Pembimbing Sekolah");
-  });
-  const ineligibleSupervisors = allSupervisors.filter(s => {
-    const r = (s.roles as string[]) || [];
-    return !r.includes("Pembimbing Sekolah");
-  });
+  const eligibleSupervisors = allSupervisors;
+  const ineligibleSupervisors: any[] = [];
 
   if (authLoading || isDetailLoading || isLoadingMetadata) {
     return (
@@ -461,19 +452,18 @@ export default function EditPlacementPage() {
                   Tugaskan Role
                 </button>
               </div>
-              <select
+              <Select
                 value={schoolSupervisorId}
                 onChange={(e) => setSchoolSupervisorId(e.target.value)}
                 required
-                className="w-full rounded-md border text-zinc-600 border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-500 transition cursor-pointer"
-              >
-                <option value="">-- Pilih Guru Pembimbing --</option>
-                {eligibleSupervisors.map((s: Record<string, unknown>) => (
-                  <option key={s.id as number} value={s.id as number}>
-                    {(s.full_name as string) || ((s.user as Record<string, unknown>)?.full_name as string) || (s.employee_number as string) || "Guru"}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: "", label: "-- Pilih Guru Pembimbing --" },
+                  ...eligibleSupervisors.map((s: Record<string, unknown>) => ({
+                    value: String(s.id),
+                    label: (s.full_name as string) || ((s.user as Record<string, unknown>)?.full_name as string) || (s.employee_number as string) || "Guru"
+                  }))
+                ]}
+              />
               <p className="text-xs text-zinc-500 mt-1.5">
                 Hanya menampilkan guru yang memiliki role Pembimbing Sekolah.
               </p>
@@ -540,14 +530,13 @@ export default function EditPlacementPage() {
             </div>
 
             {/* Catatan / Keterangan */}
-            <div className="space-y-1.5 md:col-span-2">
-              <label className="text-sm font-bold text-zinc-950">Catatan / Deskripsi Tambahan</label>
-              <textarea
+            <div className="sm:col-span-2">
+              <Textarea
+                label="Catatan Tambahan (Opsional)"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Tuliskan keterangan plotting jika diperlukan..."
                 rows={3}
-                className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-base text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition"
               />
             </div>
 
@@ -595,24 +584,18 @@ export default function EditPlacementPage() {
           <p className="text-sm text-zinc-600">
             Pilih guru yang ingin Anda jadikan Pembimbing Sekolah. Sistem akan secara otomatis menambahkan role tersebut kepada pengguna.
           </p>
-          <div>
-            <label className="block text-sm font-medium text-zinc-700 mb-1">Pilih Guru</label>
-            <select
-              value={selectedUserToAssign}
-              onChange={(e) => setSelectedUserToAssign(e.target.value)}
-              className="w-full rounded-md border text-zinc-600 border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-500 transition cursor-pointer"
-            >
-              <option value="">-- Pilih Guru --</option>
-              {ineligibleSupervisors.map((s: Record<string, unknown>) => (
-                <option key={s.id as number} value={s.id as number}>
-                  {(s.full_name as string) || ((s.user as Record<string, unknown>)?.full_name as string) || (s.employee_number as string) || "Guru"}
-                </option>
-              ))}
-            </select>
-            {ineligibleSupervisors.length === 0 && (
-              <p className="text-xs text-amber-600 mt-1">Semua guru sudah memiliki role Pembimbing Sekolah.</p>
-            )}
-          </div>
+          <Select
+            label="Pilih Guru"
+            value={selectedUserToAssign}
+            onChange={(e) => setSelectedUserToAssign(e.target.value)}
+            options={[
+              { value: "", label: "-- Pilih Guru --" },
+              ...ineligibleSupervisors.map((s: Record<string, unknown>) => ({
+                value: String(s.id),
+                label: (s.full_name as string) || ((s.user as Record<string, unknown>)?.full_name as string) || (s.employee_number as string) || "Guru"
+              }))
+            ]}
+          />
         </div>
         <div className="flex items-center justify-end mt-6 pt-4 border-t border-zinc-100 gap-2">
           <Button 

@@ -33,11 +33,11 @@ export function AssessmentTemplatesTableComponent({
       <TableBody>
         {templates.map((tpl) => (
           <TableRow key={tpl.id}>
-            <TableCell className="font-semibold text-slate-900 dark:text-slate-100">{(tpl as any).title || tpl.name}</TableCell>
-            <TableCell>{(tpl as any).items_count || (tpl as any).items?.length || 0} Indikator</TableCell>
+            <TableCell className="font-semibold text-slate-900">{tpl.name}</TableCell>
+            <TableCell>{((tpl as unknown) as Record<string, unknown>).items_count as number || tpl.items?.length || 0} Indikator</TableCell>
             <TableCell>
-              <Badge variant={(tpl as any).is_active ? "success" : "neutral"}>
-                {(tpl as any).is_active ? "Aktif" : "Non-aktif"}
+              <Badge variant="success">
+                Aktif
               </Badge>
             </TableCell>
             <TableCell className="text-right">

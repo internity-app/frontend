@@ -14,6 +14,7 @@ import { toast } from "@/lib/toast";
 import { Major, Role, ClassModel } from "@/types";
 import { academicService, userService } from "@/services";
 import { Save, ArrowLeft, RefreshCw, GraduationCap, PlusCircle, CheckCircle2 } from "lucide-react";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 export default function EditClassPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
@@ -70,11 +71,11 @@ export default function EditClassPage() {
         setIsClassLoading(true);
 
         const [majorsRes, supervisorsRes, classRes, relationClassesRes, usersRes] = await Promise.all([
-          academicService.getMajors({ per_page: 10 }),
-          academicService.getSupervisors({ per_page: 1000 }),
+          academicService.getMajors({ per_page: DEFAULT_PAGE_SIZE }),
+          academicService.getSupervisors(),
           academicService.getClassById(classId),
-          academicService.getClasses({ per_page: 10 }),
-          userService.getUsers({ per_page: 1000 })
+          academicService.getClasses({ per_page: DEFAULT_PAGE_SIZE }),
+          userService.getUsers()
         ]);
 
         if (!isMounted) return;
@@ -82,13 +83,13 @@ export default function EditClassPage() {
         setMajors(majorsRes.data?.data || []);
         
         const usersData = usersRes.data?.data || [];
-        const mappedSupervisors = (supervisorsRes.data?.data || []).map((s: any) => {
-          const u = usersData.find((user: any) => user.id === s.user_id);
+        const mappedSupervisors = (supervisorsRes.data?.data || []).map((s: Record<string, unknown>) => {
+          const u = ((usersData as unknown) as Record<string, unknown>[]).find((user) => user.id === s.user_id);
           return { ...s, roles: u?.roles || [] };
         });
         setSupervisors(mappedSupervisors);
         
-        const resolvedClass = (classRes.data?.data || classRes.data || null) as any;
+        const resolvedClass = (classRes.data?.data || classRes.data || null) as ClassModel | null;
         setTargetClass(resolvedClass);
 
         const relationClasses = relationClassesRes.data?.data || [];
@@ -99,12 +100,10 @@ export default function EditClassPage() {
           setName(resolvedClass.name ?? "");
           
           const foundClass = relationClasses.find((c: ClassModel) => String(c.id) === String(classId));
-          if (foundClass) {
-            setMajorId(foundClass.major?.id ? String(foundClass.major.id) : "");
-            setHomeroomTeacherId((foundClass as any).homeroom_teacher ? String((foundClass as any).homeroom_teacher.id) : "");
-          } else {
-            setMajorId((resolvedClass as any).major ? String((resolvedClass as any).major.id) : "");
-            setHomeroomTeacherId((resolvedClass as any).homeroom_teacher ? String((resolvedClass as any).homeroom_teacher.id) : "");
+          const clsObj = (foundClass || resolvedClass) as (ClassModel & { homeroom_teacher?: { id?: number | string } }) | null;
+          if (clsObj) {
+            setMajorId(clsObj.major?.id ? String(clsObj.major.id) : "");
+            setHomeroomTeacherId(clsObj.homeroom_teacher?.id ? String(clsObj.homeroom_teacher.id) : "");
           }
         }
       } catch (err) {
@@ -223,10 +222,10 @@ export default function EditClassPage() {
       setSelectedUserToAssign("");
       
       // Auto-refresh metadata
-      userService.getUsers({ per_page: 1000 }).then(usersRes => {
+      userService.getUsers().then(usersRes => {
         const usersData = usersRes.data?.data || [];
         setSupervisors(prev => prev.map(s => {
-          const u = usersData.find((user: any) => user.id === s.user_id);
+          const u = ((usersData as unknown) as Record<string, unknown>[]).find((user) => user.id === s.user_id);
           return { ...s, roles: u?.roles || [] };
         }));
       });
@@ -322,19 +321,18 @@ export default function EditClassPage() {
                 Tugaskan Role
               </button>
             </div>
-            <select
+            <Select
               id="class_homeroom_teacher"
               value={homeroomTeacherId}
               onChange={(e) => setHomeroomTeacherId(e.target.value)}
-              className="w-full rounded-md border text-zinc-600 border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-500 transition cursor-pointer"
-            >
-              <option value="">-- Pilih Wali Kelas --</option>
-              {eligibleSupervisors.map((s: Record<string, unknown>) => (
-                <option key={s.id as number} value={s.id as number}>
-                  {s.employee_number ? `${(s.full_name as string) || "Guru"} (${s.employee_number as string})` : ((s.full_name as string) || "Guru")}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: "", label: "-- Pilih Wali Kelas --" },
+                ...eligibleSupervisors.map((s: Record<string, unknown>) => ({
+                  value: String(s.id),
+                  label: s.employee_number ? `${(s.full_name as string) || "Guru"} (${s.employee_number as string})` : ((s.full_name as string) || "Guru")
+                }))
+              ]}
+            />
             <p className="text-xs text-zinc-500 mt-1.5">
               Hanya menampilkan guru yang memiliki role Wali Kelas. Jika guru tidak ada, klik "Tugaskan Role" di atas.
             </p>
@@ -355,7 +353,7 @@ export default function EditClassPage() {
               variant="solid"
               disabled={isSaving}
               isLoading={isSaving}
-              className="flex justify-center items-center gap-1.5"
+              className="flex items-center gap-1.5"
             >
               <Save size={14} />
               Simpan Perubahan
@@ -365,38 +363,33 @@ export default function EditClassPage() {
         </form>
       </div>
 
-      {/* Quick Assign Role Modal */}
+      {/* Modal Quick Assign Role Wali Kelas */}
       <Modal
         isOpen={isAssignRoleModalOpen}
-        onClose={() => {
-          setIsAssignRoleModalOpen(false);
-          setSelectedUserToAssign("");
-        }}
+        onClose={() => setIsAssignRoleModalOpen(false)}
         title="Tugaskan Role Wali Kelas"
-        size="sm"
+        size="md"
+        isSubmitting={isAssigningRole}
       >
         <div className="space-y-4">
           <p className="text-sm text-zinc-600">
             Pilih guru yang ingin Anda jadikan Wali Kelas. Sistem akan secara otomatis menambahkan Role Wali Kelas kepada pengguna tersebut.
           </p>
-          <div>
-            <label className="block text-sm font-medium text-zinc-700 mb-1">Pilih Guru</label>
-            <select
-              value={selectedUserToAssign}
-              onChange={(e) => setSelectedUserToAssign(e.target.value)}
-              className="w-full rounded-md border text-zinc-600 border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-500 transition cursor-pointer"
-            >
-              <option value="">-- Pilih Guru --</option>
-              {ineligibleSupervisors.map((s: Record<string, unknown>) => (
-                <option key={s.id as number} value={s.id as number}>
-                  {(s.full_name as string) || "Guru"} {s.employee_number ? `(${s.employee_number as string})` : ""}
-                </option>
-              ))}
-            </select>
-            {ineligibleSupervisors.length === 0 && (
-              <p className="text-xs text-amber-600 mt-1">Semua guru sudah memiliki role Wali Kelas.</p>
-            )}
-          </div>
+          <Select
+            label="Pilih Guru"
+            value={selectedUserToAssign}
+            onChange={(e) => setSelectedUserToAssign(e.target.value)}
+            options={[
+              { value: "", label: "-- Pilih Guru --" },
+              ...ineligibleSupervisors.map((s: Record<string, unknown>) => ({
+                value: String(s.id),
+                label: `${(s.full_name as string) || "Guru"} ${s.employee_number ? `(${s.employee_number as string})` : ""}`
+              }))
+            ]}
+          />
+          {ineligibleSupervisors.length === 0 && (
+            <p className="text-xs text-amber-600 mt-1">Semua guru sudah memiliki role Wali Kelas.</p>
+          )}
         </div>
         <div className="flex items-center justify-end mt-6 pt-4 border-t border-zinc-100 gap-2">
           <Button 

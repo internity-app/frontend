@@ -67,7 +67,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
     const fetchCompanies = async () => {
       try {
         setIsCompaniesLoading(true);
-        const res = await companyService.getSchoolCompanies({ per_page: 10 });
+        const res = await companyService.getSchoolCompanies();
         if (isMounted) {
           setCompaniesList(res.data?.data || []);
         }
@@ -148,7 +148,7 @@ console.error(err);
     };
 
     try {
-      await assessmentService.createCompanyTemplate(payload as any);
+      await assessmentService.createCompanyTemplate(payload as Parameters<typeof assessmentService.createCompanyTemplate>[0]);
       sessionStorage.setItem("alert_message_success", `Template penilaian '${templateName}' berhasil dibuat.`);
       router.push("/dashboard/company/assessment-templates");
     } catch (err: unknown) {

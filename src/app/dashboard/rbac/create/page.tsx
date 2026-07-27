@@ -35,39 +35,40 @@ function groupPermissions(flatPermissions: Record<string, unknown>[]): Permissio
 
   const groupsMap: { [key: string]: PermissionGroup } = {};
 
-  flatPermissions.forEach((perm) => {
+  flatPermissions.forEach((perm: any) => {
     if (!perm) return;
     const resource = (perm.resource || {}) as Record<string, unknown>;
     const module = (resource.module || { code: "other", name: "Lainnya" }) as Record<string, unknown>;
 
-    const groupKey = (module.code as string) || "other";
-    const groupLabel = (module.name as string) || "Lainnya";
+    const groupKey = (module.code as string) || (perm.module as string) || (perm.group as string) || "other";
+    const groupLabel = (module.name as string) || (perm.module_name as string) || (perm.group_label as string) || (perm.code ? String(perm.code).split(":")[0] : "Lainnya");
 
     if (!groupsMap[groupKey]) {
       groupsMap[groupKey] = {
         group: groupKey,
-        label: groupLabel,
+        label: String(groupLabel).toUpperCase(),
         modules: [],
       };
     }
 
-    const moduleKey = (resource.code as string) || "other_resource";
-    const moduleLabel = (resource.name as string) || "Resource Lainnya";
+    const moduleKey = (resource.code as string) || (perm.resource_code as string) || (perm.code ? String(perm.code).split(":")[0] : "other_resource");
+    const moduleLabel = (resource.name as string) || (perm.resource_name as string) || perm.name || (perm.code ? String(perm.code).split(":")[0] : "Resource Lainnya");
 
     let existingModule = groupsMap[groupKey].modules.find((m) => m.resource === moduleKey);
     if (!existingModule) {
       existingModule = {
         resource: moduleKey,
-        label: moduleLabel,
+        label: String(moduleLabel),
         actions: [],
       };
       groupsMap[groupKey].modules.push(existingModule);
     }
 
+    const rawAction = perm.action ? String(perm.action) : (perm.code ? String(perm.code).split(":")[1] : "read");
     existingModule.actions.push({
-      id: perm.id as number,
-      code: (perm.code as string) ?? "",
-      action: (perm.action as string) ?? "",
+      id: Number(perm.id),
+      code: String(perm.code ?? ""),
+      action: rawAction,
     });
   });
 
@@ -119,7 +120,8 @@ export default function CreateRolePage() {
         setIsLoading(true);
         const res = await userService.getPermissions();
         if (isMounted) {
-          setPermissionGroups(groupPermissions(res.data?.data || []));
+          const rawPerms = (res.data as any)?.data || res.data || [];
+          setPermissionGroups(groupPermissions(Array.isArray(rawPerms) ? rawPerms : []));
         }
       } catch (err) {
         console.error(err);

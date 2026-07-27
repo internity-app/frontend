@@ -33,7 +33,7 @@ export function RbacTableComponent({
       <TableBody>
         {roles.map((role) => (
           <TableRow key={role.id}>
-            <TableCell className="font-semibold text-slate-900 dark:text-slate-100">
+            <TableCell className="font-semibold text-slate-900">
               <div className="flex items-center gap-1.5">
                 <Shield className="w-4 h-4 text-blue-600" />
                 <span>{role.name}</span>

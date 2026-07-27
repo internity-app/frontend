@@ -108,7 +108,7 @@ export default function CompanyBranchesPage() {
     if (authLoading) return;
     try {
       setIsBranchesLoading(true);
-      const params: Record<string, unknown> = { page: currentPage };
+      const params: Record<string, unknown> = { page: currentPage, per_page: perPage };
       if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
       if (companyId) params.company_id = companyId;
 
@@ -323,14 +323,15 @@ export default function CompanyBranchesPage() {
         </div>
 
         {/* Server-side Pagination integration */}
-        {pagination && pagination.last_page > 1 && (
+        {branchesList && branchesList.length > 0 && (
           <TablePagination
             current_page={currentPage}
-            last_page={pagination.last_page}
-            total={pagination.total}
-            per_page={pagination.per_page}
+            last_page={pagination.last_page || 1}
+            total={pagination.total || branchesList.length}
+            per_page={perPage}
             dataCount={branchesList.length}
             onPageChange={setCurrentPage}
+            onPerPageChange={setPerPage}
           />
         )}
       </div>

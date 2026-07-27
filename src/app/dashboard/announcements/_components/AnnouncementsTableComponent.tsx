@@ -35,7 +35,7 @@ export function AnnouncementsTableComponent({
       <TableBody>
         {announcements.map((item) => (
           <TableRow key={item.id}>
-            <TableCell className="font-semibold text-slate-900 dark:text-slate-100">
+            <TableCell className="font-semibold text-slate-900">
               <div className="flex items-center gap-1.5">
                 <Megaphone className="w-4 h-4 text-blue-600" />
                 <span>{item.title}</span>

@@ -77,7 +77,7 @@ export default function EditCompanyQuestionnairePage() {
         setIsDetailLoading(true);
         const [qRes, companiesRes] = await Promise.all([
           companyService.getQuestionnaireById(id),
-          companyService.getCompanies({ per_page: 10 })
+          companyService.getCompanies()
         ]);
         if (!isMounted) return;
 
@@ -88,15 +88,46 @@ export default function EditCompanyQuestionnairePage() {
           setIsActive(questionnaire.is_active ?? true);
           setSelectedCompanyId(questionnaire.company_id ? questionnaire.company_id.toString() : "");
 
-          const qList = questionnaire.questions || [];
+          const qRec = (questionnaire as unknown) as Record<string, unknown>;
+          const qList = questionnaire.questions || (qRec.items as CompanyQuestionnaireQuestion[]) || (qRec.question_list as CompanyQuestionnaireQuestion[]) || [];
           if (qList.length > 0) {
             setQuestions(
-              qList.map((q: CompanyQuestionnaireQuestion) => ({
-                question_text: q.question_text ?? q.question ?? "",
-                type: q.type ?? "Essay",
-                options: q.options && q.options.length > 0 ? q.options : [""],
-                is_required: q.is_required !== false
-              }))
+              qList.map((qItem: unknown) => {
+                const q = (qItem as unknown) as Record<string, unknown>;
+                const rawType = (q.type || q.question_type || "Essay").toString();
+                const lowerType = rawType.toLowerCase();
+                let resolvedType: "Options" | "Essay" | "Scale" = "Essay";
+
+                if (lowerType.includes("option") || lowerType.includes("pilihan") || lowerType === "pg" || lowerType === "multiple_choice") {
+                  resolvedType = "Options";
+                } else if (lowerType.includes("scale") || lowerType.includes("skala")) {
+                  resolvedType = "Scale";
+                } else {
+                  resolvedType = "Essay";
+                }
+
+                let parsedOptions: string[] = [""];
+                if (Array.isArray(q.options) && q.options.length > 0) {
+                  parsedOptions = q.options as string[];
+                } else if (typeof q.options === "string" && (q.options as string).trim()) {
+                  try {
+                    const parsed = JSON.parse(q.options as string);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                      parsedOptions = parsed as string[];
+                    }
+                  } catch {
+                    // fallback
+                  }
+                }
+
+                return {
+                  id: q.id as number | undefined,
+                  question_text: (q.question_text as string) ?? (q.question as string) ?? (q.text as string) ?? "",
+                  type: resolvedType,
+                  options: parsedOptions,
+                  is_required: q.is_required !== false
+                };
+              })
             );
           } else {
             setQuestions([{ question_text: "", type: "Essay", options: [""], is_required: true }]);

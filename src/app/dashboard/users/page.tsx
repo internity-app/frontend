@@ -44,6 +44,36 @@ import {
   X
 } from "lucide-react";
 
+function extractArrayData<T>(payload: unknown): T[] {
+  if (!payload) return [];
+  if (Array.isArray(payload)) return payload as T[];
+  if (typeof payload === "object" && "data" in payload && Array.isArray((payload as { data: unknown }).data)) {
+    return (payload as { data: T[] }).data;
+  }
+  return [];
+}
+
+function extractPaginatedMeta(payload: unknown, currentPage: number, perPage: number, count: number): PaginatedMeta {
+  let metaObj: Record<string, unknown> = {};
+  if (payload && typeof payload === "object") {
+    const rec = payload as Record<string, unknown>;
+    if (rec.meta && typeof rec.meta === "object") {
+      metaObj = rec.meta as Record<string, unknown>;
+    } else {
+      metaObj = rec;
+    }
+  }
+
+  return {
+    current_page: Number(metaObj.current_page || currentPage),
+    last_page: Number(metaObj.last_page || 1),
+    total: Number(metaObj.total ?? count),
+    per_page: Number(metaObj.per_page || perPage),
+    from: Number(metaObj.from || (currentPage - 1) * perPage + 1),
+    to: Number(metaObj.to || (currentPage - 1) * perPage + count),
+  };
+}
+
 export default function UsersPage() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -128,7 +158,7 @@ export default function UsersPage() {
       try {
         const res = await userService.getRoles();
         if (isMounted) {
-          setRolesData(res.data?.data || []);
+          setRolesData(extractArrayData<Role>(res.data));
         }
       } catch (err) {
         console.error(err);
@@ -152,8 +182,8 @@ export default function UsersPage() {
         params.role_id = filterRoleId;
       }
       const res = await userService.getUsers(params);
-      const fetchedData = res.data?.data || [];
-      const meta = res.data?.meta || { current_page: currentPage, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
+      const fetchedData = extractArrayData<User>(res.data);
+      const meta = extractPaginatedMeta(res.data, currentPage, perPage, fetchedData.length);
       setUsersResult({ data: fetchedData, pagination: meta });
       setPaginationMeta(meta);
     } catch (err: unknown) {
@@ -217,14 +247,6 @@ export default function UsersPage() {
     return (parts[0][0] + parts[1][0]).toUpperCase();
   };
 
-  // Calculate current month's new users in the list
-  const currentMonthNewUsers = usersList.filter((u: User) => {
-    if (!u.created_at) return false;
-    const date = new Date(u.created_at);
-    const now = new Date();
-    return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
-  }).length;
-
   return (
     <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
@@ -260,7 +282,7 @@ export default function UsersPage() {
       />
 
       {/* Grid Statistik Ringkas */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <StatCard
           title="Total Pengguna"
           value={pagination.total}
@@ -271,16 +293,11 @@ export default function UsersPage() {
           value={roles.length}
           icon={ShieldAlert}
         />
-        <StatCard
-          title="Akun Baru (Bulan Ini)"
-          value={currentMonthNewUsers}
-          icon={UserCheck}
-        />
       </div>
 
       {/* Panel Pencarian & Filter */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-white border border-zinc-200 p-4 rounded-lg shadow-sm">
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 flex-1">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 flex-1">
           <SearchInput
             placeholder="Cari nama, email, username..."
             value={searchTerm}
@@ -297,21 +314,6 @@ export default function UsersPage() {
               options={[
                 { value: "", label: "Semua Peran / Role" },
                 ...roles.map((r: Role) => ({ value: String(r.id), label: r.name }))
-              ]}
-            />
-          </div>
-
-          <div>
-            <Select
-              value={perPage.toString()}
-              onChange={(e) => {
-                setPerPage(parseInt(e.target.value));
-                setCurrentPage(1);
-              }}
-              options={[
-                { value: "10", label: "10 per halaman" },
-                { value: "25", label: "25 per halaman" },
-                { value: "50", label: "50 per halaman" }
               ]}
             />
           </div>
@@ -481,6 +483,7 @@ export default function UsersPage() {
           per_page={pagination.per_page}
           dataCount={usersList.length}
           onPageChange={(page) => setCurrentPage(page)}
+          onPerPageChange={setPerPage}
           isLoading={isUsersLoading}
         />
       </div>

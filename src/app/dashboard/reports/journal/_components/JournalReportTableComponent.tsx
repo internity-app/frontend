@@ -28,14 +28,14 @@ export function JournalReportTableComponent({
       <TableBody>
         {reports.map((report) => (
           <TableRow key={report.id}>
-            <TableCell className="font-semibold text-slate-900 dark:text-slate-100">
+            <TableCell className="font-semibold text-slate-900">
               <div>
                 <div>{(report as any).student_name || (report as any).student?.user?.name || "-"}</div>
                 <div className="text-xs text-slate-400 font-normal">{(report as any).date || (report as any).created_at}</div>
               </div>
             </TableCell>
             <TableCell>{(report as any).company_name || "-"}</TableCell>
-            <TableCell className="max-w-xs truncate text-xs text-slate-600 dark:text-slate-300">
+            <TableCell className="max-w-xs truncate text-xs text-slate-600">
               {(report as any).activities || (report as any).summary || "-"}
             </TableCell>
             <TableCell>

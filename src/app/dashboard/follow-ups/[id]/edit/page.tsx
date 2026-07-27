@@ -9,6 +9,7 @@ import { followUpService } from "@/services";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
+import Textarea from "@/components/ui/Textarea";
 import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -140,18 +141,13 @@ export default function EditFollowUpPage() {
             ]}
           />
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
-              Isi Catatan *
-            </label>
-            <textarea
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              rows={5}
-              placeholder="Tulis catatan pembinaan..."
-              className="block w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3.5 py-2 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-500 focus:bg-white resize-y"
-            />
-          </div>
+          <Textarea
+            label="Isi Catatan *"
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            rows={5}
+            placeholder="Tulis catatan pembinaan..."
+          />
 
           <Select
             label="Status"

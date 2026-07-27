@@ -34,11 +34,11 @@ export const placementService = {
 
   // Graduation / Status Review
   getGraduations: async (params?: Record<string, any>) => {
-    return await api.get<{ data: InternshipPlacement[]; meta?: PaginatedMeta }>("/v1/graduation", { params });
+    return await api.get<{ data: InternshipPlacement[]; meta?: PaginatedMeta }>("/v1/school/placements", { params });
   },
 
   updateGraduationStatus: async (id: number | string, data: { status: string; notes?: string }) => {
-    return await api.put(`/v1/graduation/${id}`, data);
+    return await api.put(`/v1/school/placements/${id}`, data);
   },
 
   finalizeGraduation: async (id: number | string) => {

@@ -24,7 +24,7 @@ export function AuditLogsTableComponent({
       <TableBody>
         {auditLogs.map((log) => (
           <TableRow key={log.id}>
-            <TableCell className="font-semibold text-slate-900 dark:text-slate-100">
+            <TableCell className="font-semibold text-slate-900">
               <div className="flex items-center gap-1.5">
                 <Activity className="w-4 h-4 text-blue-500" />
                 <span>{(log as any).event || log.action || "Activity Log"}</span>

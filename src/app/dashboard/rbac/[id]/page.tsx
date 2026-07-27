@@ -36,39 +36,40 @@ function groupPermissions(flatPermissions: Record<string, unknown>[]): Permissio
 
   const groupsMap: { [key: string]: PermissionGroup } = {};
 
-  flatPermissions.forEach((perm) => {
+  flatPermissions.forEach((perm: any) => {
     if (!perm) return;
     const resource = (perm.resource || {}) as Record<string, unknown>;
     const module = (resource.module || { code: "other", name: "Lainnya" }) as Record<string, unknown>;
 
-    const groupKey = (module.code as string) || "other";
-    const groupLabel = (module.name as string) || "Lainnya";
+    const groupKey = (module.code as string) || (perm.module as string) || (perm.group as string) || "other";
+    const groupLabel = (module.name as string) || (perm.module_name as string) || (perm.group_label as string) || (perm.code ? String(perm.code).split(":")[0] : "Lainnya");
 
     if (!groupsMap[groupKey]) {
       groupsMap[groupKey] = {
         group: groupKey,
-        label: groupLabel,
+        label: String(groupLabel).toUpperCase(),
         modules: [],
       };
     }
 
-    const moduleKey = (resource.code as string) || "other_resource";
-    const moduleLabel = (resource.name as string) || "Resource Lainnya";
+    const moduleKey = (resource.code as string) || (perm.resource_code as string) || (perm.code ? String(perm.code).split(":")[0] : "other_resource");
+    const moduleLabel = (resource.name as string) || (perm.resource_name as string) || perm.name || (perm.code ? String(perm.code).split(":")[0] : "Resource Lainnya");
 
     let existingModule = groupsMap[groupKey].modules.find((m) => m.resource === moduleKey);
     if (!existingModule) {
       existingModule = {
         resource: moduleKey,
-        label: moduleLabel,
+        label: String(moduleLabel),
         actions: [],
       };
       groupsMap[groupKey].modules.push(existingModule);
     }
 
+    const rawAction = perm.action ? String(perm.action) : (perm.code ? String(perm.code).split(":")[1] : "read");
     existingModule.actions.push({
-      id: perm.id as number,
-      code: (perm.code as string) ?? "",
-      action: (perm.action as string) ?? "",
+      id: Number(perm.id),
+      code: String(perm.code ?? ""),
+      action: rawAction,
     });
   });
 
@@ -132,14 +133,37 @@ export default function RoleDetailPage() {
         userService.getPermissions()
       ]);
 
-      const fetchedRoles = rolesRes.data?.data || [];
-      setRoles(fetchedRoles as unknown as RoleAdmin[]);
-      const currentRole = (fetchedRoles as unknown as RoleAdmin[]).find((r: RoleAdmin) => r.id === parseInt(roleId));
+      const fetchedRoles = (rolesRes.data as any)?.data || rolesRes.data || [];
+      const rolesList = Array.isArray(fetchedRoles) ? (fetchedRoles as unknown as RoleAdmin[]) : [];
+      setRoles(rolesList);
+      const currentRole = rolesList.find((r: RoleAdmin) => r.id === parseInt(roleId));
       if (currentRole) setRole(currentRole);
 
-      setPermissionGroups(groupPermissions(permsRes.data?.data || []));
+      const rawPerms = (permsRes.data as any)?.data || permsRes.data || [];
+      setPermissionGroups(groupPermissions(Array.isArray(rawPerms) ? rawPerms : []));
 
-      const activePerms = (currentRole as any)?.permissions?.map((p: any) => p.id) || [];
+      let activePerms: number[] = [];
+      if (currentRole) {
+        if ((currentRole as any).permissions) {
+          activePerms = (currentRole as any).permissions.map((p: any) => typeof p === "number" ? p : p.id);
+        }
+      }
+
+      // If role permissions couldn't be extracted from currentRole, fetch directly from endpoint if available
+      if (activePerms.length === 0) {
+        try {
+          const rolePermsRes = await userService.getRolePermissions?.(roleId as any);
+          if (rolePermsRes) {
+            const rawRolePerms = (rolePermsRes.data as any)?.data || rolePermsRes.data || [];
+            if (Array.isArray(rawRolePerms)) {
+              activePerms = rawRolePerms.map((p: any) => typeof p === "number" ? p : p.id);
+            }
+          }
+        } catch {
+          // fallback
+        }
+      }
+
       setActivePermsData(activePerms);
       setRolePermissions(activePerms);
       setIsInitialized(true);

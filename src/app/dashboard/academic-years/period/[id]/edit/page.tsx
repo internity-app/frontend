@@ -56,20 +56,21 @@ export default function EditPeriodPage() {
         setIsYearsLoading(true);
         setIsPeriodLoading(true);
         const [yearsRes, periodRes] = await Promise.all([
-          academicService.getAcademicYears({ params: { per_page: 10 } }),
+          academicService.getAcademicYears(),
           academicService.getInternshipPeriodById(periodId)
         ]);
 
         if (!isMounted) return;
 
         setAcademicYears(yearsRes.data?.data || []);
-        const resolvedPeriod = periodRes.data?.data || periodRes.data || null;
+        const resolvedPeriod = (periodRes.data?.data || periodRes.data || null) as InternshipPeriod | null;
         setTargetPeriod(resolvedPeriod);
         if (resolvedPeriod) {
-          setAcademicYearId(String(resolvedPeriod.academic_year_id));
-          setName(resolvedPeriod.name);
-          setStartDate(resolvedPeriod.start_date);
-          setEndDate(resolvedPeriod.end_date);
+          const yearId = resolvedPeriod.academic_year_id ?? resolvedPeriod.academic_year?.id;
+          setAcademicYearId(yearId ? String(yearId) : "");
+          setName(resolvedPeriod.name ?? "");
+          setStartDate(resolvedPeriod.start_date ?? "");
+          setEndDate(resolvedPeriod.end_date ?? "");
           setIsActive(!!resolvedPeriod.is_active);
         }
       } catch (err) {

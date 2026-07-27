@@ -388,7 +388,7 @@ export default function CompaniesPage() {
 
       {/* Filter & Pencarian */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-white border border-zinc-200 p-4 rounded-lg shadow-sm">
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 flex-1">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 flex-1">
           <SearchInput
             placeholder="Cari nama perusahaan..."
             value={searchTerm}
@@ -407,19 +407,6 @@ export default function CompaniesPage() {
               { value: "Pending", label: "Pending" },
               { value: "Expired", label: "Expired" },
               { value: "Suspended", label: "Suspended" }
-            ]}
-          />
-
-          <Select
-            value={perPage.toString()}
-            onChange={(e) => {
-              setPerPage(parseInt(e.target.value));
-              setCurrentPage(1);
-            }}
-            options={[
-              { value: "10", label: "10 per halaman" },
-              { value: "25", label: "25 per halaman" },
-              { value: "50", label: "50 per halaman" }
             ]}
           />
         </div>
@@ -623,6 +610,7 @@ export default function CompaniesPage() {
           per_page={pagination.per_page}
           dataCount={companiesList.length}
           onPageChange={(page) => setCurrentPage(page)}
+          onPerPageChange={setPerPage}
           isLoading={isCompaniesLoading}
         />
       </div>

@@ -35,13 +35,13 @@ export function FollowUpsTableComponent({
       <TableBody>
         {followUps.map((item) => (
           <TableRow key={item.id}>
-            <TableCell className="font-semibold text-slate-900 dark:text-slate-100">
+            <TableCell className="font-semibold text-slate-900">
               <div className="flex items-center gap-1.5">
                 <AlertTriangle className="w-4 h-4 text-amber-500" />
                 <span>{(item as any).student_name || (item as any).student?.user?.name || "-"}</span>
               </div>
             </TableCell>
-            <TableCell className="max-w-xs truncate text-xs text-slate-600 dark:text-slate-300">
+            <TableCell className="max-w-xs truncate text-xs text-slate-600">
               {(item as any).notes || (item as any).description || "-"}
             </TableCell>
             <TableCell>

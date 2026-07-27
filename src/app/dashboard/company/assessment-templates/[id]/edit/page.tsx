@@ -64,7 +64,7 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
       try {
         setIsDetailLoading(true);
 
-        const res = await companyService.getSchoolCompanies({ per_page: 10 });
+        const res = await companyService.getSchoolCompanies();
         const companies = res.data?.data || [];
 
         const templateRes = await assessmentService.getCompanyTemplateById(templateId);
@@ -77,45 +77,51 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
 
         if (detail) {
           setTemplateName(detail.name ?? "");
-          const cid = detail.company_id || (detail as any).company?.id;
+          const detailRec = (detail as unknown) as Record<string, unknown>;
+          const cid = detail.company_id || (detailRec.company as Record<string, unknown>)?.id;
           setSelectedCompanyId(cid ? String(cid) : "");
           const rawItems = (detail.items && detail.items.length > 0) 
             ? detail.items 
-            : ((detail as any).company_assessment_template_items || (detail as any).assessment_template_items || []);
-          if (rawItems && rawItems.length > 0) {
-            setItems((rawItems as any[]).map((i: any) => ({
+            : (detailRec.company_assessment_template_items || detailRec.assessment_template_items || []);
+          if (Array.isArray(rawItems) && rawItems.length > 0) {
+            setItems((rawItems as Record<string, unknown>[]).map((i) => ({
               id: i.id as number | undefined,
               aspect: (i.component_name as string) ?? (i.aspect as string) ?? (i.name as string) ?? "",
               weight: Number(i.weight) || 0
             })));
           } else {
-            setItems([{ aspect: "Kriteria Aspek Teknis", weight: 100 }]);
+            setItems([{ aspect: "Kriteria Penilaian", weight: 100 }]);
           }
         }
       } catch (err) {
         console.error(err);
       } finally {
-        if (isMounted) setIsDetailLoading(false);
+        if (isMounted) {
+          setIsDetailLoading(false);
+        }
       }
     };
-
     fetchData();
     return () => { isMounted = false; };
   }, [templateId, authLoading]);
 
-  const handleAddItem = () => {
+  const handleAddAspect = () => {
     setItems((prev) => [...prev, { aspect: "", weight: 0 }]);
   };
 
-  const handleRemoveItem = (index: number) => {
+  const handleRemoveAspect = (index: number) => {
+    if (items.length <= 1) {
+      toast.error("Template harus memiliki minimal 1 kriteria aspek.");
+      return;
+    }
     setItems((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleItemChange = (index: number, field: "aspect" | "weight", value: string | number) => {
     setItems((prev) => {
-      const updated = [...prev];
-      updated[index] = { ...updated[index], [field]: value };
-      return updated;
+      const copy = [...prev];
+      copy[index] = { ...copy[index], [field]: value };
+      return copy;
     });
   };
 
@@ -127,18 +133,18 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSavingRef.current) return;
+    isSavingRef.current = true;
+    setIsSaving(true);
 
     if (!templateName.trim()) {
-      toast.error("Nama template wajib diisi.");
+      toast.error("Nama template posisi tidak boleh kosong.");
+      isSavingRef.current = false;
+      setIsSaving(false);
       return;
     }
 
     if (!selectedCompanyId) {
       toast.error("Perusahaan mitra wajib dipilih.");
-      return;
-    }
-
-    if (items.length === 0) {
       toast.error("Wajib menambahkan minimal 1 kriteria aspek penilaian.");
       return;
     }
@@ -169,7 +175,7 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
     };
 
     try {
-      await assessmentService.updateCompanyTemplate(templateId, payload as any);
+      await assessmentService.updateCompanyTemplate(templateId, payload as Parameters<typeof assessmentService.updateCompanyTemplate>[1]);
       sessionStorage.setItem("alert_message_success", `Template penilaian '${templateName}' berhasil diperbarui.`);
       router.push("/dashboard/company/assessment-templates");
     } catch (err: unknown) {
@@ -266,7 +272,7 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
                   type="button"
                   variant="ghost"
                   size="icon-sm"
-                  onClick={() => handleRemoveItem(idx)}
+                  onClick={() => handleRemoveAspect(idx)}
                   title="Hapus Kriteria"
                 >
                   <Trash2 size={16} />
@@ -279,7 +285,7 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
             type="button"
             variant="outline"
             size="sm"
-            onClick={handleAddItem}
+            onClick={handleAddAspect}
             className="w-full border-dashed border-zinc-300 text-zinc-600 hover:border-zinc-400 flex items-center justify-center gap-1.5 cursor-pointer py-2.5"
           >
             <Plus size={14} />

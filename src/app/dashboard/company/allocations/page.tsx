@@ -8,7 +8,6 @@ import { useLayout } from "@/context/LayoutContext";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
-import { api } from "@/lib/api";
 import { toast } from "@/lib/toast";
 import { AllocationsTableComponent } from "./_components/AllocationsTableComponent";
 import { placementService } from "@/services";

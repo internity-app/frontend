@@ -11,7 +11,7 @@ import Badge from "@/components/ui/Badge";
 import Modal from "@/components/ui/Modal";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import { toast } from "@/lib/toast";
-import { api } from "@/lib/api";
+import { placementService, assessmentService } from "@/services";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SearchInput from "@/components/ui/SearchInput";
@@ -83,7 +83,7 @@ export default function CompanyAssessmentsPage() {
       if (search.trim()) {
         params.search = search.trim();
       }
-      const res = await api.get("/v1/school/placements", { params });
+      const res = await placementService.getPlacements(params);
       setPlacementsList(res.data?.data || []);
     } catch (err) {
       console.error(err);
@@ -105,7 +105,7 @@ export default function CompanyAssessmentsPage() {
         page: 1,
         per_page: 10
       };
-      const res = await api.get("/v1/company/assessment-templates", { params });
+      const res = await assessmentService.getCompanyTemplates(params);
       setTemplatesList(res.data?.data || []);
     } catch (err) {
       console.error(err);
@@ -122,8 +122,8 @@ export default function CompanyAssessmentsPage() {
   const fetchAssessments = async () => {
     if (authLoading || !canRead) return;
     try {
-      const res = await api.get("/v1/company/assessments", { params: {} });
-      setCompanyAssessmentsList(res.data?.data || res.data || []);
+      const res = await assessmentService.getCompanyAssessments();
+      setCompanyAssessmentsList(res.data?.data || []);
     } catch (err) {
       console.error("Gagal mengambil data penilaian industri:", err);
       setCompanyAssessmentsList([]);
@@ -146,7 +146,7 @@ export default function CompanyAssessmentsPage() {
       setIsLoadingScores(true);
       setSelectedTemplateId(String(existingAssessment.company_assessment_template_id));
       try {
-        const res = await api.get(`/v1/company/assessments/${existingAssessment.id}`);
+        const res = await assessmentService.getCompanyAssessmentById(existingAssessment.id as number | string);
         const detail = res.data?.data || res.data;
         if (detail && detail.scores) {
           const initialMap: Record<number, number> = {};
@@ -217,7 +217,7 @@ export default function CompanyAssessmentsPage() {
         }))
       };
 
-      await api.post("/v1/company/assessments", payload);
+      await assessmentService.createCompanyAssessment(payload);
       toast.success(`Nilai evaluasi PKL untuk ${selectedPlacement.student?.full_name} berhasil disimpan!`);
       setSelectedPlacement(null);
       fetchAssessments();

@@ -5,7 +5,6 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { AuditLogsTableComponent } from "./_components/AuditLogsTableComponent";
 import { systemService } from "@/services";
 import { useDebounce } from "@/hooks/useDebounce";
-import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
@@ -129,7 +128,7 @@ export default function AuditLogsPage() {
       if (debouncedSearch.trim()) {
         params.search = debouncedSearch.trim();
       }
-      const res = await api.get("/v1/system/login-histories", { params });
+      const res = await systemService.getLoginHistories(params);
       setLoginQueryResult({
         data: res.data.data || [],
         pagination: {

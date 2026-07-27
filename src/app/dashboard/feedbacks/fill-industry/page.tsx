@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ClipboardList, Loader2, FileText } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { api } from "@/lib/api";
+import { feedbackService } from "@/services";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
@@ -48,7 +48,7 @@ export default function FillIndustryFeedbackPage() {
   const fetchFeedbacks = async () => {
     try {
       setIsLoadingFeedbacks(true);
-      const res = await api.get("/v1/company/feedback-responses");
+      const res = await feedbackService.getCompanyFeedbackResponses();
       const raw = res.data?.data || res.data;
       const data = Array.isArray(raw) ? raw : (raw?.data || []);
       setFeedbacks(Array.isArray(data) ? data : []);

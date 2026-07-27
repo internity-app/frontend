@@ -3,9 +3,9 @@
 import React, { useState, useEffect } from "react";
 import { X, Calendar, ClipboardCheck, Clock, CheckCircle2, User, AlertCircle, FileText, MapPin, RefreshCw } from "lucide-react";
 import Button from "@/components/ui/Button";
-import { api } from "@/lib/api";
 import { toast } from "@/lib/toast";
 import { WeeklyApproval, InternshipPlacement, DailyReport, Attendance } from "@/types";
+import { studentService } from "@/services";
 
 interface WeeklyDetailModalProps {
   isOpen: boolean;
@@ -45,13 +45,12 @@ export function WeeklyDetailModal({
 
       if (!studentId || !dateRange.start || !dateRange.end) return;
 
-      // Fetch daily reports and attendances within the date range
       const [reportsRes, attendancesRes] = await Promise.all([
-        api.get("/v1/student/daily-reports", {
-          params: { student_id: studentId, start_date: dateRange.start, end_date: dateRange.end, per_page: 10 },
+        studentService.getDailyReports({
+          student_id: studentId, start_date: dateRange.start, end_date: dateRange.end, per_page: 10,
         }),
-        api.get("/v1/student/attendance", {
-          params: { student_id: studentId, start_date: dateRange.start, end_date: dateRange.end, per_page: 10 },
+        studentService.getAttendances({
+          student_id: studentId, start_date: dateRange.start, end_date: dateRange.end, per_page: 10,
         }),
       ]);
 

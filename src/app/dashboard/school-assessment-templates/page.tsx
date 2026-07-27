@@ -11,7 +11,6 @@ import StatCard from "@/components/ui/StatCard";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import AlertModal from "@/components/ui/AlertModal";
 import { toast } from "@/lib/toast";
-import { api } from "@/lib/api";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { SchoolTemplatesTableComponent } from "./_components/SchoolTemplatesTableComponent";

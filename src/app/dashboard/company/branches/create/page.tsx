@@ -4,7 +4,7 @@ import React, { useRef, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { api } from "@/lib/api";
+import { companyService } from "@/services";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
@@ -85,7 +85,7 @@ export default function CreateBranchPage() {
       if (longitude) payload.longitude = Number(longitude);
       if (radius !== "") payload.geofence_radius = Number(radius);
 
-      await api.post("/v1/company/branches", payload);
+      await companyService.createBranch(payload);
       
       sessionStorage.setItem("alert_message_success", `Kantor cabang '${name}' berhasil ditambahkan.`);
       router.push(isSchoolManagement ? `/dashboard/company/branches?company_id=${companyId}` : "/dashboard/company/branches");

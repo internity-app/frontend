@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from "react";
 import { 
-  Users, 
   ArrowRight, 
   ShieldCheck, 
   UserCheck, 
@@ -11,7 +10,6 @@ import {
   Award,
   BookOpen
 } from "lucide-react";
-import PermissionGate from "@/components/auth/PermissionGate";
 import { systemService } from "@/services";
 import StatCard from "@/components/ui/StatCard";
 import Link from "next/link";
@@ -23,7 +21,6 @@ import {
   TableHead, 
   TableCell 
 } from "@/components/ui/Table";
-import { api } from "@/lib/api";
 
 import { User as UserType } from "@/types";
 

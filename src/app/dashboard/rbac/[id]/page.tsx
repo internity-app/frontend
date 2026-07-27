@@ -5,7 +5,6 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { userService } from "@/services";
 import { useParams, useRouter } from "next/navigation";
-import { api } from "@/lib/api";
 import { useLayout } from "@/context/LayoutContext";
 import { RoleAdmin, PermissionGroup } from "@/types";
 import { useAuth } from "@/context/AuthContext";
@@ -68,8 +67,8 @@ function groupPermissions(flatPermissions: Record<string, unknown>[]): Permissio
 
     existingModule.actions.push({
       id: perm.id as number,
-      code: (perm.code as string) || "",
-      action: (perm.action as string) || "",
+      code: (perm.code as string) ?? "",
+      action: (perm.action as string) ?? "",
     });
   });
 

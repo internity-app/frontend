@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useRef } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { api } from "@/lib/api";
+import { academicService } from "@/services";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
@@ -50,7 +50,7 @@ export default function CreatePeriodPage() {
     const fetchYears = async () => {
       try {
         setIsYearsLoading(true);
-        const res = await api.get("/v1/school/academic-years", { params: { per_page: 10 } });
+        const res = await academicService.getAcademicYears({ params: { per_page: 10 } });
         if (isMounted) {
           setAcademicYears(res.data?.data || []);
         }
@@ -114,7 +114,7 @@ export default function CreatePeriodPage() {
         is_active: isActive
       };
 
-      await api.post("/v1/school/internship-periods", payload);
+      await academicService.createInternshipPeriod(payload);
       
       sessionStorage.setItem("alert_message_success", `Periode '${name}' berhasil didaftarkan.`);
       router.push("/dashboard/academic-years");

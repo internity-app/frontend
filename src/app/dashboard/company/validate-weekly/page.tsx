@@ -5,7 +5,6 @@ import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
-import { api } from "@/lib/api";
 
 import { WeeklyDetailModal } from "./_components/WeeklyDetailModal";
 import { WeeklyVerifyModal } from "./_components/WeeklyVerifyModal";

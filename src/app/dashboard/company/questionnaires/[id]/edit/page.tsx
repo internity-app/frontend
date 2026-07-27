@@ -4,14 +4,14 @@ import React, { useRef, useState, useEffect, useMemo } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { api } from "@/lib/api";
+import { companyService } from "@/services";
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { toast } from "@/lib/toast";
-import { Company } from "@/types";
+import { Company, CompanyQuestionnaireQuestion } from "@/types";
 
 import { 
   HelpCircle, 
@@ -25,7 +25,6 @@ import {
   Loader2
 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { CompanyQuestionnaireQuestion } from "@/types";
 
 interface QuestionInput {
   id?: number;
@@ -36,14 +35,13 @@ interface QuestionInput {
 }
 
 export default function EditCompanyQuestionnairePage() {
-  const { user, isLoading: authLoading, hasPermission, hasRole } = useAuth();
+  const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const params = useParams();
-  const id = Number(params.id);
+  const id = params?.id as string;
 
-  
-  const isSuperAdmin = useMemo(() => hasRole("Super Admin"), [hasRole]);
+  const isSuperAdmin = hasRole("Super Admin");
   const canUpdate = isSuperAdmin || hasPermission("company-questionnaires:update");
 
   // Companies (for Super Admin)
@@ -58,13 +56,14 @@ export default function EditCompanyQuestionnairePage() {
   const [questions, setQuestions] = useState<QuestionInput[]>([]);
 
   const [isDetailLoading, setIsDetailLoading] = useState(true);
-  const isSubmittingRef = useRef(false);
-
-
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const isSavingRef = useRef(false);
+  const isSubmitting = isSaving;
+  const setIsSubmitting = setIsSaving;
+  const isSubmittingRef = isSavingRef;
 
   useEffect(() => {
-    setHeaderTitle("Kuesioner Perusahaan > Edit Kuesioner");
+    setHeaderTitle("Master Perusahaan > Edit Kuesioner Evaluasi");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
@@ -77,8 +76,8 @@ export default function EditCompanyQuestionnairePage() {
       try {
         setIsDetailLoading(true);
         const [qRes, companiesRes] = await Promise.all([
-          api.get(`/v1/company/questionnaires/${id}`),
-          api.get("/v1/school/companies", { params: { per_page: 10 } })
+          companyService.getQuestionnaireById(id),
+          companyService.getCompanies({ per_page: 10 })
         ]);
         if (!isMounted) return;
 
@@ -105,7 +104,7 @@ export default function EditCompanyQuestionnairePage() {
         }
 
         if (companiesRes) {
-          setCompaniesList(companiesRes.data?.data?.data || companiesRes.data?.data || []);
+          setCompaniesList(companiesRes.data?.data || []);
         }
       } catch (err: unknown) {
         console.error("Gagal mengambil detail kuesioner:", err);
@@ -226,7 +225,7 @@ export default function EditCompanyQuestionnairePage() {
         }))
       };
 
-      await api.put(`/v1/company/questionnaires/${id}`, payload);
+      await companyService.updateQuestionnaire(id, payload);
       sessionStorage.setItem("alert_message_success", `Formulir kuesioner '${title.trim()}' berhasil diperbarui.`);
       router.push("/dashboard/company/questionnaires");
     } catch (err: unknown) {

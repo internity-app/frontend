@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { api } from "@/lib/api";
+import { followUpService } from "@/services";
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -48,7 +48,7 @@ export default function EditFollowUpPage() {
   const fetchData = async () => {
     try {
       setIsLoadingData(true);
-      const res = await api.get(`/v1/school/follow-ups/${id}`);
+      const res = await followUpService.getSchoolFollowUpById(id);
       const data = res.data?.data || res.data;
       setCategory(data.category ?? "Coaching");
       setContent(data.content ?? "");
@@ -72,7 +72,7 @@ export default function EditFollowUpPage() {
 
     try {
       setIsSubmitting(true);
-      await api.put(`/v1/school/follow-ups/${id}`, {
+      await followUpService.updateSchoolFollowUp(id, {
         category,
         content: content.trim(),
         status,

@@ -11,7 +11,7 @@ import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { api } from "@/lib/api";
+import { companyService, assessmentService } from "@/services";
 
 import { 
   Save, 
@@ -64,10 +64,10 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
       try {
         setIsDetailLoading(true);
 
-        const res = await api.get("/v1/school/companies", { params: { per_page: 10 } });
+        const res = await companyService.getSchoolCompanies({ per_page: 10 });
         const companies = res.data?.data || [];
 
-        const templateRes = await api.get(`/v1/company/assessment-templates/${templateId}`);
+        const templateRes = await assessmentService.getCompanyTemplateById(templateId);
 
         if (!isMounted) return;
 
@@ -77,13 +77,13 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
 
         if (detail) {
           setTemplateName(detail.name ?? "");
-          const cid = detail.company_id || detail.company?.id;
+          const cid = detail.company_id || (detail as any).company?.id;
           setSelectedCompanyId(cid ? String(cid) : "");
           const rawItems = (detail.items && detail.items.length > 0) 
             ? detail.items 
-            : (detail.company_assessment_template_items || detail.assessment_template_items || []);
+            : ((detail as any).company_assessment_template_items || (detail as any).assessment_template_items || []);
           if (rawItems && rawItems.length > 0) {
-            setItems(rawItems.map((i: Record<string, unknown>) => ({
+            setItems((rawItems as any[]).map((i: any) => ({
               id: i.id as number | undefined,
               aspect: (i.component_name as string) ?? (i.aspect as string) ?? (i.name as string) ?? "",
               weight: Number(i.weight) || 0
@@ -93,32 +93,30 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
           }
         }
       } catch (err) {
-console.error(err);
+        console.error(err);
       } finally {
-        if (isMounted) {
-          setIsDetailLoading(false);
-        }
+        if (isMounted) setIsDetailLoading(false);
       }
     };
 
     fetchData();
     return () => { isMounted = false; };
-  }, [templateId, authLoading, isSuperAdmin]);
+  }, [templateId, authLoading]);
 
   const handleAddItem = () => {
-    setItems(prev => [...prev, { aspect: "", weight: 10 }]);
+    setItems((prev) => [...prev, { aspect: "", weight: 0 }]);
   };
 
   const handleRemoveItem = (index: number) => {
-    if (items.length <= 1) {
-      toast.info("Minimal harus ada 1 item kriteria penilaian.");
-      return;
-    }
-    setItems(prev => prev.filter((_, i) => i !== index));
+    setItems((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleItemChange = (index: number, field: "aspect" | "weight", value: unknown) => {
-    setItems(prev => prev.map((item, i) => i === index ? { ...item, [field]: value } : item));
+  const handleItemChange = (index: number, field: "aspect" | "weight", value: string | number) => {
+    setItems((prev) => {
+      const updated = [...prev];
+      updated[index] = { ...updated[index], [field]: value };
+      return updated;
+    });
   };
 
   const totalWeight = items.reduce((acc, curr) => acc + (Number(curr.weight) || 0), 0);
@@ -129,36 +127,36 @@ console.error(err);
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSavingRef.current) return;
-    isSavingRef.current = true;
-    setIsSaving(true);
 
     if (!templateName.trim()) {
-      toast.info("Nama template kriteria wajib diisi.");
-      isSavingRef.current = false;
-      setIsSaving(false);
+      toast.error("Nama template wajib diisi.");
       return;
     }
 
     if (!selectedCompanyId) {
-      toast.info("Silakan pilih Perusahaan Mitra pemilik template.");
-      isSavingRef.current = false;
-      setIsSaving(false);
+      toast.error("Perusahaan mitra wajib dipilih.");
       return;
     }
 
-    if (items.some(i => !i.aspect.trim())) {
-      toast.info("Seluruh nama kriteria aspek wajib diisi.");
-      isSavingRef.current = false;
-      setIsSaving(false);
+    if (items.length === 0) {
+      toast.error("Wajib menambahkan minimal 1 kriteria aspek penilaian.");
       return;
     }
 
+    const invalidItem = items.find((i) => !i.aspect.trim() || Number(i.weight) <= 0);
+    if (invalidItem) {
+      toast.error("Setiap kriteria wajib memiliki nama aspek dan bobot nilai > 0.");
+      return;
+    }
+
+    const totalWeight = items.reduce((sum, i) => sum + Number(i.weight), 0);
     if (totalWeight !== 100) {
-      toast.info(`Total bobot persentase harus tepat 100%. Total saat ini: ${totalWeight}%.`);
-      isSavingRef.current = false;
-      setIsSaving(false);
+      toast.error(`Total akumulasi bobot kriteria harus persis 100%. Saat ini: ${totalWeight}%.`);
       return;
     }
+
+    isSavingRef.current = true;
+    setIsSaving(true);
 
     const payload = {
       name: templateName.trim(),
@@ -171,7 +169,7 @@ console.error(err);
     };
 
     try {
-      await api.put(`/v1/company/assessment-templates/${templateId}`, payload);
+      await assessmentService.updateCompanyTemplate(templateId, payload as any);
       sessionStorage.setItem("alert_message_success", `Template penilaian '${templateName}' berhasil diperbarui.`);
       router.push("/dashboard/company/assessment-templates");
     } catch (err: unknown) {

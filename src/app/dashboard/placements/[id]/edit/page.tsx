@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
@@ -166,10 +165,10 @@ export default function EditPlacementPage() {
       setCompanyId(companyVal ? String(companyVal) : "");
       setSchoolSupervisorId(supervisorVal ? String(supervisorVal) : "");
       setAssessmentTemplateId(templateVal ? String(templateVal) : "");
-      setStartDate(placementDetail.start_date || matchFromList?.start_date || "");
-      setEndDate(placementDetail.end_date || matchFromList?.end_date || "");
+      setStartDate(placementDetail.start_date || (matchFromList?.start_date ?? ""));
+      setEndDate(placementDetail.end_date || (matchFromList?.end_date ?? ""));
       setStatus(placementDetail.status || matchFromList?.status || "Pending");
-      setNotes(placementDetail.notes || matchFromList?.notes || "");
+      setNotes(placementDetail.notes || (matchFromList?.notes ?? ""));
     }
   }, [placementDetail, allPlacements, id]);
 

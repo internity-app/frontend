@@ -1,0 +1,55 @@
+import { api } from "@/lib/api";
+
+export const feedbackService = {
+  // School Feedbacks
+  getSchoolFeedbacks: async (params?: Record<string, any>) => {
+    return await api.get("/v1/school/feedbacks", { params });
+  },
+
+  getSchoolFeedbackById: async (id: number | string) => {
+    return await api.get(`/v1/school/feedbacks/${id}`);
+  },
+
+  createSchoolFeedback: async (data: Record<string, any>) => {
+    return await api.post("/v1/school/feedbacks", data);
+  },
+
+  updateSchoolFeedback: async (id: number | string, data: Record<string, any>) => {
+    return await api.put(`/v1/school/feedbacks/${id}`, data);
+  },
+
+  deleteSchoolFeedback: async (id: number | string) => {
+    return await api.delete(`/v1/school/feedbacks/${id}`);
+  },
+
+  // School Feedback Responses
+  getSchoolFeedbackResponses: async (params?: Record<string, any>) => {
+    return await api.get("/v1/school/feedback-responses", { params });
+  },
+
+  getSchoolFeedbackResponseById: async (id: number | string) => {
+    return await api.get(`/v1/school/feedback-responses/${id}`);
+  },
+
+  createSchoolFeedbackResponse: async (data: Record<string, any>) => {
+    return await api.post("/v1/school/feedback-responses", data);
+  },
+
+  // Company Feedback Responses
+  getCompanyFeedbackResponses: async (params?: Record<string, any>) => {
+    return await api.get("/v1/company/feedback-responses", { params });
+  },
+
+  getCompanyFeedbackResponseById: async (id: number | string) => {
+    return await api.get(`/v1/company/feedback-responses/${id}`);
+  },
+
+  createCompanyFeedbackResponse: async (data: Record<string, any>) => {
+    return await api.post("/v1/company/feedback-responses", data);
+  },
+
+  // Feedback Reports
+  getFeedbackReports: async (params?: Record<string, any>) => {
+    return await api.get("/v1/school/reports/feedbacks", { params });
+  },
+};

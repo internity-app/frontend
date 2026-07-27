@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { api } from "@/lib/api";
+import { companyService, systemService } from "@/services";
 import { BranchOverride, StudentOverride, NationalHoliday } from "@/types";
 import { useModalState } from "@/hooks";
 
@@ -63,7 +63,7 @@ export function useScheduleOverrideState(companyId: number | undefined) {
       if (selectedBranchId) {
         params.company_branch_id = selectedBranchId;
       }
-      const response = await api.get("/v1/company/branch-calendar-overrides", { params });
+      const response = await companyService.getBranchCalendarOverrides(params);
       const items = response.data?.data || response.data || [];
       setBranchOverrides(Array.isArray(items) ? items : []);
     } catch (err: unknown) {
@@ -78,7 +78,7 @@ export function useScheduleOverrideState(companyId: number | undefined) {
   // Fetch National Holidays from Calendar Info Endpoint
   const fetchNationalHolidays = useCallback(async () => {
     try {
-      const response = await api.get("/v1/system/calendar-info", { params: { year: currentYear } });
+      const response = await systemService.getCalendarInfo({ year: currentYear });
       const holidays = response.data?.data?.holidays || response.data?.holidays || [];
       setNationalHolidays(Array.isArray(holidays) ? holidays : []);
     } catch (err) {

@@ -4,7 +4,6 @@ import React, { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { api } from "@/lib/api";
 
 import Button from "@/components/ui/Button";
 import StatCard from "@/components/ui/StatCard";
@@ -13,6 +12,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { Feedback, FeedbackQuestion } from "@/types";
+import { feedbackService } from "@/services";
 
 import { 
   ArrowLeft, 
@@ -53,8 +53,8 @@ export default function SchoolFeedbackDetailPage() {
       try {
         setIsLoading(true);
         const [detailRes, reportRes] = await Promise.allSettled([
-          api.get(`/v1/school/feedbacks/${id}`),
-          api.get("/v1/school/reports/feedbacks", { params: { school_feedback_id: id } })
+          feedbackService.getSchoolFeedbackById(id),
+          feedbackService.getFeedbackReports({ school_feedback_id: id })
         ]);
 
         if (!isMounted) return;

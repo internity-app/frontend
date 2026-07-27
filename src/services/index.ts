@@ -7,3 +7,8 @@ export * from "./journalService";
 export * from "./assessmentService";
 export * from "./certificateService";
 export * from "./systemService";
+export * from "./chatService";
+export * from "./feedbackService";
+export * from "./followUpService";
+export * from "./questionnaireService";
+export * from "./studentService";

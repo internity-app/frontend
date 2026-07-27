@@ -1,9 +1,14 @@
 import { api } from "@/lib/api";
-import { AssessmentTemplate, PaginatedMeta } from "@/types";
+import { AssessmentTemplate, SchoolAssessment, CompanyAssessment, PaginatedMeta } from "@/types";
 
 export const assessmentService = {
-  getCompanyTemplates: async (params?: Record<string, any>) => {
+  // Company Assessment Templates
+  getCompanyTemplates: async (params?: Record<string, unknown>) => {
     return await api.get<{ data: AssessmentTemplate[]; meta?: PaginatedMeta }>("/v1/company/assessment-templates", { params });
+  },
+
+  getCompanyTemplateById: async (id: number | string) => {
+    return await api.get<{ data: AssessmentTemplate }>(`/v1/company/assessment-templates/${id}`);
   },
 
   createCompanyTemplate: async (data: Partial<AssessmentTemplate>) => {
@@ -18,31 +23,64 @@ export const assessmentService = {
     return await api.delete(`/v1/company/assessment-templates/${id}`);
   },
 
-  getSchoolTemplates: async (params?: Record<string, any>) => {
-    return await api.get<{ data: AssessmentTemplate[]; meta?: PaginatedMeta }>("/v1/school-assessment-templates", { params });
+  // School Assessment Templates
+  getSchoolTemplates: async (params?: Record<string, unknown>) => {
+    return await api.get<{ data: AssessmentTemplate[]; meta?: PaginatedMeta }>("/v1/school/assessment-templates", { params });
   },
 
-  createSchoolTemplate: async (data: Record<string, any>) => {
-    return await api.post("/v1/school-assessment-templates", data);
+  getSchoolTemplateById: async (id: number | string) => {
+    return await api.get<{ data: AssessmentTemplate }>(`/v1/school/assessment-templates/${id}`);
   },
 
-  updateSchoolTemplate: async (id: number | string, data: Record<string, any>) => {
-    return await api.put(`/v1/school-assessment-templates/${id}`, data);
+  createSchoolTemplate: async (data: Record<string, unknown>) => {
+    return await api.post("/v1/school/assessment-templates", data);
+  },
+
+  updateSchoolTemplate: async (id: number | string, data: Record<string, unknown>) => {
+    return await api.put(`/v1/school/assessment-templates/${id}`, data);
   },
 
   deleteSchoolTemplate: async (id: number | string) => {
-    return await api.delete(`/v1/school-assessment-templates/${id}`);
+    return await api.delete(`/v1/school/assessment-templates/${id}`);
   },
 
-  getAssessments: async (params?: Record<string, any>) => {
-    return await api.get<{ data: any[]; meta?: PaginatedMeta }>("/v1/assessments", { params });
+  // School Assessments
+  getSchoolAssessments: async (params?: Record<string, unknown>) => {
+    return await api.get<{ data: SchoolAssessment[]; meta?: PaginatedMeta }>("/v1/school/assessments", { params });
   },
 
-  submitAssessment: async (data: Record<string, any>) => {
+  getSchoolAssessmentById: async (id: number | string) => {
+    return await api.get<{ data: SchoolAssessment }>(`/v1/school/assessments/${id}`);
+  },
+
+  createSchoolAssessment: async (data: Record<string, unknown>) => {
+    return await api.post("/v1/school/assessments", data);
+  },
+
+  // Company Assessments
+  getCompanyAssessments: async (params?: Record<string, unknown>) => {
+    return await api.get<{ data: CompanyAssessment[]; meta?: PaginatedMeta }>("/v1/company/assessments", { params });
+  },
+
+  getCompanyAssessmentById: async (id: number | string) => {
+    return await api.get<{ data: CompanyAssessment }>(`/v1/company/assessments/${id}`);
+  },
+
+  createCompanyAssessment: async (data: Record<string, unknown>) => {
+    return await api.post("/v1/company/assessments", data);
+  },
+
+  // Generic Assessments
+  getAssessments: async (params?: Record<string, unknown>) => {
+    return await api.get<{ data: (SchoolAssessment | CompanyAssessment)[]; meta?: PaginatedMeta }>("/v1/assessments", { params });
+  },
+
+  submitAssessment: async (data: Record<string, unknown>) => {
     return await api.post("/v1/assessments", data);
   },
 
-  getGradeSummary: async (params?: Record<string, any>) => {
+  // Grade Summary
+  getGradeSummary: async (params?: Record<string, unknown>) => {
     return await api.get("/v1/grade-summary", { params, responseType: "blob" });
   },
 };

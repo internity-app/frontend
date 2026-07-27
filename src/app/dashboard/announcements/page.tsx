@@ -19,7 +19,6 @@ import {
   RefreshCw,
   Info
 } from "lucide-react";
-import { api } from "@/lib/api";
 import { useDebounce } from "@/hooks/useDebounce";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
@@ -115,7 +114,7 @@ export default function AnnouncementsPage() {
     isDeletingRef.current = true;
     setIsDeleting(true);
     try {
-      await api.delete(`/v1/school/announcements/${deleteId}`);
+      await systemService.deleteAnnouncement(deleteId);
       toast.success("Pengumuman berhasil dihapus.", "Berhasil Dihapus");
       fetchAnnouncements();
     } catch (err: unknown) {

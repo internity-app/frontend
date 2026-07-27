@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { api } from "@/lib/api";
 import { 
   Users, 
   ArrowRight, 
@@ -12,7 +11,6 @@ import {
   RefreshCw,
   CheckCircle2
 } from "lucide-react";
-import PermissionGate from "@/components/auth/PermissionGate";
 import { systemService } from "@/services";
 import StatCard from "@/components/ui/StatCard";
 import Link from "next/link";

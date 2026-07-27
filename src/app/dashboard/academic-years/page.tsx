@@ -8,7 +8,8 @@ import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
-import { AcademicYearFormModal } from "./_components/AcademicYearFormModal";
+import { AcademicYearCreateModal } from "./_components/AcademicYearCreateModal";
+import { AcademicYearEditModal } from "./_components/AcademicYearEditModal";
 import { AcademicDetailModal } from "./_components/AcademicDetailModal";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
@@ -640,9 +641,21 @@ export default function AcademicYearPage() {
         </>
       )}
 
-      <AcademicYearFormModal
-        isOpen={isYearModalOpen}
+      <AcademicYearCreateModal
+        isOpen={isYearModalOpen && !selectedYearForEdit}
         onClose={() => setIsYearModalOpen(false)}
+        onSuccess={() => {
+          fetchYears();
+          fetchYearsMetadata();
+        }}
+      />
+
+      <AcademicYearEditModal
+        isOpen={isYearModalOpen && !!selectedYearForEdit}
+        onClose={() => {
+          setIsYearModalOpen(false);
+          setSelectedYearForEdit(null);
+        }}
         initialData={selectedYearForEdit}
         onSuccess={() => {
           fetchYears();

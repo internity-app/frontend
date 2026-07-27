@@ -36,7 +36,7 @@ export default function AsyncSelect({
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [options, setOptions] = useState<AsyncSelectOption[]>([]);
-  const [selectedLabel, setSelectedLabel] = useState<string>(initialLabel || "");
+  const [selectedLabel, setSelectedLabel] = useState<string>(initialLabel ?? "");
   const [isLoading, setIsLoading] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 

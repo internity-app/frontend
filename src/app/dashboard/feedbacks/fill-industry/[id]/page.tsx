@@ -5,7 +5,7 @@ import { useRouter, useParams } from "next/navigation";
 import { Send, Loader2, AlertCircle, User as UserIcon, Building2, FileText } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { api } from "@/lib/api";
+import { feedbackService, placementService } from "@/services";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
@@ -52,11 +52,10 @@ export default function FillIndustryFeedbackDetailPage() {
       setIsLoadingFeedback(true);
       let data: Feedback | null = null;
       try {
-        const res = await api.get(`/v1/company/feedback-responses/${feedbackId}`);
+        const res = await feedbackService.getCompanyFeedbackResponseById(feedbackId);
         data = res.data?.data?.id ? res.data.data : res.data;
       } catch {
-        // Fallback to direct school feedback template endpoint
-        const resFallback = await api.get(`/v1/school/feedbacks/${feedbackId}`);
+        const resFallback = await feedbackService.getSchoolFeedbackById(feedbackId);
         data = resFallback.data?.data?.id ? resFallback.data.data : resFallback.data;
       }
 
@@ -76,8 +75,8 @@ export default function FillIndustryFeedbackDetailPage() {
   const fetchPlacements = async () => {
     try {
       setIsLoadingPlacements(true);
-      const res = await api.get("/v1/school/placements", { params: { per_page: 1000, status: "Active" } });
-      const raw = res.data?.data?.data || res.data?.data || res.data || [];
+      const res = await placementService.getPlacements({ per_page: 1000, status: "Active" });
+      const raw = res.data?.data || res.data || [];
       setPlacements(Array.isArray(raw) ? raw : []);
     } catch {
       setPlacements([]);
@@ -125,7 +124,7 @@ export default function FillIndustryFeedbackDetailPage() {
     if (!validate()) return;
     try {
       setIsSubmitting(true);
-      await api.post("/v1/company/feedback-responses", {
+      await feedbackService.createCompanyFeedbackResponse({
         school_feedback_id: activeFeedback.id,
         internship_placement_id: Number(selectedPlacementId),
         answers: Object.entries(answers).map(([questionId, answerText]) => ({

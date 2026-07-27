@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { api } from "@/lib/api";
+import { placementService, certificateService } from "@/services";
 import PageHeader from "@/components/ui/PageHeader";
 import { toast } from "@/lib/toast";
 import Select from "@/components/ui/Select";
@@ -14,7 +14,6 @@ import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 import { useAlertModal } from "@/hooks/useAlertModal";
 import { CompanyCertificatesTableComponent } from "./_components/CompanyCertificatesTableComponent";
-import { certificateService } from "@/services";
 import { Certificate, PaginatedMeta, Placement } from "@/types";
 import { DEFAULT_PAGE_SIZE, MAX_LOOKUP_PAGE_SIZE, CERTIFICATE_STATUS_VARIANTS } from "@/constants";
 import { usePagination, useModalState } from "@/hooks";
@@ -89,8 +88,8 @@ export default function CompanyCertificatesPage() {
     try {
       setIsLoadingPlacements(true);
       const params: Record<string, unknown> = { page: 1, per_page: DEFAULT_PAGE_SIZE, status: "Active" };
-      const res = await api.get("/v1/school/placements", { params });
-      setPlacementsRes({ data: res.data?.data?.data || res.data?.data || [] });
+      const res = await placementService.getPlacements(params);
+      setPlacementsRes({ data: res.data?.data || [] });
     } catch (err) {
       console.error(err);
     } finally {
@@ -204,9 +203,7 @@ export default function CompanyCertificatesPage() {
       if (certNumberInput.trim()) formData.append("certificate_number", certNumberInput.trim());
       if (issueDateInput) formData.append("issue_date", issueDateInput);
 
-      await api.post("/v1/company/certificates", formData, {
-        headers: { "Content-Type": "multipart/form-data" }
-      });
+      await certificateService.createCompanyCertificate(formData);
 
       toast.success("Sertifikat industri berhasil diunggah dan disimpan.");
 
@@ -238,7 +235,7 @@ export default function CompanyCertificatesPage() {
         isDeletePendingRef.current = true;
         setIsDeletePending(true);
         try {
-          await api.delete(`/v1/company/certificates/${targetId}`);
+          await certificateService.deleteCompanyCertificate(targetId);
           toast.success("Sertifikat industri berhasil dihapus dari sistem.");
           fetchCertificates();
         } catch (err: unknown) {

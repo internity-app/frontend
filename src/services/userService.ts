@@ -2,44 +2,49 @@ import { api } from "@/lib/api";
 import { User, Role, PaginatedMeta } from "@/types";
 
 export const userService = {
+  // System Users (admin-side)
   getUsers: async (params?: Record<string, any>) => {
-    return await api.get<{ data: User[]; meta?: PaginatedMeta }>("/v1/users", { params });
+    return await api.get<{ data: User[]; meta?: PaginatedMeta }>("/v1/system/users", { params });
   },
 
   getUserById: async (id: number | string) => {
-    return await api.get<{ data: User }>(`/v1/users/${id}`);
+    return await api.get<{ data: User }>(`/v1/system/users/${id}`);
   },
 
   createUser: async (data: Record<string, any>) => {
-    return await api.post("/v1/users", data);
+    return await api.post("/v1/system/users", data);
   },
 
   updateUser: async (id: number | string, data: Record<string, any>) => {
-    return await api.put(`/v1/users/${id}`, data);
+    return await api.put(`/v1/system/users/${id}`, data);
   },
 
   deleteUser: async (id: number | string) => {
-    return await api.delete(`/v1/users/${id}`);
+    return await api.delete(`/v1/system/users/${id}`);
   },
 
   // RBAC Roles & Permissions
   getRoles: async (params?: Record<string, any>) => {
-    return await api.get<{ data: Role[]; meta?: PaginatedMeta }>("/v1/rbac/roles", { params });
+    return await api.get<{ data: Role[]; meta?: PaginatedMeta }>("/v1/system/roles", { params });
+  },
+
+  getAssignableRoles: async () => {
+    return await api.get("/v1/system/assignable-roles");
   },
 
   createRole: async (data: Record<string, any>) => {
-    return await api.post("/v1/rbac/roles", data);
+    return await api.post("/v1/system/roles", data);
   },
 
   updateRole: async (id: number | string, data: Record<string, any>) => {
-    return await api.put(`/v1/rbac/roles/${id}`, data);
+    return await api.put(`/v1/system/roles/${id}`, data);
   },
 
   deleteRole: async (id: number | string) => {
-    return await api.delete(`/v1/rbac/roles/${id}`);
+    return await api.delete(`/v1/system/roles/${id}`);
   },
 
   getPermissions: async () => {
-    return await api.get<{ data: any[] }>("/v1/rbac/permissions");
+    return await api.get<{ data: any[] }>("/v1/system/permissions");
   },
 };

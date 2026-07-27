@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState, useRef } from "react";
 import axios from "axios";
-import { api } from "@/lib/api";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { userService } from "@/services";
 import { useAuth } from "@/context/AuthContext";

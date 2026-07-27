@@ -2,21 +2,29 @@ import { api } from "@/lib/api";
 import { Announcement, Feedback, FollowUp, AuditLog, PaginatedMeta } from "@/types";
 
 export const systemService = {
-  // Announcements
+  // Announcements (school-side)
   getAnnouncements: async (params?: Record<string, any>) => {
-    return await api.get<{ data: Announcement[]; meta?: PaginatedMeta }>("/v1/announcements", { params });
+    return await api.get<{ data: Announcement[]; meta?: PaginatedMeta }>("/v1/school/announcements", { params });
   },
 
-  createAnnouncement: async (data: Partial<Announcement>) => {
-    return await api.post("/v1/announcements", data);
+  getAnnouncementById: async (id: number | string) => {
+    return await api.get<{ data: Announcement }>(`/v1/school/announcements/${id}`);
   },
 
-  updateAnnouncement: async (id: number | string, data: Partial<Announcement>) => {
-    return await api.put(`/v1/announcements/${id}`, data);
+  createAnnouncement: async (data: FormData) => {
+    return await api.post("/v1/school/announcements", data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  },
+
+  updateAnnouncement: async (id: number | string, data: FormData) => {
+    return await api.post(`/v1/school/announcements/${id}`, data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
   },
 
   deleteAnnouncement: async (id: number | string) => {
-    return await api.delete(`/v1/announcements/${id}`);
+    return await api.delete(`/v1/school/announcements/${id}`);
   },
 
   // Feedbacks
@@ -56,6 +64,16 @@ export const systemService = {
   // Audit Logs
   getAuditLogs: async (params?: Record<string, any>) => {
     return await api.get<{ data: AuditLog[]; meta?: PaginatedMeta }>("/v1/audit-logs", { params });
+  },
+
+  // Login Histories
+  getLoginHistories: async (params?: Record<string, any>) => {
+    return await api.get("/v1/system/login-histories", { params });
+  },
+
+  // Calendar Info
+  getCalendarInfo: async (params?: Record<string, any>) => {
+    return await api.get("/v1/system/calendar-info", { params });
   },
 
   // Settings

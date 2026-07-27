@@ -5,7 +5,6 @@ import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
-import { api } from "@/lib/api";
 import { Student, Attendance, InternshipPlacement } from "@/types";
 import { DEFAULT_PAGE_SIZE, ATTENDANCE_STATUS_VARIANTS } from "@/constants";
 import PageHeader from "@/components/ui/PageHeader";

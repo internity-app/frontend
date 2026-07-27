@@ -2,10 +2,22 @@ import { api } from "@/lib/api";
 import { Certificate, PaginatedMeta } from "@/types";
 
 export const certificateService = {
+  // Company Certificates
   getCompanyCertificates: async (params?: Record<string, any>) => {
     return await api.get<{ data: Certificate[]; meta?: PaginatedMeta }>("/v1/company/certificates", { params });
   },
 
+  createCompanyCertificate: async (data: FormData) => {
+    return await api.post("/v1/company/certificates", data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  },
+
+  deleteCompanyCertificate: async (id: number | string) => {
+    return await api.delete(`/v1/company/certificates/${id}`);
+  },
+
+  // School Certificates
   getSchoolCertificates: async (params?: Record<string, any>) => {
     return await api.get<{ data: Certificate[]; meta?: PaginatedMeta }>("/v1/school-certificates", { params });
   },

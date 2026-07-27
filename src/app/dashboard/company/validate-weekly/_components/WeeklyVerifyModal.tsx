@@ -4,9 +4,9 @@ import React, { useState, useRef } from "react";
 import { X, CheckCircle2, ShieldCheck, PenTool, AlertTriangle, Loader2 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import SignaturePad from "@/components/ui/SignaturePad";
-import { api } from "@/lib/api";
 import { toast } from "@/lib/toast";
 import { WeeklyApproval, InternshipPlacement } from "@/types";
+import { studentService } from "@/services";
 
 interface WeeklyVerifyModalProps {
   isOpen: boolean;
@@ -54,13 +54,9 @@ export function WeeklyVerifyModal({
       if (finalSignatureFile) {
         const formData = new FormData();
         formData.append("signature_file", finalSignatureFile);
-        await api.post(`/v1/student/weekly-approvals/${selectedApproval.id}/sign`, formData, {
-          headers: {
-            "Content-Type": "multipart/form-data"
-          }
-        });
+        await studentService.signWeeklyApproval(selectedApproval.id, formData);
       } else {
-        await api.post(`/v1/student/weekly-approvals/${selectedApproval.id}/sign`, {});
+        await studentService.signWeeklyApproval(selectedApproval.id, {});
       }
 
       toast.success("Laporan mingguan berhasil ditandatangani dan disetujui.");

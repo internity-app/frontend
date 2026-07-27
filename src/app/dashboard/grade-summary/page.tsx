@@ -11,7 +11,6 @@ import Badge from "@/components/ui/Badge";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import SearchInput from "@/components/ui/SearchInput";
 import { toast } from "@/lib/toast";
-import { api } from "@/lib/api";
 import { Student, Company } from "@/types";
 import { 
   Loader2, 

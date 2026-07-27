@@ -9,7 +9,7 @@ import Button from "@/components/ui/Button";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { api } from "@/lib/api";
+import { companyService } from "@/services";
 import { ArrowLeft, Save, Building2, MapPin, ShieldAlert } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { toast } from "@/lib/toast";
@@ -59,7 +59,7 @@ export default function EditBranchPage() {
     const fetchBranchDetail = async () => {
       if (!branchId) return;
       try {
-        const res = await api.get(`/v1/company/branches/${branchId}`);
+        const res = await companyService.getBranchById(branchId);
         const data = res.data?.data || res.data;
         setName(data.name ?? "");
         setAddress(data.address ?? "");
@@ -115,7 +115,9 @@ export default function EditBranchPage() {
       if (longitude) payload.longitude = Number(longitude);
       if (radius !== "") payload.geofence_radius = Number(radius);
 
-      await api.put(`/v1/company/branches/${branchId}`, payload);
+      if (branchId) {
+        await companyService.updateBranch(branchId, payload);
+      }
 
       if (typeof window !== "undefined") {
         sessionStorage.setItem("alert_message_success", `Kantor cabang '${name.trim()}' berhasil diperbarui.`);

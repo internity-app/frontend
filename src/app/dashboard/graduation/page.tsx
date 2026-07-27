@@ -12,7 +12,6 @@ import AlertModal from "@/components/ui/AlertModal";
 import { useAlertModal } from "@/hooks/useAlertModal";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import { toast } from "@/lib/toast";
-import { api } from "@/lib/api";
 import { GraduationTableComponent } from "./_components/GraduationTableComponent";
 import { InternshipPlacement, Certificate, PaginatedMeta } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";

@@ -13,7 +13,6 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePag
 import { Loader2, Award, FileText, FileCheck2, PenTool, Trash2, AlertCircle, ChevronRight, Plus } from "lucide-react";
 import { getStorageUrl } from "@/lib/utils";
 import { toast } from "@/lib/toast";
-import { api } from "@/lib/api";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useRouter } from "next/navigation";

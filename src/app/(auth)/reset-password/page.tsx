@@ -24,7 +24,7 @@ function ResetPasswordForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   
-  const emailParam = searchParams.get("email") || "";
+  const emailParam = searchParams.get("email") ?? "";
 
   const [email, setEmail] = useState("");
   const [token, setToken] = useState("");
@@ -46,7 +46,7 @@ function ResetPasswordForm() {
     if (emailParam) {
       setEmail(emailParam);
     }
-    const tokenParam = searchParams.get("token") || "";
+    const tokenParam = searchParams.get("token") ?? "";
     if (tokenParam) {
       setToken(tokenParam);
     }

@@ -90,7 +90,7 @@ export default function AttendanceVerifyModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Tuliskan catatan evaluasi atau alasan penolakan..."
-              className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm md:text-base text-zinc-950 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900 min-h-[90px]"
+              className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm md:text-base text-zinc-950 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900 min-h-22.5"
             />
           </div>
         </div>

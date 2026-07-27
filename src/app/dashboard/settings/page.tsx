@@ -9,7 +9,6 @@ import Badge from "@/components/ui/Badge";
 import PageHeader from "@/components/ui/PageHeader";
 import AlertModal from "@/components/ui/AlertModal";
 import { useAlertModal } from "@/hooks/useAlertModal";
-import { api } from "@/lib/api";
 import { toast } from "@/lib/toast";
 import { getStorageUrl } from "@/lib/utils";
 import { systemService, userService } from "@/services";

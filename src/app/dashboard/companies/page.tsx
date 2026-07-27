@@ -35,7 +35,6 @@ import {
   MapPin,
   Calendar
 } from "lucide-react";
-import { api } from "@/lib/api";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { companyService } from "@/services";
 import { CompaniesTableComponent } from "./_components/CompaniesTableComponent";
@@ -140,7 +139,7 @@ export default function CompaniesPage() {
       if (filterStatus) {
         params.partnership_status = filterStatus;
       }
-      const res = await companyService.getCompanies(params);
+      const res = await companyService.getSchoolCompanies(params);
       const fetchedData = res.data?.data || [];
       const meta = res.data?.meta || { current_page: currentPage, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
       setCompaniesResult({ data: fetchedData, pagination: meta });
@@ -182,7 +181,7 @@ export default function CompaniesPage() {
         isDeletingCompanyRef.current = true;
         setIsDeletingCompany(true);
         try {
-          await api.delete(`/v1/school/companies/${targetCompany.id}`);
+          await companyService.deleteSchoolCompany(targetCompany.id);
           toast.success("Data mitra perusahaan berhasil dihapus");
           fetchCompaniesData();
         } catch (err: unknown) {
@@ -217,7 +216,7 @@ export default function CompaniesPage() {
     setIsSubmittingQuota(true);
 
     try {
-      await api.put(`/v1/school/companies/${quotaModal.company.id}`, {
+      await companyService.updateSchoolCompany(quotaModal.company.id, {
         student_quota: quotaModal.quota
       });
       toast.success(`Kuota penerimaan siswa untuk ${quotaModal.company.name} berhasil diperbarui menjadi ${quotaModal.quota}.`);

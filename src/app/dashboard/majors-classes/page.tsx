@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
-import { api } from "@/lib/api";
 import { getErrorMessage } from "@/lib/utils";
 import { academicService, companyService, userService } from "@/services";
 import { useAuth } from "@/context/AuthContext";
@@ -10,7 +9,8 @@ import { useRouter } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { MajorDetailModal } from "./_components/MajorDetailModal";
-import { MajorFormModal } from "./_components/MajorFormModal";
+import { MajorCreateModal } from "./_components/MajorCreateModal";
+import { MajorEditModal } from "./_components/MajorEditModal";
 import PageHeader from "@/components/ui/PageHeader";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
@@ -476,8 +476,8 @@ export default function MajorClassPage() {
                           </TableCell>
                           <TableCell className="text-zinc-700 text-sm">
                             {major.head_of_major ? (
-                              <span className="font-medium truncate max-w-25 block" title={String((major.head_of_major as Record<string, unknown>).full_name || "")}>
-                                {String((major.head_of_major as Record<string, unknown>).full_name || "")}
+                              <span className="font-medium truncate max-w-25 block" title={String((major.head_of_major as Record<string, unknown>).full_name ?? "")}>
+                                {String((major.head_of_major as Record<string, unknown>).full_name ?? "")}
                               </span>
                             ) : (
                               <span className="text-xs text-zinc-400 italic font-medium">Belum ada</span>
@@ -617,7 +617,7 @@ export default function MajorClassPage() {
                           <TableCell className="text-zinc-700 text-sm">
                             {cls.homeroom_teacher ? (
                               <div>
-                                <span className="font-bold block text-zinc-950">{String((cls.homeroom_teacher as Record<string, unknown>).full_name || "")}</span>
+                                <span className="font-bold block text-zinc-950">{String((cls.homeroom_teacher as Record<string, unknown>).full_name ?? "")}</span>
                                 {(cls.homeroom_teacher as Record<string, unknown>).employee_number ? (
                                   <span className="text-xs text-zinc-400 font-mono">NIP. {String((cls.homeroom_teacher as Record<string, unknown>).employee_number)}</span>
                                 ) : null}
@@ -690,9 +690,22 @@ export default function MajorClassPage() {
         detailMajor={detailMajor}
       />
 
-      <MajorFormModal
-        isOpen={isMajorModalOpen}
+      <MajorCreateModal
+        isOpen={isMajorModalOpen && !detailMajor}
         onClose={() => setIsMajorModalOpen(false)}
+        supervisors={supervisors}
+        onSuccess={() => {
+          fetchMajors();
+          fetchStaticDependencies();
+        }}
+      />
+
+      <MajorEditModal
+        isOpen={isMajorModalOpen && !!detailMajor}
+        onClose={() => {
+          setIsMajorModalOpen(false);
+          setDetailMajor(null);
+        }}
         initialData={detailMajor}
         supervisors={supervisors}
         onSuccess={() => {

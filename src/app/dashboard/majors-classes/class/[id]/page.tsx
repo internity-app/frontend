@@ -11,7 +11,7 @@ import SearchInput from "@/components/ui/SearchInput";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Badge from "@/components/ui/Badge";
 import { toast } from "@/lib/toast";
-import { api } from "@/lib/api";
+import { academicService } from "@/services";
 import { ClassModel, Student, PaginatedMeta } from "@/types";
 import { 
   Table, 
@@ -83,15 +83,15 @@ export default function ClassDetailPage() {
         setClassError(null);
         let found = null;
         try {
-          const res = await api.get("/v1/school/classes", { params: { per_page: 10 } });
-          const classes = res.data?.data?.data || res.data?.data || [];
+          const res = await academicService.getClasses({ per_page: 10 });
+          const classes = res.data?.data || [];
           found = classes.find((c: { id: number | string }) => String(c.id) === String(classId));
         } catch (e) {
           console.error(e);
         }
 
         if (!found) {
-          const fallbackRes = await api.get(`/v1/school/classes/${classId}`);
+          const fallbackRes = await academicService.getClassById(classId);
           found = fallbackRes.data?.data || fallbackRes.data || null;
         }
 
@@ -127,15 +127,15 @@ export default function ClassDetailPage() {
         if (studentsDebouncedSearch.trim()) {
           params.search = studentsDebouncedSearch.trim();
         }
-        const res = await api.get("/v1/school/students", { params });
+        const res = await academicService.getStudents(params);
         if (isMounted) {
           setStudentsResult({
-            data: res.data?.data?.data || res.data?.data || [],
-            pagination: {
-              current_page: res.data?.current_page || 1,
-              last_page: res.data?.last_page || 1,
-              total: res.data?.total || 0,
-              per_page: res.data?.per_page || 10
+            data: res.data?.data || [],
+            pagination: res.data?.meta || {
+              current_page: 1,
+              last_page: 1,
+              total: 0,
+              per_page: 10
             }
           });
         }

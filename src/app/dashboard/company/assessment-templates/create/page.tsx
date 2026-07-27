@@ -11,7 +11,7 @@ import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { api } from "@/lib/api";
+import { companyService, assessmentService } from "@/services";
 
 import { 
   Save, 
@@ -67,7 +67,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
     const fetchCompanies = async () => {
       try {
         setIsCompaniesLoading(true);
-        const res = await api.get("/v1/school/companies", { params: { per_page: 10 } });
+        const res = await companyService.getSchoolCompanies({ per_page: 10 });
         if (isMounted) {
           setCompaniesList(res.data?.data || []);
         }
@@ -148,7 +148,7 @@ console.error(err);
     };
 
     try {
-      await api.post("/v1/company/assessment-templates", payload);
+      await assessmentService.createCompanyTemplate(payload as any);
       sessionStorage.setItem("alert_message_success", `Template penilaian '${templateName}' berhasil dibuat.`);
       router.push("/dashboard/company/assessment-templates");
     } catch (err: unknown) {

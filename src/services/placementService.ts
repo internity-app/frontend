@@ -2,40 +2,33 @@ import { api } from "@/lib/api";
 import { InternshipPlacement, PaginatedMeta } from "@/types";
 
 export const placementService = {
+  // School Placements (school-side management)
   getPlacements: async (params?: Record<string, any>) => {
-    return await api.get<{ data: InternshipPlacement[]; meta?: PaginatedMeta }>("/v1/placements", { params });
+    return await api.get<{ data: InternshipPlacement[]; meta?: PaginatedMeta }>("/v1/school/placements", { params });
   },
 
   getPlacementById: async (id: number | string) => {
-    return await api.get<{ data: InternshipPlacement }>(`/v1/placements/${id}`);
+    return await api.get<{ data: InternshipPlacement }>(`/v1/school/placements/${id}`);
   },
 
   createPlacement: async (data: Partial<InternshipPlacement>) => {
-    return await api.post("/v1/placements", data);
+    return await api.post("/v1/school/placements", data);
   },
 
   updatePlacement: async (id: number | string, data: Record<string, any>) => {
-    return await api.put(`/v1/placements/${id}`, data);
-  },
-
-  finalizeGraduation: async (id: number | string) => {
-    return await api.post(`/v1/graduation/finalize/${id}`);
-  },
-
-  getPlacementsReport: async (params?: Record<string, any>) => {
-    return await api.get("/v1/reports/placements", { params, responseType: "blob" });
+    return await api.put(`/v1/school/placements/${id}`, data);
   },
 
   deletePlacement: async (id: number | string) => {
-    return await api.delete(`/v1/placements/${id}`);
+    return await api.delete(`/v1/school/placements/${id}`);
   },
 
-  // Allocations & Mentor Assignment
+  // Allocations & Mentor Assignment (company-side)
   getAllocations: async (params?: Record<string, any>) => {
     return await api.get<{ data: InternshipPlacement[]; meta?: PaginatedMeta }>("/v1/company/allocations", { params });
   },
 
-  updateAllocation: async (id: number | string, data: { mentor_id?: number; branch_id?: number }) => {
+  updateAllocation: async (id: number | string, data: Record<string, any>) => {
     return await api.put(`/v1/company/allocations/${id}`, data);
   },
 
@@ -46,5 +39,14 @@ export const placementService = {
 
   updateGraduationStatus: async (id: number | string, data: { status: string; notes?: string }) => {
     return await api.put(`/v1/graduation/${id}`, data);
+  },
+
+  finalizeGraduation: async (id: number | string) => {
+    return await api.post(`/v1/school/placements/${id}/finalize`);
+  },
+
+  // Reports
+  getPlacementsReport: async (params?: Record<string, any>) => {
+    return await api.get("/v1/school/reports/placements/export", { params, responseType: "blob" });
   },
 };

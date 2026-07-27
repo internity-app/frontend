@@ -6,38 +6,31 @@ import Input from "@/components/ui/Input";
 import Modal from "@/components/ui/Modal";
 import { Save } from "lucide-react";
 import { academicService } from "@/services";
-
-import { AcademicYear } from "@/types";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
 
-interface AcademicYearFormModalProps {
+interface AcademicYearCreateModalProps {
   isOpen: boolean;
   onClose: () => void;
-  initialData: AcademicYear | null;
   onSuccess: () => void;
 }
 
-export function AcademicYearFormModal({
+export function AcademicYearCreateModal({
   isOpen,
   onClose,
-  initialData,
   onSuccess,
-}: AcademicYearFormModalProps) {
+}: AcademicYearCreateModalProps) {
   const [name, setName] = useState("");
   const [isActive, setIsActive] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isSubmittingRef = useRef(false);
 
   useEffect(() => {
-    if (initialData) {
-      setName(initialData.name);
-      setIsActive(!!initialData.is_active);
-    } else {
+    if (isOpen) {
       setName("");
       setIsActive(false);
     }
-  }, [initialData, isOpen]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -60,13 +53,8 @@ export function AcademicYearFormModal({
         is_active: isActive,
       };
 
-      if (initialData) {
-        await academicService.updateAcademicYear(initialData.id, payload);
-        toast.success("Tahun ajaran berhasil diperbarui.", "Berhasil");
-      } else {
-        await academicService.createAcademicYear(payload);
-        toast.success("Tahun ajaran berhasil ditambahkan.", "Berhasil");
-      }
+      await academicService.createAcademicYear(payload);
+      toast.success("Tahun ajaran berhasil ditambahkan.", "Berhasil");
 
       onSuccess();
       onClose();
@@ -83,7 +71,7 @@ export function AcademicYearFormModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={initialData ? "Edit Tahun Ajaran" : "Tambah Tahun Ajaran"}
+      title="Tambah Tahun Ajaran Baru"
       size="md"
       isSubmitting={isSubmitting}
     >

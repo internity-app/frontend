@@ -6,7 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
-import { api } from "@/lib/api";
+import { companyService } from "@/services";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
@@ -16,7 +16,6 @@ import { ArrowLeft } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
 import { BranchesTableComponent } from "./_components/BranchesTableComponent";
-import { companyService } from "@/services";
 import { CompanyBranch, Company, PaginatedMeta } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState } from "@/hooks";
@@ -155,7 +154,7 @@ export default function CompanyBranchesPage() {
         setIsDeleting(true);
         closeAlert();
         try {
-          await api.delete(`/v1/company/branches/${targetBranch.id}`);
+          await companyService.deleteBranch(targetBranch.id);
           toast.success("Cabang perusahaan berhasil dihapus");
           fetchBranches();
         } catch (err: unknown) {

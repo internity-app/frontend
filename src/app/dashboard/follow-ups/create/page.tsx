@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { api } from "@/lib/api";
+import { placementService, followUpService } from "@/services";
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -51,8 +51,8 @@ export default function CreateFollowUpPage() {
   const fetchPlacements = async () => {
     try {
       setIsLoadingPlacements(true);
-      const res = await api.get("/v1/school/placements", { params: { per_page: 1000, status: "Active" } });
-      const raw = res.data?.data?.data || res.data?.data || res.data || [];
+      const res = await placementService.getPlacements({ per_page: 1000, status: "Active" });
+      const raw = res.data?.data || res.data || [];
       setPlacements(Array.isArray(raw) ? raw : []);
     } catch {
       setPlacements([]);
@@ -76,7 +76,7 @@ export default function CreateFollowUpPage() {
 
     try {
       setIsSubmitting(true);
-      await api.post("/v1/school/follow-ups", {
+      await followUpService.createSchoolFollowUp({
         internship_placement_id: Number(placementId),
         category,
         content: content.trim(),

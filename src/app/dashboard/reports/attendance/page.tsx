@@ -22,7 +22,6 @@ import {
   ShieldAlert
 } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
-import { api } from "@/lib/api";
 import { Major, ClassModel, Company, Student, User, PaginatedMeta } from "@/types";
 import { useDebounce } from "@/hooks/useDebounce";
 import { usePagination } from "@/hooks";

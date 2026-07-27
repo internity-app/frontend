@@ -27,6 +27,7 @@ export interface SchoolAssessmentScore {
   school_assessment_id: number;
   school_assessment_template_item_id: number;
   score: number;
+  [key: string]: unknown;
 }
 
 export interface SchoolAssessment {
@@ -36,6 +37,7 @@ export interface SchoolAssessment {
   total_score: number;
   scores?: SchoolAssessmentScore[];
   created_at?: string;
+  [key: string]: unknown;
 }
 
 export interface CompanyAssessmentScore {
@@ -43,6 +45,7 @@ export interface CompanyAssessmentScore {
   company_assessment_id: number;
   company_assessment_template_item_id: number;
   score: number;
+  [key: string]: unknown;
 }
 
 export interface CompanyAssessment {
@@ -52,6 +55,7 @@ export interface CompanyAssessment {
   total_score: number;
   scores?: CompanyAssessmentScore[];
   created_at?: string;
+  [key: string]: unknown;
 }
 
 export interface GradeRule {

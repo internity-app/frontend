@@ -23,7 +23,6 @@ import {
   ShieldAlert
 } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
-import { api } from "@/lib/api";
 import { useDebounce } from "@/hooks/useDebounce";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Button from "@/components/ui/Button";

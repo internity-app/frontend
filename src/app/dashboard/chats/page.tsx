@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { api } from "@/lib/api";
+import { chatService } from "@/services";
 import { toast } from "@/lib/toast";
 import { getEcho } from "@/lib/echo";
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -94,9 +94,7 @@ export default function ChatsPage() {
   const fetchRooms = async () => {
     if (authLoading || !currentUser) return;
     try {
-      const res = await api.get("/v1/chats/rooms", {
-        params: { page: 1, per_page: 100 },
-      });
+      const res = await chatService.getRooms({ params: { page: 1, per_page: 100 } });
       const raw = res.data;
       let data: ChatRoom[] = [];
       let meta = { current_page: 1, last_page: 1, total: 0, per_page: 100 };
@@ -124,9 +122,7 @@ export default function ChatsPage() {
   const fetchMessages = async (roomId: number) => {
     if (!roomId) return;
     try {
-      const res = await api.get(`/v1/chats/rooms/${roomId}/messages`, {
-        params: { page: 1, per_page: 100 },
-      });
+      const res = await chatService.getRoomMessages(roomId, { params: { page: 1, per_page: 100 } });
       const raw = res.data;
       let data: ChatMessage[] = [];
       let meta = { current_page: 1, last_page: 1, total: 0, per_page: 100 };
@@ -193,7 +189,7 @@ export default function ChatsPage() {
     const fetchContacts = async () => {
       try {
         setIsLoadingUsers(true);
-        const res = await api.get("/v1/chats/contacts", { params: { search: contactSearchQuery.trim() } });
+        const res = await chatService.getContacts({ params: { search: contactSearchQuery.trim() } });
         if (!isMounted) return;
         setAllUsers(res.data?.data || res.data || []);
       } catch (err: unknown) {
@@ -332,7 +328,7 @@ export default function ChatsPage() {
     setIsCreating(true);
 
     try {
-      const res = await api.post("/v1/chats/rooms/private", {
+      const res = await chatService.createPrivateRoom({
         recipient_id: recipientId,
       });
       const room: ChatRoom = res.data?.data || res.data;
@@ -395,11 +391,7 @@ export default function ChatsPage() {
     }
 
     try {
-      await api.post(`/v1/chats/rooms/${activeRoomId}/messages`, formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
+      await chatService.sendMessage(activeRoomId, formData);
 
       setMessageText("");
       setSelectedFile(null);

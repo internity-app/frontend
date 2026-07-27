@@ -10,7 +10,7 @@ import Modal from "@/components/ui/Modal";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import { toast } from "@/lib/toast";
 import Badge from "@/components/ui/Badge";
-import { api } from "@/lib/api";
+import { placementService, assessmentService } from "@/services";
 import { useRouter } from "next/navigation";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
@@ -78,8 +78,8 @@ export default function SchoolSidangAssessmentsPage() {
         status: "Active"
       };
       if (search.trim()) params.search = search.trim();
-      const res = await api.get("/v1/school/placements", { params });
-      setPlacementsList(res.data?.data?.data || res.data?.data || []);
+      const res = await placementService.getPlacements(params);
+      setPlacementsList(res.data?.data || []);
     } catch (err) {
       console.error(err);
     } finally {
@@ -97,7 +97,7 @@ export default function SchoolSidangAssessmentsPage() {
   const fetchAssessments = async () => {
     if (authLoading || !canRead) return;
     try {
-      const res = await api.get("/v1/school/assessments", { params: {} });
+      const res = await assessmentService.getSchoolAssessments();
       setSchoolAssessmentsList(res.data?.data || res.data || []);
     } catch (err) {
       console.error("Gagal mengambil daftar penilaian sidang:", err);
@@ -122,7 +122,7 @@ export default function SchoolSidangAssessmentsPage() {
     const fetchTemplateDetail = async () => {
       try {
         setIsLoadingTemplateDetail(true);
-        const res = await api.get(`/v1/school/assessment-templates/${templateId}`);
+        const res = await assessmentService.getSchoolTemplateById(templateId);
         if (isMounted) {
           setTemplateDetail(res.data?.data || res.data || null);
         }
@@ -146,7 +146,7 @@ export default function SchoolSidangAssessmentsPage() {
     if (existingAssessment) {
       setIsLoadingScores(true);
       try {
-        const res = await api.get(`/v1/school/assessments/${existingAssessment.id}`);
+        const res = await assessmentService.getSchoolAssessmentById(existingAssessment.id as string | number);
         const detail = res.data?.data || res.data;
         if (detail && detail.scores) {
           const initialMap: Record<number, number> = {};
@@ -208,7 +208,7 @@ export default function SchoolSidangAssessmentsPage() {
     };
 
     try {
-      await api.post("/v1/school/assessments", payload);
+      await assessmentService.createSchoolAssessment(payload);
       toast.success(`Nilai ujian sidang untuk ${selectedPlacement.student?.full_name} berhasil disimpan!`);
       setSelectedPlacement(null);
       fetchAssessments();

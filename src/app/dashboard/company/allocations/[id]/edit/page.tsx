@@ -8,7 +8,7 @@ import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { api } from "@/lib/api";
+import { placementService, companyService } from "@/services";
 import { ArrowLeft, Save, UserCheck, Calendar, ShieldAlert, MapPin, User, Clock, AlertCircle } from "lucide-react";
 import { Company, CompanyBranch, InternshipPlacement, WorkSchedule, User as UserType, Role } from "@/types";
 import { toast } from "@/lib/toast";
@@ -62,13 +62,13 @@ export default function EditAllocationPage() {
     const fetchPlacementDetail = async () => {
       if (!placementId) return;
       try {
-        const res = await api.get(`/v1/school/placements/${placementId}`);
+        const res = await placementService.getPlacementById(placementId);
         let data = res.data?.data || res.data;
 
         // Fallback: If student or period is missing from detail response, fetch from listing which has eager loaded relations
         if ((!data?.student || !data?.internship_period) && companyId) {
           try {
-            const listRes = await api.get("/v1/school/placements", {
+            const listRes = await placementService.getPlacements({
               params: { per_page: 10, company_id: companyId }
             });
             const list = listRes.data?.data || listRes.data || [];
@@ -87,7 +87,7 @@ export default function EditAllocationPage() {
         // Support both shapes until the PlacementResource exposes all allocation IDs.
         const resolvedBranchId = data.company_branch_id ?? data.company_branch?.id;
         const resolvedSupervisorId = data.company_supervisor_id ?? data.company_supervisor?.id;
-        const resolvedScheduleId = data.default_work_schedule_id ?? data.default_work_schedule?.id;
+        const resolvedScheduleId = (data as Record<string, any>).default_work_schedule_id ?? (data as Record<string, any>).default_work_schedule?.id;
 
         setBranchId(resolvedBranchId ? String(resolvedBranchId) : "");
         setSupervisorId(resolvedSupervisorId ? String(resolvedSupervisorId) : "");
@@ -113,16 +113,16 @@ export default function EditAllocationPage() {
       try {
         setIsMetadataLoading(true);
         const [detailRes, activeAllocRes, branchesRes, supervisorsRes] = await Promise.all([
-          api.get(`/v1/school/companies/${companyId}`),
-          api.get("/v1/company/allocations", { params: { page: 1, status: "Active", company_id: companyId } }),
-          api.get("/v1/company/branches", { params: { per_page: 10, company_id: companyId } }),
-          api.get("/v1/company/supervisors", { params: { per_page: 10, company_id: companyId } })
+          companyService.getSchoolCompanyById(companyId as string | number),
+          placementService.getAllocations({ page: 1, status: "Active", company_id: companyId }),
+          companyService.getBranches({ per_page: 10, company_id: companyId }),
+          companyService.getSupervisors({ per_page: 10, company_id: companyId })
         ]);
 
         if (!isMounted) return;
 
-        setCompanyDetail(detailRes.data?.data || detailRes.data || null);
-        setActiveAllocationsCount(activeAllocRes.data?.total || activeAllocRes.data?.data?.length || 0);
+        setCompanyDetail(detailRes.data?.data || null);
+        setActiveAllocationsCount(activeAllocRes.data?.meta?.total || activeAllocRes.data?.data?.length || 0);
         setBranches(branchesRes.data?.data || []);
         setSupervisors(supervisorsRes.data?.data || []);
       } catch (err: unknown) {
@@ -146,8 +146,8 @@ export default function EditAllocationPage() {
     let isMounted = true;
     const fetchSchedules = async () => {
       try {
-        const res = await api.get("/v1/company/work-schedules", {
-          params: { per_page: 10, company_branch_id: Number(branchId) }
+        const res = await companyService.getWorkSchedules({
+          per_page: 10, company_branch_id: Number(branchId)
         });
         if (isMounted) {
           setSchedules(res.data?.data || res.data || []);
@@ -209,7 +209,7 @@ export default function EditAllocationPage() {
         status_reason: "Alokasi penempatan cabang dan pembimbing lapangan selesai dikonfigurasi."
       };
 
-      await api.put(`/v1/company/allocations/${placementId}`, payload);
+      await placementService.updateAllocation(placementId, payload);
 
       if (typeof window !== "undefined") {
         sessionStorage.setItem(

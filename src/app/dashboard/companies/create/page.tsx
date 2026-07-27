@@ -12,7 +12,7 @@ import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Building2, Save, X, User, RefreshCw, PlusCircle, CheckCircle2 } from "lucide-react";
 import Modal from "@/components/ui/Modal";
-import { api } from "@/lib/api";
+import { companyService, userService } from "@/services";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { User as UserType, Role } from "@/types";
 import { toast } from "@/lib/toast";
@@ -65,7 +65,7 @@ export default function CreateCompanyPage() {
     if (authLoading) return;
     try {
       setIsUsersLoading(true);
-      const res = await api.get("/v1/system/users", { params: { per_page: 1000 } });
+      const res = await userService.getUsers({ params: { per_page: 1000 } });
       setUsersList(res.data?.data || res.data || []);
     } catch (err) {
       isSubmittingRef.current = false;
@@ -132,7 +132,7 @@ export default function CreateCompanyPage() {
         partnership_status: partnershipStatus
       };
 
-      const res = await api.post("/v1/school/companies", companyPayload);
+      const res = await companyService.createSchoolCompany(companyPayload as any);
       const newCompany = res.data?.data || res.data;
       if (!newCompany || !newCompany.id) {
         throw new Error("Gagal membuat data instansi perusahaan.");
@@ -143,10 +143,10 @@ export default function CreateCompanyPage() {
       if (selectedUserId === "pending" && pendingNewUser) {
         let rolesData = [];
         try {
-          const rolesRes = await api.get("/v1/system/assignable-roles");
+          const rolesRes = await userService.getAssignableRoles();
           rolesData = rolesRes.data?.data || rolesRes.data || [];
         } catch (e) {
-          const fallbackRes = await api.get("/v1/system/roles");
+          const fallbackRes = await userService.getRoles();
           rolesData = fallbackRes.data?.data || fallbackRes.data || [];
         }
         const targetRole = rolesData.find((r: Role) => r.name === "Admin Perusahaan" || r.role_type === "company");
@@ -159,7 +159,7 @@ export default function CreateCompanyPage() {
           role_ids: [targetRole.id]
         };
 
-        const userRes = await api.post("/v1/system/users", userPayload);
+        const userRes = await userService.createUser(userPayload);
         const createdUser = userRes.data?.data || userRes.data;
         if (!createdUser || !createdUser.id) {
           throw new Error("Gagal membuat akun admin perusahaan.");
@@ -171,7 +171,7 @@ export default function CreateCompanyPage() {
 
       if (selectedUserId !== "pending" && finalUserId) {
         try {
-          await api.post("/v1/company/supervisors", {
+          await companyService.createSupervisor({
             user_id: finalUserId,
             company_id: newCompany.id,
             position: contactPosition.trim() || "Supervisor Pusat"

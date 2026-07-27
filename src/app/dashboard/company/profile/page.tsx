@@ -4,7 +4,7 @@ import React, { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { api } from "@/lib/api";
+import { companyService } from "@/services";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import PageHeader from "@/components/ui/PageHeader";
@@ -46,8 +46,8 @@ export default function CompanyProfilePage() {
     if (!companyId || authLoading) return;
     try {
       setIsCompanyLoading(true);
-      const res = await api.get(`/v1/school/companies/${companyId}`);
-      const comp = res.data?.data || res.data || {};
+      const res = await companyService.getSchoolCompanyById(companyId as string | number);
+      const comp = res.data?.data || {};
       setCompany(comp);
       setName(comp.name ?? "");
       setEmail(comp.email ?? "");
@@ -86,7 +86,7 @@ export default function CompanyProfilePage() {
         student_quota: quota !== "" ? Number(quota) : null
       };
 
-      await api.put(`/v1/school/companies/${companyId}`, payload);
+      await companyService.updateSchoolCompany(companyId as string | number, payload);
       
       toast.success("Profil perusahaan berhasil diperbarui.");
       

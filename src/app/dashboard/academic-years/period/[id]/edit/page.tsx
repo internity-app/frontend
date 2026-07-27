@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useRef } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { api } from "@/lib/api";
+import { academicService } from "@/services";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useParams } from "next/navigation";
@@ -56,14 +56,14 @@ export default function EditPeriodPage() {
         setIsYearsLoading(true);
         setIsPeriodLoading(true);
         const [yearsRes, periodRes] = await Promise.all([
-          api.get("/v1/school/academic-years", { params: { per_page: 10 } }),
-          api.get(`/v1/school/internship-periods/${periodId}`)
+          academicService.getAcademicYears({ params: { per_page: 10 } }),
+          academicService.getInternshipPeriodById(periodId)
         ]);
 
         if (!isMounted) return;
 
         setAcademicYears(yearsRes.data?.data || []);
-        const resolvedPeriod = periodRes.data || null;
+        const resolvedPeriod = periodRes.data?.data || periodRes.data || null;
         setTargetPeriod(resolvedPeriod);
         if (resolvedPeriod) {
           setAcademicYearId(String(resolvedPeriod.academic_year_id));
@@ -133,7 +133,7 @@ export default function EditPeriodPage() {
         is_active: isActive
       };
 
-      await api.put(`/v1/school/internship-periods/${periodId}`, payload);
+      await academicService.updateInternshipPeriod(periodId, payload);
       
       sessionStorage.setItem("alert_message_success", `Periode '${name}' berhasil disimpan.`);
       router.push("/dashboard/academic-years");

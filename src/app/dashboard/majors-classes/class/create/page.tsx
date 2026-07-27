@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useRef, useEffect, useState } from "react";
-import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
@@ -13,6 +12,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import Modal from "@/components/ui/Modal";
 import { toast } from "@/lib/toast";
 import { Major, Role } from "@/types";
+import { academicService, userService } from "@/services";
 import { Save, ArrowLeft, RefreshCw, GraduationCap, PlusCircle, CheckCircle2 } from "lucide-react";
 
 export default function CreateClassPage() {
@@ -59,15 +59,15 @@ export default function CreateClassPage() {
       setIsMajorsLoading(true);
       setIsSupervisorsLoading(true);
       const [majorsRes, supervisorsRes, usersRes] = await Promise.all([
-        api.get("/v1/school/majors", { params: { per_page: 10 } }),
-        api.get("/v1/school/supervisors", { params: { per_page: 1000 } }),
-        api.get("/v1/system/users", { params: { per_page: 1000 } })
+        academicService.getMajors({ per_page: 10 }),
+        academicService.getSupervisors({ per_page: 1000 }),
+        userService.getUsers({ per_page: 1000 })
       ]);
-      setMajors(majorsRes.data?.data?.data || majorsRes.data?.data || []);
+      setMajors(majorsRes.data?.data || []);
       
-      const usersData = usersRes.data?.data?.data || usersRes.data?.data || [];
-      const mappedSupervisors = (supervisorsRes.data?.data || []).map((s: Record<string, unknown>) => {
-        const u = usersData.find((user: Record<string, unknown>) => user.id === s.user_id);
+      const usersData = usersRes.data?.data || [];
+      const mappedSupervisors = (supervisorsRes.data?.data || []).map((s: any) => {
+        const u = usersData.find((user: any) => user.id === s.user_id);
         return { ...s, roles: u?.roles || [] };
       });
       setSupervisors(mappedSupervisors);
@@ -88,7 +88,7 @@ export default function CreateClassPage() {
   // Fetch roles list when quick assign modal is opened
   useEffect(() => {
     if (isAssignRoleModalOpen && rolesList.length === 0) {
-      api.get("/v1/system/roles").then((res) => {
+      userService.getRoles().then((res) => {
         setRolesList(res.data?.data || res.data || []);
       }).catch(err => console.error(err));
     }
@@ -121,13 +121,13 @@ export default function CreateClassPage() {
 
     try {
       const payload = {
-        level: parseInt(level),
+        level: level,
         name: name.trim(),
         major_id: parseInt(majorId),
         homeroom_teacher_id: homeroomTeacherId ? parseInt(homeroomTeacherId) : null
       };
 
-      await api.post("/v1/school/classes", payload);
+      await academicService.createClass(payload);
       
       sessionStorage.setItem("alert_message_success", `Kelompok kelas '${name}' berhasil didaftarkan.`);
       router.push("/dashboard/majors-classes");
@@ -175,7 +175,7 @@ export default function CreateClassPage() {
         payload.nip = targetSupervisor.employee_number;
       }
 
-      await api.put(`/v1/system/users/${targetSupervisor.user_id}`, payload);
+      await userService.updateUser(targetSupervisor.user_id as number | string, payload);
       toast.success("Role Wali Kelas berhasil ditambahkan kepada pengguna.");
       
       setHomeroomTeacherId(String(targetSupervisor.id));

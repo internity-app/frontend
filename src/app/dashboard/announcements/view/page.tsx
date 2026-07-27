@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import Modal from "@/components/ui/Modal";
-import { api } from "@/lib/api";
+import { systemService } from "@/services";
 import { useDebounce } from "@/hooks/useDebounce";
 import Button from "@/components/ui/Button";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
@@ -70,11 +70,19 @@ export default function ViewAnnouncementsPage() {
         if (filterType) params.type = filterType;
         if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
 
-        const res = await api.get("/v1/school/announcements", { params });
+        const res = await systemService.getAnnouncements(params);
         if (isMounted) {
+          const resData = res.data as Record<string, any>;
           setAnnouncementsData({
-            data: res.data?.data?.data || res.data?.data || [],
-            pagination: res.data?.data || res.data || { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 }
+            data: resData?.data || [],
+            pagination: {
+              current_page: resData?.current_page || 1,
+              last_page: resData?.last_page || 1,
+              total: resData?.total || 0,
+              per_page: resData?.per_page || 10,
+              from: resData?.from || 0,
+              to: resData?.to || 0,
+            }
           });
         }
       } catch (err) {

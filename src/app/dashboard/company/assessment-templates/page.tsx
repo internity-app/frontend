@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { api } from "@/lib/api";
+import { assessmentService } from "@/services";
 
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
@@ -98,16 +98,14 @@ export default function CompanyAssessmentTemplatesPage() {
       if (search.trim()) {
         params.search = search.trim();
       }
-      const res = await api.get("/v1/company/assessment-templates", { params });
+      const res = await assessmentService.getCompanyTemplates(params);
       setTemplatesRes({
         data: res.data?.data || [],
-        pagination: {
-          current_page: res.data?.current_page || 1,
-          last_page: res.data?.last_page || 1,
-          total: res.data?.total || 0,
-          per_page: res.data?.per_page || perPage,
-          from: res.data?.from || 0,
-          to: res.data?.to || 0,
+        pagination: res.data?.meta || {
+          current_page: 1,
+          last_page: 1,
+          total: 0,
+          per_page: perPage,
         }
       });
     } catch (err) {
@@ -144,7 +142,7 @@ export default function CompanyAssessmentTemplatesPage() {
         isDeletingRef.current = true;
         setIsDeleting(true);
         try {
-          await api.delete(`/v1/company/assessment-templates/${template.id}`);
+          await assessmentService.deleteCompanyTemplate(template.id);
           toast.success("Template penilaian industri berhasil dihapus.");
           fetchTemplates();
         } catch (err: unknown) {

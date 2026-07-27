@@ -4,7 +4,6 @@ import React, { useRef, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { api } from "@/lib/api";
 import { companyService } from "@/services";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";

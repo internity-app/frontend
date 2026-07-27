@@ -14,7 +14,7 @@ import Checkbox from "@/components/ui/Checkbox";
 import Textarea from "@/components/ui/Textarea";
 import FileUpload from "@/components/ui/FileUpload";
 import { getStorageUrl, getErrorMessage } from "@/lib/utils";
-import { api } from "@/lib/api";
+import { academicService, systemService } from "@/services";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { Major, Announcement } from "@/types";
 import { toast } from "@/lib/toast";
@@ -61,9 +61,9 @@ export default function EditAnnouncementPage() {
     const fetchMajors = async () => {
       try {
         setIsMajorsLoading(true);
-        const res = await api.get("/v1/school/majors", { params: { per_page: 10 } });
+        const res = await academicService.getMajors({ params: { per_page: 10 } });
         if (isMounted) {
-          setAllMajors(res.data?.data?.data || res.data?.data || []);
+          setAllMajors(res.data?.data || []);
         }
       } catch (err) {
         console.error(err);
@@ -85,7 +85,7 @@ export default function EditAnnouncementPage() {
       try {
         setIsDetailLoading(true);
         setError(null);
-        const res = await api.get(`/v1/school/announcements/${announcementId}`);
+        const res = await systemService.getAnnouncementById(announcementId);
         if (isMounted) {
           setTargetAnnouncement(res.data?.data || res.data || null);
         }
@@ -218,11 +218,7 @@ export default function EditAnnouncementPage() {
         formData.append("attachment_file", attachmentFile);
       }
 
-      await api.post(`/v1/school/announcements/${announcementId}`, formData, {
-        headers: {
-          "Content-Type": "multipart/form-data"
-        }
-      });
+      await systemService.updateAnnouncement(announcementId, formData);
 
       sessionStorage.setItem("alert_message_success", `Informasi '${title}' berhasil disimpan.`);
       router.push("/dashboard/announcements");

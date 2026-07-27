@@ -4,7 +4,7 @@ import React, { useState, useMemo, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { api } from "@/lib/api";
+import { questionnaireService } from "@/services";
 
 import Button from "@/components/ui/Button";
 import SubpageHeader from "@/components/ui/SubpageHeader";
@@ -59,7 +59,7 @@ export default function QuestionnaireDetailPage() {
     const fetchDetailAndResponses = async () => {
       try {
         setIsDetailLoading(true);
-        const qRes = await api.get(`/v1/company/questionnaires/${id}`);
+        const qRes = await questionnaireService.getQuestionnaireById(id);
 
         if (!isMounted) return;
         setQuestionnaire(qRes.data?.data || qRes.data);
@@ -67,7 +67,7 @@ export default function QuestionnaireDetailPage() {
         // TODO: Backend belum memiliki endpoint GET /v1/company/questionnaires/{id}/responses
         // Perlu dibuat endpoint tersebut di backend agar respon siswa bisa ditampilkan.
         try {
-          const respRes = await api.get(`/v1/company/questionnaires/${id}/responses`);
+          const respRes = await questionnaireService.getQuestionnaireResponses(id);
           if (isMounted) setResponses(respRes.data?.data || respRes.data || []);
         } catch {
           console.warn(`Endpoint /v1/company/questionnaires/${id}/responses belum tersedia di backend.`);

@@ -65,7 +65,7 @@ async function handleProxy(req: NextRequest, paramsPromise: Promise<{ path: stri
       resHeaders.set(key, value);
     });
 
-    const resContentType = res.headers.get("content-type") || "";
+    const resContentType = res.headers.get("content-type") ?? "";
     if (resContentType.includes("application/json")) {
       const json = await res.json();
       return NextResponse.json(json, { status: res.status, headers: resHeaders });

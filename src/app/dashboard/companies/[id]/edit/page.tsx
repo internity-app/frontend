@@ -16,7 +16,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { Company, User as UserType, Role, RoleAdmin } from "@/types";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
-import { api } from "@/lib/api";
+import { companyService, userService } from "@/services";
 
 export default function EditCompanyPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
@@ -61,7 +61,7 @@ export default function EditCompanyPage() {
     if (authLoading) return;
     try {
       setIsUsersLoading(true);
-      const res = await api.get("/v1/system/users", { params: { per_page: 1000 } });
+      const res = await userService.getUsers({ params: { per_page: 1000 } });
       setUsersList(res.data?.data || res.data || []);
     } catch (err: unknown) {
       console.error(err);
@@ -87,8 +87,8 @@ export default function EditCompanyPage() {
         setIsError(false);
 
         const [compRes, superRes] = await Promise.all([
-          api.get(`/v1/school/companies/${id}`),
-          api.get("/v1/company/supervisors", { params: { company_id: id } })
+          companyService.getSchoolCompanyById(id),
+          companyService.getSupervisors({ params: { company_id: id } })
         ]);
 
         if (!isMounted) return;
@@ -194,7 +194,7 @@ export default function EditCompanyPage() {
         partnership_status: partnershipStatus
       };
 
-      await api.put(`/v1/school/companies/${id}`, companyPayload);
+      await companyService.updateSchoolCompany(id, companyPayload as any);
 
       if (selectedUserId) {
         const supervisorPayload = {
@@ -204,13 +204,13 @@ export default function EditCompanyPage() {
         };
 
         if (supervisorRecordId) {
-          await api.put(`/v1/company/supervisors/${supervisorRecordId}`, supervisorPayload);
+          await companyService.updateSupervisor(supervisorRecordId, supervisorPayload);
         } else {
-          await api.post("/v1/company/supervisors", supervisorPayload);
+          await companyService.createSupervisor(supervisorPayload);
         }
       } else {
         if (supervisorRecordId) {
-          await api.delete(`/v1/company/supervisors/${supervisorRecordId}`);
+          await companyService.deleteSupervisor(supervisorRecordId);
         }
       }
 
@@ -235,10 +235,10 @@ export default function EditCompanyPage() {
       setIsCreatingUser(true);
       let rolesData = [];
       try {
-        const rolesRes = await api.get("/v1/system/assignable-roles");
+        const rolesRes = await userService.getAssignableRoles();
         rolesData = rolesRes.data?.data || rolesRes.data || [];
       } catch (e) {
-        const fallbackRes = await api.get("/v1/system/roles");
+        const fallbackRes = await userService.getRoles();
         rolesData = fallbackRes.data?.data || fallbackRes.data || [];
       }
       const targetRole = rolesData.find((r: Role) => r.name === "Admin Perusahaan" || (r as RoleAdmin).role_type === "company");
@@ -255,7 +255,7 @@ export default function EditCompanyPage() {
         company_id: id
       };
 
-      const userRes = await api.post("/v1/system/users", userPayload);
+      const userRes = await userService.createUser(userPayload);
       const createdUser = userRes.data?.data || userRes.data;
 
       // Reset form and close modal

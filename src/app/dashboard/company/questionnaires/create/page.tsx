@@ -4,7 +4,7 @@ import React, { useRef, useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { api } from "@/lib/api";
+import { questionnaireService, companyService } from "@/services";
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -58,9 +58,9 @@ export default function CreateCompanyQuestionnairePage() {
 
     const fetchCompanies = async () => {
       try {
-        const res = await api.get("/v1/school/companies", { params: { per_page: 10 } });
+        const res = await companyService.getSchoolCompanies({ per_page: 10 });
         if (isMounted) {
-          setCompaniesList(res.data?.data?.data || res.data?.data || []);
+          setCompaniesList(res.data?.data || []);
         }
       } catch (err) {
         console.error(err);
@@ -187,7 +187,7 @@ export default function CreateCompanyQuestionnairePage() {
         }))
       };
 
-      await api.post("/v1/company/questionnaires", payload);
+      await questionnaireService.createQuestionnaire(payload);
       sessionStorage.setItem("alert_message_success", `Formulir kuesioner '${title.trim()}' berhasil dibuat.`);
       router.push("/dashboard/company/questionnaires");
     } catch (err: unknown) {

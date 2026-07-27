@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
@@ -116,10 +115,10 @@ export default function EditUserPage() {
         setMajors(majorsRes.data?.data || []);
 
         if (resolvedUser) {
-          setFullName(resolvedUser.full_name || "");
-          setUsername(resolvedUser.username || "");
-          setEmail(resolvedUser.email || "");
-          setPhone(resolvedUser.phone_number || "");
+          setFullName(resolvedUser.full_name ?? "");
+          setUsername(resolvedUser.username ?? "");
+          setEmail(resolvedUser.email ?? "");
+          setPhone(resolvedUser.phone_number ?? "");
           setIsActive(!!resolvedUser.is_active);
 
           if (resolvedUser.roles && roleList.length > 0) {
@@ -138,23 +137,23 @@ export default function EditUserPage() {
           // Populate profile details
           const profile = (resolvedUser as any).profile || {};
           if (profile.type === "Siswa") {
-            setNis(String(profile.nis || ""));
-            setClassId(String(profile.class_id || ""));
+            setNis(String(profile.nis ?? ""));
+            setClassId(String(profile.class_id ?? ""));
             setStudentStatus(String(profile.status || "Active"));
           } else if (profile.type === "Guru") {
-            setNip(String(profile.nip || ""));
+            setNip(String(profile.nip ?? ""));
           } else if (profile.type === "Mitra Perusahaan") {
             setCompanyId(profile.company_id ? String(profile.company_id) : "");
-            setPosition(String(profile.position || ""));
+            setPosition(String(profile.position ?? ""));
           } else if (profile.type === "Orang Tua/Wali") {
             setGuardianRelationship(String(profile.relationship || "Orang Tua/Wali"));
-            setGuardianAddress(String(profile.address || ""));
+            setGuardianAddress(String(profile.address ?? ""));
           }
 
           // Fetch student/guardian profile search based on username
           const [studentSearchRes, guardianSearchRes] = await Promise.all([
-            api.get("/v1/school/students", { params: { search: resolvedUser.username, per_page: 10 } }),
-            api.get("/v1/school/guardians", { params: { search: resolvedUser.username, per_page: 10 } })
+            academicService.getStudents({ search: resolvedUser.username, per_page: 10 }),
+            academicService.getGuardians({ search: resolvedUser.username, per_page: 10 })
           ]);
 
           if (isMounted) {
@@ -191,9 +190,9 @@ export default function EditUserPage() {
     let isMounted = true;
     const fetchBranches = async () => {
       try {
-        const res = await api.get("/v1/company/branches", { params: { company_id: companyId, per_page: 100 } });
+        const res = await companyService.getBranches({ company_id: companyId, per_page: 100 });
         if (isMounted) {
-          setCompanyBranchesList(res.data?.data?.data || res.data?.data || res.data || []);
+          setCompanyBranchesList(res.data?.data || res.data || []);
         }
       } catch (err) {
         console.error("Gagal memuat cabang perusahaan:", err);
@@ -261,7 +260,9 @@ export default function EditUserPage() {
           status: studentStatus
         };
         if (password) (payload as Record<string, unknown>).password = password;
-        await api.put(`/v1/school/students/${studentProfileId}`, payload);
+        if (studentProfileId) {
+          await academicService.updateStudent(studentProfileId as number | string, payload);
+        }
       } else if (isOrangTua && guardianProfileId) {
         // Update Guardian API
         const payload = {
@@ -272,7 +273,9 @@ export default function EditUserPage() {
           address: guardianAddress || null
         };
         if (password) (payload as Record<string, unknown>).password = password;
-        await api.put(`/v1/school/guardians/${guardianProfileId}`, payload);
+        if (guardianProfileId) {
+          await academicService.updateGuardian(guardianProfileId as number | string, payload);
+        }
       } else {
         // Update Generic User API
         const payload: Record<string, unknown> = {

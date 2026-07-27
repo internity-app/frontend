@@ -4,7 +4,6 @@ import React, { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { api } from "@/lib/api";
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -14,6 +13,7 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { Plus, Trash2, FileText, ListPlus, Loader2 } from "lucide-react";
+import { feedbackService } from "@/services";
 
 interface QuestionInput {
   question_text: string;
@@ -55,7 +55,7 @@ export default function EditSchoolFeedbackPage() {
   const fetchFeedback = async () => {
     try {
       setIsLoadingData(true);
-      const res = await api.get(`/v1/school/feedbacks/${id}`);
+      const res = await feedbackService.getSchoolFeedbackById(id);
       const data = res.data?.data || res.data;
       setTitle(data.title ?? "");
       setTargetRole(data.target_role || "Student");
@@ -155,7 +155,7 @@ export default function EditSchoolFeedbackPage() {
         is_required: q.is_required,
       }));
 
-      await api.put(`/v1/school/feedbacks/${id}`, {
+      await feedbackService.updateSchoolFeedback(id, {
         title: title.trim(),
         target_role: targetRole,
         is_active: isActive,

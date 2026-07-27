@@ -1,42 +1,68 @@
 import { api } from "@/lib/api";
-import { Company, CompanyBranch, WorkSchedule, User, PaginatedMeta } from "@/types";
+import { Company, CompanyBranch, WorkSchedule, User, PaginatedMeta, CompanyQuestionnaire } from "@/types";
 
 export const companyService = {
+  // School Companies (school-side management)
   getCompanies: async (params?: Record<string, any>) => {
-    return await api.get<{ data: Company[]; meta?: PaginatedMeta }>("/v1/companies", { params });
+    return await api.get<{ data: Company[]; meta?: PaginatedMeta }>("/v1/school/companies", { params });
   },
 
-  getCompanyById: async (id: number | string) => {
-    return await api.get<{ data: Company }>(`/v1/companies/${id}`);
+  getSchoolCompanies: async (params?: Record<string, any>) => {
+    return await api.get<{ data: Company[]; meta?: PaginatedMeta }>("/v1/school/companies", { params });
   },
 
-  createCompany: async (data: Partial<Company>) => {
-    return await api.post("/v1/companies", data);
+  getSchoolCompanyById: async (id: number | string) => {
+    return await api.get<{ data: Company }>(`/v1/school/companies/${id}`);
   },
 
-  updateCompany: async (id: number | string, data: Partial<Company>) => {
-    return await api.put(`/v1/companies/${id}`, data);
+  createSchoolCompany: async (data: Partial<Company>) => {
+    return await api.post("/v1/school/companies", data);
   },
 
-  deleteCompany: async (id: number | string) => {
-    return await api.delete(`/v1/companies/${id}`);
+  updateSchoolCompany: async (id: number | string, data: Partial<Company>) => {
+    return await api.put(`/v1/school/companies/${id}`, data);
   },
 
-  // Company Branches
+  deleteSchoolCompany: async (id: number | string) => {
+    return await api.delete(`/v1/school/companies/${id}`);
+  },
+
+  // Company Branches (company-side)
   getBranches: async (params?: Record<string, any>) => {
-    return await api.get<{ data: CompanyBranch[]; meta?: PaginatedMeta }>("/v1/company-branches", { params });
+    return await api.get<{ data: CompanyBranch[]; meta?: PaginatedMeta }>("/v1/company/branches", { params });
+  },
+
+  getBranchById: async (id: number | string) => {
+    return await api.get<{ data: CompanyBranch }>(`/v1/company/branches/${id}`);
   },
 
   createBranch: async (data: Partial<CompanyBranch>) => {
-    return await api.post("/v1/company-branches", data);
+    return await api.post("/v1/company/branches", data);
   },
 
   updateBranch: async (id: number | string, data: Partial<CompanyBranch>) => {
-    return await api.put(`/v1/company-branches/${id}`, data);
+    return await api.put(`/v1/company/branches/${id}`, data);
   },
 
   deleteBranch: async (id: number | string) => {
-    return await api.delete(`/v1/company-branches/${id}`);
+    return await api.delete(`/v1/company/branches/${id}`);
+  },
+
+  // Company Supervisors
+  getSupervisors: async (params?: Record<string, any>) => {
+    return await api.get("/v1/company/supervisors", { params });
+  },
+
+  createSupervisor: async (data: Record<string, any>) => {
+    return await api.post("/v1/company/supervisors", data);
+  },
+
+  updateSupervisor: async (id: number | string, data: Record<string, any>) => {
+    return await api.put(`/v1/company/supervisors/${id}`, data);
+  },
+
+  deleteSupervisor: async (id: number | string) => {
+    return await api.delete(`/v1/company/supervisors/${id}`);
   },
 
   // Staffs & Mentors
@@ -71,6 +97,37 @@ export const companyService = {
 
   deleteShift: async (id: number | string) => {
     return await api.delete(`/v1/company/shifts/${id}`);
+  },
+
+  // Work Schedules (detailed)
+  getWorkSchedules: async (params?: Record<string, any>) => {
+    return await api.get("/v1/company/work-schedules", { params });
+  },
+
+  // Branch Calendar Overrides
+  getBranchCalendarOverrides: async (params?: Record<string, any>) => {
+    return await api.get("/v1/company/branch-calendar-overrides", { params });
+  },
+
+  // Questionnaires
+  getQuestionnaires: async (params?: Record<string, unknown>) => {
+    return await api.get<{ data: CompanyQuestionnaire[]; meta?: PaginatedMeta }>("/v1/company/questionnaires", { params });
+  },
+
+  getQuestionnaireById: async (id: number | string) => {
+    return await api.get<{ data: CompanyQuestionnaire }>(`/v1/company/questionnaires/${id}`);
+  },
+
+  createQuestionnaire: async (data: Record<string, unknown>) => {
+    return await api.post("/v1/company/questionnaires", data);
+  },
+
+  updateQuestionnaire: async (id: number | string, data: Record<string, unknown>) => {
+    return await api.put(`/v1/company/questionnaires/${id}`, data);
+  },
+
+  deleteQuestionnaire: async (id: number | string) => {
+    return await api.delete(`/v1/company/questionnaires/${id}`);
   },
 
   // Profile

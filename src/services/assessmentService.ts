@@ -80,7 +80,11 @@ export const assessmentService = {
   },
 
   // Grade Summary
+  exportAssessmentsReport: async (params?: Record<string, unknown>) => {
+    return await api.get("/v1/school/reports/assessments/export", { params });
+  },
+
   getGradeSummary: async (params?: Record<string, unknown>) => {
-    return await api.get("/v1/school/reports/assessments/export", { params, responseType: "blob" });
+    return await api.get("/v1/school/reports/assessments", { params });
   },
 };

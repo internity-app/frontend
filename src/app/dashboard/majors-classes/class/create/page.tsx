@@ -225,8 +225,6 @@ export default function CreateClassPage() {
             onChange={(e) => setLevel(e.target.value)}
             options={[
               { value: "", label: "-- Pilih Tingkat --" },
-              { value: "10", label: "Kelas 10 (Sepuluh)" },
-              { value: "11", label: "Kelas 11 (Sebelas)" },
               { value: "12", label: "Kelas 12 (Dua Belas)" },
               { value: "13", label: "Kelas 13 (Tiga Belas - 4 Tahun)" },
             ]}

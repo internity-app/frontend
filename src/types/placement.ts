@@ -25,6 +25,10 @@ export interface InternshipPlacement {
   assessment_template?: AssessmentTemplate | null;
   school_assessment_template_id?: number | null;
   company_assessment_template?: AssessmentTemplate | null;
+  school_assessments?: Array<{ id?: number; total_score?: number; [key: string]: unknown }>;
+  company_assessments?: Array<{ id?: number; total_score?: number; [key: string]: unknown }>;
+  school_score?: number | null;
+  company_score?: number | null;
 }
 
 export type Placement = InternshipPlacement;

@@ -23,6 +23,10 @@ export const attendanceService = {
   },
 
   getAttendanceReport: async (params?: Record<string, any>) => {
-    return await api.get("/v1/school/reports/attendance/export", { params, responseType: "blob" });
+    return await api.get<{ data: any[]; meta?: PaginatedMeta }>("/v1/school/reports/attendances", { params });
+  },
+
+  exportAttendanceReport: async (params?: Record<string, any>) => {
+    return await api.get("/v1/school/reports/attendance/export", { params });
   },
 };

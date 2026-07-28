@@ -1,6 +1,6 @@
 # Dokumentasi Teknis Portal Web Internity (Frontend Next.js 16)
 
-Dokumen ini mendefinisikan panduan arsitektur komprehensif, standar gaya pengkodean, sistem keamanan RBAC 3-Lapis (`hasRole`, `hasPermission`, `hasRoleType`), arsitektur komponen UI modular, spesifikasi teknis API rinci (HTTP Method, Endpoint Path, Handler Service, Parameter Query/Params, Request Body Payload, Validasi, serta Hak Akses Permission), **ALUR KERJA & SUB-KOMPONEN MODULAR**, serta **PANDUAN PENGEMBANG, STATE MANAGEMENT & PENANGANAN ERROR** untuk **29 modul utama** yang **100% Selesai & Terverifikasi (Done & Clear)** pada aplikasi web **Internity - Jurnal PKL**.
+Dokumen ini mendefinisikan panduan arsitektur komprehensif, standar gaya pengkodean, sistem keamanan RBAC 3-Lapis (`hasRole`, `hasPermission`, `hasRoleType`), arsitektur komponen UI modular, spesifikasi teknis API rinci (HTTP Method, Endpoint Path, Handler Service, Parameter Query/Params, Request Body Payload, Validasi, serta Hak Akses Permission), **ALUR KERJA & SUB-KOMPONEN MODULAR**, serta **PANDUAN PENGEMBANG, STATE MANAGEMENT & PENANGANAN ERROR** untuk **31 modul utama** yang **100% Selesai & Terverifikasi (Done & Clear)** pada aplikasi web **Internity - Jurnal PKL**.
 
 Semua pengembang, AI agent, atau kontributor proyek **wajib mematuhi arsitektur, standar tipe data (Type-Safety), dan konvensi modul ini secara 100%**.
 
@@ -55,6 +55,8 @@ frontend-jurnalpkl/
 │   │   │   │   └── journal/       # Rekap Jurnal Harian Siswa (/dashboard/reports/journal)
 │   │   │   ├── assessments/
 │   │   │   │   └── defense/       # Penilaian Sidang & Ujian Laporan PKL (/dashboard/assessments/defense)
+│   │   │   ├── grade-summary/     # Rekapitulasi Nilai Akhir PKL (/dashboard/grade-summary)
+│   │   │   ├── graduation/        # Kelulusan & Pengarsipan Alumni (/dashboard/graduation)
 │   │   │   └── audit-logs/        # Pemantauan Jejak & Log Aktivitas Sistem (/dashboard/audit-logs)
 ```
 
@@ -140,9 +142,32 @@ Pemisahan tanggung jawab (*Separation of Concerns*):
 1. **`page.tsx`**: Mengelola state pencarian (`searchTerm`), paginasi (`currentPage`, `perPage`), modal dialog, pemanggilan service API, dan merender `<TablePagination>`.
 2. **`_components/XxxTableComponent.tsx`**: Merender markup `<Table>`, `<TableHeader>`, `<TableBody>`, ikon kustom, badge status, dan mengeksekusi callback handler (`onEdit`, `onDelete`, `onDetail`, `onValidate`).
 
+### C. Spesifikasi Pemetaan Endpoint Lookup & Options Dropdown Seluruh Sistem
+
+Berikut adalah daftar lengkap seluruh API Endpoint yang digunakan khusus untuk mengisi komponen `<Select>`, `<AsyncSelect>`, pilihan filter, dan opsi form modal pada seluruh 31 modul:
+
+| No | Nama Opsi Dropdown / Lookup | API Endpoint Path | Service Handler | Digunakan Pada Modul & Komponen Input |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | **Roles yang Dapat Ditugaskan** | `GET /v1/system/assignable-roles` | `userService.getAssignableRoles` | Modul 04 (`/dashboard/users`) - Dropdown Role Akun User |
+| 2 | **Daftar Checkbox Permission** | `GET /v1/system/permissions` | `userService.getPermissions` | Modul 05 (`/dashboard/rbac`) - Matriks Permission Form Role |
+| 3 | **Tahun Ajaran Master** | `GET /v1/school/academic-years?per_page=50` | `academicService.getAcademicYears` | Modul 06 (`academic-years`), Modul 25 (`placements`), Filter Laporan |
+| 4 | **Gelombang Periode PKL** | `GET /v1/school/internship-periods?per_page=50` | `academicService.getInternshipPeriods` | Modul 06 (`academic-years`), Modul 25 (`placements`), Filter Laporan |
+| 5 | **Master Jurusan Sekolah** | `GET /v1/school/majors?per_page=50` | `academicService.getMajors` | Modul 07 (`majors-classes`), Modul 29, 30, 31 (Filter Jurusan) |
+| 6 | **Master Kelas Sekolah** | `GET /v1/school/classes?per_page=50` | `academicService.getClasses` | Modul 07 (`majors-classes`), Modul 29, 30, 31 (Filter Kelas) |
+| 7 | **Guru Pembimbing & Wali Kelas** | `GET /v1/school/supervisors` | `academicService.getSupervisors` | Modul 07 (`classes`), Modul 25 (`placements`), Filter Pembimbing |
+| 8 | **Siswa Magang Sekolah** | `GET /v1/school/students?per_page=50` | `academicService.getStudents` | Modul 25 (`placements`) - Dropdown Siswa PKL |
+| 9 | **Perusahaan Mitra DUDI** | `GET /v1/school/companies?per_page=50` | `companyService.getCompanies` | Modul 08, 14, 25, 29, 30, 31 - Dropdown & Filter DUDI |
+| 10 | **Cabang Perusahaan DUDI** | `GET /v1/company/branches` | `companyService.getBranches` | Modul 11 (`shifts`), Modul 12 (`staffs`), Modul 14 (`allocations`) |
+| 11 | **Shift / Jadwal Kerja Cabang** | `GET /v1/company/work-schedules` | `companyService.getShifts` | Modul 14 (`allocations`) - Dropdown Shift Kerja Siswa |
+| 12 | **Pembimbing Lapangan DUDI** | `GET /v1/company/supervisors` | `companyService.getStaffs` | Modul 14 (`allocations`), Modul 17 (`company-assessments`) |
+| 13 | **Template Evaluasi Industri** | `GET /v1/company/assessment-templates?per_page=50` | `assessmentService.getCompanyTemplates` | Modul 17 (`company-assessments`) - Dropdown Rubrik Penilaian DUDI |
+| 14 | **Template Rubrik Sidang Sekolah** | `GET /v1/school/assessment-templates?per_page=50` | `assessmentService.getSchoolTemplates` | Modul 21 & 22 (`defense`), Modul 25 (`placements`) - Rubrik Sidang |
+| 15 | **Siswa Magang Aktif DUDI** | `GET /v1/school/internship-placements?status=Active` | `placementService.getPlacements` | Modul 14, 17, 19, 20, 23, 31 - Dropdown Penempatan Siswa |
+| 16 | **Status & Kategori Pilihan** | Static Constants (`src/constants/`) | `statusLabels`, `categoryLabels` | Dropdown Filter Status & Kategori Presensi/Jurnal/Pembinaan |
+
 ---
 
-## 5. Spesifikasi Teknis, Alur Kerja, & Panduan Pengembang 29 Modul Terverifikasi
+## 5. Spesifikasi Teknis, Alur Kerja, & Panduan Pengembang 31 Modul Terverifikasi
 
 ---
 
@@ -582,18 +607,19 @@ Pemisahan tanggung jawab (*Separation of Concerns*):
 | HTTP Method | API Endpoint Path | Handler Service | Query Params / Payload Body | Validasi & Otorisasi | Fungsi Utama |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `GET` | `/v1/school/internship-placements` | `placementService.getPlacements` | `?page={N}&per_page={N}&status=Active&search={S}` | `industry-assessments:read` \| RoleType `company` | Memuat daftar siswa magang aktif untuk dinilai |
-| `GET` | `/v1/company/assessment-templates` | `assessmentService.getCompanyTemplates` | `?page=1&per_page=50` | `company-assessment-templates:read` | Memuat daftar template rubrik penilaian industri |
+| `GET` | `/v1/company/assessment-templates` | `assessmentService.getCompanyTemplates` | `?search={S}&per_page=10` | `company-assessment-templates:read` | Memuat daftar template rubrik penilaian industri via pencarian interaktif `<AsyncSelect>` |
 | `GET` | `/v1/company/assessments` | `assessmentService.getCompanyAssessments` | None | `industry-assessments:read` | Memuat riwayat nilai industri yang telah di-input |
 | `GET` | `/v1/company/assessments/{id}` | `assessmentService.getCompanyAssessmentById` | `id: number` | `industry-assessments:read` | Memuat rincian skor per kriteria aspek |
 | `POST` | `/v1/company/assessments` | `assessmentService.createCompanyAssessment` | `{ internship_placement_id, company_assessment_template_id, scores: [{ template_item_id, score }] }` | Score 0-100 per kriteria, template terisi | Menyimpan input nilai evaluasi industri siswa |
 
 #### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
 1. **Seleksi Siswa & Rubrik Penilaian**:
-   - Pembimbing Industri memilih siswa magang aktif, memuat template rubrik industri, lalu mengisi skor per aspek kriteria.
+   - Pembimbing Industri memilih siswa magang aktif, memilih template rubrik industri via `<AsyncSelect>`, lalu mengisi skor per aspek kriteria.
 2. **Sub-Komponen Form Scoring Modal**:
-   - Modal interaktif menampilkan daftar kriteria dengan input angka (0-100).
+   - Modal interaktif menampilkan daftar kriteria aspek penilaian berdasarkan template terpilih dengan input angka (0-100).
 
 #### C. Panduan Pengembang, State Management & Penanganan Error
+- **AsyncSelect Selector**: Menggunakan komponen `<AsyncSelect>` untuk pencarian interaktif template rubrik evaluasi industri.
 - **Validation**: Seluruh kriteria aspek wajib diisi skornya sebelum submit.
 
 ---
@@ -640,17 +666,26 @@ Pemisahan tanggung jawab (*Separation of Concerns*):
 #### A. Integrasi API Endpoints
 | HTTP Method | API Endpoint Path | Handler Service | Query Params / Payload Body | Validasi & Otorisasi | Fungsi Utama |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/v1/school/certificates` | `certificateService.getSchoolCertificates` | `?page={N}&per_page={N}&search={S}&status={ST}` | `certificates:read` | Memuat daftar sertifikat sekolah terbitan sistem |
-| `POST` | `/v1/school/certificates/generate` | `certificateService.generateCertificate` | `{ placement_id: number, action?: 'sign' \| 'delete' }` | `placement_id` valid & belum pernah dibuat | Meng-generate draf sertifikat, menandatangani digital, atau membatal secara permanen |
+| `GET` | `/v1/school/certificates` | `certificateService.getSchoolCertificates` | `?page={N}&per_page={N}&internship_placement_id={PID}&status=draft\|active&search={S}` | `certificates:read` | Memuat daftar sertifikat digital sekolah berpaginasi (filter status `draft`/`active`, ID penempatan, dan pencarian nama siswa/nomor sertifikat) |
+| `POST` | `/v1/school/certificates/generate` | `certificateService.generateCertificate` | `{ placement_id: number }` | `certificates:create` \| `alumni-archive:update` | **Generasi Draf Sertifikat Baru**: Menghitung akumulasi nilai akhir, menentukan predikat, dan menerbitkan draf sertifikat digital sekolah bernomor unik (`CERT-SCH/...`) dengan status awal **`draft`** |
+| `GET` | `/v1/school/certificates/{id}` | `certificateService.downloadCertificate` | `id: number` | `certificates:read` | Memuat rincian detail sertifikat sekolah atau mengunduh berkas fisik PDF sertifikat |
+| `POST` | `/v1/school/certificates/{id}/sign` | `certificateService.generateCertificate` | `{ placement_id, action: 'sign' }` \| Path `/sign` | `certificates:update` \| `alumni-archive:update` | **Penandatanganan Digital (Digital Signature)**: Kepala Sekolah menandatangani draf sertifikat secara digital berbasis berkas tanda tangan master (`signature_file_id`), mengubah status draf dari **`draft`** menjadi **`active`** (Resmi & Sah) |
+| `DELETE` | `/v1/school/certificates/{id}` | `certificateService.deleteCertificate` | `id: number` | `certificates:delete` | **Penghapusan / Pembatalan Draf**: Menghapus atau membatalkan draf sertifikat sekolah yang belum ditandatangani secara permanen |
+| `GET` | `/v1/certificates/verify/{certificateNumber}` | Public Verification Route | `certificateNumber: string` (via URL path) | Public (Tanpa Auth) | **Verifikasi Keabsahan Sertifikat (QR Verification)**: Memeriksa dan memvalidasi keaslian sertifikat digital secara publik berdasar nomor unik sertifikat / scan QR Code |
 
 #### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
-1. **Generasi & Tanda Tangan Digital**:
-   - Memakai `<SchoolCertificatesTableComponent>` untuk merender status sertifikat sekolah.
-2. **Persetujuan Kepala Sekolah**:
-   - Kepala sekolah melakukan tanda tangan digital instan (`action: "sign"`).
+1. **Generasi & Pemantauan Draf Sertifikat**:
+   - Memakai `<SchoolCertificatesTableComponent>` untuk merender daftar sertifikat sekolah beserta status draf (`draft`) atau terverifikasi (`active`).
+   - Tombol **Generate Draf Sertifikat** diklik untuk menerbitkan draf berkas bagi siswa yang telah menyelesaikan masa PKL.
+2. **Proses Penandatanganan Digital (Kepala Sekolah)**:
+   - Kepala sekolah meninjau rincian nilai akhir dan predikat siswa.
+   - Kepala sekolah melakukan tanda tangan digital instan (`action: "sign"`). Sistem memvalidasi keberadaan `signature_file_id` master, lalu mengubah status sertifikat menjadi **`active`** (resmi & sah).
+3. **Verifikasi Publik via QR Code**:
+   - Sertifikat digital dilengkapi QR Code terenkripsi yang dapat dipindai oleh publik / perusahaan penerima kerja untuk memverifikasi keabsahan dokumen via `/v1/certificates/verify/{certificateNumber}`.
 
 #### C. Panduan Pengembang, State Management & Penanganan Error
-- **Master Signature Guard**: Memastikan `signature_file_id` Kepala Sekolah sudah diunggah sebelum proses tanda tangan.
+- **Master Signature Guard**: Memastikan `signature_file_id` Kepala Sekolah sudah diunggah di Pengaturan Profil sebelum proses tanda tangan digital dilakukan.
+- **Handling Exception**: Jika Tanda Tangan Master belum ada, sistem menghentikan aksi dan menampilkan notifikasi `toast.error("Tanda tangan master Kepala Sekolah belum diunggah.")`.
 
 ---
 
@@ -699,8 +734,8 @@ Pemisahan tanggung jawab (*Separation of Concerns*):
 #### A. Integrasi API Endpoints
 | HTTP Method | API Endpoint Path | Handler Service | Query Params / Payload Body | Validasi & Otorisasi | Fungsi Utama |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/v1/company/reports/weekly-approvals` | `journalService.getWeeklyValidationList` | `?page={N}&per_page={N}&class_id={C}&major_id={M}&company_status={CS}` | `weekly-approvals:read` \| RoleType `company` | Memuat daftar ringkasan laporan mingguan siswa |
-| `POST` | `/v1/company/reports/weekly-approvals/{id}/verify` | `journalService.validateWeeklyReport` | `{ company_status: 'Approved' \| 'Rejected', company_notes?: string }` | company_status valid | Menyetujui/menolak berkas laporan mingguan siswa |
+| `GET` | `/v1/student/weekly-approvals` | `journalService.getWeeklyValidationList` | `?page={N}&per_page={N}&class_id={C}&major_id={M}&company_status={CS}` | `weekly-approvals:read` \| RoleType `company` | Memuat daftar ringkasan laporan mingguan siswa |
+| `POST` | `/v1/student/weekly-approvals/{id}/sign` | `journalService.validateWeeklyReport` | `{ company_status: 'Approved' \| 'Rejected', company_notes?: string }` | company_status valid | Menyetujui/menolak berkas laporan mingguan siswa |
 
 #### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
 1. **Approval Lap Mingguan**:
@@ -766,6 +801,54 @@ Pemisahan tanggung jawab (*Separation of Concerns*):
 
 #### C. Panduan Pengembang, State Management & Penanganan Error
 - **Sub-Komponen Table**: `JournalReportTableComponent.tsx` disajikan dengan interface strictly-typed `JournalReportItem`.
+- **Paginasi Terpusat**: Terintegrasi dengan hook `usePagination()`, `DEFAULT_PAGE_SIZE`, dan `<TablePagination onPerPageChange={setPerPage}>`.
+
+---
+
+### 30. Modul Rekapitulasi Nilai Akhir PKL (`/dashboard/grade-summary`)
+
+#### A. Integrasi API Endpoints
+| HTTP Method | API Endpoint Path | Handler Service | Query Params / Payload Body | Validasi & Otorisasi | Fungsi Utama |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/v1/school/placements` | `placementService.getPlacements` | `?page={N}&per_page={N}&major_id={M}&class_id={C}&search={S}` | `final-scores:read` | Memuat data penempatan siswa beserta `school_assessments` (Nilai Ujian Sidang) dan `company_assessments` (Nilai Pembimbing DUDI) untuk kalkulasi Nilai Akhir & Predikat |
+| `GET` | `/v1/school/reports/assessments/export` | `assessmentService.exportAssessmentsReport` | `?format=excel\|pdf&major_id={M}&class_id={C}&search={S}` | `final-scores:export` | Memicu background job ekspor rekapitulasi nilai akhir (HTTP 202 Accepted) lalu diproses via Polling Helper `handleAsyncExport` (`GET /v1/system/exports/{batchId}`) |
+
+#### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
+1. **Pemuatan Rekapitulasi Nilai Akhir**:
+   - Memakai `<GradeSummaryTableComponent>` dari folder `_components/` untuk merender tabel rekapitulasi *Nama Siswa*, *Perusahaan PKL*, *Nilai Industri (DUDI)*, *Nilai Sekolah (Guru)*, *Nilai Akhir (Kombinasi)*, dan *Badge Predikat Kelulusan*.
+2. **Filtering & Ekspor Berkas Async**:
+   - Menyediakan filter Jurusan, Kelas, dan Pencarian Siswa.
+   - Tombol **Ekspor Excel** dan **Ekspor PDF** terlindungi `canExport` menggunakan helper `handleAsyncExport()` untuk menangani ekspor background job Laravel (HTTP 202) secara mulus.
+
+#### C. Panduan Pengembang, State Management & Penanganan Error
+- **Sub-Komponen Table**: `GradeSummaryTableComponent.tsx` disajikan dengan interface strictly-typed `GradeSummaryItem`.
+- **Paginasi Terpusat**: Terintegrasi dengan hook `usePagination()`, `DEFAULT_PAGE_SIZE`, dan `<TablePagination onPerPageChange={setPerPage}>`.
+
+---
+
+### 31. Modul Kelulusan & Pengarsipan Alumni (`/dashboard/graduation`)
+
+#### A. Integrasi API Endpoints
+| HTTP Method | API Endpoint Path | Handler Service | Query Params / Payload Body | Validasi & Otorisasi | Fungsi Utama |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/v1/school/placements` | `placementService.getPlacements` | `?page={N}&per_page={N}&status=Active\|Completed&search={S}` | `alumni-archive:read` | Memuat daftar penempatan magang siswa yang menunggu kelulusan (`Active`) atau telah diarsipkan (`Completed`) |
+| `GET` | `/v1/school/certificates` | `certificateService.getSchoolCertificates` | `?internship_placement_id={PID}&per_page=1` | `alumni-archive:read` | **Targeted Cert Query**: Memuat detail sertifikat digital spesifik milik siswa yang terpilih untuk verifikasi status penandatanganan Kepala Sekolah (`active`/`signed`) |
+| `POST` | `/v1/school/certificates/generate` | `certificateService.generateCertificate` | `{ placement_id: number }` | `certificates:create` \| `alumni-archive:update` | Membuat draf sertifikat digital sekolah jika siswa belum memiliki sertifikat |
+| `PUT` | `/v1/school/placements/{id}` | `placementService.updatePlacement` | `{ action: "finalize" }` | `alumni-archive:update` | Memfinalisasi kelulusan PKL siswa: mengubah status penempatan menjadi `Completed`, menonaktifkan akun pengguna, mencabut sesi token login, dan mengunci data arsip secara permanen |
+
+#### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
+1. **Daftar Penempatan & Kelulusan**:
+   - Memakai `<GraduationTableComponent>` dari folder `_components/` untuk merender daftar penempatan siswa magang beserta status PKL.
+2. **Panel Tinjauan Kelayakan Kelulusan Terarah**:
+   - Ketika siswa diklik, sistem memanggil `certificateService.getSchoolCertificates({ internship_placement_id: selectedPlacement.id, per_page: 1 })` secara presisi untuk memverifikasi keabsahan TTD Kepala Sekolah (`status === "active"`).
+   - Menyediakan tombol **Generate Sertifikat** jika draf sertifikat belum tersedia.
+3. **Finalisasi & Pengarsipan Alumni**:
+   - Pengguna menekan tombol **Luluskan Siswa Sekarang** (terlindungi `canUpdate` dan modal konfirmasi `useAlertModal`).
+   - Sistem mengirim payload `{ action: "finalize" }` ke backend, menonaktifkan akun siswa, dan mengubah status penempatan menjadi terkunci (`Completed`).
+
+#### C. Panduan Pengembang, State Management & Penanganan Error
+- **Targeted Precision Query**: Memeriksa kelulusan sertifikat secara terarah per ID penempatan siswa, menghindari masalah data terpotong akibat paginasi massal.
+- **Sub-Komponen Table**: `GraduationTableComponent.tsx` disajikan secara modular dengan pengaksesan data yang aman dari `any` type.
 - **Paginasi Terpusat**: Terintegrasi dengan hook `usePagination()`, `DEFAULT_PAGE_SIZE`, dan `<TablePagination onPerPageChange={setPerPage}>`.
 
 ---

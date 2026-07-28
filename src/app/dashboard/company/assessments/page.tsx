@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
+import AsyncSelect from "@/components/ui/AsyncSelect";
 import Input from "@/components/ui/Input";
 import Badge from "@/components/ui/Badge";
 import Modal from "@/components/ui/Modal";
@@ -88,6 +89,17 @@ export default function CompanyAssessmentsPage() {
     fetchPlacements();
   }, [currentPage, perPage, debouncedSearch, authLoading, canRead]);
 
+  // Async option fetcher for Template Selector
+  const fetchTemplateOptions = useCallback(async (query: string) => {
+    const res = await assessmentService.getCompanyTemplates({ search: query, per_page: 10 });
+    const list = res.data?.data || [];
+    return list.map((t: AssessmentTemplate) => ({
+      value: String(t.id),
+      label: `${t.name} (${t.items?.length || 0} Aspek Kriteria)`,
+      raw: t as unknown as Record<string, unknown>
+    }));
+  }, []);
+
   // 2. Fetch Templates
   const fetchTemplates = async () => {
     if (authLoading || !canRead) return;
@@ -95,7 +107,7 @@ export default function CompanyAssessmentsPage() {
       setIsLoadingTemplates(true);
       const params: Record<string, unknown> = {
         page: 1,
-        per_page: 50
+        per_page: DEFAULT_PAGE_SIZE
       };
       const res = await assessmentService.getCompanyTemplates(params);
       setTemplatesList(res.data?.data || []);
@@ -384,21 +396,23 @@ export default function CompanyAssessmentsPage() {
         <form onSubmit={handleSubmitScore} className="space-y-5">
           {/* Section 1: Template Selection Dropdown On-The-Fly */}
           <div className="p-4 rounded-lg bg-blue-50/60 border border-blue-100 space-y-2">
-            <Select
+            <AsyncSelect
               label="Pilih Standar Template PKL untuk Siswa ini *"
-              id="select_template"
+              placeholder="Ketik untuk mencari template rubrik..."
               value={selectedTemplateId}
-              onChange={(e) => {
-                setSelectedTemplateId(e.target.value);
+              initialLabel={selectedTemplate ? `${selectedTemplate.name} (${selectedTemplate.items?.length || 0} Aspek Kriteria)` : ""}
+              onChange={(val, opt) => {
+                setSelectedTemplateId(val);
+                if (opt?.raw) {
+                  const t = opt.raw as unknown as AssessmentTemplate;
+                  setTemplatesList((prev) => {
+                    if (prev.some((exist) => String(exist.id) === String(t.id))) return prev;
+                    return [...prev, t];
+                  });
+                }
                 setScoresMap({});
               }}
-              options={[
-                { value: "", label: "-- Pilih Template Kriteria Industri --" },
-                ...templatesList.map((t: AssessmentTemplate) => ({
-                  value: t.id.toString(),
-                  label: `${t.name} (${t.items?.length || 0} Aspek Kriteria)`
-                }))
-              ]}
+              fetchOptions={fetchTemplateOptions}
             />
             <p className="text-[11px] text-zinc-500">
               Template ini akan direkam langsung ke riwayat nilai evaluasi industri siswa.

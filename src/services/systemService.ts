@@ -71,6 +71,11 @@ export const systemService = {
     return await api.get("/v1/system/login-histories", { params });
   },
 
+  // Export Status Polling
+  getExportStatus: async (id: number | string) => {
+    return await api.get<{ data: { id: number; status: string; download_url: string | null; error_message?: string } }>(`/v1/system/exports/${id}`);
+  },
+
   // Calendar Info
   getCalendarInfo: async (params?: Record<string, any>) => {
     return await api.get("/v1/system/calendar-info", { params });

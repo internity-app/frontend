@@ -1,50 +1,34 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import SearchInput from "@/components/ui/SearchInput";
-import Badge from "@/components/ui/Badge";
 import AlertModal from "@/components/ui/AlertModal";
 import { useAlertModal } from "@/hooks/useAlertModal";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
+import { TablePagination } from "@/components/ui/Table";
 import { toast } from "@/lib/toast";
 import { GraduationTableComponent } from "./_components/GraduationTableComponent";
 import { InternshipPlacement, Certificate, PaginatedMeta } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
-import { usePagination, useModalState } from "@/hooks";
+import { usePagination, useModalState, useDebounce } from "@/hooks";
 import { 
-  Loader2, 
-  Award, 
   Archive, 
-  FileCheck2, 
   ShieldAlert, 
-  Search, 
-  AlertTriangle, 
   CheckCircle2, 
-  User, 
-  Building2, 
   Lock,
-  ChevronRight,
   GraduationCap,
   AlertCircle
 } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { placementService, certificateService } from "@/services";
+import { getErrorMessage } from "@/lib/utils";
 
 export default function KelulusanPage() {
-
-  const { user: currentUser, hasRole, hasPermission, isLoading: authLoading } = useAuth();
-
-
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  
-  const router = useRouter();
+  const { hasRole, hasPermission, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
 
   useEffect(() => {
@@ -52,18 +36,18 @@ export default function KelulusanPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const canRead = hasRole("Super Admin") || hasPermission("alumni-archive:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("alumni-archive:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("alumni-archive:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("alumni-archive:delete");
+  const isSuperAdmin = hasRole("Super Admin");
+  const canRead = isSuperAdmin || hasPermission("alumni-archive:read");
+  const canUpdate = isSuperAdmin || hasPermission("alumni-archive:update");
 
-  // Filters & State using custom usePagination hook
-  const { currentPage: page, perPage, setPaginationMeta, goToPage: setPage } = usePagination();
+  // Filters & Pagination hook
+  const { currentPage: page, perPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination();
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 400);
   const [statusFilter, setStatusFilter] = useState("Active"); 
 
-  // Selected placement for finalization review using custom useModalState hook
-  const { isOpen: isReviewOpen, selectedData: selectedPlacement, setSelectedData: setSelectedPlacement, openView: openReviewModal, closeModal: closeReviewModal } = useModalState<InternshipPlacement>();
+  // Selected placement hook
+  const { selectedData: selectedPlacement, setSelectedData: setSelectedPlacement } = useModalState<InternshipPlacement>();
 
   const [isGenerating, setIsGenerating] = useState(false);
   const [isFinalizePending, setIsFinalizePending] = useState(false);
@@ -71,37 +55,44 @@ export default function KelulusanPage() {
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
 
-  // ==========================================
-  //  MANUAL FETCHING STATE
-  // ==========================================
-  const [placementsRes, setPlacementsRes] = useState<{ data: InternshipPlacement[]; pagination: PaginatedMeta }>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE } });
+  // Placement and Certificate State
+  const [placementsRes, setPlacementsRes] = useState<{ data: InternshipPlacement[]; pagination: PaginatedMeta }>({ 
+    data: [], 
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE, from: 0, to: 0 } 
+  });
   const [isLoadingPlacements, setIsLoadingPlacements] = useState(true);
 
   const [certsRes, setCertsRes] = useState<{ data: Certificate[] }>({ data: [] });
   const [isLoadingCerts, setIsLoadingCerts] = useState(true);
 
-  // 1. Fetch Placements List
+  // Reset to page 1 on filter change
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch, statusFilter]);
+
+  // Fetch Placements List
   const fetchPlacements = async () => {
+    if (authLoading || !canRead) return;
     try {
       setIsLoadingPlacements(true);
       const params: Record<string, unknown> = {
         page,
-        per_page: DEFAULT_PAGE_SIZE,
+        per_page: perPage,
         status: statusFilter
       };
-      if (search.trim()) params.search = search.trim();
+      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
+
       const res = await placementService.getPlacements(params);
+      const fetchedData = res.data?.data || [];
+      const meta = res.data?.meta || { current_page: page, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
       setPlacementsRes({
-        data: res.data?.data || [],
-        pagination: {
-          current_page: res.data?.meta?.current_page || 1,
-          last_page: res.data?.meta?.last_page || 1,
-          per_page: res.data?.meta?.per_page || 10,
-          total: res.data?.meta?.total || 0,
-        }
+        data: fetchedData,
+        pagination: meta
       });
+      setPaginationMeta(meta);
     } catch (err) {
       console.error(err);
+      toast.error(getErrorMessage(err));
     } finally {
       setIsLoadingPlacements(false);
     }
@@ -109,48 +100,41 @@ export default function KelulusanPage() {
 
   useEffect(() => {
     fetchPlacements();
-  }, [page, search, statusFilter]);
+  }, [page, perPage, debouncedSearch, statusFilter, authLoading, canRead]);
 
-  const fetchCertificates = async () => {
+  // Fetch Certificate specifically for selected placement
+  const [matchedCertificate, setMatchedCertificate] = useState<Certificate | null>(null);
+  const [isLoadingCertDetail, setIsLoadingCertDetail] = useState(false);
+
+  const fetchSelectedCert = useCallback(async (placementId: number) => {
     try {
-      setIsLoadingCerts(true);
-      const res = await certificateService.getSchoolCertificates({ per_page: 10 });
-      setCertsRes({
-        data: res.data?.data || []
+      setIsLoadingCertDetail(true);
+      const res = await certificateService.getSchoolCertificates({
+        internship_placement_id: placementId,
+        per_page: 1,
       });
+      const list = res.data?.data || [];
+      setMatchedCertificate(list[0] || null);
     } catch (err) {
-      console.error("Gagal mengambil data sertifikat kelulusan:", err);
-      setCertsRes({ data: [] });
+      console.error("Gagal memuat sertifikat siswa terpilih:", err);
+      setMatchedCertificate(null);
     } finally {
-      setIsLoadingCerts(false);
+      setIsLoadingCertDetail(false);
     }
-  };
-
-  useEffect(() => {
-    fetchCertificates();
   }, []);
 
-  const placements = useMemo(() => {
-    return placementsRes?.data || [];
-  }, [placementsRes]);
+  useEffect(() => {
+    if (!selectedPlacement) {
+      setMatchedCertificate(null);
+      return;
+    }
+    fetchSelectedCert(selectedPlacement.id);
+  }, [selectedPlacement, fetchSelectedCert]);
 
-  const pagination = useMemo(() => {
-    return placementsRes?.pagination || { current_page: 1, last_page: 1, total: 0 };
-  }, [placementsRes]);
+  const placements = useMemo(() => placementsRes.data || [], [placementsRes]);
+  const pagination = useMemo(() => placementsRes.pagination || { current_page: 1, last_page: 1, total: 0, per_page: perPage }, [placementsRes, perPage]);
 
-  const certificates = useMemo(() => {
-    return certsRes?.data || [];
-  }, [certsRes]);
-
-  // Match certificate for selected placement
-  const matchedCertificate = useMemo(() => {
-    if (!selectedPlacement) return null;
-    return certificates.find(
-      (c: Certificate) => c.internship_placement_id === selectedPlacement.id || c.internship_placement?.id === selectedPlacement.id
-    ) || null;
-  }, [selectedPlacement, certificates]);
-
-  // Eligibility check: Certificate must exist and status must be active (signed by Kepsek)
+  // Eligibility check
   const isEligibleToFinalize = useMemo(() => {
     if (!selectedPlacement || !matchedCertificate) return false;
     return matchedCertificate.status === "active";
@@ -167,11 +151,11 @@ export default function KelulusanPage() {
       setSelectedPlacement(null);
       fetchPlacements();
     } catch (err: unknown) {
-      const axiosErr = err as { response?: { data?: { message?: string } }, message?: string };
-      toast.error(axiosErr.response?.data?.message || axiosErr.message || "Gagal memfinalisasi kelulusan.");
+      toast.error(getErrorMessage(err));
     } finally {
       isFinalizePendingRef.current = false;
       setIsFinalizePending(false);
+      closeAlert();
     }
   };
 
@@ -183,10 +167,10 @@ export default function KelulusanPage() {
         placement_id: selectedPlacement.id
       });
       toast.success("Draf sertifikat berhasil dibuat.");
-      fetchCertificates();
+      fetchSelectedCert(selectedPlacement.id);
     } catch (err: unknown) {
       console.error(err);
-      toast.error("Gagal membuat draf sertifikat.");
+      toast.error(getErrorMessage(err));
     } finally {
       setIsGenerating(false);
     }
@@ -256,70 +240,12 @@ export default function KelulusanPage() {
             <h2 className="text-base md:text-lg font-bold text-zinc-950">Daftar Penempatan Siswa</h2>
           </div>
 
-          {isLoadingPlacements || isLoadingCerts ? (
-            <div className="flex items-center justify-center py-12 text-zinc-500">
-              <Loader2 className="h-6 w-6 animate-spin mr-2" />
-              <span className="text-sm">Memuat data penempatan...</span>
-            </div>
-          ) : placements.length === 0 ? (
-            <div className="text-center py-12 text-zinc-500 text-sm md:text-base">
-              Tidak ada data penempatan aktif yang ditemukan.
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Siswa & NIS</TableHead>
-                    <TableHead>Periode & Tempat</TableHead>
-                    <TableHead>Sertifikat</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right"></TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {placements.map((p: InternshipPlacement) => {
-                    const cert = certificates.find((c: Certificate) => c.internship_placement_id === p.id || c.internship_placement?.id === p.id);
-                    return (
-                      <TableRow
-                        key={p.id}
-                        onClick={() => setSelectedPlacement(p)}
-                        className={`hover:bg-zinc-50/80 transition-all duration-200 cursor-pointer ${
-                          selectedPlacement?.id === p.id ? "bg-zinc-50 font-medium" : ""
-                        }`}
-                      >
-                        <TableCell>
-                          <p className="font-bold text-zinc-950">{p.student?.full_name}</p>
-                          <p className="text-xs md:text-sm text-zinc-500">{p.student?.student_number}</p>
-                        </TableCell>
-                        <TableCell>
-                          <p className="text-zinc-900 font-semibold">{p.company?.name || "Wirausaha Mandiri"}</p>
-                          <p className="text-xs md:text-sm text-zinc-500">{p.start_date} s.d. {p.end_date}</p>
-                        </TableCell>
-                        <TableCell>
-                          {cert ? (
-                            <Badge variant={cert.status === "active" ? "success" : "warning"}>
-                              {cert.status === "active" ? "Signed" : "Draft"}
-                            </Badge>
-                          ) : (
-                            <span className="text-zinc-400 text-xs font-semibold">None</span>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant={p.status === "Completed" ? "neutral" : "success"}>
-                            {p.status === "Completed" ? "Arsip" : "Aktif"}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <ChevronRight className="h-5 w-5 text-zinc-400 group-hover:text-zinc-600 inline" />
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </div>
-          )}
+          <GraduationTableComponent
+            placements={placements}
+            selectedPlacement={selectedPlacement}
+            isLoading={isLoadingPlacements}
+            onSelectPlacement={setSelectedPlacement}
+          />
 
           <TablePagination
             current_page={page}
@@ -328,6 +254,7 @@ export default function KelulusanPage() {
             per_page={pagination.per_page}
             dataCount={placements.length}
             onPageChange={(p) => setPage(p)}
+            onPerPageChange={setPerPage}
             isLoading={isLoadingPlacements}
           />
         </div>
@@ -344,10 +271,10 @@ export default function KelulusanPage() {
               <div className="space-y-4">
                 <div>
                   <h3 className="text-sm md:text-base font-bold text-zinc-950">
-                    {selectedPlacement.student?.full_name}
+                    {selectedPlacement.student?.full_name || `Siswa #${selectedPlacement.student_id}`}
                   </h3>
                   <p className="text-xs md:text-sm text-zinc-500">
-                    NIS: {selectedPlacement.student?.student_number}
+                    NIS: {selectedPlacement.student?.student_number || "-"}
                   </p>
                 </div>
 
@@ -358,21 +285,23 @@ export default function KelulusanPage() {
                   </div>
                   <div className="flex justify-between py-1.5 border-b border-zinc-100">
                     <span className="text-zinc-500">Periode Selesai</span>
-                    <span className="font-semibold text-zinc-950">{selectedPlacement.end_date}</span>
+                    <span className="font-semibold text-zinc-950">{selectedPlacement.end_date || "-"}</span>
                   </div>
                   <div className="flex justify-between py-1.5 border-b border-zinc-100 items-center">
                     <span className="text-zinc-500">Sertifikat Digital</span>
                     <span className={`font-semibold ${matchedCertificate ? "text-zinc-900" : ""}`}>
                       {matchedCertificate ? matchedCertificate.certificate_number : (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          isLoading={isGenerating}
-                          onClick={handleGenerateCertificate}
-                          className="h-7 text-xs"
-                        >
-                          Generate Sertifikat
-                        </Button>
+                        <PermissionGate canAccess={canUpdate}>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            isLoading={isGenerating}
+                            onClick={handleGenerateCertificate}
+                            className="h-7 text-xs"
+                          >
+                            Generate Sertifikat
+                          </Button>
+                        </PermissionGate>
                       )}
                     </span>
                   </div>
@@ -427,17 +356,19 @@ export default function KelulusanPage() {
               )}
 
               {/* Submit Finalize Button */}
-              {selectedPlacement.status !== "Completed" && canUpdate && (
-                <Button
-                  variant="solid"
-                  className="w-full justify-center"
-                  disabled={isFinalizePending || !isEligibleToFinalize}
-                  isLoading={isFinalizePending}
-                  onClick={handleFinalize}
-                >
-                  <GraduationCap size={18} />
-                  Luluskan Siswa Sekarang
-                </Button>
+              {selectedPlacement.status !== "Completed" && (
+                <PermissionGate canAccess={canUpdate}>
+                  <Button
+                    variant="solid"
+                    className="w-full justify-center"
+                    disabled={isFinalizePending || !isEligibleToFinalize}
+                    isLoading={isFinalizePending}
+                    onClick={handleFinalize}
+                  >
+                    <GraduationCap size={18} />
+                    Luluskan Siswa Sekarang
+                  </Button>
+                </PermissionGate>
               )}
             </div>
           ) : (

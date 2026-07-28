@@ -27,6 +27,10 @@ export const journalService = {
   },
 
   getJournalReport: async (params?: Record<string, any>) => {
-    return await api.get("/v1/school/reports/daily-reports/export", { params, responseType: "blob" });
+    return await api.get<{ data: DailyReport[]; meta?: PaginatedMeta }>("/v1/school/reports/daily-reports", { params });
+  },
+
+  exportJournalReport: async (params?: Record<string, any>) => {
+    return await api.get("/v1/school/reports/daily-reports/export", { params });
   },
 };

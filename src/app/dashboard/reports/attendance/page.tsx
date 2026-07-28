@@ -26,6 +26,7 @@ import { DEFAULT_PAGE_SIZE } from "@/constants";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { AttendanceReportTableComponent, AttendanceReportItem } from "./_components/AttendanceReportTableComponent";
 import { attendanceService, academicService, companyService } from "@/services";
+import { handleAsyncExport } from "@/lib/export";
 
 export default function AttendanceReportPage() {
   const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
@@ -145,7 +146,7 @@ export default function AttendanceReportPage() {
   const handleExportAttendance = async (format: "excel" | "pdf") => {
     try {
       setIsExportingFormat(format);
-      toast.info(`Status ekspor ${format.toUpperCase()} sedang diproses...`);
+      toast.info(`Proses ekspor ${format.toUpperCase()} dimulai di latar belakang...`);
 
       const params: Record<string, unknown> = { format };
       if (startDate) params.start_date = startDate;
@@ -155,18 +156,10 @@ export default function AttendanceReportPage() {
       if (selectedCompanyId) params.company_id = selectedCompanyId;
       if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
 
-      const response = await attendanceService.getAttendanceReport(params);
-      
-      const url = window.URL.createObjectURL(new Blob([response.data]));
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", `Rekap_Kehadiran_${new Date().toISOString().split("T")[0]}.${format === "excel" ? "xlsx" : "pdf"}`);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.URL.revokeObjectURL(url);
-
-      toast.success(`Berkas rekapitulasi kehadiran (${format.toUpperCase()}) berhasil diunduh.`);
+      await handleAsyncExport({
+        triggerExport: () => attendanceService.exportAttendanceReport(params),
+        successMessage: `Berkas rekapitulasi kehadiran (${format.toUpperCase()}) berhasil diunduh.`,
+      });
     } catch (err: unknown) {
       console.error(err);
       const axiosErr = err as { response?: { data?: { message?: string } }, message?: string };
@@ -179,23 +172,13 @@ export default function AttendanceReportPage() {
   return (
     <PermissionGate canAccess={canRead}>
     <div className="space-y-6 animate-in fade-in duration-200">
-      <style jsx global>{`
-        @media print {
-          body { background: white !important; color: black !important; }
-          aside, nav, header, button, .no-print { display: none !important; }
-          .print-full-width { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; border: none !important; box-shadow: none !important; }
-          table { border-collapse: collapse !important; width: 100% !important; }
-          th, td { border: 1px solid #d4d4d8 !important; padding: 6px !important; font-size: 11px !important; }
-        }
-      `}</style>
-
       <PageHeader
         title="Rekapitulasi Kehadiran Siswa"
         subtitle="Laporan kumulatif persentase kehadiran absensi geofencing siswa magang."
         icon={Printer}
         action={
           canExport ? (
-            <div className="flex items-center gap-2.5 self-start sm:self-auto no-print">
+            <div className="flex items-center gap-2.5 self-start sm:self-auto">
               <Button
                 variant="solid"
                 onClick={() => handleExportAttendance("excel")}
@@ -227,7 +210,7 @@ export default function AttendanceReportPage() {
         </div>
       )}
 
-      <div className="bg-zinc-50 border border-zinc-200 p-4 rounded-lg flex items-start gap-3 print-full-width">
+      <div className="bg-zinc-50 border border-zinc-200 p-4 rounded-lg flex items-start gap-3">
         <Info size={20} className="text-zinc-500 shrink-0 mt-0.5" />
         <div className="space-y-1">
           <h4 className="text-sm font-bold text-zinc-900">Catatan Batasan Akses Kehadiran</h4>
@@ -237,7 +220,7 @@ export default function AttendanceReportPage() {
         </div>
       </div>
 
-      <div className="bg-white border border-zinc-200 p-5 rounded-lg shadow-sm space-y-4 no-print">
+      <div className="bg-white border border-zinc-200 p-5 rounded-lg shadow-sm space-y-4">
         <div className="flex items-center gap-2 border-b border-zinc-100 pb-2">
           <Filter size={16} className="text-primary" />
           <h4 className="text-sm font-bold text-zinc-950 uppercase tracking-wider">
@@ -299,16 +282,8 @@ export default function AttendanceReportPage() {
         </div>
       </div>
 
-      {/* Reports Print Header (Visible only when printing) */}
-      <div className="hidden print:block text-center space-y-2 pb-6 border-b border-zinc-200">
-        <h1 className="text-xl font-bold uppercase tracking-tight">LAPORAN REKAPITULASI KEHADIRAN SISWA PKL</h1>
-        <p className="text-sm text-zinc-600 font-semibold">
-          Periode: {startDate ? startDate : "Awal"} s/d {endDate ? endDate : "Akhir"}
-        </p>
-      </div>
-
       {/* Main Table Card */}
-      <div className="bg-white border border-zinc-200 rounded-lg shadow-sm overflow-hidden print-full-width relative">
+      <div className="bg-white border border-zinc-200 rounded-lg shadow-sm overflow-hidden relative">
         {isReportLoading && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[1px] transition-all">
             <RefreshCw size={24} className="text-zinc-500 animate-spin" />

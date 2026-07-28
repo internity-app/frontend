@@ -20,6 +20,7 @@ import { PlacementsTableComponent } from "./_components/PlacementsTableComponent
 import { InternshipPlacement, Company, InternshipPeriod, PaginatedMeta } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState } from "@/hooks";
+import { handleAsyncExport } from "@/lib/export";
 import { 
   Table, 
   TableHeader, 
@@ -52,6 +53,7 @@ export default function PlacementsPage() {
   const { currentPage, perPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination();
   const [searchTerm, setSearchTerm] = useState("");
   const [filterPeriod, setFilterPeriod] = useState("");
+  const [filterPeriodLabel, setFilterPeriodLabel] = useState("");
   const [filterCompany, setFilterCompany] = useState("");
   const [filterCompanyLabel, setFilterCompanyLabel] = useState("");
   const [filterSupervisor, setFilterSupervisor] = useState("");
@@ -103,7 +105,7 @@ export default function PlacementsPage() {
     let isMounted = true;
     const fetchMetadata = async () => {
       try {
-        const periodsRes = await academicService.getInternshipPeriods({ per_page: 50 });
+        const periodsRes = await academicService.getInternshipPeriods({ per_page: DEFAULT_PAGE_SIZE });
         if (!isMounted) return;
         setAllPeriods(periodsRes.data?.data || []);
       } catch (err) {
@@ -115,6 +117,15 @@ export default function PlacementsPage() {
   }, [authLoading, user]);
 
   // Async option fetchers for Filter Bar
+  const fetchPeriodOptions = useCallback(async (query: string) => {
+    const res = await academicService.getInternshipPeriods({ search: query, per_page: 10 });
+    const list = res.data?.data || [];
+    return list.map((p: InternshipPeriod) => ({
+      value: String(p.id),
+      label: p.name
+    }));
+  }, []);
+
   const fetchCompanyOptions = useCallback(async (query: string) => {
     const res = await companyService.getCompanies({ search: query, per_page: 10 });
     const list = res.data?.data || [];
@@ -248,21 +259,10 @@ export default function PlacementsPage() {
                   if (filterStatus) params.status = filterStatus;
                   if (searchTerm.trim()) params.search = searchTerm.trim();
 
-                  const response = await placementService.getPlacementsReport(params);
-
-                  const blob = new Blob([response.data as BlobPart], {
-                    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                  await handleAsyncExport({
+                    triggerExport: () => placementService.exportPlacementsReport(params),
+                    successMessage: "Data penempatan magang (Excel) berhasil diunduh.",
                   });
-                  const url = window.URL.createObjectURL(blob);
-                  const link = document.createElement("a");
-                  link.href = url;
-                  link.setAttribute("download", `Rekap_Penempatan_Magang_${new Date().toISOString().split("T")[0]}.xlsx`);
-                  document.body.appendChild(link);
-                  link.click();
-                  link.remove();
-                  window.URL.revokeObjectURL(url);
-
-                  toast.success("Data penempatan magang berhasil diekspor ke Excel.");
                 } catch (err: unknown) {
                   console.error(err);
                   const axiosErr = err as { response?: { data?: { message?: string } } };
@@ -288,19 +288,10 @@ export default function PlacementsPage() {
                   if (filterStatus) params.status = filterStatus;
                   if (searchTerm.trim()) params.search = searchTerm.trim();
 
-                  const response = await placementService.getPlacementsReport(params);
-
-                  const blob = new Blob([response.data as BlobPart], { type: "application/pdf" });
-                  const url = window.URL.createObjectURL(blob);
-                  const link = document.createElement("a");
-                  link.href = url;
-                  link.setAttribute("download", `Rekap_Penempatan_Magang_${new Date().toISOString().split("T")[0]}.pdf`);
-                  document.body.appendChild(link);
-                  link.click();
-                  link.remove();
-                  window.URL.revokeObjectURL(url);
-
-                  toast.success("Data penempatan magang berhasil diekspor ke PDF.");
+                  await handleAsyncExport({
+                    triggerExport: () => placementService.exportPlacementsReport(params),
+                    successMessage: "Data penempatan magang (PDF) berhasil diunduh.",
+                  });
                 } catch (err: unknown) {
                   console.error(err);
                   const axiosErr = err as { response?: { data?: { message?: string } } };
@@ -355,13 +346,15 @@ export default function PlacementsPage() {
           </div>
 
           <div>
-            <Select
+            <AsyncSelect
+              placeholder="Semua Periode PKL"
               value={filterPeriod}
-              onChange={(e) => setFilterPeriod(e.target.value)}
-              options={[
-                { value: "", label: "Semua Periode PKL" },
-                ...allPeriods.map((p: InternshipPeriod) => ({ value: String(p.id), label: p.name }))
-              ]}
+              initialLabel={filterPeriodLabel}
+              onChange={(val, opt) => {
+                setFilterPeriod(val);
+                setFilterPeriodLabel(opt?.label || "");
+              }}
+              fetchOptions={fetchPeriodOptions}
             />
           </div>
 

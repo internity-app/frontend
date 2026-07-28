@@ -80,7 +80,7 @@ export default function CreateShiftPage() {
 
     const fetchBranches = async () => {
       try {
-        const res = await companyService.getBranches({ per_page: 10, company_id: companyId });
+        const res = await companyService.getBranches({ company_id: companyId });
         const list = res.data?.data || [];
         if (isMounted) {
           setBranches(list);

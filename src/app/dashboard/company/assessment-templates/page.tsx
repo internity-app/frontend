@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -9,6 +9,7 @@ import { assessmentService, companyService } from "@/services";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
+import AsyncSelect from "@/components/ui/AsyncSelect";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 import { TablePagination } from "@/components/ui/Table";
@@ -38,27 +39,7 @@ export default function CompanyAssessmentTemplatesPage() {
   const { currentPage: page, perPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination();
   const [search, setSearch] = useState("");
   const [selectedCompanyId, setSelectedCompanyId] = useState<string>("");
-  const [companiesList, setCompaniesList] = useState<Company[]>([]);
-
-  // Fetch Companies List without per_page parameter (normal get)
-  useEffect(() => {
-    if (authLoading) return;
-    let isMounted = true;
-    const fetchCompanies = async () => {
-      try {
-        const res = await companyService.getCompanies();
-        if (isMounted) {
-          const resObj = res.data as Record<string, unknown>;
-          const list = Array.isArray(resObj?.data) ? resObj.data : (Array.isArray(res.data) ? res.data : []);
-          setCompaniesList(list as Company[]);
-        }
-      } catch (err) {
-        console.error(err);
-      }
-    };
-    fetchCompanies();
-    return () => { isMounted = false; };
-  }, [authLoading]);
+  const [selectedCompanyLabel, setSelectedCompanyLabel] = useState<string>("");
 
   const [alertConfig, setAlertConfig] = useState<{
     isOpen: boolean;
@@ -73,7 +54,7 @@ export default function CompanyAssessmentTemplatesPage() {
     type: "info"
   });
 
-  const showAlert = (title: string, message: string, type: "success" | "error" | "warning" | "info" = "info", onConfirm?: () => void) => {
+  const showAlert = (title: string, message: string, type: "success" | "error" | "warning" | "info", onConfirm?: () => void) => {
     setAlertConfig({ isOpen: true, title, message, type, onConfirm });
   };
 
@@ -81,41 +62,40 @@ export default function CompanyAssessmentTemplatesPage() {
     setAlertConfig(prev => ({ ...prev, isOpen: false }));
   };
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const msg = sessionStorage.getItem("alert_message_success");
-      if (msg) {
-        toast.success(msg);
-        sessionStorage.removeItem("alert_message_success");
-      }
-    }
-  }, []);
+  const canRead = hasRole("Super Admin") || hasPermission("company-assessment-templates:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("company-assessment-templates:create");
+  const canUpdate = hasRole("Super Admin") || hasPermission("company-assessment-templates:update");
+  const canDelete = hasRole("Super Admin") || hasPermission("company-assessment-templates:delete");
 
-  // Check Permissions & Roles
-  const isSuperAdmin = hasRole("Super Admin");
-  const canRead = isSuperAdmin || hasPermission("company-assessment-templates:read");
-  const canCreate = isSuperAdmin || hasPermission("company-assessment-templates:create");
-  const canUpdate = isSuperAdmin || hasPermission("company-assessment-templates:update");
-  const canDelete = isSuperAdmin || hasPermission("company-assessment-templates:delete");
-  const [templatesRes, setTemplatesRes] = useState<{ data: AssessmentTemplate[]; pagination: PaginatedMeta } | null>(null);
+  const [templatesRes, setTemplatesRes] = useState<{ data: AssessmentTemplate[]; pagination: PaginatedMeta }>({
+    data: [],
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE }
+  });
   const [isLoading, setIsLoading] = useState(true);
 
-  // Fetch templates on parameter changes
+  const fetchCompanyOptions = useCallback(async (query: string) => {
+    const res = await companyService.getCompanies({ search: query, per_page: 10 });
+    const list = res.data?.data || [];
+    return list.map((c: Company) => ({
+      value: String(c.id),
+      label: c.name
+    }));
+  }, []);
+
   const fetchTemplates = async () => {
-    if (authLoading || !canRead) return;
+    if (authLoading) return;
     try {
       setIsLoading(true);
+
       const params: Record<string, unknown> = { page, per_page: perPage };
-      if (search.trim()) {
-        params.search = search.trim();
-      }
-      if (selectedCompanyId) {
-        params.company_id = selectedCompanyId;
-      }
+      if (search.trim()) params.search = search.trim();
+      if (selectedCompanyId) params.company_id = selectedCompanyId;
+
       const res = await assessmentService.getCompanyTemplates(params);
-      const resObj = res.data as Record<string, unknown>;
-      const fetchedData = Array.isArray(resObj?.data) ? (resObj.data as AssessmentTemplate[]) : (Array.isArray(res.data) ? (res.data as AssessmentTemplate[]) : []);
-      const rawMeta = (resObj?.meta || resObj || {}) as Record<string, unknown>;
+      const resData = res.data as unknown as Record<string, unknown>;
+      const rawMeta = (resData?.meta || resData?.pagination || {}) as Record<string, unknown>;
+      const fetchedData = (resData?.data || res.data || []) as AssessmentTemplate[];
+
       setTemplatesRes({
         data: fetchedData,
         pagination: {
@@ -139,7 +119,6 @@ export default function CompanyAssessmentTemplatesPage() {
   const templatesList = templatesRes?.data || [];
   const pagination = templatesRes?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE };
 
-  // Calculate statistics for StatCards
   const totalTemplatesCount = pagination.total || templatesList.length;
   const totalAspectsCount = templatesList.reduce((acc: number, t: AssessmentTemplate) => acc + (t.items?.length || 0), 0);
   const avgCriteriaCount = templatesList.length > 0 
@@ -158,123 +137,120 @@ export default function CompanyAssessmentTemplatesPage() {
         if (isDeletingRef.current) return;
         isDeletingRef.current = true;
         setIsDeleting(true);
+
         try {
           await assessmentService.deleteCompanyTemplate(template.id);
-          toast.success("Template penilaian industri berhasil dihapus.");
+          toast.success("Template penilaian berhasil dihapus.");
           fetchTemplates();
         } catch (err: unknown) {
-          const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };
+          console.error(err);
+          const axiosErr = err as { response?: { data?: { message?: string } } };
           toast.error(axiosErr.response?.data?.message || "Gagal menghapus template.");
         } finally {
           isDeletingRef.current = false;
           setIsDeleting(false);
+          closeAlert();
         }
       }
     );
   };
 
-
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
-      <div className="space-y-6">
-        {/* Header Halaman */}
+      <div className="space-y-6 animate-in fade-in duration-200">
+        <AlertModal
+          isOpen={alertConfig.isOpen}
+          title={alertConfig.title}
+          message={alertConfig.message}
+          type={alertConfig.type}
+          onConfirm={alertConfig.onConfirm}
+          onClose={closeAlert}
+          showCancel={!!alertConfig.onConfirm}
+        />
+
         <PageHeader
-          title="Template Penilaian Industri (Perusahaan)"
-          subtitle="Buat standar kriteria penilaian aspek teknis perusahaan per posisi/divisi magang secara fleksibel."
+          title="Template Penilaian Industri (DUDI)"
+          subtitle="Kelola instrumen & kriteria aspek penilaian performa magang siswa di perusahaan mitra."
           icon={Building2}
           action={
-            <PermissionGate canAccess={canCreate}>
-              <Button 
-                variant="solid" 
-                size="md" 
-                onClick={() => router.push("/dashboard/company/assessment-templates/create")} 
-                className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm cursor-pointer"
+            canCreate ? (
+              <Button
+                variant="solid"
+                onClick={() => router.push("/dashboard/company/assessment-templates/create")}
+                className="flex items-center gap-2 shadow-sm"
               >
                 <Plus size={16} />
-                Tambah Template Industri
+                Tambah Template
               </Button>
-            </PermissionGate>
+            ) : null
           }
         />
 
-      {/* Metrik Statistik StatCard */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard
-          title="Total Template Industri"
-          value={totalTemplatesCount}
-          icon={Building2}
-        />
-        <StatCard
-          title="Varian Posisi Magang"
-          value={totalTemplatesCount}
-          icon={Briefcase}
-        />
-        <StatCard
-          title="Rata-rata Kriteria Aspek"
-          value={`${avgCriteriaCount} Aspek`}
-          icon={Layers}
-        />
-      </div>
-
-      {/* Card Filter & Search */}
-      <div className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <SearchInput
-            placeholder="Cari nama template posisi industri..."
-            value={search}
-            onChange={(val) => { setSearch(val); setPage(1); }}
+        {/* Metrik Statistik StatCard */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <StatCard
+            title="Total Template Industri"
+            value={totalTemplatesCount}
+            icon={Building2}
           />
+          <StatCard
+            title="Varian Posisi Magang"
+            value={totalTemplatesCount}
+            icon={Briefcase}
+          />
+          <StatCard
+            title="Rata-rata Kriteria Aspek"
+            value={`${avgCriteriaCount} Aspek`}
+            icon={Layers}
+          />
+        </div>
 
-          <div>
-            <Select
-              value={selectedCompanyId}
-              onChange={(e) => { setSelectedCompanyId(e.target.value); setPage(1); }}
-              options={[
-                { value: "", label: "-- Semua Perusahaan Mitra --" },
-                ...companiesList.map((cp: Company) => ({
-                  value: String(cp.id),
-                  label: cp.name
-                }))
-              ]}
+        {/* Card Filter & Search */}
+        <div className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <SearchInput
+              placeholder="Cari nama template posisi industri..."
+              value={search}
+              onChange={(val) => { setSearch(val); setPage(1); }}
             />
+
+            <div>
+              <AsyncSelect
+                placeholder="-- Semua Perusahaan Mitra --"
+                value={selectedCompanyId}
+                initialLabel={selectedCompanyLabel}
+                onChange={(val, opt) => {
+                  setSelectedCompanyId(val);
+                  setSelectedCompanyLabel(opt?.label || "");
+                  setPage(1);
+                }}
+                fetchOptions={fetchCompanyOptions}
+              />
+            </div>
           </div>
         </div>
+
+        {/* Tabel Data Template */}
+        <div className="rounded-lg border border-zinc-200 bg-white shadow-sm overflow-hidden">
+          <AssessmentTemplatesTableComponent
+            templates={templatesList}
+            isLoading={isLoading}
+            canUpdate={canUpdate}
+            canDelete={canDelete}
+            onEdit={(tpl) => router.push(`/dashboard/company/assessment-templates/${tpl.id}/edit`)}
+            onDelete={handleDelete}
+          />
+
+          <TablePagination
+            current_page={pagination.current_page}
+            last_page={pagination.last_page}
+            total={pagination.total}
+            per_page={pagination.per_page}
+            dataCount={templatesList.length}
+            onPageChange={setPage}
+          />
+        </div>
       </div>
-
-      {/* Table Data Card */}
-      <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
-        <AssessmentTemplatesTableComponent
-          templates={templatesList}
-          isLoading={isLoading}
-          canUpdate={canUpdate}
-          canDelete={canDelete}
-          onEdit={(tpl) => router.push(`/dashboard/company/assessment-templates/${tpl.id}/edit`)}
-          onDelete={handleDelete}
-        />
-
-        <TablePagination
-          current_page={pagination.current_page}
-          last_page={pagination.last_page}
-          total={pagination.total}
-          per_page={pagination.per_page}
-          dataCount={templatesList.length}
-          onPageChange={setPage}
-          onPerPageChange={setPerPage}
-          isLoading={isLoading}
-        />
-      </div>
-
-      {/* Alert Modal */}
-
-      <AlertModal
-        isOpen={alertConfig.isOpen}
-        onClose={closeAlert}
-        title={alertConfig.title}
-        message={alertConfig.message}
-        type={alertConfig.type}
-        onConfirm={alertConfig.onConfirm}
-      />
-    </div>
     </PermissionGate>
   );
 }

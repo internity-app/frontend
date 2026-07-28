@@ -78,7 +78,7 @@ export default function AnnouncementsPage() {
   // ==========================================
   const [announcementsData, setAnnouncementsData] = useState<{ data: Announcement[]; pagination: PaginatedMeta }>({
     data: [],
-    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 }
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE, from: 0, to: 0 }
   });
   const [isQueryLoading, setIsQueryLoading] = useState(true);
 
@@ -86,13 +86,13 @@ export default function AnnouncementsPage() {
     if (authLoading || (!canRead && !canCreate && !canUpdate)) return;
     try {
       setIsQueryLoading(true);
-      const params: Record<string, unknown> = { page };
+      const params: Record<string, unknown> = { page, per_page: perPage };
       if (filterType) params.type = filterType;
       if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
 
       const res = await systemService.getAnnouncements(params);
       const fetchedData = res.data?.data || [];
-      const meta = res.data?.meta || { current_page: page, last_page: 1, total: fetchedData.length, per_page: 10, from: 1, to: fetchedData.length };
+      const meta = res.data?.meta || { current_page: page, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
       setAnnouncementsData({ data: fetchedData, pagination: meta });
     } catch (err: unknown) {
       console.error(err);
@@ -104,10 +104,10 @@ export default function AnnouncementsPage() {
 
   useEffect(() => {
     fetchAnnouncements();
-  }, [page, filterType, debouncedSearch, authLoading, canRead, canCreate, canUpdate]);
+  }, [page, perPage, filterType, debouncedSearch, authLoading, canRead, canCreate, canUpdate]);
 
   const announcements = announcementsData?.data || [];
-  const pagination = announcementsData?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: 10 };
+  const pagination = announcementsData?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE };
 
   const handleDeleteConfirm = async () => {
     if (isDeletingRef.current || !deleteId) return;
@@ -135,7 +135,7 @@ export default function AnnouncementsPage() {
 
   return (
     <PermissionGate canAccess={canRead}>
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <div className="space-y-6 animate-in fade-in duration-200 w-full">
       <AlertModal
         isOpen={deleteId !== null}
         onClose={() => setDeleteId(null)}
@@ -152,7 +152,7 @@ export default function AnnouncementsPage() {
         subtitle="Kelola pengumuman sekolah, informasi pelaksanaan PKL, dan lowongan industri untuk siswa."
         icon={Megaphone}
         action={
-          canCreate ? (
+          <PermissionGate canAccess={canCreate}>
             <Button
               variant="solid"
               size="md"
@@ -162,7 +162,7 @@ export default function AnnouncementsPage() {
               <Plus size={14} />
               Buat Informasi Baru
             </Button>
-          ) : null
+          </PermissionGate>
         }
       />
       {/* Filter and Search Bar */}
@@ -285,7 +285,7 @@ export default function AnnouncementsPage() {
                     </span>
                     
                     <div className="flex gap-2">
-                      {canUpdate && (
+                      <PermissionGate canAccess={canUpdate}>
                         <Button
                           variant="outline"
                           size="sm"
@@ -295,8 +295,8 @@ export default function AnnouncementsPage() {
                           <Edit size={12} />
                           Edit
                         </Button>
-                      )}
-                      {canDelete && (
+                      </PermissionGate>
+                      <PermissionGate canAccess={canDelete}>
                         <Button
                           variant="danger"
                           size="icon-sm"
@@ -305,7 +305,7 @@ export default function AnnouncementsPage() {
                         >
                           <Trash2 size={13} />
                         </Button>
-                      )}
+                      </PermissionGate>
                     </div>
                   </div>
                 </div>

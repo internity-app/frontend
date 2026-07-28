@@ -109,7 +109,7 @@ export default function CompanySchedulesPage() {
     const fetchInitialData = async () => {
       try {
         const params: Record<string, unknown> = { page: 1, status: "Active" };
-        const branchParams: Record<string, unknown> = { per_page: 100 };
+        const branchParams: Record<string, unknown> = {};
         if (companyId) {
           params.company_id = companyId;
           branchParams.company_id = companyId;
@@ -127,7 +127,7 @@ export default function CompanySchedulesPage() {
 
         setAllocationsResult({
           data: allocData,
-          pagination: allocRes.data?.meta || { current_page: 1, last_page: 1, total: 0, per_page: 10 }
+          pagination: allocRes.data?.meta || { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE }
         });
         setBranches(branchesData);
       } catch (err) {
@@ -149,7 +149,7 @@ export default function CompanySchedulesPage() {
     const fetchWorkSchedules = async () => {
       try {
         const res = await companyService.getShifts({
-          per_page: 50, company_branch_id: Number(selectedBranchId)
+          company_branch_id: Number(selectedBranchId)
         });
         if (isMounted) {
           setWorkSchedules(res.data?.data || []);

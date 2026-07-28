@@ -137,7 +137,7 @@ export default function CompanyProfilePage() {
           <div className="lg:col-span-4 space-y-6">
             <div className="rounded-lg border border-zinc-200 bg-white overflow-hidden shadow-sm flex flex-col items-center">
               {/* Banner gradient */}
-              <div className="w-full h-24 bg-gradient-to-r from-primary to-zinc-950 relative"></div>
+              <div className="w-full h-24 bg-linear-to-r from-primary to-zinc-950 relative"></div>
               
               {/* Logo icon */}
               <div className="relative -mt-12 mb-4">

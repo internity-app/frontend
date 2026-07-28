@@ -60,7 +60,7 @@ export default function CreateSchoolAssessmentTemplatePage() {
     let isMounted = true;
     const fetchMajors = async () => {
       try {
-        const res = await academicService.getMajors();
+        const res = await academicService.getMajors({ per_page: 20 });
         if (isMounted) {
           const list = res.data?.data || [];
           setMajorsList(list);

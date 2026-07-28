@@ -68,7 +68,7 @@ export default function EditAllocationPage() {
         if ((!data?.student || !data?.internship_period) && companyId) {
           try {
             const listRes = await placementService.getPlacements({
-              params: { per_page: 10, company_id: companyId }
+              params: { company_id: companyId }
             });
             const list = listRes.data?.data || listRes.data || [];
             const found = list.find((item: InternshipPlacement) => item.id === placementId);

@@ -90,7 +90,7 @@ export default function AttendanceReportPage() {
         setIsCompaniesLoading(true);
 
         const [majorsRes, classesRes, companiesRes] = await Promise.all([
-          academicService.getMajors({ per_page: 100 }),
+          academicService.getMajors({ per_page: 20 }),
           academicService.getClasses({ per_page: 100 }),
           companyService.getCompanies({ per_page: 100 })
         ]);

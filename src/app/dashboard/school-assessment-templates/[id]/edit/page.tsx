@@ -57,7 +57,7 @@ export default function EditSchoolAssessmentTemplatePage() {
       try {
         setIsDetailLoading(true);
         const [majorsRes, templateRes] = await Promise.all([
-          academicService.getMajors(),
+          academicService.getMajors({ per_page: 20 }),
           assessmentService.getSchoolTemplates({ id: templateId })
         ]);
 

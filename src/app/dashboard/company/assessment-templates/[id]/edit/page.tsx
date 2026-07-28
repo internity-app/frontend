@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useRef, useEffect, useState, use } from "react";
+import React, { useRef, useEffect, useState, use, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
+import AsyncSelect from "@/components/ui/AsyncSelect";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import { toast } from "@/lib/toast";
@@ -37,6 +38,7 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
   // Form States
   const [templateName, setTemplateName] = useState("");
   const [selectedCompanyId, setSelectedCompanyId] = useState("");
+  const [selectedCompanyLabel, setSelectedCompanyLabel] = useState("");
   const [items, setItems] = useState<Array<{ id?: number; aspect: string; weight: number }>>([]);
 
   // Alert State
@@ -53,9 +55,14 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [companiesList, setCompaniesList] = useState<Company[]>([]);
   const [templateDetail, setTemplateDetail] = useState<AssessmentTemplate | null>(null);
   const [isDetailLoading, setIsDetailLoading] = useState(true);
+
+  const fetchCompanyOptions = useCallback(async (query: string) => {
+    const res = await companyService.getCompanies({ search: query, per_page: 10 });
+    const list = res.data?.data || [];
+    return list.map((c: Company) => ({ value: String(c.id), label: c.name }));
+  }, []);
 
   useEffect(() => {
     if (authLoading || !templateId) return;
@@ -64,14 +71,10 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
       try {
         setIsDetailLoading(true);
 
-        const res = await companyService.getSchoolCompanies();
-        const companies = res.data?.data || [];
-
         const templateRes = await assessmentService.getCompanyTemplateById(templateId);
 
         if (!isMounted) return;
 
-        setCompaniesList(companies);
         const detail = templateRes.data?.data || templateRes.data || null;
         setTemplateDetail(detail);
 
@@ -80,6 +83,7 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
           const detailRec = (detail as unknown) as Record<string, unknown>;
           const cid = detail.company_id || (detailRec.company as Record<string, unknown>)?.id;
           setSelectedCompanyId(cid ? String(cid) : "");
+          setSelectedCompanyLabel((detailRec.company as Record<string, unknown>)?.name as string || "");
           const rawItems = (detail.items && detail.items.length > 0) 
             ? detail.items 
             : (detailRec.company_assessment_template_items || detailRec.assessment_template_items || []);
@@ -218,15 +222,16 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
             className="bg-white"
           />
 
-          <Select
-            label="Perusahaan Mitra"
+          <AsyncSelect
+            label="Perusahaan Mitra *"
+            placeholder="Ketik nama perusahaan mitra..."
             value={selectedCompanyId}
-            onChange={(e) => setSelectedCompanyId(e.target.value)}
-            options={[
-              { value: "", label: "-- Pilih Perusahaan Mitra --" },
-              ...companiesList.map((c: Company) => ({ value: c.id.toString(), label: c.name }))
-            ]}
-            required
+            initialLabel={selectedCompanyLabel}
+            onChange={(val, opt) => {
+              setSelectedCompanyId(val);
+              setSelectedCompanyLabel(opt?.label || "");
+            }}
+            fetchOptions={fetchCompanyOptions}
           />
         </div>
 

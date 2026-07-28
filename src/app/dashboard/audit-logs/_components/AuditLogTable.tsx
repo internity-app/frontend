@@ -21,6 +21,7 @@ interface AuditLogTableProps {
   auditPagination: PaginatedMeta;
   isLoading: boolean;
   setAuditPage: (page: number) => void;
+  onPerPageChange?: (perPage: number) => void;
   formatTimestamp: (dateStr?: string | null) => string;
   getActionBadgeClass: (action: string) => string;
   setSelectedLog: (log: AuditLog) => void;
@@ -31,6 +32,7 @@ export default function AuditLogTable({
   auditPagination,
   isLoading,
   setAuditPage,
+  onPerPageChange,
   formatTimestamp,
   getActionBadgeClass,
   setSelectedLog,
@@ -118,6 +120,7 @@ export default function AuditLogTable({
         per_page={auditPagination.per_page}
         dataCount={logs.length}
         onPageChange={(page) => setAuditPage(page)}
+        onPerPageChange={onPerPageChange}
         isLoading={isLoading}
       />
     </div>

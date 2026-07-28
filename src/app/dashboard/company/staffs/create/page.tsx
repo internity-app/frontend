@@ -1,55 +1,48 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useEffect, useState, useRef, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
+import AsyncSelect from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
+import PermissionGate from "@/components/auth/PermissionGate";
+import { userService, companyService } from "@/services";
+import { toast } from "@/lib/toast";
+import { Company, Role } from "@/types";
 import { 
   Users, 
   Save, 
   X, 
-  Building2, 
-  UserPlus, 
-  ShieldAlert,
+  Building2,
+  UserPlus,
   Link,
-  Key,
-  Sparkles,
-  UserCheck
+  UserCheck,
+  CheckCircle2
 } from "lucide-react";
-import PermissionGate from "@/components/auth/PermissionGate";
-import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
-import { companyService, userService } from "@/services";
-import { Role } from "@/types";
 
-export default function CreateStaffPage() {
-  const { user, hasPermission, hasRole, hasRoleType, isLoading: authLoading } = useAuth();
+export default function CreateCompanyStaffPage() {
+  const { user, hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const searchParams = useSearchParams();
+
   const queryCompanyId = searchParams.get("company_id");
+  const isSchoolManagement = hasRole("Super Admin") || user?.profile?.type === "Personel Sekolah";
+  const userProfileCompId = user?.profile?.company_id ? String(user.profile.company_id) : null;
 
-  const isSchoolManagement = hasRole("Super Admin") || hasRoleType("school");
-  const userRec = (user as unknown) as Record<string, unknown> | null;
-  const isCompanyUser = hasRoleType("company") || (!isSchoolManagement && !!userRec?.company_id);
-
-  // Context Company ID: Query string for School Management, User profile for Company Users
-  const userProfileCompId = userRec?.company_id || (userRec?.profile as Record<string, unknown>)?.company_id;
-  const [selectedCompanyId, setSelectedCompanyId] = useState(
-    isCompanyUser
-      ? (userProfileCompId ? String(userProfileCompId) : "")
-      : (queryCompanyId || "")
+  // Selected Company ID state
+  const [selectedCompanyId, setSelectedCompanyId] = useState<string>(
+    queryCompanyId || userProfileCompId || ""
   );
+  const [companyName, setCompanyName] = useState("");
 
-  // Mode Opsi Pilihan: "create_new" (Langsung Buat Akun & Profil) vs "link_existing" (Pilih User Yang Ada)
+  // Form Mode: "create_new" (Buat Akun & Profil Baru) | "link_existing" (Pilih User yang ada)
   const [formMode, setFormMode] = useState<"create_new" | "link_existing">("create_new");
 
-  const [companyName, setCompanyName] = useState("");
-  const [companies, setCompanies] = useState<Record<string, unknown>[]>([]);
   const [branches, setBranches] = useState<Record<string, unknown>[]>([]);
   const [selectedBranchIds, setSelectedBranchIds] = useState<number[]>([]);
 
@@ -65,8 +58,7 @@ export default function CreateStaffPage() {
 
   // Form Fields Opsi B (Pilih Akun User Yang Ada)
   const [selectedUserId, setSelectedUserId] = useState("");
-  const [availableUsers, setAvailableUsers] = useState<Record<string, unknown>[]>([]);
-  const [isLoadingUsers, setIsLoadingUsers] = useState(false);
+  const [selectedUserLabel, setSelectedUserLabel] = useState("");
 
   // Position / Jabatan
   const [position, setPosition] = useState("Pembimbing Lapangan");
@@ -105,34 +97,6 @@ export default function CreateStaffPage() {
     return () => { isMounted = false; };
   }, [authLoading]);
 
-  // Fetch companies list for School Management if no company_id selected yet
-  useEffect(() => {
-    if (authLoading || !isSchoolManagement) return;
-    let isMounted = true;
-    const fetchCompanies = async () => {
-      try {
-        const res = await companyService.getCompanies();
-        const resObj = res.data as Record<string, unknown>;
-        const list = Array.isArray(resObj?.data) ? resObj.data : (Array.isArray(res.data) ? res.data : []);
-        if (isMounted) {
-          setCompanies(list as Record<string, unknown>[]);
-          if (!selectedCompanyId && list.length > 0) {
-            const first = list[0] as Record<string, unknown>;
-            setSelectedCompanyId(String(first.id));
-            setCompanyName((first.name as string) || "");
-          } else if (selectedCompanyId) {
-            const found = (list as Record<string, unknown>[]).find((c) => String(c.id) === String(selectedCompanyId));
-            if (found) setCompanyName((found.name as string) || "");
-          }
-        }
-      } catch (err) {
-        console.error("Gagal mengambil daftar perusahaan:", err);
-      }
-    };
-    fetchCompanies();
-    return () => { isMounted = false; };
-  }, [authLoading, isSchoolManagement, selectedCompanyId]);
-
   // Fetch company branches when selectedCompanyId changes
   useEffect(() => {
     if (!selectedCompanyId) {
@@ -156,78 +120,37 @@ export default function CreateStaffPage() {
     return () => { isMounted = false; };
   }, [selectedCompanyId]);
 
-  // Fetch unlinked users for Opsi B (Pilih Akun User Yang Ada)
-  useEffect(() => {
-    if (formMode !== "link_existing") return;
-    let isMounted = true;
-    const fetchEligibleUsers = async () => {
-      try {
-        setIsLoadingUsers(true);
-        const [usersRes, staffsRes] = await Promise.all([
-          userService.getUsers({ per_page: 1000 }),
-          companyService.getStaffs({ per_page: 1000 })
-        ]);
+  // Async option fetcher for Company
+  const fetchCompanyOptions = useCallback(async (query: string) => {
+    const res = await companyService.getCompanies({ search: query, per_page: 10 });
+    const list = res.data?.data || [];
+    return list.map((c: Company) => ({
+      value: String(c.id),
+      label: c.name
+    }));
+  }, []);
 
-        const uList = (usersRes.data?.data || usersRes.data || []) as unknown as Record<string, unknown>[];
-        const sList = (staffsRes.data?.data || staffsRes.data || []) as unknown as Record<string, unknown>[];
+  // Async option fetcher for Link Existing User
+  const fetchUserOptions = useCallback(async (query: string) => {
+    const res = await userService.getUsers({ search: query, per_page: 10 });
+    const list = (res.data?.data || res.data || []) as unknown as Record<string, unknown>[];
+    return list.map((u) => {
+      const roles = (u.roles as Record<string, unknown>[]) || [];
+      const roleName = roles.length > 0 ? (roles[0].name as string) : "User";
+      return {
+        value: String(u.id),
+        label: `${(u.full_name as string) || (u.username as string)} [${roleName}]`,
+        sublabel: (u.email as string) || "-"
+      };
+    });
+  }, []);
 
-        const existingSupervisorUserIds = new Set(
-          sList.map(s => Number(s.user_id || (s.user as Record<string, unknown>)?.id))
-        );
-
-        const eligible = uList.filter(u => {
-          const uId = Number(u.id);
-
-          // Must NOT already have a record in m_company_supervisors
-          if (existingSupervisorUserIds.has(uId) || !!u.company_supervisor || !!u.companySupervisor) {
-            return false;
-          }
-
-          // Must have role 'Pembimbing Perusahaan' or company role type
-          const userRoles = (u.roles as Record<string, unknown>[]) || [];
-          const hasCompanyRole = userRoles.some(r => {
-            const rType = String(r?.role_type || "");
-            const rName = String(r?.name || "").toLowerCase();
-            return rType === "company" || rName.includes("pembimbing") || rName.includes("admin perusahaan");
-          });
-
-          if (!hasCompanyRole) return false;
-
-          // Match company context if set on user
-          const uCompId = u.company_id || (u.profile as Record<string, unknown>)?.company_id;
-          if (uCompId && selectedCompanyId && String(uCompId) !== String(selectedCompanyId)) {
-            return false;
-          }
-
-          return true;
-        });
-
-        if (isMounted) {
-          setAvailableUsers(eligible);
-        }
-      } catch (err) {
-        console.error("Gagal mengambil daftar user:", err);
-      } finally {
-        if (isMounted) setIsLoadingUsers(false);
-      }
-    };
-
-    fetchEligibleUsers();
-    return () => { isMounted = false; };
-  }, [formMode, selectedCompanyId]);
-
-  // Password Generator Helper
-  const handleGeneratePassword = () => {
-    const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
-    let pass = "";
-    for (let i = 0; i < 10; i++) {
-      pass += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    setPassword(pass);
-    toast.success("Password acak berhasil dibuat!");
+  const handleToggleBranch = (branchId: number) => {
+    setSelectedBranchIds((prev) =>
+      prev.includes(branchId) ? prev.filter((id) => id !== branchId) : [...prev, branchId]
+    );
   };
 
-  // Submit Handler
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmittingRef.current) return;
@@ -235,7 +158,7 @@ export default function CreateStaffPage() {
     setIsSubmitting(true);
 
     if (!selectedCompanyId) {
-      toast.error("Perusahaan mitra belum ditentukan.");
+      toast.error("Perusahaan mitra wajib dipilih.");
       isSubmittingRef.current = false;
       setIsSubmitting(false);
       return;
@@ -248,74 +171,98 @@ export default function CreateStaffPage() {
       return;
     }
 
+    let finalUserId: number | null = null;
+
     try {
       if (formMode === "create_new") {
-        // Opsi A: Langsung Buat Akun & Profil via POST /api/v1/system/users
-        if (!fullName.trim() || !username.trim() || !email.trim() || !password) {
-          toast.error("Nama Lengkap, Username, Email, dan Password wajib diisi.");
+        if (!fullName.trim()) {
+          toast.error("Nama lengkap wajib diisi.");
           isSubmittingRef.current = false;
           setIsSubmitting(false);
           return;
         }
-        if (password.length < 8) {
-          toast.error("Password minimal 8 karakter.");
+        if (!username.trim()) {
+          toast.error("Username wajib diisi.");
+          isSubmittingRef.current = false;
+          setIsSubmitting(false);
+          return;
+        }
+        if (!email.trim()) {
+          toast.error("Alamat email wajib diisi.");
+          isSubmittingRef.current = false;
+          setIsSubmitting(false);
+          return;
+        }
+        if (!password) {
+          toast.error("Password wajib diisi.");
+          isSubmittingRef.current = false;
+          setIsSubmitting(false);
+          return;
+        }
+        if (!pembimbingRoleId) {
+          toast.error("Role Pembimbing Perusahaan belum terkonfigurasi di sistem.");
           isSubmittingRef.current = false;
           setIsSubmitting(false);
           return;
         }
 
-        const createUserPayload = {
-          username: username.trim(),
+        const userPayload = {
           full_name: fullName.trim(),
+          username: username.trim(),
           email: email.trim(),
-          phone_number: phone.trim() || null,
+          phone_number: phone.trim() || undefined,
           password: password,
-          company_id: Number(selectedCompanyId),
-          role_ids: pembimbingRoleId ? [pembimbingRoleId] : [],
-          position: position.trim(),
-          company_branch_ids: selectedBranchIds
+          role_ids: [pembimbingRoleId],
+          is_active: true
         };
 
-        await userService.createUser(createUserPayload);
-        toast.success(`Akun & staf pembimbing '${fullName}' berhasil dibuat!`);
+        const createRes = await userService.createUser(userPayload);
+        const createdObj = createRes.data as Record<string, unknown>;
+        const createdUser = (createdObj?.data || createRes.data) as Record<string, unknown>;
+        finalUserId = Number(createdUser.id);
       } else {
-        // Opsi B: Tautkan User Yang Ada via POST /api/v1/company/supervisors
         if (!selectedUserId) {
-          toast.error("Silakan pilih akun user yang ingin ditautkan.");
+          toast.error("Silakan pilih akun pengguna terlebih dahulu.");
           isSubmittingRef.current = false;
           setIsSubmitting(false);
           return;
         }
-
-        const linkPayload = {
-          company_id: Number(selectedCompanyId),
-          user_id: Number(selectedUserId),
-          position: position.trim(),
-          company_branch_ids: selectedBranchIds.length > 0 ? selectedBranchIds : undefined
-        };
-
-        await companyService.createSupervisor(linkPayload);
-        toast.success("Akun user berhasil ditautkan sebagai staf pembimbing!");
+        finalUserId = Number(selectedUserId);
       }
 
+      const staffPayload: Record<string, unknown> = {
+        user_id: finalUserId,
+        company_id: Number(selectedCompanyId),
+        position: position.trim(),
+        branch_ids: selectedBranchIds.length > 0 ? selectedBranchIds : undefined
+      };
+
+      await companyService.createStaff(staffPayload);
+
+      sessionStorage.setItem("alert_message_success", "Staf pembimbing perusahaan berhasil ditambahkan.");
       router.push(`/dashboard/company/staffs${selectedCompanyId ? `?company_id=${selectedCompanyId}` : ""}`);
     } catch (err: unknown) {
-      console.error("Gagal menambahkan staf pembimbing:", err);
-      toast.error(getErrorMessage(err));
       isSubmittingRef.current = false;
       setIsSubmitting(false);
+      console.error("Gagal menambahkan staf pembimbing:", err);
+      const axiosErr = err as { response?: { data?: { message?: string; errors?: Record<string, string[]> } } };
+      const valErrors = axiosErr.response?.data?.errors;
+      const errMsg = valErrors
+        ? Object.values(valErrors).flat().join("\n")
+        : axiosErr.response?.data?.message || "Terjadi kesalahan saat menambahkan staf pembimbing.";
+      toast.error(errMsg);
     }
   };
 
-  if (isSchoolManagement && !selectedCompanyId) {
+  if (!isSchoolManagement && !userProfileCompId) {
     return (
       <PermissionGate canAccess={canCreate} redirectTo="/dashboard/company/staffs">
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
-          <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
-          <div className="space-y-1 flex-1">
-            <h3 className="text-base font-bold text-amber-800">Pilih Perusahaan Mitra Terlebih Dahulu</h3>
-            <p className="text-sm text-amber-700 leading-relaxed">
-              Silakan pilih perusahaan mitra yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
+        <div className="flex h-[50vh] items-center justify-center p-6 text-center">
+          <div className="max-w-md space-y-3">
+            <Building2 size={40} className="mx-auto text-zinc-400" />
+            <h3 className="text-lg font-bold text-zinc-900">Perusahaan Belum Terhubung</h3>
+            <p className="text-sm text-zinc-500">
+              Akun Anda belum ditautkan ke perusahaan mitra manapun. Silakan hubungi Administrator Sekolah.
             </p>
             <div className="pt-2">
               <Button
@@ -354,7 +301,7 @@ export default function CreateStaffPage() {
             }`}
           >
             <UserPlus size={15} className={formMode === "create_new" ? "text-primary" : ""} />
-            ✨ Buat Akun & Profil Baru (1-Klik)
+            ✨ Buat Akun &amp; Profil Baru (1-Klik)
           </button>
           <button
             type="button"
@@ -381,18 +328,16 @@ export default function CreateStaffPage() {
               </h4>
 
               {isSchoolManagement && !queryCompanyId && !userProfileCompId ? (
-                <Select
+                <AsyncSelect
                   label="Pilih Perusahaan Mitra *"
+                  placeholder="Ketik nama perusahaan..."
                   value={selectedCompanyId}
-                  onChange={(e) => {
-                    setSelectedCompanyId(e.target.value);
-                    const found = companies.find((c) => String(c.id) === e.target.value);
-                    if (found) setCompanyName((found.name as string) || "");
+                  initialLabel={companyName}
+                  onChange={(val, opt) => {
+                    setSelectedCompanyId(val);
+                    setCompanyName(opt?.label || "");
                   }}
-                  options={companies.map((c) => ({
-                    value: String(c.id),
-                    label: (c.name as string) || `Perusahaan ID ${c.id}`
-                  }))}
+                  fetchOptions={fetchCompanyOptions}
                 />
               ) : (
                 <div className="p-3.5 rounded-xl border border-zinc-200 bg-zinc-50 flex items-center justify-between">
@@ -409,71 +354,68 @@ export default function CreateStaffPage() {
 
             {/* OPSI A: LANGSUNG BUAT AKUN & PROFIL BARU */}
             {formMode === "create_new" ? (
-              <div className="space-y-5 pt-4 border-t border-zinc-100">
+              <div className="space-y-4 pt-4 border-t border-zinc-100">
                 <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
                   <h4 className="text-xs font-bold text-zinc-500 uppercase tracking-wider flex items-center gap-2">
                     <UserPlus size={16} className="text-primary" />
-                    Informasi Identitas & Akun Staf Pembimbing Baru
+                    Informasi Akun Pengguna Baru
                   </h4>
-                  <span className="text-xs text-zinc-500 flex items-center gap-1">
-                    <Sparkles size={13} className="text-amber-500" />
-                    Auto-Sync Akun & Profil dalam 1-Klik
+                  <span className="text-[11px] font-semibold text-zinc-500 bg-zinc-100 px-2 py-0.5 rounded">
+                    Akun &amp; Profil Terbuat Sekaligus
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Input
-                    label="Nama Lengkap *"
-                    type="text"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Contoh: Budi Santoso, S.Kom"
-                    required
-                  />
-
-                  <Input
-                    label="Username *"
-                    type="text"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="Contoh: budi_pembimbing"
-                    required
-                  />
-
-                  <Input
-                    label="Email Staf *"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Contoh: budi@perusahaan.com"
-                    required
-                  />
-
-                  <Input
-                    label="Nomor Telepon / WhatsApp (Opsional)"
-                    type="text"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="Contoh: 081234567890"
-                  />
-
-                  <div className="space-y-1.5 md:col-span-2">
-                    <div className="flex items-center justify-between">
-                      <label className="text-sm font-bold text-zinc-950">Password Akun *</label>
-                      <button
-                        type="button"
-                        onClick={handleGeneratePassword}
-                        className="text-xs text-primary font-semibold flex items-center gap-1 hover:underline cursor-pointer"
-                      >
-                        <Key size={12} />
-                        Buat Password Acak
-                      </button>
-                    </div>
+                  <div>
                     <Input
+                      label="Nama Lengkap Staf Pembimbing *"
                       type="text"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="Contoh: Budi Santoso, S.Kom."
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <Input
+                      label="Username Akun *"
+                      type="text"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/\s+/g, ""))}
+                      placeholder="Contoh: budi_pembimbing"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <Input
+                      label="Alamat Email *"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="budi@perusahaan.com"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <Input
+                      label="Nomor Telepon / WhatsApp"
+                      type="text"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="081234567890"
+                    />
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <Input
+                      label="Password Akun *"
+                      type="password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Minimal 8 karakter"
+                      placeholder="Minimal 6 karakter"
                       required
                     />
                   </div>
@@ -487,31 +429,17 @@ export default function CreateStaffPage() {
                   Pilih Akun User Ber-Role Perusahaan Yang Belum Ditautkan
                 </h4>
 
-                {isLoadingUsers ? (
-                  <div className="p-4 text-center text-xs text-zinc-500">Memuat daftar akun pengguna...</div>
-                ) : availableUsers.length === 0 ? (
-                  <div className="p-4 rounded-xl border border-amber-200 bg-amber-50 text-xs text-amber-800 space-y-2">
-                    <p>Tidak ditemukan akun user ber-role <strong>Pembimbing Perusahaan</strong> yang belum ditautkan.</p>
-                    <p className="font-semibold">Silakan gunakan tab &quot;✨ Buat Akun &amp; Profil Baru&quot; di atas untuk mendaftarkan akun baru secara otomatis.</p>
-                  </div>
-                ) : (
-                  <Select
-                    label="Pilih Akun Pengguna *"
-                    value={selectedUserId}
-                    onChange={(e) => setSelectedUserId(e.target.value)}
-                    options={[
-                      { value: "", label: "-- Pilih Akun User Perusahaan --" },
-                      ...availableUsers.map((u) => {
-                        const roles = (u.roles as Record<string, unknown>[]) || [];
-                        const roleName = roles.length > 0 ? (roles[0].name as string) : "Pembimbing Perusahaan";
-                        return {
-                          value: String(u.id),
-                          label: `${(u.full_name as string) || (u.username as string)} [${roleName}] (${u.email || "-"})`
-                        };
-                      })
-                    ]}
-                  />
-                )}
+                <AsyncSelect
+                  label="Pilih Akun Pengguna *"
+                  placeholder="Ketik nama atau username pengguna..."
+                  value={selectedUserId}
+                  initialLabel={selectedUserLabel}
+                  onChange={(val, opt) => {
+                    setSelectedUserId(val);
+                    setSelectedUserLabel(opt?.label || "");
+                  }}
+                  fetchOptions={fetchUserOptions}
+                />
               </div>
             )}
 
@@ -520,7 +448,7 @@ export default function CreateStaffPage() {
               <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
                 <h4 className="text-xs font-bold text-zinc-500 uppercase tracking-wider flex items-center gap-2">
                   <UserCheck size={16} className="text-zinc-600" />
-                  Jabatan & Penugasan Cabang Lapangan
+                  Jabatan &amp; Penugasan Cabang Lapangan
                 </h4>
                 <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
                   Role: Pembimbing Perusahaan (Otomatis)
@@ -549,20 +477,22 @@ export default function CreateStaffPage() {
                         const bId = Number(b.id);
                         const isChecked = selectedBranchIds.includes(bId);
                         return (
-                          <label key={bId} className="flex items-center gap-2 text-xs font-medium text-zinc-700 cursor-pointer">
+                          <label
+                            key={bId}
+                            onClick={() => handleToggleBranch(bId)}
+                            className={`flex items-center gap-2.5 p-2.5 rounded-lg border text-xs font-semibold cursor-pointer transition ${
+                              isChecked
+                                ? "border-primary bg-primary/5 text-primary"
+                                : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300"
+                            }`}
+                          >
                             <input
                               type="checkbox"
                               checked={isChecked}
-                              onChange={(e) => {
-                                if (e.target.checked) {
-                                  setSelectedBranchIds([...selectedBranchIds, bId]);
-                                } else {
-                                  setSelectedBranchIds(selectedBranchIds.filter((id) => id !== bId));
-                                }
-                              }}
-                              className="h-4 w-4 rounded border-zinc-300 text-primary focus:ring-primary"
+                              onChange={() => {}}
+                              className="rounded text-primary focus:ring-primary h-4 w-4"
                             />
-                            <span>{(b.name as string) || `Cabang ${bId}`}</span>
+                            <span className="truncate">{(b.name as string) || `Cabang #${bId}`}</span>
                           </label>
                         );
                       })}
@@ -572,7 +502,7 @@ export default function CreateStaffPage() {
               </div>
             </div>
 
-            {/* ACTION BUTTONS */}
+            {/* Form Actions */}
             <div className="flex items-center justify-end gap-3 pt-6 border-t border-zinc-100">
               <Button
                 type="button"
@@ -580,7 +510,7 @@ export default function CreateStaffPage() {
                 size="sm"
                 onClick={() => router.push(`/dashboard/company/staffs${selectedCompanyId ? `?company_id=${selectedCompanyId}` : ""}`)}
                 disabled={isSubmitting}
-                className="flex items-center gap-1.5 cursor-pointer"
+                className="flex items-center gap-1.5"
               >
                 <X size={14} />
                 Batal
@@ -589,11 +519,11 @@ export default function CreateStaffPage() {
                 type="submit"
                 variant="solid"
                 size="sm"
-                disabled={isSubmitting || (formMode === "link_existing" && availableUsers.length === 0)}
-                className="flex items-center gap-1.5 shadow-sm cursor-pointer"
+                disabled={isSubmitting}
+                className="flex items-center gap-1.5 shadow-sm"
               >
                 <Save size={14} />
-                {isSubmitting ? "Menyimpan..." : "Simpan Data Staf"}
+                {isSubmitting ? "Menyimpan..." : "Simpan Staf Pembimbing"}
               </Button>
             </div>
 

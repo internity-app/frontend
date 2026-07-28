@@ -33,35 +33,41 @@ export function AnnouncementsTableComponent({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {announcements.map((item) => (
-          <TableRow key={item.id}>
-            <TableCell className="font-semibold text-slate-900">
-              <div className="flex items-center gap-1.5">
-                <Megaphone className="w-4 h-4 text-blue-600" />
-                <span>{item.title}</span>
-              </div>
-            </TableCell>
-            <TableCell>{(item as any).target_role || (item as any).target || "Semua Role"}</TableCell>
-            <TableCell className="text-xs text-slate-500">{(item as any).created_at || "-"}</TableCell>
-            <TableCell className="text-right">
-              <div className="flex justify-end gap-1">
-                <Button variant="ghost" size="sm" onClick={() => onDetail(item)}>
-                  <Eye className="w-4 h-4 text-slate-500" />
-                </Button>
-                {canUpdate && (
-                  <Button variant="ghost" size="sm" onClick={() => onEdit(item)}>
-                    <Edit2 className="w-4 h-4 text-blue-600" />
+        {announcements.map((item) => {
+          const rec = item as unknown as Record<string, unknown>;
+          const targetText = (rec.target_role as string) || (rec.target as string) || "Semua Role";
+          const createdAtText = (rec.created_at as string) || "-";
+
+          return (
+            <TableRow key={item.id}>
+              <TableCell className="font-semibold text-slate-900">
+                <div className="flex items-center gap-1.5">
+                  <Megaphone className="w-4 h-4 text-blue-600" />
+                  <span>{item.title}</span>
+                </div>
+              </TableCell>
+              <TableCell>{targetText}</TableCell>
+              <TableCell className="text-xs text-slate-500">{createdAtText}</TableCell>
+              <TableCell className="text-right">
+                <div className="flex justify-end gap-1">
+                  <Button variant="ghost" size="sm" onClick={() => onDetail(item)}>
+                    <Eye className="w-4 h-4 text-slate-500" />
                   </Button>
-                )}
-                {canDelete && (
-                  <Button variant="ghost" size="sm" onClick={() => onDelete(item.id)}>
-                    <Trash2 className="w-4 h-4 text-red-600" />
-                  </Button>
-                )}
-              </div>
-            </TableCell>
-          </TableRow>
-        ))}
+                  {canUpdate && (
+                    <Button variant="ghost" size="sm" onClick={() => onEdit(item)}>
+                      <Edit2 className="w-4 h-4 text-blue-600" />
+                    </Button>
+                  )}
+                  {canDelete && (
+                    <Button variant="ghost" size="sm" onClick={() => onDelete(item.id)}>
+                      <Trash2 className="w-4 h-4 text-red-600" />
+                    </Button>
+                  )}
+                </div>
+              </TableCell>
+            </TableRow>
+          );
+        })}
       </TableBody>
     </Table>
   );

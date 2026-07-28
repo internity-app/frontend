@@ -99,7 +99,7 @@ export default function JournalReportPage() {
         setIsCompaniesLoading(true);
 
         const [majorsRes, classesRes, companiesRes] = await Promise.all([
-          academicService.getMajors({ per_page: 10 }),
+          academicService.getMajors({ per_page: 20 }),
           academicService.getClasses({ per_page: 10 }),
           companyService.getCompanies({ per_page: 10 })
         ]);

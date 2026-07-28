@@ -1,30 +1,31 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
-import Textarea from "@/components/ui/Textarea";
-import Modal from "@/components/ui/Modal";
+import AsyncSelect from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
+import Modal from "@/components/ui/Modal";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { placementService, academicService, companyService, assessmentService, userService } from "@/services";
 import { toast } from "@/lib/toast";
-import { Student, InternshipPeriod, Company, Role, AssessmentTemplate, InternshipPlacement, User } from "@/types";
+import { Student, InternshipPeriod, Company, Role, AssessmentTemplate, InternshipPlacement } from "@/types";
 import { 
   MapPin, 
   Save, 
   X, 
   Info,
   PlusCircle,
-  CheckCircle2
+  CheckCircle2,
+  RefreshCw
 } from "lucide-react";
 
 export default function CreatePlacementPage() {
-  const { user, hasPermission, hasRole, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
@@ -33,34 +34,21 @@ export default function CreatePlacementPage() {
 
   // Form Fields
   const [studentId, setStudentId] = useState("");
+  const [studentLabel, setStudentLabel] = useState("");
   const [periodId, setPeriodId] = useState("");
   const [placementType, setPlacementType] = useState("Industry");
   const [companyId, setCompanyId] = useState("");
-  const [companyBranchId, setCompanyBranchId] = useState("");
+  const [companyLabel, setCompanyLabel] = useState("");
   const [schoolSupervisorId, setSchoolSupervisorId] = useState("");
-  const [companySupervisorId, setCompanySupervisorId] = useState("");
-  const [companySupervisors, setCompanySupervisors] = useState<Record<string, unknown>[]>([]);
-
-  useEffect(() => {
-    if (!companyId) {
-      setCompanySupervisors([]);
-      setCompanySupervisorId("");
-      return;
-    }
-    companyService.getSupervisors({ company_id: companyId, per_page: 1000 })
-      .then((res) => {
-        const list = Array.isArray(res.data?.data) ? res.data.data : (Array.isArray(res.data) ? res.data : []);
-        setCompanySupervisors(list as Record<string, unknown>[]);
-      })
-      .catch((err) => console.error("Gagal mengambil pembimbing perusahaan:", err));
-  }, [companyId]);
+  const [schoolSupervisorLabel, setSchoolSupervisorLabel] = useState("");
   const [assessmentTemplateId, setAssessmentTemplateId] = useState("");
+  const [assessmentTemplateLabel, setAssessmentTemplateLabel] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [status, setStatus] = useState("Pending");
   const [notes, setNotes] = useState("");
 
-  const canRead = hasRole("Super Admin") || hasPermission("placements:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("placements:create");
 
   // Quick Assign Role Modal state
   const [isAssignRoleModalOpen, setIsAssignRoleModalOpen] = useState(false);
@@ -76,11 +64,7 @@ export default function CreatePlacementPage() {
 
   // Load Dropdown Options
   const [allPeriods, setAllPeriods] = useState<InternshipPeriod[]>([]);
-  const [allStudents, setAllStudents] = useState<Student[]>([]);
-  const [allCompanies, setAllCompanies] = useState<Company[]>([]);
-  const [allPlacements, setAllPlacements] = useState<InternshipPlacement[]>([]);
-  const [allSupervisors, setAllSupervisors] = useState<User[]>([]);
-  const [allTemplates, setAllTemplates] = useState<AssessmentTemplate[]>([]);
+  const [allSupervisors, setAllSupervisors] = useState<Record<string, unknown>[]>([]);
   const [isLoadingMetadata, setIsLoadingMetadata] = useState(true);
 
   const fetchMetadata = async () => {
@@ -88,40 +72,27 @@ export default function CreatePlacementPage() {
       setIsLoadingMetadata(true);
       const [
         periodsRes,
-        studentsRes,
-        companiesRes,
-        placementsRes,
         supervisorsRes,
-        templatesRes,
         usersRes
       ] = await Promise.all([
-        academicService.getInternshipPeriods({ per_page: 100 }),
-        academicService.getStudents({ per_page: 1000 }),
-        companyService.getCompanies({ per_page: 1000 }),
-        placementService.getPlacements({ per_page: 1000 }),
-        academicService.getSupervisors({ per_page: 1000 }),
-        assessmentService.getSchoolTemplates({ per_page: 1000 }),
-        userService.getUsers({ per_page: 1000 })
+        academicService.getInternshipPeriods({ per_page: 50 }),
+        academicService.getSupervisors({ per_page: 50 }),
+        userService.getUsers({ per_page: 50 })
       ]);
 
       setAllPeriods(periodsRes.data?.data || []);
-      setAllStudents(studentsRes.data?.data || []);
-      setAllCompanies(companiesRes.data?.data || []);
-      setAllPlacements(placementsRes.data?.data || []);
       
-      const usersData = (usersRes.data?.data || usersRes.data || []) as any[];
-      const rawSupervisors = (supervisorsRes.data?.data || []).map((s: any) => {
-        const u = usersData.find((user: any) => user.id === s.user_id || user.id === s.id);
-        const roles = u?.roles || s.roles || s.user?.roles || [];
-        const roleNames = Array.isArray(roles) ? roles.map((r: any) => typeof r === "string" ? r : r?.name) : [];
-        return {
-          ...s,
-          user: s.user || u,
-          roles: roleNames
-        };
+      const usersData = (usersRes.data as unknown as Record<string, unknown>)?.data || [];
+      const rawUsers = Array.isArray(usersData) ? usersData : ((usersData as Record<string, unknown>)?.data as Record<string, unknown>[]) || [];
+
+      const supervisorsData = (supervisorsRes.data as unknown as Record<string, unknown>)?.data || [];
+      const rawSupervisors = Array.isArray(supervisorsData) ? supervisorsData : ((supervisorsData as Record<string, unknown>)?.data as Record<string, unknown>[]) || [];
+
+      const mappedSupervisors = rawSupervisors.map((s: Record<string, unknown>) => {
+        const u = rawUsers.find((user: Record<string, unknown>) => user.id === s.user_id);
+        return { ...s, roles: u?.roles || s.roles || [] };
       });
-      setAllSupervisors(rawSupervisors as any);
-      setAllTemplates(templatesRes.data?.data || []);
+      setAllSupervisors(mappedSupervisors);
     } catch (err) {
       console.error("Gagal memuat metadata:", err);
     } finally {
@@ -133,26 +104,62 @@ export default function CreatePlacementPage() {
     if (!authLoading) fetchMetadata();    
   }, [authLoading]);
 
-  const filteredStudents = allStudents;
-  const filteredTemplates = allTemplates;
-
-  const eligibleSupervisors = allSupervisors.filter((s: User) => {
-    const roles = ((s as unknown as Record<string, unknown>).roles as string[]) || [];
-    return roles.includes("Pembimbing Sekolah");
-  });
-
-  const ineligibleSupervisors = allSupervisors.filter((s: User) => {
-    const roles = ((s as unknown as Record<string, unknown>).roles as string[]) || [];
+  const ineligibleSupervisors = allSupervisors.filter((s: Record<string, unknown>) => {
+    const roles = (s.roles as string[]) || [];
     return !roles.includes("Pembimbing Sekolah");
   });
 
   useEffect(() => {
     if (isAssignRoleModalOpen && rolesList.length === 0) {
-      userService.getRoles().then((res) => {
-        setRolesList(res.data?.data || res.data || []);
+      userService.getRoles().then((res: { data?: { data?: Role[] } }) => {
+        const rolesData = res.data?.data || res.data || [];
+        setRolesList(Array.isArray(rolesData) ? (rolesData as Role[]) : []);
       }).catch(err => console.error(err));
     }
   }, [isAssignRoleModalOpen, rolesList.length]);
+
+  // Async option fetcher for Student
+  const fetchStudentOptions = useCallback(async (query: string) => {
+    const res = await academicService.getStudents({ search: query, per_page: 10 });
+    const list = res.data?.data || [];
+    return list.map((s: Student) => ({
+      value: String(s.id),
+      label: s.full_name || ((s.user as unknown as Record<string, unknown>)?.full_name as string) || "Siswa",
+      sublabel: `NIS: ${s.student_number || "-"}`
+    }));
+  }, []);
+
+  // Async option fetcher for Company
+  const fetchCompanyOptions = useCallback(async (query: string) => {
+    const res = await companyService.getCompanies({ search: query, per_page: 10 });
+    const list = res.data?.data || [];
+    return list.map((c: Company) => ({
+      value: String(c.id),
+      label: c.name,
+      sublabel: `Kuota: ${c.student_quota || 0}`
+    }));
+  }, []);
+
+  // Async option fetcher for School Supervisor
+  const fetchSupervisorOptions = useCallback(async (query: string) => {
+    const res = await academicService.getSupervisors({ search: query, per_page: 10 });
+    const list = res.data?.data || [];
+    return list.map((s: Record<string, unknown>) => ({
+      value: String(s.id),
+      label: (s.full_name as string) || ((s.user as Record<string, unknown>)?.full_name as string) || "Guru",
+      sublabel: `NIP: ${(s.employee_number as string) || "-"}`
+    }));
+  }, []);
+
+  // Async option fetcher for School Assessment Template
+  const fetchTemplateOptions = useCallback(async (query: string) => {
+    const res = await assessmentService.getSchoolTemplates({ search: query, per_page: 10 });
+    const list = res.data?.data || [];
+    return list.map((t: AssessmentTemplate) => ({
+      value: String(t.id),
+      label: t.name
+    }));
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -208,9 +215,7 @@ export default function CreatePlacementPage() {
         internship_period_id: parseInt(periodId),
         placement_type: placementType,
         company_id: placementType === "Industry" && companyId ? parseInt(companyId) : null,
-        company_branch_id: placementType === "Industry" && companyBranchId ? parseInt(companyBranchId) : null,
         school_supervisor_id: parseInt(schoolSupervisorId),
-        company_supervisor_id: placementType === "Industry" && companySupervisorId ? parseInt(companySupervisorId) : null,
         school_assessment_template_id: parseInt(assessmentTemplateId),
         start_date: startDate,
         end_date: endDate,
@@ -245,16 +250,16 @@ export default function CreatePlacementPage() {
     }
 
     const targetSupervisor = allSupervisors.find(s => String(s.id) === selectedUserToAssign);
-    if (!targetSupervisor?.id) {
+    if (!targetSupervisor?.user_id) {
       toast.error("ID Pengguna tidak valid.");
       return;
     }
 
     setIsAssigningRole(true);
     try {
-      const existingRoleNames = targetSupervisor.roles?.map(role => typeof role === "string" ? role : role.name) || [];
+      const existingRoles = (targetSupervisor.roles as string[]) || [];
       const roleIdsToKeep = rolesList
-        .filter(r => existingRoleNames.includes(r.name))
+        .filter(r => existingRoles.includes(r.name))
         .map(r => r.id);
       
       const payload: Record<string, unknown> = {
@@ -265,18 +270,9 @@ export default function CreatePlacementPage() {
         payload.nip = targetSupervisor.employee_number;
       }
 
-      await userService.updateUser(targetSupervisor.id, payload);
+      await userService.updateUser(targetSupervisor.user_id as number | string, payload);
       toast.success("Role Pembimbing Sekolah berhasil ditambahkan kepada pengguna.");
       
-      // Mutate local object so main dropdown immediately re-renders with the newly assigned role
-      const rolesArr = (targetSupervisor.roles as unknown[]) || [];
-      (targetSupervisor as unknown as Record<string, unknown>).roles = [
-        ...rolesArr,
-        { id: psRole.id, name: psRole.name },
-        "Pembimbing Sekolah",
-        "Guru Pembimbing"
-      ];
-
       setSchoolSupervisorId(String(targetSupervisor.id));
       setIsAssignRoleModalOpen(false);
       setSelectedUserToAssign("");
@@ -293,13 +289,13 @@ export default function CreatePlacementPage() {
   if (authLoading || isLoadingMetadata) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
-        <MapPin size={28} className="text-zinc-400 animate-spin" />
+        <RefreshCw size={24} className="text-zinc-400 animate-spin" />
       </div>
     );
   }
 
   return (
-    <PermissionGate canAccess={canRead}>
+    <PermissionGate canAccess={canCreate}>
     <div className="space-y-6 w-full animate-in fade-in duration-200">
       
       <SubpageHeader
@@ -325,26 +321,19 @@ export default function CreatePlacementPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             
-            {/* Pilihan Siswa */}
+            {/* Searchable Select Siswa */}
             <div className="space-y-1.5">
-              <Select
+              <AsyncSelect
                 label="Siswa PKL *"
+                placeholder="Ketik nama atau NIS siswa..."
                 value={studentId}
-                onChange={(e) => setStudentId(e.target.value)}
-                required
-                options={[
-                  { value: "", label: "Pilih Siswa" },
-                  ...filteredStudents.map((s: Student) => ({
-                    value: String(s.id),
-                    label: s.full_name || ((s.user as unknown as Record<string, unknown>)?.full_name as string) || "Siswa"
-                  }))
-                ]}
+                initialLabel={studentLabel}
+                onChange={(val, opt) => {
+                  setStudentId(val);
+                  setStudentLabel(opt?.label || "");
+                }}
+                fetchOptions={fetchStudentOptions}
               />
-              {studentId && allPlacements.some((p: InternshipPlacement) => String(p.student?.id) === studentId && ["Active", "Pending"].includes(p.status)) && (
-                <p className="text-xs text-amber-600 font-semibold leading-relaxed">
-                  ⚠️ Siswa ini sudah memiliki penempatan aktif/pending. Penggandaan hanya diperbolehkan untuk PKL Paralel (DKV/Paralel) di cabang industri yang berbeda.
-                </p>
-              )}
             </div>
             
             {/* Pilihan Periode */}
@@ -378,56 +367,26 @@ export default function CreatePlacementPage() {
               />
             </div>
 
-  {/* Pilihan Perusahaan (Hanya tampil jika tipe Industri) */}
-  {placementType === "Industry" ? (
-    <>
-      <div>
-        <Select
-          label="Perusahaan Mitra (DUDI) *"
-          value={companyId}
-          onChange={(e) => setCompanyId(e.target.value)}
-          required
-          options={[
-            { value: "", label: "Pilih Perusahaan Mitra" },
-            ...allCompanies.map((c: Company) => {
-              const activeCount = allPlacements.filter(
-                (p: InternshipPlacement) => p.company?.id === c.id && ["Active", "Pending", "Completed"].includes(p.status)
-              ).length;
-              const quotaRemaining = Math.max(0, (c.student_quota || 0) - activeCount);
-              return {
-                value: String(c.id),
-                label: `${c.name} (Kuota: ${quotaRemaining} Tersisa)`
-              };
-            })
-          ]}
-        />
-      </div>
+            {/* Searchable Select Perusahaan Mitra */}
+            {placementType === "Industry" ? (
+              <div>
+                <AsyncSelect
+                  label="Perusahaan Mitra (DUDI) *"
+                  placeholder="Ketik nama perusahaan mitra..."
+                  value={companyId}
+                  initialLabel={companyLabel}
+                  onChange={(val, opt) => {
+                    setCompanyId(val);
+                    setCompanyLabel(opt?.label || "");
+                  }}
+                  fetchOptions={fetchCompanyOptions}
+                />
+              </div>
+            ) : (
+              <div className="hidden"></div>
+            )}
 
-      {companyId && (
-        <div>
-          <Select
-            label="Pembimbing Perusahaan Lapangan (Opsional)"
-            value={companySupervisorId}
-            onChange={(e) => setCompanySupervisorId(e.target.value)}
-            options={[
-              { value: "", label: "-- Pilih Pembimbing Perusahaan (Opsional) --" },
-              ...companySupervisors.map((cs) => ({
-                value: String(cs.id),
-                label: `${(cs.full_name as string) || (cs.username as string) || "Pembimbing"} (${(cs.position as string) || "Staf Pembimbing"})`
-              }))
-            ]}
-          />
-          <p className="text-xs text-zinc-500 mt-1">
-            Menampilkan staf pembimbing yang terdaftar pada perusahaan mitra terpilih.
-          </p>
-        </div>
-      )}
-    </>
-  ) : (
-    <div className="hidden"></div>
-  )}
-
-            {/* Guru Pembimbing */}
+            {/* Searchable Select Guru Pembimbing Sekolah */}
             <div>
               <div className="flex justify-between items-center mb-1">
                 <label className="block text-sm font-medium text-zinc-700">Guru Pembimbing Sekolah *</label>
@@ -440,40 +399,36 @@ export default function CreatePlacementPage() {
                   Tugaskan Role
                 </button>
               </div>
-              <Select
+              <AsyncSelect
+                placeholder="Ketik nama Guru Pembimbing..."
                 value={schoolSupervisorId}
-                onChange={(e) => setSchoolSupervisorId(e.target.value)}
-                required
-                options={[
-                  { value: "", label: "-- Pilih Guru Pembimbing --" },
-                  ...eligibleSupervisors.map((s: User) => ({
-                    value: String(s.id),
-                    label: s.full_name || ((s.user as unknown as Record<string, unknown>)?.full_name as string) || s.employee_number || "Guru"
-                  }))
-                ]}
+                initialLabel={schoolSupervisorLabel}
+                onChange={(val, opt) => {
+                  setSchoolSupervisorId(val);
+                  setSchoolSupervisorLabel(opt?.label || "");
+                }}
+                fetchOptions={fetchSupervisorOptions}
               />
               <p className="text-xs text-zinc-500 mt-1.5">
                 Hanya menampilkan guru yang memiliki role Pembimbing Sekolah.
               </p>
             </div>
 
-            {/* Template Penilaian Sidang Sekolah */}
+            {/* Searchable Select Template Penilaian Sidang Sekolah */}
             <div className="space-y-1.5">
-              <Select
+              <AsyncSelect
                 label="Template Penilaian Sidang (Sekolah) *"
+                placeholder="Ketik nama template penilaian..."
                 value={assessmentTemplateId}
-                onChange={(e) => setAssessmentTemplateId(e.target.value)}
-                required
-                options={[
-                  { value: "", label: "Pilih Template Penilaian Sidang" },
-                  ...filteredTemplates.map((t: AssessmentTemplate) => ({
-                    value: String(t.id),
-                    label: t.name
-                  }))
-                ]}
+                initialLabel={assessmentTemplateLabel}
+                onChange={(val, opt) => {
+                  setAssessmentTemplateId(val);
+                  setAssessmentTemplateLabel(opt?.label || "");
+                }}
+                fetchOptions={fetchTemplateOptions}
               />
               <p className="text-[11px] text-zinc-500">
-                Plotting tidak terblokir meskipun perusahaan belum memiliki template (template industri dipilih langsung oleh Pembimbing Perusahaan saat memasukkan nilai).
+                Plotting tidak terblokir meskipun perusahaan belum memiliki template.
               </p>
             </div>
 
@@ -514,13 +469,14 @@ export default function CreatePlacementPage() {
             </div>
 
             {/* Catatan / Keterangan */}
-            <div className="sm:col-span-2">
-              <Textarea
-                label="Catatan Tambahan (Opsional)"
+            <div className="space-y-1.5 md:col-span-2">
+              <label className="text-sm font-bold text-zinc-950">Catatan / Deskripsi Tambahan</label>
+              <textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Tuliskan keterangan plotting jika diperlukan..."
                 rows={3}
+                className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-base text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition"
               />
             </div>
 
@@ -574,12 +530,15 @@ export default function CreatePlacementPage() {
             onChange={(e) => setSelectedUserToAssign(e.target.value)}
             options={[
               { value: "", label: "-- Pilih Guru --" },
-              ...ineligibleSupervisors.map((s: User) => ({
+              ...ineligibleSupervisors.map((s: Record<string, unknown>) => ({
                 value: String(s.id),
-                label: s.full_name || ((s.user as unknown as Record<string, unknown>)?.full_name as string) || s.employee_number || "Guru"
+                label: `${(s.full_name as string) || ((s.user as Record<string, unknown>)?.full_name as string) || "Guru"} ${s.employee_number ? `(${s.employee_number})` : ""}`
               }))
             ]}
           />
+          {ineligibleSupervisors.length === 0 && (
+            <p className="text-xs text-amber-600 mt-1">Semua guru sudah memiliki role Pembimbing Sekolah.</p>
+          )}
         </div>
         <div className="flex items-center justify-end mt-6 pt-4 border-t border-zinc-100 gap-2">
           <Button 

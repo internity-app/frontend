@@ -84,7 +84,7 @@ export default function EditShiftPage() {
       try {
         setIsLoading(true);
         const [branchesRes, shiftRes] = await Promise.all([
-          companyService.getBranches({ per_page: 10, company_id: companyId }),
+          companyService.getBranches({ company_id: companyId }),
           companyService.getShifts({ id: shiftId })
         ]);
 

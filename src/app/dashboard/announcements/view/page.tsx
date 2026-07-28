@@ -20,13 +20,12 @@ import {
 import PageHeader from "@/components/ui/PageHeader";
 import Modal from "@/components/ui/Modal";
 import { systemService } from "@/services";
-import { useDebounce } from "@/hooks/useDebounce";
 import Button from "@/components/ui/Button";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
-import Input from "@/components/ui/Input";
 import SearchInput from "@/components/ui/SearchInput";
-import Select from "@/components/ui/Select";
 import Badge from "@/components/ui/Badge";
+import { TablePagination } from "@/components/ui/Table";
+import { usePagination, useDebounce } from "@/hooks";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { Announcement, PaginatedMeta, FileEntry } from "@/types";
 
 export default function ViewAnnouncementsPage() {
@@ -36,11 +35,11 @@ export default function ViewAnnouncementsPage() {
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
-  // Search & Filters State
+  // Search & Filters State using custom usePagination hook
+  const { currentPage: page, perPage, goToPage: setPage } = usePagination();
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 300);
   const [filterType, setFilterType] = useState<"" | "announcement" | "vacancy">("");
-  const [page, setPage] = useState(1);
 
   // Detail Modal State
   const [selectedAnnouncement, setSelectedAnnouncement] = useState<Announcement | null>(null);
@@ -55,7 +54,7 @@ export default function ViewAnnouncementsPage() {
   // Fetch Announcements via manual useEffect
   const [announcementsData, setAnnouncementsData] = useState<{ data: Announcement[]; pagination: PaginatedMeta }>({
     data: [],
-    pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 }
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE, from: 0, to: 0 }
   });
   const [isQueryLoading, setIsQueryLoading] = useState(true);
 
@@ -66,22 +65,22 @@ export default function ViewAnnouncementsPage() {
     const fetchAnnouncements = async () => {
       try {
         setIsQueryLoading(true);
-        const params: Record<string, unknown> = { page, per_page: 10 };
+        const params: Record<string, unknown> = { page, per_page: perPage };
         if (filterType) params.type = filterType;
         if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
 
         const res = await systemService.getAnnouncements(params);
         if (isMounted) {
-          const resData = res.data as Record<string, any>;
+          const resData = res.data as Record<string, unknown>;
           setAnnouncementsData({
-            data: resData?.data || [],
+            data: (resData?.data as Announcement[]) || [],
             pagination: {
-              current_page: resData?.current_page || 1,
-              last_page: resData?.last_page || 1,
-              total: resData?.total || 0,
-              per_page: resData?.per_page || 10,
-              from: resData?.from || 0,
-              to: resData?.to || 0,
+              current_page: (resData?.current_page as number) || 1,
+              last_page: (resData?.last_page as number) || 1,
+              total: (resData?.total as number) || 0,
+              per_page: (resData?.per_page as number) || perPage,
+              from: (resData?.from as number) || 0,
+              to: (resData?.to as number) || 0,
             }
           });
         }
@@ -94,10 +93,10 @@ export default function ViewAnnouncementsPage() {
 
     fetchAnnouncements();
     return () => { isMounted = false; };
-  }, [page, filterType, debouncedSearch, authLoading]);
+  }, [page, perPage, filterType, debouncedSearch, authLoading]);
 
   const announcements = announcementsData?.data || [];
-  const pagination = announcementsData?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 };
+  const pagination = announcementsData?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE, from: 0, to: 0 };
 
   const handlePageChange = (newPage: number) => {
     if (newPage >= 1 && newPage <= pagination.last_page) {
@@ -114,7 +113,7 @@ export default function ViewAnnouncementsPage() {
 
   return (
     <PermissionGate canAccess={canRead}>
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <div className="space-y-6 animate-in fade-in duration-200 w-full">
       <PageHeader
         title="Daftar Informasi & Lowongan PKL"
         subtitle="Lihat info terbaru dari sekolah, info pelaksanaan magang, dan lowongan industri terupdate."

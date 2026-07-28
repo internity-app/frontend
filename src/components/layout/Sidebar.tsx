@@ -7,8 +7,6 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { 
   LayoutDashboard, 
-  Calendar, 
-  CalendarDays,
   BookOpen, 
   Award, 
   Megaphone, 
@@ -19,13 +17,9 @@ import {
   ShieldCheck,
   Users,
   Building2,
-  ClipboardCheck,
-  HelpCircle,
-  MapPin,
   UserCheck,
   ChevronDown,
   ChevronUp,
-  MessageSquare,
   Pin,
   PinOff
 } from "lucide-react";

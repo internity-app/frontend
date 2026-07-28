@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState, useMemo, useEffect } from "react";
+import React, { useRef, useState, useMemo, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -9,6 +9,7 @@ import { questionnaireService, companyService } from "@/services";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
+import AsyncSelect from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { toast } from "@/lib/toast";
 import { Company } from "@/types";
@@ -45,34 +46,18 @@ export default function CreateCompanyQuestionnairePage() {
   const isSuperAdmin = useMemo(() => hasRole("Super Admin"), [hasRole]);
   const canCreate = isSuperAdmin || hasPermission("company-questionnaires:create");
 
-  // Companies (for Super Admin)
-  const [companiesList, setCompaniesList] = useState<Company[]>([]);
   const isSubmittingRef = useRef(false);
-
-
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  useEffect(() => {
-    if (authLoading) return;
-    let isMounted = true;
-
-    const fetchCompanies = async () => {
-      try {
-        const res = await companyService.getSchoolCompanies();
-        if (isMounted) {
-          setCompaniesList(res.data?.data || []);
-        }
-      } catch (err) {
-        console.error(err);
-      }
-    };
-
-    fetchCompanies();
-    return () => { isMounted = false; };
-  }, [authLoading]);
+  const fetchCompanyOptions = useCallback(async (query: string) => {
+    const res = await companyService.getCompanies({ search: query, per_page: 10 });
+    const list = res.data?.data || [];
+    return list.map((c: Company) => ({ value: String(c.id), label: c.name }));
+  }, []);
 
   // Form State
   const [selectedCompanyId, setSelectedCompanyId] = useState<string>("");
+  const [selectedCompanyLabel, setSelectedCompanyLabel] = useState<string>("");
   const [title, setTitle] = useState<string>("");
   const [isActive, setIsActive] = useState<boolean>(true);
   
@@ -223,18 +208,16 @@ export default function CreateCompanyQuestionnairePage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="md:col-span-2">
-              <Select
-                label="Perusahaan Mitra Target"
-                required
+              <AsyncSelect
+                label="Perusahaan Mitra Target *"
+                placeholder="Ketik nama perusahaan mitra..."
                 value={selectedCompanyId}
-                onChange={(e) => setSelectedCompanyId(e.target.value)}
-                options={[
-                  { value: "", label: "-- Pilih Perusahaan Mitra --" },
-                  ...companiesList.map((c: Company) => ({
-                    value: c.id.toString(),
-                    label: c.name
-                  }))
-                ]}
+                initialLabel={selectedCompanyLabel}
+                onChange={(val, opt) => {
+                  setSelectedCompanyId(val);
+                  setSelectedCompanyLabel(opt?.label || "");
+                }}
+                fetchOptions={fetchCompanyOptions}
               />
             </div>
 

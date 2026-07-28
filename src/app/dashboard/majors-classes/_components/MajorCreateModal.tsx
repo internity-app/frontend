@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
+import AsyncSelect from "@/components/ui/AsyncSelect";
 import Textarea from "@/components/ui/Textarea";
 import Modal from "@/components/ui/Modal";
 import { Save, PlusCircle, CheckCircle2 } from "lucide-react";
@@ -28,6 +29,7 @@ export function MajorCreateModal({
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [headOfMajorId, setHeadOfMajorId] = useState("");
+  const [headOfMajorLabel, setHeadOfMajorLabel] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Quick Assign Role Modal state
@@ -42,16 +44,28 @@ export function MajorCreateModal({
       setName("");
       setDescription("");
       setHeadOfMajorId("");
+      setHeadOfMajorLabel("");
     }
   }, [isOpen]);
 
   useEffect(() => {
     if (isAssignRoleModalOpen && rolesList.length === 0) {
-      userService.getRoles().then((res) => {
-        setRolesList(res.data?.data || res.data || []);
+      userService.getRoles().then((res: { data?: { data?: Role[] } }) => {
+        const rolesData = res.data?.data || res.data || [];
+        setRolesList(Array.isArray(rolesData) ? (rolesData as Role[]) : []);
       }).catch(err => console.error(err));
     }
   }, [isAssignRoleModalOpen, rolesList.length]);
+
+  const fetchKaprogOptions = useCallback(async (query: string) => {
+    const res = await academicService.getSupervisors({ search: query, per_page: 10 });
+    const list = res.data?.data || [];
+    return list.map((s: Record<string, unknown>) => ({
+      value: String(s.id),
+      label: (s.full_name as string) || ((s.user as Record<string, unknown>)?.full_name as string) || "Guru",
+      sublabel: `NIP: ${(s.employee_number as string) || "-"}`
+    }));
+  }, []);
 
   if (!isOpen) return null;
 
@@ -118,18 +132,11 @@ export function MajorCreateModal({
       await userService.updateUser(targetSupervisor.user_id as number | string, payload);
       toast.success("Role Kaprog berhasil ditambahkan kepada pengguna.");
       
-      // Mutate local object so main dropdown immediately re-renders with the newly assigned role
-      const rolesArr = (targetSupervisor.roles as string[]) || [];
-      targetSupervisor.roles = [...rolesArr, "Kaprog", "Kaprog/Kaprodi"];
-      if (targetSupervisor.user && typeof targetSupervisor.user === "object") {
-        const uObj = targetSupervisor.user as Record<string, unknown>;
-        const uRoles = (uObj.roles as unknown[]) || [];
-        uObj.roles = [...uRoles, { id: kaprogRole.id, name: kaprogRole.name }];
-      }
-
       setHeadOfMajorId(String(targetSupervisor.id));
       setIsAssignRoleModalOpen(false);
       setSelectedUserToAssign("");
+
+      onSuccess();
     } catch (err: unknown) {
       console.error(err);
       toast.error("Terjadi kesalahan saat menugaskan role.");
@@ -138,26 +145,31 @@ export function MajorCreateModal({
     }
   };
 
+  const ineligibleSupervisors = supervisors.filter((s: Record<string, unknown>) => {
+    const roles = (s.roles as string[]) || [];
+    return !roles.includes("Kaprog") && !roles.includes("Kaprog/Kaprodi");
+  });
+
   return (
     <>
       <Modal
         isOpen={isOpen}
         onClose={onClose}
-        title="Tambah Program Keahlian / Jurusan Baru"
+        title="Tambah Jurusan Baru"
         size="md"
         isSubmitting={isSubmitting}
       >
         <form onSubmit={handleSubmit}>
           <div className="space-y-4">
             <Input
-              label="Kode Jurusan"
+              label="Kode Jurusan *"
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="Contoh: RPL, TKJ, AKL"
               required
             />
             <Input
-              label="Nama Jurusan"
+              label="Nama Jurusan *"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Contoh: Rekayasa Perangkat Lunak"
@@ -165,46 +177,30 @@ export function MajorCreateModal({
             />
             
             <div>
-              <label className="block text-sm font-medium text-zinc-700 mb-1">
-                Ketua Program Keahlian (Kaprog)
-              </label>
-              <div className="flex gap-2">
-                <Select
-                  value={headOfMajorId}
-                  onChange={(e) => setHeadOfMajorId(e.target.value)}
-                  className="flex-1"
-                  options={[
-                    { value: "", label: "-- Pilih Staf ber-role Kaprog --" },
-                    ...supervisors
-                      .filter((sup) => {
-                        const roles = (sup.roles as string[]) || (sup.user as Record<string, unknown>)?.roles || [];
-                        const roleNames = Array.isArray(roles) ? roles.map((r: unknown) => (typeof r === "string" ? r : (r as Record<string, unknown>)?.name)) : [];
-                        return roleNames.some((r) => String(r).toLowerCase().includes("kaprog"));
-                      })
-                      .map((sup) => {
-                        const u = sup.user as Record<string, unknown> | undefined;
-                        const nipPrefix = (sup.employee_number as string) ? `[${sup.employee_number}] ` : "";
-                        const nameStr = (u?.full_name as string) || (sup.full_name as string) || "Tanpa Nama";
-                        return {
-                          value: sup.id as number,
-                          label: `${nipPrefix}${nameStr}`
-                        };
-                      })
-                  ]}
-                />
-
-                <Button
+              <div className="flex justify-between items-center mb-1">
+                <label className="block text-sm font-medium text-zinc-700">
+                  Ketua Program Keahlian (Kaprog)
+                </label>
+                <button
                   type="button"
-                  variant="outline"
-                  size="sm"
                   onClick={() => setIsAssignRoleModalOpen(true)}
-                  title="Tugaskan Role Kaprog ke Pengguna"
-                  className="flex items-center gap-1.5 whitespace-nowrap"
+                  className="text-xs text-primary font-medium flex items-center gap-1 hover:underline"
                 >
-                  <PlusCircle size={15} />
+                  <PlusCircle size={12} />
                   Tugaskan Role
-                </Button>
+                </button>
               </div>
+
+              <AsyncSelect
+                placeholder="Ketik nama Kaprog..."
+                value={headOfMajorId}
+                initialLabel={headOfMajorLabel}
+                onChange={(val, opt) => {
+                  setHeadOfMajorId(val);
+                  setHeadOfMajorLabel(opt?.label || "");
+                }}
+                fetchOptions={fetchKaprogOptions}
+              />
             </div>
 
             <Textarea
@@ -220,7 +216,7 @@ export function MajorCreateModal({
             <Button type="button" variant="outline" size="sm" onClick={onClose} disabled={isSubmitting}>
               Batal
             </Button>
-            <Button type="submit" variant="solid" size="sm" disabled={isSubmitting} className="flex items-center gap-1.5">
+            <Button type="submit" variant="solid" size="sm" disabled={isSubmitting} className="flex items-center gap-1.5 shadow-sm">
               <Save size={14} />
               {isSubmitting ? "Menyimpan..." : "Simpan Jurusan"}
             </Button>
@@ -246,23 +242,16 @@ export function MajorCreateModal({
             onChange={(e) => setSelectedUserToAssign(e.target.value)}
             options={[
               { value: "", label: "-- Pilih Staf Pembimbing --" },
-              ...supervisors
-                .filter((sup) => {
-                  const roles = (sup.roles as string[]) || (sup.user as Record<string, unknown>)?.roles || [];
-                  const roleNames = Array.isArray(roles) ? roles.map((r: unknown) => (typeof r === "string" ? r : (r as Record<string, unknown>)?.name)) : [];
-                  return !roleNames.some((r) => String(r).toLowerCase().includes("kaprog"));
-                })
-                .map((sup) => {
-                  const u = sup.user as Record<string, unknown> | undefined;
-                  const nipPrefix = (sup.employee_number as string) ? `[${sup.employee_number}] ` : "";
-                  const nameStr = (u?.full_name as string) || (sup.full_name as string) || "Tanpa Nama";
-                  return {
-                    value: sup.id as number,
-                    label: `${nipPrefix}${nameStr}`
-                  };
-                })
+              ...ineligibleSupervisors.map((s: Record<string, unknown>) => ({
+                value: String(s.id),
+                label: `${(s.full_name as string) || ((s.user as Record<string, unknown>)?.full_name as string) || "Guru"} ${s.employee_number ? `(${s.employee_number})` : ""}`
+              }))
             ]}
           />
+
+          {ineligibleSupervisors.length === 0 && (
+            <p className="text-xs text-amber-600 mt-1">Semua guru sudah memiliki role Kaprog.</p>
+          )}
 
           <div className="flex items-center justify-end mt-6 pt-4 border-t border-zinc-100 gap-2">
             <Button type="button" variant="outline" size="sm" onClick={() => setIsAssignRoleModalOpen(false)} disabled={isAssigningRole}>

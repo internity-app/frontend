@@ -1,23 +1,23 @@
 "use client";
 
-import React, { useEffect, useState, useMemo, useRef } from "react";
-import { placementService, academicService, companyService } from "@/services";
+import React, { useEffect, useState, useRef, useCallback } from "react";
+import { placementService, academicService, companyService, userService } from "@/services";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
+import AsyncSelect from "@/components/ui/AsyncSelect";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 import Badge from "@/components/ui/Badge";
 import { toast } from "@/lib/toast";
 import PlacementDetailModal from "./_components/PlacementDetailModal";
-import { PlacementsTableComponent } from "./_components/PlacementsTableComponent";
 import { InternshipPlacement, Company, InternshipPeriod, PaginatedMeta } from "@/types";
-import { DEFAULT_PAGE_SIZE, PLACEMENT_STATUS_VARIANTS } from "@/constants";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState } from "@/hooks";
 import { 
   Table, 
@@ -43,8 +43,6 @@ import {
 import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function PlacementsPage() {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
   const { user, hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
@@ -54,7 +52,9 @@ export default function PlacementsPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterPeriod, setFilterPeriod] = useState("");
   const [filterCompany, setFilterCompany] = useState("");
+  const [filterCompanyLabel, setFilterCompanyLabel] = useState("");
   const [filterSupervisor, setFilterSupervisor] = useState("");
+  const [filterSupervisorLabel, setFilterSupervisorLabel] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
   const [isExporting, setIsExporting] = useState(false);
   
@@ -91,8 +91,6 @@ export default function PlacementsPage() {
   };
 
   const [allPeriods, setAllPeriods] = useState<InternshipPeriod[]>([]);
-  const [allCompanies, setAllCompanies] = useState<Company[]>([]);
-  const [allSupervisors, setAllSupervisors] = useState<Record<string, unknown>[]>([]);
   const [placementsResult, setPlacementsResult] = useState<{ data: InternshipPlacement[]; pagination: PaginatedMeta }>({
     data: [],
     pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE }
@@ -104,16 +102,9 @@ export default function PlacementsPage() {
     let isMounted = true;
     const fetchMetadata = async () => {
       try {
-        const [periodsRes, companiesRes, supervisorsRes] = await Promise.all([
-          academicService.getInternshipPeriods({ per_page: 10 }),
-          companyService.getCompanies({ per_page: 10 }),
-          companyService.getStaffs({ per_page: 10 })
-        ]);
+        const periodsRes = await academicService.getInternshipPeriods({ per_page: 50 });
         if (!isMounted) return;
         setAllPeriods(periodsRes.data?.data || []);
-        setAllCompanies(companiesRes.data?.data || []);
-        setAllSupervisors((supervisorsRes.data?.data || []) as unknown as Record<string, unknown>[]);
-
       } catch (err) {
         console.error("Gagal mengambil metadata:", err);
       }
@@ -121,6 +112,26 @@ export default function PlacementsPage() {
     fetchMetadata();
     return () => { isMounted = false; };
   }, [authLoading, user]);
+
+  // Async option fetchers for Filter Bar
+  const fetchCompanyOptions = useCallback(async (query: string) => {
+    const res = await companyService.getCompanies({ search: query, per_page: 10 });
+    const list = res.data?.data || [];
+    return list.map((c: Company) => ({
+      value: String(c.id),
+      label: c.name
+    }));
+  }, []);
+
+  const fetchSupervisorOptions = useCallback(async (query: string) => {
+    const res = await academicService.getSupervisors({ search: query, per_page: 10 });
+    const list = res.data?.data || [];
+    return list.map((s: Record<string, unknown>) => ({
+      value: String(s.id),
+      label: (s.full_name as string) || ((s.user as Record<string, unknown>)?.full_name as string) || "Guru",
+      sublabel: `NIP: ${(s.employee_number as string) || "-"}`
+    }));
+  }, []);
 
   const fetchPlacements = async () => {
     if (authLoading) return;
@@ -148,10 +159,14 @@ export default function PlacementsPage() {
       const res = await placementService.getPlacements(params);
       const fetchedData = res.data?.data || [];
       const meta = res.data?.meta || { current_page: currentPage, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
-      setPlacementsResult({ data: fetchedData, pagination: meta });
-      setPaginationMeta(meta);
+
+      setPlacementsResult({
+        data: fetchedData,
+        pagination: meta
+      });
     } catch (err) {
-      console.error("Gagal mengambil penempatan:", err);
+      console.error("Gagal mengambil data penempatan:", err);
+      toast.error("Gagal memuat data penempatan.");
     } finally {
       setIsPlacementsLoading(false);
     }
@@ -159,42 +174,35 @@ export default function PlacementsPage() {
 
   useEffect(() => {
     fetchPlacements();
-  }, [currentPage, perPage, debouncedSearch, filterPeriod, filterCompany, filterSupervisor, filterStatus, allSupervisors, authLoading, user]);
+  }, [currentPage, perPage, debouncedSearch, filterPeriod, filterCompany, filterSupervisor, filterStatus, authLoading]);
 
   const placementsList = placementsResult.data;
   const pagination = placementsResult.pagination;
   const filteredPlacementsList = placementsList;
 
-  const handleEditPlacement = (id: number) => {
-    router.push(`/dashboard/placements/${id}/edit`);
-  };
-
-  const [isDeleting, setIsDeleting] = useState(false);
   const isDeletingRef = useRef(false);
 
-  const handleDeletePlacement = (targetPlacement: InternshipPlacement) => {
+  const handleDelete = (id: number | string) => {
     setAlertConfig({
       isOpen: true,
       title: "Hapus Penempatan Siswa",
-      message: `Apakah Anda yakin ingin menghapus plotting penempatan untuk siswa '${targetPlacement.student?.full_name || "Siswa"}'?`,
-      type: "warning",
+      message: "Apakah Anda yakin ingin menghapus data penempatan siswa ini? Tindakan ini tidak dapat dibatalkan.",
+      type: "error",
       showCancel: true,
       onConfirm: async () => {
         if (isDeletingRef.current) return;
         isDeletingRef.current = true;
-        setIsDeleting(true);
+
         try {
-          await placementService.deletePlacement(targetPlacement.id);
-          toast.success("Plotting penempatan siswa berhasil dihapus.");
+          await placementService.deletePlacement(id);
+          toast.success("Penempatan siswa berhasil dihapus.");
           fetchPlacements();
         } catch (err: unknown) {
-          console.error("Failed to delete placement:", err);
+          console.error(err);
           const axiosErr = err as { response?: { data?: { message?: string } } };
-          const errorMsg = axiosErr.response?.data?.message || "Gagal menghapus penempatan siswa.";
-          toast.error(errorMsg);
+          toast.error(axiosErr.response?.data?.message || "Gagal menghapus penempatan siswa.");
         } finally {
           isDeletingRef.current = false;
-          setIsDeleting(false);
           closeAlert();
         }
       }
@@ -202,16 +210,6 @@ export default function PlacementsPage() {
   };
 
   const activeCount = placementsList.filter((p: InternshipPlacement) => p.status === "Active").length;
-
-  const translateStatus = (status: string) => {
-    if (status === "Active") return "Aktif";
-    if (status === "Pending") return "Menunggu";
-    if (status === "Draft") return "Draft";
-    if (status === "Completed") return "Selesai";
-    if (status === "Cancelled") return "Dibatalkan";
-    if (status === "Dropped") return "Dropped";
-    return status;
-  };
 
   const getPlacementTypeLabel = (type?: string | null) => {
     if (type === "Industry") return "Industri";
@@ -257,7 +255,7 @@ export default function PlacementsPage() {
 
                   const response = await placementService.getPlacementsReport(params);
 
-                  const blob = new Blob([response.data], {
+                  const blob = new Blob([response.data as BlobPart], {
                     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                   });
                   const url = window.URL.createObjectURL(blob);
@@ -297,7 +295,7 @@ export default function PlacementsPage() {
 
                   const response = await placementService.getPlacementsReport(params);
 
-                  const blob = new Blob([response.data], { type: "application/pdf" });
+                  const blob = new Blob([response.data as BlobPart], { type: "application/pdf" });
                   const url = window.URL.createObjectURL(blob);
                   const link = document.createElement("a");
                   link.href = url;
@@ -351,7 +349,7 @@ export default function PlacementsPage() {
       </div>
 
       <div className="bg-white border border-zinc-200 p-4 rounded-lg shadow-sm space-y-3">
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 md:grid-cols-5">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
           
           <div className="sm:col-span-2">
             <SearchInput
@@ -373,16 +371,21 @@ export default function PlacementsPage() {
           </div>
 
           <div>
-            <Select
+            <AsyncSelect
+              placeholder="Semua Perusahaan Mitra"
               value={filterCompany}
-              onChange={(e) => setFilterCompany(e.target.value)}
-              options={[
-                { value: "", label: "Semua Perusahaan Mitra" },
-                ...allCompanies.map((c: Company) => ({ value: String(c.id), label: c.name }))
-              ]}
+              initialLabel={filterCompanyLabel}
+              onChange={(val, opt) => {
+                setFilterCompany(val);
+                setFilterCompanyLabel(opt?.label || "");
+              }}
+              fetchOptions={fetchCompanyOptions}
             />
           </div>
 
+        </div>
+
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 pt-1">
           <div>
             <Select
               value={filterStatus}
@@ -399,37 +402,16 @@ export default function PlacementsPage() {
             />
           </div>
 
-        </div>
-
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 pt-1">
-          {canCreate && (
-            <div>
-              <Select
-                value={filterSupervisor}
-                onChange={(e) => setFilterSupervisor(e.target.value)}
-                options={[
-                  { value: "", label: "Semua Guru Pembimbing" },
-                  ...allSupervisors.map((s: Record<string, unknown>) => ({
-                    value: String(s.id),
-                    label: (s.full_name as string) || ((s.user as Record<string, unknown>)?.full_name as string) || "Guru"
-                  }))
-                ]}
-              />
-            </div>
-          )}
-
           <div>
-            <Select
-              value={perPage.toString()}
-              onChange={(e) => {
-                setPerPage(parseInt(e.target.value));
-                setCurrentPage(1);
+            <AsyncSelect
+              placeholder="Semua Pembimbing Sekolah"
+              value={filterSupervisor}
+              initialLabel={filterSupervisorLabel}
+              onChange={(val, opt) => {
+                setFilterSupervisor(val);
+                setFilterSupervisorLabel(opt?.label || "");
               }}
-              options={[
-                { value: "10", label: "10 per halaman" },
-                { value: "25", label: "25 per halaman" },
-                { value: "50", label: "50 per halaman" }
-              ]}
+              fetchOptions={fetchSupervisorOptions}
             />
           </div>
         </div>
@@ -520,53 +502,46 @@ export default function PlacementsPage() {
                         {p.school_assessment_template?.name || p.assessment_template?.name || "-"}
                       </TableCell>
 
-                      <TableCell className="font-mono text-zinc-600 text-sm">
+                      <TableCell className="text-sm font-mono text-zinc-600">
                         {formatDate(p.start_date)} - {formatDate(p.end_date)}
                       </TableCell>
 
-                      <TableCell className="text-center w-28">
-                        {p.status === "Active" ? (
-                          <Badge variant="success">{translateStatus(p.status)}</Badge>
-                        ) : p.status === "Done" ? (
-                          <Badge variant="neutral">{translateStatus(p.status)}</Badge>
-                        ) : p.status === "Terminated" ? (
-                          <Badge variant="danger">{translateStatus(p.status)}</Badge>
-                        ) : (
-                          <Badge variant="warning">{translateStatus(p.status)}</Badge>
-                        )}
+                      <TableCell className="text-center">
+                        <Badge variant={p.status === "Active" ? "success" : p.status === "Completed" ? "neutral" : p.status === "Cancelled" ? "danger" : "warning"}>
+                          {p.status}
+                        </Badge>
                       </TableCell>
 
-                      <TableCell className="text-right w-24">
-                        <div className="flex justify-end items-center gap-2">
+                      <TableCell className="text-right">
+                        <div className="flex justify-end items-center gap-1">
                           <Button
-                            variant="outline"
+                            variant="ghost"
                             size="icon-sm"
-                            onClick={() => setSelectedPlacementDetail(p)}
-                            title="Detail Penempatan"
-                            aria-label={`Detail penempatan ${p.student?.user?.full_name || p.student?.full_name || "Siswa"}`}
+                            onClick={() => openDetailModal(p)}
+                            title="Lihat Detail"
                           >
-                            <Eye size={13} />
+                            <Eye size={15} className="text-zinc-500" />
                           </Button>
+
                           {canUpdate && (
                             <Button
-                              variant="outline"
+                              variant="ghost"
                               size="icon-sm"
-                              onClick={() => handleEditPlacement(p.id)}
-                              title="Sunting Penempatan"
-                              aria-label={`Sunting penempatan ${p.student?.user?.full_name || p.student?.full_name || "Siswa"}`}
+                              onClick={() => router.push(`/dashboard/placements/${p.id}/edit`)}
+                              title="Edit Penempatan"
                             >
-                              <Edit2 size={13} />
+                              <Edit2 size={15} className="text-zinc-600" />
                             </Button>
                           )}
+
                           {canDelete && (
                             <Button
-                              variant="danger"
+                              variant="ghost"
                               size="icon-sm"
-                              onClick={() => handleDeletePlacement(p)}
+                              onClick={() => handleDelete(p.id)}
                               title="Hapus Penempatan"
-                              aria-label={`Hapus penempatan ${p.student?.user?.full_name || p.student?.full_name || "Siswa"}`}
                             >
-                              <Trash2 size={13} />
+                              <Trash2 size={15} className="text-red-500" />
                             </Button>
                           )}
                         </div>
@@ -585,16 +560,9 @@ export default function PlacementsPage() {
           total={pagination.total}
           per_page={pagination.per_page}
           dataCount={filteredPlacementsList.length}
-          onPageChange={(page) => setCurrentPage(page)}
-          isLoading={isPlacementsLoading}
+          onPageChange={setCurrentPage}
         />
       </div>
-
-      {/* Detail Penempatan Modal */}
-      <PlacementDetailModal
-        placement={selectedPlacementDetail}
-        onClose={() => setSelectedPlacementDetail(null)}
-      />
 
     </div>
     </PermissionGate>

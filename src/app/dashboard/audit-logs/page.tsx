@@ -2,24 +2,13 @@
 
 import React, { useEffect, useState } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { AuditLogsTableComponent } from "./_components/AuditLogsTableComponent";
 import { systemService } from "@/services";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { AuditLog, LoginHistory, PaginatedMeta } from "@/types";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
-import { 
-  Table, 
-  TableHeader, 
-  TableBody, 
-  TableRow, 
-  TableHead, 
-  TableCell, 
-  TablePagination 
-} from "@/components/ui/Table";
 import PageHeader from "@/components/ui/PageHeader";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
@@ -27,7 +16,6 @@ import StatCard from "@/components/ui/StatCard";
 import Button from "@/components/ui/Button";
 import { 
   ClipboardList, 
-  Search, 
   RefreshCw, 
   Server,
   UserCheck,
@@ -39,15 +27,11 @@ import AuditLogDetailModal from "./_components/AuditLogDetailModal";
 import LoginHistoryDetailModal from "./_components/LoginHistoryDetailModal";
 import AuditLogTable from "./_components/AuditLogTable";
 import LoginHistoryTable from "./_components/LoginHistoryTable";
-import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState } from "@/hooks";
 
 export default function AuditLogsPage() {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
-  const router = useRouter();
   const canRead = hasRole("Super Admin") || hasPermission("audit-logs:read");
 
   // Tab State: "audit" atau "login"
@@ -190,7 +174,7 @@ export default function AuditLogsPage() {
 
   return (
     <PermissionGate canAccess={canRead}>
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <div className="space-y-6 animate-in fade-in duration-200 w-full">
       {/* Header Halaman */}
       <PageHeader
         title="Pemantauan Jejak Sistem"
@@ -232,8 +216,8 @@ export default function AuditLogsPage() {
       </div>
 
       {/* Filter Bar Card */}
-      <div className="flex flex-wrap items-center gap-2 bg-white border border-zinc-200 p-4 rounded-lg shadow-sm">
-        <div className="flex-1 min-w-60">
+      <div className="flex flex-col md:flex-row gap-3 items-center justify-between bg-white border border-zinc-200 p-4 rounded-xl shadow-xs">
+        <div className="w-full md:flex-1">
           <SearchInput
             placeholder={
               activeTab === "audit"
@@ -246,38 +230,30 @@ export default function AuditLogsPage() {
         </div>
 
         {activeTab === "audit" && (
-          <Select
-            value={filterAction}
-            onChange={(e) => setFilterAction(e.target.value)}
-            options={[
-              { value: "", label: "Semua Aktivitas" },
-              { value: "LOGIN", label: "Login" },
-              { value: "LOGOUT", label: "Logout" },
-              { value: "CREATE", label: "Create (Tambah)" },
-              { value: "UPDATE", label: "Update (Ubah)" },
-              { value: "DELETE", label: "Delete (Hapus)" }
-            ]}
-          />
+          <div className="w-full md:w-56">
+            <Select
+              value={filterAction}
+              onChange={(e) => setFilterAction(e.target.value)}
+              options={[
+                { value: "", label: "Semua Aktivitas" },
+                { value: "LOGIN", label: "Login" },
+                { value: "LOGOUT", label: "Logout" },
+                { value: "CREATE", label: "Create (Tambah)" },
+                { value: "UPDATE", label: "Update (Ubah)" },
+                { value: "DELETE", label: "Delete (Hapus)" }
+              ]}
+            />
+          </div>
         )}
 
-        <Select
-          value={perPage.toString()}
-          onChange={(e) => setPerPage(parseInt(e.target.value))}
-          options={[
-            { value: "10", label: "10 per halaman" },
-            { value: "25", label: "25 per halaman" },
-            { value: "50", label: "50 per halaman" }
-          ]}
-        />
-
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => activeTab === "audit" ? fetchAuditLogs() : fetchLoginHistories()}
-            title="Refresh Data"
-          >
-            <RefreshCw size={16} />
-          </Button>
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={() => activeTab === "audit" ? fetchAuditLogs() : fetchLoginHistories()}
+          title="Refresh Data"
+        >
+          <RefreshCw size={16} />
+        </Button>
       </div>
 
         {/* Tab 1: Jejak Audit Table */}
@@ -287,6 +263,7 @@ export default function AuditLogsPage() {
             auditPagination={auditPagination}
             isLoading={isLoading}
             setAuditPage={setAuditPage}
+            onPerPageChange={setPerPage}
             formatTimestamp={formatTimestamp}
             getActionBadgeClass={getActionBadgeClass}
             setSelectedLog={setSelectedLog}
@@ -300,12 +277,11 @@ export default function AuditLogsPage() {
             loginPagination={loginPagination}
             isLoading={isLoading}
             setLoginPage={setLoginPage}
+            onPerPageChange={setPerPage}
             formatTimestamp={formatTimestamp}
             setSelectedLoginHistory={setSelectedLoginHistory}
           />
         )}
-
-
 
       {/* Modal Detail Jejak Audit */}
       <AuditLogDetailModal

@@ -106,7 +106,7 @@ export default function SertifikatPage() {
   const fetchPlacements = async () => {
     try {
       setIsLoadingPlacements(true);
-      const res = await placementService.getPlacements({ page: 1, per_page: 1000 });
+      const res = await placementService.getPlacements();
       const raw = res.data?.data || [];
       setPlacements(Array.isArray(raw) ? raw : []);
     } catch { setPlacements([]); }

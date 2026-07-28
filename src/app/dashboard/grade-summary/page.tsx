@@ -88,7 +88,7 @@ export default function RekapNilaiPage() {
         setIsLoadingMajors(true);
         setIsLoadingClasses(true);
         const [majorsRes, classesResData] = await Promise.all([
-          academicService.getMajors({ per_page: 100 }),
+          academicService.getMajors({ per_page: 20 }),
           academicService.getClasses({ per_page: 100 }),
         ]);
 

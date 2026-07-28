@@ -110,9 +110,9 @@ export default function EditUserPage() {
 
         const [userRes, classesRes, companiesRes, majorsRes] = await Promise.all([
           userService.getUserById(userId),
-          academicService.getClasses({ per_page: 1000 }),
-          companyService.getCompanies({ per_page: 1000 }),
-          academicService.getMajors({ per_page: 100 })
+          academicService.getClasses(),
+          companyService.getCompanies(),
+          academicService.getMajors({ per_page: 20 })
         ]);
 
         if (!isMounted) return;
@@ -201,7 +201,7 @@ export default function EditUserPage() {
     let isMounted = true;
     const fetchBranches = async () => {
       try {
-        const res = await companyService.getBranches({ company_id: companyId, per_page: 100 });
+        const res = await companyService.getBranches({ company_id: companyId });
         if (isMounted) {
           setCompanyBranchesList(res.data?.data || res.data || []);
         }

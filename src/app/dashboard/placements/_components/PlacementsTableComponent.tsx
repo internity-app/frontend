@@ -36,39 +36,46 @@ export function PlacementsTableComponent({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {placements.map((placement) => (
-          <TableRow key={placement.id}>
-            <TableCell className="font-semibold text-slate-900">
-              {placement.student?.user?.username || (placement as any).student_name || "-"}
-            </TableCell>
-            <TableCell>
-              {placement.company?.name || "-"} {placement.company_branch?.name ? `(${placement.company_branch.name})` : ""}
-            </TableCell>
-            <TableCell>{(placement as any).advisor?.name || (placement as any).teacher_name || "-"}</TableCell>
-            <TableCell>
-              <Badge variant={PLACEMENT_STATUS_VARIANTS[placement.status] === "error" ? "danger" : (PLACEMENT_STATUS_VARIANTS[placement.status] as any) || "neutral"}>
-                {placement.status}
-              </Badge>
-            </TableCell>
-            <TableCell className="text-right">
-              <div className="flex justify-end gap-1">
-                <Button variant="ghost" size="sm" onClick={() => onDetail(placement)}>
-                  <Eye className="w-4 h-4 text-slate-500" />
-                </Button>
-                {canUpdate && (
-                  <Button variant="ghost" size="sm" onClick={() => onEdit(placement)}>
-                    <Edit2 className="w-4 h-4 text-blue-600" />
+        {placements.map((placement) => {
+          const placementRecord = placement as unknown as Record<string, unknown>;
+          const studentName = placement.student?.full_name || placement.student?.user?.full_name || (placementRecord.student_name as string) || "-";
+          const supervisorName = (placement.school_supervisor as Record<string, unknown> | null)?.full_name as string || (placementRecord.advisor as Record<string, unknown>)?.name as string || "-";
+          const variant = (PLACEMENT_STATUS_VARIANTS[placement.status] as "success" | "warning" | "danger" | "neutral") || "neutral";
+
+          return (
+            <TableRow key={placement.id}>
+              <TableCell className="font-semibold text-zinc-900">
+                {studentName}
+              </TableCell>
+              <TableCell>
+                {placement.company?.name || "-"} {placement.company_branch?.name ? `(${placement.company_branch.name})` : ""}
+              </TableCell>
+              <TableCell>{supervisorName}</TableCell>
+              <TableCell>
+                <Badge variant={variant}>
+                  {placement.status}
+                </Badge>
+              </TableCell>
+              <TableCell className="text-right">
+                <div className="flex justify-end gap-1">
+                  <Button variant="ghost" size="sm" onClick={() => onDetail(placement)}>
+                    <Eye className="w-4 h-4 text-zinc-500" />
                   </Button>
-                )}
-                {canDelete && (
-                  <Button variant="ghost" size="sm" onClick={() => onDelete(placement.id)}>
-                    <Trash2 className="w-4 h-4 text-red-600" />
-                  </Button>
-                )}
-              </div>
-            </TableCell>
-          </TableRow>
-        ))}
+                  {canUpdate && (
+                    <Button variant="ghost" size="sm" onClick={() => onEdit(placement)}>
+                      <Edit2 className="w-4 h-4 text-blue-600" />
+                    </Button>
+                  )}
+                  {canDelete && (
+                    <Button variant="ghost" size="sm" onClick={() => onDelete(placement.id)}>
+                      <Trash2 className="w-4 h-4 text-red-600" />
+                    </Button>
+                  )}
+                </div>
+              </TableCell>
+            </TableRow>
+          );
+        })}
       </TableBody>
     </Table>
   );

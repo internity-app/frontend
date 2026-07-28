@@ -22,19 +22,25 @@ export function AuditLogsTableComponent({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {auditLogs.map((log) => (
-          <TableRow key={log.id}>
-            <TableCell className="font-semibold text-slate-900">
-              <div className="flex items-center gap-1.5">
-                <Activity className="w-4 h-4 text-blue-500" />
-                <span>{(log as any).event || log.action || "Activity Log"}</span>
-              </div>
-            </TableCell>
-            <TableCell>{log.user?.username || log.user?.email || (log as any).causer_name || "Sistem"}</TableCell>
-            <TableCell className="text-xs text-slate-500">{log.ip_address || "-"}</TableCell>
-            <TableCell className="text-xs text-slate-500">{log.created_at || "-"}</TableCell>
-          </TableRow>
-        ))}
+        {auditLogs.map((log) => {
+          const rec = log as unknown as Record<string, unknown>;
+          const eventText = (rec.event as string) || log.action || "Activity Log";
+          const causerName = log.user?.username || log.user?.email || (rec.causer_name as string) || "Sistem";
+
+          return (
+            <TableRow key={log.id}>
+              <TableCell className="font-semibold text-slate-900">
+                <div className="flex items-center gap-1.5">
+                  <Activity className="w-4 h-4 text-blue-500" />
+                  <span>{eventText}</span>
+                </div>
+              </TableCell>
+              <TableCell>{causerName}</TableCell>
+              <TableCell className="text-xs text-slate-500">{log.ip_address || "-"}</TableCell>
+              <TableCell className="text-xs text-slate-500">{log.created_at || "-"}</TableCell>
+            </TableRow>
+          );
+        })}
       </TableBody>
     </Table>
   );

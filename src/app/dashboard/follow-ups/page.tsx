@@ -21,7 +21,8 @@ import { systemService } from "@/services";
 import { Plus, Trash2, Eye, Edit3, FileText, MessageSquareWarning } from "lucide-react";
 import { FollowUp, FollowUpCategory, FollowUpStatusType, PaginatedMeta } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
-import { usePagination } from "@/hooks";
+import { getErrorMessage } from "@/lib/utils";
+import { usePagination, useDebounce } from "@/hooks";
 
 const categoryLabels: Record<string, string> = {
   Recommendation: "Rekomendasi",
@@ -57,6 +58,7 @@ export default function FollowUpsPage() {
   // Filters & State using custom usePagination hook
   const { currentPage: page, perPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination();
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 400);
   const [categoryFilter, setCategoryFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
 
@@ -65,12 +67,16 @@ export default function FollowUpsPage() {
   const [isDeleting, setIsDeleting] = useState(false);
   const isDeletingRef = useRef(false);
 
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch, categoryFilter, statusFilter]);
+
   const fetchFollowUps = async () => {
     if (authLoading || !canRead) return;
     try {
       setIsLoading(true);
       const params: Record<string, unknown> = { page, per_page: perPage };
-      if (search.trim()) params.search = search.trim();
+      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
       if (categoryFilter) params.category = categoryFilter;
       if (statusFilter) params.status = statusFilter;
 
@@ -80,6 +86,7 @@ export default function FollowUpsPage() {
       setFollowUpsRes({ data: fetchedData, pagination: meta });
     } catch (err) {
       console.error(err);
+      toast.error(getErrorMessage(err));
     } finally {
       setIsLoading(false);
     }
@@ -87,7 +94,7 @@ export default function FollowUpsPage() {
 
   useEffect(() => {
     fetchFollowUps();
-  }, [page, perPage, search, categoryFilter, statusFilter, canRead, authLoading]);
+  }, [page, perPage, debouncedSearch, categoryFilter, statusFilter, canRead, authLoading]);
 
   const followUps: FollowUp[] = followUpsRes.data || [];
   const pagination = followUpsRes.pagination;
@@ -120,7 +127,7 @@ export default function FollowUpsPage() {
 
   return (
     <PermissionGate canAccess={canRead}>
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <div className="space-y-6 animate-in fade-in duration-200 w-full">
 
       <AlertModal isOpen={alertConfig.isOpen} onClose={closeAlert} onConfirm={alertConfig.onConfirm} title={alertConfig.title} message={alertConfig.message} type={alertConfig.variant === "danger" ? "error" : "info"} showCancel={alertConfig.showCancel} />
 
@@ -129,12 +136,12 @@ export default function FollowUpsPage() {
         subtitle="Kelola catatan pembinaan, rekomendasi, dan evaluasi pasca feedback untuk siswa PKL."
         icon={MessageSquareWarning}
         action={
-          canCreate ? (
+          <PermissionGate canAccess={canCreate}>
             <Button onClick={() => router.push("/dashboard/follow-ups/create")} className="flex items-center gap-2">
               <Plus size={16} />
               Buat Catatan Baru
             </Button>
-          ) : null
+          </PermissionGate>
         }
       />
 
@@ -205,14 +212,16 @@ export default function FollowUpsPage() {
                   </TableCell>
                   <TableCell className="text-center">
                     <div className="flex items-center justify-center gap-1.5">
-                      <Button variant="outline" size="icon-sm" onClick={() => router.push(`/dashboard/follow-ups/${fu.id}/edit`)} title="Lihat/Ubah">
-                        <Edit3 size={14} className="text-zinc-600" />
-                      </Button>
-                      {canDelete && (
+                      <PermissionGate canAccess={canUpdate}>
+                        <Button variant="outline" size="icon-sm" onClick={() => router.push(`/dashboard/follow-ups/${fu.id}/edit`)} title="Lihat/Ubah">
+                          <Edit3 size={14} className="text-zinc-600" />
+                        </Button>
+                      </PermissionGate>
+                      <PermissionGate canAccess={canDelete}>
                         <Button variant="danger" size="icon-sm" onClick={() => handleDelete(fu.id, fu.student_name || "Siswa")} title="Hapus">
                           <Trash2 size={14} />
                         </Button>
-                      )}
+                      </PermissionGate>
                     </div>
                   </TableCell>
                 </TableRow>

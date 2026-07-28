@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -9,6 +9,7 @@ import { placementService, followUpService } from "@/services";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
+import AsyncSelect from "@/components/ui/AsyncSelect";
 import Textarea from "@/components/ui/Textarea";
 import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
@@ -32,35 +33,22 @@ export default function CreateFollowUpPage() {
 
 
 
-  const [placements, setPlacements] = useState<InternshipPlacement[]>([]);
-  const [isLoadingPlacements, setIsLoadingPlacements] = useState(true);
-
   const [placementId, setPlacementId] = useState("");
+  const [placementLabel, setPlacementLabel] = useState("");
   const [category, setCategory] = useState("Coaching");
   const [content, setContent] = useState("");
   const [status, setStatus] = useState("Pending");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const selectedPlacement = placements.find((p) => p.id === Number(placementId));
-
-  useEffect(() => {
-    if (!authLoading && canCreate) {
-      fetchPlacements();
-    }
-  }, [authLoading, canCreate]);
-
-  const fetchPlacements = async () => {
-    try {
-      setIsLoadingPlacements(true);
-      const res = await placementService.getPlacements({ per_page: 1000, status: "Active" });
-      const raw = res.data?.data || res.data || [];
-      setPlacements(Array.isArray(raw) ? raw : []);
-    } catch {
-      setPlacements([]);
-    } finally {
-      setIsLoadingPlacements(false);
-    }
-  };
+  const fetchPlacementOptions = useCallback(async (query: string) => {
+    const res = await placementService.getPlacements({ status: "Active", search: query, per_page: 10 });
+    const raw = res.data?.data || res.data || [];
+    const list = Array.isArray(raw) ? raw : [];
+    return list.map((p: InternshipPlacement) => ({
+      value: String(p.id),
+      label: `${p.student?.full_name || `Siswa #${p.student_id}`} — ${p.company?.name || "Perusahaan"}`
+    }));
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,7 +84,7 @@ export default function CreateFollowUpPage() {
 
   return (
     <PermissionGate canAccess={canCreate}>
-    <div className="space-y-6 animate-in fade-in duration-200 max-w-3xl mx-auto">
+    <div className="space-y-6 animate-in fade-in duration-200 w-full">
 
 
       <SubpageHeader
@@ -113,22 +101,17 @@ export default function CreateFollowUpPage() {
           </h2>
 
           {/* Placement */}
-          {isLoadingPlacements ? (
-            <div className="flex items-center gap-2 text-sm text-zinc-400 py-4"><Loader2 size={16} className="animate-spin" />Memuat data siswa...</div>
-          ) : (
-            <Select
-              label="Siswa PKL *"
-              value={placementId}
-              onChange={(e) => setPlacementId(e.target.value)}
-              options={[
-                { value: "", label: "-- Pilih Siswa --" },
-                ...placements.map((p) => ({
-                  value: String(p.id),
-                  label: `${p.student?.full_name || `Siswa #${p.student_id}`} — ${p.company?.name || "Perusahaan"}`
-                })),
-              ]}
-            />
-          )}
+          <AsyncSelect
+            label="Siswa PKL / Penempatan *"
+            placeholder="Ketik nama siswa atau perusahaan..."
+            value={placementId}
+            initialLabel={placementLabel}
+            onChange={(val, opt) => {
+              setPlacementId(val);
+              setPlacementLabel(opt?.label || "");
+            }}
+            fetchOptions={fetchPlacementOptions}
+          />
 
           {/* Category */}
           <Select
@@ -168,9 +151,11 @@ export default function CreateFollowUpPage() {
           <Button type="button" variant="outline" onClick={() => router.push("/dashboard/follow-ups")} disabled={isSubmitting}>
             Batal
           </Button>
-          <Button type="submit" isLoading={isSubmitting}>
-            Simpan Catatan
-          </Button>
+          <PermissionGate canAccess={canCreate}>
+            <Button type="submit" isLoading={isSubmitting}>
+              Simpan Catatan
+            </Button>
+          </PermissionGate>
         </div>
       </form>
     </div>

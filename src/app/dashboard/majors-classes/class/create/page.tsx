@@ -1,33 +1,35 @@
 "use client";
 
-import React, { useRef, useEffect, useState } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useRouter } from "next/navigation";
+import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
-import Button from "@/components/ui/Button";
+import AsyncSelect from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import PermissionGate from "@/components/auth/PermissionGate";
 import Modal from "@/components/ui/Modal";
+import PermissionGate from "@/components/auth/PermissionGate";
+import { academicService, userService } from "@/services";
 import { toast } from "@/lib/toast";
 import { Major, Role } from "@/types";
-import { academicService, userService } from "@/services";
-import { Save, RefreshCw, GraduationCap, PlusCircle, CheckCircle2 } from "lucide-react";
+import { GraduationCap, Save, X, PlusCircle, CheckCircle2, RefreshCw } from "lucide-react";
 
 export default function CreateClassPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
-  // Form States
+  // Form states
   const [level, setLevel] = useState("");
   const [name, setName] = useState("");
   const [majorId, setMajorId] = useState("");
   const [homeroomTeacherId, setHomeroomTeacherId] = useState("");
-  
-  const isSavingRef = useRef(false);
+  const [homeroomTeacherLabel, setHomeroomTeacherLabel] = useState("");
+
   const [isSaving, setIsSaving] = useState(false);
+  const isSavingRef = useRef(false);
 
   // Quick Assign Role Modal state
   const [isAssignRoleModalOpen, setIsAssignRoleModalOpen] = useState(false);
@@ -35,33 +37,25 @@ export default function CreateClassPage() {
   const [isAssigningRole, setIsAssigningRole] = useState(false);
   const [rolesList, setRolesList] = useState<Role[]>([]);
 
-  const canRead = hasRole("Super Admin") || hasPermission("classes:read");
   const canCreate = hasRole("Super Admin") || hasPermission("classes:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("classes:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("classes:delete");
 
-  // Set page header title
+  // Sync title
   useEffect(() => {
-    setHeaderTitle("Jurusan & Kelas > Tambah Kelas");
+    setHeaderTitle("Kelola Kelas > Tambah Kelas");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  // ==========================================
-  //  MANUAL FETCHING STATE
-  // ==========================================
   const [majors, setMajors] = useState<Major[]>([]);
   const [supervisors, setSupervisors] = useState<Record<string, unknown>[]>([]);
   const [isMajorsLoading, setIsMajorsLoading] = useState(true);
-  const [isSupervisorsLoading, setIsSupervisorsLoading] = useState(true);
 
   const fetchMetadata = async () => {
     try {
       setIsMajorsLoading(true);
-      setIsSupervisorsLoading(true);
       const [majorsRes, supervisorsRes, usersRes] = await Promise.all([
-        academicService.getMajors(),
-        academicService.getSupervisors(),
-        userService.getUsers()
+        academicService.getMajors({ per_page: 20 }),
+        academicService.getSupervisors({ per_page: 50 }),
+        userService.getUsers({ per_page: 50 })
       ]);
       setMajors(majorsRes.data?.data || []);
       
@@ -75,21 +69,29 @@ export default function CreateClassPage() {
       console.error(err);
     } finally {
       setIsMajorsLoading(false);
-      setIsSupervisorsLoading(false);
     }
   };
 
   useEffect(() => {
-    if (!authLoading) {
-      fetchMetadata();
-    }
+    if (!authLoading) fetchMetadata();
   }, [authLoading]);
 
-  // Fetch roles list when quick assign modal is opened
+  // Async option fetcher for Wali Kelas
+  const fetchTeacherOptions = useCallback(async (query: string) => {
+    const res = await academicService.getSupervisors({ search: query, per_page: 10 });
+    const list = res.data?.data || [];
+    return list.map((s: Record<string, unknown>) => ({
+      value: String(s.id),
+      label: (s.full_name as string) || ((s.user as Record<string, unknown>)?.full_name as string) || "Guru",
+      sublabel: `NIP: ${(s.employee_number as string) || "-"}`
+    }));
+  }, []);
+
   useEffect(() => {
     if (isAssignRoleModalOpen && rolesList.length === 0) {
-      userService.getRoles().then((res) => {
-        setRolesList(res.data?.data || res.data || []);
+      userService.getRoles().then((res: { data?: { data?: Role[] } }) => {
+        const rolesData = res.data?.data || res.data || [];
+        setRolesList(Array.isArray(rolesData) ? (rolesData as Role[]) : []);
       }).catch(err => console.error(err));
     }
   }, [isAssignRoleModalOpen, rolesList.length]);
@@ -113,44 +115,39 @@ export default function CreateClassPage() {
       return;
     }
     if (!majorId) {
-      toast.error("Silakan pilih program keahlian (jurusan) kelas.");
+      toast.error("Silakan pilih jurusan penampung.");
       isSavingRef.current = false;
       setIsSaving(false);
       return;
     }
 
     try {
-      const payload = {
-        level: level,
-        name: name.trim(),
+      const payload: Record<string, unknown> = {
+        level: parseInt(level),
+        name: name.trim().toUpperCase(),
         major_id: parseInt(majorId),
-        homeroom_teacher_id: homeroomTeacherId ? parseInt(homeroomTeacherId) : null
+        homeroom_teacher_id: homeroomTeacherId ? parseInt(homeroomTeacherId) : null,
       };
 
       await academicService.createClass(payload);
-      
-      sessionStorage.setItem("alert_message_success", `Kelompok kelas '${name}' berhasil didaftarkan.`);
+
+      sessionStorage.setItem("alert_message_success", `Kelas ${level} ${name.trim().toUpperCase()} berhasil ditambahkan.`);
       router.push("/dashboard/majors-classes");
     } catch (err: unknown) {
       isSavingRef.current = false;
       setIsSaving(false);
-      console.error("Gagal menyimpan kelas:", err);
-      const axiosErr = err as { response?: { data?: { message?: string, errors?: Record<string, string[]> } } };
-      const validationErrors = axiosErr.response?.data?.errors;
-      const errorText = validationErrors 
-        ? Object.values(validationErrors).flat().join("\n") 
-        : (axiosErr.response?.data?.message || "Terjadi kesalahan saat menyimpan data.");
-      toast.error(errorText);
+      console.error(err);
+      const axiosErr = err as { response?: { data?: { message?: string } } };
+      toast.error(axiosErr.response?.data?.message || "Gagal menyimpan data kelas.");
     }
   };
 
   const handleAssignRole = async () => {
     if (!selectedUserToAssign) return;
     
-    // Find Wali Kelas role ID
-    const wkRole = rolesList.find(r => r.name === "Wali Kelas");
-    if (!wkRole) {
-      toast.error("Role Wali Kelas tidak ditemukan di sistem.");
+    const psRole = rolesList.find(r => r.name === "Pembimbing Sekolah" || r.name === "Wali Kelas");
+    if (!psRole) {
+      toast.error("Role Pembimbing Sekolah / Wali Kelas tidak ditemukan di sistem.");
       return;
     }
 
@@ -168,7 +165,7 @@ export default function CreateClassPage() {
         .map(r => r.id);
       
       const payload: Record<string, unknown> = {
-        role_ids: [...roleIdsToKeep, wkRole.id]
+        role_ids: [...roleIdsToKeep, psRole.id]
       };
       
       if (targetSupervisor.employee_number) {
@@ -176,12 +173,12 @@ export default function CreateClassPage() {
       }
 
       await userService.updateUser(targetSupervisor.user_id as number | string, payload);
-      toast.success("Role Wali Kelas berhasil ditambahkan kepada pengguna.");
+      toast.success("Role berhasil ditambahkan kepada pengguna.");
       
       setHomeroomTeacherId(String(targetSupervisor.id));
       setIsAssignRoleModalOpen(false);
       setSelectedUserToAssign("");
-      
+
       fetchMetadata();
     } catch (err: unknown) {
       console.error(err);
@@ -191,21 +188,15 @@ export default function CreateClassPage() {
     }
   };
 
-  const eligibleSupervisors = supervisors.filter(s => {
-    const r = (s.roles as string[]) || [];
-    return r.includes("Wali Kelas");
-  });
-  const ineligibleSupervisors = supervisors.filter(s => {
-    const r = (s.roles as string[]) || [];
-    return !r.includes("Wali Kelas");
+  const ineligibleSupervisors = supervisors.filter((s: Record<string, unknown>) => {
+    const roles = (s.roles as string[]) || [];
+    return !roles.includes("Pembimbing Sekolah");
   });
 
-  const isLoading = isMajorsLoading || isSupervisorsLoading;
-
-  if (isLoading) {
+  if (authLoading || isMajorsLoading) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
-        <RefreshCw size={28} className="text-zinc-400 animate-spin" />
+        <RefreshCw size={24} className="text-zinc-400 animate-spin" />
       </div>
     );
   }
@@ -227,45 +218,47 @@ export default function CreateClassPage() {
         <form onSubmit={handleSubmit} className="space-y-5">
           
           <Select
-            label="Tingkat Kelas"
+            label="Tingkat Kelas *"
             required
             id="class_level"
             value={level}
             onChange={(e) => setLevel(e.target.value)}
             options={[
               { value: "", label: "-- Pilih Tingkat --" },
-              { value: "12", label: "Kelas 12" },
-              { value: "13", label: "Kelas 13" },
+              { value: "10", label: "Kelas 10 (Sepuluh)" },
+              { value: "11", label: "Kelas 11 (Sebelas)" },
+              { value: "12", label: "Kelas 12 (Dua Belas)" },
+              { value: "13", label: "Kelas 13 (Tiga Belas - 4 Tahun)" },
             ]}
           />
 
           <Input
-            label="Nama Kelas"
+            label="Nama Kelompok Kelas *"
             required
             id="class_name"
+            placeholder="Contoh: RPL 1, TKJ 2, AKL 3"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Contoh: XII RPL 1, XI TKJ 2"
           />
 
           <Select
-            label="Program Keahlian (Jurusan)"
+            label="Jurusan Penampung *"
             required
-            id="class_major"
+            id="class_major_id"
             value={majorId}
             onChange={(e) => setMajorId(e.target.value)}
             options={[
               { value: "", label: "-- Pilih Jurusan --" },
               ...majors.map((m: Major) => ({
                 value: String(m.id),
-                label: `${m.name} (${m.code})`
-              }))
+                label: `${m.name} (${m.code})`,
+              })),
             ]}
           />
 
           <div>
             <div className="flex justify-between items-center mb-1">
-              <label className="block text-sm font-medium text-zinc-700">Wali Kelas</label>
+              <label className="block text-sm font-medium text-zinc-700">Wali Kelas / Guru Pembimbing</label>
               <button
                 type="button"
                 onClick={() => setIsAssignRoleModalOpen(true)}
@@ -275,102 +268,91 @@ export default function CreateClassPage() {
                 Tugaskan Role
               </button>
             </div>
-            <Select
-              id="class_homeroom_teacher"
+
+            <AsyncSelect
+              placeholder="Ketik nama Wali Kelas..."
               value={homeroomTeacherId}
-              onChange={(e) => setHomeroomTeacherId(e.target.value)}
-              options={[
-                { value: "", label: "-- Pilih Wali Kelas --" },
-                ...eligibleSupervisors.map((s: Record<string, unknown>) => ({
-                  value: String(s.id),
-                  label: s.employee_number ? `${(s.full_name as string) || "Guru"} (${s.employee_number as string})` : ((s.full_name as string) || "Guru")
-                }))
-              ]}
+              initialLabel={homeroomTeacherLabel}
+              onChange={(val, opt) => {
+                setHomeroomTeacherId(val);
+                setHomeroomTeacherLabel(opt?.label || "");
+              }}
+              fetchOptions={fetchTeacherOptions}
             />
-            <p className="text-xs text-zinc-500 mt-1.5">
-              Hanya menampilkan guru yang memiliki role Wali Kelas. Jika guru tidak ada, klik "Tugaskan Role" di atas.
-            </p>
           </div>
 
-          {/* Action buttons */}
-          <div className="flex gap-2 pt-4 border-t border-zinc-100 justify-end">
+          <div className="flex items-center justify-end gap-3 pt-6 border-t border-zinc-100">
             <Button
               type="button"
               variant="outline"
+              size="sm"
               onClick={() => router.push("/dashboard/majors-classes")}
+              disabled={isSaving}
+              className="flex items-center gap-1.5"
             >
+              <X size={14} />
               Batal
             </Button>
-            
             <Button
               type="submit"
               variant="solid"
+              size="sm"
               disabled={isSaving}
-              isLoading={isSaving}
-              className="flex justify-center items-center gap-1.5"
+              className="flex items-center gap-1.5 shadow-sm"
             >
               <Save size={14} />
-              Daftarkan Kelas
+              {isSaving ? "Menyimpan..." : "Simpan Kelas"}
             </Button>
           </div>
-
         </form>
       </div>
 
       {/* Quick Assign Role Modal */}
       <Modal
         isOpen={isAssignRoleModalOpen}
-        onClose={() => {
-          setIsAssignRoleModalOpen(false);
-          setSelectedUserToAssign("");
-        }}
-        title="Tugaskan Role Wali Kelas"
-        size="sm"
+        onClose={() => setIsAssignRoleModalOpen(false)}
+        title="Tugaskan Role Pembimbing Sekolah"
+        size="md"
+        isSubmitting={isAssigningRole}
       >
         <div className="space-y-4">
           <p className="text-sm text-zinc-600">
-            Pilih guru yang ingin Anda jadikan Wali Kelas. Sistem akan secara otomatis menambahkan Role Wali Kelas kepada pengguna tersebut.
+            Pilih staf pembimbing yang <strong>belum memiliki role Pembimbing Sekolah</strong> untuk diberikan akses role tersebut di sistem.
           </p>
+
           <Select
-            label="Pilih Guru"
+            label="Pilih Guru Pembimbing"
             value={selectedUserToAssign}
             onChange={(e) => setSelectedUserToAssign(e.target.value)}
             options={[
               { value: "", label: "-- Pilih Guru --" },
               ...ineligibleSupervisors.map((s: Record<string, unknown>) => ({
                 value: String(s.id),
-                label: `${(s.full_name as string) || "Guru"} ${s.employee_number ? `(${s.employee_number as string})` : ""}`
+                label: `${(s.full_name as string) || ((s.user as Record<string, unknown>)?.full_name as string) || "Guru"} ${s.employee_number ? `(${s.employee_number})` : ""}`
               }))
             ]}
           />
+
           {ineligibleSupervisors.length === 0 && (
-            <p className="text-xs text-amber-600 mt-1">Semua guru sudah memiliki role Wali Kelas.</p>
+            <p className="text-xs text-amber-600 mt-1">Semua guru sudah memiliki role Pembimbing Sekolah.</p>
           )}
-        </div>
-        <div className="flex items-center justify-end mt-6 pt-4 border-t border-zinc-100 gap-2">
-          <Button 
-            type="button" 
-            variant="outline" 
-            size="sm" 
-            onClick={() => {
-              setIsAssignRoleModalOpen(false);
-              setSelectedUserToAssign("");
-            }} 
-            disabled={isAssigningRole}
-          >
-            Batal
-          </Button>
-          <Button 
-            type="button" 
-            variant="solid" 
-            size="sm" 
-            onClick={handleAssignRole}
-            disabled={isAssigningRole || !selectedUserToAssign} 
-            className="flex items-center gap-1.5"
-          >
-            <CheckCircle2 size={14} />
-            {isAssigningRole ? "Memproses..." : "Tugaskan"}
-          </Button>
+
+          <div className="flex items-center justify-end mt-6 pt-4 border-t border-zinc-100 gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={() => setIsAssignRoleModalOpen(false)} disabled={isAssigningRole}>
+              Batal
+            </Button>
+            <Button
+              type="button"
+              variant="solid"
+              size="sm"
+              onClick={handleAssignRole}
+              disabled={isAssigningRole || !selectedUserToAssign}
+              className="flex items-center gap-1.5"
+            >
+              <CheckCircle2 size={14} />
+              {isAssigningRole ? "Menugaskan..." : "Tugaskan Role"}
+            </Button>
+          </div>
         </div>
       </Modal>
 

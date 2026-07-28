@@ -38,6 +38,8 @@ export default function CreateAnnouncementPage() {
   const [isSaving, setIsSaving] = useState(false);
   const isSavingRef = useRef(false);
 
+  const canCreate = hasRole("Super Admin") || hasPermission("announcements:create");
+
   // Set Header Title
   useEffect(() => {
     setHeaderTitle("Kelola Pengumuman > Tambah Pengumuman");
@@ -53,7 +55,7 @@ export default function CreateAnnouncementPage() {
     const fetchMajors = async () => {
       try {
         setIsMajorsLoading(true);
-        const res = await academicService.getMajors({ params: { per_page: 10 } });
+        const res = await academicService.getMajors({ per_page: 20 });
         if (isMounted) {
           setAllMajors(res.data?.data || []);
         }
@@ -154,7 +156,7 @@ export default function CreateAnnouncementPage() {
   }
 
   return (
-    <PermissionGate canAccess={hasRole("Super Admin") || hasPermission("announcements:create")}>
+    <PermissionGate canAccess={canCreate}>
     <div className="space-y-6 w-full animate-in fade-in duration-200">
       <SubpageHeader
         title="Buat Informasi & Lowongan PKL"
@@ -287,16 +289,18 @@ export default function CreateAnnouncementPage() {
               Batal
             </Button>
             
-            <Button
-              type="submit"
-              variant="solid"
-              disabled={isSaving}
-              isLoading={isSaving}
-              className="flex justify-center items-center gap-1.5"
-            >
-              <Save size={14} />
-              Terbitkan Pengumuman
-            </Button>
+            <PermissionGate canAccess={canCreate}>
+              <Button
+                type="submit"
+                variant="solid"
+                disabled={isSaving}
+                isLoading={isSaving}
+                className="flex justify-center items-center gap-1.5"
+              >
+                <Save size={14} />
+                Terbitkan Pengumuman
+              </Button>
+            </PermissionGate>
           </div>
 
         </form>

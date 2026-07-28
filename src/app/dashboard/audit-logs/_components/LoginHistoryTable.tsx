@@ -22,6 +22,7 @@ interface LoginHistoryTableProps {
   loginPagination: PaginatedMeta;
   isLoading: boolean;
   setLoginPage: (page: number) => void;
+  onPerPageChange?: (perPage: number) => void;
   formatTimestamp: (dateStr?: string | null) => string;
   setSelectedLoginHistory: (history: LoginHistory) => void;
 }
@@ -31,6 +32,7 @@ export default function LoginHistoryTable({
   loginPagination,
   isLoading,
   setLoginPage,
+  onPerPageChange,
   formatTimestamp,
   setSelectedLoginHistory,
 }: LoginHistoryTableProps) {
@@ -123,6 +125,7 @@ export default function LoginHistoryTable({
         per_page={loginPagination.per_page}
         dataCount={loginHistories.length}
         onPageChange={(page) => setLoginPage(page)}
+        onPerPageChange={onPerPageChange}
         isLoading={isLoading}
       />
     </div>

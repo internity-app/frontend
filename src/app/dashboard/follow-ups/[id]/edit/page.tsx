@@ -107,7 +107,7 @@ export default function EditFollowUpPage() {
 
   return (
     <PermissionGate canAccess={canUpdate}>
-    <div className="space-y-6 animate-in fade-in duration-200 max-w-3xl mx-auto">
+    <div className="space-y-6 animate-in fade-in duration-200 w-full">
 
 
       <SubpageHeader
@@ -164,9 +164,11 @@ export default function EditFollowUpPage() {
           <Button type="button" variant="outline" onClick={() => router.push("/dashboard/follow-ups")} disabled={isSubmitting}>
             Batal
           </Button>
-          <Button type="submit" isLoading={isSubmitting}>
-            Simpan Perubahan
-          </Button>
+          <PermissionGate canAccess={canUpdate}>
+            <Button type="submit" isLoading={isSubmitting}>
+              Simpan Perubahan
+            </Button>
+          </PermissionGate>
         </div>
       </form>
     </div>

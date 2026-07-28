@@ -54,6 +54,8 @@ export default function EditAnnouncementPage() {
   const [isDetailLoading, setIsDetailLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
 
+  const canUpdate = hasRole("Super Admin") || hasPermission("announcements:update");
+
   // 1. Fetch majors
   useEffect(() => {
     if (authLoading) return;
@@ -61,7 +63,7 @@ export default function EditAnnouncementPage() {
     const fetchMajors = async () => {
       try {
         setIsMajorsLoading(true);
-        const res = await academicService.getMajors({ params: { per_page: 10 } });
+        const res = await academicService.getMajors({ per_page: 20 });
         if (isMounted) {
           setAllMajors(res.data?.data || []);
         }
@@ -259,7 +261,7 @@ export default function EditAnnouncementPage() {
   }
 
   return (
-    <PermissionGate canAccess={hasRole("Super Admin") || hasPermission("announcements:update") || hasPermission("announcements:create")}>
+    <PermissionGate canAccess={canUpdate}>
     <div className="space-y-6 w-full animate-in fade-in duration-200">
       <SubpageHeader
         title={`Edit Informasi & Lowongan PKL #${announcementId}`}
@@ -406,16 +408,18 @@ export default function EditAnnouncementPage() {
               Batal
             </Button>
             
-            <Button
-              type="submit"
-              variant="solid"
-              disabled={isSaving}
-              isLoading={isSaving}
-              className="flex justify-center items-center gap-1.5"
-            >
-              <Save size={14} />
-              Simpan Perubahan
-            </Button>
+            <PermissionGate canAccess={canUpdate}>
+              <Button
+                type="submit"
+                variant="solid"
+                disabled={isSaving}
+                isLoading={isSaving}
+                className="flex justify-center items-center gap-1.5"
+              >
+                <Save size={14} />
+                Simpan Perubahan
+              </Button>
+            </PermissionGate>
           </div>
 
         </form>

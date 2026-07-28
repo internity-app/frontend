@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState, useEffect, useMemo } from "react";
+import React, { useRef, useState, useEffect, useMemo, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -9,6 +9,7 @@ import { companyService } from "@/services";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
+import AsyncSelect from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { toast } from "@/lib/toast";
 import { Company, CompanyQuestionnaireQuestion } from "@/types";
@@ -44,11 +45,9 @@ export default function EditCompanyQuestionnairePage() {
   const isSuperAdmin = hasRole("Super Admin");
   const canUpdate = isSuperAdmin || hasPermission("company-questionnaires:update");
 
-  // Companies (for Super Admin)
-  const [companiesList, setCompaniesList] = useState<Company[]>([]);
-
   // Form State
   const [selectedCompanyId, setSelectedCompanyId] = useState<string>("");
+  const [selectedCompanyLabel, setSelectedCompanyLabel] = useState<string>("");
   const [title, setTitle] = useState<string>("");
   const [isActive, setIsActive] = useState<boolean>(true);
   
@@ -61,6 +60,12 @@ export default function EditCompanyQuestionnairePage() {
   const isSubmitting = isSaving;
   const setIsSubmitting = setIsSaving;
   const isSubmittingRef = isSavingRef;
+
+  const fetchCompanyOptions = useCallback(async (query: string) => {
+    const res = await companyService.getCompanies({ search: query, per_page: 10 });
+    const list = res.data?.data || [];
+    return list.map((c: Company) => ({ value: String(c.id), label: c.name }));
+  }, []);
 
   useEffect(() => {
     setHeaderTitle("Master Perusahaan > Edit Kuesioner Evaluasi");
@@ -75,10 +80,7 @@ export default function EditCompanyQuestionnairePage() {
     const fetchInitialData = async () => {
       try {
         setIsDetailLoading(true);
-        const [qRes, companiesRes] = await Promise.all([
-          companyService.getQuestionnaireById(id),
-          companyService.getCompanies()
-        ]);
+        const qRes = await companyService.getQuestionnaireById(id);
         if (!isMounted) return;
 
         const questionnaire = qRes.data?.data || qRes.data;
@@ -87,8 +89,9 @@ export default function EditCompanyQuestionnairePage() {
           setTitle(questionnaire.title ?? "");
           setIsActive(questionnaire.is_active ?? true);
           setSelectedCompanyId(questionnaire.company_id ? questionnaire.company_id.toString() : "");
-
           const qRec = (questionnaire as unknown) as Record<string, unknown>;
+          setSelectedCompanyLabel((qRec.company as Record<string, unknown>)?.name as string || "");
+
           const qList = questionnaire.questions || (qRec.items as CompanyQuestionnaireQuestion[]) || (qRec.question_list as CompanyQuestionnaireQuestion[]) || [];
           if (qList.length > 0) {
             setQuestions(
@@ -132,10 +135,6 @@ export default function EditCompanyQuestionnairePage() {
           } else {
             setQuestions([{ question_text: "", type: "Essay", options: [""], is_required: true }]);
           }
-        }
-
-        if (companiesRes) {
-          setCompaniesList(companiesRes.data?.data || []);
         }
       } catch (err: unknown) {
         console.error("Gagal mengambil detail kuesioner:", err);
@@ -299,18 +298,16 @@ export default function EditCompanyQuestionnairePage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="md:col-span-2">
-              <Select
-                label="Perusahaan Mitra Target"
-                required
+              <AsyncSelect
+                label="Perusahaan Mitra Target *"
+                placeholder="Ketik nama perusahaan mitra..."
                 value={selectedCompanyId}
-                onChange={(e) => setSelectedCompanyId(e.target.value)}
-                options={[
-                  { value: "", label: "-- Pilih Perusahaan Mitra --" },
-                  ...companiesList.map((c: Company) => ({
-                    value: c.id.toString(),
-                    label: c.name
-                  }))
-                ]}
+                initialLabel={selectedCompanyLabel}
+                onChange={(val, opt) => {
+                  setSelectedCompanyId(val);
+                  setSelectedCompanyLabel(opt?.label || "");
+                }}
+                fetchOptions={fetchCompanyOptions}
               />
             </div>
 

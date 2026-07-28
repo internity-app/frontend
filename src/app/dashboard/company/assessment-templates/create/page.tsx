@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useRef, useEffect, useState } from "react";
+import React, { useRef, useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
+import AsyncSelect from "@/components/ui/AsyncSelect";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import { toast } from "@/lib/toast";
@@ -35,6 +36,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
   // Form States
   const [templateName, setTemplateName] = useState("");
   const [selectedCompanyId, setSelectedCompanyId] = useState("");
+  const [selectedCompanyLabel, setSelectedCompanyLabel] = useState("");
 
   const [items, setItems] = useState<Array<{ aspect: string; weight: number }>>([
     { aspect: "Kedisiplinan & Kehadiran Industri", weight: 25 },
@@ -57,31 +59,11 @@ export default function CreateCompanyAssessmentTemplatePage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  // Fetch companies if Super Admin
-  const [companiesList, setCompaniesList] = useState<Company[]>([]);
-  const [isCompaniesLoading, setIsCompaniesLoading] = useState(false);
-
-  useEffect(() => {
-    if (authLoading) return;
-    let isMounted = true;
-    const fetchCompanies = async () => {
-      try {
-        setIsCompaniesLoading(true);
-        const res = await companyService.getSchoolCompanies();
-        if (isMounted) {
-          setCompaniesList(res.data?.data || []);
-        }
-      } catch (err) {
-console.error(err);
-      } finally {
-        if (isMounted) {
-          setIsCompaniesLoading(false);
-        }
-      }
-    };
-    fetchCompanies();
-    return () => { isMounted = false; };
-  }, [authLoading]);
+  const fetchCompanyOptions = useCallback(async (query: string) => {
+    const res = await companyService.getCompanies({ search: query, per_page: 10 });
+    const list = res.data?.data || [];
+    return list.map((c: Company) => ({ value: String(c.id), label: c.name }));
+  }, []);
 
   const handleAddItem = () => {
     setItems(prev => [...prev, { aspect: "", weight: 10 }]);
@@ -180,15 +162,16 @@ console.error(err);
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Select
-              label="Perusahaan Mitra Pembina"
+            <AsyncSelect
+              label="Perusahaan Mitra Pembina *"
+              placeholder="Ketik nama perusahaan mitra..."
               value={selectedCompanyId}
-              onChange={(e) => setSelectedCompanyId(e.target.value)}
-              options={[
-                { value: "", label: "-- Pilih Perusahaan Mitra --" },
-                ...companiesList.map((c: Company) => ({ value: c.id.toString(), label: c.name }))
-              ]}
-              required
+              initialLabel={selectedCompanyLabel}
+              onChange={(val, opt) => {
+                setSelectedCompanyId(val);
+                setSelectedCompanyLabel(opt?.label || "");
+              }}
+              fetchOptions={fetchCompanyOptions}
             />
 
             <Input

@@ -7,7 +7,7 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import SearchInput from "@/components/ui/SearchInput";
 import Modal from "@/components/ui/Modal";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import { toast } from "@/lib/toast";
 import Badge from "@/components/ui/Badge";
 import { placementService, assessmentService } from "@/services";
@@ -28,7 +28,10 @@ import {
   ShieldAlert
 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { InternshipPlacement, AssessmentTemplateItem } from "@/types";
+import { InternshipPlacement, AssessmentTemplate, AssessmentTemplateItem } from "@/types";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { useDebounce, usePagination } from "@/hooks";
+import { getErrorMessage } from "@/lib/utils";
 
 export default function SchoolSidangAssessmentsPage() {
   const { user, isLoading: authLoading, hasRole, hasPermission } = useAuth();
@@ -40,8 +43,9 @@ export default function SchoolSidangAssessmentsPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  // Search State
+  // Search State with Debounce
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 400);
 
   // Scoring Modal State
   const [selectedPlacement, setSelectedPlacement] = useState<InternshipPlacement | null>(null);
@@ -53,15 +57,19 @@ export default function SchoolSidangAssessmentsPage() {
   const canUpdate = hasRole("Super Admin") || hasPermission("sidang-assessments:update");
   const canDelete = hasRole("Super Admin") || hasPermission("sidang-assessments:delete");
 
+  // Pagination State using custom usePagination hook
+  const { currentPage: page, perPage, setPaginationMeta, goToPage: setPage } = usePagination();
+
   // ==========================================
   //  MANUAL FETCHING STATE
   // ==========================================
   const [placementsList, setPlacementsList] = useState<InternshipPlacement[]>([]);
+  const [paginationMeta, setPaginationMetaState] = useState({ current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE });
   const [isLoadingPlacements, setIsLoadingPlacements] = useState(true);
 
   const [schoolAssessmentsList, setSchoolAssessmentsList] = useState<Record<string, unknown>[]>([]);
   
-  const [templateDetail, setTemplateDetail] = useState<any | null>(null);
+  const [templateDetail, setTemplateDetail] = useState<AssessmentTemplate | null>(null);
   const [isLoadingTemplateDetail, setIsLoadingTemplateDetail] = useState(false);
 
   const [isSubmitPending, setIsSubmitPending] = useState(false);
@@ -73,15 +81,18 @@ export default function SchoolSidangAssessmentsPage() {
     try {
       setIsLoadingPlacements(true);
       const params: Record<string, unknown> = {
-        page: 1,
-        per_page: 10,
+        page: page,
+        per_page: perPage,
         status: "Active"
       };
-      if (search.trim()) params.search = search.trim();
+      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
       const res = await placementService.getPlacements(params);
       setPlacementsList(res.data?.data || []);
+      const meta = res.data?.meta || { current_page: page, last_page: 1, total: (res.data?.data || []).length, per_page: perPage };
+      setPaginationMetaState(meta);
     } catch (err) {
       console.error(err);
+      toast.error(getErrorMessage(err));
     } finally {
       setIsLoadingPlacements(false);
     }
@@ -91,7 +102,7 @@ export default function SchoolSidangAssessmentsPage() {
 
   useEffect(() => {
     fetchPlacements();
-  }, [search, authLoading, canRead]);
+  }, [page, perPage, debouncedSearch, authLoading, canRead]);
 
   // 2. Fetch completed school assessments history
   const fetchAssessments = async () => {
@@ -181,7 +192,8 @@ export default function SchoolSidangAssessmentsPage() {
     isSubmitPendingRef.current = true;
     setIsSubmitPending(true);
 
-    const items = templateDetail?.items || [];
+    const rawItems = templateDetail?.items || (templateDetail as unknown as Record<string, unknown>)?.template_items || [];
+    const items = (Array.isArray(rawItems) ? rawItems : []) as AssessmentTemplateItem[];
     if (items.length === 0) {
       toast.info("Template sidang belum memiliki kriteria aspek.");
       isSubmitPendingRef.current = false;
@@ -191,7 +203,8 @@ export default function SchoolSidangAssessmentsPage() {
 
     for (const item of items) {
       if (scoresMap[item.id as number] === undefined || scoresMap[item.id as number] === null) {
-        toast.info(`Skor untuk aspek '${item.aspect || item.component_name || item.name}' wajib diisi.`);
+        const aspectName = item.aspect || item.component_name || (item as unknown as Record<string, unknown>).name || `Aspek #${item.id}`;
+        toast.info(`Skor untuk aspek '${aspectName}' wajib diisi.`);
         isSubmitPendingRef.current = false;
         setIsSubmitPending(false);
         return;
@@ -224,7 +237,7 @@ export default function SchoolSidangAssessmentsPage() {
 
   return (
     <PermissionGate canAccess={canRead}>
-    <div className="space-y-6">
+    <div className="space-y-6 w-full animate-in fade-in duration-200">
       <PageHeader
         title="Penilaian Ujian Sidang PKL (Sekolah)"
         subtitle="Input skor ujian sidang presentasi & laporan PKL siswa oleh penguji/guru sekolah."
@@ -323,7 +336,7 @@ export default function SchoolSidangAssessmentsPage() {
                     <TableCell className="text-xs">
                       <div className="flex justify-end">
                         {isEvaluated ? (
-                          canUpdate ? (
+                          <PermissionGate canAccess={canUpdate}>
                             <Button
                               variant="outline"
                               size="sm"
@@ -333,11 +346,9 @@ export default function SchoolSidangAssessmentsPage() {
                               <Award size={14} />
                               Sunting Nilai
                             </Button>
-                          ) : (
-                            <span className="text-zinc-400 font-semibold">-</span>
-                          )
+                          </PermissionGate>
                         ) : (
-                          canCreate ? (
+                          <PermissionGate canAccess={canCreate}>
                             <Button
                               variant="solid"
                               size="sm"
@@ -347,9 +358,7 @@ export default function SchoolSidangAssessmentsPage() {
                               <Award size={14} />
                               Beri Nilai Sidang
                             </Button>
-                          ) : (
-                            <span className="text-zinc-400 font-semibold">-</span>
-                          )
+                          </PermissionGate>
                         )}
                       </div>
                     </TableCell>
@@ -359,6 +368,16 @@ export default function SchoolSidangAssessmentsPage() {
             )}
           </TableBody>
         </Table>
+
+        <TablePagination
+          current_page={paginationMeta.current_page}
+          last_page={paginationMeta.last_page}
+          total={paginationMeta.total}
+          per_page={paginationMeta.per_page}
+          dataCount={filteredPlacementsList.length}
+          onPageChange={(p) => setPage(p)}
+          isLoading={isLoadingPlacements}
+        />
       </div>
 
       {/* Modal Scoring Sidang */}
@@ -382,44 +401,50 @@ export default function SchoolSidangAssessmentsPage() {
             <div className="py-8 text-center text-xs text-zinc-400">
               Memuat item kriteria sidang dan nilai...
             </div>
-          ) : templateDetail?.items ? (
-            <div className="space-y-3 pt-1">
-              <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
-                <span className="text-xs font-bold text-zinc-900 uppercase tracking-wider">
-                  Kriteria Aspek Sidang ({templateDetail.items.length} Aspek)
-                </span>
-                <span className="text-xs font-semibold text-zinc-500">Rentang Skor: 0 - 100</span>
-              </div>
-
-              <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
-                {templateDetail.items.map((item: AssessmentTemplateItem, idx: number) => (
-                  <div key={item.id} className="p-3 bg-zinc-50 rounded-lg border border-zinc-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                    <div className="space-y-0.5">
-                      <span className="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
-                        <span className="text-blue-600">#{idx + 1}</span> {item.component_name || item.aspect || item.name}
-                      </span>
-                      <span className="text-[11px] text-zinc-500 block">
-                        Bobot Persentase: <strong className="text-zinc-700">{item.weight}%</strong>
-                      </span>
-                    </div>
-
-                    <div className="w-full md:w-32 flex items-center gap-2 shrink-0">
-                      <Input
-                        type="number"
-                        min="0"
-                        max="100"
-                        value={scoresMap[item.id] !== undefined ? scoresMap[item.id] : ""}
-                        onChange={(e) => handleScoreChange(item.id, e.target.value)}
-                        placeholder="Nilai (0-100)"
-                        className="bg-white font-bold text-center text-sm"
-                        required
-                      />
-                      <span className="text-xs font-bold text-zinc-400">/ 100</span>
-                    </div>
+          ) : (templateDetail?.items || (templateDetail as unknown as Record<string, unknown>)?.template_items) ? (
+            (() => {
+              const rawList = templateDetail?.items || (templateDetail as unknown as Record<string, unknown>)?.template_items || [];
+              const itemsList = (Array.isArray(rawList) ? rawList : []) as AssessmentTemplateItem[];
+              return (
+                <div className="space-y-3 pt-1">
+                  <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
+                    <span className="text-xs font-bold text-zinc-900 uppercase tracking-wider">
+                      Kriteria Aspek Sidang ({itemsList.length} Aspek)
+                    </span>
+                    <span className="text-xs font-semibold text-zinc-500">Rentang Skor: 0 - 100</span>
                   </div>
-                ))}
-              </div>
-            </div>
+
+                  <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
+                    {itemsList.map((item: AssessmentTemplateItem, idx: number) => (
+                      <div key={item.id} className="p-3 bg-zinc-50 rounded-lg border border-zinc-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div className="space-y-0.5">
+                          <span className="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
+                            <span className="text-blue-600">#{idx + 1}</span> {String(item.component_name || item.aspect || (item as unknown as Record<string, unknown>).name || `Aspek #${item.id}`)}
+                          </span>
+                          <span className="text-[11px] text-zinc-500 block">
+                            Bobot Persentase: <strong className="text-zinc-700">{item.weight}%</strong>
+                          </span>
+                        </div>
+
+                        <div className="w-full md:w-32 flex items-center gap-2 shrink-0">
+                          <Input
+                            type="number"
+                            min="0"
+                            max="100"
+                            value={scoresMap[item.id] !== undefined ? String(scoresMap[item.id]) : ""}
+                            onChange={(e) => handleScoreChange(item.id, e.target.value)}
+                            placeholder="Nilai (0-100)"
+                            className="bg-white font-bold text-center text-sm"
+                            required
+                          />
+                          <span className="text-xs font-bold text-zinc-400">/ 100</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()
           ) : (
             <div className="py-8 text-center text-xs text-red-500">
               Gagal memuat kriteria aspek template sidang.
@@ -436,16 +461,18 @@ export default function SchoolSidangAssessmentsPage() {
             >
               Batal
             </Button>
-            <Button
-              type="submit"
-              variant="solid"
-              size="sm"
-              disabled={isSubmitPending || !templateDetail}
-              className="flex items-center gap-1.5 cursor-pointer"
-            >
-              <Save size={14} />
-              {isSubmitPending ? "Menyimpan..." : "Simpan Nilai Sidang"}
-            </Button>
+            <PermissionGate canAccess={canCreate || canUpdate}>
+              <Button
+                type="submit"
+                variant="solid"
+                size="sm"
+                disabled={isSubmitPending || !templateDetail}
+                className="flex items-center gap-1.5 cursor-pointer"
+              >
+                <Save size={14} />
+                {isSubmitPending ? "Menyimpan..." : "Simpan Nilai Sidang"}
+              </Button>
+            </PermissionGate>
           </div>
         </form>
       </Modal>

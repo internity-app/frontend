@@ -34,8 +34,6 @@ interface ChatWindowProps {
 
 export default function ChatWindow({
   activeRoomId,
-  setActiveRoomId,
-  activeRoom,
   activeRoomRecipient,
   isWsActive,
   isLoadingMessages,

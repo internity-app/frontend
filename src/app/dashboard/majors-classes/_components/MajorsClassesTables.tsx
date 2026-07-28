@@ -11,9 +11,12 @@ import PermissionGate from "@/components/auth/PermissionGate";
 
 interface MajorsTableProps {
   majors: Major[];
+  allClassesList?: ClassModel[];
   isLoading: boolean;
   canUpdate: boolean;
   canDelete: boolean;
+  selectedMajorId?: number | null;
+  onSelectMajor?: (majorId: number) => void;
   onEdit: (major: Major) => void;
   onDelete: (major: Major) => void;
   onDetail: (major: Major) => void;
@@ -21,9 +24,12 @@ interface MajorsTableProps {
 
 export function MajorsTable({
   majors,
+  allClassesList = [],
   isLoading,
   canUpdate,
   canDelete,
+  selectedMajorId,
+  onSelectMajor,
   onEdit,
   onDelete,
   onDetail,
@@ -55,27 +61,40 @@ export function MajorsTable({
           majors.map((major: Major) => {
             const rec = (major as unknown) as Record<string, unknown>;
             const codeStr = (rec.code as string) || (rec.abbreviation as string) || major.name.substring(0, 4).toUpperCase();
-            const classesCount = (rec.classes_count as number) || (rec.classes as unknown[])?.length || 0;
+            
+            // Hitung jumlah kelas secara presisi dari allClassesList atau classes_count
+            const countFromAllClasses = allClassesList.filter(c => Number(c.major_id || c.major?.id) === Number(major.id)).length;
+            const classesCount = countFromAllClasses || (rec.classes_count as number) || (rec.classes as unknown[])?.length || 0;
+            
+            const isSelected = selectedMajorId === major.id;
 
             return (
-              <TableRow key={major.id}>
+              <TableRow
+                key={major.id}
+                onClick={() => onSelectMajor && onSelectMajor(major.id)}
+                className={`cursor-pointer transition-colors ${
+                  isSelected
+                    ? "bg-blue-50/80 hover:bg-blue-50 font-bold border-l-4 border-l-blue-600"
+                    : "hover:bg-zinc-50/70"
+                }`}
+              >
                 <TableCell className="font-bold text-slate-900">
                   <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-full bg-blue-50 text-blue-600 shrink-0">
+                    <div className={`p-1.5 rounded-full shrink-0 ${isSelected ? "bg-blue-600 text-white" : "bg-blue-50 text-blue-600"}`}>
                       <BookOpen size={16} />
                     </div>
                     <span>{major.name}</span>
                   </div>
                 </TableCell>
                 <TableCell className="text-xs">
-                  <Badge variant="neutral">
+                  <Badge variant={isSelected ? "success" : "neutral"}>
                     {codeStr}
                   </Badge>
                 </TableCell>
                 <TableCell className="text-xs text-slate-700 font-medium">
-                  {classesCount} Rombel Kelas
+                  {classesCount} Kelas
                 </TableCell>
-                <TableCell className="text-right">
+                <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                   <div className="flex justify-end gap-1.5">
                     <Button variant="outline" size="icon-sm" onClick={() => onDetail(major)} title="Detail Jurusan">
                       <Eye size={14} />
@@ -124,7 +143,7 @@ export function ClassesTable({
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>NAMA KELAS / ROMBEL</TableHead>
+          <TableHead>NAMA KELAS</TableHead>
           <TableHead>JURUSAN</TableHead>
           <TableHead>TINGKAT</TableHead>
           <TableHead className="text-right">AKSI</TableHead>
@@ -134,13 +153,13 @@ export function ClassesTable({
         {isLoading ? (
           <TableRow>
             <TableCell colSpan={4} className="text-center py-8 text-slate-400 text-xs">
-              Memuat data rombel kelas...
+              Memuat data kelas...
             </TableCell>
           </TableRow>
         ) : classesList.length === 0 ? (
           <TableRow>
             <TableCell colSpan={4} className="text-center py-8 text-slate-400 text-xs">
-              Belum ada data rombel kelas.
+              Belum ada data kelas.
             </TableCell>
           </TableRow>
         ) : (

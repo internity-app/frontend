@@ -30,6 +30,8 @@ export default function EditCompanyPage() {
   const [website, setWebsite] = useState("");
   const [studentQuota, setStudentQuota] = useState(0);
   const [partnershipStatus, setPartnershipStatus] = useState("Active");
+  const [adminSupervisorId, setAdminSupervisorId] = useState<string>("");
+  const [supervisors, setSupervisors] = useState<Record<string, unknown>[]>([]);
 
   const [isDetailLoading, setIsDetailLoading] = useState(true);
   const [isError, setIsError] = useState(false);
@@ -42,6 +44,26 @@ export default function EditCompanyPage() {
     setHeaderTitle("Kelola Perusahaan > Edit Perusahaan");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
+
+  // Fetch supervisors for this company
+  useEffect(() => {
+    if (authLoading || !id) return;
+    let isMounted = true;
+    const fetchSupervisors = async () => {
+      try {
+        const res = await companyService.getSupervisors({ company_id: id });
+        const resObj = res.data as Record<string, unknown>;
+        const list = Array.isArray(resObj?.data) ? resObj.data : (Array.isArray(res.data) ? res.data : []);
+        if (isMounted) {
+          setSupervisors(list as Record<string, unknown>[]);
+        }
+      } catch (err) {
+        console.error("Gagal mengambil daftar pembimbing perusahaan:", err);
+      }
+    };
+    fetchSupervisors();
+    return () => { isMounted = false; };
+  }, [id, authLoading]);
 
   // Fetch company detail on mount
   useEffect(() => {
@@ -68,6 +90,8 @@ export default function EditCompanyPage() {
         setWebsite(resolvedComp.website ?? "");
         setStudentQuota(resolvedComp.student_quota ?? 0);
         setPartnershipStatus(resolvedComp.partnership_status ?? "Active");
+        const compRec = resolvedComp as unknown as Record<string, unknown>;
+        setAdminSupervisorId(compRec.admin_supervisor_id ? String(compRec.admin_supervisor_id) : "");
       } catch (err: unknown) {
         console.error("Gagal mengambil detail perusahaan:", err);
         if (isMounted) {
@@ -117,7 +141,8 @@ export default function EditCompanyPage() {
         email: email.trim() || null,
         website: website.trim() || null,
         student_quota: studentQuota,
-        partnership_status: partnershipStatus
+        partnership_status: partnershipStatus,
+        admin_supervisor_id: adminSupervisorId ? Number(adminSupervisorId) : null
       };
 
       await companyService.updateSchoolCompany(id, companyPayload as Parameters<typeof companyService.updateSchoolCompany>[1]);
@@ -212,6 +237,35 @@ export default function EditCompanyPage() {
                     onChange={(e) => setStudentQuota(Math.max(0, parseInt(e.target.value) || 0))}
                     required
                   />
+                </div>
+
+                <div className="space-y-1.5 sm:col-span-2">
+                  <label className="text-sm font-bold text-zinc-950">
+                    Penanggung Jawab / Admin Utama Perusahaan (Opsional)
+                  </label>
+                  <Select
+                    value={adminSupervisorId}
+                    onChange={(e) => setAdminSupervisorId(e.target.value)}
+                    options={[
+                      { value: "", label: "-- Belum Dipilih (Khusus Staf ber-role Admin Perusahaan) --" },
+                      ...supervisors
+                        .filter((s) => {
+                          const userObj = s.user as Record<string, unknown> | undefined;
+                          const roleObj = (s.role as Record<string, unknown> | undefined) || (userObj?.role as Record<string, unknown> | undefined);
+                          const roleName = (roleObj?.name as string) || (s.role_name as string) || "";
+                          const pos = (s.position as string) || "";
+                          // Strict filter: Role 'Admin Perusahaan' or position contains Admin
+                          return roleName === "Admin Perusahaan" || roleName.toLowerCase().includes("admin") || pos.toLowerCase().includes("admin");
+                        })
+                        .map((s) => ({
+                          value: String(s.id),
+                          label: `${(s.full_name as string) || (s.user as Record<string, unknown>)?.full_name || "Staf"} (${(s.position as string) || "Admin Perusahaan"})`
+                        }))
+                    ]}
+                  />
+                  <p className="text-xs text-zinc-500">
+                    Hanya menampilkan staf pembimbing yang memiliki peran <strong>Admin Perusahaan</strong>.
+                  </p>
                 </div>
 
                 <div className="space-y-1.5">

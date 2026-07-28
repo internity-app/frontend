@@ -39,6 +39,21 @@ export default function CreatePlacementPage() {
   const [companyBranchId, setCompanyBranchId] = useState("");
   const [schoolSupervisorId, setSchoolSupervisorId] = useState("");
   const [companySupervisorId, setCompanySupervisorId] = useState("");
+  const [companySupervisors, setCompanySupervisors] = useState<Record<string, unknown>[]>([]);
+
+  useEffect(() => {
+    if (!companyId) {
+      setCompanySupervisors([]);
+      setCompanySupervisorId("");
+      return;
+    }
+    companyService.getSupervisors({ company_id: companyId, per_page: 1000 })
+      .then((res) => {
+        const list = Array.isArray(res.data?.data) ? res.data.data : (Array.isArray(res.data) ? res.data : []);
+        setCompanySupervisors(list as Record<string, unknown>[]);
+      })
+      .catch((err) => console.error("Gagal mengambil pembimbing perusahaan:", err));
+  }, [companyId]);
   const [assessmentTemplateId, setAssessmentTemplateId] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -94,7 +109,17 @@ export default function CreatePlacementPage() {
       setAllCompanies(companiesRes.data?.data || []);
       setAllPlacements(placementsRes.data?.data || []);
       
-      const rawSupervisors = supervisorsRes.data?.data || [];
+      const usersData = (usersRes.data?.data || usersRes.data || []) as any[];
+      const rawSupervisors = (supervisorsRes.data?.data || []).map((s: any) => {
+        const u = usersData.find((user: any) => user.id === s.user_id || user.id === s.id);
+        const roles = u?.roles || s.roles || s.user?.roles || [];
+        const roleNames = Array.isArray(roles) ? roles.map((r: any) => typeof r === "string" ? r : r?.name) : [];
+        return {
+          ...s,
+          user: s.user || u,
+          roles: roleNames
+        };
+      });
       setAllSupervisors(rawSupervisors as any);
       setAllTemplates(templatesRes.data?.data || []);
     } catch (err) {
@@ -110,13 +135,21 @@ export default function CreatePlacementPage() {
 
   const filteredStudents = allStudents;
   const filteredTemplates = allTemplates;
-  const eligibleSupervisors = allSupervisors;
-  const ineligibleSupervisors: User[] = [];
+
+  const eligibleSupervisors = allSupervisors.filter((s: User) => {
+    const roles = ((s as unknown as Record<string, unknown>).roles as string[]) || [];
+    return roles.includes("Pembimbing Sekolah");
+  });
+
+  const ineligibleSupervisors = allSupervisors.filter((s: User) => {
+    const roles = ((s as unknown as Record<string, unknown>).roles as string[]) || [];
+    return !roles.includes("Pembimbing Sekolah");
+  });
 
   useEffect(() => {
     if (isAssignRoleModalOpen && rolesList.length === 0) {
       userService.getRoles().then((res) => {
-        setRolesList(res.data?.data || []);
+        setRolesList(res.data?.data || res.data || []);
       }).catch(err => console.error(err));
     }
   }, [isAssignRoleModalOpen, rolesList.length]);
@@ -205,7 +238,7 @@ export default function CreatePlacementPage() {
   const handleAssignRole = async () => {
     if (!selectedUserToAssign) return;
     
-    const psRole = rolesList.find(r => r.name === "Pembimbing Sekolah" || r.name === "Pembimbing");
+    const psRole = rolesList.find(r => r.name === "Pembimbing Sekolah");
     if (!psRole) {
       toast.error("Role Pembimbing Sekolah tidak ditemukan di sistem.");
       return;
@@ -235,6 +268,15 @@ export default function CreatePlacementPage() {
       await userService.updateUser(targetSupervisor.id, payload);
       toast.success("Role Pembimbing Sekolah berhasil ditambahkan kepada pengguna.");
       
+      // Mutate local object so main dropdown immediately re-renders with the newly assigned role
+      const rolesArr = (targetSupervisor.roles as unknown[]) || [];
+      (targetSupervisor as unknown as Record<string, unknown>).roles = [
+        ...rolesArr,
+        { id: psRole.id, name: psRole.name },
+        "Pembimbing Sekolah",
+        "Guru Pembimbing"
+      ];
+
       setSchoolSupervisorId(String(targetSupervisor.id));
       setIsAssignRoleModalOpen(false);
       setSelectedUserToAssign("");
@@ -336,32 +378,54 @@ export default function CreatePlacementPage() {
               />
             </div>
 
-            {/* Pilihan Perusahaan (Hanya tampil jika tipe Industri) */}
-            {placementType === "Industry" ? (
-              <div>
-                <Select
-                  label="Perusahaan Mitra (DUDI) *"
-                  value={companyId}
-                  onChange={(e) => setCompanyId(e.target.value)}
-                  required
-                  options={[
-                    { value: "", label: "Pilih Perusahaan Mitra" },
-                    ...allCompanies.map((c: Company) => {
-                      const activeCount = allPlacements.filter(
-                        (p: InternshipPlacement) => p.company?.id === c.id && ["Active", "Pending", "Completed"].includes(p.status)
-                      ).length;
-                      const quotaRemaining = Math.max(0, (c.student_quota || 0) - activeCount);
-                      return {
-                        value: String(c.id),
-                        label: `${c.name} (Kuota: ${quotaRemaining} Tersisa)`
-                      };
-                    })
-                  ]}
-                />
-              </div>
-            ) : (
-              <div className="hidden"></div>
-            )}
+  {/* Pilihan Perusahaan (Hanya tampil jika tipe Industri) */}
+  {placementType === "Industry" ? (
+    <>
+      <div>
+        <Select
+          label="Perusahaan Mitra (DUDI) *"
+          value={companyId}
+          onChange={(e) => setCompanyId(e.target.value)}
+          required
+          options={[
+            { value: "", label: "Pilih Perusahaan Mitra" },
+            ...allCompanies.map((c: Company) => {
+              const activeCount = allPlacements.filter(
+                (p: InternshipPlacement) => p.company?.id === c.id && ["Active", "Pending", "Completed"].includes(p.status)
+              ).length;
+              const quotaRemaining = Math.max(0, (c.student_quota || 0) - activeCount);
+              return {
+                value: String(c.id),
+                label: `${c.name} (Kuota: ${quotaRemaining} Tersisa)`
+              };
+            })
+          ]}
+        />
+      </div>
+
+      {companyId && (
+        <div>
+          <Select
+            label="Pembimbing Perusahaan Lapangan (Opsional)"
+            value={companySupervisorId}
+            onChange={(e) => setCompanySupervisorId(e.target.value)}
+            options={[
+              { value: "", label: "-- Pilih Pembimbing Perusahaan (Opsional) --" },
+              ...companySupervisors.map((cs) => ({
+                value: String(cs.id),
+                label: `${(cs.full_name as string) || (cs.username as string) || "Pembimbing"} (${(cs.position as string) || "Staf Pembimbing"})`
+              }))
+            ]}
+          />
+          <p className="text-xs text-zinc-500 mt-1">
+            Menampilkan staf pembimbing yang terdaftar pada perusahaan mitra terpilih.
+          </p>
+        </div>
+      )}
+    </>
+  ) : (
+    <div className="hidden"></div>
+  )}
 
             {/* Guru Pembimbing */}
             <div>

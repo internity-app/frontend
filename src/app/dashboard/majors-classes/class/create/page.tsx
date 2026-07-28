@@ -216,8 +216,8 @@ export default function CreateClassPage() {
       
       {/* Header bar */}
       <SubpageHeader
-        title="Tambah Rombel Kelas Baru"
-        subtitle="Daftarkan kelompok rombongan belajar siswa baru."
+        title="Tambah Kelas Baru"
+        subtitle="Daftarkan kelas siswa baru."
         backUrl="/dashboard/majors-classes"
         icon={GraduationCap}
       />
@@ -236,12 +236,11 @@ export default function CreateClassPage() {
               { value: "", label: "-- Pilih Tingkat --" },
               { value: "12", label: "Kelas 12" },
               { value: "13", label: "Kelas 13" },
-              { value: "14", label: "Kelas 14" }
             ]}
           />
 
           <Input
-            label="Nama Rombel Kelas"
+            label="Nama Kelas"
             required
             id="class_name"
             value={name}

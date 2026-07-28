@@ -115,7 +115,17 @@ export default function EditPlacementPage() {
         setAllStudents(studentsRes.data?.data || []);
         setAllCompanies(companiesRes.data?.data || []);
         
-        const rawSupervisors = supervisorsRes.data?.data || [];
+        const usersData = (usersRes.data?.data || usersRes.data || []) as any[];
+        const rawSupervisors = (supervisorsRes.data?.data || []).map((s: any) => {
+          const u = usersData.find((user: any) => user.id === s.user_id || user.id === s.id);
+          const roles = u?.roles || s.roles || s.user?.roles || [];
+          const roleNames = Array.isArray(roles) ? roles.map((r: any) => typeof r === "string" ? r : r?.name) : [];
+          return {
+            ...s,
+            user: s.user || u,
+            roles: roleNames
+          };
+        });
         setAllSupervisors(rawSupervisors as any);
         setAllTemplates(templatesRes.data?.data || []);
         setAllPlacements(placementsRes.data?.data || []);
@@ -138,13 +148,23 @@ export default function EditPlacementPage() {
   useEffect(() => {
     if (isAssignRoleModalOpen && rolesList.length === 0) {
       userService.getRoles().then((res) => {
-        setRolesList(res.data?.data || []);
+        setRolesList(res.data?.data || res.data || []);
       }).catch(err => console.error(err));
     }
   }, [isAssignRoleModalOpen, rolesList.length]);
 
   const filteredStudents = allStudents;
   const filteredTemplates = allTemplates;
+
+  const eligibleSupervisors = allSupervisors.filter((s: Record<string, unknown>) => {
+    const roles = (s.roles as string[]) || [];
+    return roles.includes("Pembimbing Sekolah");
+  });
+
+  const ineligibleSupervisors = allSupervisors.filter((s: Record<string, unknown>) => {
+    const roles = (s.roles as string[]) || [];
+    return !roles.includes("Pembimbing Sekolah");
+  });
 
   // Populate data when query completes
   useEffect(() => {
@@ -260,7 +280,7 @@ export default function EditPlacementPage() {
   const handleAssignRole = async () => {
     if (!selectedUserToAssign) return;
     
-    const psRole = rolesList.find(r => r.name === "Pembimbing Sekolah" || r.name === "Pembimbing");
+    const psRole = rolesList.find(r => r.name === "Pembimbing Sekolah");
     if (!psRole) {
       toast.error("Role Pembimbing Sekolah tidak ditemukan di sistem.");
       return;
@@ -290,6 +310,15 @@ export default function EditPlacementPage() {
       await userService.updateUser(targetSupervisor.user_id as any, payload);
       toast.success("Role Pembimbing Sekolah berhasil ditambahkan kepada pengguna.");
       
+      // Mutate local object so main dropdown immediately re-renders with the newly assigned role
+      const rolesArr = (targetSupervisor.roles as unknown[]) || [];
+      targetSupervisor.roles = [
+        ...rolesArr,
+        { id: psRole.id, name: psRole.name },
+        "Pembimbing Sekolah",
+        "Guru Pembimbing"
+      ];
+
       setSchoolSupervisorId(String(targetSupervisor.id));
       setIsAssignRoleModalOpen(false);
       setSelectedUserToAssign("");
@@ -309,8 +338,12 @@ export default function EditPlacementPage() {
     }
   };
 
-  const eligibleSupervisors = allSupervisors;
-  const ineligibleSupervisors: any[] = [];
+  const isSchoolSupervisor = (rName: string) => {
+    const str = rName.toLowerCase();
+    return (str.includes("sekolah") || str.includes("guru")) && str.includes("pembimbing") && !str.includes("perusahaan") && !str.includes("dudi");
+  };
+
+
 
   if (authLoading || isDetailLoading || isLoadingMetadata) {
     return (

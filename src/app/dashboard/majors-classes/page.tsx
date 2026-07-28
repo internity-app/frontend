@@ -406,9 +406,12 @@ export default function MajorClassPage() {
           <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
             <MajorsTable
               majors={filteredMajors}
+              allClassesList={allClassesResult}
               isLoading={isMajorsLoading}
               canUpdate={canUpdate}
               canDelete={canDelete}
+              selectedMajorId={selectedMajorId}
+              onSelectMajor={(id) => setSelectedMajorId(id)}
               onEdit={handleOpenMajorEdit}
               onDelete={handleDeleteMajorClick}
               onDetail={handleOpenMajorDetail}

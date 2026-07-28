@@ -311,6 +311,44 @@ export default function EditUserPage() {
         }
 
         await userService.updateUser(userId, payload);
+
+        // Auto-link Company Supervisor and admin_supervisor_id if companyId is present
+        if (companyId) {
+          try {
+            const supervisorsRes = await companyService.getSupervisors({ company_id: parseInt(companyId) });
+            const resObj = supervisorsRes.data as Record<string, unknown>;
+            const supList = Array.isArray(resObj?.data) ? resObj.data : (Array.isArray(supervisorsRes.data) ? supervisorsRes.data : []);
+            const existingSup = (supList as Record<string, unknown>[]).find(
+              (s) => Number(s.user_id) === Number(userId)
+            );
+
+            let supervisorId = existingSup ? Number(existingSup.id) : null;
+
+            if (!supervisorId) {
+              const supRes = await companyService.createSupervisor({
+                company_id: parseInt(companyId),
+                user_id: Number(userId),
+                position: position || "Admin Perusahaan",
+                company_branch_ids: companyBranchIds
+              });
+              const supResObj = supRes.data as Record<string, unknown>;
+              const supData = (supResObj?.data || supResObj) as Record<string, unknown>;
+              supervisorId = Number(supData?.id);
+            }
+
+            const isAdminPerusahaan = selectedRoleNames.some(
+              (name: string) => name.toLowerCase() === "admin perusahaan"
+            );
+
+            if (isAdminPerusahaan && supervisorId) {
+              await companyService.updateSchoolCompany(parseInt(companyId), {
+                admin_supervisor_id: supervisorId
+              } as Parameters<typeof companyService.updateSchoolCompany>[1]);
+            }
+          } catch (supErr) {
+            console.warn("Auto-link admin_supervisor_id warning on user edit:", supErr);
+          }
+        }
       }
 
       sessionStorage.setItem("alert_message_success", "Profil pengguna berhasil diperbarui!");

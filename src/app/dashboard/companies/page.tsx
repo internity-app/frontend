@@ -372,6 +372,8 @@ export default function CompaniesPage() {
           onDetail={(company) => setSelectedCompanyDetail(company)}
           onManageBranches={(company) => router.push(`/dashboard/company/branches?company_id=${company.id}`)}
           onManageStaffs={(company) => router.push(`/dashboard/company/staffs?company_id=${company.id}`)}
+          onManageShifts={(company) => router.push(`/dashboard/company/shifts?company_id=${company.id}`)}
+          onManageSchedules={(company) => router.push(`/dashboard/company/schedules?company_id=${company.id}`)}
           onManageAllocations={(company) => router.push(`/dashboard/company/allocations?company_id=${company.id}`)}
           onManageQuota={handleManageQuota}
           getCompanyStatusBadge={(status) => (

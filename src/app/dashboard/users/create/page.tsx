@@ -240,6 +240,33 @@ export default function CreateUserPage() {
 
         const res = await userService.createUser(payload);
         createdUserId = res.data?.data?.id || res.data?.data?.user_id || null;
+
+        // Auto-link Company Supervisor and admin_supervisor_id if companyId is present
+        if (createdUserId && companyId) {
+          try {
+            const supRes = await companyService.createSupervisor({
+              company_id: parseInt(companyId),
+              user_id: Number(createdUserId),
+              position: position || "Admin Perusahaan",
+              company_branch_ids: companyBranchId ? [parseInt(companyBranchId)] : []
+            });
+            const supResObj = supRes.data as Record<string, unknown>;
+            const supData = (supResObj?.data || supResObj) as Record<string, unknown>;
+            const createdSupervisorId = Number(supData?.id);
+
+            const isAdminPerusahaan = selectedRoleNames.some(
+              (name: string) => name.toLowerCase() === "admin perusahaan"
+            );
+
+            if (isAdminPerusahaan && createdSupervisorId) {
+              await companyService.updateSchoolCompany(parseInt(companyId), {
+                admin_supervisor_id: createdSupervisorId
+              } as Parameters<typeof companyService.updateSchoolCompany>[1]);
+            }
+          } catch (supErr) {
+            console.warn("Auto-link admin_supervisor_id warning on user creation:", supErr);
+          }
+        }
       }
 
       sessionStorage.setItem("alert_message_success", "Akun pengguna baru berhasil didaftarkan!");

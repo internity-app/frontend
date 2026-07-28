@@ -118,6 +118,15 @@ export function MajorCreateModal({
       await userService.updateUser(targetSupervisor.user_id as number | string, payload);
       toast.success("Role Kaprog berhasil ditambahkan kepada pengguna.");
       
+      // Mutate local object so main dropdown immediately re-renders with the newly assigned role
+      const rolesArr = (targetSupervisor.roles as string[]) || [];
+      targetSupervisor.roles = [...rolesArr, "Kaprog", "Kaprog/Kaprodi"];
+      if (targetSupervisor.user && typeof targetSupervisor.user === "object") {
+        const uObj = targetSupervisor.user as Record<string, unknown>;
+        const uRoles = (uObj.roles as unknown[]) || [];
+        uObj.roles = [...uRoles, { id: kaprogRole.id, name: kaprogRole.name }];
+      }
+
       setHeadOfMajorId(String(targetSupervisor.id));
       setIsAssignRoleModalOpen(false);
       setSelectedUserToAssign("");
@@ -165,19 +174,22 @@ export function MajorCreateModal({
                   onChange={(e) => setHeadOfMajorId(e.target.value)}
                   className="flex-1"
                   options={[
-                    { value: "", label: "-- Pilih Pembimbing / Kaprog --" },
-                    ...supervisors.map((sup) => {
-                      const u = sup.user as Record<string, unknown> | undefined;
-                      const roles = (sup.roles as string[]) || [];
-                      const isKaprog = roles.includes("Kaprog") || roles.includes("Kaprog/Kaprodi");
-                      const nipPrefix = (sup.employee_number as string) ? `[${sup.employee_number}] ` : "";
-                      const nameStr = (u?.full_name as string) || (sup.full_name as string) || "Tanpa Nama";
-                      const kaprogSuffix = isKaprog ? " (Kaprog)" : "";
-                      return {
-                        value: sup.id as number,
-                        label: `${nipPrefix}${nameStr}${kaprogSuffix}`
-                      };
-                    })
+                    { value: "", label: "-- Pilih Staf ber-role Kaprog --" },
+                    ...supervisors
+                      .filter((sup) => {
+                        const roles = (sup.roles as string[]) || (sup.user as Record<string, unknown>)?.roles || [];
+                        const roleNames = Array.isArray(roles) ? roles.map((r: unknown) => (typeof r === "string" ? r : (r as Record<string, unknown>)?.name)) : [];
+                        return roleNames.some((r) => String(r).toLowerCase().includes("kaprog"));
+                      })
+                      .map((sup) => {
+                        const u = sup.user as Record<string, unknown> | undefined;
+                        const nipPrefix = (sup.employee_number as string) ? `[${sup.employee_number}] ` : "";
+                        const nameStr = (u?.full_name as string) || (sup.full_name as string) || "Tanpa Nama";
+                        return {
+                          value: sup.id as number,
+                          label: `${nipPrefix}${nameStr}`
+                        };
+                      })
                   ]}
                 />
 
@@ -190,7 +202,7 @@ export function MajorCreateModal({
                   className="flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <PlusCircle size={15} />
-                  Beri Role Kaprog
+                  Tugaskan Role
                 </Button>
               </div>
             </div>
@@ -219,33 +231,36 @@ export function MajorCreateModal({
       <Modal
         isOpen={isAssignRoleModalOpen}
         onClose={() => setIsAssignRoleModalOpen(false)}
-        title="Tugaskan Role Kaprog"
+        title="Tugaskan Role Kaprog ke Staf Pembimbing"
         size="md"
         isSubmitting={isAssigningRole}
       >
         <div className="space-y-4">
           <p className="text-sm text-zinc-600">
-            Pilih staf pembimbing yang akan diberikan akses role <strong>Kaprog / Kaprodi</strong> di sistem.
+            Pilih staf pembimbing yang <strong>belum memiliki role Kaprog / Kaprodi</strong> untuk diberikan akses role tersebut di sistem.
           </p>
 
           <Select
-            label="Pilih Pengguna Pembimbing"
+            label="Pilih Pengguna Pembimbing (Belum Memiliki Role Kaprog)"
             value={selectedUserToAssign}
             onChange={(e) => setSelectedUserToAssign(e.target.value)}
             options={[
-              { value: "", label: "-- Pilih Staf --" },
-              ...supervisors.map((sup) => {
-                const u = sup.user as Record<string, unknown> | undefined;
-                const roles = (sup.roles as string[]) || [];
-                const hasRole = roles.includes("Kaprog") || roles.includes("Kaprog/Kaprodi");
-                const nipPrefix = (sup.employee_number as string) ? `[${sup.employee_number}] ` : "";
-                const nameStr = (u?.full_name as string) || (sup.full_name as string) || "Tanpa Nama";
-                const roleSuffix = hasRole ? " (Sudah Kaprog)" : "";
-                return {
-                  value: sup.id as number,
-                  label: `${nipPrefix}${nameStr}${roleSuffix}`
-                };
-              })
+              { value: "", label: "-- Pilih Staf Pembimbing --" },
+              ...supervisors
+                .filter((sup) => {
+                  const roles = (sup.roles as string[]) || (sup.user as Record<string, unknown>)?.roles || [];
+                  const roleNames = Array.isArray(roles) ? roles.map((r: unknown) => (typeof r === "string" ? r : (r as Record<string, unknown>)?.name)) : [];
+                  return !roleNames.some((r) => String(r).toLowerCase().includes("kaprog"));
+                })
+                .map((sup) => {
+                  const u = sup.user as Record<string, unknown> | undefined;
+                  const nipPrefix = (sup.employee_number as string) ? `[${sup.employee_number}] ` : "";
+                  const nameStr = (u?.full_name as string) || (sup.full_name as string) || "Tanpa Nama";
+                  return {
+                    value: sup.id as number,
+                    label: `${nipPrefix}${nameStr}`
+                  };
+                })
             ]}
           />
 

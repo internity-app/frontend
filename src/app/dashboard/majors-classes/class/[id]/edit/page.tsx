@@ -262,8 +262,8 @@ export default function EditClassPage() {
       
       {/* Header bar */}
       <SubpageHeader
-        title={`Edit Rombel Kelas #${classId}`}
-        subtitle="Perbarui data kelompok rombongan belajar siswa."
+        title={`Sunting Kelas #${classId}`}
+        subtitle="Perbarui data tingkat, wali kelas, dan jurusan penampung."
         backUrl="/dashboard/majors-classes"
         icon={GraduationCap}
       />
@@ -286,7 +286,7 @@ export default function EditClassPage() {
           />
 
           <Input
-            label="Nama Rombel Kelas"
+            label="Nama Kelas"
             required
             id="class_name"
             value={name}

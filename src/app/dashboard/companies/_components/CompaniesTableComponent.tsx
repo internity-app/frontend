@@ -3,9 +3,8 @@
 import React from "react";
 import { Company } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
-import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { Edit2, Eye, Trash2, Building2, ExternalLink, MapPin, Users, Building, ShieldCheck } from "lucide-react";
+import { Edit2, Eye, Trash2, Building2, ExternalLink, MapPin, Users, Building, ShieldCheck, Clock, Calendar, GraduationCap } from "lucide-react";
 
 import PermissionGate from "@/components/auth/PermissionGate";
 
@@ -22,6 +21,8 @@ interface CompaniesTableComponentProps {
   onDetail: (company: Company) => void;
   onManageBranches: (company: Company) => void;
   onManageStaffs: (company: Company) => void;
+  onManageShifts: (company: Company) => void;
+  onManageSchedules: (company: Company) => void;
   onManageAllocations: (company: Company) => void;
   onManageQuota: (company: Company) => void;
   getCompanyStatusBadge: (status?: string) => React.ReactNode;
@@ -40,6 +41,8 @@ export function CompaniesTableComponent({
   onDetail,
   onManageBranches,
   onManageStaffs,
+  onManageShifts,
+  onManageSchedules,
   onManageAllocations,
   onManageQuota,
   getCompanyStatusBadge,
@@ -51,7 +54,7 @@ export function CompaniesTableComponent({
           <TableHead className="text-center w-12">No</TableHead>
           <TableHead>Nama Perusahaan</TableHead>
           {isSchoolManagement && (
-            <TableHead className="text-center w-90">Kelola Operasional</TableHead>
+            <TableHead className="text-center w-140">Kelola Operasional</TableHead>
           )}
           <TableHead>Email Kantor</TableHead>
           <TableHead>Website</TableHead>
@@ -77,8 +80,6 @@ export function CompaniesTableComponent({
           companies.map((company: Company, index: number) => {
             const rec = (company as unknown) as Record<string, unknown>;
             const rowNumber = index + 1 + (currentPage - 1) * perPage;
-            const branchesCount = (rec.branches_count as number) ?? (company.branches?.length || 0);
-            const supervisorsCount = (rec.supervisors_count as number) ?? (company.supervisors?.length || 0);
             const statusStr = (rec.status as string) || company.partnership_status;
 
             return (
@@ -106,7 +107,7 @@ export function CompaniesTableComponent({
                 </TableCell>
 
                 {isSchoolManagement && (
-                  <TableCell className="text-center w-90">
+                  <TableCell className="text-center w-140">
                     <div className="flex items-center justify-center gap-1 flex-wrap">
                       <Button
                         variant="outline"
@@ -116,7 +117,7 @@ export function CompaniesTableComponent({
                         title="Kelola Cabang Perusahaan"
                       >
                         <Building size={12} className="text-blue-600 shrink-0" />
-                        <span>Cabang ({branchesCount})</span>
+                        <span>Cabang</span>
                       </Button>
 
                       <Button
@@ -127,7 +128,29 @@ export function CompaniesTableComponent({
                         title="Kelola Staf Pembimbing Lapangan"
                       >
                         <Users size={12} className="text-emerald-600 shrink-0" />
-                        <span>Staf ({supervisorsCount})</span>
+                        <span>Staf</span>
+                      </Button>
+
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onManageShifts(company)}
+                        className="text-xs flex items-center gap-1 py-1 px-2 border-zinc-200 hover:border-purple-300 hover:bg-purple-50/50"
+                        title="Kelola Shift Kerja Cabang"
+                      >
+                        <Clock size={12} className="text-purple-600 shrink-0" />
+                        <span>Shift</span>
+                      </Button>
+
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onManageSchedules(company)}
+                        className="text-xs flex items-center gap-1 py-1 px-2 border-zinc-200 hover:border-indigo-300 hover:bg-indigo-50/50"
+                        title="Kelola Kalender & Libur Cabang"
+                      >
+                        <Calendar size={12} className="text-indigo-600 shrink-0" />
+                        <span>Jadwal</span>
                       </Button>
 
                       <Button
@@ -166,13 +189,15 @@ export function CompaniesTableComponent({
 
                 <TableCell className="text-center">
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
                     onClick={() => onManageQuota(company)}
-                    className="font-bold text-zinc-800"
-                    title="Ubah Kuota Siswa"
+                    className="font-bold text-zinc-800 border-zinc-200 hover:bg-teal-50 hover:border-teal-300 hover:text-teal-700 flex items-center gap-1 mx-auto"
+                    title="Ubah Kuota Penerimaan Siswa"
                   >
+                    <GraduationCap size={12} className="text-teal-600 shrink-0" />
                     <span>{company.student_quota || 0} Siswa</span>
+                    <Edit2 size={10} className="text-zinc-400 ml-0.5" />
                   </Button>
                 </TableCell>
 

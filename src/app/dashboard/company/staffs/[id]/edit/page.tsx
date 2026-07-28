@@ -1,13 +1,13 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { Users, Save, X, Building2, ShieldAlert } from "lucide-react";
+import { Users, Save, X, Building2, ShieldAlert, UserCheck } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
@@ -19,14 +19,18 @@ export default function EditStaffPage() {
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const params = useParams();
+  const searchParams = useSearchParams();
+  const queryCompanyId = searchParams.get("company_id");
+
   const id = params?.id ? String(params.id) : "";
 
-  const [position, setPosition] = useState("");
-  const [companyId, setCompanyId] = useState<number | string>("");
+  const [companyId, setCompanyId] = useState<number | string>(queryCompanyId || "");
   const [companyName, setCompanyName] = useState("");
   const [staffName, setStaffName] = useState("");
   const [staffEmail, setStaffEmail] = useState("");
 
+  // Position & Branches
+  const [position, setPosition] = useState("");
   const [branches, setBranches] = useState<Record<string, unknown>[]>([]);
   const [selectedBranchIds, setSelectedBranchIds] = useState<number[]>([]);
 
@@ -41,7 +45,7 @@ export default function EditStaffPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  // Fetch staff detail
+  // Fetch staff detail via GET /api/v1/company/supervisors/{id}
   useEffect(() => {
     if (authLoading || !id) return;
     let isMounted = true;
@@ -62,17 +66,18 @@ export default function EditStaffPage() {
 
         const compObj = data.company as Record<string, unknown> | undefined;
         const userObj = data.user as Record<string, unknown> | undefined;
+        const compIdToUse = (data.company_id as number) || (compObj?.id as number) || queryCompanyId || "";
 
-        setCompanyId((data.company_id as number) || (compObj?.id as number) || "");
+        setCompanyId(compIdToUse);
         setCompanyName((compObj?.name as string) || "");
         setPosition((data.position as string) || (userObj?.position as string) || "");
+
         setStaffName(
           (data.full_name as string) ||
-          (data.username as string) ||
+          (data.name as string) ||
           (userObj?.full_name as string) ||
           (userObj?.name as string) ||
-          (userObj?.username as string) ||
-          (data.name as string) ||
+          (data.username as string) ||
           "-"
         );
         setStaffEmail((data.email as string) || (userObj?.email as string) || "-");
@@ -83,7 +88,6 @@ export default function EditStaffPage() {
         }
 
         // Fetch company branches
-        const compIdToUse = data.company_id || compObj?.id;
         if (compIdToUse) {
           const branchRes = await companyService.getBranches({ company_id: compIdToUse });
           const branchObj = branchRes.data as Record<string, unknown>;
@@ -102,11 +106,12 @@ export default function EditStaffPage() {
 
     fetchDetail();
     return () => { isMounted = false; };
-  }, [id, authLoading]);
+  }, [id, authLoading, queryCompanyId]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isSubmittingRef = useRef(false);
 
+  // Submit Handler: PUT /api/v1/company/supervisors/{id}
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmittingRef.current) return;
@@ -156,9 +161,9 @@ export default function EditStaffPage() {
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
           <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
           <div className="space-y-1 flex-1">
-            <h3 className="text-base font-bold text-amber-800">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
+            <h3 className="text-base font-bold text-amber-800">Pilih Perusahaan Mitra Terlebih Dahulu</h3>
             <p className="text-sm text-amber-700 leading-relaxed">
-              Halaman ini membutuhkan konteks Mitra Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
+              Silakan pilih perusahaan mitra yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
             </p>
             <div className="pt-2">
               <Button
@@ -180,7 +185,7 @@ export default function EditStaffPage() {
       <div className="space-y-6 w-full animate-in fade-in duration-200">
         <SubpageHeader
           title={`Sunting Staf: ${staffName}`}
-          subtitle="Ubah informasi jabatan dan penugasan cabang untuk staf pembimbing ini."
+          subtitle="Ubah informasi jabatan dan penugasan cabang untuk staf ini."
           backUrl={`/dashboard/company/staffs${companyId ? `?company_id=${companyId}` : ""}`}
           icon={Users}
         />
@@ -190,7 +195,8 @@ export default function EditStaffPage() {
             <div className="p-8 text-center text-zinc-500 text-sm">Memuat data staf...</div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
-              {/* Profil Ringkas */}
+
+              {/* Informational Header */}
               <div className="p-4 rounded-xl border border-zinc-200 bg-zinc-50/60 flex flex-wrap gap-4 items-center justify-between">
                 <div>
                   <p className="text-xs font-medium text-zinc-500 uppercase tracking-wider">Nama Staf & Email</p>
@@ -208,9 +214,10 @@ export default function EditStaffPage() {
                 )}
               </div>
 
-              {/* Form Input Jabatan & Cabang */}
-              <div className="space-y-4">
-                <h4 className="text-sm font-bold text-zinc-950 uppercase tracking-wider border-b border-zinc-100 pb-2">
+              {/* Seksi Jabatan & Cabang */}
+              <div className="space-y-4 pt-2">
+                <h4 className="text-xs font-bold text-zinc-500 uppercase tracking-wider border-b border-zinc-100 pb-2 flex items-center gap-2">
+                  <UserCheck size={16} className="text-zinc-600" />
                   Jabatan & Penugasan Cabang
                 </h4>
 
@@ -231,7 +238,7 @@ export default function EditStaffPage() {
                       <label className="text-sm font-bold text-zinc-950">
                         Penugasan Cabang (Opsional - Kosongkan jika berlaku di seluruh cabang)
                       </label>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-3 rounded-xl border border-zinc-200 bg-zinc-50/50">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3.5 rounded-xl border border-zinc-200 bg-zinc-50/60">
                         {branches.map((b) => {
                           const bId = Number(b.id);
                           const isChecked = selectedBranchIds.includes(bId);
@@ -247,7 +254,7 @@ export default function EditStaffPage() {
                                     setSelectedBranchIds(selectedBranchIds.filter((id) => id !== bId));
                                   }
                                 }}
-                                className="h-3.5 w-3.5 rounded border-zinc-300 text-primary focus:ring-primary"
+                                className="h-4 w-4 rounded border-zinc-300 text-primary focus:ring-primary"
                               />
                               <span>{(b.name as string) || `Cabang ${bId}`}</span>
                             </label>
@@ -259,6 +266,7 @@ export default function EditStaffPage() {
                 </div>
               </div>
 
+              {/* Action Buttons */}
               <div className="flex items-center justify-end gap-3 pt-6 border-t border-zinc-100">
                 <Button
                   type="button"

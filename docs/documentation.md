@@ -1,6 +1,6 @@
 # Dokumentasi Teknis Portal Web Internity (Frontend Next.js 16)
 
-Dokumen ini mendefinisikan panduan arsitektur komprehensif, standar gaya pengkodean, sistem keamanan RBAC 3-Lapis (`hasRole`, `hasPermission`, `hasRoleType`), arsitektur komponen UI modular, serta spesifikasi teknis 9 modul utama yang **100% Selesai & Terverifikasi (Done & Clear)** pada aplikasi web **Internity - Jurnal PKL**.
+Dokumen ini mendefinisikan panduan arsitektur komprehensif, standar gaya pengkodean, sistem keamanan RBAC 3-Lapis (`hasRole`, `hasPermission`, `hasRoleType`), arsitektur komponen UI modular, spesifikasi teknis API, serta **ALUR KERJA & PROSES BISNIS LENGKAP** untuk 16 modul utama yang **100% Selesai & Terverifikasi (Done & Clear)** pada aplikasi web **Internity - Jurnal PKL**.
 
 Semua pengembang, AI agent, atau kontributor proyek **wajib mematuhi arsitektur, standar tipe data (Type-Safety), dan konvensi modul ini secara 100%**.
 
@@ -26,85 +26,21 @@ frontend-jurnalpkl/
 │   │   │   ├── page.tsx           # Dashboard Main Overview (/dashboard)
 │   │   │   ├── settings/          # Pengaturan Profil, Sandi, & Tanda Tangan Master (/dashboard/settings)
 │   │   │   ├── users/             # Manajemen Pengguna Multi-Role (/dashboard/users)
-│   │   │   │   ├── page.tsx       # State Orchestration & User List
-│   │   │   │   ├── create/        # Form Tambah User Dinamis & Mutual Exclusion Validation
-│   │   │   │   ├── [id]/edit/     # Form Edit User & Profil Relasi
-│   │   │   │   └── _components/   # UsersTableComponent, UserDetailModal
 │   │   │   ├── rbac/              # Manajemen Role & Permission System (/dashboard/rbac)
-│   │   │   │   ├── page.tsx       # Roles Grid Overview (RbacCardComponent)
-│   │   │   │   ├── create/        # Form Tambah Role & Granular Permission Checkboxes
-│   │   │   │   ├── [id]/          # Rincian Hak Access Role & Daftar Permission Active
-│   │   │   │   └── _components/   # RbacCardComponent, RbacTableComponent
 │   │   │   ├── academic-years/    # Master Tahun Ajaran & Gelombang PKL (/dashboard/academic-years)
-│   │   │   │   ├── page.tsx       # Tabbed Interface (Tahun Ajaran & Periode PKL)
-│   │   │   │   ├── period/create/ # Form Buat Gelombang Periode PKL
-│   │   │   │   ├── period/[id]/edit/ # Form Edit Gelombang Periode PKL
-│   │   │   │   └── _components/   # AcademicYearsTables (AcademicYearTable & InternshipPeriodTable)
-│   │   │   ├── majors-classes/    # Master Jurusan & Rombel Kelas (/dashboard/majors-classes)
-│   │   │   │   ├── page.tsx       # Tabbed Interface (Jurusan & Kelas Rombel)
-│   │   │   │   ├── class/create/  # Form Tambah Rombel Kelas
-│   │   │   │   ├── class/[id]/    # Detail Rombel Kelas & List Member Siswa
-│   │   │   │   ├── class/[id]/edit/ # Form Edit Rombel Kelas & Assign Wali Kelas
-│   │   │   │   └── _components/   # MajorsClassesTables (MajorsTable & ClassesTable)
-│   │   │   ├── school-assessment-templates/ # Rubrik Ujian/Sidang Sekolah (/dashboard/school-assessment-templates)
-│   │   │   │   ├── page.tsx       # Daftar Rubrik Penilaian Sidang
-│   │   │   │   ├── create/        # Form Builder Rubrik Sidang (Dynamic Criteria & Weight 100%)
-│   │   │   │   ├── [id]/edit/     # Form Edit Rubrik Sidang
-│   │   │   │   └── _components/   # SchoolTemplatesTableComponent
+│   │   │   ├── majors-classes/    # Master Jurusan & Kelas (/dashboard/majors-classes)
+│   │   │   ├── companies/         # Manajemen Perusahaan Mitra (/dashboard/companies)
 │   │   │   ├── company/
+│   │   │   │   ├── profile/       # Profil Perusahaan DUDI (/dashboard/company/profile)
+│   │   │   │   ├── branches/      # Cabang & Geofence Perusahaan (/dashboard/company/branches)
+│   │   │   │   ├── shifts/        # Shift Kerja Cabang Perusahaan (/dashboard/company/shifts)
+│   │   │   │   ├── staffs/        # Staf Pembimbing Perusahaan (/dashboard/company/staffs)
+│   │   │   │   ├── schedules/     # Kalender & Libur Cabang / Jadwal Kerja (/dashboard/company/schedules)
+│   │   │   │   ├── allocations/   # Plotting Alokasi Siswa PKL (/dashboard/company/allocations)
 │   │   │   │   ├── assessment-templates/ # Template Evaluasi Kinerja Industri (/dashboard/company/assessment-templates)
-│   │   │   │   │   ├── page.tsx   # Daftar Template Evaluasi DUDI
-│   │   │   │   │   ├── create/    # Form Builder Evaluasi Industri (Weight 100% Validation)
-│   │   │   │   │   ├── [id]/edit/ # Form Edit Template Evaluasi DUDI
-│   │   │   │   │   └── _components/ # AssessmentTemplatesTableComponent
 │   │   │   │   └── questionnaires/ # Kuesioner Evaluasi Industri (/dashboard/company/questionnaires)
-│   │   │   │       ├── page.tsx   # Daftar Kuesioner Industri
-│   │   │   │       ├── create/    # Form Builder Dynamic Question Types
-│   │   │   │       ├── [id]/      # Detail Preview Pertanyaan Kuesioner
-│   │   │   │       └── [id]/edit/ # Form Edit Kuesioner Industri
+│   │   │   ├── school-assessment-templates/ # Rubrik Ujian/Sidang Sekolah (/dashboard/school-assessment-templates)
 │   │   │   └── feedbacks/         # Kuesioner Feedback & Survei Kepuasan (/dashboard/feedbacks)
-│   │   │       ├── page.tsx       # Daftar Feedback Surveys
-│   │   │       ├── create/        # Form Builder Kuesioner Feedback Sekolah
-│   │   │       ├── fill-supervisor/ # Form Pengisian Feedback Pembimbing Sekolah
-│   │   │       ├── fill-industry/   # Form Pengisian Feedback Pembimbing Industri
-│   │   │       ├── [id]/          # Detail Laporan & Metrik Jawaban Feedback
-│   │   │       └── _components/   # FeedbacksTableComponent
-│   │   ├── api/[...path]/         # Proxy API Rewrite Handler (Next.js Route Handler)
-│   │   └── middleware.ts          # Next.js Route Protection Proxy
-│   ├── components/                # UI Component System
-│   │   ├── auth/                  # PermissionGate & Protected Views
-│   │   ├── layout/                # Sidebar, Header, SubpageHeader, MobileNav
-│   │   └── ui/                    # Atomic UI Components (Button, Input, Select, Table, Modal, AlertModal, Badge, StatCard, TablePagination, SearchInput)
-│   ├── config/                    # Environment Configuration & API Centralized Paths
-│   ├── constants/                 # Shared App Constants (DEFAULT_PAGE_SIZE, Status Enums)
-│   ├── context/                   # React Context Providers
-│   │   ├── AuthContext.tsx        # Bootstrapping Token, User State, & 3-Layer RBAC Logic
-│   │   └── LayoutContext.tsx      # Sidebar Collapse State & Mobile Navigation
-│   ├── hooks/                     # Custom React Hooks
-│   │   ├── usePagination.ts       # Server-side & Client-side Pagination State Hook
-│   │   ├── useModalState.ts       # Modal Dialog Toggle & Data Handler Hook
-│   │   ├── useDebounce.ts         # Real-time Search Debouncing Hook
-│   │   ├── useAlertModal.ts       # Confirmation Dialog Helper Hook
-│   │   └── useAsyncFetch.ts       # Data Fetching State Abstraction Hook
-│   ├── lib/                       # Utility Functions & API Instance
-│   │   ├── api.ts                 # Axios Instance with Sanctum Refresh Token Interceptors
-│   │   ├── authToken.ts           # In-Memory & Secure Storage Token Helpers
-│   │   ├── toast.ts               # Toast Notification System (Hot Toast)
-│   │   └── utils.ts               # Classnames merger (clsx/tailwind-merge) & Date Formatters
-│   ├── services/                  # API Domain Service Client Modules
-│   │   ├── userService.ts         # API Calls untuk Auth Profile, Password, Signature, User CRUD
-│   │   ├── systemService.ts       # API Calls untuk System Roles & Granular Permissions
-│   │   ├── academicService.ts     # API Calls untuk Master Tahun Ajaran & Periode PKL
-│   │   ├── assessmentService.ts   # API Calls untuk School & Company Assessment Templates
-│   │   ├── questionnaireService.ts# API Calls untuk Company Questionnaires
-│   │   ├── feedbackService.ts     # API Calls untuk School & Industry Feedbacks
-│   │   └── companyService.ts      # API Calls untuk Company, Branch, Staff, Shift, Allocation
-│   └── types/                     # TypeScript Interfaces
-│       ├── auth.ts                # User, Role, Permission Interfaces
-│       ├── academic.ts            # AcademicYear, InternshipPeriod, Major, Class Interfaces
-│       ├── company.ts             # Company, CompanyBranch, WorkSchedule, Staff Interfaces
-│       ├── assessment.ts          # AssessmentTemplate, AssessmentCriterion Interfaces
-│       └── feedback.ts            # Feedback, FeedbackQuestion, FeedbackResponse Interfaces
 ```
 
 ---
@@ -129,7 +65,7 @@ Setiap halaman dashboard **DILARANG KERAS** membuat state paginasi, pencarian de
 Seluruh antarmuka **DILARANG KERAS menggunakan elemen HTML bawaan polos** (seperti `<button>`, `<input>`, `<select>`, atau `<table>` tanpa wrapper) untuk menjaga estetika visual premium. Wajib menggunakan:
 - **Button**: `<Button variant="solid" | "outline" | "danger" | "ghost" size="sm" | "md">`
 - **Form Controls**: `<Input>`, `<Select>`, `<SearchInput>`
-- **Layout Headers & Cards**: `<PageHeader>`, `<StatCard>`, `<Badge>`
+- **Layout Headers & Cards**: `<PageHeader>`, `<SubpageHeader>`, `<StatCard>`, `<Badge>`
 - **Tables & Pagination**: `<Table>`, `<TableHeader>`, `<TableBody>`, `<TableRow>`, `<TableHead>`, `<TableCell>`, dan `<TablePagination>`
 - **Modals**: `<Modal>` dan `<AlertModal>`
 
@@ -141,7 +77,6 @@ Seluruh antarmuka **DILARANG KERAS menggunakan elemen HTML bawaan polos** (seper
 
   toast.success("Data berhasil disimpan");
   toast.error(getErrorMessage(err));
-  toast.warning("Total bobot harus 100%");
   ```
 
 ---
@@ -166,82 +101,26 @@ graph TD
     H -- TIDAK --> F
 ```
 
-### A. Lapis 1: Global Bypass Role (`hasRole("Super Admin")`)
-- Role **`Super Admin`** merupakan role administrator tingkat tertinggi.
-- Pengguna dengan role `Super Admin` secara otomatis mendapatkan **bypass universal** pada seluruh pengecekan izin dan tombol aksi tanpa perlu mengecek kode permission individual.
-
-### B. Lapis 2: Otorisasi Kode Izin Granular (`hasPermission("module:action")`)
-- Pada saat bootstrap autentikasi (setelah pengguna login atau me-refresh halaman), `AuthContext` memanggil `GET /v1/system/roles` secara *lazy cached* untuk memetakan nama role pengguna ke daftar `permissionCodes`.
-- Kode permission menggunakan format namespace berstruktur `[modul]:[aksi]` (contoh: `users:read`, `users:create`, `users:update`, `users:delete`, `rbac:manage`, `academic:update`).
-- Fungsi `hasPermission("users:create")` akan memeriksa apakah kode permission tersebut terdapat dalam array `user.permissions`.
-
-### C. Lapis 3: Otorisasi Kategori Peran (`hasRoleType("category")`)
-- Digunakan untuk mengelompokkan logika antarmuka pengguna secara fleksibel tanpa terikat pada string nama role human-readable.
-- Nilai `role_type` bersumber dari enum backend Laravel (`m_roles.role_type`):
-  - **`admin`**: Administrator Sistem.
-  - **`school`**: Personel Sekolah (Kepala Sekolah, Hubin, Kaprog, Wali Kelas, Pembimbing Sekolah).
-  - **`company`**: Personel Industri (Admin Perusahaan, Pembimbing Lapangan/DUDI).
-  - **`student`**: Siswa Magang.
-  - **`guardian`**: Orang Tua / Wali Siswa.
-
-### D. Komponen Deklaratif `PermissionGate`
-Digunakan untuk menyembunyikan atau memperlihatkan bagian UI/tombol aksi secara bersih di dalam JSX:
-```tsx
-import PermissionGate from "@/components/auth/PermissionGate";
-
-<PermissionGate permission="users:create" fallback={null}>
-  <Button onClick={handleCreateUser}>Tambah Pengguna</Button>
-</PermissionGate>
-
-<PermissionGate roleType="school">
-  <SchoolSpecificBadge />
-</PermissionGate>
-```
-
 ---
 
 ## 4. Pola Pemrograman & Arsitektur Kode Teknis
 
 ### A. Arsitektur Komunikasi API Axios & Silent Token Refresh (`src/lib/api.ts`)
 - **Base Client**: Menggunakan Axios client yang terkonfigurasi dengan `withCredentials: true` untuk menangani cookie HTTP-Only Sanctum.
-- **Silent Refresh Interceptor**: Jika request mengembalikan status HTTP `401 Unauthorized`, interceptor akan secara otomatis mencoba memperbarui token melalui cookie refresh sebelum mengulang kembali permintaan asli secara transparan tanpa mengganggu pengalaman pengguna.
 - **Error Normalization**: Seluruh error HTTP 422 Unprocessable Entity dari Laravel diurai menggunakan helper `getErrorMessage(err)` yang memisahkan pesan validasi utama dan pesan rinci kolom.
 
 ### B. Pola Sub-Komponen Tabel Modular (`_components/XxxTableComponent.tsx`)
-Setiap halaman modul daftar data mematuhi pemisahan tanggung jawab (*Separation of Concerns*):
+Pemisahan tanggung jawab (*Separation of Concerns*):
 1. **`page.tsx`**: Mengelola state pencarian (`searchTerm`), paginasi (`currentPage`, `perPage`), modal dialog, panggilan service API, dan merender `<TablePagination>`.
 2. **`_components/XxxTableComponent.tsx`**: Merender markup `<Table>`, `<TableHeader>`, `<TableBody>`, ikon kustom, badge status, dan mengeksekusi callback handler (`onEdit`, `onDelete`, `onDetail`).
 
-### C. Logika Form Builder & Validasi Otomatis Total Bobot 100%
-Pada modul Template Penilaian (`school-assessment-templates` dan `company/assessment-templates`), pengguna menyusun kriteria penilaian secara dinamis.
-- **Auto-Validation Rule**:
-  ```typescript
-  const totalWeight = criteria.reduce((sum, item) => sum + (Number(item.weight) || 0), 0);
-  const isValidTotal = Math.abs(totalWeight - 100) < 0.01;
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!isValidTotal) {
-      toast.error(`Total bobot aspek penilaian harus persis 100%. Total saat ini: ${totalWeight}%`);
-      return;
-    }
-    // Lanjutkan simpan data ke API
-  };
-  ```
-
-### D. Logika Canvas Tanda Tangan Master & Multipart Upload (`src/app/dashboard/settings/`)
-- **Canvas Interactive Drawing**: Menggunakan HTML5 Canvas API untuk menangani event `onMouseDown`, `onMouseMove`, `onMouseUp`, `onTouchStart`, `onTouchMove`, dan `onTouchEnd` untuk menangkap rekaman tanda tangan digital secara presisi.
-- **Multipart Upload**: Mengonversi hasil gambar canvas atau berkas yang diunggah pengguna menjadi objek `FormData` dengan header `Content-Type: multipart/form-data` untuk dikirimkan ke endpoint `POST /v1/auth/signature`.
-
 ---
 
-## 5. Spesifikasi Teknis 9 Modul Terverifikasi (Done & Clear)
+## 5. Spesifikasi Teknis & Alur Lengkap 16 Modul Terverifikasi
 
 ---
 
 ### 1. Modul Pengaturan Akun & Tanda Tangan (`/dashboard/settings`)
-
-Modul untuk mengelola profil mandiri pengguna, perubahan kata sandi, serta pengunggahan tanda tangan master digital.
 
 #### A. Integrasi API Endpoints
 | HTTP Method | API Endpoint Path | Handler Service | Fungsi Utama |
@@ -252,18 +131,22 @@ Modul untuk mengelola profil mandiri pengguna, perubahan kata sandi, serta pengu
 | `POST` | `/v1/auth/signature` | `userService.uploadSignature` | Mengunggah gambar tanda tangan master (FormData) |
 | `DELETE` | `/v1/auth/signature` | `userService.deleteSignature` | Menghapus berkas tanda tangan master |
 
-#### B. Rincian Teknis & UI Flow
-- **Form Ubah Profil**: Input nama lengkap, email, dan nomor telepon dengan feedback toast seketika.
-- **Form Ubah Sandi**: Memeriksa kesesuaian sandi baru dan konfirmasi sandi baru (minimal 8 karakter).
-- **Tab Tanda Tangan Digital**:
-  - Menyediakan 2 Mode: **Gambar di Canvas** (pen canvas interaktif) atau **Unggah Berkas Gambar** (PNG/SVG transparansi).
-  - Gambar canvas diubah menjadi Blob image `image/png` sebelum dimasukkan ke dalam `FormData`.
+#### B. Alur Kerja & Langkah-Langkah Fitur (Step-by-Step Flow)
+1. **Masuk Menu Pengaturan**: Pengguna membuka halaman `/dashboard/settings`.
+2. **Tab Ubah Profil**:
+   - Pengguna mengubah nama lengkap, email, atau nomor HP pada form profil.
+   - Mengklik **Simpan Profil**. Frontend memanggil `userService.updateProfile`. Toast sukses muncul dan data profil di `AuthContext` ter-update seketika.
+3. **Tab Ubah Kata Sandi**:
+   - Pengguna mengisikan password lama, password baru (min 8 karakter), dan konfirmasi password baru.
+   - Mengklik **Perbarui Kata Sandi**. Jika validasi lulus, API `changePassword` dieksekusi dan form di-reset.
+4. **Tab Tanda Tangan Digital Master**:
+   - Sistem menampilkan preview tanda tangan master saat ini (jika sudah ada).
+   - Pengguna dapat memilih **Mode Gambar di Canvas** (menggunakan pen/mouse/touchscreen) atau **Mode Unggah Gambar** (PNG/SVG transparansi).
+   - Mengklik **Simpan Tanda Tangan**. Canvas diubah menjadi `Blob` `image/png` dan dikirim via `FormData` ke API `uploadSignature`.
 
 ---
 
 ### 2. Modul Manajemen Pengguna (`/dashboard/users`)
-
-Modul terpusat untuk mengelola seluruh akun pengguna dalam sistem (Siswa, Staff Sekolah, Staff Industri, dan Orang Tua).
 
 #### A. Integrasi API Endpoints
 | HTTP Method | API Endpoint Path | Handler Service | Fungsi Utama |
@@ -274,20 +157,22 @@ Modul terpusat untuk mengelola seluruh akun pengguna dalam sistem (Siswa, Staff 
 | `PUT` | `/v1/system/users/{id}` | `userService.updateUser` | Memperbarui data pengguna & profil |
 | `DELETE` | `/v1/system/users/{id}` | `userService.deleteUser` | Menghapus akun pengguna (Soft Delete) |
 
-#### B. Sub-Komponen & Interface Data
-- **Sub-Komponen**: `<UsersTableComponent />` di `_components/UsersTableComponent.tsx` dan `<UserDetailModal />` di `_components/UserDetailModal.tsx`.
-- **Form Dynamic Profiles (`/users/create` & `/users/[id]/edit`)**:
-  - Pengguna memilih role terlebih dahulu. Berdasarkan `role.role_type`, form akan menampilkan input opsional spesifik:
-    - **Tipe `student`**: Wajib mengisi NIS, Pilihan Kelas (`class_id`), dan Pilihan Orang Tua/Wali (`guardian_id`).
-    - **Tipe `school`**: Wajib mengisi NIP.
-    - **Tipe `company`**: Wajib mengisi Perusahaan Mitra (`company_id`), Cabang (`company_branch_id`), dan Jabatan Kerja.
-  - **Rule Mutual Exclusion**: Menghambat pemilihan role yang kontradiktif secara real-time.
+#### B. Alur Kerja & Langkah-Langkah Fitur (Step-by-Step Flow)
+1. **Navigasi & Listing Data**:
+   - Membuka `/dashboard/users`. Paginasi dikelola `usePagination()`, pencarian nama/email/username menggunakan `useDebounce()` (400ms).
+2. **Form Tambah Pengguna (`/users/create`)**:
+   - Pengguna mengisikan Username, Nama Lengkap, Email, No HP, Password, dan memilih Role.
+   - **Logika Form Dinamis berdasarkan `role_type`**:
+     - Jika role ber-type **`student`**: Form menampilkan field wajib NIS, Kelas (`class_id`), dan Orang Tua (`guardian_id`).
+     - Jika role ber-type **`school`**: Form menampilkan field wajib NIP.
+     - Jika role ber-type **`company`**: Form menampilkan field wajib Perusahaan Mitra (`company_id`), Cabang (`company_branch_ids`), dan Jabatan.
+   - **Aturan Mutual Exclusion**: Sistem mencegah kombinasi role yang bertentangan (misal: Siswa tidak bisa digabung dengan Perusahaan).
+3. **Penyimpanan & Redireksi**:
+   - Mengklik **Simpan Pengguna**. Memanggil `userService.createUser()`. Toast sukses ditampilkan dan halaman kembali ke `/dashboard/users`.
 
 ---
 
 ### 3. Modul Role & Permission Management (`/dashboard/rbac`)
-
-Modul pengelolaan Role-Based Access Control (RBAC) dinamis untuk mengatur hak akses dan permission granular.
 
 #### A. Integrasi API Endpoints
 | HTTP Method | API Endpoint Path | Handler Service | Fungsi Utama |
@@ -299,17 +184,19 @@ Modul pengelolaan Role-Based Access Control (RBAC) dinamis untuk mengatur hak ak
 | `DELETE` | `/v1/system/roles/{id}` | `systemService.deleteRole` | Menghapus peran kustom |
 | `GET` | `/v1/system/permissions` | `systemService.getPermissions` | Memuat daftar seluruh permission sistem |
 
-#### B. Sub-Komponen & Interface Data
-- **Sub-Komponen**: `<RbacCardComponent />` di `_components/RbacCardComponent.tsx` (tampilan Grid per peran) dan `<RbacTableComponent />`.
-- **Form Checkbox Permission (`/rbac/create` & `/rbac/[id]`)**:
-  - Daftar permission dikelompokkan secara rapi berdasarkan modul (misal: "Manajemen Pengguna", "Penempatan PKL", "Kuis & Feedback").
-  - Fitur *Select All Per Module* untuk memudahkan pemilihan izin massal.
+#### B. Alur Kerja & Langkah-Langkah Fitur (Step-by-Step Flow)
+1. **Tampilan Grid Cards (`/dashboard/rbac`)**:
+   - Menampilkan daftar role dalam bentuk Grid Card (`<RbacCardComponent />`) lengkap dengan badge jumlah user dan daftar permission aktif.
+2. **Form Tambah/Edit Role (`/rbac/create` & `/rbac/[id]`)**:
+   - Mengisikan Nama Role (contoh: "Pembimbing Lapangan Senior") dan Kategori (`role_type`).
+   - Merender kelompok Checkbox Permission yang dikelompokkan per modul (Manajemen Pengguna, PKL, Rubrik, Feedback, dll).
+   - Terdapat tombol **Select All / Deselect All** per modul untuk efisiensi penugasan izin.
+3. **Penyimpanan**:
+   - Mengklik **Simpan Role**. Memanggil `systemService.createRole` / `updateRole`.
 
 ---
 
 ### 4. Modul Tahun Ajaran & Periode PKL (`/dashboard/academic-years`)
-
-Modul pengelolaan kalender akademik sekolah dan gelombang/periode pelaksanaan PKL siswa.
 
 #### A. Integrasi API Endpoints
 | HTTP Method | API Endpoint Path | Handler Service | Fungsi Utama |
@@ -323,15 +210,17 @@ Modul pengelolaan kalender akademik sekolah dan gelombang/periode pelaksanaan PK
 | `PUT` | `/v1/school/internship-periods/{id}` | `academicService.updateInternshipPeriod` | Mengubah data periode PKL |
 | `DELETE` | `/v1/school/internship-periods/{id}` | `academicService.deleteInternshipPeriod` | Menghapus data periode PKL |
 
-#### B. Sub-Komponen & UI Flow
-- **Sub-Komponen**: `<AcademicYearTable />` dan `<InternshipPeriodTable />` di `_components/AcademicYearsTables.tsx`.
-- **Tabbed Interface**: Navigasi mulus antara Tab "Tahun Ajaran" dan Tab "Periode Gelombang PKL" dengan state terpisah.
+#### B. Alur Kerja & Langkah-Langkah Fitur (Step-by-Step Flow)
+1. **Navigasi Tabbed Interface**:
+   - Membuka `/dashboard/academic-years`. Menyediakan 2 Tab: **Tab 1: Tahun Ajaran** dan **Tab 2: Periode PKL**.
+2. **Pengelolaan Tahun Ajaran**:
+   - Mengisi Tahun (contoh: "2025/2026"), Tanggal Mulai & Selesai, serta Switch Status `is_active`.
+3. **Pengelolaan Gelombang Periode PKL (`/period/create`)**:
+   - Memilih Tahun Ajaran induk, Nama Gelombang (contoh: "Gelombang 1 - Industri IT"), serta Rentang Tanggal Pelaksanaan PKL.
 
 ---
 
-### 5. Modul Jurusan & Rombel Kelas (`/dashboard/majors-classes`)
-
-Modul pengelolaan Program Keahlian (Jurusan) dan Rombel Kelas siswa di SMK.
+### 5. Modul Jurusan & Kelas (`/dashboard/majors-classes`)
 
 #### A. Integrasi API Endpoints
 | HTTP Method | API Endpoint Path | Handler Service | Fungsi Utama |
@@ -340,21 +229,30 @@ Modul pengelolaan Program Keahlian (Jurusan) dan Rombel Kelas siswa di SMK.
 | `POST` | `/v1/school/majors` | `academicService.createMajor` | Membuat data jurusan baru |
 | `PUT` | `/v1/school/majors/{id}` | `academicService.updateMajor` | Mengubah jurusan & Kaprog |
 | `DELETE` | `/v1/school/majors/{id}` | `academicService.deleteMajor` | Menghapus data jurusan |
-| `GET` | `/v1/school/classes` | `academicService.getClasses` | Memuat daftar rombel kelas |
-| `POST` | `/v1/school/classes` | `academicService.createClass` | Membuat rombel kelas baru |
-| `PUT` | `/v1/school/classes/{id}` | `academicService.updateClass` | Mengubah rombel kelas & Wali Kelas |
-| `DELETE` | `/v1/school/classes/{id}` | `academicService.deleteClass` | Menghapus rombel kelas |
-| `GET` | `/v1/school/classes/{id}` | `academicService.getClassById` | Memuat detail kelas & siswa anggota |
+| `GET` | `/v1/school/classes` | `academicService.getClasses` | Memuat daftar kelas sekolah |
+| `POST` | `/v1/school/classes` | `academicService.createClass` | Membuat kelas baru |
+| `PUT` | `/v1/school/classes/{id}` | `academicService.updateClass` | Mengubah kelas & Assign Pembimbing/Wali |
+| `DELETE` | `/v1/school/classes/{id}` | `academicService.deleteClass` | Menghapus data kelas |
 
-#### B. Sub-Komponen & UI Flow
-- **Sub-Komponen**: `<MajorsTable />` dan `<ClassesTable />` di `_components/MajorsClassesTables.tsx`.
-- **Detail Rombel Kelas (`/class/[id]`)**: Menampilkan ringkasan Wali Kelas, Jumlah Siswa, dan tabel anggota siswa dalam rombel.
+#### B. Alur Kerja Fitur & Penugasan Role (Step-by-Step Code Flow)
+1. **Penyajian Jumlah Kelas Presisi (`JUMLAH KELAS`)**:
+   - Pada tabel `MajorsTable`, kolom **JUMLAH KELAS** dihitung secara real-time dari relasi data kelas aktif (`allClassesList`). Jumlah kelas yang ditampilkan dijamin 100% akurat sesuai data riil kelas di jurusan tersebut.
+2. **Interactive Row Selection (Filter Otomatis Tabel Kelas)**:
+   - Pengguna mengklik salah satu baris Jurusan pada `MajorsTable`.
+   - Baris yang dipilih **menjadi ter-highlight biru soft**.
+   - Secara otomatis, tabel `ClassesTable` di sebelah kanan/bawah **menyaring daftar Kelas** hanya untuk jurusan terpilih tanpa reload halaman.
+3. **Alur Penugasan Role Kaprog (`[ + Tugaskan Role ]`) pada Modal Jurusan**:
+   - Pada modal Tambah/Edit Jurusan (`MajorCreateModal` / `MajorEditModal`), pengguna memilih Ketua Program Keahlian (Kaprog) dari dropdown.
+   - Jika staf pembimbing yang diinginkan **belum memiliki role Kaprog**, pengguna mengklik tombol **`[ + Tugaskan Role ]`** di samping dropdown.
+   - Sub-modal **"Tugaskan Role Kaprog ke Staf Pembimbing"** terbuka, menampilkan daftar staf pembimbing yang belum memiliki role Kaprog.
+   - Pengguna memilih staf dan mengklik **Tugaskan Role**. Sistem memanggil `userService.updateUser(user_id, { role_ids: [...existingRoles, kaprogRoleId] })`.
+   - Setelah sukses, role Kaprog ditambahkan ke objek staf pada state React lokal dan ID staf tersebut **langsung terpilih secara otomatis** pada dropdown Kaprog tanpa reload.
+4. **Alur Penugasan Wali Kelas / Pembimbing Sekolah pada Form Kelas**:
+   - Pada form Tambah/Edit Kelas (`class/create` & `class/[id]/edit`), dropdown Wali Kelas dilengkapi tombol **`[ + Tugaskan Role ]`** untuk memberikan role Guru Pembimbing / Wali Kelas kepada staf sekolah yang belum memilikinya.
 
 ---
 
 ### 6. Modul Template Penilaian Sidang Sekolah (`/dashboard/school-assessment-templates`)
-
-Modul pembuatan instruksional instrumen rubrik penilaian untuk ujian/sidang laporan PKL oleh pihak sekolah.
 
 #### A. Integrasi API Endpoints
 | HTTP Method | API Endpoint Path | Handler Service | Fungsi Utama |
@@ -365,15 +263,16 @@ Modul pembuatan instruksional instrumen rubrik penilaian untuk ujian/sidang lapo
 | `PUT` | `/v1/school/assessment-templates/{id}` | `assessmentService.updateSchoolTemplate` | Mengubah rubrik penilaian |
 | `DELETE` | `/v1/school/assessment-templates/{id}` | `assessmentService.deleteSchoolTemplate` | Menghapus rubrik penilaian |
 
-#### B. Sub-Komponen & Form Builder
-- **Sub-Komponen**: `<SchoolTemplatesTableComponent />` di `_components/SchoolTemplatesTableComponent.tsx`.
-- **Form Builder Rubrik (`/create` & `/[id]/edit`)**: Penambahan aspek kriteria dan validasi total akumulasi bobot persis 100%.
+#### B. Alur Kerja & Validasi Total Bobot 100% (Step-by-Step Flow)
+1. **Form Builder Rubrik (`/create` & `/[id]/edit`)**:
+   - Pengguna mengisikan Judul Rubrik (contoh: "Rubrik Sidang Laporan PKL 2025").
+   - Pengguna menambah baris kriteria penilaian secara dinamis (Nama Aspek, Deskripsi, Bobot %).
+2. **Auto-Validation Rule**:
+   - Indikator total bobot menghitung akumulasi secara real-time. Jika total bobot `!= 100%`, tombol Simpan memberikan notifikasi toast error dan menahan submit sampai akumulasi persis 100%.
 
 ---
 
 ### 7. Modul Template Penilaian Industri DUDI (`/dashboard/company/assessment-templates`)
-
-Modul pembuatan template evaluasi kinerja berkala siswa yang diisi oleh Pembimbing Lapangan/Mentor Perusahaan.
 
 #### A. Integrasi API Endpoints
 | HTTP Method | API Endpoint Path | Handler Service | Fungsi Utama |
@@ -384,15 +283,13 @@ Modul pembuatan template evaluasi kinerja berkala siswa yang diisi oleh Pembimbi
 | `PUT` | `/v1/company/assessment-templates/{id}` | `assessmentService.updateCompanyTemplate` | Mengubah template evaluasi |
 | `DELETE` | `/v1/company/assessment-templates/{id}` | `assessmentService.deleteCompanyTemplate` | Menghapus template evaluasi |
 
-#### B. Sub-Komponen & Form Builder
-- **Sub-Komponen**: `<AssessmentTemplatesTableComponent />` di `_components/AssessmentTemplatesTableComponent.tsx`.
-- **Form Builder Evaluasi DUDI**: Menentukan posisi pekerjaan (posisi trainee), aspek kinerja, dan validasi bobot 100%.
+#### B. Alur Kerja (Step-by-Step Flow)
+1. Form builder memasukkan nama posisi pekerjaan (contoh: "Software Engineer Trainee").
+2. Menyusun aspek kinerja (Kedisiplinan, Technical Skill, Soft Skill, Teamwork) dengan total bobot persis 100%.
 
 ---
 
 ### 8. Modul Kuesioner Evaluasi Industri (`/dashboard/company/questionnaires`)
-
-Modul pembuatan instrumen survei & kuesioner evaluasi yang diterbitkan oleh instansi perusahaan.
 
 #### A. Integrasi API Endpoints
 | HTTP Method | API Endpoint Path | Handler Service | Fungsi Utama |
@@ -403,17 +300,16 @@ Modul pembuatan instrumen survei & kuesioner evaluasi yang diterbitkan oleh inst
 | `PUT` | `/v1/company/questionnaires/{id}` | `questionnaireService.updateQuestionnaire` | Mengubah data kuesioner |
 | `DELETE` | `/v1/company/questionnaires/{id}` | `questionnaireService.deleteQuestionnaire` | Menghapus kuesioner |
 
-#### B. Form Builder Pertanyaan Dinamis
-Mendukung 3 pilihan tipe pertanyaan:
-1. **Rating Scale**: Skala angka 1 s/d 5.
-2. **Multiple Choice**: Pilihan ganda dengan daftar opsi dinamis.
-3. **Text / Essay**: Jawaban berbentuk teks narasi terbuka.
+#### B. Alur Kerja Pertanyaan Dinamis (Step-by-Step Flow)
+1. Pengguna menentukan Judul Kuesioner & Deskripsi.
+2. Menambahkan daftar pertanyaan dinamis dengan 3 pilihan tipe:
+   - **Rating Scale** (Skala angka 1 s/d 5).
+   - **Multiple Choice** (Pilihan ganda dengan daftar opsi dinamis).
+   - **Text / Essay** (Teks naskah jawaban terbuka).
 
 ---
 
 ### 9. Modul Feedback & Kuesioner Sekolah (`/dashboard/feedbacks`)
-
-Modul pengelolaan survei kepuasan & umpan balik berkala yang ditujukan untuk Siswa, Pembimbing Sekolah, maupun Pembimbing Lapangan DUDI.
 
 #### A. Integrasi API Endpoints
 | HTTP Method | API Endpoint Path | Handler Service | Fungsi Utama |
@@ -424,9 +320,123 @@ Modul pengelolaan survei kepuasan & umpan balik berkala yang ditujukan untuk Sis
 | `PUT` | `/v1/school/feedbacks/{id}` | `feedbackService.updateFeedback` | Mengubah kuesioner feedback |
 | `DELETE` | `/v1/school/feedbacks/{id}` | `feedbackService.deleteFeedback` | Menghapus kuesioner feedback |
 
-#### B. Sub-Komponen & Halaman Pengisian
-- **Sub-Komponen**: `<FeedbacksTableComponent />` di `_components/FeedbacksTableComponent.tsx`.
-- **Form Fill Views (`/fill-supervisor` & `/fill-industry`)**: Menggunakan komponen penilai respons untuk merekam masukan pembimbing sekolah dan pembimbing industri secara langsung.
+---
+
+### 10. Modul Manajemen Perusahaan Mitra (`/dashboard/companies`)
+
+#### A. Integrasi API Endpoints
+| HTTP Method | API Endpoint Path | Handler Service | Fungsi Utama |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/v1/school/companies` | `companyService.getCompanies` | Memuat daftar perusahaan mitra berpaginasi |
+| `POST` | `/v1/school/companies` | `companyService.createSchoolCompany` | Membuat perusahaan mitra baru + opsi akun Admin |
+| `GET` | `/v1/school/companies/{id}` | `companyService.getSchoolCompanyById` | Memuat detail identitas & cabang perusahaan |
+| `PUT` | `/v1/school/companies/{id}` | `companyService.updateSchoolCompany` | Mengubah profil & kuota siswa perusahaan |
+| `DELETE` | `/v1/school/companies/{id}` | `companyService.deleteSchoolCompany` | Menghapus data perusahaan mitra |
+
+#### B. Alur Kerja & Fitur Utama (Step-by-Step Flow)
+1. **Navigasi & Listing Perusahaan**:
+   - Membuka `/dashboard/companies`. Menggunakan `usePagination()` dan `useDebounce()`.
+2. **Fitur Tombol Pintas Operasional**:
+   - Pada kolom *Kelola Operasional*, tersedia tombol navigasi instan: `Cabang`, `Staf`, `Shift`, `Jadwal`, dan `Alokasi` untuk mengelola entitas anak dari perusahaan terkait secara presisi.
+3. **Modal Ubah Kuota Penerimaan Siswa**:
+   - Pengguna mengklik tombol **`[ 🎓 X Siswa ✏️ ]`** pada kolom Kuota Siswa.
+   - Modal ubah kuota terbuka. Pengguna memasukkan kuota baru dan mengklik **Simpan Kuota**. `updateSchoolCompany` dipanggil dan tabel ter-update seketika.
+
+---
+
+### 11. Modul Profil Perusahaan DUDI (`/dashboard/company/profile`)
+
+#### A. Integrasi API Endpoints
+| HTTP Method | API Endpoint Path | Handler Service | Fungsi Utama |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/v1/company/profile` | `companyService.getSchoolCompanyById` | Memuat profil perusahaan user aktif |
+| `PUT` | `/v1/company/profile` | `companyService.updateSchoolCompany` | Memperbarui identitas & kontak perusahaan |
+
+#### B. Alur Kerja & Technical Highlights (Step-by-Step Flow)
+1. **Resolusi Dynamic `companyId` Multitenant**:
+   - Sistem membaca ID perusahaan secara aman dari `user.company_id` || `user.profile.company_id` || `user.company_supervisor.company_id`.
+2. **Pembaruan Profil**:
+   - Admin Perusahaan mengubah nama resmi, email kantor, URL website, atau kuota siswa.
+   - Mengklik **Simpan Perubahan**. `updateSchoolCompany` dieksekusi dan notifikasi toast sukses dimunculkan.
+
+---
+
+### 12. Modul Cabang & Geofence Perusahaan (`/dashboard/company/branches`)
+
+#### A. Integrasi API Endpoints
+| HTTP Method | API Endpoint Path | Handler Service | Fungsi Utama |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/v1/company/branches` | `companyService.getBranches` | Memuat daftar cabang perusahaan |
+| `POST` | `/v1/company/branches` | `companyService.createBranch` | Membuat cabang baru & koordinat geofence |
+| `GET` | `/v1/company/branches/{id}` | `companyService.getBranchById` | Memuat detail cabang & peta geofence |
+| `PUT` | `/v1/company/branches/{id}` | `companyService.updateBranch` | Memperbarui alamat, latitude, longitude, & radius |
+| `DELETE` | `/v1/company/branches/{id}` | `companyService.deleteBranch` | Menghapus cabang perusahaan |
+
+#### B. Alur Kerja Geofence Precision (Step-by-Step Flow)
+1. Pengguna membuka form `/dashboard/company/branches/create`.
+2. Mengisikan Nama Cabang, Alamat Lengkap, Titik `Latitude`, `Longitude`, dan `Radius Absensi Geofence` (dalam meter).
+3. Memilih Kebijakan Libur Cabang (`holiday_policy`).
+4. Mengklik **Simpan Cabang**. Data tersimpan dan menjadi acuan validasi jarak GPS saat siswa absen.
+
+---
+
+### 13. Modul Shift Kerja Cabang Perusahaan (`/dashboard/company/shifts`)
+
+#### A. Integrasi API Endpoints
+| HTTP Method | API Endpoint Path | Handler Service | Fungsi Utama |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/v1/company/work-schedules` | `companyService.getShifts` | Memuat daftar shift kerja cabang |
+| `POST` | `/v1/company/work-schedules` | `companyService.createShift` | Membuat shift kerja baru |
+| `GET` | `/v1/company/work-schedules/{id}` | `companyService.getShiftById` | Memuat rincian jam kerja shift |
+| `PUT` | `/v1/company/work-schedules/{id}` | `companyService.updateShift` | Mengubah konfigurasi shift |
+| `DELETE` | `/v1/company/work-schedules/{id}` | `companyService.deleteShift` | Menghapus data shift kerja |
+
+---
+
+### 14. Modul Staf Pembimbing Perusahaan (`/dashboard/company/staffs`)
+
+#### A. Integrasi API Endpoints (Standard Pure REST 1-to-1)
+| HTTP Method | API Endpoint Path | Handler Service | Fungsi Utama |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/v1/company/supervisors` | `companyService.getStaffs` | Memuat daftar staf pembimbing perusahaan |
+| `POST` | `/v1/company/supervisors` | `companyService.createSupervisor` | Menugaskan user sebagai staf pembimbing |
+| `GET` | `/v1/company/supervisors/{id}` | `companyService.getStaffById` | Memuat rincian penugasan staf pembimbing |
+| `PUT` | `/v1/company/supervisors/{id}` | `companyService.updateStaff` | Memperbarui jabatan & penugasan cabang |
+| `DELETE` | `/v1/company/supervisors/{id}` | `companyService.deleteStaff` | Menghapus record staf pembimbing |
+
+#### B. Alur Kerja Fitur Form 2-Opsi (Step-by-Step Flow)
+1. **Navigasi ke Form Tambah (`/dashboard/company/staffs/create`)**:
+   - Halaman menyediakan 2 Opsi Pembuatan melalui Tab Switcher:
+2. **Opsi A: `✨ Buat Akun & Profil Baru (1-Klik)` (Default)**:
+   - Pengguna mengisikan Nama Lengkap, Username, Email, Phone, Password (+ Tombol Password Acak), Jabatan, dan Checkbox Cabang Penugasan.
+   - Mengklik **Simpan Data Staf**. Frontend memanggil `userService.createUser()` dengan `role_ids: [Pembimbing Perusahaan]`. Backend Laravel secara 1-klik membuatkan akun User + Profil Supervisor + Penugasan Cabang dalam 1 transaksi DB.
+3. **Opsi B: `🔗 Pilih Akun User Yang Sudah Ada`**:
+   - Dropdown menyajikan pilihan user yang ber-role `Pembimbing Perusahaan` tetapi belum memiliki profil supervisor.
+   - Mengklik **Simpan Data Staf**. Diproses via `companyService.createSupervisor()`.
+
+---
+
+### 15. Modul Kalender & Libur Cabang / Jadwal Kerja (`/dashboard/company/schedules`)
+
+#### A. Integrasi API Endpoints
+| HTTP Method | API Endpoint Path | Handler Service | Fungsi Utama |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/v1/company/schedule-overrides` | `companyService.getSchedules` | Memuat kalender & override jadwal |
+| `POST` | `/v1/company/branch-overrides` | `companyService.createBranchOverride` | Menambah pengecualian libur cabang |
+| `POST` | `/v1/company/student-overrides` | `companyService.createStudentOverride` | Menambah pengecualian jadwal per siswa |
+| `DELETE` | `/v1/company/schedule-overrides/{id}` | `companyService.deleteScheduleOverride` | Menghapus pengecualian jadwal |
+
+---
+
+### 16. Modul Plotting Alokasi Siswa PKL (`/dashboard/company/allocations`)
+
+#### A. Integrasi API Endpoints
+| HTTP Method | API Endpoint Path | Handler Service | Fungsi Utama |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/v1/company/allocations` | `placementService.getAllocations` | Memuat daftar alokasi siswa magang |
+| `POST` | `/v1/company/allocations` | `placementService.createAllocation` | Memetakan siswa ke cabang & pembimbing |
+| `PUT` | `/v1/company/allocations/{id}` | `placementService.updateAllocation` | Mengubah penugasan alokasi siswa |
+| `DELETE` | `/v1/company/allocations/{id}` | `placementService.deleteAllocation` | Menghapus data alokasi siswa |
 
 ---
 

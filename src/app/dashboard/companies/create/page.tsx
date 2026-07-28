@@ -175,24 +175,29 @@ export default function CreateCompanyPage() {
           const userRes = await userService.createUser(userPayload);
           const userResObj = userRes.data as Record<string, unknown>;
           const userData = (userResObj?.data || userResObj) as Record<string, unknown>;
-          const createdUserId = Number(userData?.id);
+          const createdUserId = Number(userData?.id || userData?.user_id);
 
+          // Step 3: userService.createUser automatically created the CompanySupervisor record in Backend.
+          // Now fetch the created supervisor to link its ID to admin_supervisor_id!
           if (createdUserId) {
-            await companyService.createSupervisor({
-              company_id: createdCompanyId,
-              user_id: createdUserId,
-              position: adminPosition.trim() || "Admin Perusahaan"
-            });
+            const supervisorsRes = await companyService.getSupervisors({ company_id: createdCompanyId });
+            const resObj = supervisorsRes.data as Record<string, unknown>;
+            const supList = Array.isArray(resObj?.data) ? resObj.data : (Array.isArray(supervisorsRes.data) ? supervisorsRes.data : []);
+            const autoCreatedSup = (supList as Record<string, unknown>[]).find(
+              (s) => Number(s.user_id) === Number(createdUserId)
+            );
+
+            const createdSupervisorId = autoCreatedSup ? Number(autoCreatedSup.id) : null;
+
+            if (createdSupervisorId) {
+              await companyService.updateSchoolCompany(createdCompanyId, {
+                admin_supervisor_id: createdSupervisorId
+              } as Parameters<typeof companyService.updateSchoolCompany>[1]);
+            }
           }
         } catch (adminErr) {
-          // Rollback Step 1 company creation if Step 2 or 3 fails
-          console.warn("Gagal membuat user admin/supervisor, melakukan rollback perusahaan:", createdCompanyId);
-          try {
-            await companyService.deleteSchoolCompany(createdCompanyId);
-          } catch (deleteErr) {
-            console.error("Gagal melakukan rollback pembersihan perusahaan:", deleteErr);
-          }
-          throw adminErr;
+          console.warn("Gagal menautkan admin_supervisor_id pada perusahaan:", adminErr);
+          toast.error("Perusahaan berhasil dibuat, tetapi gagal menautkan Admin Utama secara otomatis.");
         }
       }
 

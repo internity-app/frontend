@@ -24,12 +24,10 @@ export default function StaffListPage() {
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
 
-  const [staffs, setStaffs] = useState<unknown[]>([]);
+  const [staffs, setStaffs] = useState<Record<string, unknown>[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [selectedCompanyIdFilter, setSelectedCompanyIdFilter] = useState(queryCompanyId || "");
-  const [companies, setCompanies] = useState<Record<string, unknown>[]>([]);
 
   // Delete modal state
   const [deleteTargetId, setDeleteTargetId] = useState<number | string | null>(null);
@@ -40,13 +38,11 @@ export default function StaffListPage() {
   const userRec = (user as unknown) as Record<string, unknown> | null;
   const isCompanyUser = hasRoleType("company") || (!isSchoolManagement && !!userRec?.company_id);
 
-  // Multi-tenant company_id determination:
-  // If company user, read automatically from user profile
-  // If school management / super admin, read from URL queryCompanyId or filter state
+  // Resolution of company_id: Query string for School Management, User profile for Company Users
   const userProfileCompId = userRec?.company_id || (userRec?.profile as Record<string, unknown>)?.company_id;
   const effectiveCompanyId = isCompanyUser
     ? (userProfileCompId ? String(userProfileCompId) : "")
-    : (selectedCompanyIdFilter || (queryCompanyId ? String(queryCompanyId) : ""));
+    : (queryCompanyId ? String(queryCompanyId) : "");
 
   const {
     currentPage,
@@ -69,7 +65,7 @@ export default function StaffListPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  // Debounce search
+  // Debounce search input
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search);
@@ -78,27 +74,7 @@ export default function StaffListPage() {
     return () => clearTimeout(timer);
   }, [search, goToPage]);
 
-  // Fetch companies dropdown list for School Management / Super Admin
-  useEffect(() => {
-    if (authLoading || !isSchoolManagement) return;
-    let isMounted = true;
-    const fetchCompanies = async () => {
-      try {
-        const res = await companyService.getCompanies();
-        const resObj = res.data as Record<string, unknown>;
-        const list = Array.isArray(resObj?.data) ? resObj.data : (Array.isArray(res.data) ? res.data : []);
-        if (isMounted) {
-          setCompanies(list as Record<string, unknown>[]);
-        }
-      } catch (err) {
-        console.error("Gagal mengambil daftar perusahaan untuk filter:", err);
-      }
-    };
-    fetchCompanies();
-    return () => { isMounted = false; };
-  }, [authLoading, isSchoolManagement]);
-
-  // Main data fetch function
+  // Fetch company supervisors from GET /api/v1/company/supervisors
   const fetchStaffs = useCallback(async () => {
     if (authLoading) return;
     try {
@@ -119,7 +95,7 @@ export default function StaffListPage() {
       const res = await companyService.getStaffs(params);
       const resObj = res.data as Record<string, unknown>;
       const items = Array.isArray(resObj?.data) ? resObj.data : (Array.isArray(res.data) ? res.data : []);
-      setStaffs(items as unknown[]);
+      setStaffs(items as Record<string, unknown>[]);
 
       if (resObj?.meta) {
         setPaginationMeta(resObj.meta as Parameters<typeof setPaginationMeta>[0]);
@@ -136,7 +112,7 @@ export default function StaffListPage() {
     fetchStaffs();
   }, [fetchStaffs]);
 
-  // Delete handler
+  // Delete handler calling DELETE /api/v1/company/supervisors/{id}
   const handleDeleteConfirm = async () => {
     if (!deleteTargetId || isDeletingRef.current) return;
     isDeletingRef.current = true;
@@ -162,9 +138,9 @@ export default function StaffListPage() {
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
           <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
           <div className="space-y-1 flex-1">
-            <h3 className="text-base font-bold text-amber-800">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
+            <h3 className="text-base font-bold text-amber-800">Pilih Perusahaan Mitra Terlebih Dahulu</h3>
             <p className="text-sm text-amber-700 leading-relaxed">
-              Halaman ini membutuhkan konteks Mitra Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
+              Silakan pilih perusahaan mitra yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
             </p>
             <div className="pt-2">
               <Button
@@ -186,7 +162,7 @@ export default function StaffListPage() {
       <div className="space-y-6 w-full animate-in fade-in duration-200">
         <SubpageHeader
           title="Kelola Staf Pembimbing Perusahaan"
-          subtitle="Kelola akun dan penugasan pembimbing lapangan / admin perusahaan mitra."
+          subtitle="Kelola akun dan penugasan staf pembimbing perusahaan mitra."
           backUrl="/dashboard/companies"
           icon={Users}
           action={
@@ -209,11 +185,11 @@ export default function StaffListPage() {
           }
         />
 
-        {/* Search Card */}
+        {/* Search Input */}
         <div className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
           <Input
             type="text"
-            placeholder="Cari nama, email, atau jabatan staf..."
+            placeholder="Cari nama, email, atau jabatan staf pembimbing..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -244,7 +220,7 @@ export default function StaffListPage() {
                 showCompanyColumn={isSchoolManagement && !effectiveCompanyId}
                 onEdit={(staff) => {
                   const rec = staff as Record<string, unknown>;
-                  router.push(`/dashboard/company/staffs/${rec.id}/edit`);
+                  router.push(`/dashboard/company/staffs/${rec.id}/edit${effectiveCompanyId ? `?company_id=${effectiveCompanyId}` : ""}`);
                 }}
                 onDelete={(id) => setDeleteTargetId(id)}
               />

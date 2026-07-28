@@ -5,7 +5,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { userService } from "@/services";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
@@ -54,8 +54,6 @@ function extractPaginatedMeta(payload: unknown, currentPage: number, perPage: nu
 }
 
 export default function UsersPage() {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();

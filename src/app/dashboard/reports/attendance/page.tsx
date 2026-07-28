@@ -3,45 +3,33 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { 
-  FileSpreadsheet, 
   Printer, 
-  Search, 
-  Calendar, 
-  ChevronLeft, 
-  ChevronRight, 
   RefreshCw,
   Info,
   Filter,
-  CheckCircle,
-  Clock,
   AlertCircle,
   Download,
   Loader2,
-  ShieldAlert
 } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
-import { Major, ClassModel, Company, Student, User, PaginatedMeta } from "@/types";
+import { Major, ClassModel, Company, PaginatedMeta } from "@/types";
 import { useDebounce } from "@/hooks/useDebounce";
 import { usePagination } from "@/hooks";
 import { toast } from "@/lib/toast";
 import Button from "@/components/ui/Button";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
+import { TablePagination } from "@/components/ui/Table";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
-import Badge from "@/components/ui/Badge";
 import SearchInput from "@/components/ui/SearchInput";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { AttendanceReportTableComponent } from "./_components/AttendanceReportTableComponent";
+import { AttendanceReportTableComponent, AttendanceReportItem } from "./_components/AttendanceReportTableComponent";
 import { attendanceService, academicService, companyService } from "@/services";
 
 export default function AttendanceReportPage() {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
   const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
-  const router = useRouter();
 
   // Filter States
   const [startDate, setStartDate] = useState("");
@@ -53,10 +41,9 @@ export default function AttendanceReportPage() {
   const debouncedSearch = useDebounce(search, 300);
   
   // Pagination State using custom usePagination hook
-  const { currentPage: page, perPage, setPaginationMeta, goToPage: setPage } = usePagination();
+  const { currentPage: page, perPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination();
 
   const isSuperAdmin = hasRole("Super Admin");
-  const isCompanyType = user?.profile?.type === "Mitra Perusahaan";
 
   const canRead = isSuperAdmin || hasPermission("rekap-attendances:read");
   const canExport = isSuperAdmin || hasPermission("rekap-attendances:export");
@@ -67,15 +54,10 @@ export default function AttendanceReportPage() {
   }, [setHeaderTitle]);
 
   const [allMajors, setAllMajors] = useState<Major[]>([]);
-  const [isMajorsLoading, setIsMajorsLoading] = useState(true);
-
   const [allClasses, setAllClasses] = useState<ClassModel[]>([]);
-  const [isClassesLoading, setIsClassesLoading] = useState(true);
-
   const [allCompanies, setAllCompanies] = useState<Company[]>([]);
-  const [isCompaniesLoading, setIsCompaniesLoading] = useState(true);
 
-  const [reportResult, setReportResult] = useState<{ data: Record<string, unknown>[]; meta: PaginatedMeta }>({ data: [], meta: { current_page: 1, last_page: 1, total: 0, per_page: 10 } });
+  const [reportResult, setReportResult] = useState<{ data: Record<string, unknown>[]; meta: PaginatedMeta }>({ data: [], meta: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE } });
   const [isReportLoading, setIsReportLoading] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
 
@@ -85,10 +67,6 @@ export default function AttendanceReportPage() {
 
     const fetchStaticData = async () => {
       try {
-        setIsMajorsLoading(true);
-        setIsClassesLoading(true);
-        setIsCompaniesLoading(true);
-
         const [majorsRes, classesRes, companiesRes] = await Promise.all([
           academicService.getMajors({ per_page: 20 }),
           academicService.getClasses({ per_page: 100 }),
@@ -102,12 +80,6 @@ export default function AttendanceReportPage() {
         setAllCompanies(companiesRes.data?.data || []);
       } catch (err) {
         console.error(err);
-      } finally {
-        if (isMounted) {
-          setIsMajorsLoading(false);
-          setIsClassesLoading(false);
-          setIsCompaniesLoading(false);
-        }
       }
     };
 
@@ -126,7 +98,7 @@ export default function AttendanceReportPage() {
       setIsReportLoading(true);
       const params: Record<string, unknown> = {
         page,
-        per_page: 10
+        per_page: perPage
       };
       if (startDate) params.start_date = startDate;
       if (endDate) params.end_date = endDate;
@@ -135,17 +107,17 @@ export default function AttendanceReportPage() {
       if (selectedCompanyId) params.company_id = selectedCompanyId;
       if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
 
-      const endpoint = isCompanyType ? "/v1/company/reports/attendances" : "/v1/school/reports/attendances";
       const res = await attendanceService.getAttendanceReport(params);
       const fetchedData = res.data?.data || [];
-      const meta = res.data?.meta || { current_page: page, last_page: 1, total: fetchedData.length, per_page: 15, from: 1, to: fetchedData.length };
+      const meta = res.data?.meta || { current_page: page, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
       setReportResult({ data: fetchedData, meta });
+      setPaginationMeta(meta);
     } catch (err: unknown) {
       console.error("Gagal mengambil laporan kehadiran:", err);
       const axiosErr = err as { response?: { data?: { message?: string } }, message?: string };
       const errMsg = axiosErr.response?.data?.message || axiosErr.message || "Terjadi kesalahan pada server (HTTP 500).";
       setFetchError(`Gagal mengambil data presensi: ${errMsg}`);
-      setReportResult({ data: [], meta: { current_page: 1, last_page: 1, total: 0, per_page: 10 } });
+      setReportResult({ data: [], meta: { current_page: 1, last_page: 1, total: 0, per_page: perPage } });
     } finally {
       setIsReportLoading(false);
     }
@@ -153,7 +125,7 @@ export default function AttendanceReportPage() {
 
   useEffect(() => {
     fetchAttendanceReport();
-  }, [startDate, endDate, selectedClassId, selectedMajorId, debouncedSearch, page, authLoading]);
+  }, [startDate, endDate, selectedClassId, selectedMajorId, debouncedSearch, page, perPage, authLoading]);
 
   const reports = reportResult?.data || [];
   const pagination = reportResult?.meta || { current_page: 1, last_page: 1, total: 0 };
@@ -343,93 +315,11 @@ export default function AttendanceReportPage() {
           </div>
         )}
         <div className="overflow-x-auto">
-          <Table className="w-full border-collapse text-left text-sm md:text-base text-zinc-900">
-            <TableHeader className="bg-zinc-50 border-b border-zinc-200">
-              <TableRow>
-                <TableHead className="px-5 py-4 font-bold text-zinc-700 text-sm">No</TableHead>
-                <TableHead className="px-5 py-4 font-bold text-zinc-700 text-sm">Siswa</TableHead>
-                <TableHead className="px-5 py-4 font-bold text-zinc-700 text-sm">Pembimbing</TableHead>
-                <TableHead className="px-5 py-4 font-bold text-zinc-700 text-sm">Instansi DUDI</TableHead>
-                <TableHead className="px-3 py-4 font-bold text-zinc-700 text-sm text-center">Hadir</TableHead>
-                <TableHead className="px-3 py-4 font-bold text-zinc-700 text-sm text-center">Telat</TableHead>
-                <TableHead className="px-3 py-4 font-bold text-zinc-700 text-sm text-center">Sakit</TableHead>
-                <TableHead className="px-3 py-4 font-bold text-zinc-700 text-sm text-center">Izin</TableHead>
-                <TableHead className="px-3 py-4 font-bold text-zinc-700 text-sm text-center">Disp</TableHead>
-                <TableHead className="px-3 py-4 font-bold text-zinc-700 text-sm text-center">Alfa</TableHead>
-                <TableHead className="px-5 py-4 font-bold text-zinc-700 text-sm text-center">Rasio</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody className="divide-y divide-zinc-200">
-              {reports.map((item: Record<string, unknown>, index: number) => {
-                const summary = (item.attendance_summary || {}) as Record<string, number>;
-                const student = item.student as Student | undefined;
-                const company = item.company as Company | undefined;
-                const supervisor = item.school_supervisor as User | undefined;
-                const presentVal = (summary.present ?? item.present_count ?? 0) as number;
-                const lateVal = (summary.late ?? item.late_count ?? 0) as number;
-                const sickVal = (summary.sick ?? item.sick_count ?? 0) as number;
-                const permissionVal = (summary.permission ?? item.permission_count ?? 0) as number;
-                const dispensationVal = (summary.dispensation ?? item.dispensation_count ?? 0) as number;
-                const alfaVal = (summary.alfa ?? item.alfa_count ?? 0) as number;
-
-                const presentTotal = presentVal + lateVal;
-                const grandTotal = presentTotal + sickVal + permissionVal + dispensationVal + alfaVal;
-                const percentage = grandTotal > 0 ? Math.round((presentTotal / grandTotal) * 100) : 100;
-
-                return (
-                  <TableRow key={item.id as number | string ?? index} className="hover:bg-zinc-50/50 transition">
-                    <TableCell className="px-5 py-4 text-sm font-semibold">{((page - 1) * 15) + index + 1}</TableCell>
-                    <TableCell className="px-5 py-4">
-                      <div className="space-y-0.5">
-                        <div className="text-sm font-bold text-zinc-950">
-                          {(item.student_name as string) ?? student?.user?.full_name ?? "-"}
-                        </div>
-                        <div className="text-sm text-zinc-500 font-semibold">
-                          {(item.class_name as string) ?? student?.class?.name ?? "-"} • {(item.major_name as string) ?? student?.class?.major?.name ?? "-"}
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell className="px-5 py-4 text-sm font-semibold text-zinc-600">
-                      {(item.school_supervisor_name as string) ?? supervisor?.full_name ?? "-"}
-                    </TableCell>
-                    <TableCell className="px-5 py-4 text-sm font-semibold text-zinc-900">
-                      {(item.company_name as string) ?? company?.name ?? "-"}
-                    </TableCell>
-                    <TableCell className="px-3 py-4 text-sm font-bold text-center text-emerald-600">
-                      {presentVal}
-                    </TableCell>
-                    <TableCell className="px-3 py-4 text-sm font-bold text-center text-amber-600">
-                      {lateVal}
-                    </TableCell>
-                    <TableCell className="px-3 py-4 text-sm font-bold text-center text-zinc-500">
-                      {sickVal}
-                    </TableCell>
-                    <TableCell className="px-3 py-4 text-sm font-bold text-center text-zinc-500">
-                      {permissionVal}
-                    </TableCell>
-                    <TableCell className="px-3 py-4 text-sm font-bold text-center text-zinc-500">
-                      {dispensationVal}
-                    </TableCell>
-                    <TableCell className="px-3 py-4 text-sm font-bold text-center text-red-600">
-                      {alfaVal}
-                    </TableCell>
-                    <TableCell className="px-5 py-4 text-center">
-                      <Badge variant={percentage >= 90 ? "success" : percentage >= 75 ? "warning" : "danger"}>
-                        {percentage}%
-                      </Badge>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-              {reports.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={11} className="text-center py-10 text-sm text-zinc-500 font-semibold">
-                    Tidak ada data rekapitulasi kehadiran yang terdeteksi.
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
+          <AttendanceReportTableComponent
+            reports={reports as unknown as AttendanceReportItem[]}
+            currentPage={page}
+            itemsPerPage={perPage}
+          />
         </div>
 
         <TablePagination
@@ -439,6 +329,7 @@ export default function AttendanceReportPage() {
           per_page={pagination.per_page}
           dataCount={reports.length}
           onPageChange={handlePageChange}
+          onPerPageChange={setPerPage}
           isLoading={authLoading}
         />
       </div>

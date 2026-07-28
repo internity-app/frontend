@@ -27,7 +27,6 @@ import {
   GraduationCap,
   Briefcase,
   Trash2,
-  Upload,
   PenTool
 } from "lucide-react";
 import SignaturePad from "@/components/ui/SignaturePad";

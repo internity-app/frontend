@@ -3,46 +3,25 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { 
-  FileSpreadsheet, 
-  Printer, 
-  Search, 
-  Calendar, 
-  ChevronLeft, 
-  ChevronRight, 
-  RefreshCw,
-  Info,
-  Filter,
-  CheckCircle2,
-  Clock,
-  AlertCircle,
-  FileText,
-  Download,
-  Loader2,
-  ShieldAlert
-} from "lucide-react";
+import {  RefreshCw, Info, Filter, AlertCircle, FileText, Download, Loader2,} from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import { useDebounce } from "@/hooks/useDebounce";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Button from "@/components/ui/Button";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
+import { TablePagination } from "@/components/ui/Table";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
-import Badge from "@/components/ui/Badge";
 import SearchInput from "@/components/ui/SearchInput";
 import { toast } from "@/lib/toast";
-import { JournalReportTableComponent } from "./_components/JournalReportTableComponent";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { JournalReportTableComponent, JournalReportItem } from "./_components/JournalReportTableComponent";
 import { journalService, academicService, companyService } from "@/services";
-import { Major, ClassModel, Company, PaginatedMeta, DailyReport } from "@/types";
+import { Major, ClassModel, Company, PaginatedMeta } from "@/types";
 import { usePagination } from "@/hooks";
 
 export default function JournalReportPage() {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
-  const router = useRouter();
 
   // Filter States
   const [startDate, setStartDate] = useState("");
@@ -55,12 +34,10 @@ export default function JournalReportPage() {
   const debouncedSearch = useDebounce(search, 300);
   
   // Pagination State using custom usePagination hook
-  const { currentPage: page, perPage, setPaginationMeta, goToPage: setPage } = usePagination();
+  const { currentPage: page, perPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination();
   const [fetchError, setFetchError] = useState<string | null>(null);
 
   const isSuperAdmin = hasRole("Super Admin");
-  const isCompanyType = user?.profile?.type === "Mitra Perusahaan";
-  const isCompanyUser = isCompanyType;
 
   // canRead and canExport: use rekap-daily-reports for all roles
   const canRead = isSuperAdmin || hasPermission("rekap-daily-reports:read");
@@ -76,15 +53,10 @@ export default function JournalReportPage() {
   //  MANUAL FETCHING STATE
   // ==========================================
   const [allMajors, setAllMajors] = useState<Major[]>([]);
-  const [isMajorsLoading, setIsMajorsLoading] = useState(true);
-
   const [allClasses, setAllClasses] = useState<ClassModel[]>([]);
-  const [isClassesLoading, setIsClassesLoading] = useState(true);
-
   const [allCompanies, setAllCompanies] = useState<Company[]>([]);
-  const [isCompaniesLoading, setIsCompaniesLoading] = useState(true);
 
-  const [reportResult, setReportResult] = useState<{ data: Record<string, unknown>[]; meta: PaginatedMeta }>({ data: [], meta: { current_page: 1, last_page: 1, total: 0, per_page: 10 } });
+  const [reportResult, setReportResult] = useState<{ data: Record<string, unknown>[]; meta: PaginatedMeta }>({ data: [], meta: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE } });
   const [isReportLoading, setIsReportLoading] = useState(true);
 
   // 1. Fetch static data (Majors, Classes, Companies)
@@ -94,10 +66,6 @@ export default function JournalReportPage() {
 
     const fetchStaticData = async () => {
       try {
-        setIsMajorsLoading(true);
-        setIsClassesLoading(true);
-        setIsCompaniesLoading(true);
-
         const [majorsRes, classesRes, companiesRes] = await Promise.all([
           academicService.getMajors({ per_page: 20 }),
           academicService.getClasses({ per_page: 10 }),
@@ -111,12 +79,6 @@ export default function JournalReportPage() {
         setAllCompanies(companiesRes.data?.data || []);
       } catch (err) {
         console.error(err);
-      } finally {
-        if (isMounted) {
-          setIsMajorsLoading(false);
-          setIsClassesLoading(false);
-          setIsCompaniesLoading(false);
-        }
       }
     };
 
@@ -136,9 +98,9 @@ export default function JournalReportPage() {
     try {
       setIsReportLoading(true);
       const params: Record<string, unknown> = {
-        per_page: 10
+        page,
+        per_page: perPage
       };
-      if (page > 1) params.page = page;
       if (startDate) params.start_date = startDate;
       if (endDate) params.end_date = endDate;
       if (selectedClassId) params.class_id = selectedClassId;
@@ -149,15 +111,16 @@ export default function JournalReportPage() {
 
       const res = await journalService.getJournalReport(params);
       const fetchedData = res.data?.data || [];
-      const meta = res.data?.meta || { current_page: page, last_page: 1, total: fetchedData.length, per_page: 15, from: 1, to: fetchedData.length };
+      const meta = res.data?.meta || { current_page: page, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
 
       setReportResult({ data: fetchedData as unknown as Record<string, unknown>[], meta });
+      setPaginationMeta(meta);
     } catch (err: unknown) {
       console.error("Gagal mengambil rekap jurnal harian:", err);
       const axiosErr = err as { response?: { data?: { message?: string } }, message?: string };
       const errMsg = axiosErr.response?.data?.message || axiosErr.message || "Terjadi kesalahan pada server (HTTP 500).";
       setFetchError(`Gagal mengambil data laporan: ${errMsg}`);
-      setReportResult({ data: [], meta: { current_page: 1, last_page: 1, total: 0, per_page: 10 } });
+      setReportResult({ data: [], meta: { current_page: 1, last_page: 1, total: 0, per_page: perPage } });
     } finally {
       setIsReportLoading(false);
     }
@@ -165,7 +128,7 @@ export default function JournalReportPage() {
 
   useEffect(() => {
     fetchDailyReport();
-  }, [startDate, endDate, selectedClassId, selectedMajorId, selectedCompanyId, selectedStatus, debouncedSearch, page, authLoading]);
+  }, [startDate, endDate, selectedClassId, selectedMajorId, selectedCompanyId, selectedStatus, debouncedSearch, page, perPage, authLoading]);
 
   const rawReports = reportResult?.data || [];
   const pagination = reportResult?.meta || { current_page: 1, last_page: 1, total: 0 };
@@ -416,88 +379,11 @@ export default function JournalReportPage() {
           </div>
         )}
         <div className="overflow-x-auto">
-          <Table className="w-full border-collapse text-left text-sm md:text-base text-zinc-900">
-            <TableHeader className="bg-zinc-50 border-b border-zinc-200">
-              <TableRow>
-                <TableHead className="px-5 py-4 font-bold text-zinc-700 text-sm">No</TableHead>
-                <TableHead className="px-5 py-4 font-bold text-zinc-700 text-sm">Siswa</TableHead>
-                <TableHead className="px-5 py-4 font-bold text-zinc-700 text-sm">Perusahaan</TableHead>
-                <TableHead className="px-5 py-4 font-bold text-zinc-700 text-sm">Tanggal Jurnal</TableHead>
-                <TableHead className="px-5 py-4 font-bold text-zinc-700 text-sm">Deskripsi Aktivitas Pekerjaan</TableHead>
-                <TableHead className="px-5 py-4 font-bold text-zinc-700 text-sm text-center">Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody className="divide-y divide-zinc-200">
-              {reports.map((item: Record<string, unknown>, index: number) => {
-                const placement = (item.internship_placement || item.placement || {}) as Record<string, unknown>;
-                const student = (placement.student || item.student || {}) as Record<string, unknown>;
-                const userObj = (student.user || {}) as Record<string, unknown>;
-                const studentName = (userObj.full_name as string) || (student.full_name as string) || "-";
-                const classObj = (student.class || {}) as Record<string, unknown>;
-                const className = (classObj.name as string) || "-";
-                const companyObj = (placement.company || item.company || {}) as Record<string, unknown>;
-                const companyName = (companyObj.name as string) || "-";
-                
-                const formattedDate = item.report_date 
-                  ? new Date(item.report_date as string).toLocaleDateString("id-ID", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric"
-                    })
-                  : "-";
-
-                const statusConfig: Record<string, { label: string; variant: "warning" | "success" | "neutral" | "danger" }> = {
-                  Submitted: { label: "Pending", variant: "warning" },
-                  Approved: { label: "Disetujui", variant: "success" },
-                  Revision: { label: "Revisi", variant: "neutral" },
-                  Rejected: { label: "Ditolak", variant: "danger" }
-                };
-                const statusMeta = statusConfig[item.report_status as string] || { label: (item.report_status as string) || "-", variant: "neutral" };
-
-                return (
-                  <TableRow key={item.id ? String(item.id) : index} className="hover:bg-zinc-50/50 transition">
-                    <TableCell className="px-5 py-4 text-sm font-semibold">{((page - 1) * 15) + index + 1}</TableCell>
-                    <TableCell className="px-5 py-4">
-                      <div className="space-y-0.5">
-                        <div className="text-sm font-bold text-zinc-950">
-                          {studentName}
-                        </div>
-                        <div className="text-sm text-zinc-500 font-semibold">
-                          {className}
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell className="px-5 py-4 text-sm font-semibold text-zinc-900">
-                      {companyName}
-                    </TableCell>
-                    <TableCell className="px-5 py-4 text-sm font-semibold text-zinc-600">
-                      {formattedDate}
-                    </TableCell>
-                    <TableCell className="px-5 py-4 text-sm text-zinc-700 leading-relaxed max-w-sm whitespace-pre-wrap font-medium">
-                      {(item.work_description as string) || (item.activity_summary as string) || "-"}
-                    </TableCell>
-                    <TableCell className="px-5 py-4 text-center">
-                      <Badge variant={statusMeta.variant}>
-                        <span className="flex items-center gap-1">
-                          {item.report_status === "Approved" && <CheckCircle2 size={12} />}
-                          {item.report_status === "Submitted" && <Clock size={12} />}
-                          {item.report_status === "Rejected" && <AlertCircle size={12} />}
-                          {statusMeta.label}
-                        </span>
-                      </Badge>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-              {reports.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center py-10 text-sm text-zinc-500 font-semibold">
-                    Tidak ada data rekapitulasi jurnal harian yang terdeteksi.
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
+          <JournalReportTableComponent
+            reports={reports as unknown as JournalReportItem[]}
+            currentPage={page}
+            itemsPerPage={perPage}
+          />
         </div>
 
         <TablePagination
@@ -507,6 +393,7 @@ export default function JournalReportPage() {
           per_page={pagination.per_page}
           dataCount={reports.length}
           onPageChange={handlePageChange}
+          onPerPageChange={setPerPage}
           isLoading={isLoading}
         />
       </div>

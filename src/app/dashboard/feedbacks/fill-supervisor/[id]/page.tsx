@@ -9,7 +9,6 @@ import { feedbackService, placementService } from "@/services";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
-import Input from "@/components/ui/Input";
 import Textarea from "@/components/ui/Textarea";
 import Badge from "@/components/ui/Badge";
 import { toast } from "@/lib/toast";
@@ -20,7 +19,7 @@ export default function FillSupervisorFeedbackDetailPage() {
   const router = useRouter();
   const params = useParams();
   const feedbackId = Number(params.id);
-  const { hasRole, isLoading: authLoading } = useAuth();
+  const { hasRole, hasRoleType, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
 
   useEffect(() => {
@@ -28,7 +27,7 @@ export default function FillSupervisorFeedbackDetailPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const canAccess = hasRole("Pembimbing Sekolah") || hasRole("Guru Pembimbing");
+  const canAccess = hasRoleType("Pembimbing Sekolah") || hasRole("Super Admin");
 
 
 

@@ -1,20 +1,25 @@
+"use client";
+
 import React from "react";
 import { AssessmentTemplate } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
-import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { Edit2, Trash2 } from "lucide-react";
+import { Edit2, Trash2, Layers, Percent } from "lucide-react";
+
+import PermissionGate from "@/components/auth/PermissionGate";
 
 interface SchoolTemplatesTableComponentProps {
   templates: AssessmentTemplate[];
+  isLoading: boolean;
   canUpdate: boolean;
   canDelete: boolean;
   onEdit: (tpl: AssessmentTemplate) => void;
-  onDelete: (id: number | string) => void;
+  onDelete: (tpl: AssessmentTemplate) => void;
 }
 
 export function SchoolTemplatesTableComponent({
   templates,
+  isLoading,
   canUpdate,
   canDelete,
   onEdit,
@@ -24,38 +29,79 @@ export function SchoolTemplatesTableComponent({
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Nama Template Sekolah</TableHead>
-          <TableHead>Jurusan / Bobot</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead className="text-right">Aksi</TableHead>
+          <TableHead>NAMA TEMPLATE SIDANG</TableHead>
+          <TableHead>JURUSAN TERKAIT</TableHead>
+          <TableHead>JUMLAH KRITERIA</TableHead>
+          <TableHead>TOTAL BOBOT</TableHead>
+          <TableHead className="text-right">AKSI</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {templates.map((tpl) => (
-          <TableRow key={tpl.id}>
-            <TableCell className="font-semibold text-slate-900">{tpl.name}</TableCell>
-            <TableCell>{tpl.major?.name || "Semua Jurusan"}</TableCell>
-            <TableCell>
-              <Badge variant="success">
-                Aktif
-              </Badge>
-            </TableCell>
-            <TableCell className="text-right">
-              <div className="flex justify-end gap-1">
-                {canUpdate && (
-                  <Button variant="ghost" size="sm" onClick={() => onEdit(tpl)}>
-                    <Edit2 className="w-4 h-4 text-blue-600" />
-                  </Button>
-                )}
-                {canDelete && (
-                  <Button variant="ghost" size="sm" onClick={() => onDelete(tpl.id)}>
-                    <Trash2 className="w-4 h-4 text-red-600" />
-                  </Button>
-                )}
-              </div>
+        {isLoading ? (
+          <TableRow>
+            <TableCell colSpan={5} className="text-center py-8 text-zinc-400 text-xs">
+              Memuat data template...
             </TableCell>
           </TableRow>
-        ))}
+        ) : templates.length === 0 ? (
+          <TableRow>
+            <TableCell colSpan={5} className="text-center py-8 text-zinc-400 text-xs">
+              Belum ada template penilaian sidang yang terdaftar.
+            </TableCell>
+          </TableRow>
+        ) : (
+          templates.map((tpl: AssessmentTemplate) => (
+            <TableRow key={tpl.id}>
+              <TableCell className="font-bold text-zinc-900">
+                <div className="flex items-center gap-2">
+                  <div className="p-1.5 rounded-full bg-blue-50 text-blue-600 shrink-0">
+                    <Layers size={16} />
+                  </div>
+                  <span>{tpl.name}</span>
+                </div>
+              </TableCell>
+              <TableCell className="text-xs text-zinc-600">
+                {tpl.major?.name ? (
+                  <span className="font-semibold text-zinc-800">{tpl.major.name}</span>
+                ) : (
+                  <span className="text-zinc-400 italic">Umum / Semua Jurusan</span>
+                )}
+              </TableCell>
+              <TableCell className="text-xs text-zinc-700 font-medium">
+                {tpl.items?.length || 0} Kriteria Aspek
+              </TableCell>
+              <TableCell className="text-xs font-bold text-emerald-700">
+                <span className="inline-flex items-center gap-1 rounded bg-emerald-50 px-2 py-0.5 border border-emerald-200">
+                  <Percent size={12} /> 100%
+                </span>
+              </TableCell>
+              <TableCell className="text-xs">
+                <div className="flex items-center justify-end gap-2">
+                  <PermissionGate canAccess={canUpdate}>
+                    <Button
+                      variant="outline"
+                      size="icon-sm"
+                      onClick={() => onEdit(tpl)}
+                      title="Sunting Template"
+                    >
+                      <Edit2 size={14} />
+                    </Button>
+                  </PermissionGate>
+                  <PermissionGate canAccess={canDelete}>
+                    <Button
+                      variant="danger"
+                      size="icon-sm"
+                      onClick={() => onDelete(tpl)}
+                      title="Hapus Template"
+                    >
+                      <Trash2 size={14} />
+                    </Button>
+                  </PermissionGate>
+                </div>
+              </TableCell>
+            </TableRow>
+          ))
+        )}
       </TableBody>
     </Table>
   );

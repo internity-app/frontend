@@ -89,7 +89,6 @@ export default function CompanySchedulesPage() {
   const canCreate = isSuperAdmin || hasPermission("schedules-override:create");
   const canUpdate = isSuperAdmin || hasPermission("schedules-override:update");
   const canDelete = isSuperAdmin || hasPermission("schedules-override:delete");
-  const isAuthorized = !authLoading && canRead;
 
   // Sync header title
   useEffect(() => {
@@ -497,8 +496,33 @@ export default function CompanySchedulesPage() {
     return getDateStatus(selectedDateStr);
   }, [selectedDateStr, targetBranch, branchOverrides, studentOverrides, selectedPlacementId, selectedBranchId]);
 
+  if (isSchoolManagement && !companyId) {
+    return (
+      <PermissionGate canAccess={canRead} redirectTo="/dashboard">
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+          <div className="space-y-1 flex-1">
+            <h3 className="text-base font-bold text-amber-800">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
+            <p className="text-sm text-amber-700 leading-relaxed">
+              Halaman ini membutuhkan konteks Mitra Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
+            </p>
+            <div className="pt-2">
+              <Button
+                variant="solid"
+                size="sm"
+                onClick={() => router.push("/dashboard/companies")}
+              >
+                Kembali ke Kelola Perusahaan
+              </Button>
+            </div>
+          </div>
+        </div>
+      </PermissionGate>
+    );
+  }
+
   return (
-    <PermissionGate canAccess={canRead}>
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard">
     <div className="space-y-6 animate-in fade-in duration-200 w-full pb-12">
 
       {/* Alert Confirmation Modal for Delete */}
@@ -547,27 +571,31 @@ export default function CompanySchedulesPage() {
           </div>
 
           <div className="flex items-center gap-2 w-full sm:w-auto">
-            {canCreate && activeTab === "branch" && (
-              <Button
-                variant="solid"
-                size="sm"
-                onClick={() => setIsBranchModalOpen(true)}
-                className="flex items-center gap-1.5 font-bold"
-              >
-                <Plus size={14} />
-                + Atur Libur Cabang
-              </Button>
+            {activeTab === "branch" && (
+              <PermissionGate canAccess={canCreate}>
+                <Button
+                  variant="solid"
+                  size="sm"
+                  onClick={() => setIsBranchModalOpen(true)}
+                  className="flex items-center gap-1.5 font-bold"
+                >
+                  <Plus size={14} />
+                  + Atur Libur Cabang
+                </Button>
+              </PermissionGate>
             )}
-            {canCreate && activeTab === "student" && (
-              <Button
-                variant="solid"
-                size="sm"
-                onClick={() => setIsStudentModalOpen(true)}
-                className="flex items-center gap-1.5 font-bold"
-              >
-                <Plus size={14} />
-                + Override Shift Siswa
-              </Button>
+            {activeTab === "student" && (
+              <PermissionGate canAccess={canCreate}>
+                <Button
+                  variant="solid"
+                  size="sm"
+                  onClick={() => setIsStudentModalOpen(true)}
+                  className="flex items-center gap-1.5 font-bold"
+                >
+                  <Plus size={14} />
+                  + Atur Shift Individu
+                </Button>
+              </PermissionGate>
             )}
           </div>
         </div>

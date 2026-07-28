@@ -38,6 +38,7 @@ export default function EditSchoolAssessmentTemplatePage() {
   const [items, setItems] = useState<Array<{ id?: number; aspect: string; weight: number }>>([]);
   
   const canRead = hasRole("Super Admin") || hasPermission("school-assessment-templates:read");
+  const canUpdate = hasRole("Super Admin") || hasPermission("school-assessment-templates:update");
 
   // Set Header Title
   useEffect(() => {
@@ -178,7 +179,7 @@ export default function EditSchoolAssessmentTemplatePage() {
   }
 
   return (
-    <PermissionGate canAccess={canRead}>
+    <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/school-assessment-templates">
     <div className="space-y-6 w-full pb-12">
       {/* Subpage Header Component */}
       <SubpageHeader

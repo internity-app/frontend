@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useRef } from "react";
 import { getErrorMessage } from "@/lib/utils";
-import { academicService, companyService, userService } from "@/services";
+import { academicService, userService } from "@/services";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
@@ -12,10 +12,8 @@ import { MajorDetailModal } from "./_components/MajorDetailModal";
 import { MajorCreateModal } from "./_components/MajorCreateModal";
 import { MajorEditModal } from "./_components/MajorEditModal";
 import PageHeader from "@/components/ui/PageHeader";
-import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
-import Select from "@/components/ui/Select";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 import { toast } from "@/lib/toast";
@@ -23,29 +21,8 @@ import { MajorsTable, ClassesTable } from "./_components/MajorsClassesTables";
 import { Major, ClassModel, PaginatedMeta } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState } from "@/hooks";
-import { 
-  Table, 
-  TableHeader, 
-  TableBody, 
-  TableRow, 
-  TableHead, 
-  TableCell, 
-  TablePagination 
-} from "@/components/ui/Table";
-import { 
-  BookOpen, 
-  Layers, 
-  GraduationCap, 
-  RefreshCw, 
-  Edit2, 
-  Trash2, 
-  Save, 
-  Info,
-  PlusCircle,
-  X,
-  ArrowRight,
-  Eye
-} from "lucide-react";
+import { TablePagination } from "@/components/ui/Table";
+import {  BookOpen,  Layers,  GraduationCap,  Info, PlusCircle,} from "lucide-react";
 
 export default function MajorClassPage() {
   const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
@@ -353,7 +330,7 @@ export default function MajorClassPage() {
   };
 
   return (
-    <PermissionGate canAccess={canRead}>
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard">
     <div className="space-y-6 animate-in fade-in duration-200">
       
       <AlertModal
@@ -427,107 +404,15 @@ export default function MajorClassPage() {
           </div>
 
           <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
-            {isMajorsLoading && (
-              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[1px] transition-all">
-                <RefreshCw size={20} className="text-zinc-500 animate-spin" />
-              </div>
-            )}
-
-            <div className={`overflow-x-auto transition duration-250 ${isMajorsLoading ? "blur-[1.5px]" : ""}`}>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-16 text-center">Kode</TableHead>
-                    <TableHead>Nama Jurusan</TableHead>
-                    <TableHead>Kepala Jurusan</TableHead>
-                    <TableHead className="text-right w-24">Aksi</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredMajors.length === 0 && !isMajorsLoading ? (
-                    <TableRow>
-                      <TableCell colSpan={4} className="py-10 text-center text-zinc-400 italic text-sm">
-                        Belum ada data jurusan.
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    filteredMajors.map((major: Major) => {
-                      const isSelected = selectedMajorId === major.id;
-                      return (
-                        <TableRow 
-                          key={major.id}
-                          onClick={() => {
-                            setSelectedMajorId(major.id);
-                            setClassesPage(1);
-                          }}
-                          className={`cursor-pointer transition duration-150 group select-none ${
-                            isSelected 
-                              ? "bg-zinc-100 hover:bg-zinc-200/50 border-l-4 border-zinc-950 font-medium" 
-                              : "hover:bg-zinc-50/50"
-                          }`}
-                        >
-                          <TableCell className="font-mono text-center font-bold">
-                            <span className={`inline-flex items-center rounded px-1.5 py-0.5 text-xs font-bold uppercase tracking-wider ${
-                              isSelected ? "bg-zinc-950 text-white" : "bg-zinc-100 text-zinc-800"
-                            }`}>
-                              {major.code}
-                            </span>
-                          </TableCell>
-                          <TableCell className="font-bold text-zinc-900 group-hover:text-zinc-950">
-                            <span className="truncate max-w-30 block font-semibold" title={major.name}>
-                              {major.name}
-                            </span>
-                          </TableCell>
-                          <TableCell className="text-zinc-700 text-sm">
-                            {major.head_of_major ? (
-                              <span className="font-medium truncate max-w-25 block" title={String((major.head_of_major as Record<string, unknown>).full_name ?? "")}>
-                                {String((major.head_of_major as Record<string, unknown>).full_name ?? "")}
-                              </span>
-                            ) : (
-                              <span className="text-xs text-zinc-400 italic font-medium">Belum ada</span>
-                            )}
-                          </TableCell>
-                          <TableCell className="text-right w-24" onClick={(e) => e.stopPropagation()}>
-                            <div className="flex justify-end items-center gap-1.5">
-                              <Button
-                                variant="outline"
-                                size="icon-sm"
-                                onClick={() => handleOpenMajorDetail(major)}
-                                title="Lihat detail jurusan"
-                              >
-                                <Eye size={12} />
-                              </Button>
-                              <>
-                                {canUpdate && (
-                                  <Button
-                                    variant="outline"
-                                    size="icon-sm"
-                                    onClick={() => handleOpenMajorEdit(major)}
-                                    title="Edit program keahlian"
-                                  >
-                                    <Edit2 size={12} />
-                                  </Button>
-                                )}
-                                {canDelete && (
-                                  <Button
-                                    variant="danger"
-                                    size="icon-sm"
-                                    onClick={() => handleDeleteMajorClick(major)}
-                                    title="Hapus jurusan"
-                                  >
-                                    <Trash2 size={12} />
-                                  </Button>
-                                )}
-                              </>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+            <MajorsTable
+              majors={filteredMajors}
+              isLoading={isMajorsLoading}
+              canUpdate={canUpdate}
+              canDelete={canDelete}
+              onEdit={handleOpenMajorEdit}
+              onDelete={handleDeleteMajorClick}
+              onDetail={handleOpenMajorDetail}
+            />
 
             {showMajorsPagination && (
               <TablePagination
@@ -577,101 +462,15 @@ export default function MajorClassPage() {
           </div>
 
           <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
-            {isClassesLoading && (
-              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[1px] transition-all">
-                <RefreshCw size={20} className="text-zinc-500 animate-spin" />
-              </div>
-            )}
-
-            <div className={`overflow-x-auto transition duration-250 ${isClassesLoading ? "blur-[1.5px]" : ""}`}>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-16 text-center">Tingkat</TableHead>
-                    <TableHead>Nama Kelas</TableHead>
-                    <TableHead>Wali Kelas</TableHead>
-                    <TableHead className="text-right w-24">Aksi</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {selectedMajorId === null ? (
-                    <TableRow>
-                      <TableCell colSpan={4} className="py-14 text-center text-zinc-400 italic text-sm">
-                        Silakan pilih jurusan pada tabel di samping kiri.
-                      </TableCell>
-                    </TableRow>
-                  ) : filteredClasses.length === 0 && !isClassesLoading ? (
-                    <TableRow>
-                      <TableCell colSpan={4} className="py-14 text-center text-zinc-400 italic text-sm">
-                        <div className="flex flex-col items-center justify-center space-y-1.5">
-                          <Info size={22} className="text-zinc-300" />
-                          <span>Belum ada kelompok kelas untuk jurusan ini.</span>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    filteredClasses.map((cls: ClassModel) => {
-                      return (
-                        <TableRow key={cls.id}>
-                          <TableCell className="text-center font-bold text-zinc-950 text-sm">
-                            Kls {cls.level}
-                          </TableCell>
-                          <TableCell className="font-bold text-zinc-900 text-sm">
-                            {cls.name}
-                          </TableCell>
-                          <TableCell className="text-zinc-700 text-sm">
-                            {cls.homeroom_teacher ? (
-                              <div>
-                                <span className="font-bold block text-zinc-950">{String((cls.homeroom_teacher as Record<string, unknown>).full_name ?? "")}</span>
-                                {(cls.homeroom_teacher as Record<string, unknown>).employee_number ? (
-                                  <span className="text-xs text-zinc-400 font-mono">NIP. {String((cls.homeroom_teacher as Record<string, unknown>).employee_number)}</span>
-                                ) : null}
-                              </div>
-                            ) : (
-                              <span className="text-xs text-zinc-400 italic font-medium">Belum ditunjuk</span>
-                            )}
-                          </TableCell>
-                          <TableCell className="text-right w-24">
-                            <div className="flex justify-end items-center gap-1.5">
-                              <Button
-                                variant="outline"
-                                size="icon-sm"
-                                onClick={() => router.push(`/dashboard/majors-classes/class/${cls.id}`)}
-                                title="Lihat detail & daftar siswa kelas"
-                              >
-                                <Eye size={12} />
-                              </Button>
-                                <>
-                                  {canUpdate && (
-                                    <Button
-                                      variant="outline"
-                                      size="icon-sm"
-                                      onClick={() => router.push(`/dashboard/majors-classes/class/${cls.id}/edit`)}
-                                      title="Edit kelas"
-                                    >
-                                      <Edit2 size={12} />
-                                    </Button>
-                                  )}
-                                  {canDelete && (
-                                    <Button
-                                      variant="danger"
-                                      size="icon-sm"
-                                      onClick={() => handleDeleteClassClick(cls)}
-                                      title="Hapus kelas"
-                                    >
-                                      <Trash2 size={12} />
-                                    </Button>
-                                  )}
-                                </>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+            <ClassesTable
+              classesList={filteredClasses}
+              isLoading={isClassesLoading}
+              canUpdate={canUpdate}
+              canDelete={canDelete}
+              onEdit={(cls) => router.push(`/dashboard/majors-classes/class/${cls.id}/edit`)}
+              onDelete={handleDeleteClassClick}
+              onDetail={(cls) => router.push(`/dashboard/majors-classes/class/${cls.id}`)}
+            />
 
             {showClassesPagination && (
               <TablePagination

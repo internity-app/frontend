@@ -174,7 +174,7 @@ export default function CreateSchoolFeedbackPage() {
   };
 
   return (
-    <PermissionGate canAccess={canCreate}>
+    <PermissionGate canAccess={canCreate} redirectTo="/dashboard/feedbacks">
     <div className="space-y-6 animate-in fade-in duration-200 w-full">
 
 

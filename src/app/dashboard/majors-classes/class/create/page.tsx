@@ -13,7 +13,7 @@ import Modal from "@/components/ui/Modal";
 import { toast } from "@/lib/toast";
 import { Major, Role } from "@/types";
 import { academicService, userService } from "@/services";
-import { Save, ArrowLeft, RefreshCw, GraduationCap, PlusCircle, CheckCircle2 } from "lucide-react";
+import { Save, RefreshCw, GraduationCap, PlusCircle, CheckCircle2 } from "lucide-react";
 
 export default function CreateClassPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
@@ -211,7 +211,7 @@ export default function CreateClassPage() {
   }
 
   return (
-    <PermissionGate canAccess={canRead}>
+    <PermissionGate canAccess={canCreate} redirectTo="/dashboard/majors-classes">
     <div className="space-y-6 w-full animate-in fade-in duration-200">
       
       {/* Header bar */}

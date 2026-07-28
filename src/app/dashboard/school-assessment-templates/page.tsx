@@ -8,7 +8,7 @@ import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
 import StatCard from "@/components/ui/StatCard";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
+import { TablePagination } from "@/components/ui/Table";
 import AlertModal from "@/components/ui/AlertModal";
 import { toast } from "@/lib/toast";
 import PageHeader from "@/components/ui/PageHeader";
@@ -177,27 +177,27 @@ export default function SchoolAssessmentTemplatesPage() {
   };
 
   return (
-    <PermissionGate canAccess={canRead}>
-    <div className="space-y-6 animate-in fade-in duration-200">
-      {/* Header Halaman */}
-      <PageHeader
-        title="Template Penilaian Sidang (Sekolah)"
-        subtitle="Kelola bobot dan kriteria aspek penilaian ujian sidang PKL oleh penguji sekolah per jurusan."
-        icon={BookOpen}
-        action={
-          canCreate ? (
-            <Button 
-              variant="solid" 
-              size="md" 
-              onClick={() => router.push("/dashboard/school-assessment-templates/create")} 
-              className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm cursor-pointer"
-            >
-              <Plus size={16} />
-              Tambah Template Sidang
-            </Button>
-          ) : null
-        }
-      />
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard">
+      <div className="space-y-6">
+        {/* Header Halaman */}
+        <PageHeader
+          title="Template Penilaian Sidang (Sekolah)"
+          subtitle="Kelola bobot dan kriteria aspek penilaian ujian sidang PKL oleh penguji sekolah per jurusan."
+          icon={BookOpen}
+          action={
+            <PermissionGate canAccess={canCreate}>
+              <Button 
+                variant="solid" 
+                size="md" 
+                onClick={() => router.push("/dashboard/school-assessment-templates/create")} 
+                className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm cursor-pointer"
+              >
+                <Plus size={16} />
+                Tambah Template Sidang
+              </Button>
+            </PermissionGate>
+          }
+        />
 
       {/* Metrik Statistik StatCard */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -242,84 +242,14 @@ export default function SchoolAssessmentTemplatesPage() {
 
       {/* Table Data Card */}
       <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>NAMA TEMPLATE</TableHead>
-              <TableHead>JURUSAN</TableHead>
-              <TableHead>JUMLAH KRITERIA</TableHead>
-              <TableHead>TOTAL BOBOT</TableHead>
-              <TableHead className="text-right">AKSI</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableRow>
-                <TableCell colSpan={5} className="text-center py-8 text-zinc-400 text-xs">
-                  Memuat data template...
-                </TableCell>
-              </TableRow>
-            ) : templatesList.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={5} className="text-center py-8 text-zinc-400 text-xs">
-                  Belum ada template penilaian sidang yang terdaftar.
-                </TableCell>
-              </TableRow>
-            ) : (
-              templatesList.map((tpl: AssessmentTemplate) => (
-                <TableRow key={tpl.id}>
-                  <TableCell className="font-bold text-zinc-900">
-                    <div className="flex items-center gap-2">
-                      <div className="p-1.5 rounded-full bg-blue-50 text-blue-600 shrink-0">
-                        <Layers size={16} />
-                      </div>
-                      <span>{tpl.name}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-xs text-zinc-600">
-                    {tpl.major?.name ? (
-                      <span className="font-semibold text-zinc-800">{tpl.major.name}</span>
-                    ) : (
-                      <span className="text-zinc-400 italic">Umum / Semua Jurusan</span>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-xs text-zinc-700 font-medium">
-                    {tpl.items?.length || 0} Kriteria Aspek
-                  </TableCell>
-                  <TableCell className="text-xs font-bold text-emerald-700">
-                    <span className="inline-flex items-center gap-1 rounded bg-emerald-50 px-2 py-0.5 border border-emerald-200">
-                      <Percent size={12} /> 100%
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-xs">
-                    <div className="flex items-center justify-end gap-2">
-                      {canUpdate && (
-                        <Button
-                          variant="outline"
-                          size="icon-sm"
-                          onClick={() => router.push(`/dashboard/school-assessment-templates/${tpl.id}/edit`)}
-                          title="Sunting Template"
-                        >
-                          <Edit2 size={14} />
-                        </Button>
-                      )}
-                      {canDelete && (
-                        <Button
-                          variant="danger"
-                          size="icon-sm"
-                          onClick={() => handleDelete(tpl)}
-                          title="Hapus Template"
-                        >
-                          <Trash2 size={14} />
-                        </Button>
-                      )}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
+        <SchoolTemplatesTableComponent
+          templates={templatesList}
+          isLoading={isLoading}
+          canUpdate={canUpdate}
+          canDelete={canDelete}
+          onEdit={(tpl) => router.push(`/dashboard/school-assessment-templates/${tpl.id}/edit`)}
+          onDelete={handleDelete}
+        />
 
         <TablePagination
           current_page={pagination.current_page}

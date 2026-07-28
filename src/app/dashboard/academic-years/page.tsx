@@ -11,40 +11,16 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { AcademicYearCreateModal } from "./_components/AcademicYearCreateModal";
 import { AcademicYearEditModal } from "./_components/AcademicYearEditModal";
 import { AcademicDetailModal } from "./_components/AcademicDetailModal";
-import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
-import Badge from "@/components/ui/Badge";
-import { 
-  Table, 
-  TableHeader, 
-  TableBody, 
-  TableRow, 
-  TableHead, 
-  TableCell, 
-  TablePagination 
-} from "@/components/ui/Table";
-import { 
-  Calendar, 
-  CalendarCheck2, 
-  Database, 
-  Users, 
-  RefreshCw, 
-  Edit2, 
-  Trash2, 
-  Save, 
-  Info,
-  Clock,
-  PlusCircle,
-  X,
-  Eye
-} from "lucide-react";
+import { TablePagination } from "@/components/ui/Table";
+import { Calendar,  CalendarCheck2,  Clock, PlusCircle } from "lucide-react";
 import { AcademicYearTable, InternshipPeriodTable } from "./_components/AcademicYearsTables";
 import { AcademicYear, InternshipPeriod, PaginatedMeta } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
-import { usePagination, useModalState } from "@/hooks";
+import { usePagination } from "@/hooks";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
 
@@ -277,19 +253,6 @@ export default function AcademicYearPage() {
     });
   };
 
-  // Helper formats
-  const formatJoinedDate = (dateStr?: string) => {
-    if (!dateStr) return "-";
-    const date = new Date(dateStr);
-    return date.toLocaleDateString("id-ID", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric"
-    });
-  };
-
-  const hasWriteAccess = hasRole("Super Admin") || hasPermission("academic-years:create");
-
   // Perhitungan dinamis dari data cache utuh (allYears & allPeriods)
   const activeYearName = allYears.find((y: AcademicYear) => y.is_active)?.name || "-";
   const activePeriodName = allPeriods.find((p: InternshipPeriod) => p.is_active)?.name || "-";
@@ -302,7 +265,7 @@ export default function AcademicYearPage() {
   const periodsPagination = periodsResult.pagination;
 
   return (
-    <PermissionGate canAccess={canRead}>
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard">
     <div className="space-y-6 animate-in fade-in duration-200">
       
       <AlertModal
@@ -363,12 +326,8 @@ export default function AcademicYearPage() {
         </Button>
       </div>
 
-      {/* ========================================================
-          TAB 1: TAHUN AJARAN LIST
-         ======================================================== */}
       {activeTab === "year" && (
         <>
-          
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white border border-zinc-200 p-4 rounded-lg shadow-sm">
             <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wider">
               Daftar Tahun Ajaran
@@ -383,7 +342,7 @@ export default function AcademicYearPage() {
                 />
               </div>
 
-              {(hasRole("Super Admin") || hasPermission("academic-years:create")) && (
+              <PermissionGate canAccess={canCreate} redirectTo="/dasboard">
                 <Button
                   variant="solid"
                   onClick={handleOpenYearCreate}
@@ -392,98 +351,20 @@ export default function AcademicYearPage() {
                   <PlusCircle size={14} />
                   Tambah Tahun Ajaran
                 </Button>
-              )}
+              </PermissionGate>
             </div>
           </div>
 
           <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
-            {isYearsLoading && (
-              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[1px] transition-all">
-                <RefreshCw size={24} className="text-zinc-500 animate-spin" />
-              </div>
-            )}
-
-            <div className={`overflow-x-auto transition duration-250 ${isYearsLoading ? "blur-[1.5px]" : ""}`}>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="text-center w-12">No</TableHead>
-                    <TableHead>Tahun Ajaran</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Tgl Dibuat</TableHead>
-                    <TableHead className="text-right w-24">Aksi</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {academicYears.length === 0 && !isYearsLoading ? (
-                    <TableRow>
-                      <TableCell colSpan={5} className="py-16 text-center text-zinc-400 italic">
-                        <div className="flex flex-col items-center justify-center space-y-2">
-                          <Info size={28} className="text-zinc-300" />
-                          <span>Belum ada data tahun ajaran.</span>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    academicYears.map((year, index: number) => {
-                      const rowNumber = index + 1 + (yearsPagination.current_page - 1) * yearsPagination.per_page;
-                      return (
-                        <TableRow key={year.id}>
-                          <TableCell className="text-center w-12 font-mono font-medium text-zinc-400">
-                            {rowNumber}
-                          </TableCell>
-                          <TableCell className="font-bold text-zinc-950">
-                            {year.name}
-                          </TableCell>
-                          <TableCell>
-                            {year.is_active ? (
-                              <Badge variant="success">AKTIF</Badge>
-                            ) : (
-                              <Badge variant="neutral">NONAKTIF</Badge>
-                            )}
-                          </TableCell>
-                          <TableCell className="font-mono text-zinc-500">
-                            {formatJoinedDate(year.created_at)}
-                          </TableCell>
-                          <TableCell className="text-right w-24">
-                            <div className="flex justify-end items-center gap-2">
-                              <Button
-                                variant="outline"
-                                size="icon-sm"
-                                onClick={() => setSelectedDetail({ type: "year", data: year })}
-                                title="Detail tahun ajaran"
-                              >
-                                <Eye size={13} />
-                              </Button>
-                              {(hasRole("Super Admin") || hasPermission("academic-years:update")) && (
-                                <Button
-                                  variant="ghost"
-                                  size="icon-sm"
-                                  onClick={() => handleOpenYearEdit(year)}
-                                  title="Edit tahun ajaran"
-                                >
-                                  <Edit2 size={13} />
-                                </Button>
-                              )}
-                              {(hasRole("Super Admin") || hasPermission("academic-years:delete")) && (
-                                <Button
-                                  variant="danger"
-                                  size="icon-sm"
-                                  onClick={() => handleDeleteYearClick(year)}
-                                  title="Hapus tahun ajaran"
-                                >
-                                  <Trash2 size={13} />
-                                </Button>
-                              )}
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+            <AcademicYearTable
+              years={academicYears}
+              isLoading={isYearsLoading}
+              canUpdate={canUpdate}
+              canDelete={canDelete}
+              onEdit={handleOpenYearEdit}
+              onDelete={(year) => handleDeleteYearClick(year)}
+              onDetail={(year) => setSelectedDetail({ type: "year", data: year })}
+            />
 
             <TablePagination
               current_page={yearsPagination.current_page}
@@ -519,7 +400,7 @@ export default function AcademicYearPage() {
                 />
               </div>
 
-              {(hasRole("Super Admin") || hasPermission("academic-years:create")) && (
+              <PermissionGate canAccess={canCreate} redirectTo="/dasboard">
                 <Button
                   variant="solid"
                   onClick={() => router.push("/dashboard/academic-years/period/create")}
@@ -528,106 +409,19 @@ export default function AcademicYearPage() {
                   <PlusCircle size={14} />
                   Tambah Periode PKL
                 </Button>
-              )}
+              </PermissionGate>
             </div>
           </div>
 
           <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
-            {isPeriodsLoading && (
-              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[1px] transition-all">
-                <RefreshCw size={24} className="text-zinc-500 animate-spin" />
-              </div>
-            )}
-
-            <div className={`overflow-x-auto transition duration-250 ${isPeriodsLoading ? "blur-[1.5px]" : ""}`}>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="text-center w-12">No</TableHead>
-                    <TableHead>Tahun Ajaran</TableHead>
-                    <TableHead>Nama Periode</TableHead>
-                    <TableHead>Mulai</TableHead>
-                    <TableHead>Selesai</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right w-24">Aksi</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {internshipPeriods.length === 0 && !isPeriodsLoading ? (
-                    <TableRow>
-                      <TableCell colSpan={7} className="py-16 text-center text-zinc-400 italic">
-                        <div className="flex flex-col items-center justify-center space-y-2">
-                          <Info size={28} className="text-zinc-300" />
-                          <span>Belum ada data periode PKL.</span>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    internshipPeriods.map((period, index: number) => {
-                      const rowNumber = index + 1 + (periodsPagination.current_page - 1) * periodsPagination.per_page;
-                      return (
-                        <TableRow key={period.id}>
-                          <TableCell className="text-center w-12 font-mono font-medium text-zinc-400">
-                            {rowNumber}
-                          </TableCell>
-                          <TableCell className="font-mono text-zinc-950 font-bold">
-                            {period.academic_year?.name || "-"}
-                          </TableCell>
-                          <TableCell className="font-bold text-zinc-950">
-                            {period.name}
-                          </TableCell>
-                          <TableCell className="whitespace-nowrap text-zinc-700">
-                            {formatJoinedDate(period.start_date)}
-                          </TableCell>
-                          <TableCell className="whitespace-nowrap text-zinc-700">
-                            {formatJoinedDate(period.end_date)}
-                          </TableCell>
-                          <TableCell>
-                            {period.is_active ? (
-                              <Badge variant="success">AKTIF</Badge>
-                            ) : (
-                              <Badge variant="neutral">NONAKTIF</Badge>
-                            )}
-                          </TableCell>
-                          <TableCell className="text-right w-24">
-                            <div className="flex justify-end items-center gap-2">
-                              <Button
-                                variant="outline"
-                                size="icon-sm"
-                                onClick={() => setSelectedDetail({ type: "period", data: period })}
-                                title="Detail periode PKL"
-                              >
-                                <Eye size={13} />
-                              </Button>
-                              {(hasRole("Super Admin") || hasPermission("academic-years:update")) && (
-                                <Button
-                                  variant="ghost"
-                                  size="icon-sm"
-                                  onClick={() => router.push(`/dashboard/academic-years/period/${period.id}/edit`)}
-                                  title="Edit periode PKL"
-                                >
-                                  <Edit2 size={13} />
-                                </Button>
-                              )}
-                              {(hasRole("Super Admin") || hasPermission("academic-years:delete")) && (
-                                <Button
-                                  variant="danger"
-                                  size="icon-sm"
-                                  onClick={() => handleDeletePeriodClick(period)}
-                                  title="Hapus periode PKL"
-                                >
-                                  <Trash2 size={13} />
-                                </Button>
-                              )}
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+            <InternshipPeriodTable
+              periods={internshipPeriods}
+              isLoading={isPeriodsLoading}
+              canUpdate={canUpdate}
+              canDelete={canDelete}
+              onEdit={(period) => router.push(`/dashboard/academic-years/period/${period.id}/edit`)}
+              onDelete={(period) => handleDeletePeriodClick(period)}
+            />
 
             <TablePagination
               current_page={periodsPagination.current_page}

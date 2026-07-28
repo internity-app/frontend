@@ -168,37 +168,37 @@ export default function CompanyQuestionnairesPage() {
   const activeCount = questionnaires.filter(q => q.is_active).length;
 
   return (
-    <PermissionGate canAccess={canRead}>
-    <div className="w-full space-y-6">
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard">
+      <div className="w-full space-y-6">
 
-      <AlertModal
-        isOpen={alertConfig.isOpen}
-        title={alertConfig.title}
-        message={alertConfig.message}
-        type={alertConfig.variant === "danger" ? "error" : alertConfig.variant}
-        showCancel={alertConfig.showCancel}
-        confirmText={alertConfig.confirmText}
-        cancelText={alertConfig.cancelText}
-        onClose={closeAlert}
-        onConfirm={alertConfig.onConfirm}
-      />
+        <AlertModal
+          isOpen={alertConfig.isOpen}
+          title={alertConfig.title}
+          message={alertConfig.message}
+          type={alertConfig.variant === "danger" ? "error" : alertConfig.variant}
+          showCancel={alertConfig.showCancel}
+          confirmText={alertConfig.confirmText}
+          cancelText={alertConfig.cancelText}
+          onClose={closeAlert}
+          onConfirm={alertConfig.onConfirm}
+        />
 
-      <PageHeader
-        title="Kuesioner & Survei Kepuasan"
-        subtitle="Kelola instrumen kuesioner evaluasi kepuasan industri terhadap pelaksanaan PKL siswa."
-        icon={HelpCircle}
-        action={
-          canCreate ? (
-            <Button
-              variant="solid"
-              onClick={() => router.push("/dashboard/company/questionnaires/create")}
-              className="flex items-center gap-2 shadow-xs"
-            >
-              <Plus size={16} /> Buat Kuesioner Baru
-            </Button>
-          ) : null
-        }
-      />
+        <PageHeader
+          title="Kuesioner & Survei Kepuasan"
+          subtitle="Kelola instrumen kuesioner evaluasi kepuasan industri terhadap pelaksanaan PKL siswa."
+          icon={HelpCircle}
+          action={
+            <PermissionGate canAccess={canCreate}>
+              <Button
+                variant="solid"
+                onClick={() => router.push("/dashboard/company/questionnaires/create")}
+                className="flex items-center gap-2 shadow-xs"
+              >
+                <Plus size={16} /> Buat Kuesioner Baru
+              </Button>
+            </PermissionGate>
+          }
+        />
 
       {/* Top StatCards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -327,7 +327,7 @@ export default function CompanyQuestionnairesPage() {
                           Respon
                         </Button>
 
-                        {canUpdate && (
+                        <PermissionGate canAccess={canUpdate}>
                           <Button
                             variant="outline"
                             size="sm"
@@ -337,9 +337,9 @@ export default function CompanyQuestionnairesPage() {
                           >
                             <Edit2 size={14} />
                           </Button>
-                        )}
+                        </PermissionGate>
 
-                        {canDelete && (
+                        <PermissionGate canAccess={canDelete}>
                           <Button
                             variant="ghost"
                             size="sm"
@@ -349,7 +349,7 @@ export default function CompanyQuestionnairesPage() {
                           >
                             <Trash2 size={14} />
                           </Button>
-                        )}
+                        </PermissionGate>
                       </div>
                     </TableCell>
                   </TableRow>

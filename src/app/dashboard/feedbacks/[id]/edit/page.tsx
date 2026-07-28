@@ -38,8 +38,6 @@ export default function EditSchoolFeedbackPage() {
   const canUpdate = isSuperAdmin || hasPermission("school-feedbacks:update");
   const canRead = isSuperAdmin || hasPermission("school-feedbacks:read");
 
-
-
   const [title, setTitle] = useState("");
   const [targetRole, setTargetRole] = useState("Student");
   const [isActive, setIsActive] = useState(true);

@@ -16,19 +16,22 @@ import { Edit, RefreshCw, Save, Camera, User as UserIcon } from "lucide-react";
 import Checkbox from "@/components/ui/Checkbox";
 import Textarea from "@/components/ui/Textarea";
 
-const getRoleCategory = (roleName: string): string => {
-  const name = roleName.toLowerCase();
+const getRoleCategory = (role: Role): string => {
+  const type = role.role_type?.toLowerCase();
+  if (type) {
+    if (type === "student") return "siswa";
+    if (type === "guardian") return "orang_tua";
+    if (type === "company") return "perusahaan";
+    if (type === "school" || type === "admin") return "sekolah";
+    return type;
+  }
+
+  // Defensive Fallback jika objek role lama tidak memiliki role_type
+  const name = role.name.toLowerCase();
   if (name === "siswa") return "siswa";
-  if (["kepala sekolah", "kepsek", "hubin", "kaprog", "kaprog/kaprodi", "wali kelas", "pembimbing sekolah"].includes(name)) {
-    return "sekolah";
-  }
-  if (["admin perusahaan", "pembimbing lapangan", "pembimbing perusahaan"].includes(name)) {
-    return "perusahaan";
-  }
-  if (name === "orang tua" || name === "orangtua") {
-    return "orang_tua";
-  }
-  return name;
+  if (name.includes("perusahaan") || name.includes("dudi") || name.includes("mitra")) return "perusahaan";
+  if (name.includes("orang") || name.includes("tua") || name.includes("wali murid")) return "orang_tua";
+  return "sekolah";
 };
 
 export default function EditUserPage() {
@@ -244,7 +247,7 @@ export default function EditUserPage() {
     }
 
     // Validasi Mutual Exclusion
-    const categories = new Set(selectedRoles.map((r: Role) => getRoleCategory(r.name)));
+    const categories = new Set(selectedRoles.map((r: Role) => getRoleCategory(r)));
     if (categories.size > 1) {
       toast.info("Pengguna tidak boleh memiliki kombinasi peran lintas kategori (Siswa, Sekolah, Perusahaan, atau Orang Tua) secara bersamaan.");
       isSubmittingRef.current = false;
@@ -339,7 +342,7 @@ export default function EditUserPage() {
   }
 
   return (
-    <PermissionGate canAccess={canRead}>
+    <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/users">
     <div className="space-y-6 w-full animate-in fade-in duration-200">
 
       
@@ -430,11 +433,11 @@ export default function EditUserPage() {
                         if (isChecked) {
                           setSelectedRoleIds(prev => prev.filter(id => id !== role.id));
                         } else {
-                          const newCategory = getRoleCategory(role.name);
+                          const newCategory = getRoleCategory(role);
                           const compatibleRoleIds = selectedRoleIds.filter(id => {
                             const r = assignableRoles.find((ar: Role) => ar.id === id);
                             if (!r) return false;
-                            return getRoleCategory(r.name) === newCategory;
+                            return getRoleCategory(r) === newCategory;
                           });
                           setSelectedRoleIds([...compatibleRoleIds, role.id]);
                         }

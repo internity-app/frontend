@@ -145,7 +145,7 @@ export default function EditCompanyPage() {
   }
 
   return (
-    <PermissionGate canAccess={canUpdate}>
+    <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/companies">
       <div className="space-y-6 w-full animate-in fade-in duration-200">
         <SubpageHeader
           title={`Sunting Kemitraan: ${companyDetail?.name || ""}`}

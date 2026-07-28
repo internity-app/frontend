@@ -9,7 +9,7 @@ import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { placementService, companyService } from "@/services";
-import { ArrowLeft, Save, UserCheck, Calendar, ShieldAlert, MapPin, User, Clock, AlertCircle } from "lucide-react";
+import { Save, UserCheck, Calendar, ShieldAlert, MapPin, User, Clock, AlertCircle } from "lucide-react";
 import { Company, CompanyBranch, InternshipPlacement, WorkSchedule, User as UserType, Role } from "@/types";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
@@ -23,7 +23,6 @@ export default function EditAllocationPage() {
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
   const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
-  const isCompanyUser = hasRoleType("company");
 
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
@@ -229,9 +228,34 @@ export default function EditAllocationPage() {
 
   const filteredSchedules = schedules.filter((s: WorkSchedule) => s.company_branch_id === Number(branchId));
 
+  if (isSchoolManagement && !companyId) {
+    return (
+      <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/company/allocations">
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+          <div className="space-y-1 flex-1">
+            <h3 className="text-base font-bold text-amber-800">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
+            <p className="text-sm text-amber-700 leading-relaxed">
+              Halaman ini membutuhkan konteks Mitra Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
+            </p>
+            <div className="pt-2">
+              <Button
+                variant="solid"
+                size="sm"
+                onClick={() => router.push("/dashboard/companies")}
+              >
+                Kembali ke Kelola Perusahaan
+              </Button>
+            </div>
+          </div>
+        </div>
+      </PermissionGate>
+    );
+  }
+
   return (
-    <PermissionGate canAccess={canRead}>
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/company/allocations">
+      <div className="space-y-6 animate-in fade-in duration-200">
 
       {/* Subpage Header */}
       <SubpageHeader

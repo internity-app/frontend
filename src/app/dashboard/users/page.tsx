@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
-import axios from "axios";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { userService } from "@/services";
 import { useAuth } from "@/context/AuthContext";
@@ -14,35 +13,15 @@ import Select from "@/components/ui/Select";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
-import Badge from "@/components/ui/Badge";
 import { toast } from "@/lib/toast";
 import UserDetailModal from "./_components/UserDetailModal";
 import { UsersTableComponent } from "./_components/UsersTableComponent";
 import { User, Role, PaginatedMeta } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
-import { usePagination, useModalState } from "@/hooks";
+import { usePagination } from "@/hooks";
 import { formatJoinedDate } from "@/lib/utils";
-import { 
-  Table, 
-  TableHeader, 
-  TableBody, 
-  TableRow, 
-  TableHead, 
-  TableCell, 
-  TablePagination 
-} from "@/components/ui/Table";
-import { 
-  Users, 
-  UserPlus, 
-  RefreshCw, 
-  Edit2, 
-  Trash2, 
-  Info,
-  ShieldAlert,
-  UserCheck,
-  Eye,
-  X
-} from "lucide-react";
+import { TablePagination} from "@/components/ui/Table";
+import { Users, UserPlus, ShieldAlert } from "lucide-react";
 
 function extractArrayData<T>(payload: unknown): T[] {
   if (!payload) return [];
@@ -248,38 +227,37 @@ export default function UsersPage() {
   };
 
   return (
-    <PermissionGate canAccess={canRead}>
-    <div className="space-y-6 animate-in fade-in duration-200">
-      
-      <AlertModal
-        isOpen={alertConfig.isOpen}
-        title={alertConfig.title}
-        message={alertConfig.message}
-        type={alertConfig.type}
-        showCancel={alertConfig.showCancel}
-        onConfirm={alertConfig.onConfirm}
-        onClose={closeAlert}
-      />
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard">
+      <div className="space-y-6">
+        <AlertModal
+          isOpen={alertConfig.isOpen}
+          title={alertConfig.title}
+          message={alertConfig.message}
+          type={alertConfig.type}
+          showCancel={alertConfig.showCancel}
+          onConfirm={alertConfig.onConfirm}
+          onClose={closeAlert}
+        />
 
-      {/* Header Halaman */}
-      <PageHeader
-        title="Manajemen Pengguna"
-        subtitle="Kelola kredensial akun pengguna sistem, sinkronisasi profil, serta alokasi wewenang operasional."
-        icon={Users}
-        action={
-          canCreate ? (
-            <Button
-              variant="solid"
-              size="md"
-              onClick={() => router.push("/dashboard/users/create")}
-              className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
-            >
-              <UserPlus size={14} />
-              New User
-            </Button>
-          ) : null
-        }
-      />
+        {/* Header Halaman */}
+        <PageHeader
+          title="Manajemen Pengguna"
+          subtitle="Kelola kredensial akun pengguna sistem, sinkronisasi profil, serta alokasi wewenang operasional."
+          icon={Users}
+          action={
+            <PermissionGate canAccess={canCreate}>
+              <Button
+                variant="solid"
+                size="md"
+                onClick={() => router.push("/dashboard/users/create")}
+                className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
+              >
+                <UserPlus size={14} />
+                Tambah Pengguna Baru
+              </Button>
+            </PermissionGate>
+          }
+        />
 
       {/* Grid Statistik Ringkas */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -320,161 +298,19 @@ export default function UsersPage() {
         </div>
       </div>
 
-      {/* Tabel Pengguna */}
+      {/* Card Table */}
       <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
-        {isUsersLoading && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[1px] transition-all">
-            <RefreshCw size={24} className="text-zinc-500 animate-spin" />
-          </div>
-        )}
-
-        <div className={`overflow-x-auto transition duration-250 ${isUsersLoading ? "blur-[1.5px]" : ""}`}>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="text-center w-12">No</TableHead>
-                <TableHead>Nama Pengguna</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead className="text-start w-40">Role / Peran</TableHead>
-                <TableHead className="text-center w-24">Status</TableHead>
-                <TableHead>Tgl Terdaftar</TableHead>
-                <TableHead className="text-right w-24">Aksi</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {usersList.length === 0 && !isUsersLoading ? (
-                <TableRow>
-                  <TableCell colSpan={7} className="py-20 text-center text-zinc-400 italic">
-                    <div className="flex flex-col items-center justify-center space-y-2">
-                      <Info size={28} className="text-zinc-300" />
-                      <span>Tidak ada pengguna ditemukan. Sesuaikan kriteria pencarian Anda.</span>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                usersList.map((u: User, index: number) => {
-                  const rowNumber = index + 1 + (pagination.current_page - 1) * pagination.per_page;
-                  
-                  return (
-                    <TableRow key={u.id}>
-                      <TableCell className="text-center w-12 font-mono font-medium text-zinc-400">
-                        {rowNumber}
-                      </TableCell>
-                      
-                      <TableCell className="font-semibold text-zinc-950">
-                        <div className="flex items-center gap-3">
-                          {u.avatar ? (
-                            <div className="h-9 w-9 rounded-full border border-zinc-200 overflow-hidden shadow-sm shrink-0">
-                              <img 
-                                src={u.avatar} 
-                                alt={u.full_name} 
-                                className="h-full w-full object-cover" 
-                              />
-                            </div>
-                          ) : (
-                            <div className="h-9 w-9 rounded-full bg-zinc-100 border border-zinc-200 text-zinc-700 flex items-center justify-center font-bold text-xs shadow-sm shrink-0 select-none">
-                              {getInitials(u.full_name)}
-                            </div>
-                          )}
-                          <div className="min-w-0">
-                            <span className="font-bold text-zinc-950 block truncate max-w-44" title={u.full_name}>
-                              {u.full_name}
-                            </span>
-                            <span className="text-xs text-zinc-400 block font-mono">
-                              @{u.username}
-                            </span>
-                          </div>
-                        </div>
-                      </TableCell>
-
-                      <TableCell className="font-mono text-zinc-900 text-sm">
-                        {u.email}
-                      </TableCell>
-
-                      <TableCell className="text-start w-40">
-                        <div className="flex flex-wrap gap-1">
-                          {u.roles && u.roles.length > 0 ? (
-                            u.roles.map((r: Role | string) => {
-                              const rName = typeof r === "string" ? r : r.name;
-                              const getRoleBadgeClasses = (name: string) => {
-                                const n = name.toLowerCase();
-                                if (n.includes("super admin")) return "bg-red-50 text-red-700 border-red-200";
-                                if (n.includes("perusahaan") || n.includes("lapangan") || n.includes("industri")) {
-                                  return "bg-emerald-50 text-emerald-700 border-emerald-200";
-                                }
-                                if (n.includes("siswa")) return "bg-violet-50 text-violet-700 border-violet-200";
-                                if (n.includes("orang tua") || n.includes("wali")) return "bg-amber-50 text-amber-700 border-amber-200";
-                                if (["kepala sekolah", "hubin", "kaprog", "wali kelas", "pembimbing"].some(s => n.includes(s))) {
-                                  return "bg-blue-50 text-blue-700 border-blue-200";
-                                }
-                                return "bg-zinc-50 text-zinc-700 border-zinc-200";
-                              };
-                              return (
-                                <span key={rName} className={`inline-flex items-center rounded border px-2 py-0.5 text-xs font-bold tracking-tight leading-none ${getRoleBadgeClasses(rName)}`}>
-                                  {rName}
-                                </span>
-                              );
-                            })
-                          ) : (
-                            <span className="text-xs text-zinc-400 italic font-medium">No role</span>
-                          )}
-                        </div>
-                      </TableCell>
-
-                      <TableCell className="text-center">
-                        {u.is_active ? (
-                          <Badge variant="success">Aktif</Badge>
-                        ) : (
-                          <Badge variant="neutral">Nonaktif</Badge>
-                        )}
-                      </TableCell>
-
-                      <TableCell className="font-mono text-zinc-500 text-sm">
-                        {formatJoinedDate(u.created_at)}
-                      </TableCell>
-
-                       <TableCell className="text-right w-24">
-                        <div className="flex justify-end items-center gap-2">
-                          <Button
-                            variant="outline"
-                            size="icon-sm"
-                            onClick={() => setSelectedUserDetail(u)}
-                            title="Detail User"
-                            aria-label={`Detail pengguna ${u.full_name}`}
-                          >
-                            <Eye size={13} />
-                          </Button>
-                          {canUpdate && (
-                            <Button
-                              variant="outline"
-                              size="icon-sm"
-                              onClick={() => handleEditUser(u)}
-                              title="Edit User"
-                              aria-label={`Edit pengguna ${u.full_name}`}
-                            >
-                              <Edit2 size={13} />
-                            </Button>
-                          )}
-                          {canDelete && (
-                            <Button
-                              variant="danger"
-                              size="icon-sm"
-                              onClick={() => handleDeleteUser(u)}
-                              title="Hapus User"
-                              aria-label={`Hapus pengguna ${u.full_name}`}
-                            >
-                              <Trash2 size={13} />
-                            </Button>
-                          )}
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })
-              )}
-            </TableBody>
-          </Table>
-        </div>
+        <UsersTableComponent
+          users={usersList}
+          isLoading={isUsersLoading}
+          canUpdate={canUpdate}
+          canDelete={canDelete}
+          currentPage={pagination.current_page}
+          perPage={pagination.per_page}
+          onEdit={handleEditUser}
+          onDelete={handleDeleteUser}
+          formatJoinedDate={formatJoinedDate}
+        />
 
         <TablePagination
           current_page={pagination.current_page}
@@ -482,7 +318,7 @@ export default function UsersPage() {
           total={pagination.total}
           per_page={pagination.per_page}
           dataCount={usersList.length}
-          onPageChange={(page) => setCurrentPage(page)}
+          onPageChange={setCurrentPage}
           onPerPageChange={setPerPage}
           isLoading={isUsersLoading}
         />

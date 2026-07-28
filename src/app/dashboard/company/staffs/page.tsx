@@ -5,22 +5,20 @@ import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { Users, Plus, Search, Building2 } from "lucide-react";
+import { Users, Plus, ShieldAlert } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import Select from "@/components/ui/Select";
 import { TablePagination } from "@/components/ui/Table";
 import Modal from "@/components/ui/Modal";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { companyService } from "@/services";
 import { StaffsTableComponent } from "./_components/StaffsTableComponent";
 import { usePagination } from "@/hooks/usePagination";
-import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
 
 export default function StaffListPage() {
-  const { user, hasPermission, hasRole, isLoading: authLoading } = useAuth();
+  const { user, hasPermission, hasRole, hasRoleType, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -38,9 +36,9 @@ export default function StaffListPage() {
   const [isDeleting, setIsDeleting] = useState(false);
   const isDeletingRef = useRef(false);
 
-  const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
+  const isSchoolManagement = hasRole("Super Admin") || hasRoleType("school");
   const userRec = (user as unknown) as Record<string, unknown> | null;
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan") || (!isSchoolManagement && !!userRec?.company_id);
+  const isCompanyUser = hasRoleType("company") || (!isSchoolManagement && !!userRec?.company_id);
 
   // Multi-tenant company_id determination:
   // If company user, read automatically from user profile
@@ -60,6 +58,7 @@ export default function StaffListPage() {
     setPaginationMeta,
   } = usePagination();
 
+  const canRead = hasRole("Super Admin") || hasPermission("company-staffs:read");
   const canCreate = hasRole("Super Admin") || hasPermission("company-staffs:create");
   const canUpdate = hasRole("Super Admin") || hasPermission("company-staffs:update");
   const canDelete = hasRole("Super Admin") || hasPermission("company-staffs:delete");
@@ -157,8 +156,33 @@ export default function StaffListPage() {
     }
   };
 
+  if (isSchoolManagement && !effectiveCompanyId) {
+    return (
+      <PermissionGate canAccess={canRead} redirectTo="/dashboard">
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+          <div className="space-y-1 flex-1">
+            <h3 className="text-base font-bold text-amber-800">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
+            <p className="text-sm text-amber-700 leading-relaxed">
+              Halaman ini membutuhkan konteks Mitra Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
+            </p>
+            <div className="pt-2">
+              <Button
+                variant="solid"
+                size="sm"
+                onClick={() => router.push("/dashboard/companies")}
+              >
+                Kembali ke Kelola Perusahaan
+              </Button>
+            </div>
+          </div>
+        </div>
+      </PermissionGate>
+    );
+  }
+
   return (
-    <PermissionGate canAccess={hasRole("Super Admin") || hasPermission("company-staffs:read")}>
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 w-full animate-in fade-in duration-200">
         <SubpageHeader
           title="Kelola Staf Pembimbing Perusahaan"
@@ -166,7 +190,7 @@ export default function StaffListPage() {
           backUrl="/dashboard/companies"
           icon={Users}
           action={
-            canCreate ? (
+            <PermissionGate canAccess={canCreate}>
               <Button
                 variant="solid"
                 size="sm"
@@ -181,7 +205,7 @@ export default function StaffListPage() {
                 <Plus size={14} />
                 Tambah Staf
               </Button>
-            ) : undefined
+            </PermissionGate>
           }
         />
 

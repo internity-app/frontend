@@ -12,9 +12,9 @@ import SearchInput from "@/components/ui/SearchInput";
 import PageHeader from "@/components/ui/PageHeader";
 import { Feedback } from "@/types";
 
-export default function FillIndustryFeedbackPage() {
+export default function FillIndustryFeedbackListPage() {
+  const { user, hasRole, hasRoleType, isLoading: authLoading } = useAuth();
   const router = useRouter();
-  const { hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
 
   useEffect(() => {
@@ -22,7 +22,7 @@ export default function FillIndustryFeedbackPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const canAccess = hasRole("Pembimbing Perusahaan") || hasRole("Mentor") || hasRole("Admin Perusahaan");
+  const canAccess = hasRoleType("Pembimbing Perusahaan") || hasRole("Super Admin");
 
   const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "success" as "success" | "info" | "error" });
 
@@ -74,7 +74,7 @@ export default function FillIndustryFeedbackPage() {
   }
 
   return (
-    <PermissionGate canAccess={canAccess}>
+    <PermissionGate canAccess={canAccess} redirectTo="/dashboard">
     <div className="space-y-6 animate-in fade-in duration-200 w-full">
       <PageHeader
         title="Isi Feedback Industri / DUDI"

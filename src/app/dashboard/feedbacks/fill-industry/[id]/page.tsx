@@ -8,7 +8,6 @@ import { useLayout } from "@/context/LayoutContext";
 import { feedbackService, placementService } from "@/services";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Button from "@/components/ui/Button";
-import Input from "@/components/ui/Input";
 import Textarea from "@/components/ui/Textarea";
 import Select from "@/components/ui/Select";
 import Badge from "@/components/ui/Badge";
@@ -20,7 +19,7 @@ export default function FillIndustryFeedbackDetailPage() {
   const router = useRouter();
   const params = useParams();
   const feedbackId = Number(params.id);
-  const { hasRole, isLoading: authLoading } = useAuth();
+  const { hasRole, hasRoleType, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
 
   useEffect(() => {
@@ -28,7 +27,7 @@ export default function FillIndustryFeedbackDetailPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const canAccess = hasRole("Pembimbing Perusahaan") || hasRole("Mentor") || hasRole("Admin Perusahaan");
+  const canAccess = hasRoleType("Pembimbing Perusahaan") || hasRole("Super Admin");
 
 
 

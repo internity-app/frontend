@@ -256,7 +256,7 @@ export default function RoleDetailPage() {
   const isLoading = isRolesLoading || isPermsLoading || isActiveLoading;
 
   return (
-    <PermissionGate canAccess={canRead}>
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard/rbac">
     <div className="space-y-6 animate-in fade-in duration-200">
 
       

@@ -221,7 +221,7 @@ export default function CreateRolePage() {
 
   
   return (
-    <PermissionGate canAccess={canRead}>
+    <PermissionGate canAccess={canCreate} redirectTo="/dashboard/rbac">
     <div className="space-y-6 animate-in fade-in duration-200">
 
       

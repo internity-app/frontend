@@ -5,6 +5,8 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { Shield, Edit2, Trash2 } from "lucide-react";
 
+import PermissionGate from "@/components/auth/PermissionGate";
+
 interface RbacTableComponentProps {
   roles: Role[];
   canUpdate: boolean;
@@ -47,16 +49,16 @@ export function RbacTableComponent({
             </TableCell>
             <TableCell className="text-right">
               <div className="flex justify-end gap-1">
-                {canUpdate && (
+                <PermissionGate canAccess={canUpdate}>
                   <Button variant="ghost" size="sm" onClick={() => onEdit(role)}>
                     <Edit2 className="w-4 h-4 text-blue-600" />
                   </Button>
-                )}
-                {canDelete && (
+                </PermissionGate>
+                <PermissionGate canAccess={canDelete}>
                   <Button variant="ghost" size="sm" onClick={() => onDelete(role.id)}>
                     <Trash2 className="w-4 h-4 text-red-600" />
                   </Button>
-                )}
+                </PermissionGate>
               </div>
             </TableCell>
           </TableRow>

@@ -202,7 +202,7 @@ export default function CreateCompanyQuestionnairePage() {
   if (authLoading) return null;
 
   return (
-    <PermissionGate canAccess={canCreate}>
+    <PermissionGate canAccess={canCreate} redirectTo="/dashboard/company/questionnaires">
     <div className="w-full space-y-6">
 
 

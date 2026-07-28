@@ -12,9 +12,9 @@ import SearchInput from "@/components/ui/SearchInput";
 import PageHeader from "@/components/ui/PageHeader";
 import { Feedback } from "@/types";
 
-export default function FillSupervisorFeedbackPage() {
+export default function FillSupervisorFeedbackListPage() {
+  const { user, hasRole, hasRoleType, isLoading: authLoading } = useAuth();
   const router = useRouter();
-  const { hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
 
   useEffect(() => {
@@ -22,7 +22,7 @@ export default function FillSupervisorFeedbackPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const canAccess = hasRole("Pembimbing Sekolah") || hasRole("Guru Pembimbing");
+  const canAccess = hasRole("Pembimbing Sekolah") || hasRole("Super Admin");
 
   const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "success" as "success" | "info" | "error" });
 
@@ -74,7 +74,7 @@ export default function FillSupervisorFeedbackPage() {
   }
 
   return (
-    <PermissionGate canAccess={canAccess}>
+    <PermissionGate canAccess={canAccess} redirectTo="/dashboard">
     <div className="space-y-6 animate-in fade-in duration-200 w-full">
       <PageHeader
         title="Isi Feedback Pembimbing Sekolah"

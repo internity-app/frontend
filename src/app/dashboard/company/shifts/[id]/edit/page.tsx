@@ -10,7 +10,7 @@ import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { ArrowLeft, Clock, Save, ShieldAlert } from "lucide-react";
+import { Clock, Save, ShieldAlert } from "lucide-react";
 import { CompanyBranch } from "@/types";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
@@ -24,7 +24,6 @@ export default function EditShiftPage() {
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
   const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
-  const isCompanyUser = hasRoleType("company");
 
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
@@ -211,14 +210,34 @@ export default function EditShiftPage() {
     );
   }
 
-  // 1. Guard for Company Users who are not linked to a company
-  
-
-  // 2. Guard for School Management users who access without company_id
-  
+  if (isSchoolManagement && !companyId) {
+    return (
+      <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/company/shifts">
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+          <div className="space-y-1 flex-1">
+            <h3 className="text-base font-bold text-amber-800">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
+            <p className="text-sm text-amber-700 leading-relaxed">
+              Halaman ini membutuhkan konteks Mitra Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
+            </p>
+            <div className="pt-2">
+              <Button
+                variant="solid"
+                size="sm"
+                onClick={() => router.push("/dashboard/companies")}
+              >
+                Kembali ke Kelola Perusahaan
+              </Button>
+            </div>
+          </div>
+        </div>
+      </PermissionGate>
+    );
+  }
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/company/shifts">
+      <div className="space-y-6 animate-in fade-in duration-200">
 
       {/* Subpage Header */}
       <SubpageHeader
@@ -373,6 +392,7 @@ export default function EditShiftPage() {
         </form>
       </div>
     </div>
+    </PermissionGate>
   );
 }
 

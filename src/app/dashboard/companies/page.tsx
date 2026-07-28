@@ -1,16 +1,15 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useRef } from "react";
-import axios from "axios";
+import React, { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import { getErrorMessage } from "@/lib/utils";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
+import { TablePagination } from "@/components/ui/Table";
 import Select from "@/components/ui/Select";
 import AlertModal from "@/components/ui/AlertModal";
 import Modal from "@/components/ui/Modal";
@@ -18,26 +17,10 @@ import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 import Badge from "@/components/ui/Badge";
 
-import { 
-  Building2, 
-  PlusCircle, 
-  RefreshCw, 
-  Edit2, 
-  Trash2, 
-  Info, 
-  Globe, 
-  Mail,
-  Users2,
-  BookmarkCheck,
-  Plus,
-  Eye,
-  X,
-  MapPin,
-  Calendar
-} from "lucide-react";
+import {  Building2,  PlusCircle,  Globe,  Users2, BookmarkCheck } from "lucide-react";
+import { CompaniesTableComponent } from "./_components/CompaniesTableComponent";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { companyService } from "@/services";
-import { CompaniesTableComponent } from "./_components/CompaniesTableComponent";
 import { Company, CompanyBranch, User, PaginatedMeta } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState } from "@/hooks";
@@ -47,12 +30,10 @@ export default function CompaniesPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
 
-  const initialPage = Number(searchParams.get("page")) || 1;
   const initialSearch = searchParams.get("search") ?? "";
   const initialStatus = searchParams.get("partnership_status") ?? "";
 
@@ -231,20 +212,6 @@ export default function CompaniesPage() {
     }
   };
 
-  const getStatusBadge = (status?: string) => {
-    const st = status || "Pending";
-    if (st === "Active") {
-      return "bg-emerald-100/60 text-emerald-800 border-emerald-200";
-    }
-    if (st === "Pending") {
-      return "bg-amber-100/60 text-amber-800 border-amber-200";
-    }
-    if (st === "Expired") {
-      return "bg-red-100/60 text-red-800 border-red-200";
-    }
-    return "bg-zinc-100 text-zinc-500 border-zinc-200";
-  };
-
   const getStatusLabel = (status?: string) => {
     const st = status || "Pending";
     if (st === "Active") return "Perusahaan Aktif";
@@ -256,116 +223,94 @@ export default function CompaniesPage() {
   const activeCompaniesCount = companiesList.filter((c: Company) => c.partnership_status === "Active").length;
 
   return (
-    <PermissionGate canAccess={canRead}>
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard">
+      <div className="space-y-6">
 
-      <AlertModal
-        isOpen={alertConfig.isOpen}
-        title={alertConfig.title}
-        message={alertConfig.message}
-        type={alertConfig.type}
-        showCancel={alertConfig.showCancel}
-        onConfirm={alertConfig.onConfirm}
-        onClose={closeAlert}
-      />
+        <AlertModal
+          isOpen={alertConfig.isOpen}
+          title={alertConfig.title}
+          message={alertConfig.message}
+          type={alertConfig.type}
+          showCancel={alertConfig.showCancel}
+          onConfirm={alertConfig.onConfirm}
+          onClose={closeAlert}
+        />
 
-      {/* Modal Quick Update Kuota */}
-      <Modal
-        isOpen={quotaModal.isOpen}
-        onClose={() => setQuotaModal({ isOpen: false, company: null, quota: 0 })}
-        title="Update Kuota Penerimaan"
-        size="md"
-      >
-        <div className="space-y-1.5 pb-2 text-sm text-zinc-500">
-          Atur kapasitas kuota penempatan siswa PKL untuk <span className="font-semibold text-zinc-800">{quotaModal.company?.name}</span>.
-        </div>
-
-        <form onSubmit={handleSaveQuota} className="space-y-4 pt-2">
-          <div className="space-y-1.5">
-            <label className="text-sm font-bold text-zinc-950">Kuota Penerimaan Siswa</label>
+        {/* Modal Quick Update Kuota */}
+        <Modal
+          isOpen={quotaModal.isOpen}
+          onClose={() => setQuotaModal({ isOpen: false, company: null, quota: 0 })}
+          title="Update Kuota Penerimaan"
+          size="md"
+        >
+          <div className="space-y-1.5 pb-2 text-sm text-zinc-500">
+            Atur kapasitas kuota penempatan siswa PKL untuk <span className="font-semibold text-zinc-800">{quotaModal.company?.name}</span>.
+          </div>
+          <form onSubmit={handleSaveQuota} className="space-y-4">
+            <Input
+              label="Kapasitas Kuota Siswa"
+              type="number"
+              min={0}
+              required
+              value={quotaModal.quota}
+              onChange={(e) => setQuotaModal(prev => ({ ...prev, quota: parseInt(e.target.value) || 0 }))}
+              placeholder="Jumlah maksimal siswa"
+            />
             <div className="flex items-center gap-2">
+              {[5, 10, 25].map(val => (
+                <Button
+                  key={val}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setQuotaModal(prev => ({ ...prev, quota: prev.quota + val }))}
+                >
+                  +{val} Kuota
+                </Button>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-100">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => setQuotaModal(prev => ({ ...prev, quota: Math.max(0, prev.quota - 1) }))}
+                onClick={() => setQuotaModal({ isOpen: false, company: null, quota: 0 })}
+                disabled={isSubmittingQuota}
               >
-                -
+                Batal
               </Button>
-              <Input
-                type="number"
-                min={0}
-                value={quotaModal.quota}
-                onChange={(e) => setQuotaModal(prev => ({ ...prev, quota: Math.max(0, parseInt(e.target.value) || 0) }))}
-                className="text-center font-bold flex-1"
-              />
               <Button
-                type="button"
-                variant="outline"
+                type="submit"
+                variant="solid"
                 size="sm"
-                onClick={() => setQuotaModal(prev => ({ ...prev, quota: prev.quota + 1 }))}
+                disabled={isSubmittingQuota}
               >
-                +
+                {isSubmittingQuota ? "Menyimpan..." : "Simpan Kuota"}
               </Button>
             </div>
-          </div>
+          </form>
+        </Modal>
 
-          {/* Quick increment buttons */}
-          <div className="flex gap-2">
-            {[5, 10, 25].map(val => (
+        {/* Header Halaman */}
+        <PageHeader
+          title="Kelola Perusahaan (DUDI)"
+          subtitle="Daftarkan profil induk industri/instansi, kuota penerimaan siswa, serta kelola status hubungan kemitraan aktif."
+          icon={Building2}
+          action={
+            <PermissionGate canAccess={canCreate}>
               <Button
-                key={val}
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setQuotaModal(prev => ({ ...prev, quota: prev.quota + val }))}
+                variant="solid"
+                size="md"
+                onClick={() => router.push("/dashboard/companies/create")}
+                className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
               >
-                +{val} Kuota
+                <PlusCircle size={14} />
+                Registrasi Mitra Perusahaan
               </Button>
-            ))}
-          </div>
-
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-100">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setQuotaModal({ isOpen: false, company: null, quota: 0 })}
-              disabled={isSubmittingQuota}
-            >
-              Batal
-            </Button>
-            <Button
-              type="submit"
-              variant="solid"
-              size="sm"
-              disabled={isSubmittingQuota}
-            >
-              {isSubmittingQuota ? "Menyimpan..." : "Simpan Kuota"}
-            </Button>
-          </div>
-        </form>
-      </Modal>
-
-      {/* Header Halaman */}
-      <PageHeader
-        title="Kelola Perusahaan (DUDI)"
-        subtitle="Daftarkan profil induk industri/instansi, kuota penerimaan siswa, serta kelola status hubungan kemitraan aktif."
-        icon={Building2}
-        action={
-          canCreate ? (
-            <Button
-              variant="solid"
-              size="md"
-              onClick={() => router.push("/dashboard/companies/create")}
-              className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
-            >
-              <PlusCircle size={14} />
-              Registrasi Mitra Perusahaan
-            </Button>
-          ) : null
-        }
-      />
+            </PermissionGate>
+          }
+        />
 
       {/* Metrik Statistik */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -412,196 +357,29 @@ export default function CompaniesPage() {
         </div>
       </div>
 
-      {/* Tabel Data */}
+      {/* Tabel Data Card */}
       <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
-        {isCompaniesLoading && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[1px] transition-all">
-            <RefreshCw size={24} className="text-zinc-500 animate-spin" />
-          </div>
-        )}
-
-        <div className={`overflow-x-auto transition duration-250 ${isCompaniesLoading ? "blur-[1.5px]" : ""}`}>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="text-center w-12">No</TableHead>
-                <TableHead>Nama Perusahaan</TableHead>
-                {isSchoolManagement && (
-                  <TableHead className="text-center w-90">Kelola Operasional</TableHead>
-                )}
-                <TableHead>Email Kantor</TableHead>
-                <TableHead>Website</TableHead>
-                <TableHead className="text-center">Kuota Siswa</TableHead>
-                <TableHead className="text-center w-36">Status Kemitraan</TableHead>
-                <TableHead className="text-right w-32">Aksi</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {companiesList.length === 0 && !isCompaniesLoading ? (
-                <TableRow>
-                  <TableCell colSpan={isSchoolManagement ? 8 : 7} className="py-20 text-center text-zinc-400 italic">
-                    <div className="flex flex-col items-center justify-center space-y-2">
-                      <Info size={28} className="text-zinc-300" />
-                      <span>Tidak ada data mitra industri ditemukan. Sesuaikan kriteria pencarian Anda.</span>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                companiesList.map((c: Company, index: number) => {
-                  const rowNumber = index + 1 + (pagination.current_page - 1) * pagination.per_page;
-                  
-                  return (
-                    <TableRow key={c.id}>
-                      <TableCell className="text-center w-12 font-mono font-medium text-zinc-400">
-                        {rowNumber}
-                      </TableCell>
-                      
-                      <TableCell className="font-bold text-zinc-950">
-                        {c.name}
-                      </TableCell>
-
-                      {isSchoolManagement && (
-                        <TableCell className="text-center">
-                          <div className="flex justify-center items-center gap-1">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => router.push(`/dashboard/company/branches?company_id=${c.id}`)}
-                              title="Kelola Cabang & Geofence"
-                            >
-                              <MapPin size={13} className="text-zinc-400 shrink-0" />
-                              Cabang
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => router.push(`/dashboard/company/shifts?company_id=${c.id}`)}
-                              title="Pengaturan Shift Kerja"
-                            >
-                              <Calendar size={13} className="text-zinc-400 shrink-0" />
-                              Shift
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => router.push(`/dashboard/company/staffs?company_id=${c.id}`)}
-                              title="Kelola Staf & Pembimbing"
-                            >
-                              <Users2 size={13} className="text-zinc-400 shrink-0" />
-                              Staf
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => router.push(`/dashboard/company/schedules?company_id=${c.id}`)}
-                              title="Kalender & Libur Cabang"
-                            >
-                              <Calendar size={13} className="text-zinc-400 shrink-0" />
-                              Kalender
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => router.push(`/dashboard/company/allocations?company_id=${c.id}`)}
-                              title="Alokasi Siswa"
-                            >
-                              <BookmarkCheck size={13} className="text-zinc-400 shrink-0" />
-                              Alokasi
-                            </Button>
-                          </div>
-                        </TableCell>
-                      )}
-
-                      <TableCell className="font-mono text-sm text-zinc-900">
-                        {c.email ? (
-                          <a href={`mailto:${c.email}`} className="flex items-center gap-1 hover:text-zinc-700 transition">
-                            <Mail size={12} className="text-zinc-400" />
-                            {c.email}
-                          </a>
-                        ) : (
-                          <span className="text-zinc-400 italic">Tidak ada</span>
-                        )}
-                      </TableCell>
-
-                      <TableCell className="text-sm">
-                        {c.website ? (
-                          <a 
-                            href={c.website.startsWith("http") ? c.website : `https://${c.website}`} 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-medium text-zinc-700 hover:text-zinc-950 transition underline"
-                          >
-                            <Globe size={12} className="text-zinc-400" />
-                            Kunjungi Situs
-                          </a>
-                        ) : (
-                          <span className="text-zinc-400 italic">Tidak ada</span>
-                        )}
-                      </TableCell>
-
-                      <TableCell className="text-center font-bold text-zinc-900">
-                        {c.student_quota} Siswa
-                      </TableCell>
-
-                      <TableCell className="text-center w-36">
-                        {c.partnership_status === "Active" ? (
-                          <Badge variant="success">{getStatusLabel(c.partnership_status)}</Badge>
-                        ) : c.partnership_status === "Pending" ? (
-                          <Badge variant="warning">{getStatusLabel(c.partnership_status)}</Badge>
-                        ) : (
-                          <Badge variant="neutral">{getStatusLabel(c.partnership_status)}</Badge>
-                        )}
-                      </TableCell>
-
-                      <TableCell className="text-right w-32">
-                        <div className="flex justify-end items-center gap-2">
-                          <Button
-                            variant="outline"
-                            size="icon-sm"
-                            onClick={() => setSelectedCompanyDetail(c)}
-                            title="Detail Mitra"
-                          >
-                            <Eye size={13} />
-                          </Button>
-                          {canUpdate && (
-                            <>
-                              <Button
-                                variant="outline"
-                                size="icon-sm"
-                                onClick={() => handleManageQuota(c)}
-                                title="Atur Kuota"
-                              >
-                                <Plus size={13} />
-                              </Button>
-                              <Button
-                                variant="outline"
-                                size="icon-sm"
-                                onClick={() => handleEditCompany(c.id)}
-                                title="Edit Mitra"
-                              >
-                                <Edit2 size={13} />
-                              </Button>
-                            </>
-                          )}
-                          {canDelete && (
-                            <Button
-                              variant="danger"
-                              size="icon-sm"
-                              onClick={() => handleDeleteCompany(c)}
-                              title="Hapus Perusahaan"
-                            >
-                              <Trash2 size={13} />
-                            </Button>
-                          )}
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })
-              )}
-            </TableBody>
-          </Table>
-        </div>
+        <CompaniesTableComponent
+          companies={companiesList}
+          isLoading={isCompaniesLoading}
+          canUpdate={canUpdate}
+          canDelete={canDelete}
+          isSchoolManagement={isSchoolManagement}
+          currentPage={pagination.current_page}
+          perPage={pagination.per_page}
+          onEdit={(company) => router.push(`/dashboard/companies/${company.id}/edit`)}
+          onDelete={handleDeleteCompany}
+          onDetail={(company) => setSelectedCompanyDetail(company)}
+          onManageBranches={(company) => router.push(`/dashboard/company/branches?company_id=${company.id}`)}
+          onManageStaffs={(company) => router.push(`/dashboard/company/staffs?company_id=${company.id}`)}
+          onManageAllocations={(company) => router.push(`/dashboard/company/allocations?company_id=${company.id}`)}
+          onManageQuota={handleManageQuota}
+          getCompanyStatusBadge={(status) => (
+            <Badge variant={status === "Active" ? "success" : status === "Pending" ? "warning" : "neutral"}>
+              {status || "Aktif"}
+            </Badge>
+          )}
+        />
 
         <TablePagination
           current_page={pagination.current_page}
@@ -609,7 +387,7 @@ export default function CompaniesPage() {
           total={pagination.total}
           per_page={pagination.per_page}
           dataCount={companiesList.length}
-          onPageChange={(page) => setCurrentPage(page)}
+          onPageChange={setCurrentPage}
           onPerPageChange={setPerPage}
           isLoading={isCompaniesLoading}
         />

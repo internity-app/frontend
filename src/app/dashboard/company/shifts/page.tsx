@@ -7,11 +7,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
+import { TablePagination } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Select from "@/components/ui/Select";
 import AlertModal from "@/components/ui/AlertModal";
 import Modal from "@/components/ui/Modal";
+import { ShiftsTableComponent } from "./_components/ShiftsTableComponent";
 import SearchInput from "@/components/ui/SearchInput";
 import { companyService } from "@/services";
 import { WorkSchedule, CompanyBranch, PaginatedMeta } from "@/types";
@@ -19,21 +20,8 @@ import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState } from "@/hooks";
 import { toast } from "@/lib/toast";
 
-
-import { 
-  Calendar, 
-  PlusCircle, 
-  Edit2, 
-  Trash2, 
-  ShieldAlert,
-  ArrowLeft,
-  Info, 
-  Clock,
-  Building,
-  Check,
-  Eye,
-  X
-} from "lucide-react";
+import PermissionGate from "@/components/auth/PermissionGate";
+import { PlusCircle, ArrowLeft, Clock, ShieldAlert } from "lucide-react";
 
 export default function CompanyShiftsPage() {
   const { hasPermission, hasRole, hasRoleType ,user, isLoading: authLoading } = useAuth();
@@ -267,61 +255,85 @@ export default function CompanyShiftsPage() {
 
 
 
-  // 2. Guard for School Management users who access without company_id
+  if (isSchoolManagement && !companyId) {
+    return (
+      <PermissionGate canAccess={canRead} redirectTo="/dashboard">
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+          <div className="space-y-1 flex-1">
+            <h3 className="text-base font-bold text-amber-800">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
+            <p className="text-sm text-amber-700 leading-relaxed">
+              Halaman ini membutuhkan konteks Mitra Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
+            </p>
+            <div className="pt-2">
+              <Button
+                variant="solid"
+                size="sm"
+                onClick={() => router.push("/dashboard/companies")}
+              >
+                Kembali ke Kelola Perusahaan
+              </Button>
+            </div>
+          </div>
+        </div>
+      </PermissionGate>
+    );
+  }
   
 
   
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
-      
-      {/* Back button for School Management */}
-      {isSchoolManagement && (
-        <div>
-          <Button variant="ghost" size="sm" onClick={() => router.push("/dashboard/companies")} className="inline-flex items-center gap-1">
-            <ArrowLeft size={16} />
-            Kembali ke Kelola Perusahaan
-          </Button>
-        </div>
-      )}
-
-      {/* Warning if no branches */}
-      {branches.length === 0 && !isBranchesLoading && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-800 text-sm font-semibold">
-          Belum ada kantor cabang terdaftar untuk perusahaan ini. Anda harus mendaftarkan kantor cabang terlebih dahulu sebelum dapat mengkonfigurasi shift kerja.
-        </div>
-      )}
-
-      <AlertModal
-        isOpen={alertConfig.isOpen}
-        onClose={closeAlert}
-        title={alertConfig.title}
-        message={alertConfig.message}
-        type={alertConfig.type}
-        showCancel={alertConfig.showCancel}
-        confirmText={alertConfig.confirmText}
-        cancelText={alertConfig.cancelText}
-        onConfirm={alertConfig.onConfirm}
-      />
-
-      <PageHeader
-        title="Pengaturan Shift Kerja"
-        subtitle="Atur jam kerja harian, toleransi batas keterlambatan, serta aturan hari kerja operasional untuk siswa magang."
-        icon={Clock}
-        action={
-          canCreate ? (
-            <Button
-              variant="solid"
-              size="md"
-              onClick={() => router.push(isSchoolManagement ? `/dashboard/company/shifts/create?company_id=${companyId}` : "/dashboard/company/shifts/create")}
-              className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
-            >
-              <PlusCircle size={14} />
-              Tambah Shift Baru
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard">
+      <div className="space-y-6">
+        
+        {/* Back button for School Management */}
+        {isSchoolManagement && (
+          <div>
+            <Button variant="ghost" size="sm" onClick={() => router.push("/dashboard/companies")} className="inline-flex items-center gap-1">
+              <ArrowLeft size={16} />
+              Kembali ke Kelola Perusahaan
             </Button>
-          ) : null
-        }
-      />
+          </div>
+        )}
+
+        {/* Warning if no branches */}
+        {branches.length === 0 && !isBranchesLoading && (
+          <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-800 text-sm font-semibold">
+            Belum ada kantor cabang terdaftar untuk perusahaan ini. Anda harus mendaftarkan kantor cabang terlebih dahulu sebelum dapat mengkonfigurasi shift kerja.
+          </div>
+        )}
+
+        <AlertModal
+          isOpen={alertConfig.isOpen}
+          onClose={closeAlert}
+          title={alertConfig.title}
+          message={alertConfig.message}
+          type={alertConfig.type}
+          showCancel={alertConfig.showCancel}
+          confirmText={alertConfig.confirmText}
+          cancelText={alertConfig.cancelText}
+          onConfirm={alertConfig.onConfirm}
+        />
+
+        <PageHeader
+          title="Pengaturan Shift Kerja"
+          subtitle="Atur jam kerja harian, toleransi batas keterlambatan, serta aturan hari kerja operasional untuk siswa magang."
+          icon={Clock}
+          action={
+            <PermissionGate canAccess={canCreate}>
+              <Button
+                variant="solid"
+                size="md"
+                onClick={() => router.push(isSchoolManagement ? `/dashboard/company/shifts/create?company_id=${companyId}` : "/dashboard/company/shifts/create")}
+                className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
+              >
+                <PlusCircle size={14} />
+                Tambah Shift Baru
+              </Button>
+            </PermissionGate>
+          }
+        />
 
       {/* SEARCH / FILTER CARD */}
       <div className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
@@ -355,102 +367,31 @@ export default function CompanyShiftsPage() {
         </div>
       </div>
 
-      {/* DATA TABLE CARD */}
-      <div className="rounded-lg border border-zinc-200 bg-white overflow-hidden shadow-sm">
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Nama Shift</TableHead>
-                <TableHead>Kantor Cabang</TableHead>
-                <TableHead>Batas Check-in</TableHead>
-                <TableHead>Batas Check-out</TableHead>
-                <TableHead>Toleransi Telat</TableHead>
-                <TableHead>Hari Kerja</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="w-28 text-center">Aksi</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {shiftsList && shiftsList.length > 0 ? (
-                shiftsList.map((shift: WorkSchedule) => (
-                  <TableRow key={shift.id}>
-                    <TableCell className="font-bold text-zinc-950">{shift.name}</TableCell>
-                    <TableCell className="text-zinc-700">{getBranchName(shift.company_branch_id)}</TableCell>
-                    <TableCell className="font-mono text-zinc-600 text-sm">
-                      {formatTime(shift.check_in_start)} s/d {formatTime(shift.check_in_end)}
-                    </TableCell>
-                    <TableCell className="font-mono text-zinc-600 text-sm">
-                      {formatTime(shift.check_out_start)} s/d {formatTime(shift.check_out_end)}
-                    </TableCell>
-                    <TableCell className="font-mono text-amber-700 font-bold text-sm">
-                      {formatTime(shift.late_after)}
-                    </TableCell>
-                    <TableCell className="text-zinc-600 text-sm">{getActiveDaysLabel(shift)}</TableCell>
-                    <TableCell>
-                      {shift.is_active ? (
-                        <Badge variant="success">Aktif</Badge>
-                      ) : (
-                        <Badge variant="neutral">Non-aktif</Badge>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center justify-center gap-1">
-                        <Button
-                          variant="outline"
-                          size="icon-sm"
-                          onClick={() => setSelectedShiftDetail(shift)}
-                          title="Detail Shift"
-                        >
-                          <Eye size={14} />
-                        </Button>
-                        {canUpdate && (
-                          <Button
-                            variant="outline"
-                            size="icon-sm"
-                            onClick={() => handleEditShift(shift.id)}
-                            title="Edit Shift Kerja"
-                          >
-                            <Edit2 size={14} />
-                          </Button>
-                        )}
-                        {canDelete && (
-                          <Button
-                            variant="danger"
-                            size="icon-sm"
-                            onClick={() => handleDeleteShift(shift)}
-                            title="Hapus Shift Kerja"
-                          >
-                            <Trash2 size={14} />
-                          </Button>
-                        )}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={8} className="text-center py-10 text-zinc-400">
-                    Belum ada data shift kerja dikonfigurasi.
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
+      {/* CARD TABEL SHIFT */}
+      <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
+        <ShiftsTableComponent
+          shifts={shiftsList}
+          isLoading={isShiftsLoading}
+          canUpdate={canUpdate}
+          canDelete={canDelete}
+          onEdit={handleEditShift}
+          onDelete={handleDeleteShift}
+          onDetail={setSelectedShiftDetail}
+          getBranchName={getBranchName}
+          getActiveDaysLabel={getActiveDaysLabel}
+          formatTime={formatTime}
+        />
 
-        {/* Server-side Pagination integration */}
-        {shiftsList && shiftsList.length > 0 && (
-          <TablePagination
-            current_page={currentPage}
-            last_page={pagination.last_page || 1}
-            total={pagination.total || shiftsList.length}
-            per_page={perPage}
-            dataCount={shiftsList.length}
-            onPageChange={setCurrentPage}
-            onPerPageChange={setPerPage}
-          />
-        )}
+        <TablePagination
+          current_page={currentPage}
+          last_page={pagination.last_page || 1}
+          total={pagination.total || shiftsList.length}
+          per_page={perPage}
+          dataCount={shiftsList.length}
+          onPageChange={setCurrentPage}
+          onPerPageChange={setPerPage}
+          isLoading={isShiftsLoading}
+        />
       </div>
 
       {selectedShiftDetail && (
@@ -526,5 +467,6 @@ export default function CompanyShiftsPage() {
       )}
 
     </div>
+    </PermissionGate>
   );
 }

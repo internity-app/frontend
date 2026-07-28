@@ -136,37 +136,37 @@ export default function RbacPage() {
   };
 
   return (
-    <PermissionGate canAccess={canRead}>
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard">
+      <div className="space-y-6">
 
-      <AlertModal
-        isOpen={alertConfig.isOpen}
-        title={alertConfig.title}
-        message={alertConfig.message}
-        type={alertConfig.type}
-        showCancel={alertConfig.showCancel}
-        onConfirm={alertConfig.onConfirm}
-        onClose={closeAlert}
-      />
-      {/* Header Halaman */}
-      <PageHeader
-        title="Peran Pengguna & Otorisasi"
-        subtitle="Kelola peran pengguna dan atur hak perizinan modul otorisasi permissions sistem."
-        icon={Shield}
-        action={
-          canCreate ? (
-            <Button
-              variant="solid"
-              size="md"
-              onClick={() => router.push("/dashboard/rbac/create")}
-              className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
-            >
-              <Plus size={14} />
-              Create Role
-            </Button>
-          ) : null
-        }
-      />
+        <AlertModal
+          isOpen={alertConfig.isOpen}
+          title={alertConfig.title}
+          message={alertConfig.message}
+          type={alertConfig.type}
+          showCancel={alertConfig.showCancel}
+          onConfirm={alertConfig.onConfirm}
+          onClose={closeAlert}
+        />
+        {/* Header Halaman */}
+        <PageHeader
+          title="Peran Pengguna & Otorisasi"
+          subtitle="Kelola peran pengguna dan atur hak perizinan modul otorisasi permissions sistem."
+          icon={Shield}
+          action={
+            <PermissionGate canAccess={canCreate}>
+              <Button
+                variant="solid"
+                size="md"
+                onClick={() => router.push("/dashboard/rbac/create")}
+                className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
+              >
+                <Plus size={14} />
+                Tambah Peran Baru
+              </Button>
+            </PermissionGate>
+          }
+        />
 
       {/* Stat Widgets */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

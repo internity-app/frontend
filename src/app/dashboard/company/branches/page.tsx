@@ -16,27 +16,12 @@ import { ArrowLeft } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
 import { BranchesTableComponent } from "./_components/BranchesTableComponent";
-import { CompanyBranch, Company, PaginatedMeta } from "@/types";
+import { CompanyBranch, PaginatedMeta } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState } from "@/hooks";
 
-import { 
-  Table, 
-  TableHeader, 
-  TableBody, 
-  TableRow, 
-  TableHead, 
-  TableCell, 
-  TablePagination 
-} from "@/components/ui/Table";
-import { 
-  Building2, 
-  PlusCircle, 
-  Edit2, 
-  Trash2, 
-  Eye,
-  MapPin
-} from "lucide-react";
+import { TablePagination } from "@/components/ui/Table";
+import { Building2, PlusCircle, MapPin, ShieldAlert } from "lucide-react";
 
 export default function CompanyBranchesPage() {
   const { hasPermission, hasRole, hasRoleType ,user, isLoading: authLoading } = useAuth();
@@ -45,7 +30,6 @@ export default function CompanyBranchesPage() {
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
   const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
-  const isCompanyUser = hasRoleType("company");
 
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
@@ -181,55 +165,79 @@ export default function CompanyBranchesPage() {
     }
   };
 
-  return (
-    <PermissionGate canAccess={canRead}>
-    <div className="space-y-6 animate-in fade-in duration-200">
-      
-      {/* Back button for School Management */}
-      {isSchoolManagement && (
-        <div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => router.push("/dashboard/companies")}
-          >
-            <ArrowLeft size={16} />
-            Kembali ke Kelola Perusahaan
-          </Button>
+  if (isSchoolManagement && !companyId) {
+    return (
+      <PermissionGate canAccess={canRead} redirectTo="/dashboard">
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+          <div className="space-y-1 flex-1">
+            <h3 className="text-base font-bold text-amber-800">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
+            <p className="text-sm text-amber-700 leading-relaxed">
+              Halaman ini membutuhkan konteks Mitra Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
+            </p>
+            <div className="pt-2">
+              <Button
+                variant="solid"
+                size="sm"
+                onClick={() => router.push("/dashboard/companies")}
+              >
+                Kembali ke Kelola Perusahaan
+              </Button>
+            </div>
+          </div>
         </div>
-      )}
+      </PermissionGate>
+    );
+  }
 
-      <AlertModal
-        isOpen={alertConfig.isOpen}
-        onClose={closeAlert}
-        title={alertConfig.title}
-        message={alertConfig.message}
-        type={alertConfig.type}
-        showCancel={alertConfig.showCancel}
-        confirmText={alertConfig.confirmText}
-        cancelText={alertConfig.cancelText}
-        onConfirm={alertConfig.onConfirm}
-      />
-
-      {/* Header Halaman */}
-      <PageHeader
-        title="Daftar Cabang & Geofence"
-        subtitle="Kelola data alamat operasional kantor cabang mitra industri beserta area radius koordinat (geofencing) presensi siswa."
-        icon={Building2}
-        action={
-          canCreate ? (
+  return (
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard">
+      <div className="space-y-6">
+        {isSchoolManagement && (
+          <div className="flex items-center gap-2 mb-2">
             <Button
-              variant="solid"
-              size="md"
-              onClick={() => router.push(isSchoolManagement ? `/dashboard/company/branches/create?company_id=${companyId}` : "/dashboard/company/branches/create")}
-              className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
+              variant="outline"
+              size="sm"
+              onClick={() => router.push("/dashboard/companies")}
+              className="flex items-center gap-1.5"
             >
-              <PlusCircle size={14} />
-              Tambah Kantor Cabang
+              <ArrowLeft size={14} />
+              Kembali ke Daftar Perusahaan
             </Button>
-          ) : null
-        }
-      />
+          </div>
+        )}
+
+        <AlertModal
+          isOpen={alertConfig.isOpen}
+          onClose={closeAlert}
+          title={alertConfig.title}
+          message={alertConfig.message}
+          type={alertConfig.type}
+          showCancel={alertConfig.showCancel}
+          confirmText={alertConfig.confirmText}
+          cancelText={alertConfig.cancelText}
+          onConfirm={alertConfig.onConfirm}
+        />
+
+        {/* Header Halaman */}
+        <PageHeader
+          title="Daftar Cabang & Geofence"
+          subtitle="Kelola data alamat operasional kantor cabang mitra industri beserta area radius koordinat (geofencing) presensi siswa."
+          icon={Building2}
+          action={
+            <PermissionGate canAccess={canCreate}>
+              <Button
+                variant="solid"
+                size="md"
+                onClick={() => router.push(isSchoolManagement ? `/dashboard/company/branches/create?company_id=${companyId}` : "/dashboard/company/branches/create")}
+                className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
+              >
+                <PlusCircle size={14} />
+                Tambah Kantor Cabang
+              </Button>
+            </PermissionGate>
+          }
+        />
 
       {/* SEARCH / FILTER CARD */}
       <div className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
@@ -245,95 +253,28 @@ export default function CompanyBranchesPage() {
       </div>
 
       {/* DATA TABLE CARD */}
-      <div className="rounded-lg border border-zinc-200 bg-white overflow-hidden shadow-sm">
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Nama Cabang</TableHead>
-                <TableHead>Alamat</TableHead>
-                <TableHead>Koordinat GPS</TableHead>
-                <TableHead>Radius Absensi</TableHead>
-                <TableHead>Kebijakan Libur</TableHead>
-                <TableHead className="w-28 text-center">Aksi</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {branchesList && branchesList.length > 0 ? (
-                branchesList.map((branch: CompanyBranch) => (
-                  <TableRow key={branch.id}>
-                    <TableCell className="font-bold text-zinc-950">{branch.name}</TableCell>
-                    <TableCell className="max-w-xs truncate text-zinc-600" title={branch.address}>
-                      {branch.address || "-"}
-                    </TableCell>
-                    <TableCell className="font-mono text-zinc-600">
-                      {branch.latitude && branch.longitude 
-                        ? `${Number(branch.latitude).toFixed(6)}, ${Number(branch.longitude).toFixed(6)}` 
-                        : "-"}
-                    </TableCell>
-                    <TableCell className="text-zinc-700">
-                      {branch.geofence_radius ? `${branch.geofence_radius} meter` : "-"}
-                    </TableCell>
-                    <TableCell className="text-zinc-700">
-                      {getHolidayPolicyLabel(branch.holiday_policy)}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center justify-center gap-1">
-                        <Button
-                          variant="outline"
-                          size="icon-sm"
-                          onClick={() => setSelectedBranchDetail(branch)}
-                          title="Detail Kantor & Geofence"
-                        >
-                          <Eye size={14} />
-                        </Button>
-                        {canUpdate && (
-                          <Button
-                            variant="outline"
-                            size="icon-sm"
-                            onClick={() => handleEditBranch(branch.id)}
-                            title="Edit Kantor Cabang"
-                          >
-                            <Edit2 size={14} />
-                          </Button>
-                        )}
-                        {canDelete && (
-                          <Button
-                            variant="danger"
-                            size="icon-sm"
-                            onClick={() => handleDeleteBranch(branch)}
-                            title="Hapus Kantor Cabang"
-                          >
-                            <Trash2 size={14} />
-                          </Button>
-                        )}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center py-10 text-zinc-400">
-                    Belum ada data kantor cabang terdaftar.
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
+      <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
+        <BranchesTableComponent
+          branches={branchesList}
+          isLoading={isBranchesLoading}
+          canUpdate={canUpdate}
+          canDelete={canDelete}
+          onEdit={handleEditBranch}
+          onDelete={handleDeleteBranch}
+          onDetail={setSelectedBranchDetail}
+          getHolidayPolicyLabel={getHolidayPolicyLabel}
+        />
 
-        {/* Server-side Pagination integration */}
-        {branchesList && branchesList.length > 0 && (
-          <TablePagination
-            current_page={currentPage}
-            last_page={pagination.last_page || 1}
-            total={pagination.total || branchesList.length}
-            per_page={perPage}
-            dataCount={branchesList.length}
-            onPageChange={setCurrentPage}
-            onPerPageChange={setPerPage}
-          />
-        )}
+        <TablePagination
+          current_page={currentPage}
+          last_page={pagination.last_page || 1}
+          total={pagination.total || branchesList.length}
+          per_page={perPage}
+          dataCount={branchesList.length}
+          onPageChange={setCurrentPage}
+          onPerPageChange={setPerPage}
+          isLoading={isBranchesLoading}
+        />
       </div>
 
       {/* DETAIL MODAL POPUP */}

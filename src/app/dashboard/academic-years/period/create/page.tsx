@@ -11,7 +11,7 @@ import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Checkbox from "@/components/ui/Checkbox";
-import { Save, RefreshCw, Clock } from "lucide-react";
+import { Save, Clock } from "lucide-react";
 import { AcademicYear } from "@/types";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
@@ -20,7 +20,8 @@ export default function CreatePeriodPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-  const canRead = hasRole("Super Admin") || hasPermission("academic-years:create");
+  const canRead = hasRole("Super Admin") || hasPermission("academic-years:read");
+  const canCreate = hasRole("Super Admin") || hasPermission("academic-years:create");
 
   // Form States
   const [academicYearId, setAcademicYearId] = useState("");
@@ -131,7 +132,7 @@ export default function CreatePeriodPage() {
   };
 
   return (
-    <PermissionGate canAccess={canRead}>
+    <PermissionGate canAccess={canCreate} redirectTo="/dashboard/academic-years">
     <div className="space-y-6 w-full animate-in fade-in duration-200">
       <SubpageHeader
         title="Tambah Periode PKL Baru"

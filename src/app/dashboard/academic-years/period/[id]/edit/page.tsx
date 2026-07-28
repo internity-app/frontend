@@ -21,7 +21,8 @@ export default function EditPeriodPage() {
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const params = useParams();
-  const canRead = hasRole("Super Admin") || hasPermission("academic-years:create");
+  const canRead = hasRole("Super Admin") || hasPermission("academic-years:read");
+  const canUpdate = hasRole("Super Admin") || hasPermission("academic-years:update");
   const periodId = params.id as string;
 
   // Form States
@@ -153,7 +154,7 @@ export default function EditPeriodPage() {
   const isLoading = isYearsLoading || isPeriodLoading;
 
   return (
-    <PermissionGate canAccess={canRead}>
+    <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/academic-years">
     <div className="space-y-6 max-w-2xl mx-auto animate-in fade-in duration-200">
       <SubpageHeader
         title={`Edit Periode PKL #${periodId}`}

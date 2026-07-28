@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import { WorkSchedule } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
@@ -5,73 +7,122 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { Edit2, Eye, Trash2, Clock } from "lucide-react";
 
+import PermissionGate from "@/components/auth/PermissionGate";
+
 interface ShiftsTableComponentProps {
   shifts: WorkSchedule[];
+  isLoading: boolean;
   canUpdate: boolean;
   canDelete: boolean;
-  onEdit: (shift: WorkSchedule) => void;
-  onDelete: (id: number | string) => void;
+  onEdit: (id: number) => void;
+  onDelete: (shift: WorkSchedule) => void;
   onDetail: (shift: WorkSchedule) => void;
+  getBranchName: (branchId?: number | null) => string;
+  getActiveDaysLabel: (shift: WorkSchedule) => string;
+  formatTime: (time?: string) => string;
 }
 
 export function ShiftsTableComponent({
   shifts,
+  isLoading,
   canUpdate,
   canDelete,
   onEdit,
   onDelete,
   onDetail,
+  getBranchName,
+  getActiveDaysLabel,
+  formatTime,
 }: ShiftsTableComponentProps) {
   return (
     <Table>
       <TableHeader>
         <TableRow>
           <TableHead>Nama Shift</TableHead>
-          <TableHead>Jam Masuk - Pulang</TableHead>
-          <TableHead>Cabang</TableHead>
-          <TableHead className="text-right">Aksi</TableHead>
+          <TableHead>Kantor Cabang</TableHead>
+          <TableHead>Batas Check-in</TableHead>
+          <TableHead>Batas Check-out</TableHead>
+          <TableHead>Toleransi Telat</TableHead>
+          <TableHead>Hari Kerja</TableHead>
+          <TableHead>Status</TableHead>
+          <TableHead className="w-28 text-center">Aksi</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {shifts.map((shift) => {
-          const rec = (shift as unknown) as Record<string, unknown>;
-          const checkIn = shift.check_in_start || (rec.check_in_time as string) || (rec.start_time as string) || "08:00";
-          const checkOut = shift.check_out_end || (rec.check_out_time as string) || (rec.end_time as string) || "17:00";
-          const branchObj = (rec.company_branch || rec.branch) as Record<string, unknown> | undefined;
-          const branchName = (branchObj?.name as string) || "Semua Cabang";
-
-          return (
+        {isLoading ? (
+          <TableRow>
+            <TableCell colSpan={8} className="text-center py-10 text-zinc-400 italic">
+              Memuat data shift kerja...
+            </TableCell>
+          </TableRow>
+        ) : shifts.length === 0 ? (
+          <TableRow>
+            <TableCell colSpan={8} className="text-center py-10 text-zinc-400 italic">
+              Belum ada data shift kerja dikonfigurasi.
+            </TableCell>
+          </TableRow>
+        ) : (
+          shifts.map((shift: WorkSchedule) => (
             <TableRow key={shift.id}>
-              <TableCell className="font-semibold text-slate-900">
-                <div className="flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-blue-600" />
+              <TableCell className="font-bold text-zinc-950">
+                <div className="flex items-center gap-2">
+                  <div className="p-1 rounded bg-blue-50 text-blue-600 shrink-0">
+                    <Clock size={16} />
+                  </div>
                   <span>{shift.name}</span>
                 </div>
               </TableCell>
-              <TableCell className="font-medium text-xs">
-                {checkIn} - {checkOut}
+              <TableCell className="text-zinc-700">{getBranchName(shift.company_branch_id)}</TableCell>
+              <TableCell className="font-mono text-zinc-600 text-xs">
+                {formatTime(shift.check_in_start)} s/d {formatTime(shift.check_in_end)}
               </TableCell>
-              <TableCell>{branchName}</TableCell>
-            <TableCell className="text-right">
-              <div className="flex justify-end gap-1">
-                <Button variant="ghost" size="sm" onClick={() => onDetail(shift)}>
-                  <Eye className="w-4 h-4 text-slate-500" />
-                </Button>
-                {canUpdate && (
-                  <Button variant="ghost" size="sm" onClick={() => onEdit(shift)}>
-                    <Edit2 className="w-4 h-4 text-blue-600" />
+              <TableCell className="font-mono text-zinc-600 text-xs">
+                {formatTime(shift.check_out_start)} s/d {formatTime(shift.check_out_end)}
+              </TableCell>
+              <TableCell className="font-mono text-amber-700 font-bold text-xs">
+                {formatTime(shift.late_after)}
+              </TableCell>
+              <TableCell className="text-zinc-600 text-xs">{getActiveDaysLabel(shift)}</TableCell>
+              <TableCell>
+                <Badge variant={shift.is_active ? "success" : "neutral"}>
+                  {shift.is_active ? "Aktif" : "Non-aktif"}
+                </Badge>
+              </TableCell>
+              <TableCell>
+                <div className="flex items-center justify-center gap-1">
+                  <Button
+                    variant="outline"
+                    size="icon-sm"
+                    onClick={() => onDetail(shift)}
+                    title="Detail Shift"
+                  >
+                    <Eye size={14} />
                   </Button>
-                )}
-                {canDelete && (
-                  <Button variant="ghost" size="sm" onClick={() => onDelete(shift.id)}>
-                    <Trash2 className="w-4 h-4 text-red-600" />
-                  </Button>
-                )}
-              </div>
-            </TableCell>
+                  <PermissionGate canAccess={canUpdate}>
+                    <Button
+                      variant="outline"
+                      size="icon-sm"
+                      onClick={() => onEdit(shift.id)}
+                      title="Edit Shift Kerja"
+                    >
+                      <Edit2 size={14} />
+                    </Button>
+                  </PermissionGate>
+                  <PermissionGate canAccess={canDelete}>
+                    <Button
+                      variant="danger"
+                      size="icon-sm"
+                      onClick={() => onDelete(shift)}
+                      title="Hapus Shift Kerja"
+                    >
+                      <Trash2 size={14} />
+                    </Button>
+                  </PermissionGate>
+                </div>
+              </TableCell>
             </TableRow>
-          );
-        })}
+          ))
+        )}
       </TableBody>
     </Table>
   );

@@ -14,6 +14,8 @@ import { CompanyBranch } from "@/types";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
 
+import PermissionGate from "@/components/auth/PermissionGate";
+
 export default function CreateShiftPage() {
   const { hasPermission, hasRole, hasRoleType ,user, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
@@ -21,7 +23,6 @@ export default function CreateShiftPage() {
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
   const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
-  const isCompanyUser = hasRoleType("company");
 
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
@@ -189,8 +190,34 @@ export default function CreateShiftPage() {
   // 2. Guard for School Management users who access without company_id
   
 
+  if (isSchoolManagement && !companyId) {
+    return (
+      <PermissionGate canAccess={canCreate} redirectTo="/dashboard/company/shifts">
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+          <div className="space-y-1 flex-1">
+            <h3 className="text-base font-bold text-amber-800">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
+            <p className="text-sm text-amber-700 leading-relaxed">
+              Halaman ini membutuhkan konteks Mitra Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
+            </p>
+            <div className="pt-2">
+              <Button
+                variant="solid"
+                size="sm"
+                onClick={() => router.push("/dashboard/companies")}
+              >
+                Kembali ke Kelola Perusahaan
+              </Button>
+            </div>
+          </div>
+        </div>
+      </PermissionGate>
+    );
+  }
+
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <PermissionGate canAccess={canCreate} redirectTo="/dashboard/company/shifts">
+      <div className="space-y-6 animate-in fade-in duration-200">
 
       {/* Subpage Header */}
       <SubpageHeader
@@ -339,6 +366,7 @@ export default function CreateShiftPage() {
         </form>
       </div>
     </div>
+    </PermissionGate>
   );
 }
 

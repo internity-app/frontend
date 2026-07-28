@@ -165,7 +165,7 @@ export default function CreateSchoolAssessmentTemplatePage() {
   };
 
   return (
-    <PermissionGate canAccess={canRead}>
+    <PermissionGate canAccess={canCreate} redirectTo="/dashboard/school-assessment-templates">
     <div className="space-y-6 w-full pb-12">
       {/* Subpage Header Component */}
       <SubpageHeader

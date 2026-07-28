@@ -10,7 +10,7 @@ import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
 import StatCard from "@/components/ui/StatCard";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
+import { TablePagination } from "@/components/ui/Table";
 import AlertModal from "@/components/ui/AlertModal";
 import { toast } from "@/lib/toast";
 import Badge from "@/components/ui/Badge";
@@ -19,19 +19,14 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { FeedbacksTableComponent } from "./_components/FeedbacksTableComponent";
 import { systemService } from "@/services";
 import { Feedback, PaginatedMeta } from "@/types";
-import { DEFAULT_PAGE_SIZE, FEEDBACK_TARGET_ROLE_OPTIONS } from "@/constants";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination } from "@/hooks";
 
 import { 
   Plus, 
-  Trash2, 
   FileText, 
   CheckCircle2, 
-  Eye,
-  HelpCircle,
-  BarChart3,
   Users,
-  Edit3
 } from "lucide-react";
 
 export default function SchoolFeedbacksPage() {
@@ -119,51 +114,38 @@ export default function SchoolFeedbacksPage() {
     });
   };
 
-  const getTargetRoleBadge = (role: string) => {
-    switch (role) {
-      case "CompanySupervisor":
-        return <Badge variant="warning">Pembimbing Industri</Badge>;
-      case "SchoolSupervisor":
-        return <Badge variant="warning">Pembimbing Sekolah</Badge>;
-      case "Student":
-        return <Badge variant="success">Siswa Magang</Badge>;
-      default:
-        return <Badge variant="neutral">{role || "Semua Target"}</Badge>;
-    }
-  };
-
   return (
-    <PermissionGate canAccess={canRead}>
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard">
+      <div className="space-y-6">
 
 
-      <AlertModal
-        isOpen={alertConfig.isOpen}
-        onClose={closeAlert}
-        onConfirm={alertConfig.onConfirm}
-        title={alertConfig.title}
-        message={alertConfig.message}
-        type={alertConfig.variant === "danger" ? "error" : alertConfig.variant || "info"}
-        showCancel={alertConfig.showCancel}
-      />
+        <AlertModal
+          isOpen={alertConfig.isOpen}
+          onClose={closeAlert}
+          onConfirm={alertConfig.onConfirm}
+          title={alertConfig.title}
+          message={alertConfig.message}
+          type={alertConfig.variant === "danger" ? "error" : alertConfig.variant || "info"}
+          showCancel={alertConfig.showCancel}
+        />
 
-      {/* Header */}
-      <PageHeader
-        title="Kelola Feedback Evaluasi Sekolah (360-Degree)"
-        subtitle="Buat dan kelola formulir feedback evaluasi bersilang bagi Pembimbing Industri, Pembimbing Sekolah, dan Siswa."
-        icon={FileText}
-        action={
-          canCreate ? (
-            <Button
-              onClick={() => router.push("/dashboard/feedbacks/create")}
-              className="flex items-center gap-2"
-            >
-              <Plus size={16} />
-              Buat Feedback Baru
-            </Button>
-          ) : null
-        }
-      />
+        {/* Header */}
+        <PageHeader
+          title="Kelola Feedback Evaluasi Sekolah (360-Degree)"
+          subtitle="Buat dan kelola formulir feedback evaluasi bersilang bagi Pembimbing Industri, Pembimbing Sekolah, dan Siswa."
+          icon={FileText}
+          action={
+            <PermissionGate canAccess={canCreate}>
+              <Button
+                onClick={() => router.push("/dashboard/feedbacks/create")}
+                className="flex items-center gap-2"
+              >
+                <Plus size={16} />
+                Buat Feedback Baru
+              </Button>
+            </PermissionGate>
+          }
+        />
 
       {/* Metrics */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -218,97 +200,26 @@ export default function SchoolFeedbacksPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-xs">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-12 text-center">No</TableHead>
-              <TableHead>Judul Feedback</TableHead>
-              <TableHead>Target Responden</TableHead>
-              <TableHead className="text-center">Jumlah Soal</TableHead>
-              <TableHead className="text-center">Status</TableHead>
-              <TableHead className="text-center">Aksi</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableRow>
-                <TableCell colSpan={6} className="py-8 text-center text-zinc-400">
-                  Memuat data feedback sekolah...
-                </TableCell>
-              </TableRow>
-            ) : feedbacks.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={6} className="py-8 text-center text-zinc-400 italic">
-                  Belum ada formulir feedback yang dibuat.
-                </TableCell>
-              </TableRow>
-            ) : (
-              feedbacks.map((fb: Feedback, idx: number) => (
-                <TableRow key={fb.id}>
-                  <TableCell className="text-center font-mono font-medium text-zinc-400">
-                    {(page - 1) * perPage + idx + 1}
-                  </TableCell>
-                  <TableCell className="font-bold text-zinc-900">
-                    {fb.title}
-                  </TableCell>
-                  <TableCell>
-                    {getTargetRoleBadge(fb.target_role)}
-                  </TableCell>
-                  <TableCell className="text-center font-mono text-xs font-bold text-zinc-700">
-                    {fb.questions_count ?? fb.questions?.length ?? 0} Soal
-                  </TableCell>
-                  <TableCell className="text-center">
-                    <Badge variant={fb.is_active ? "success" : "neutral"}>
-                      {fb.is_active ? "Aktif" : "Non-aktif"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-center">
-                    <div className="flex items-center justify-center gap-1.5">
-                      <Button
-                        variant="outline"
-                        size="icon-sm"
-                        onClick={() => router.push(`/dashboard/feedbacks/${fb.id}`)}
-                        title="Lihat Detail & Laporan"
-                      >
-                        <BarChart3 size={14} className="text-zinc-600" />
-                      </Button>
-                      {canUpdate && (
-                        <Button
-                          variant="outline"
-                          size="icon-sm"
-                          onClick={() => router.push(`/dashboard/feedbacks/${fb.id}/edit`)}
-                          title="Edit Feedback"
-                        >
-                          <Edit3 size={14} className="text-zinc-600" />
-                        </Button>
-                      )}
-                      {canDelete && (
-                        <Button
-                          variant="danger"
-                          size="icon-sm"
-                          onClick={() => handleDelete(fb.id, fb.title)}
-                          title="Hapus Feedback"
-                        >
-                          <Trash2 size={14} />
-                        </Button>
-                      )}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
+      <div className="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-xs relative">
+        <FeedbacksTableComponent
+          feedbacks={feedbacks}
+          isLoading={isLoading}
+          canUpdate={canUpdate}
+          canDelete={canDelete}
+          onDetail={(fb) => router.push(`/dashboard/feedbacks/${fb.id}`)}
+          onEdit={(fb) => router.push(`/dashboard/feedbacks/${fb.id}/edit`)}
+          onDelete={(fb) => handleDelete(fb.id, fb.title)}
+        />
 
         <TablePagination
-          current_page={pagination.current_page}
-          last_page={pagination.last_page}
-          total={pagination.total}
+          current_page={page}
+          last_page={pagination.last_page || 1}
+          total={pagination.total || feedbacks.length}
           per_page={perPage}
           dataCount={feedbacks.length}
-          onPageChange={(p) => setPage(p)}
+          onPageChange={setPage}
           onPerPageChange={setPerPage}
+          isLoading={isLoading}
         />
       </div>
     </div>

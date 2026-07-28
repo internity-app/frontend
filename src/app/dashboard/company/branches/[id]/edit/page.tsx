@@ -7,25 +7,23 @@ import { useLayout } from "@/context/LayoutContext";
 import Input from "@/components/ui/Input";
 import Textarea from "@/components/ui/Textarea";
 import Button from "@/components/ui/Button";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { companyService } from "@/services";
-import { ArrowLeft, Save, Building2, MapPin, ShieldAlert } from "lucide-react";
+import { Save, Building2, MapPin, ShieldAlert } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
 
-export default function EditBranchPage() {
-  const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
+export default function EditCompanyBranchPage() {
+  const { hasPermission, hasRole, hasRoleType, user, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const params = useParams();
   const branchId = params?.id ? Number(params.id) : null;
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
-  const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
+  const isSchoolManagement = hasRole("Super Admin") || hasRoleType("school");
 
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
@@ -133,46 +131,33 @@ export default function EditBranchPage() {
     }
   };
 
-  if (isCompanyUser && !companyId) {
-    return (
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4">
-        <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <h3 className="text-base font-bold text-amber-800">Akun Belum Tertaut Perusahaan</h3>
-          <p className="text-sm text-amber-700 leading-relaxed">
-            Akun Anda tidak terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi pihak Hubin Sekolah untuk mendaftarkan instansi Anda dan menautkan akun Anda ke mitra industri terkait.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  // 2. Guard for School Management users who access without company_id
   if (isSchoolManagement && !companyId) {
     return (
-      <div className="rounded-lg border border-red-200 bg-red-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
-        <ShieldAlert size={24} className="text-red-600 shrink-0 mt-0.5" />
-        <div className="space-y-1 flex-1">
-          <h3 className="text-base font-bold text-red-800">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
-          <p className="text-sm text-red-700 leading-relaxed">
-            Halaman ini membutuhkan ID Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
-          </p>
-          <div className="pt-2">
-            <Button
-              variant="danger"
-              size="sm"
-              onClick={() => router.push("/dashboard/companies")}
-            >
-              Kembali ke Kelola Perusahaan
-            </Button>
+      <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/company/branches">
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+          <div className="space-y-1 flex-1">
+            <h3 className="text-base font-bold text-amber-800">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
+            <p className="text-sm text-amber-700 leading-relaxed">
+              Halaman ini membutuhkan konteks Mitra Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
+            </p>
+            <div className="pt-2">
+              <Button
+                variant="solid"
+                size="sm"
+                onClick={() => router.push("/dashboard/companies")}
+              >
+                Kembali ke Kelola Perusahaan
+              </Button>
+            </div>
           </div>
         </div>
-      </div>
+      </PermissionGate>
     );
   }
 
   return (
-    <PermissionGate canAccess={canUpdate}>
+    <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/company/branches">
       <div className="space-y-6 animate-in fade-in duration-200">
         <SubpageHeader
           title="Formulir Edit Kantor Cabang"

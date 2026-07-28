@@ -4,6 +4,8 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { Edit2, Eye, Trash2, UserCheck, Building2 } from "lucide-react";
 
+import PermissionGate from "@/components/auth/PermissionGate";
+
 interface StaffsTableComponentProps {
   staffs: unknown[];
   canUpdate: boolean;
@@ -85,16 +87,16 @@ export function StaffsTableComponent({
               </TableCell>
               <TableCell className="text-right">
                 <div className="flex justify-end gap-1">
-                  {canUpdate && (
+                  <PermissionGate canAccess={canUpdate}>
                     <Button variant="ghost" size="sm" onClick={() => onEdit(item)}>
                       <Edit2 className="w-4 h-4 text-blue-600" />
                     </Button>
-                  )}
-                  {canDelete && (
+                  </PermissionGate>
+                  <PermissionGate canAccess={canDelete}>
                     <Button variant="ghost" size="sm" onClick={() => onDelete(id)}>
                       <Trash2 className="w-4 h-4 text-red-600" />
                     </Button>
-                  )}
+                  </PermissionGate>
                 </div>
               </TableCell>
             </TableRow>

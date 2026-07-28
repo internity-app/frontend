@@ -13,7 +13,7 @@ import Modal from "@/components/ui/Modal";
 import { toast } from "@/lib/toast";
 import { Major, Role, ClassModel } from "@/types";
 import { academicService, userService } from "@/services";
-import { Save, ArrowLeft, RefreshCw, GraduationCap, PlusCircle, CheckCircle2 } from "lucide-react";
+import { Save, RefreshCw, GraduationCap, PlusCircle, CheckCircle2 } from "lucide-react";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 export default function EditClassPage() {

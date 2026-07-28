@@ -5,72 +5,219 @@ import { Company } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { Edit2, Eye, Trash2, Building2 } from "lucide-react";
+import { Edit2, Eye, Trash2, Building2, ExternalLink, MapPin, Users, Building, ShieldCheck } from "lucide-react";
+
+import PermissionGate from "@/components/auth/PermissionGate";
 
 interface CompaniesTableComponentProps {
   companies: Company[];
   isLoading: boolean;
   canUpdate: boolean;
   canDelete: boolean;
+  isSchoolManagement: boolean;
+  currentPage: number;
+  perPage: number;
   onEdit: (company: Company) => void;
-  onDelete: (id: number | string) => void;
+  onDelete: (company: Company) => void;
   onDetail: (company: Company) => void;
+  onManageBranches: (company: Company) => void;
+  onManageStaffs: (company: Company) => void;
+  onManageAllocations: (company: Company) => void;
+  onManageQuota: (company: Company) => void;
+  getCompanyStatusBadge: (status?: string) => React.ReactNode;
 }
 
 export function CompaniesTableComponent({
   companies,
+  isLoading,
   canUpdate,
   canDelete,
+  isSchoolManagement,
+  currentPage,
+  perPage,
   onEdit,
   onDelete,
   onDetail,
+  onManageBranches,
+  onManageStaffs,
+  onManageAllocations,
+  onManageQuota,
+  getCompanyStatusBadge,
 }: CompaniesTableComponentProps) {
   return (
     <Table>
       <TableHeader>
         <TableRow>
+          <TableHead className="text-center w-12">No</TableHead>
           <TableHead>Nama Perusahaan</TableHead>
-          <TableHead>Kontak / Email</TableHead>
-          <TableHead>Alamat / Kota</TableHead>
-          <TableHead>Kuota Siswa</TableHead>
-          <TableHead className="text-right">Aksi</TableHead>
+          {isSchoolManagement && (
+            <TableHead className="text-center w-90">Kelola Operasional</TableHead>
+          )}
+          <TableHead>Email Kantor</TableHead>
+          <TableHead>Website</TableHead>
+          <TableHead className="text-center">Kuota Siswa</TableHead>
+          <TableHead className="text-center w-36">Status Kemitraan</TableHead>
+          <TableHead className="text-right w-32">Aksi</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {companies.map((company) => (
-          <TableRow key={company.id}>
-            <TableCell className="font-semibold text-slate-900">
-              <div className="flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-blue-600" />
-                <span>{company.name}</span>
-              </div>
-            </TableCell>
-            <TableCell>{company.email || company.phone || "-"}</TableCell>
-            <TableCell>{company.city || company.address || "-"}</TableCell>
-            <TableCell>
-              <Badge variant="neutral">
-                {company.student_quota || 0} Kuota
-              </Badge>
-            </TableCell>
-            <TableCell className="text-right">
-              <div className="flex justify-end gap-1">
-                <Button variant="ghost" size="sm" onClick={() => onDetail(company)}>
-                  <Eye className="w-4 h-4 text-slate-500" />
-                </Button>
-                {canUpdate && (
-                  <Button variant="ghost" size="sm" onClick={() => onEdit(company)}>
-                    <Edit2 className="w-4 h-4 text-blue-600" />
-                  </Button>
-                )}
-                {canDelete && (
-                  <Button variant="ghost" size="sm" onClick={() => onDelete(company.id)}>
-                    <Trash2 className="w-4 h-4 text-red-600" />
-                  </Button>
-                )}
-              </div>
+        {isLoading ? (
+          <TableRow>
+            <TableCell colSpan={isSchoolManagement ? 8 : 7} className="py-20 text-center text-zinc-400 italic">
+              Memuat data perusahaan...
             </TableCell>
           </TableRow>
-        ))}
+        ) : companies.length === 0 ? (
+          <TableRow>
+            <TableCell colSpan={isSchoolManagement ? 8 : 7} className="py-20 text-center text-zinc-400 italic">
+              Belum ada data perusahaan mitra terdaftar.
+            </TableCell>
+          </TableRow>
+        ) : (
+          companies.map((company: Company, index: number) => {
+            const rec = (company as unknown) as Record<string, unknown>;
+            const rowNumber = index + 1 + (currentPage - 1) * perPage;
+            const branchesCount = (rec.branches_count as number) ?? (company.branches?.length || 0);
+            const supervisorsCount = (rec.supervisors_count as number) ?? (company.supervisors?.length || 0);
+            const statusStr = (rec.status as string) || company.partnership_status;
+
+            return (
+              <TableRow key={company.id}>
+                <TableCell className="text-center w-12 font-mono font-medium text-zinc-400">
+                  {rowNumber}
+                </TableCell>
+                
+                <TableCell className="font-semibold text-zinc-950">
+                  <div className="flex items-center gap-2.5">
+                    <div className="h-8 w-8 rounded-lg bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0">
+                      <Building2 size={16} />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="font-bold text-zinc-950 block truncate max-w-48" title={company.name}>
+                        {company.name}
+                      </span>
+                      {company.address && (
+                        <span className="text-xs text-zinc-400 flex items-center gap-1 truncate max-w-48">
+                          <MapPin size={11} className="shrink-0" /> {company.address}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </TableCell>
+
+                {isSchoolManagement && (
+                  <TableCell className="text-center w-90">
+                    <div className="flex items-center justify-center gap-1 flex-wrap">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onManageBranches(company)}
+                        className="text-xs flex items-center gap-1 py-1 px-2 border-zinc-200 hover:border-blue-300 hover:bg-blue-50/50"
+                        title="Kelola Cabang Perusahaan"
+                      >
+                        <Building size={12} className="text-blue-600 shrink-0" />
+                        <span>Cabang ({branchesCount})</span>
+                      </Button>
+
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onManageStaffs(company)}
+                        className="text-xs flex items-center gap-1 py-1 px-2 border-zinc-200 hover:border-emerald-300 hover:bg-emerald-50/50"
+                        title="Kelola Staf Pembimbing Lapangan"
+                      >
+                        <Users size={12} className="text-emerald-600 shrink-0" />
+                        <span>Staf ({supervisorsCount})</span>
+                      </Button>
+
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onManageAllocations(company)}
+                        className="text-xs flex items-center gap-1 py-1 px-2 border-zinc-200 hover:border-amber-300 hover:bg-amber-50/50"
+                        title="Plotting Alokasi Siswa PKL"
+                      >
+                        <ShieldCheck size={12} className="text-amber-600 shrink-0" />
+                        <span>Alokasi</span>
+                      </Button>
+                    </div>
+                  </TableCell>
+                )}
+
+                <TableCell className="font-mono text-xs text-zinc-700">
+                  {company.email || "-"}
+                </TableCell>
+
+                <TableCell className="text-xs">
+                  {company.website ? (
+                    <a
+                      href={company.website.startsWith("http") ? company.website : `https://${company.website}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-600 hover:underline flex items-center gap-1 font-medium truncate max-w-32"
+                    >
+                      <span>Website</span>
+                      <ExternalLink size={11} />
+                    </a>
+                  ) : (
+                    <span className="text-zinc-400 italic">-</span>
+                  )}
+                </TableCell>
+
+                <TableCell className="text-center">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => onManageQuota(company)}
+                    className="font-bold text-zinc-800"
+                    title="Ubah Kuota Siswa"
+                  >
+                    <span>{company.student_quota || 0} Siswa</span>
+                  </Button>
+                </TableCell>
+
+                <TableCell className="text-center w-36">
+                  {getCompanyStatusBadge(statusStr)}
+                </TableCell>
+
+                <TableCell className="text-right w-32">
+                  <div className="flex justify-end items-center gap-1.5">
+                    <Button
+                      variant="outline"
+                      size="icon-sm"
+                      onClick={() => onDetail(company)}
+                      title="Lihat Detail Profil Perusahaan"
+                    >
+                      <Eye size={13} />
+                    </Button>
+
+                    <PermissionGate canAccess={canUpdate}>
+                      <Button
+                        variant="outline"
+                        size="icon-sm"
+                        onClick={() => onEdit(company)}
+                        title="Sunting Perusahaan"
+                      >
+                        <Edit2 size={13} />
+                      </Button>
+                    </PermissionGate>
+
+                    <PermissionGate canAccess={canDelete}>
+                      <Button
+                        variant="danger"
+                        size="icon-sm"
+                        onClick={() => onDelete(company)}
+                        title="Hapus Perusahaan"
+                      >
+                        <Trash2 size={13} />
+                      </Button>
+                    </PermissionGate>
+                  </div>
+                </TableCell>
+              </TableRow>
+            );
+          })
+        )}
       </TableBody>
     </Table>
   );

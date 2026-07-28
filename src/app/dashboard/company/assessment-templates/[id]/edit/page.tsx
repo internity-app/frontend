@@ -196,7 +196,7 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
   }
 
   return (
-    <PermissionGate canAccess={canRead}>
+    <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/company/assessment-templates">
     <div className="space-y-6 w-full pb-12">
       {/* Subpage Header Component */}
       <SubpageHeader

@@ -14,36 +14,16 @@ import { placementService } from "@/services";
 import { InternshipPlacement, PaginatedMeta, Company } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination } from "@/hooks";
-import { 
-  Table, 
-  TableHeader, 
-  TableBody, 
-  TableRow, 
-  TableHead, 
-  TableCell, 
-  TablePagination 
-} from "@/components/ui/Table";
-import { 
-  UserCheck, 
-  MapPin, 
-  User, 
-  Clock, 
-  AlertCircle,
-  HelpCircle,
-  FileEdit,
-  ArrowLeft,
-  ShieldAlert
-} from "lucide-react";
+import { TablePagination  } from "@/components/ui/Table";
+import { UserCheck, ArrowLeft,ShieldAlert } from "lucide-react";
 
 export default function CompanyAllocationsPage() {
-  const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRole, hasRoleType, user, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
-  const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
-  const isCompanyUser = hasRole("Admin Perusahaan") || hasRole("Pembimbing Perusahaan");
-  const isSuperAdmin = hasRole("Super Admin");
+  const isSchoolManagement = hasRole("Super Admin") || hasRoleType("school");
 
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
@@ -157,9 +137,34 @@ export default function CompanyAllocationsPage() {
     }
   };
 
+  if (isSchoolManagement && !companyId) {
+    return (
+      <PermissionGate canAccess={canRead} redirectTo="/dashboard">
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+          <div className="space-y-1 flex-1">
+            <h3 className="text-base font-bold text-amber-800">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
+            <p className="text-sm text-amber-700 leading-relaxed">
+              Halaman ini membutuhkan konteks Mitra Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
+            </p>
+            <div className="pt-2">
+              <Button
+                variant="solid"
+                size="sm"
+                onClick={() => router.push("/dashboard/companies")}
+              >
+                Kembali ke Kelola Perusahaan
+              </Button>
+            </div>
+          </div>
+        </div>
+      </PermissionGate>
+    );
+  }
+
   return (
-    <PermissionGate canAccess={canRead}>
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard">
+      <div className="space-y-6 animate-in fade-in duration-200">
       
       {/* Back button for School Management */}
       {isSchoolManagement && (
@@ -211,109 +216,29 @@ export default function CompanyAllocationsPage() {
       </div>
 
       {/* DATA TABLE CARD */}
-      <div className="rounded-lg border border-zinc-200 bg-white overflow-hidden shadow-sm">
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Nama Siswa</TableHead>
-                <TableHead>NIS</TableHead>
-                <TableHead>Kantor Cabang</TableHead>
-                <TableHead>Pembimbing Lapangan</TableHead>
-                <TableHead>Periode Magang</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="w-36 text-center">Aksi</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {allocationsList && allocationsList.length > 0 ? (
-                allocationsList.map((alloc: InternshipPlacement) => (
-                  <TableRow key={alloc.id}>
-                    <TableCell className="font-bold text-zinc-950">
-                      {alloc.student?.full_name || "-"}
-                    </TableCell>
-                    <TableCell className="font-mono text-zinc-600">
-                      {alloc.student?.student_number || "-"}
-                    </TableCell>
-                    <TableCell className="text-zinc-700">
-                      {alloc.company_branch ? (
-                        <span className="inline-flex items-center gap-1">
-                          <MapPin size={14} className="text-zinc-400 shrink-0" />
-                          {alloc.company_branch.name}
-                        </span>
-                      ) : (
-                        <span className="text-amber-600 font-medium">Belum dialokasikan</span>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-zinc-700">
-                      {alloc.company_supervisor ? (
-                        <span className="inline-flex items-center gap-1">
-                          <User size={14} className="text-zinc-400 shrink-0" />
-                          {((alloc.company_supervisor as Record<string, unknown> | null)?.full_name as string) ?? "Pembimbing"}
-                        </span>
-                      ) : (
-                        <span className="text-amber-600 font-medium">Belum ditunjuk</span>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-zinc-600 text-sm">
-                      {alloc.start_date} s/d {alloc.end_date}
-                    </TableCell>
-                    <TableCell>
-                      {alloc.status === "Active" ? (
-                        <Badge variant="success">{getStatusLabel(alloc.status)}</Badge>
-                      ) : alloc.status === "Done" ? (
-                        <Badge variant="neutral">{getStatusLabel(alloc.status)}</Badge>
-                      ) : alloc.status === "Terminated" ? (
-                        <Badge variant="danger">{getStatusLabel(alloc.status)}</Badge>
-                      ) : (
-                        <Badge variant="warning">{getStatusLabel(alloc.status)}</Badge>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center justify-center">
-                        { canUpdate ? (
-                          <Button
-                            variant="solid"
-                            size="sm"
-                            onClick={() => handleAllocate(alloc.id)}
-                            className="bg-secondary hover:bg-secondary-hover text-white flex items-center justify-center gap-1.5 py-1 px-3 text-sm cursor-pointer"
-                          >
-                            <FileEdit size={14} />
-                            {alloc.status === "Pending" ? "Alokasikan" : "Ubah Alokasi"}
-                          </Button>
-                        ) : (
-                          <span className="text-zinc-400 font-semibold text-sm">-</span>
-                        )}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={7} className="text-center py-12 text-zinc-400">
-                    <div className="flex flex-col items-center justify-center gap-2">
-                      <HelpCircle size={32} className="text-zinc-300" />
-                      <span>Tidak ada data siswa magang dengan status ini.</span>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
+      <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
+        <AllocationsTableComponent
+          allocations={allocationsList}
+          isLoading={isAllocationsLoading}
+          canUpdate={canUpdate}
+          onAllocate={(alloc) => handleAllocate(alloc.id)}
+          getPlacementStatusBadge={(status) => (
+            <Badge variant={status === "Active" ? "success" : status === "Done" ? "neutral" : status === "Terminated" ? "danger" : "warning"}>
+              {status || "Pending"}
+            </Badge>
+          )}
+        />
 
-        {/* Server-side Pagination integration */}
-        {allocationsList && allocationsList.length > 0 && (
-          <TablePagination
-            current_page={currentPage}
-            last_page={pagination.last_page || 1}
-            total={pagination.total || allocationsList.length}
-            per_page={perPage}
-            dataCount={allocationsList.length}
-            onPageChange={setCurrentPage}
-            onPerPageChange={setPerPage}
-          />
-        )}
+        <TablePagination
+          current_page={currentPage}
+          last_page={pagination.last_page || 1}
+          total={pagination.total || allocationsList.length}
+          per_page={perPage}
+          dataCount={allocationsList.length}
+          onPageChange={setCurrentPage}
+          onPerPageChange={setPerPage}
+          isLoading={isAllocationsLoading}
+        />
       </div>
 
     </div>

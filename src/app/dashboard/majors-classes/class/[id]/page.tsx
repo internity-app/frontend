@@ -11,7 +11,6 @@ import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Badge from "@/components/ui/Badge";
-import { toast } from "@/lib/toast";
 import { academicService } from "@/services";
 import { ClassModel, Student, PaginatedMeta } from "@/types";
 import { 
@@ -30,7 +29,6 @@ import {
   User, 
   Mail, 
   Phone,
-  Bookmark
 } from "lucide-react";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 

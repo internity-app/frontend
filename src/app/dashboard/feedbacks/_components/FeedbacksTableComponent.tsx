@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import { Feedback } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
@@ -5,17 +7,21 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { Edit2, Eye, Trash2, MessageSquare } from "lucide-react";
 
+import PermissionGate from "@/components/auth/PermissionGate";
+
 interface FeedbacksTableComponentProps {
   feedbacks: Feedback[];
+  isLoading: boolean;
   canUpdate: boolean;
   canDelete: boolean;
   onEdit: (item: Feedback) => void;
-  onDelete: (id: number | string) => void;
+  onDelete: (item: Feedback) => void;
   onDetail: (item: Feedback) => void;
 }
 
 export function FeedbacksTableComponent({
   feedbacks,
+  isLoading,
   canUpdate,
   canDelete,
   onEdit,
@@ -26,46 +32,91 @@ export function FeedbacksTableComponent({
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Subjek / Pengirim</TableHead>
-          <TableHead>Perusahaan / Cabang</TableHead>
-          <TableHead>Tanggal Feedback</TableHead>
-          <TableHead className="text-right">Aksi</TableHead>
+          <TableHead>JUDUL / SASARAN</TableHead>
+          <TableHead>KATEGORI / PEMBIMBING</TableHead>
+          <TableHead>PERTANYAAN</TableHead>
+          <TableHead>STATUS</TableHead>
+          <TableHead className="text-right">AKSI</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {feedbacks.map((item) => {
-          const rec = (item as unknown) as Record<string, unknown>;
-          const companyObj = rec.company as Record<string, unknown> | undefined;
-          return (
-            <TableRow key={item.id}>
-              <TableCell className="font-semibold text-slate-900">
-                <div className="flex items-center gap-1.5">
-                  <MessageSquare className="w-4 h-4 text-emerald-600" />
-                  <span>{item.title || (rec.subject as string) || "Feedback PKL"}</span>
-                </div>
-              </TableCell>
-              <TableCell>{(rec.company_name as string) || (companyObj?.name as string) || "-"}</TableCell>
-              <TableCell className="text-xs text-slate-500">{(rec.created_at as string) || "-"}</TableCell>
-            <TableCell className="text-right">
-              <div className="flex justify-end gap-1">
-                <Button variant="ghost" size="sm" onClick={() => onDetail(item)}>
-                  <Eye className="w-4 h-4 text-slate-500" />
-                </Button>
-                {canUpdate && (
-                  <Button variant="ghost" size="sm" onClick={() => onEdit(item)}>
-                    <Edit2 className="w-4 h-4 text-blue-600" />
-                  </Button>
-                )}
-                {canDelete && (
-                  <Button variant="ghost" size="sm" onClick={() => onDelete(item.id)}>
-                    <Trash2 className="w-4 h-4 text-red-600" />
-                  </Button>
-                )}
-              </div>
+        {isLoading ? (
+          <TableRow>
+            <TableCell colSpan={5} className="text-center py-8 text-slate-400 text-xs">
+              Memuat data kuesioner feedback...
             </TableCell>
           </TableRow>
-          );
-        })}
+        ) : feedbacks.length === 0 ? (
+          <TableRow>
+            <TableCell colSpan={5} className="text-center py-8 text-slate-400 text-xs">
+              Belum ada kuesioner feedback yang dibuat.
+            </TableCell>
+          </TableRow>
+        ) : (
+          feedbacks.map((fb: Feedback) => {
+            const rec = (fb as unknown) as Record<string, unknown>;
+            const targetRole = (rec.target_role as string) || (rec.role_target as string) || "Siswa";
+            const questionsCount = ((rec.questions as unknown[])?.length || (rec.items as unknown[])?.length || 0);
+
+            return (
+              <TableRow key={fb.id}>
+                <TableCell className="font-bold text-slate-900">
+                  <div className="flex items-center gap-2">
+                    <div className="p-1.5 rounded-full bg-emerald-50 text-emerald-600 shrink-0">
+                      <MessageSquare size={16} />
+                    </div>
+                    <span>{fb.title || (rec.name as string) || "Feedback PKL"}</span>
+                  </div>
+                </TableCell>
+                <TableCell className="text-xs">
+                  <Badge variant="neutral">
+                    {targetRole}
+                  </Badge>
+                </TableCell>
+                <TableCell className="text-xs text-slate-700 font-medium">
+                  {questionsCount} Pertanyaan
+                </TableCell>
+                <TableCell className="text-xs">
+                  <Badge variant={fb.is_active ? "success" : "neutral"}>
+                    {fb.is_active ? "Aktif" : "Draft"}
+                  </Badge>
+                </TableCell>
+                <TableCell className="text-xs">
+                  <div className="flex items-center justify-end gap-1.5">
+                    <Button
+                      variant="outline"
+                      size="icon-sm"
+                      onClick={() => onDetail(fb)}
+                      title="Lihat Detail"
+                    >
+                      <Eye size={14} />
+                    </Button>
+                    <PermissionGate canAccess={canUpdate}>
+                      <Button
+                        variant="outline"
+                        size="icon-sm"
+                        onClick={() => onEdit(fb)}
+                        title="Sunting Feedback"
+                      >
+                        <Edit2 size={14} />
+                      </Button>
+                    </PermissionGate>
+                    <PermissionGate canAccess={canDelete}>
+                      <Button
+                        variant="danger"
+                        size="icon-sm"
+                        onClick={() => onDelete(fb)}
+                        title="Hapus Feedback"
+                      >
+                        <Trash2 size={14} />
+                      </Button>
+                    </PermissionGate>
+                  </div>
+                </TableCell>
+              </TableRow>
+            );
+          })
+        )}
       </TableBody>
     </Table>
   );

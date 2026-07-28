@@ -8,7 +8,7 @@ export function useAttendanceValidationState() {
   // Filters State using custom usePagination hook
   const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().split("T")[0]);
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const { currentPage, perPage: itemsPerPage, goToPage: setCurrentPage } = usePagination({ initialPerPage: 15 });
+  const { currentPage, perPage: itemsPerPage, setPerPage: setItemsPerPage, goToPage: setCurrentPage } = usePagination({ initialPerPage: 15 });
 
   // Modals & States using custom useModalState hook
   const { isOpen: isVerifyModalOpen, setIsOpen: setIsVerifyModalOpen, selectedData: selectedAttendance, setSelectedData: setSelectedAttendance } = useModalState<AttendanceRecord>();
@@ -28,7 +28,7 @@ export function useAttendanceValidationState() {
     selectedDate, setSelectedDate,
     searchQuery, setSearchQuery,
     currentPage, setCurrentPage,
-    itemsPerPage,
+    itemsPerPage, setItemsPerPage,
 
     selectedAttendance, setSelectedAttendance,
     notes, setNotes,

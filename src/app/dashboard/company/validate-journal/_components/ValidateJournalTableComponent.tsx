@@ -3,78 +3,123 @@ import { DailyReport } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { ShieldCheck, FileText } from "lucide-react";
-import { APPROVAL_STATUS_VARIANTS } from "@/constants";
+import { Eye, Info } from "lucide-react";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 interface ValidateJournalTableComponentProps {
   journals: DailyReport[];
+  isLoading?: boolean;
   canValidate: boolean;
+  currentPage: number;
+  perPage: number;
+  selectedDate: string;
   onVerify: (journal: DailyReport) => void;
   onDetail: (journal: DailyReport) => void;
 }
 
 export function ValidateJournalTableComponent({
   journals,
+  isLoading = false,
   canValidate,
+  currentPage,
+  perPage,
+  selectedDate,
   onVerify,
   onDetail,
 }: ValidateJournalTableComponentProps) {
+  const getStatusBadge = (status?: string) => {
+    if (!status || status === "Pending") {
+      return <Badge variant="warning">Menunggu Validasi</Badge>;
+    }
+    if (status === "Approved") {
+      return <Badge variant="success">Disetujui</Badge>;
+    }
+    if (status === "Rejected") {
+      return <Badge variant="danger">Ditolak</Badge>;
+    }
+    return <Badge variant="neutral">{status}</Badge>;
+  };
+
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Siswa / Tanggal</TableHead>
-          <TableHead>Ringkasan Kegiatan</TableHead>
-          <TableHead>Status Validasi</TableHead>
-          <TableHead className="text-right">Aksi</TableHead>
+          <TableHead className="w-12 text-center">No</TableHead>
+          <TableHead>Siswa</TableHead>
+          <TableHead>Deskripsi Aktivitas</TableHead>
+          <TableHead>Alat / Tools</TableHead>
+          <TableHead>Status Jurnal</TableHead>
+          <TableHead className="text-right w-24">Aksi</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {journals.map((journal) => {
-          const item = (journal as unknown) as Record<string, unknown>;
-          const studentObj = item.student as Record<string, unknown> | undefined;
-          const userObj = studentObj?.user as Record<string, unknown> | undefined;
+        {journals.length === 0 && !isLoading ? (
+          <TableRow>
+            <TableCell colSpan={6} className="py-20 text-center text-zinc-400 italic text-sm md:text-base">
+              <div className="flex flex-col items-center justify-center space-y-2">
+                <Info size={28} className="text-zinc-300" />
+                <span>Tidak ada jurnal laporan harian pada tanggal {selectedDate}.</span>
+              </div>
+            </TableCell>
+          </TableRow>
+        ) : (
+          journals.map((journal: DailyReport, index: number) => {
+            const rowNumber = index + 1 + (currentPage - 1) * perPage;
+            const studentUser = journal.internshipPlacement?.student?.user;
+            const studentName = studentUser?.full_name || journal.internshipPlacement?.student?.full_name || "Siswa";
+            const studentUsername = studentUser?.username || "siswa";
 
-          const studentName = (item.student_name as string) || (studentObj?.full_name as string) || (userObj?.name as string) || (userObj?.full_name as string) || "-";
-          const dateStr = (item.date as string) || (item.created_at as string) || "-";
-          const activities = (item.activities as string) || (item.summary as string) || (item.activity_summary as string) || "-";
-          const statusStr = (item.status as string) || (item.verification_status as string) || "Pending";
-          const variantMapped = APPROVAL_STATUS_VARIANTS[statusStr];
-          const badgeVariant = variantMapped === "error" ? "danger" : (variantMapped === "success" ? "success" : "neutral");
-
-          return (
-            <TableRow key={journal.id}>
-              <TableCell className="font-semibold text-slate-900">
-                <div>
-                  <div>{studentName}</div>
-                  <div className="text-xs text-slate-400 font-normal">{dateStr}</div>
-                </div>
-              </TableCell>
-              <TableCell className="max-w-xs truncate text-xs text-slate-600">
-                {activities}
-              </TableCell>
-              <TableCell>
-                <Badge variant={badgeVariant}>
-                  {statusStr}
-                </Badge>
-              </TableCell>
-              <TableCell className="text-right">
-                <div className="flex justify-end gap-1">
-                  <Button variant="ghost" size="sm" onClick={() => onDetail(journal)}>
-                    <FileText className="w-4 h-4 text-slate-500 mr-1" />
-                    Detail
-                  </Button>
-                  {canValidate && (
-                    <Button variant="outline" size="sm" onClick={() => onVerify(journal)}>
-                      <ShieldCheck className="w-4 h-4 mr-1 text-blue-600" />
-                      Validasi
+            return (
+              <TableRow key={journal.id}>
+                <TableCell className="text-center w-12 font-mono font-medium text-zinc-400">
+                  {rowNumber}
+                </TableCell>
+                <TableCell>
+                  <div className="min-w-0">
+                    <span className="font-bold text-zinc-950 block truncate max-w-45">
+                      {studentName}
+                    </span>
+                    <span className="text-sm text-zinc-400 block font-mono">
+                      @{studentUsername}
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell className="text-zinc-700 max-w-xs truncate">
+                  {journal.work_description}
+                </TableCell>
+                <TableCell className="text-zinc-500 font-mono text-sm max-w-xs truncate">
+                  {journal.tools || "-"}
+                </TableCell>
+                <TableCell>
+                  {getStatusBadge(journal.report_status)}
+                </TableCell>
+                <TableCell className="text-right w-24">
+                  <div className="flex justify-end items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon-sm"
+                      onClick={() => onDetail(journal)}
+                      title="Lihat Detail Jurnal"
+                    >
+                      <Eye size={14} />
                     </Button>
-                  )}
-                </div>
-              </TableCell>
-            </TableRow>
-          );
-        })}
+                    {canValidate && journal.report_status === "Pending" && (
+                      <PermissionGate canAccess={canValidate}>
+                        <Button
+                          variant="solid"
+                          size="sm"
+                          onClick={() => onVerify(journal)}
+                        >
+                          Validasi
+                        </Button>
+                      </PermissionGate>
+                    )}
+                  </div>
+                </TableCell>
+              </TableRow>
+            );
+          })
+        )}
       </TableBody>
     </Table>
   );

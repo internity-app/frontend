@@ -6,21 +6,22 @@ import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
+import AsyncSelect from "@/components/ui/AsyncSelect";
+import Modal from "@/components/ui/Modal";
 import Badge from "@/components/ui/Badge";
 import AlertModal from "@/components/ui/AlertModal";
 import { useAlertModal } from "@/hooks/useAlertModal";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
-import { Loader2, Award, FileText, FileCheck2, PenTool, Trash2, AlertCircle, ChevronRight, Plus } from "lucide-react";
+import { TablePagination } from "@/components/ui/Table";
+import { Loader2, Award, FileText, FileCheck2, PenTool, Trash2, AlertCircle, Plus } from "lucide-react";
 import { getStorageUrl } from "@/lib/utils";
 import { toast } from "@/lib/toast";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { useRouter } from "next/navigation";
 import { SchoolCertificatesTableComponent } from "./_components/SchoolCertificatesTableComponent";
 import { certificateService, placementService } from "@/services";
 import { Certificate, InternshipPlacement, PaginatedMeta } from "@/types";
-import { DEFAULT_PAGE_SIZE, CERTIFICATE_STATUS_VARIANTS } from "@/constants";
-import { usePagination, useModalState } from "@/hooks";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { usePagination, useModalState, useDebounce } from "@/hooks";
 
 export default function SertifikatPage() {
   const { user: currentUser, hasRole, hasPermission, isLoading: authLoading } = useAuth();
@@ -39,6 +40,7 @@ export default function SertifikatPage() {
   // Pagination & Filter States using custom usePagination hook
   const { currentPage: page, perPage, setPaginationMeta, goToPage: setPage } = usePagination();
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 300);
   const [status, setStatus] = useState("");
   
   // Modal State using custom useModalState hook
@@ -47,6 +49,7 @@ export default function SertifikatPage() {
   const [isDeletePending, setIsDeletePending] = useState(false);
   const [isGenerateModalOpen, setIsGenerateModalOpen] = useState(false);
   const [generatePlacementId, setGeneratePlacementId] = useState("");
+  const [generatePlacementLabel, setGeneratePlacementLabel] = useState("");
   const [isGeneratePending, setIsGeneratePending] = useState(false);
 
   const [certsRes, setCertsRes] = useState<{ data: Certificate[]; pagination: PaginatedMeta }>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE, from: 0, to: 0 } });
@@ -55,6 +58,16 @@ export default function SertifikatPage() {
 
   const [placements, setPlacements] = useState<InternshipPlacement[]>([]);
   const [isLoadingPlacements, setIsLoadingPlacements] = useState(true);
+
+  const fetchPlacementOptions = React.useCallback(async (query: string) => {
+    const res = await placementService.getPlacements({ status: "Active", search: query, per_page: 10 });
+    const raw = res.data?.data || res.data || [];
+    const list = Array.isArray(raw) ? raw : [];
+    return list.map((p: InternshipPlacement) => ({
+      value: String(p.id),
+      label: `${p.student?.full_name ?? `#${p.student_id}`} (${p.student?.student_number ?? ""}) — ${p.company?.name ?? ""}`
+    }));
+  }, []);
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
 
@@ -82,26 +95,25 @@ export default function SertifikatPage() {
   const fetchCertificates = async () => {
     try {
       setIsLoadingCerts(true);
-      const params: Record<string, unknown> = { per_page: 10 };
-      if (page > 1) params.page = page;
-      if (search.trim()) params.search = search.trim();
+      const params: Record<string, unknown> = { page, per_page: perPage };
+      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
       if (status) params.status = status;
 
       const res = await certificateService.getSchoolCertificates(params);
       const fetchedData = res.data?.data || [];
-      const meta = res.data?.meta || { current_page: page, last_page: 1, total: fetchedData.length, per_page: 10, from: 1, to: fetchedData.length };
+      const meta = res.data?.meta || { current_page: page, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
       setCertsRes({ data: fetchedData, pagination: meta });
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };
       const errMsg = axiosErr?.response?.data?.message || axiosErr?.message || "Terjadi kesalahan.";
       setFetchError(`Gagal mengambil data: ${errMsg}`);
-      setCertsRes({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 10, from: 0, to: 0 } });
+      setCertsRes({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: perPage, from: 0, to: 0 } });
     } finally {
       setIsLoadingCerts(false);
     }
   };
 
-  useEffect(() => { fetchCertificates(); }, [page, search, status]);
+  useEffect(() => { fetchCertificates(); }, [page, perPage, debouncedSearch, status]);
 
   const fetchPlacements = async () => {
     try {
@@ -192,50 +204,57 @@ export default function SertifikatPage() {
         subtitle="Periksa draf sertifikat dan bubuhkan tanda tangan digital elektronik Kepala Sekolah."
         icon={Award}
         action={
-          canCreate ? (
+          <PermissionGate canAccess={canCreate}>
             <Button variant="solid" className="self-start sm:self-auto flex items-center gap-2" onClick={() => setIsGenerateModalOpen(true)}>
               <Plus size={18} /> Buat Draf Sertifikat
             </Button>
-          ) : null
+          </PermissionGate>
         }
       />
 
-      {isGenerateModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg bg-white rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="px-6 py-4 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/50">
-              <h2 className="text-lg font-bold text-zinc-900 flex items-center gap-2">
-                <FileCheck2 size={20} className="text-emerald-600" />
-                Generate Draf Sertifikat
-              </h2>
-              <button onClick={() => setIsGenerateModalOpen(false)} className="text-zinc-400 hover:text-zinc-600"><AlertCircle size={20} /></button>
-            </div>
-            <div className="p-6 space-y-4 overflow-y-auto">
-              <p className="text-sm text-zinc-500">Pilih penempatan siswa untuk membuat draf sertifikat. Pastikan nilai telah lengkap.</p>
-              <div className="space-y-2">
-                <label className="text-sm font-semibold text-zinc-800">Siswa PKL</label>
-                <Select
-                  value={generatePlacementId}
-                  onChange={(e) => setGeneratePlacementId(e.target.value)}
-                  options={[
-                    { value: "", label: "-- Pilih Penempatan Siswa --" },
-                    ...placements.map((p: InternshipPlacement) => ({
-                      value: p.id.toString(),
-                      label: `${p.student?.full_name ?? `#${p.student_id}`} (${p.student?.student_number ?? ""}) - ${p.company?.name ?? ""}`
-                    }))
-                  ]}
-                />
-              </div>
-            </div>
-            <div className="px-6 py-4 border-t border-zinc-100 bg-zinc-50 flex justify-end gap-3">
-              <Button variant="ghost" onClick={() => setIsGenerateModalOpen(false)}>Batal</Button>
-              <Button variant="solid" onClick={handleGenerateCertificate} disabled={!generatePlacementId || isGeneratePending} isLoading={isGeneratePending}>
+      <Modal
+        isOpen={isGenerateModalOpen}
+        onClose={() => setIsGenerateModalOpen(false)}
+        title="Generate Draf Sertifikat"
+        size="lg"
+        closeOnClickOutside={true}
+      >
+        <div className="space-y-5 pb-2">
+          <p className="text-sm text-zinc-500">
+            Pilih penempatan siswa untuk membuat draf sertifikat. Pastikan nilai telah lengkap.
+          </p>
+
+          <div className="space-y-2 min-h-55">
+            <AsyncSelect
+              label="Siswa PKL *"
+              placeholder="Ketik nama siswa atau NIS..."
+              value={generatePlacementId}
+              initialLabel={generatePlacementLabel}
+              onChange={(val, opt) => {
+                setGeneratePlacementId(val);
+                setGeneratePlacementLabel(opt?.label || "");
+              }}
+              fetchOptions={fetchPlacementOptions}
+            />
+          </div>
+
+          <div className="flex justify-end gap-3 pt-4 border-t border-zinc-100">
+            <Button variant="ghost" onClick={() => setIsGenerateModalOpen(false)}>
+              Batal
+            </Button>
+            <PermissionGate canAccess={canCreate}>
+              <Button
+                variant="solid"
+                onClick={handleGenerateCertificate}
+                disabled={!generatePlacementId || isGeneratePending}
+                isLoading={isGeneratePending}
+              >
                 Generate Sekarang
               </Button>
-            </div>
+            </PermissionGate>
           </div>
         </div>
-      )}
+      </Modal>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-white border border-zinc-200 rounded-2xl p-4 shadow-xs">
         <div className="md:col-span-2">
@@ -271,54 +290,25 @@ export default function SertifikatPage() {
           ) : certificates.length === 0 ? (
             <div className="text-center py-12 text-zinc-500 text-sm md:text-base">Tidak ada data sertifikat ditemukan.</div>
           ) : (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Siswa & Kelas</TableHead>
-                    <TableHead>Nomor & Tanggal</TableHead>
-                    <TableHead>Skor & Predikat</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right"></TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {certificates.map((cert: Certificate) => {
-                    const info = getPlacementInfo(cert);
-                    return (
-                      <TableRow key={cert.id} onClick={() => setSelectedCert(cert)}
-                        className={`hover:bg-zinc-50/80 transition-all duration-200 cursor-pointer ${selectedCert?.id === cert.id ? "bg-zinc-50 font-medium" : ""}`}
-                      >
-                        <TableCell>
-                          <p className="font-bold text-zinc-950">{info.studentName}</p>
-                          <p className="text-xs text-zinc-500">{info.studentNumber}</p>
-                        </TableCell>
-                        <TableCell>
-                          <p className="text-zinc-900 font-medium">{cert.certificate_number}</p>
-                          <p className="text-xs text-zinc-500">{cert.issue_date}</p>
-                        </TableCell>
-                        <TableCell>
-                          <p className="text-zinc-900 font-bold">{cert.final_score ? Number(cert.final_score).toFixed(2) : "-"}</p>
-                          <p className="text-xs text-zinc-500">{cert.predicate || "-"}</p>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant={cert.status === "Active" ? "success" : "neutral"}>
-                            {cert.status === "Active" ? "Aktif" : cert.status === "Draft" ? "Draf" : cert.status}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-right"><ChevronRight className="h-5 w-5 text-zinc-400 inline" /></TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
+            <div className="overflow-x-auto p-4">
+              <SchoolCertificatesTableComponent
+                certificates={certificates}
+                selectedCert={selectedCert}
+                onSelectCert={setSelectedCert}
+                getPlacementInfo={getPlacementInfo}
+              />
             </div>
           )}
 
-          {pagination.last_page > 1 && (
-            <TablePagination current_page={pagination.current_page} last_page={pagination.last_page} total={pagination.total}
-              per_page={pagination.per_page || 10} dataCount={certificates.length} onPageChange={(p) => setPage(p)} />
-          )}
+          <TablePagination
+            current_page={pagination.current_page}
+            last_page={pagination.last_page}
+            total={pagination.total}
+            per_page={pagination.per_page || perPage}
+            dataCount={certificates.length}
+            onPageChange={(p) => setPage(p)}
+            isLoading={isLoadingCerts}
+          />
         </div>
 
         <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm space-y-6">
@@ -368,11 +358,13 @@ export default function SertifikatPage() {
                   </div>
 
                   <div className="space-y-2.5 pt-2">
-                    {selectedCert.status === "Draft" && canUpdate && (
-                      <Button variant="solid" className="w-full justify-center" disabled={isSignPending} isLoading={isSignPending}
-                        onClick={() => handleSignCertificate(selectedCert.id)}>
-                        <PenTool size={18} /> Tandatangani Sertifikat
-                      </Button>
+                    {selectedCert.status === "Draft" && (
+                      <PermissionGate canAccess={canUpdate}>
+                        <Button variant="solid" className="w-full justify-center" disabled={isSignPending} isLoading={isSignPending}
+                          onClick={() => handleSignCertificate(selectedCert.id)}>
+                          <PenTool size={18} /> Tandatangani Sertifikat
+                        </Button>
+                      </PermissionGate>
                     )}
 
                     {(selectedCert.pdf_path || selectedCert.file) && (
@@ -385,11 +377,11 @@ export default function SertifikatPage() {
                       </Button>
                     )}
 
-                    {canDelete && (
+                    <PermissionGate canAccess={canDelete}>
                       <Button variant="danger" className="w-full justify-center" onClick={() => handleDeleteCertificate(selectedCert.id)}>
                         <Trash2 size={16} /> Hapus / Revoke Sertifikat
                       </Button>
-                    )}
+                    </PermissionGate>
                   </div>
                 </div>
               );

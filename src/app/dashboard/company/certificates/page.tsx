@@ -8,6 +8,7 @@ import { placementService, certificateService } from "@/services";
 import PageHeader from "@/components/ui/PageHeader";
 import { toast } from "@/lib/toast";
 import Select from "@/components/ui/Select";
+import AsyncSelect from "@/components/ui/AsyncSelect";
 import Input from "@/components/ui/Input";
 import SearchInput from "@/components/ui/SearchInput";
 import Button from "@/components/ui/Button";
@@ -15,25 +16,11 @@ import AlertModal from "@/components/ui/AlertModal";
 import { useAlertModal } from "@/hooks/useAlertModal";
 import { CompanyCertificatesTableComponent } from "./_components/CompanyCertificatesTableComponent";
 import { Certificate, PaginatedMeta, Placement } from "@/types";
-import { DEFAULT_PAGE_SIZE, MAX_LOOKUP_PAGE_SIZE, CERTIFICATE_STATUS_VARIANTS } from "@/constants";
-import { usePagination, useModalState } from "@/hooks";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
-import { Loader2, 
-  Award, 
-  FileText, 
-  Plus, 
-  Trash2, 
-  Search, 
-  Upload, 
-  ChevronRight, 
-  AlertCircle,
-  FileCheck2,
-  Calendar,
-  Layers, ShieldAlert } from "lucide-react";
-import { getStorageUrl } from "@/lib/utils";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { usePagination, useDebounce } from "@/hooks";
+import { TablePagination } from "@/components/ui/Table";
+import { Loader2,  Award,  FileText,  Upload,  FileCheck2, Layers } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
-
-
 
 export default function CompanyCertificatesPage() {
   const { user: currentUser, hasRole, hasPermission, isLoading: authLoading } = useAuth();
@@ -59,10 +46,15 @@ export default function CompanyCertificatesPage() {
 
   // States
   const [selectedPlacementId, setSelectedPlacementId] = useState<number | "">("");
+  const [selectedPlacementLabel, setSelectedPlacementLabel] = useState<string>("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [certNumberInput, setCertNumberInput] = useState("");
   const [issueDateInput, setIssueDateInput] = useState("");
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 300);
+
+  // Pagination hook for certificates list
+  const { currentPage: page, perPage, goToPage: setPage } = usePagination();
   
   // Drag and drop visual state
   const [isDragging, setIsDragging] = useState(false);
@@ -80,8 +72,21 @@ export default function CompanyCertificatesPage() {
   const [placementsRes, setPlacementsRes] = useState<{ data: Placement[] }>({ data: [] });
   const [isLoadingPlacements, setIsLoadingPlacements] = useState(true);
 
-  const [certsRes, setCertsRes] = useState<{ data: Record<string, unknown>[] }>({ data: [] });
+  const [certsRes, setCertsRes] = useState<{ data: Record<string, unknown>[]; pagination: PaginatedMeta }>({
+    data: [],
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE, from: 0, to: 0 }
+  });
   const [isLoadingCerts, setIsLoadingCerts] = useState(true);
+
+  const fetchPlacementOptions = React.useCallback(async (query: string) => {
+    const res = await placementService.getPlacements({ status: "Active", search: query, per_page: 10 });
+    const raw = res.data?.data || res.data || [];
+    const list = Array.isArray(raw) ? raw : [];
+    return list.map((p: Placement) => ({
+      value: String(p.id),
+      label: `${p.student?.full_name ?? "Siswa"} (${p.student?.student_number ?? "-"}) — ${p.company?.name ?? "Perusahaan"}`
+    }));
+  }, []);
 
   // 1. Placements list
   const fetchPlacements = async () => {
@@ -105,12 +110,13 @@ export default function CompanyCertificatesPage() {
   const fetchCertificates = async () => {
     try {
       setIsLoadingCerts(true);
-      const params: Record<string, unknown> = { per_page: 50 };
-      if (search.trim()) params.search = search.trim();
+      const params: Record<string, unknown> = { page, per_page: perPage };
+      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
       const res = await certificateService.getCompanyCertificates(params);
       
       const certs = res.data?.data || [];
-      setCertsRes({ data: certs as unknown as Record<string, unknown>[] });
+      const meta = res.data?.meta || { current_page: page, last_page: 1, total: certs.length, per_page: perPage, from: 1, to: certs.length };
+      setCertsRes({ data: certs as unknown as Record<string, unknown>[], pagination: meta });
     } catch (err) {
       console.error(err);
     } finally {
@@ -120,7 +126,7 @@ export default function CompanyCertificatesPage() {
 
   useEffect(() => {
     fetchCertificates();
-  }, [search]);
+  }, [page, perPage, debouncedSearch]);
 
   const placements = useMemo(() => {
     return placementsRes?.data || [];
@@ -133,6 +139,7 @@ export default function CompanyCertificatesPage() {
   // Reset form
   const handleResetForm = () => {
     setSelectedPlacementId("");
+    setSelectedPlacementLabel("");
     setSelectedFile(null);
     setCertNumberInput("");
     setIssueDateInput("");
@@ -289,32 +296,19 @@ export default function CompanyCertificatesPage() {
             </div>
 
             <form onSubmit={handleUploadSubmit} className="space-y-4">
-              {/* Student selection */}
+              {/* Student selection with AsyncSelect */}
               <div>
-                {isLoadingPlacements ? (
-                  <div className="flex items-center text-zinc-500 py-2 text-sm">
-                    <Loader2 className="h-4 w-4 animate-spin mr-1.5" />
-                    Memuat siswa...
-                  </div>
-                ) : placements.length === 0 ? (
-                  <div className="text-sm text-zinc-500 bg-zinc-50 p-3 rounded-xl border border-zinc-200 text-center">
-                    Tidak ada siswa magang aktif saat ini.
-                  </div>
-                ) : (
-                  <Select
-                    label="Siswa Magang *"
-                    required
-                    value={selectedPlacementId}
-                    onChange={(e) => setSelectedPlacementId(e.target.value ? Number(e.target.value) : "")}
-                    options={[
-                      { value: "", label: "-- Pilih Siswa Magang --" },
-                      ...placements.map((p: Placement) => ({
-                        value: p.id.toString(),
-                        label: `${p.student?.full_name ?? "Siswa"} (${p.student?.student_number ?? "-"})`
-                      }))
-                    ]}
-                  />
-                )}
+                <AsyncSelect
+                  label="Siswa Magang *"
+                  placeholder="Ketik nama siswa atau NIS..."
+                  value={selectedPlacementId ? String(selectedPlacementId) : ""}
+                  initialLabel={selectedPlacementLabel}
+                  onChange={(val, opt) => {
+                    setSelectedPlacementId(val ? Number(val) : "");
+                    setSelectedPlacementLabel(opt?.label || "");
+                  }}
+                  fetchOptions={fetchPlacementOptions}
+                />
               </div>
 
               {/* Certificate visual inputs */}
@@ -403,15 +397,17 @@ export default function CompanyCertificatesPage() {
 
               {/* Buttons */}
               <div className="flex gap-2 pt-2">
-                <Button
-                  type="submit"
-                  disabled={isUploadPending}
-                  isLoading={isUploadPending}
-                  className="flex-1 font-semibold"
-                >
-                  <Upload size={18} />
-                  Unggah Sertifikat
-                </Button>
+                <PermissionGate canAccess={canCreate}>
+                  <Button
+                    type="submit"
+                    disabled={isUploadPending}
+                    isLoading={isUploadPending}
+                    className="flex-1 font-semibold"
+                  >
+                    <Upload size={18} />
+                    Unggah Sertifikat
+                  </Button>
+                </PermissionGate>
 
                 <Button
                   type="button"
@@ -452,84 +448,24 @@ export default function CompanyCertificatesPage() {
               Belum ada sertifikat industri yang diunggah.
             </div>
           ) : (
-            <div className="divide-y divide-zinc-100 overflow-x-auto p-4">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Siswa</TableHead>
-                    <TableHead>Jurusan</TableHead>
-                    <TableHead>Nomor Sertifikat</TableHead>
-                    <TableHead>Tanggal Terbit</TableHead>
-                    <TableHead>Dokumen</TableHead>
-                    <TableHead></TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {certificates.map((cert: Record<string, unknown>) => {
-                    const pDetail = cert.placement_detail as Placement | undefined;
-                    const pStudent = pDetail?.student;
-                    const certFile = cert.file as { url?: string } | undefined;
-                    return (
-                    <TableRow key={cert.id as number}>
-                      <TableCell>
-                        {pDetail ? (
-                          <>
-                            <p className="font-bold text-zinc-950">{pStudent?.full_name ?? "Siswa"}</p>
-                            <p className="text-xs text-zinc-500 font-mono">NIS: {pStudent?.student_number ?? "-"}</p>
-                          </>
-                        ) : (
-                          <div className="text-xs text-zinc-400">Data Siswa Tidak Ditemukan</div>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <p className="text-sm text-zinc-900 font-medium">
-                          {pStudent?.class?.major?.name ?? pStudent?.major?.name ?? "-"}
-                        </p>
-                      </TableCell>
-                      <TableCell>
-                        <span className="font-mono text-xs md:text-sm bg-zinc-100 text-zinc-800 px-2 py-1 rounded">
-                          {(cert.certificate_number as string) ?? "-"}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-zinc-600">
-                        <span className="flex items-center gap-1 text-xs md:text-sm">
-                          <Calendar size={14} className="text-zinc-400" />
-                          {(cert.issue_date as string) ?? "-"}
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        {certFile?.url && (
-                          <a
-                            href={certFile.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-xs md:text-sm text-emerald-700 hover:text-emerald-800 font-bold transition"
-                          >
-                            <FileText size={16} />
-                            Lihat PDF
-                          </a>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        { canDelete && (
-                          <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            onClick={() => handleDelete(Number(cert.id))}
-                            title="Hapus Sertifikat"
-                          >
-                            <Trash2 size={16} />
-                          </Button>
-                          )
-                        }
-                      </TableCell>
-                    </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
+            <div className="overflow-x-auto p-4">
+              <CompanyCertificatesTableComponent
+                certificates={certificates}
+                canDelete={canDelete}
+                onDelete={handleDelete}
+              />
             </div>
           )}
+
+          <TablePagination
+            current_page={certsRes.pagination.current_page}
+            last_page={certsRes.pagination.last_page}
+            total={certsRes.pagination.total}
+            per_page={certsRes.pagination.per_page}
+            dataCount={certificates.length}
+            onPageChange={(p) => setPage(p)}
+            isLoading={isLoadingCerts}
+          />
         </div>
       </div>
     </div>

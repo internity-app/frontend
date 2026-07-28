@@ -9,29 +9,19 @@ import Select from "@/components/ui/Select";
 import Input from "@/components/ui/Input";
 import Badge from "@/components/ui/Badge";
 import Modal from "@/components/ui/Modal";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import { toast } from "@/lib/toast";
 import { placementService, assessmentService } from "@/services";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SearchInput from "@/components/ui/SearchInput";
-import { Building2, 
-  CheckCircle2, 
-  AlertTriangle, 
-  Lock, 
-  Award, 
-  User, 
-  Calendar, 
-  Save, 
-  Percent, 
-  FileText, 
-  Layers, ShieldAlert } from "lucide-react";
+import { CheckCircle2, AlertTriangle, Award, User, Save, Layers } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { InternshipPlacement, AssessmentTemplate, AssessmentTemplateItem } from "@/types";
-import { usePagination, useModalState } from "@/hooks";
+import { InternshipPlacement, AssessmentTemplate, AssessmentTemplateItem, PaginatedMeta } from "@/types";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { usePagination, useModalState, useDebounce } from "@/hooks";
 
 export default function CompanyAssessmentsPage() {
-  const router = useRouter();
   const { user, isLoading: authLoading, hasRole, hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
 
@@ -45,14 +35,13 @@ export default function CompanyAssessmentsPage() {
 
   // Search & Filter State using custom usePagination hook
   const [search, setSearch] = useState("");
-  const { currentPage, perPage, setPaginationMeta, goToPage } = usePagination();
+  const debouncedSearch = useDebounce(search, 300);
+  const { currentPage, perPage, goToPage } = usePagination();
 
   // Scoring Modal State using custom useModalState hook
   const { isOpen: isModalOpen, selectedData: selectedPlacement, setSelectedData: setSelectedPlacement, openEdit: openScoringModal, closeModal } = useModalState<InternshipPlacement>();
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>("");
   const [scoresMap, setScoresMap] = useState<Record<number, number>>({});
-
-
 
   // Queries
   const canRead = isSuperAdmin || hasPermission("industry-assessments:read");
@@ -61,6 +50,7 @@ export default function CompanyAssessmentsPage() {
 
   // Manual States
   const [placementsList, setPlacementsList] = useState<InternshipPlacement[]>([]);
+  const [paginationMeta, setPaginationMetaState] = useState<PaginatedMeta>({ current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE, from: 0, to: 0 });
   const [isLoadingPlacements, setIsLoadingPlacements] = useState(true);
 
   const [templatesList, setTemplatesList] = useState<AssessmentTemplate[]>([]);
@@ -76,15 +66,17 @@ export default function CompanyAssessmentsPage() {
     try {
       setIsLoadingPlacements(true);
       const params: Record<string, unknown> = {
-        page: 1,
-        per_page: 10,
+        page: currentPage,
+        per_page: perPage,
         status: "Active"
       };
-      if (search.trim()) {
-        params.search = search.trim();
+      if (debouncedSearch.trim()) {
+        params.search = debouncedSearch.trim();
       }
       const res = await placementService.getPlacements(params);
       setPlacementsList(res.data?.data || []);
+      const meta = res.data?.meta || { current_page: currentPage, last_page: 1, total: (res.data?.data || []).length, per_page: perPage, from: 1, to: (res.data?.data || []).length };
+      setPaginationMetaState(meta);
     } catch (err) {
       console.error(err);
     } finally {
@@ -94,7 +86,7 @@ export default function CompanyAssessmentsPage() {
 
   useEffect(() => {
     fetchPlacements();
-  }, [search, authLoading, canRead]);
+  }, [currentPage, perPage, debouncedSearch, authLoading, canRead]);
 
   // 2. Fetch Templates
   const fetchTemplates = async () => {
@@ -103,7 +95,7 @@ export default function CompanyAssessmentsPage() {
       setIsLoadingTemplates(true);
       const params: Record<string, unknown> = {
         page: 1,
-        per_page: 10
+        per_page: 50
       };
       const res = await assessmentService.getCompanyTemplates(params);
       setTemplatesList(res.data?.data || []);
@@ -234,7 +226,7 @@ export default function CompanyAssessmentsPage() {
 
   return (
     <PermissionGate canAccess={canRead}>
-    <div className="space-y-6">
+    <div className="space-y-6 w-full animate-in fade-in duration-200">
 
       {/* Header Halaman */}
       <PageHeader
@@ -350,16 +342,18 @@ export default function CompanyAssessmentsPage() {
                     </TableCell>
                     <TableCell className="text-xs">
                       <div className="flex justify-end">
-                        <Button
-                          variant={isEvaluated ? "outline" : "solid"}
-                          size="sm"
-                          disabled={templatesList.length === 0 || (!canCreate && !canUpdate)}
-                          onClick={() => handleOpenScoringModal(p, existingAssessment)}
-                          className="flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <Award size={14} />
-                          {isEvaluated ? "Sunting Nilai" : "Beri Nilai Siswa"}
-                        </Button>
+                        <PermissionGate canAccess={canCreate || canUpdate}>
+                          <Button
+                            variant={isEvaluated ? "outline" : "solid"}
+                            size="sm"
+                            disabled={templatesList.length === 0}
+                            onClick={() => handleOpenScoringModal(p, existingAssessment)}
+                            className="flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <Award size={14} />
+                            {isEvaluated ? "Sunting Nilai" : "Beri Nilai Siswa"}
+                          </Button>
+                        </PermissionGate>
                       </div>
                     </TableCell>
                   </TableRow>
@@ -368,6 +362,16 @@ export default function CompanyAssessmentsPage() {
             )}
           </TableBody>
         </Table>
+
+        <TablePagination
+          current_page={paginationMeta.current_page}
+          last_page={paginationMeta.last_page}
+          total={paginationMeta.total}
+          per_page={paginationMeta.per_page}
+          dataCount={placementsList.length}
+          onPageChange={(page) => goToPage(page)}
+          isLoading={isLoadingPlacements}
+        />
       </div>
 
       {/* Modal Selection & Scoring On-The-Fly */}
@@ -430,7 +434,7 @@ export default function CompanyAssessmentsPage() {
                         type="number"
                         min="0"
                         max="100"
-                        value={scoresMap[item.id] !== undefined ? scoresMap[item.id] : ""}
+                        value={scoresMap[item.id] !== undefined ? String(scoresMap[item.id]) : ""}
                         onChange={(e) => handleScoreChange(item.id, e.target.value)}
                         placeholder="Nilai (0-100)"
                         className="bg-white font-bold text-center text-sm"
@@ -460,16 +464,18 @@ export default function CompanyAssessmentsPage() {
             >
               Batal
             </Button>
-            <Button
-              type="submit"
-              variant="solid"
-              size="sm"
-              disabled={isSubmitPending || !selectedTemplateId}
-              className="flex items-center gap-1.5 cursor-pointer"
-            >
-              <Save size={14} />
-              {isSubmitPending ? "Menyimpan Nilai..." : "Simpan Nilai Evaluasi PKL"}
-            </Button>
+            <PermissionGate canAccess={canCreate || canUpdate}>
+              <Button
+                type="submit"
+                variant="solid"
+                size="sm"
+                disabled={isSubmitPending || !selectedTemplateId}
+                className="flex items-center gap-1.5 cursor-pointer"
+              >
+                <Save size={14} />
+                {isSubmitPending ? "Menyimpan Nilai..." : "Simpan Nilai Evaluasi PKL"}
+              </Button>
+            </PermissionGate>
           </div>
         </form>
       </Modal>

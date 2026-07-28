@@ -19,11 +19,13 @@ export default function PermissionGate({
   permission,
   role,
   roleType,
-  redirectTo = "/dashboard",
+  redirectTo,
   children,
 }: PermissionGateProps) {
   const { isLoading, hasPermission, hasRole, hasRoleType } = useAuth();
   const router = useRouter();
+
+  const isSuperAdmin = hasRole("Super Admin");
 
   // Determine access rights
   let isAllowed = true;
@@ -31,24 +33,47 @@ export default function PermissionGate({
   if (canAccess !== undefined) {
     isAllowed = canAccess;
   } else {
-    if (permission && !hasPermission(permission)) isAllowed = false;
-    if (role && !hasRole(role)) isAllowed = false;
-    if (roleType && !hasRoleType(roleType)) isAllowed = false;
+    if (isSuperAdmin) {
+      isAllowed = true;
+    } else {
+      let checksCount = 0;
+      let matchesCount = 0;
+
+      if (permission) {
+        checksCount++;
+        if (hasPermission(permission)) matchesCount++;
+      }
+      if (role) {
+        checksCount++;
+        if (hasRole(role)) matchesCount++;
+      }
+      if (roleType) {
+        checksCount++;
+        if (hasRoleType(roleType)) matchesCount++;
+      }
+
+      if (checksCount > 0 && matchesCount === 0) {
+        isAllowed = false;
+      }
+    }
   }
 
   useEffect(() => {
-    if (!isLoading && !isAllowed) {
+    if (!isLoading && !isAllowed && redirectTo) {
       router.push(redirectTo);
     }
   }, [isLoading, isAllowed, redirectTo, router]);
 
   if (isLoading) {
-    return (
-      <div className="flex h-screen w-screen flex-col items-center justify-center bg-zinc-50 font-sans gap-2 text-zinc-500">
-        <Loader2 className="animate-spin text-zinc-950" size={24} />
-        <span className="text-xs">Memvalidasi akses...</span>
-      </div>
-    );
+    if (redirectTo) {
+      return (
+        <div className="flex h-screen w-screen flex-col items-center justify-center bg-zinc-50 font-sans gap-2 text-zinc-500">
+          <Loader2 className="animate-spin text-zinc-950" size={24} />
+          <span className="text-xs">Memvalidasi akses...</span>
+        </div>
+      );
+    }
+    return null;
   }
 
   if (!isAllowed) return null;

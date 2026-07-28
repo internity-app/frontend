@@ -342,7 +342,7 @@ export default function AcademicYearPage() {
                 />
               </div>
 
-              <PermissionGate canAccess={canCreate} redirectTo="/dasboard">
+              <PermissionGate canAccess={canCreate}>
                 <Button
                   variant="solid"
                   onClick={handleOpenYearCreate}
@@ -400,7 +400,7 @@ export default function AcademicYearPage() {
                 />
               </div>
 
-              <PermissionGate canAccess={canCreate} redirectTo="/dasboard">
+              <PermissionGate canAccess={canCreate}>
                 <Button
                   variant="solid"
                   onClick={() => router.push("/dashboard/academic-years/period/create")}

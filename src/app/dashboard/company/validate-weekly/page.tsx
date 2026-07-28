@@ -68,7 +68,7 @@ export default function ValidateWeeklyPage() {
   const [selectedClassId, setSelectedClassId] = useState("");
   const [schoolStatus, setSchoolStatus] = useState("");
   const [companyStatus, setCompanyStatus] = useState("");
-  const { currentPage, perPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination();
+  const { currentPage, perPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination();
 
   // Modal States using custom useModalState hook
   const { isOpen: isDetailModalOpen, setIsOpen: setIsDetailModalOpen, selectedData: selectedApproval, setSelectedData: setSelectedApproval } = useModalState<WeeklyApproval>();
@@ -258,7 +258,7 @@ export default function ValidateWeeklyPage() {
 
   return (
     <PermissionGate canAccess={canRead}>
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <div className="space-y-6 w-full animate-in fade-in duration-200">
       
       <PageHeader
         title="Persetujuan Jurnal Mingguan Siswa"
@@ -347,114 +347,28 @@ export default function ValidateWeeklyPage() {
         )}
 
         <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-12 text-center">No</TableHead>
-                <TableHead>Siswa & Kelas</TableHead>
-                <TableHead>Instansi / Perusahaan</TableHead>
-                <TableHead>Minggu Ke</TableHead>
-                <TableHead>Rentang Tanggal</TableHead>
-                <TableHead>Persetujuan Sekolah</TableHead>
-                <TableHead>Persetujuan Industri</TableHead>
-                <TableHead className="text-right w-24">Aksi</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {enrichedApprovals.length === 0 && !isApprovalsLoading ? (
-                <TableRow>
-                  <TableCell colSpan={8} className="py-20 text-center text-zinc-400 italic text-sm md:text-base font-semibold">
-                    <div className="flex flex-col items-center justify-center space-y-2">
-                      <Info size={28} className="text-zinc-300" />
-                      <span>Tidak ada laporan persetujuan mingguan yang cocok.</span>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                finalApprovals.map((app: WeeklyApproval, index: number) => {
-                  const dateRange = getWeekDateRange(app.placement, app.week_number);
-                  const rowNumber = index + 1 + (pagination.current_page - 1) * pagination.per_page;
-                  
-                  return (
-                    <TableRow key={app.id}>
-                      <TableCell className="text-center font-mono font-medium text-zinc-400 text-sm md:text-base">
-                        {rowNumber}
-                      </TableCell>
-                      <TableCell>
-                        <div className="min-w-0">
-                          <span className="font-bold text-zinc-950 block truncate max-w-48 text-sm md:text-base">
-                            {app.placement?.student?.user?.full_name || "Siswa"}
-                          </span>
-                          <span className="text-xs md:text-sm text-zinc-400 block font-mono">
-                            NIS: {app.placement?.student?.student_number || app.placement?.student?.nis || "-"} | {app.placement?.student?.class?.name || "-"}
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="min-w-0">
-                          <span className="font-bold text-zinc-800 block truncate text-sm md:text-base">
-                            {app.placement?.company?.name || "-"}
-                          </span>
-                          <span className="text-xs md:text-sm text-zinc-400 block truncate">
-                            {app.placement?.company_branch?.name || "Pusat"}
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="font-bold text-zinc-900 text-sm md:text-base text-center">
-                        {app.week_number}
-                      </TableCell>
-                      <TableCell className="text-zinc-700 font-medium text-sm md:text-base">
-                        {dateRange.text}
-                      </TableCell>
-                      <TableCell>
-                        {getStatusBadge(app.school_status)}
-                      </TableCell>
-                      <TableCell>
-                        {getStatusBadge(app.company_status)}
-                      </TableCell>
-                      <TableCell className="text-right w-24">
-                        <div className="flex justify-end items-center gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleOpenDetail(app)}
-                            title="Lihat Detail Jurnal & Absensi Mingguan"
-                          >
-                            <Eye size={14} />
-                            <span>Detail</span>
-                          </Button>
-                          
-                          {canValidate && (
-                            <Button
-                              variant="solid"
-                              size="sm"
-                              onClick={() => handleOpenVerify(app)}
-                            >
-                              <PenTool size={14} />
-                              <span>Validasi</span>
-                            </Button>
-                          )}
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })
-              )}
-            </TableBody>
-          </Table>
+          <ValidateWeeklyTableComponent
+            approvals={finalApprovals}
+            isLoading={isApprovalsLoading || isPlacementsLoading}
+            canValidate={canValidate}
+            currentPage={currentPage}
+            perPage={perPage}
+            getWeekDateRange={getWeekDateRange}
+            onVerify={handleOpenVerify}
+            onDetail={handleOpenDetail}
+          />
         </div>
 
-        {pagination.last_page > 1 && (
-          <TablePagination
-            current_page={pagination.current_page}
-            last_page={pagination.last_page}
-            total={pagination.total}
-            per_page={pagination.per_page}
-            dataCount={enrichedApprovals.length}
-            onPageChange={setCurrentPage}
-            isLoading={isApprovalsLoading}
-          />
-        )}
+        <TablePagination
+          current_page={pagination.current_page}
+          last_page={pagination.last_page}
+          total={pagination.total}
+          per_page={pagination.per_page}
+          dataCount={finalApprovals.length}
+          onPageChange={setCurrentPage}
+          onPerPageChange={setPerPage}
+          isLoading={isApprovalsLoading || isPlacementsLoading}
+        />
       </div>
 
             <WeeklyDetailModal

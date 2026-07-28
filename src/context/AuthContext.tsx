@@ -248,7 +248,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const roleNames = getUserRoleNames(user.roles as unknown[]);
 
     return roleNames.some((name) => {
-      const entry = roleMapRef.current!.get(name);
+      const entry = roleMapRef.current!.get(name.toLowerCase());
       return entry?.roleType.toLowerCase() === target;
     });
   };

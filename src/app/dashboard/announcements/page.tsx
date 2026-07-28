@@ -43,7 +43,7 @@ export default function AnnouncementsPage() {
   const router = useRouter();
 
   // Search & Filters State using custom usePagination hook
-  const { currentPage: page, perPage, setPaginationMeta, goToPage: setPage } = usePagination();
+  const { currentPage: page, perPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination();
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 300);
   const [filterType, setFilterType] = useState<"" | "announcement" | "vacancy">("");
@@ -215,114 +215,28 @@ export default function AnnouncementsPage() {
         </div>
       </div>
 
-      {/* Cards List Grid */}
-      <div className="relative w-full min-h-62.5">
+      {/* Table Data */}
+      <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative w-full min-h-62.5">
         {isQueryLoading && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[0.5px] rounded-lg">
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[0.5px]">
             <RefreshCw size={24} className="text-zinc-500 animate-spin" />
             <span className="text-sm font-bold text-zinc-500 mt-2">Memuat data pengumuman...</span>
           </div>
         )}
 
-        {announcements.length > 0 ? (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {announcements.map((item) => {
-              const isVacancy = item.title.toUpperCase().includes("[LOWONGAN]") || 
-                                item.title.toUpperCase().includes("LOWONGAN") ||
-                                item.content.toLowerCase().includes("lowongan");
-              
-              // Format publication date
-              const publishDate = item.published_at 
-                ? new Date(item.published_at).toLocaleDateString("id-ID", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric"
-                  })
-                : "Draf";
-
-              return (
-                <div 
-                  key={item.id} 
-                  className="rounded-lg border border-zinc-200 bg-white p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition duration-200"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <Badge variant={isVacancy ? "success" : "neutral"}>
-                        <span className="font-bold text-sm">
-                          {isVacancy ? "Lowongan DUDI" : "Pengumuman"}
-                        </span>
-                      </Badge>
-                      <span className="text-sm text-zinc-400 font-semibold flex items-center gap-1">
-                        <Calendar size={13} />
-                        {publishDate}
-                      </span>
-                    </div>
-
-                    <div className="space-y-1">
-                      <h3 className="text-base font-bold text-zinc-950 line-clamp-2" title={item.title}>
-                        {item.title}
-                      </h3>
-                      <p className="text-sm text-zinc-500 font-semibold">
-                        Oleh: {item.author?.full_name || "Sekolah"}
-                      </p>
-                    </div>
-
-                    <p className="text-sm text-zinc-700 leading-relaxed line-clamp-3">
-                      {item.content}
-                    </p>
-
-                    {item.attachments && item.attachments.length > 0 && (
-                      <div className="pt-1 flex items-center gap-1.5 text-sm text-zinc-500 font-semibold">
-                        <FileText size={15} className="text-zinc-400" />
-                        <span>{item.attachments.length} Lampiran Dokumen</span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="border-t border-zinc-100 pt-4 mt-4 flex items-center justify-between">
-                    <span className="text-sm font-bold text-zinc-500 uppercase tracking-wider">
-                      Target: {item.target_major?.name || "Semua Jurusan"}
-                    </span>
-                    
-                    <div className="flex gap-2">
-                      <PermissionGate canAccess={canUpdate}>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => router.push(`/dashboard/announcements/${item.id}/edit`)}
-                          className="flex items-center gap-1"
-                        >
-                          <Edit size={12} />
-                          Edit
-                        </Button>
-                      </PermissionGate>
-                      <PermissionGate canAccess={canDelete}>
-                        <Button
-                          variant="danger"
-                          size="icon-sm"
-                          onClick={() => setDeleteId(item.id)}
-                          title="Hapus Pengumuman"
-                        >
-                          <Trash2 size={13} />
-                        </Button>
-                      </PermissionGate>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-        !isQueryLoading && (
-          <div className="bg-white border border-zinc-200 rounded-lg p-12 text-center shadow-xs w-full">
-            <Megaphone className="mx-auto h-12 w-12 text-zinc-300" />
-            <h3 className="mt-4 text-base font-bold text-zinc-900">Belum ada pengumuman</h3>
-            <p className="mt-2 text-sm text-zinc-500 leading-normal max-w-sm mx-auto font-medium">
-              Tidak ada pengumuman yang cocok dengan pencarian Anda saat ini. Silakan buat pengumuman baru.
-            </p>
-          </div>
-        )
-      )}
+        <div className={`overflow-x-auto transition duration-250 ${isQueryLoading ? "blur-[1.5px]" : ""}`}>
+          <AnnouncementsTableComponent
+            announcements={announcements}
+            isLoading={isQueryLoading}
+            canUpdate={canUpdate}
+            canDelete={canDelete}
+            currentPage={page}
+            perPage={pagination.per_page}
+            onEdit={(item) => router.push(`/dashboard/announcements/${item.id}/edit`)}
+            onDelete={(id) => setDeleteId(id)}
+            onDetail={(item) => router.push(`/dashboard/announcements/view?id=${item.id}`)}
+          />
+        </div>
       </div>
 
       <TablePagination
@@ -332,6 +246,7 @@ export default function AnnouncementsPage() {
         per_page={pagination.per_page}
         dataCount={announcements.length}
         onPageChange={handlePageChange}
+        onPerPageChange={setPerPage}
         isLoading={isQueryLoading}
       />
     </div>

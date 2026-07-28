@@ -1,81 +1,149 @@
 import React from "react";
-import { WeeklyApproval } from "@/types";
+import { WeeklyApproval, InternshipPlacement } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { ShieldCheck, FileText } from "lucide-react";
-import { APPROVAL_STATUS_VARIANTS } from "@/constants";
+import { Eye, PenTool, CheckCircle2, Clock, Info } from "lucide-react";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 interface ValidateWeeklyTableComponentProps {
   approvals: WeeklyApproval[];
+  isLoading?: boolean;
   canValidate: boolean;
+  currentPage: number;
+  perPage: number;
+  getWeekDateRange: (placement: InternshipPlacement | undefined, weekNumber: number) => { text: string };
   onVerify: (approval: WeeklyApproval) => void;
   onDetail: (approval: WeeklyApproval) => void;
 }
 
 export function ValidateWeeklyTableComponent({
   approvals,
+  isLoading = false,
   canValidate,
+  currentPage,
+  perPage,
+  getWeekDateRange,
   onVerify,
   onDetail,
 }: ValidateWeeklyTableComponentProps) {
+  const getStatusBadge = (status?: string) => {
+    if (status === "Approved" || status === "approved") {
+      return (
+        <Badge variant="success">
+          <CheckCircle2 size={12} className="mr-1 inline" /> Disetujui
+        </Badge>
+      );
+    }
+    return (
+      <Badge variant="neutral">
+        <Clock size={12} className="mr-1 inline" /> Pending
+      </Badge>
+    );
+  };
+
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Siswa / Minggu Ke-</TableHead>
-          <TableHead>Periode Tanggal</TableHead>
-          <TableHead>Status Validasi DUDI</TableHead>
-          <TableHead className="text-right">Aksi</TableHead>
+          <TableHead className="w-12 text-center">No</TableHead>
+          <TableHead>Siswa & Kelas</TableHead>
+          <TableHead>Instansi / Perusahaan</TableHead>
+          <TableHead className="text-center">Minggu Ke</TableHead>
+          <TableHead>Rentang Tanggal</TableHead>
+          <TableHead>Persetujuan Sekolah</TableHead>
+          <TableHead>Persetujuan Industri</TableHead>
+          <TableHead className="text-right w-24">Aksi</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {approvals.map((item) => {
-          const rec = (item as unknown) as Record<string, unknown>;
-          const studentObj = rec.student as Record<string, unknown> | undefined;
-          const userObj = studentObj?.user as Record<string, unknown> | undefined;
+        {approvals.length === 0 && !isLoading ? (
+          <TableRow>
+            <TableCell colSpan={8} className="py-20 text-center text-zinc-400 italic text-sm md:text-base font-semibold">
+              <div className="flex flex-col items-center justify-center space-y-2">
+                <Info size={28} className="text-zinc-300" />
+                <span>Tidak ada laporan persetujuan mingguan yang cocok.</span>
+              </div>
+            </TableCell>
+          </TableRow>
+        ) : (
+          approvals.map((app: WeeklyApproval, index: number) => {
+            const dateRange = getWeekDateRange(app.placement, app.week_number);
+            const rowNumber = index + 1 + (currentPage - 1) * perPage;
+            const studentUser = app.placement?.student?.user;
+            const studentName = studentUser?.full_name || app.placement?.student?.full_name || "Siswa";
+            const studentNis = app.placement?.student?.student_number || app.placement?.student?.nis || "-";
+            const classNameStr = app.placement?.student?.class?.name || "-";
+            const companyName = app.placement?.company?.name || "-";
+            const branchName = app.placement?.company_branch?.name || "Pusat";
 
-          const studentName = (rec.student_name as string) || (studentObj?.full_name as string) || (userObj?.name as string) || (userObj?.full_name as string) || "-";
-          const weekNum = (rec.week_number as number) || 1;
-          const startDate = (rec.start_date as string) || "-";
-          const endDate = (rec.end_date as string) || "-";
-          const statusStr = (rec.company_status as string) || (rec.status as string) || "Pending";
-          const variantMapped = APPROVAL_STATUS_VARIANTS[statusStr];
-          const badgeVariant = variantMapped === "error" ? "danger" : (variantMapped === "success" ? "success" : "neutral");
-
-          return (
-            <TableRow key={item.id}>
-              <TableCell className="font-semibold text-slate-900">
-                <div>
-                  <div>{studentName}</div>
-                  <div className="text-xs text-slate-400 font-normal">Minggu Ke-{weekNum}</div>
-                </div>
-              </TableCell>
-              <TableCell className="text-xs text-slate-500 font-medium">
-                {startDate} s/d {endDate}
-              </TableCell>
-              <TableCell>
-                <Badge variant={badgeVariant}>
-                  {statusStr}
-                </Badge>
-              </TableCell>
-              <TableCell className="text-right">
-                <div className="flex justify-end gap-1">
-                  <Button variant="ghost" size="sm" onClick={() => onDetail(item)}>
-                    <FileText className="w-4 h-4 text-slate-500 mr-1" />
-                    Detail
-                  </Button>
-                  {canValidate && (
-                    <Button variant="outline" size="sm" onClick={() => onVerify(item)}>
-                      <ShieldCheck className="w-4 h-4 mr-1 text-blue-600" />
-                      Validasi
+            return (
+              <TableRow key={app.id}>
+                <TableCell className="text-center font-mono font-medium text-zinc-400 text-sm md:text-base">
+                  {rowNumber}
+                </TableCell>
+                <TableCell>
+                  <div className="min-w-0">
+                    <span className="font-bold text-zinc-950 block truncate max-w-48 text-sm md:text-base">
+                      {studentName}
+                    </span>
+                    <span className="text-xs md:text-sm text-zinc-400 block font-mono">
+                      NIS: {studentNis} | {classNameStr}
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div className="min-w-0">
+                    <span className="font-bold text-zinc-800 block truncate text-sm md:text-base">
+                      {companyName}
+                    </span>
+                    <span className="text-xs md:text-sm text-zinc-400 block truncate">
+                      {branchName}
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell className="font-bold text-zinc-900 text-sm md:text-base text-center">
+                  {app.week_number}
+                </TableCell>
+                <TableCell className="text-zinc-700 font-medium text-sm md:text-base">
+                  {dateRange.text}
+                </TableCell>
+                <TableCell>
+                  {getStatusBadge(app.school_status)}
+                </TableCell>
+                <TableCell>
+                  {getStatusBadge(app.company_status)}
+                </TableCell>
+                <TableCell className="text-right w-24">
+                  <div className="flex justify-end items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onDetail(app)}
+                      title="Lihat Detail Jurnal & Absensi Mingguan"
+                    >
+                      <Eye size={14} />
+                      <span>Detail</span>
                     </Button>
-                  )}
-                </div>
-              </TableCell>
-            </TableRow>
-          );
-        })}
+
+                    {canValidate && (
+                      <PermissionGate canAccess={canValidate}>
+                        <Button
+                          variant="solid"
+                          size="sm"
+                          onClick={() => onVerify(app)}
+                        >
+                          <PenTool size={14} />
+                          <span>Validasi</span>
+                        </Button>
+                      </PermissionGate>
+                    )}
+                  </div>
+                </TableCell>
+              </TableRow>
+            );
+          })
+        )}
       </TableBody>
     </Table>
   );

@@ -56,7 +56,7 @@ export default function ValidateAttendancePage() {
     selectedDate, setSelectedDate,
     searchQuery, setSearchQuery,
     currentPage, setCurrentPage,
-    itemsPerPage,
+    itemsPerPage, setItemsPerPage,
 
     selectedAttendance, setSelectedAttendance,
     notes, setNotes,
@@ -348,7 +348,7 @@ export default function ValidateAttendancePage() {
   
   return (
     <PermissionGate canAccess={canRead}>
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <div className="space-y-6 w-full animate-in fade-in duration-200">
 
 
       <PageHeader
@@ -389,141 +389,29 @@ export default function ValidateAttendancePage() {
             <RefreshCw size={24} className="text-zinc-500 animate-spin" />
           </div>
         )}
-
         <div className={`overflow-x-auto transition duration-250 ${showLoading ? "blur-[1.5px]" : ""}`}>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-12 text-center">No</TableHead>
-                <TableHead>Siswa</TableHead>
-                <TableHead className="text-center">Jam Masuk</TableHead>
-                <TableHead className="text-center">Jam Pulang</TableHead>
-                <TableHead className="text-center">Lokasi</TableHead>
-                <TableHead>Status Kehadiran</TableHead>
-                <TableHead className="text-center">Lembur</TableHead>
-                <TableHead className="text-right w-36">Aksi</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {paginatedMergedData.length === 0 && !showLoading ? (
-                <TableRow>
-                  <TableCell colSpan={8} className="py-20 text-center text-zinc-400 italic text-sm md:text-base">
-                    <div className="flex flex-col items-center justify-center space-y-2">
-                      <Info size={28} className="text-zinc-300" />
-                      <span>Tidak ada data siswa untuk tanggal {selectedDate}.</span>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                paginatedMergedData.map((item: MergedAttendanceItem, index: number) => {
-                  const rowNumber = index + 1 + (currentPage - 1) * itemsPerPage;
-                  const att = item.attendance;
-                  const isCheckoutMissing = att && att.check_in_at && !att.check_out_at;
-
-                  return (
-                    <TableRow key={item.id} className={!att ? "bg-zinc-50/20" : ""}>
-                      <TableCell className="text-center w-12 font-mono font-medium text-zinc-400">
-                        {rowNumber}
-                      </TableCell>
-                      <TableCell>
-                        <div className="min-w-0">
-                          <span className="font-bold text-zinc-950 block truncate max-w-45">
-                            {item.student?.user?.full_name || item.student?.full_name || "Siswa"}
-                          </span>
-                          <span className="text-sm text-zinc-400 block font-mono">
-                            {item.student?.student_number || "NIS"}
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-center font-mono font-medium text-zinc-950">
-                        {att ? formatTime(att.check_in_at) : "-"}
-                      </TableCell>
-                      <TableCell className="text-center font-mono font-medium text-zinc-950">
-                        {att ? (
-                          att.check_out_at ? (
-                            formatTime(att.check_out_at)
-                          ) : isCheckoutMissing ? (
-                            <div className="flex items-center gap-1 justify-center text-red-600 font-bold bg-red-50 border border-red-200 rounded px-1.5 py-0.5 text-xs">
-                              <AlertTriangle size={12} className="shrink-0" />
-                              <span>Lupa Absen Pulang</span>
-                            </div>
-                          ) : (
-                            "-"
-                          )
-                        ) : (
-                          "-"
-                        )}
-                      </TableCell>
-                      <TableCell className="text-center font-semibold text-zinc-700">
-                        {att ? (att.attendance_location || "-") : "-"}
-                      </TableCell>
-                      <TableCell>
-                        {getStatusBadge(att)}
-                      </TableCell>
-                      <TableCell className="text-center">
-                        {att && att.is_overtime ? (
-                          <Badge variant="warning">Lembur</Badge>
-                        ) : (
-                          <span className="text-sm text-zinc-400 font-semibold">-</span>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-right w-36">
-                        <div className="flex justify-end items-center gap-1.5">
-                          {att ? (
-                            <>
-                              {isCheckoutMissing && canValidate && att.verification_status === "Pending" && (
-                                <Button
-                                  variant="danger"
-                                  size="sm"
-                                  onClick={() => handleOpenForceCheckout(att)}
-                                  title="Paksa Absen Pulang (Force Check-Out)"
-                                >
-                                  Force Out
-                                </Button>
-                              )}
-                              {canValidate && att.verification_status === "Pending" && (
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => handleOpenVerify(att)}
-                                >
-                                  Validasi
-                                </Button>
-                              )}
-                            </>
-                          ) : (
-                            canValidate && item.student && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => item.student && handleOpenManualAbsen(item.student)}
-                              >
-                                <Plus size={12} />
-                                Absen Manual
-                              </Button>
-                            )
-                          )}
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })
-              )}
-            </TableBody>
-          </Table>
+          <AttendanceTableComponent
+            items={paginatedMergedData}
+            isLoading={showLoading}
+            canValidate={canValidate}
+            currentPage={currentPage}
+            itemsPerPage={itemsPerPage}
+            onOpenVerify={handleOpenVerify}
+            onOpenForceCheckout={handleOpenForceCheckout}
+            onOpenManualAbsen={handleOpenManualAbsen}
+          />
         </div>
 
-        {totalPages > 1 && (
-          <TablePagination
-            current_page={currentPage}
-            last_page={totalPages}
-            total={mergedData.length}
-            per_page={itemsPerPage}
-            dataCount={paginatedMergedData.length}
-            onPageChange={setCurrentPage}
-            isLoading={showLoading}
-          />
-        )}
+        <TablePagination
+          current_page={currentPage}
+          last_page={totalPages || 1}
+          total={mergedData.length}
+          per_page={itemsPerPage}
+          dataCount={paginatedMergedData.length}
+          onPageChange={setCurrentPage}
+          onPerPageChange={setItemsPerPage}
+          isLoading={showLoading}
+        />
       </div>
 
       {/* ========================================================

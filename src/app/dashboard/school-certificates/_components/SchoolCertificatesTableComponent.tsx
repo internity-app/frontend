@@ -2,54 +2,69 @@ import React from "react";
 import { Certificate } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
-import Button from "@/components/ui/Button";
-import { Award, Eye, Download } from "lucide-react";
-import { CERTIFICATE_STATUS_VARIANTS } from "@/constants";
+import { ChevronRight } from "lucide-react";
 
 interface SchoolCertificatesTableComponentProps {
   certificates: Certificate[];
-  onDetail: (cert: Certificate) => void;
+  selectedCert: Certificate | null;
+  onSelectCert: (cert: Certificate) => void;
+  getPlacementInfo: (cert: Certificate) => { studentName: string; studentNumber: string; companyName: string };
 }
 
 export function SchoolCertificatesTableComponent({
   certificates,
-  onDetail,
+  selectedCert,
+  onSelectCert,
+  getPlacementInfo,
 }: SchoolCertificatesTableComponentProps) {
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Nomor Sertifikat Sekolah</TableHead>
-          <TableHead>Siswa Penerima</TableHead>
-          <TableHead>Tanggal Penerbitan</TableHead>
-          <TableHead>Status Sertifikat</TableHead>
-          <TableHead className="text-right">Aksi</TableHead>
+          <TableHead>Siswa & Kelas</TableHead>
+          <TableHead>Nomor & Tanggal</TableHead>
+          <TableHead>Skor & Predikat</TableHead>
+          <TableHead>Status</TableHead>
+          <TableHead className="text-right"></TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {certificates.map((cert) => (
-          <TableRow key={cert.id}>
-            <TableCell className="font-semibold text-slate-900">
-              <div className="flex items-center gap-1.5">
-                <Award className="w-4 h-4 text-emerald-600" />
-                <span>{cert.certificate_number || (cert as any).number || "-"}</span>
-              </div>
-            </TableCell>
-            <TableCell>{(cert as any).student_name || (cert as any).placement?.student?.user?.name || "-"}</TableCell>
-            <TableCell className="text-xs text-slate-500">{(cert as any).issued_at || (cert as any).created_at || "-"}</TableCell>
-            <TableCell>
-              <Badge variant={CERTIFICATE_STATUS_VARIANTS[(cert as any).status] === "error" ? "danger" : (CERTIFICATE_STATUS_VARIANTS[(cert as any).status] as any) || "neutral"}>
-                {(cert as any).status || "Issued"}
-              </Badge>
-            </TableCell>
-            <TableCell className="text-right">
-              <Button variant="ghost" size="sm" onClick={() => onDetail(cert)}>
-                <Eye className="w-4 h-4 text-slate-500 mr-1" />
-                Detail
-              </Button>
-            </TableCell>
-          </TableRow>
-        ))}
+        {certificates.map((cert: Certificate) => {
+          const info = getPlacementInfo(cert);
+          const isSelected = selectedCert?.id === cert.id;
+          return (
+            <TableRow
+              key={cert.id}
+              onClick={() => onSelectCert(cert)}
+              className={`hover:bg-zinc-50/80 transition-all duration-200 cursor-pointer ${
+                isSelected ? "bg-zinc-50 font-medium" : ""
+              }`}
+            >
+              <TableCell>
+                <p className="font-bold text-zinc-950">{info.studentName}</p>
+                <p className="text-xs text-zinc-500">{info.studentNumber}</p>
+              </TableCell>
+              <TableCell>
+                <p className="text-zinc-900 font-medium">{cert.certificate_number || "-"}</p>
+                <p className="text-xs text-zinc-500">{cert.issue_date || "-"}</p>
+              </TableCell>
+              <TableCell>
+                <p className="text-zinc-900 font-bold">
+                  {cert.final_score ? Number(cert.final_score).toFixed(2) : "-"}
+                </p>
+                <p className="text-xs text-zinc-500">{cert.predicate || "-"}</p>
+              </TableCell>
+              <TableCell>
+                <Badge variant={cert.status === "Active" ? "success" : "neutral"}>
+                  {cert.status === "Active" ? "Aktif" : cert.status === "Draft" ? "Draf" : cert.status}
+                </Badge>
+              </TableCell>
+              <TableCell className="text-right">
+                <ChevronRight className="h-5 w-5 text-zinc-400 inline" />
+              </TableCell>
+            </TableRow>
+          );
+        })}
       </TableBody>
     </Table>
   );

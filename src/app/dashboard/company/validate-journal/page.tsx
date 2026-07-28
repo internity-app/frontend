@@ -56,7 +56,7 @@ export default function ValidateJournalPage() {
   const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().split("T")[0]);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const debouncedSearch = useDebounce(searchQuery, 400);
-  const { currentPage, perPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination();
+  const { currentPage, perPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination();
 
   // States using custom useModalState hook
   const { isOpen: isDetailModalOpen, setIsOpen: setIsDetailModalOpen, selectedData: selectedJournal, setSelectedData: setSelectedJournal } = useModalState<DailyReport>();
@@ -186,7 +186,7 @@ export default function ValidateJournalPage() {
 
   return (
     <PermissionGate canAccess={canRead}>
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <div className="space-y-6 w-full animate-in fade-in duration-200">
       <PageHeader
         title="Validasi Jurnal Harian Siswa"
         subtitle="Tinjau laporan aktivitas siswa, minta revisi jika kurang sesuai, dan berikan persetujuan berparaf digital."
@@ -227,98 +227,28 @@ export default function ValidateJournalPage() {
         )}
 
         <div className={`overflow-x-auto transition duration-250 ${isReportLoading ? "blur-[1.5px]" : ""}`}>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-12 text-center">No</TableHead>
-                <TableHead>Siswa</TableHead>
-                <TableHead>Deskripsi Aktivitas</TableHead>
-                <TableHead>Alat / Tools</TableHead>
-                <TableHead>Status Jurnal</TableHead>
-                <TableHead className="text-right w-24">Aksi</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {journals.length === 0 && !isReportLoading ? (
-                <TableRow>
-                  <TableCell colSpan={6} className="py-20 text-center text-zinc-400 italic text-sm md:text-base">
-                    <div className="flex flex-col items-center justify-center space-y-2">
-                      <Info size={28} className="text-zinc-300" />
-                      <span>Tidak ada jurnal laporan harian pada tanggal {selectedDate}.</span>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                journals.map((journal: DailyReport, index: number) => {
-                  const rowNumber = index + 1 + (pagination.current_page - 1) * pagination.per_page;
-                  return (
-                    <TableRow key={journal.id}>
-                      <TableCell className="text-center w-12 font-mono font-medium text-zinc-400">
-                        {rowNumber}
-                      </TableCell>
-                      <TableCell>
-                        <div className="min-w-0">
-                          <span className="font-bold text-zinc-950 block truncate max-w-45">
-                            {journal.internshipPlacement?.student?.user?.full_name || "Siswa"}
-                          </span>
-                          <span className="text-sm text-zinc-400 block font-mono">
-                            @{journal.internshipPlacement?.student?.user?.username || "username"}
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-zinc-700 max-w-xs truncate">
-                        {journal.work_description}
-                      </TableCell>
-                      <TableCell className="text-zinc-500 font-mono text-sm max-w-xs truncate">
-                        {journal.tools || "-"}
-                      </TableCell>
-                      <TableCell>
-                        {getStatusBadge(journal.report_status)}
-                      </TableCell>
-                      <TableCell className="text-right w-24">
-                        <div className="flex justify-end items-center gap-2">
-                          <Button
-                            variant="outline"
-                            size="icon-sm"
-                            onClick={() => handleOpenDetail(journal)}
-                            title="Lihat Detail Jurnal"
-                          >
-                            <Eye size={14} />
-                          </Button>
-                          {canValidate ? (
-                            journal.report_status === "Pending" ? (
-                              <Button
-                                variant="solid"
-                                size="sm"
-                                onClick={() => handleOpenVerify(journal)}
-                              >
-                                Validasi
-                              </Button>
-                            ) : null
-                          ) : (
-                            <span className="text-sm text-zinc-400 font-semibold italic">Guru (Read-Only)</span>
-                          )}
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })
-              )}
-            </TableBody>
-          </Table>
+          <ValidateJournalTableComponent
+            journals={journals}
+            isLoading={isReportLoading}
+            canValidate={canValidate}
+            currentPage={currentPage}
+            perPage={perPage}
+            selectedDate={selectedDate}
+            onVerify={handleOpenVerify}
+            onDetail={handleOpenDetail}
+          />
         </div>
 
-        {pagination.last_page > 1 && (
-          <TablePagination
-            current_page={pagination.current_page}
-            last_page={pagination.last_page}
-            total={pagination.total}
-            per_page={pagination.per_page}
-            dataCount={journals.length}
-            onPageChange={setCurrentPage}
-            isLoading={isReportLoading}
-          />
-        )}
+        <TablePagination
+          current_page={pagination.current_page}
+          last_page={pagination.last_page}
+          total={pagination.total}
+          per_page={pagination.per_page}
+          dataCount={journals.length}
+          onPageChange={setCurrentPage}
+          onPerPageChange={setPerPage}
+          isLoading={isReportLoading}
+        />
       </div>
 
       {isDetailModalOpen && selectedJournal && (

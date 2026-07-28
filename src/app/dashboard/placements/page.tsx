@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useRef, useCallback } from "react";
-import { placementService, academicService, companyService, userService } from "@/services";
+import { placementService, academicService, companyService } from "@/services";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
@@ -16,6 +16,7 @@ import StatCard from "@/components/ui/StatCard";
 import Badge from "@/components/ui/Badge";
 import { toast } from "@/lib/toast";
 import PlacementDetailModal from "./_components/PlacementDetailModal";
+import { PlacementsTableComponent } from "./_components/PlacementsTableComponent";
 import { InternshipPlacement, Company, InternshipPeriod, PaginatedMeta } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState } from "@/hooks";
@@ -43,7 +44,7 @@ import {
 import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function PlacementsPage() {
-  const { user, hasPermission, hasRole, isLoading: authLoading } = useAuth();
+  const { user, hasPermission, hasRole, hasRoleType, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
@@ -211,14 +212,8 @@ export default function PlacementsPage() {
 
   const activeCount = placementsList.filter((p: InternshipPlacement) => p.status === "Active").length;
 
-  const getPlacementTypeLabel = (type?: string | null) => {
-    if (type === "Industry") return "Industri";
-    if (type === "Entrepreneurship") return "Wirausaha";
-    return type || "-";
-  };
-
   return (
-    <PermissionGate canAccess={canRead}>
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard">
     <div className="space-y-6 animate-in fade-in duration-200">
       
       <AlertModal
@@ -426,132 +421,17 @@ export default function PlacementsPage() {
         )}
 
         <div className={`overflow-x-auto transition duration-250 ${isPlacementsLoading ? "blur-[1.5px]" : ""}`}>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="text-center w-12">No</TableHead>
-                <TableHead>Nama Siswa / NIS</TableHead>
-                <TableHead>Tipe</TableHead>
-                <TableHead>Perusahaan Mitra / DUDI</TableHead>
-                <TableHead>Pembimbing Sekolah</TableHead>
-                <TableHead>Template Nilai</TableHead>
-                <TableHead>Rentang Tanggal</TableHead>
-                <TableHead className="text-center w-28">Status</TableHead>
-                <TableHead className="text-right w-24">Aksi</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredPlacementsList.length === 0 && !isPlacementsLoading ? (
-                <TableRow>
-                  <TableCell colSpan={9} className="py-20 text-center text-zinc-400 italic">
-                    <div className="flex flex-col items-center justify-center space-y-2">
-                      <Info size={28} className="text-zinc-300" />
-                      <span>Belum ada plotting penempatan siswa yang diinisialisasi.</span>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                filteredPlacementsList.map((p: InternshipPlacement, index: number) => {
-                  const rowNumber = index + 1 + (pagination.current_page - 1) * pagination.per_page;
-
-                  const formatDate = (dateStr?: string) => {
-                    if (!dateStr) return "-";
-                    const date = new Date(dateStr);
-                    return date.toLocaleDateString("id-ID", {
-                      day: "2-digit",
-                      month: "short",
-                      year: "2-digit"
-                    });
-                  };
-
-                  return (
-                    <TableRow key={p.id}>
-                      <TableCell className="text-center w-12 font-mono font-medium text-zinc-400">
-                        {rowNumber}
-                      </TableCell>
-
-                      <TableCell className="font-bold text-zinc-950">
-                        <div>{p.student?.full_name || "Siswa"}</div>
-                        <div className="text-sm font-medium text-zinc-500 font-mono mt-0.5">{p.student?.student_number}</div>
-                      </TableCell>
-
-                      <TableCell className="font-semibold text-sm">
-                        <Badge variant={p.placement_type === "Industry" ? "success" : "neutral"}>
-                          {getPlacementTypeLabel(p.placement_type)}
-                        </Badge>
-                      </TableCell>
-
-                      <TableCell className="font-bold text-zinc-800">
-                        {p.company ? (
-                          <div>
-                            <div>{p.company.name}</div>
-                            {p.company_branch && (
-                              <div className="text-sm font-medium text-zinc-500 mt-0.5">Cabang: {p.company_branch.name}</div>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-zinc-400 italic font-medium">Bukan Industri / Wirausaha</span>
-                        )}
-                      </TableCell>
-
-                      <TableCell className="font-semibold text-zinc-800">
-                        {((p.school_supervisor as Record<string, unknown> | null)?.full_name as string) ?? ((p.school_supervisor as Record<string, unknown> | null)?.employee_number as string) ?? "-"}
-                      </TableCell>
-
-                      <TableCell className="font-semibold text-zinc-800 text-sm">
-                        {p.school_assessment_template?.name || p.assessment_template?.name || "-"}
-                      </TableCell>
-
-                      <TableCell className="text-sm font-mono text-zinc-600">
-                        {formatDate(p.start_date)} - {formatDate(p.end_date)}
-                      </TableCell>
-
-                      <TableCell className="text-center">
-                        <Badge variant={p.status === "Active" ? "success" : p.status === "Completed" ? "neutral" : p.status === "Cancelled" ? "danger" : "warning"}>
-                          {p.status}
-                        </Badge>
-                      </TableCell>
-
-                      <TableCell className="text-right">
-                        <div className="flex justify-end items-center gap-1">
-                          <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            onClick={() => openDetailModal(p)}
-                            title="Lihat Detail"
-                          >
-                            <Eye size={15} className="text-zinc-500" />
-                          </Button>
-
-                          {canUpdate && (
-                            <Button
-                              variant="ghost"
-                              size="icon-sm"
-                              onClick={() => router.push(`/dashboard/placements/${p.id}/edit`)}
-                              title="Edit Penempatan"
-                            >
-                              <Edit2 size={15} className="text-zinc-600" />
-                            </Button>
-                          )}
-
-                          {canDelete && (
-                            <Button
-                              variant="ghost"
-                              size="icon-sm"
-                              onClick={() => handleDelete(p.id)}
-                              title="Hapus Penempatan"
-                            >
-                              <Trash2 size={15} className="text-red-500" />
-                            </Button>
-                          )}
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })
-              )}
-            </TableBody>
-          </Table>
+          <PlacementsTableComponent
+            placements={filteredPlacementsList}
+            isLoading={isPlacementsLoading}
+            canUpdate={canUpdate}
+            canDelete={canDelete}
+            currentPage={pagination.current_page}
+            perPage={pagination.per_page}
+            onEdit={(p) => router.push(`/dashboard/placements/${p.id}/edit`)}
+            onDelete={(id) => handleDelete(id)}
+            onDetail={(p) => openDetailModal(p)}
+          />
         </div>
 
         <TablePagination
@@ -561,6 +441,7 @@ export default function PlacementsPage() {
           per_page={pagination.per_page}
           dataCount={filteredPlacementsList.length}
           onPageChange={setCurrentPage}
+          onPerPageChange={setPerPage}
         />
       </div>
 

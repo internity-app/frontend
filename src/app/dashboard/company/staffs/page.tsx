@@ -38,11 +38,10 @@ export default function StaffListPage() {
   const userRec = (user as unknown) as Record<string, unknown> | null;
   const isCompanyUser = hasRoleType("company") || (!isSchoolManagement && !!userRec?.company_id);
 
-  // Resolution of company_id: Query string for School Management, User profile for Company Users
-  const userProfileCompId = userRec?.company_id || (userRec?.profile as Record<string, unknown>)?.company_id;
-  const effectiveCompanyId = isCompanyUser
-    ? (userProfileCompId ? String(userProfileCompId) : "")
-    : (queryCompanyId ? String(queryCompanyId) : "");
+  // Resolution of company_id: Query string for School Management, omitted for Company Users
+  const effectiveCompanyId = isSchoolManagement && queryCompanyId
+    ? String(queryCompanyId)
+    : "";
 
   const {
     currentPage,

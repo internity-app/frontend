@@ -51,8 +51,14 @@ frontend-jurnalpkl/
 │   │   │   ├── follow-ups/        # Catatan Pembinaan & Tindak Lanjut (/dashboard/follow-ups)
 │   │   │   ├── announcements/     # Pengumuman & Informasi Lowongan PKL (/dashboard/announcements)
 │   │   │   ├── reports/
-│   │   │   │   ├── attendance/    # Rekapitulasi Kehadiran Siswa (/dashboard/reports/attendance)
-│   │   │   │   └── journal/       # Rekap Jurnal Harian Siswa (/dashboard/reports/journal)
+│   │   │   │   ├── company/
+│   │   │   │   │   ├── attendance/ # Rekapitulasi Kehadiran Siswa Perusahaan (/dashboard/reports/company/attendance)
+│   │   │   │   │   └── journal/    # Rekap Jurnal Harian Siswa Perusahaan (/dashboard/reports/company/journal)
+│   │   │   │   ├── school/
+│   │   │   │   │   ├── attendance/ # Rekapitulasi Kehadiran Siswa Sekolah (/dashboard/reports/school/attendance)
+│   │   │   │   │   └── journal/    # Rekap Jurnal Harian Siswa Sekolah (/dashboard/reports/school/journal)
+│   │   │   │   ├── attendance/     # Auto-Redirect Route (/dashboard/reports/attendance)
+│   │   │   │   └── journal/        # Auto-Redirect Route (/dashboard/reports/journal)
 │   │   │   ├── assessments/
 │   │   │   │   └── defense/       # Penilaian Sidang & Ujian Laporan PKL (/dashboard/assessments/defense)
 │   │   │   ├── grade-summary/     # Rekapitulasi Nilai Akhir PKL (/dashboard/grade-summary)
@@ -694,19 +700,23 @@ Berikut adalah daftar lengkap seluruh API Endpoint yang digunakan khusus untuk m
 #### A. Integrasi API Endpoints
 | HTTP Method | API Endpoint Path | Handler Service | Query Params / Payload Body | Validasi & Otorisasi | Fungsi Utama |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/v1/company/reports/attendances` | `attendanceService.getAttendanceValidationList` | `?start_date={YYYY-MM-DD}&end_date={YYYY-MM-DD}&per_page={N}` | `validate-attendances:read` \| RoleType `company` | Memuat daftar presensi harian siswa magang |
-| `POST` | `/v1/student/attendance/{id}/verify` | `attendanceService.verifyAttendance` | `{ verification_status: 'Approved' \| 'Rejected', notes?: string }` | `verification_status` valid | Menyetujui atau menolak catatan presensi/lembur |
+| `GET` | `/v1/student/attendance` | `attendanceService.getAttendances` | `?date={YYYY-MM-DD}&per_page={N}` | `validate-attendances:read` \| RoleType `company` | Memuat data presensi harian siswa magang real-time |
+| `POST` | `/v1/student/attendance/manual` | `attendanceService.manualCheckin` | `{ student_id: number, date: string }` | student_id & date wajib | Pencatatan absensi manual otomatis oleh pembimbing perusahaan |
+| `POST` | `/v1/student/attendance/{id}/verify` | `attendanceService.verifyAttendance` | `{ verification_status: 'Approved' \| 'Rejected', notes?: string }` | verification_status valid | Menyetujui atau menolak catatan presensi/lembur |
 | `POST` | `/v1/student/attendance/{id}/verify` (Force Out) | `attendanceService.forceCheckout` | `{ check_out_time: string, notes: string, verification_status: 'Approved' }` | `check_out_time` (HH:mm) & notes wajib | Pengisian jam pulang paksa jika siswa kemarin lupa checkout |
-| `POST` | `/v1/student/attendance/manual` | `attendanceService.manualCheckin` | `{ student_id, date, check_in_time, check_out_time, notes }` | student_id & date valid | Absensi manual oleh pembimbing jika HP siswa mati/hilang |
 
 #### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
-1. **Monitoring & Akses Aksi Dual**:
-   - Memakai `<AttendanceTableComponent>` untuk merender tabel presensi.
-2. **Penanganan Kasus Lupa Checkout & Absen Manual**:
-   - Tombol **`Force Out`** dan **`Absen Manual`** hadir secara berdampingan tanpa saling mengunci.
+1. **Parallel Attendance Fetching & Dual Actions**:
+   - Memakai `<AttendanceTableComponent>` dari folder `_components/` yang secara paralel memuat data presensi hari ini dan kemarin.
+   - **Aksi Berdampingan**: Jika siswa belum check-out kemarin DAN belum check-in hari ini, tombol **🟠 Force Out Kemarin** dan **🔵 Absen Manual** muncul secara bersamaan tanpa saling mengunci.
+2. **Pencatatan Absensi Manual & Penanganan Jam Shift**:
+   - `handleManualAbsenSubmit` memanggil `attendanceService.manualCheckin({ student_id, date })` yang secara otomatis menetapkan status disetujui.
+   - Deskripsi modal `ManualAttendanceModal.tsx` menjelaskan aturan margin shift dinamis (-10 menit jadwal masuk, +10 menit jadwal pulang).
+3. **Format Waktu Presensi Tanpa Offset Shift**:
+   - Helper `formatTime` mengekstrak string `HH:mm` langsung dari format timestamp backend tanpa mengonversi `new Date()`, menjaga akurasi tampilan WIB (07:50 & 17:05).
 
 #### C. Panduan Pengembang, State Management & Penanganan Error
-- **Custom Modals**: Integrated with `ForceCheckoutModal.tsx`, `ManualAttendanceModal.tsx`, and `AttendanceVerifyModal.tsx`.
+- **Refresh Data Real-Time**: Menggunakan `attendanceService.getAttendances` sehingga tabel langsung memperbarui status jam masuk & pulang tanpa perlu reload halaman.
 
 ---
 
@@ -715,8 +725,8 @@ Berikut adalah daftar lengkap seluruh API Endpoint yang digunakan khusus untuk m
 #### A. Integrasi API Endpoints
 | HTTP Method | API Endpoint Path | Handler Service | Query Params / Payload Body | Validasi & Otorisasi | Fungsi Utama |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/v1/company/reports/daily-reports` | `journalService.getJournalValidationList` | `?start_date={YYYY-MM-DD}&end_date={YYYY-MM-DD}&page={N}&per_page={N}&search={S}` | `validate-daily-reports:read` \| RoleType `company` | Memuat daftar jurnal harian siswa magang |
-| `POST` | `/v1/company/reports/daily-reports/{id}/verify` | `journalService.validateDailyReport` | `{ report_status: 'Approved' \| 'Rejected', feedback?: string }` | report_status valid | Menyetujui/menolak jurnal & memberi umpan balik |
+| `GET` | `/v1/student/daily-reports` | `journalService.getDailyReports` | `?start_date={YYYY-MM-DD}&end_date={YYYY-MM-DD}&page={N}&per_page={N}&search={S}` | `validate-daily-reports:read` \| RoleType `company` | Memuat daftar jurnal harian siswa magang |
+| `POST` | `/v1/student/daily-reports/{id}/verify` | `journalService.validateDailyReport` | `{ report_status: 'Approved' \| 'Rejected', feedback?: string }` | report_status valid | Menyetujui/menolak jurnal harian & memberi umpan balik |
 
 #### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
 1. **Verifikasi Kegiatan Harian**:
@@ -734,8 +744,8 @@ Berikut adalah daftar lengkap seluruh API Endpoint yang digunakan khusus untuk m
 #### A. Integrasi API Endpoints
 | HTTP Method | API Endpoint Path | Handler Service | Query Params / Payload Body | Validasi & Otorisasi | Fungsi Utama |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/v1/student/weekly-approvals` | `journalService.getWeeklyValidationList` | `?page={N}&per_page={N}&class_id={C}&major_id={M}&company_status={CS}` | `weekly-approvals:read` \| RoleType `company` | Memuat daftar ringkasan laporan mingguan siswa |
-| `POST` | `/v1/student/weekly-approvals/{id}/sign` | `journalService.validateWeeklyReport` | `{ company_status: 'Approved' \| 'Rejected', company_notes?: string }` | company_status valid | Menyetujui/menolak berkas laporan mingguan siswa |
+| `GET` | `/v1/student/weekly-approvals` | `journalService.getWeeklyApprovals` | `?page={N}&per_page={N}&class_id={C}&major_id={M}&company_status={CS}` | `weekly-approvals:read` \| RoleType `company` | Memuat daftar ringkasan laporan mingguan siswa |
+| `POST` | `/v1/student/weekly-approvals/{id}/sign` | `journalService.validateWeeklyApproval` | `{ company_status: 'Approved' \| 'Rejected', company_notes?: string }` | company_status valid | Menyetujui/menolak berkas laporan mingguan siswa |
 
 #### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
 1. **Approval Lap Mingguan**:
@@ -763,44 +773,52 @@ Berikut adalah daftar lengkap seluruh API Endpoint yang digunakan khusus untuk m
 
 ---
 
-### 28. Modul Rekapitulasi Kehadiran Siswa (`/dashboard/reports/attendance`)
+---
+
+### 28. Modul Rekapitulasi Kehadiran Siswa (`/dashboard/reports/school/attendance` & `/dashboard/reports/company/attendance`)
 
 #### A. Integrasi API Endpoints
 | HTTP Method | API Endpoint Path | Handler Service | Query Params / Payload Body | Validasi & Otorisasi | Fungsi Utama |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/v1/school/reports/attendances` \| `/v1/company/reports/attendances` | `attendanceService.getAttendanceReport` | `?page={N}&per_page={N}&start_date={YYYY-MM-DD}&end_date={YYYY-MM-DD}&class_id={C}&major_id={M}&company_id={CP}&search={S}` | `rekap-attendances:read` | Memuat data kumulatif presensi geofencing siswa magang (Hadir, Telat, Sakit, Izin, Disp, Alfa, Rasio %) |
-| `GET` | `/v1/school/reports/attendances` \| `/v1/company/reports/attendances` (Export) | `attendanceService.getAttendanceReport` | `?format=excel\|pdf&start_date={YYYY-MM-DD}&end_date={YYYY-MM-DD}&class_id={C}&major_id={M}&company_id={CP}&search={S}` | `rekap-attendances:export` | Mengunduh berkas laporan rekapitulasi presensi format Excel / PDF |
+| `GET` | `/v1/school/reports/attendances` | `attendanceService.getAttendanceReport` | `?page={N}&per_page={N}&start_date={YYYY-MM-DD}&end_date={YYYY-MM-DD}&class_id={C}&major_id={M}&company_id={CP}&search={S}` | `isSuperAdmin` \| (`hasRoleType("school")` && `rekap-attendances:read`) | Memuat data kumulatif presensi geofencing siswa magang sekolah |
+| `GET` | `/v1/company/reports/attendances` | `companyService.getCompanyAttendanceReports` | `?page={N}&per_page={N}&start_date={YYYY-MM-DD}&end_date={YYYY-MM-DD}&search={S}` | `isSuperAdmin` \| `hasRoleType("company")` | Memuat data kumulatif presensi geofencing siswa magang cabang perusahaan |
+| `GET` | `/v1/school/reports/attendance/export` | `attendanceService.exportAttendanceReport` | `?format=excel\|pdf&start_date={YYYY-MM-DD}&end_date={YYYY-MM-DD}&class_id={C}&major_id={M}&company_id={CP}&search={S}` | `isSuperAdmin` \| (`hasRoleType("school")` && `rekap-attendances:export`) | Memicu background export job rekap presensi sekolah via `handleAsyncExport` (HTTP 202) |
 
 #### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
-1. **Pemuatan Laporan Rekapitulasi Kehadiran**:
-   - Memakai `<AttendanceReportTableComponent>` dari folder `_components/` untuk merender baris rekapitulasi siswa, pembimbing, DUDI, dan rincian jumlah status presensi.
-2. **Filtering & Ekspor Berkas**:
-   - Menyediakan filter tanggal awal/akhir, jurusan, kelas, perusahaan mitra DUDI, dan pencarian nama siswa.
-   - Tombol **Ekspor Excel** dan **Ekspor PDF** terlindungi `canExport` dengan notifikasi progress `toast`.
+1. **Laporan Kehadiran Sekolah (`/dashboard/reports/school/attendance`)**:
+   - Memuat data rekapitulasi kehadiran seluruh siswa magang dengan filter Jurusan, Kelas, Perusahaan, Tanggal, dan Pencarian.
+   - Menyediakan fitur Ekspor Excel & PDF via `handleAsyncExport()` yang dilindungi permission `rekap-attendances:export`.
+2. **Laporan Kehadiran Perusahaan (`/dashboard/reports/company/attendance`)**:
+   - Khusus untuk role Perusahaan (`hasRoleType("company")`), memuat data rekapitulasi siswa magang cabang perusahaan aktif.
+   - Murni data tabular tanpa tombol ekspor.
+3. **Auto-Routing (`/dashboard/reports/attendance`)**:
+   - Mengalihkan pengguna otomatis: pengguna Perusahaan ke `/reports/company/attendance` dan pengguna Sekolah ke `/reports/school/attendance`.
 
 #### C. Panduan Pengembang, State Management & Penanganan Error
-- **Sub-Komponen Table**: `AttendanceReportTableComponent.tsx` disajikan dengan interface strictly-typed `AttendanceReportItem`.
 - **Paginasi Terpusat**: Terintegrasi dengan hook `usePagination()`, `DEFAULT_PAGE_SIZE`, dan `<TablePagination onPerPageChange={setPerPage}>`.
 
 ---
 
-### 29. Modul Rekap Jurnal Harian Siswa (`/dashboard/reports/journal`)
+### 29. Modul Rekap Jurnal Harian Siswa (`/dashboard/reports/school/journal` & `/dashboard/reports/company/journal`)
 
 #### A. Integrasi API Endpoints
 | HTTP Method | API Endpoint Path | Handler Service | Query Params / Payload Body | Validasi & Otorisasi | Fungsi Utama |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/v1/school/reports/daily-reports` \| `/v1/company/reports/daily-reports` | `journalService.getJournalReport` | `?page={N}&per_page={N}&start_date={YYYY-MM-DD}&end_date={YYYY-MM-DD}&class_id={C}&major_id={M}&company_id={CP}&report_status={ST}&search={S}` | `rekap-daily-reports:read` | Memuat data rekapitulasi massal aktivitas pekerjaan harian siswa magang PKL |
-| `GET` | `/v1/school/reports/daily-reports` \| `/v1/company/reports/daily-reports` (Export) | `journalService.getJournalReport` | `?format=excel\|pdf&start_date={YYYY-MM-DD}&end_date={YYYY-MM-DD}&class_id={C}&major_id={M}&company_id={CP}&report_status={ST}&search={S}` | `rekap-daily-reports:export` | Mengunduh berkas laporan rekapitulasi jurnal harian format Excel / PDF |
+| `GET` | `/v1/school/reports/daily-reports` | `journalService.getJournalReport` | `?page={N}&per_page={N}&start_date={YYYY-MM-DD}&end_date={YYYY-MM-DD}&class_id={C}&major_id={M}&company_id={CP}&report_status={ST}&search={S}` | `isSuperAdmin` \| (`hasRoleType("school")` && `rekap-daily-reports:read`) | Memuat data rekapitulasi massal aktivitas jurnal harian siswa magang sekolah |
+| `GET` | `/v1/company/reports/daily-reports` | `companyService.getCompanyDailyReports` | `?page={N}&per_page={N}&start_date={YYYY-MM-DD}&end_date={YYYY-MM-DD}&report_status={ST}&search={S}` | `isSuperAdmin` \| `hasRoleType("company")` | Memuat data rekapitulasi massal aktivitas jurnal harian siswa magang cabang perusahaan |
+| `GET` | `/v1/school/reports/daily-reports/export` | `journalService.exportJournalReport` | `?format=excel\|pdf&start_date={YYYY-MM-DD}&end_date={YYYY-MM-DD}&class_id={C}&major_id={M}&company_id={CP}&report_status={ST}&search={S}` | `isSuperAdmin` \| (`hasRoleType("school")` && `rekap-daily-reports:export`) | Memicu background export job rekap jurnal sekolah via `handleAsyncExport` (HTTP 202) |
 
 #### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
-1. **Pemuatan Laporan Rekapitulasi Jurnal**:
-   - Memakai `<JournalReportTableComponent>` dari folder `_components/` untuk merender baris rekapitulasi nama siswa, perusahaan, tanggal jurnal, deskripsi pekerjaan, dan status verifikasi.
-2. **Filtering & Ekspor Berkas**:
-   - Menyediakan filter tanggal awal/akhir, jurusan, kelas, perusahaan mitra DUDI, status verifikasi (Submitted, Approved, Revision, Rejected), dan pencarian kata kunci.
-   - Tombol **Ekspor Excel** dan **Ekspor PDF** terlindungi `canExport` dengan notifikasi progress `toast`.
+1. **Laporan Jurnal Sekolah (`/dashboard/reports/school/journal`)**:
+   - Memuat data rekapitulasi aktivitas pekerjaan harian siswa magang dengan filter Jurusan, Kelas, Perusahaan, Status, Tanggal, dan Pencarian.
+   - Menyediakan fitur Ekspor Excel & PDF via `handleAsyncExport()` yang dilindungi permission `rekap-daily-reports:export`.
+2. **Laporan Jurnal Perusahaan (`/dashboard/reports/company/journal`)**:
+   - Khusus untuk role Perusahaan (`hasRoleType("company")`), memuat data rekapitulasi jurnal harian siswa magang cabang perusahaan aktif.
+   - Murni data tabular tanpa tombol ekspor.
+3. **Auto-Routing (`/dashboard/reports/journal`)**:
+   - Mengalihkan pengguna otomatis: pengguna Perusahaan ke `/reports/company/journal` dan pengguna Sekolah ke `/reports/school/journal`.
 
 #### C. Panduan Pengembang, State Management & Penanganan Error
-- **Sub-Komponen Table**: `JournalReportTableComponent.tsx` disajikan dengan interface strictly-typed `JournalReportItem`.
 - **Paginasi Terpusat**: Terintegrasi dengan hook `usePagination()`, `DEFAULT_PAGE_SIZE`, dan `<TablePagination onPerPageChange={setPerPage}>`.
 
 ---

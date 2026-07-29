@@ -119,16 +119,17 @@ export default function CompanyShiftsPage() {
     let isMounted = true;
 
     const fetchBranches = async () => {
-      if (!companyId) {
-        setIsBranchesLoading(false);
-        return;
-      }
       try {
         setIsBranchesLoading(true);
-        const res = await companyService.getBranches({ company_id: companyId });
+        const params: Record<string, unknown> = {};
+        if (companyId) params.company_id = companyId;
+        const res = await companyService.getBranches(params);
         const list = res.data?.data || [];
         if (isMounted) {
           setBranches(list);
+          if (list.length > 0 && (selectedBranchId === "" || !list.some((b: CompanyBranch) => b.id === selectedBranchId))) {
+            setSelectedBranchId(list[0].id);
+          }
         }
       } catch (err) {
         console.error("Gagal mengambil cabang:", err);
@@ -351,16 +352,13 @@ export default function CompanyShiftsPage() {
               <Select
                 value={selectedBranchId.toString()}
                 onChange={(e) => {
-                  setSelectedBranchId(e.target.value === "" ? "" : Number(e.target.value));
+                  setSelectedBranchId(Number(e.target.value));
                   setCurrentPage(1);
                 }}
-                options={[
-                  { value: "", label: "Semua Kantor Cabang" },
-                  ...branches.map((b: CompanyBranch) => ({
-                    value: b.id.toString(),
-                    label: b.name
-                  }))
-                ]}
+                options={branches.map((b: CompanyBranch) => ({
+                  value: b.id.toString(),
+                  label: b.name
+                }))}
               />
             </div>
           )}

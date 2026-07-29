@@ -7,7 +7,7 @@ export const journalService = {
   },
 
   getJournalValidationList: async (params?: Record<string, any>) => {
-    return await api.get<{ data: DailyReport[]; meta?: PaginatedMeta }>("/v1/company/reports/daily-reports", { params });
+    return await api.get<{ data: DailyReport[]; meta?: PaginatedMeta }>("/v1/student/daily-reports", { params });
   },
 
   validateDailyReport: async (id: number | string, data: Record<string, any>) => {

@@ -63,7 +63,7 @@ export default function ManualAttendanceModal({
                 Ketentuan Absensi Manual:
               </div>
               <div>
-                Sistem akan mencatat kehadiran manual secara otomatis pada tanggal <strong>{selectedDate}</strong>. Waktu jam masuk diset ke <strong>07:50</strong> dan waktu jam keluar diset ke <strong>17:05</strong>. Status absensi disetujui otomatis.
+                Sistem akan mencatat kehadiran manual secara otomatis pada tanggal <strong>{selectedDate}</strong>. Waktu jam masuk diset 10 menit sebelum jadwal jam kerja shift siswa, dan waktu jam pulang diset 10 menit setelah jadwal jam pulang. Status absensi otomatis disetujui.
               </div>
             </div>
           </div>

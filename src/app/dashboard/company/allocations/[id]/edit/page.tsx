@@ -185,20 +185,6 @@ export default function EditAllocationPage() {
       return;
     }
 
-    // Quota capacity validation: moving from Pending -> Active
-    const isTransitioningToActive = placement.status !== "Active";
-    if (isTransitioningToActive) {
-      const activeCount = activeAllocationsCount;
-      const quota = companyDetail?.student_quota || 0;
-
-      if (activeCount >= quota) {
-        toast.error(`Batas maksimal penempatan aktif untuk perusahaan Anda adalah ${quota} siswa (Saat ini aktif: ${activeCount} siswa). Silakan hubungi Hubin sekolah jika ingin meminta peningkatan kapasitas kuota.`);
-        isSavingRef.current = false;
-        setIsSaving(false);
-        return;
-      }
-    }
-
     try {
       const payload = {
         company_branch_id: Number(branchId),

@@ -56,11 +56,18 @@ export function useScheduleOverrideState(companyId: number | undefined) {
 
   // Fetch branch overrides from Backend REST API
   const fetchBranchOverrides = useCallback(async () => {
+    if (!selectedBranchId) {
+      setBranchOverrides([]);
+      return;
+    }
     setIsLoadingOverrides(true);
     try {
-      const params: Record<string, unknown> = { per_page: DEFAULT_PAGE_SIZE };
-      if (selectedBranchId) {
-        params.company_branch_id = selectedBranchId;
+      const params: Record<string, unknown> = {
+        per_page: DEFAULT_PAGE_SIZE,
+        company_branch_id: selectedBranchId
+      };
+      if (companyId) {
+        params.company_id = companyId;
       }
       const response = await companyService.getBranchCalendarOverrides(params);
       const items = response.data?.data || response.data || [];
@@ -70,7 +77,7 @@ export function useScheduleOverrideState(companyId: number | undefined) {
     } finally {
       setIsLoadingOverrides(false);
     }
-  }, [selectedBranchId]);
+  }, [selectedBranchId, companyId]);
 
   const [nationalHolidays, setNationalHolidays] = useState<NationalHoliday[]>([]);
 
@@ -86,8 +93,10 @@ export function useScheduleOverrideState(companyId: number | undefined) {
   }, [currentYear]);
 
   useEffect(() => {
-    fetchBranchOverrides();
-  }, [fetchBranchOverrides]);
+    if (selectedBranchId) {
+      fetchBranchOverrides();
+    }
+  }, [selectedBranchId, fetchBranchOverrides]);
 
   useEffect(() => {
     fetchNationalHolidays();

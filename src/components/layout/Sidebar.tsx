@@ -197,13 +197,23 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       subItems: [
         {
           name: "Rekap Kehadiran",
-          href: "/dashboard/reports/attendance",
-          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("rekap-attendances:read"),
+          href: "/dashboard/reports/school/attendance",
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || (checkRoleType("school") && checkPerm("rekap-attendances:read")),
         },
         {
           name: "Rekap Jurnal Harian",
-          href: "/dashboard/reports/journal",
-          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("rekap-daily-reports:read"),
+          href: "/dashboard/reports/school/journal",
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || (checkRoleType("school") && checkPerm("rekap-daily-reports:read")),
+        },
+        {
+          name: "Rekap Kehadiran Perusahaan",
+          href: "/dashboard/reports/company/attendance",
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || checkRoleType("company"),
+        },
+        {
+          name: "Rekap Jurnal Perusahaan",
+          href: "/dashboard/reports/company/journal",
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || checkRoleType("company"),
         }
       ]
     },

@@ -74,7 +74,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const map = new Map<string, RoleEntry>();
       for (const role of roles) {
         const codes: string[] = (role.permissions || []).map((p: any) => p.code).filter(Boolean);
-        map.set(role.name, { roleType: role.role_type, permissionCodes: codes });
+        map.set(role.name.toLowerCase(), { roleType: role.role_type, permissionCodes: codes });
       }
 
       roleMapRef.current = map;
@@ -91,7 +91,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const resolvePermissions = (roleNames: string[], map: Map<string, RoleEntry>): string[] => {
     const codes = new Set<string>();
     for (const name of roleNames) {
-      const entry = map.get(name);
+      const entry = map.get(name.toLowerCase());
       if (entry) {
         for (const code of entry.permissionCodes) codes.add(code);
       }

@@ -117,6 +117,18 @@ export const companyService = {
     return await api.get("/v1/company/branch-calendar-overrides", { params });
   },
 
+  createBranchCalendarOverride: async (data: Record<string, any>) => {
+    return await api.post("/v1/company/branch-calendar-overrides", data);
+  },
+
+  updateBranchCalendarOverride: async (id: number | string, data: Record<string, any>) => {
+    return await api.put(`/v1/company/branch-calendar-overrides/${id}`, data);
+  },
+
+  deleteBranchCalendarOverride: async (id: number | string) => {
+    return await api.delete(`/v1/company/branch-calendar-overrides/${id}`);
+  },
+
   // Questionnaires
   getQuestionnaires: async (params?: Record<string, unknown>) => {
     return await api.get<{ data: CompanyQuestionnaire[]; meta?: PaginatedMeta }>("/v1/company/questionnaires", { params });
@@ -145,5 +157,14 @@ export const companyService = {
 
   updateProfile: async (data: Partial<Company>) => {
     return await api.put("/v1/company/profile", data);
+  },
+
+  // Company Reports
+  getCompanyAttendanceReports: async (params?: Record<string, any>) => {
+    return await api.get<{ data: any[]; meta?: PaginatedMeta }>("/v1/company/reports/attendances", { params });
+  },
+
+  getCompanyDailyReports: async (params?: Record<string, any>) => {
+    return await api.get<{ data: any[]; meta?: PaginatedMeta }>("/v1/company/reports/daily-reports", { params });
   },
 };

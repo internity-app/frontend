@@ -11,6 +11,7 @@ export interface MergedAttendanceItem {
   placement: InternshipPlacement | null;
   student: Student | null;
   attendance: Attendance | null;
+  yesterdayAttendance?: Attendance | null;
 }
 
 interface AttendanceTableComponentProps {
@@ -37,8 +38,16 @@ export function AttendanceTableComponent({
   const formatTime = (timeStr?: string | null) => {
     if (!timeStr) return "-";
     if (timeStr.includes("T")) {
-      const d = new Date(timeStr);
-      return d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+      const parts = timeStr.split("T");
+      if (parts[1]) {
+        return parts[1].substring(0, 5);
+      }
+    }
+    if (timeStr.includes(" ")) {
+      const parts = timeStr.split(" ");
+      if (parts[1]) {
+        return parts[1].substring(0, 5);
+      }
     }
     return timeStr.slice(0, 5);
   };
@@ -69,7 +78,7 @@ export function AttendanceTableComponent({
           <TableHead>Waktu Presensi (Masuk / Pulang)</TableHead>
           <TableHead>Status Kehadiran</TableHead>
           <TableHead>Status Validasi Pembimbing</TableHead>
-          <TableHead className="text-right w-36">Aksi</TableHead>
+          <TableHead className="text-right w-44">Aksi</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -91,6 +100,11 @@ export function AttendanceTableComponent({
             const studentNis = student?.student_number || item.placement?.student?.student_number || "-";
             const majorClassName = student?.class?.name || (student as unknown as Record<string, unknown>)?.class_name as string || student?.major?.name || "-";
             const attRecord = att as unknown as Record<string, unknown> | null;
+
+            const todayNeedsForceOut = att && (att.check_in_at || attRecord?.check_in_time) && !att.check_out_at && !(attRecord?.check_out_time);
+            const forceOutTarget = todayNeedsForceOut ? att : item.yesterdayAttendance;
+            const isYesterdayTarget = !todayNeedsForceOut && !!item.yesterdayAttendance;
+            const hasNotCheckedInToday = !att || (!att.check_in_at && !(attRecord?.check_in_time));
 
             return (
               <TableRow key={item.id}>
@@ -128,16 +142,16 @@ export function AttendanceTableComponent({
 
                 <TableCell className="text-right">
                   <div className="flex items-center justify-end gap-1.5 flex-wrap">
-                    {att && !att.check_out_at && !(attRecord?.check_out_time) && (
+                    {forceOutTarget && (
                       <PermissionGate canAccess={canValidate}>
                         <Button
                           variant="danger"
                           size="sm"
-                          onClick={() => onOpenForceCheckout(att)}
-                          title="Paksa Jam Pulang (Force Checkout)"
+                          onClick={() => onOpenForceCheckout(forceOutTarget)}
+                          title={isYesterdayTarget ? "Force Checkout Presensi Kemarin" : "Paksa Jam Pulang (Force Checkout)"}
                         >
                           <LogOut size={12} className="mr-1 inline" />
-                          Force Out
+                          {isYesterdayTarget ? "Force Out Kemarin" : "Force Out"}
                         </Button>
                       </PermissionGate>
                     )}
@@ -152,13 +166,13 @@ export function AttendanceTableComponent({
                         </Button>
                       </PermissionGate>
                     )}
-                    {student && (
+                    {hasNotCheckedInToday && student && (
                       <PermissionGate canAccess={canValidate}>
                         <Button
                           variant="outline"
                           size="sm"
                           onClick={() => onOpenManualAbsen(student)}
-                          title="Absen Manual Siswa"
+                          title="Absen Manual Siswa Hari Ini"
                         >
                           <Plus size={12} className="mr-1 inline" />
                           Absen Manual

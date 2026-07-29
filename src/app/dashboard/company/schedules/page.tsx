@@ -55,7 +55,7 @@ export default function CompanySchedulesPage() {
   const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
-    : (user?.profile?.company_id as number | undefined || user?.company_id);
+    : undefined;
 
   // Utilize custom state hook
   const {
@@ -130,6 +130,9 @@ export default function CompanySchedulesPage() {
           pagination: allocRes.data?.meta || { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE }
         });
         setBranches(branchesData);
+        if (branchesData.length > 0 && !selectedBranchId) {
+          setSelectedBranchId(String(branchesData[0].id));
+        }
       } catch (err) {
         console.error("Failed to fetch initial data:", err);
       }
@@ -274,10 +277,10 @@ export default function CompanySchedulesPage() {
       };
 
       if (editingOverrideId) {
-        await companyService.updateShift(editingOverrideId, overridePayload);
+        await companyService.updateBranchCalendarOverride(editingOverrideId, overridePayload);
         toast.success(`Pengecualian kalender cabang berhasil diperbarui.`);
       } else {
-        await companyService.createShift(overridePayload);
+        await companyService.createBranchCalendarOverride(overridePayload);
         toast.success(`Pengecualian kalender cabang berhasil ditambahkan.`);
       }
 
@@ -311,7 +314,7 @@ export default function CompanySchedulesPage() {
     if (!deleteConfirmModal.id) return;
     setIsDeletingOverride(true);
     try {
-      await companyService.deleteShift(deleteConfirmModal.id);
+      await companyService.deleteBranchCalendarOverride(deleteConfirmModal.id);
       toast.success("Pengecualian kalender cabang berhasil dihapus.");
       setDeleteConfirmModal({ isOpen: false, id: null });
       fetchBranchOverrides();
@@ -611,13 +614,14 @@ export default function CompanySchedulesPage() {
                 setSelectedBranchId(e.target.value);
                 setSelectedPlacementId("");
               }}
-              options={[
-                { value: "", label: "-- Semua Kantor Cabang --" },
-                ...branches.map((b: CompanyBranch) => ({
-                  value: String(b.id),
-                  label: `${b.name} (${b.holiday_policy === "AllHolidays" ? "Sabtu-Minggu Libur" : b.holiday_policy === "NationalHolidaysOnly" ? "Sabtu-Minggu Masuk" : "No Holiday"})`
-                }))
-              ]}
+              options={
+                branches.length === 0
+                  ? [{ value: "", label: "-- Tidak Ada Cabang Terdaftar --" }]
+                  : branches.map((b: CompanyBranch) => ({
+                      value: String(b.id),
+                      label: `${b.name} (${b.holiday_policy === "AllHolidays" ? "Sabtu-Minggu Libur" : b.holiday_policy === "NationalHolidaysOnly" ? "Sabtu-Minggu Masuk" : "No Holiday"})`
+                    }))
+              }
             />
           )}
 

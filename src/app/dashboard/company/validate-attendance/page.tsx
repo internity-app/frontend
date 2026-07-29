@@ -87,6 +87,7 @@ export default function ValidateAttendancePage() {
   //  MANUAL FETCHING STATE
   // ==========================================
   const [attendanceData, setAttendanceData] = useState<{ data: Attendance[] }>({ data: [] });
+  const [yesterdayAttendanceData, setYesterdayAttendanceData] = useState<{ data: Attendance[] }>({ data: [] });
   const [allocations, setAllocations] = useState<InternshipPlacement[]>([]);
   const [isAttendanceLoading, setIsAttendanceLoading] = useState(true);
   const [isAllocationsLoading, setIsAllocationsLoading] = useState(true);
@@ -111,20 +112,33 @@ export default function ValidateAttendancePage() {
     fetchAllocations();
   }, [authLoading]);
 
-  // 2. Fetch Attendances for selected date
+  // 2. Fetch Attendances for selected date & yesterday date
   const fetchAttendances = async () => {
     if (authLoading) return;
     try {
       setIsAttendanceLoading(true);
-      const params: Record<string, unknown> = {
-        start_date: selectedDate,
-        end_date: selectedDate,
-        per_page: DEFAULT_PAGE_SIZE
-      };
-      const res = await attendanceService.getAttendanceValidationList(params);
 
-      const data = res.data?.data || [];
+      const d = new Date(selectedDate);
+      d.setDate(d.getDate() - 1);
+      const yesterdayDateStr = d.toISOString().split("T")[0];
+
+      const [todayRes, yesterdayRes] = await Promise.all([
+        attendanceService.getAttendances({
+          start_date: selectedDate,
+          end_date: selectedDate,
+          per_page: DEFAULT_PAGE_SIZE
+        }),
+        attendanceService.getAttendances({
+          start_date: yesterdayDateStr,
+          end_date: yesterdayDateStr,
+          per_page: DEFAULT_PAGE_SIZE
+        }).catch(() => ({ data: { data: [] } }))
+      ]);
+
+      const data = todayRes.data?.data || [];
+      const yesterdayData = yesterdayRes.data?.data || [];
       setAttendanceData({ data });
+      setYesterdayAttendanceData({ data: yesterdayData });
     } catch (err) {
       console.error(err);
     } finally {
@@ -137,23 +151,42 @@ export default function ValidateAttendancePage() {
   }, [selectedDate, authLoading]);
 
   const attendances: Attendance[] = attendanceData.data || [];
+  const yesterdayAttendances: Attendance[] = yesterdayAttendanceData.data || [];
 
   // Client-side merging allocations & attendances
   const mergedData = useMemo<MergedAttendanceItem[]>(() => {
     // 1. Map all placements to see if they have checked in today
     const list: MergedAttendanceItem[] = allocations.map((alloc: InternshipPlacement) => {
-      const att = attendances.find((a: Attendance) => 
-        a.internship_placement_id === alloc.id || 
-        a.internshipPlacement?.id === alloc.id ||
-        (a.internshipPlacement && Number(a.internshipPlacement.student_id) === Number(alloc.student_id)) ||
-        (a.student_id && Number(a.student_id) === Number(alloc.student_id))
-      );
+      const att = attendances.find((a: Attendance) => {
+        const aPlacementId = a.internship_placement_id || a.internshipPlacement?.id;
+        const aStudentId = a.student_id || a.internshipPlacement?.student_id;
+        return (
+          (aPlacementId && Number(aPlacementId) === Number(alloc.id)) ||
+          (aStudentId && Number(aStudentId) === Number(alloc.student_id))
+        );
+      });
+
+      const yesterdayAtt = yesterdayAttendances.find((a: Attendance) => {
+        const aPlacementId = a.internship_placement_id || a.internshipPlacement?.id;
+        const aStudentId = a.student_id || a.internshipPlacement?.student_id;
+        const matchesPlacement = (
+          (aPlacementId && Number(aPlacementId) === Number(alloc.id)) ||
+          (aStudentId && Number(aStudentId) === Number(alloc.student_id))
+        );
+        
+        const attRec = a as unknown as Record<string, unknown>;
+        const checkedIn = !!(a.check_in_at || attRec.check_in_time);
+        const notCheckedOut = !a.check_out_at && !attRec.check_out_time;
+
+        return matchesPlacement && checkedIn && notCheckedOut;
+      });
 
       return {
         id: alloc.id,
         placement: alloc,
         student: alloc.student,
-        attendance: att || null
+        attendance: att || null,
+        yesterdayAttendance: yesterdayAtt || null
       };
     });
 
@@ -272,11 +305,11 @@ export default function ValidateAttendancePage() {
 
     setIsStoringManual(true);
     try {
-      await attendanceService.verifyAttendance(selectedStudentForManual.id, {
-        verification_status: "Approved",
-        notes: `Manual Check-in (${selectedDate})`
+      await attendanceService.manualCheckin({
+        student_id: selectedStudentForManual.id,
+        date: selectedDate
       });
-      toast.success(`Kehadiran manual untuk ${selectedStudentForManual.user?.full_name || "Siswa"} berhasil disimpan dan disetujui otomatis.`);
+      toast.success(`Kehadiran manual untuk ${selectedStudentForManual.user?.full_name || selectedStudentForManual.full_name || "Siswa"} berhasil disimpan dan disetujui otomatis.`);
       setIsManualAbsenOpen(false);
       setSelectedStudentForManual(null);
       fetchAttendances();

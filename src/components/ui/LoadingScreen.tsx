@@ -4,8 +4,8 @@ import React, { useEffect, useState, useRef } from "react";
 import { User, Camera } from "lucide-react"; // Import needed SVG elements or icons if fallback needed, though we draw path directly.
 
 export default function LoadingScreen() {
-  const [visible, setVisible] = useState(false);
-  const [fadeOut, setFadeOut] = useState(false);
+  const [visible, setVisible] = useState<boolean>(false);
+  const [fadeOut, setFadeOut] = useState<boolean>(false);
   const svgRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
@@ -54,6 +54,7 @@ export default function LoadingScreen() {
           --dark: #06182b;
           --teal: #0f8389;
           --duration: 3s;
+          --len: 1500px;
         }
 
         .loader-screen {

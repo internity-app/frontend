@@ -28,8 +28,7 @@ export default function CreateFollowUpPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const isSuperAdmin = hasRole("Super Admin");
-  const canCreate = isSuperAdmin || hasPermission("follow-ups:create");
+  const canCreate = hasPermission("follow-ups:create");
 
 
 

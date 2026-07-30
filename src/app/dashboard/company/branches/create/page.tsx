@@ -38,7 +38,7 @@ export default function CreateCompanyBranchPage() {
   const isSavingRef = useRef(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  const canCreate = hasRole("Super Admin") || hasPermission("company-branches:create");
+  const canCreate = hasPermission("company-branches:create");
 
   // Sync title
   useEffect(() => {

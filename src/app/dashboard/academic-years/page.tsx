@@ -65,10 +65,10 @@ export default function AcademicYearPage() {
     setPeriodsPage(1);
   }, [periodsDebouncedSearch]);
 
-  const canRead = hasRole("Super Admin") || hasPermission("academic-years:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("academic-years:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("academic-years:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("academic-years:delete");
+  const canRead = hasPermission("academic-years:read");
+  const canCreate = hasPermission("academic-years:create");
+  const canUpdate = hasPermission("academic-years:update");
+  const canDelete = hasPermission("academic-years:delete");
 
   // Sinkronisasi judul header halaman
   useEffect(() => {

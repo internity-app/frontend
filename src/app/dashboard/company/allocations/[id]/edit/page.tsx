@@ -37,10 +37,10 @@ export default function EditAllocationPage() {
   const [isDataLoading, setIsDataLoading] = useState(true);
 
 
-  const canRead = hasRole("Super Admin") || hasPermission("mentor-allocations:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("mentor-allocations:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("mentor-allocations:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("mentor-allocations:delete");
+  const canRead = hasPermission("mentor-allocations:read");
+  const canCreate = hasPermission("mentor-allocations:create");
+  const canUpdate = hasPermission("mentor-allocations:update");
+  const canDelete = hasPermission("mentor-allocations:delete");
 
   // Sync title
   useEffect(() => {

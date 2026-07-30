@@ -49,10 +49,10 @@ export default function ClassDetailPage() {
     setStudentsPage(1);
   }, [studentsDebouncedSearch]);
 
-  const canRead = hasRole("Super Admin") || hasPermission("classes:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("classes:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("classes:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("classes:delete");
+  const canRead = hasPermission("classes:read");
+  const canCreate = hasPermission("classes:create");
+  const canUpdate = hasPermission("classes:update");
+  const canDelete = hasPermission("classes:delete");
 
   // Set page header title
   useEffect(() => {

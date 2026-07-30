@@ -19,7 +19,7 @@ export default function FillIndustryFeedbackDetailPage() {
   const router = useRouter();
   const params = useParams();
   const feedbackId = Number(params.id);
-  const { hasRole, hasRoleType, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRoleType, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
 
   useEffect(() => {
@@ -27,7 +27,7 @@ export default function FillIndustryFeedbackDetailPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const canAccess = hasRoleType("Pembimbing Perusahaan") || hasRole("Super Admin");
+  const canAccess = hasPermission("school-feedbacks:read") || hasRoleType("company");
 
 
 

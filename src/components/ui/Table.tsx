@@ -24,7 +24,7 @@ export const TableHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <thead
     ref={ref}
-    className={cn("[&_tr]:border-b", className)}
+    className={cn("[&_tr]:border-b [&_tr]:border-border", className)}
     {...props}
   />
 ));
@@ -51,7 +51,7 @@ export const TableRow = React.forwardRef<
   <tr
     ref={ref}
     className={cn(
-      "border-b border-zinc-100 transition-colors hover:bg-zinc-50/50 data-[state=selected]:bg-zinc-50",
+      "border-b border-border transition-colors hover:bg-bg data-[state=selected]:bg-bg",
       className
     )}
     {...props}
@@ -67,7 +67,7 @@ export const TableHead = React.forwardRef<
   <th
     ref={ref}
     className={cn(
-      "h-10 px-4 text-left align-middle text-xs font-semibold text-zinc-500 uppercase tracking-wider has-[[role=checkbox]]:pr-0",
+      "h-10 px-4 text-left align-middle text-xs font-medium text-text-muted uppercase tracking-[0.03em] has-[[role=checkbox]]:pr-0",
       className
     )}
     {...props}
@@ -83,7 +83,7 @@ export const TableCell = React.forwardRef<
   <td
     ref={ref}
     className={cn(
-      "p-4 align-middle text-sm text-zinc-700 has-[[role=checkbox]]:pr-0",
+      "p-4 align-middle text-sm text-navy has-[[role=checkbox]]:pr-0",
       className
     )}
     {...props}
@@ -98,7 +98,7 @@ export const TableCaption = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <caption
     ref={ref}
-    className={cn("mt-4 text-sm text-zinc-500", className)}
+    className={cn("mt-4 text-sm text-text-muted", className)}
     {...props}
   />
 ));
@@ -129,19 +129,19 @@ export function TablePagination({
   if (total === 0) return null;
   
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-zinc-100 bg-white">
-      <div className="flex items-center gap-4 text-xs md:text-sm text-zinc-500">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border bg-white">
+      <div className="flex items-center gap-4 text-xs md:text-sm text-text-muted">
         <div>
-          Menampilkan <span className="font-medium text-zinc-900">{dataCount}</span> dari <span className="font-medium text-zinc-900">{total}</span> data
+          Menampilkan <span className="font-medium text-navy">{dataCount}</span> dari <span className="font-medium text-navy">{total}</span> data
         </div>
         
         {onPerPageChange && (
-          <div className="flex items-center gap-1.5 border-l border-zinc-200 pl-3">
+          <div className="flex items-center gap-1.5 border-l border-border pl-3">
             <span>Tampilkan</span>
             <select
               value={per_page}
               onChange={(e) => onPerPageChange(Number(e.target.value))}
-              className="h-8 rounded-md border border-zinc-200 bg-white px-2 py-0 text-xs font-medium text-zinc-900 focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+              className="h-8 rounded-[4px] border border-border bg-white px-2 py-0 text-xs font-medium text-navy focus:outline-none focus:ring-1 focus:ring-blue cursor-pointer"
             >
               <option value={10}>10</option>
               <option value={25}>25</option>
@@ -154,14 +154,14 @@ export function TablePagination({
       </div>
       
       <div className="flex items-center gap-2">
-        <div className="flex items-center justify-center text-xs md:text-sm font-medium text-zinc-900">
+        <div className="flex items-center justify-center text-xs md:text-sm font-medium text-navy">
           Halaman {current_page} dari {last_page || 1}
         </div>
         <div className="flex items-center space-x-1.5">
           <button
             onClick={() => onPageChange(current_page - 1)}
             disabled={current_page <= 1 || isLoading}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-zinc-200 bg-transparent p-0 text-zinc-900 hover:bg-zinc-50 disabled:pointer-events-none disabled:opacity-50 transition-colors cursor-pointer"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-transparent p-0 text-navy hover:bg-bg disabled:pointer-events-none disabled:opacity-50 transition-colors cursor-pointer"
           >
             <span className="sr-only">Halaman sebelumnya</span>
             <ChevronLeft size={16} />
@@ -169,7 +169,7 @@ export function TablePagination({
           <button
             onClick={() => onPageChange(current_page + 1)}
             disabled={current_page >= last_page || isLoading}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-zinc-200 bg-transparent p-0 text-zinc-900 hover:bg-zinc-50 disabled:pointer-events-none disabled:opacity-50 transition-colors cursor-pointer"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-transparent p-0 text-navy hover:bg-bg disabled:pointer-events-none disabled:opacity-50 transition-colors cursor-pointer"
           >
             <span className="sr-only">Halaman selanjutnya</span>
             <ChevronRight size={16} />

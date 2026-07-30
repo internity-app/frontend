@@ -43,8 +43,7 @@ export default function CreateCompanyQuestionnairePage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
   
-  const isSuperAdmin = useMemo(() => hasRole("Super Admin"), [hasRole]);
-  const canCreate = isSuperAdmin || hasPermission("company-questionnaires:create");
+  const canCreate = hasPermission("company-questionnaires:create");
 
   const isSubmittingRef = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);

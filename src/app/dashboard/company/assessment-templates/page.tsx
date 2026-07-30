@@ -62,10 +62,10 @@ export default function CompanyAssessmentTemplatesPage() {
     setAlertConfig(prev => ({ ...prev, isOpen: false }));
   };
 
-  const canRead = hasRole("Super Admin") || hasPermission("company-assessment-templates:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("company-assessment-templates:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("company-assessment-templates:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("company-assessment-templates:delete");
+  const canRead = hasPermission("company-assessment-templates:read");
+  const canCreate = hasPermission("company-assessment-templates:create");
+  const canUpdate = hasPermission("company-assessment-templates:update");
+  const canDelete = hasPermission("company-assessment-templates:delete");
 
   const [templatesRes, setTemplatesRes] = useState<{ data: AssessmentTemplate[]; pagination: PaginatedMeta }>({
     data: [],

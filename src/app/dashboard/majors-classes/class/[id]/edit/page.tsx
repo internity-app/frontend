@@ -40,7 +40,7 @@ export default function EditClassPage() {
   const [isAssigningRole, setIsAssigningRole] = useState(false);
   const [rolesList, setRolesList] = useState<Role[]>([]);
 
-  const canUpdate = hasRole("Super Admin") || hasPermission("classes:update");
+  const canUpdate = hasPermission("classes:update");
 
   // Sync title
   useEffect(() => {

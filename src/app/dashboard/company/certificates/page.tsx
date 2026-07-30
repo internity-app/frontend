@@ -33,12 +33,10 @@ export default function CompanyCertificatesPage() {
   
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
 
-  const isSuperAdmin = hasRole("Super Admin");
-
-  const canRead = isSuperAdmin || hasPermission("industry-certificates:read");
-  const canCreate = isSuperAdmin || hasPermission("industry-certificates:create");
-  const canUpdate = isSuperAdmin || hasPermission("industry-certificates:update");
-  const canDelete = isSuperAdmin || hasPermission("industry-certificates:delete");
+  const canRead = hasPermission("industry-certificates:read");
+  const canCreate = hasPermission("industry-certificates:create");
+  const canUpdate = hasPermission("industry-certificates:update");
+  const canDelete = hasPermission("industry-certificates:delete");
   
   const router = useRouter();
 

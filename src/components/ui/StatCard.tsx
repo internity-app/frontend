@@ -9,18 +9,18 @@ interface StatCardProps {
 
 export default function StatCard({ title, value, icon: Icon, scopeNote }: StatCardProps) {
   return (
-    <div className="rounded-lg border border-zinc-200 border-l-4 border-l-primary bg-white p-4 flex items-center gap-4 shadow-sm transition duration-200 hover:shadow-md">
-      <div className="rounded-lg bg-secondary/10 border border-secondary/20 p-3 text-secondary">
-        <Icon size={24} />
-      </div>
-      <div>
-        <span className="block text-zinc-500 text-xs md:text-sm font-bold uppercase tracking-wider">{title}</span>
-        <span className="block text-lg md:text-xl font-extrabold text-zinc-950">{value}</span>
-        {scopeNote && (
-          <span className="inline-block mt-1 text-[10px] font-bold text-secondary bg-secondary/15 px-2 py-0.5 rounded-full uppercase tracking-wider border border-secondary/20">
-            {scopeNote}
-          </span>
-        )}
+    <div className="rounded-[8px] border border-border bg-white p-5 shadow-sm transition duration-200 hover:shadow-md">
+      <div className="flex items-center gap-4">
+        <div className="rounded-[4px] bg-primary/10 p-3 text-primary">
+          <Icon size={22} />
+        </div>
+        <div className="space-y-1">
+          <span className="block text-xs font-medium text-text-muted uppercase tracking-[0.03em]">{title}</span>
+          <span className="block text-2xl font-mono font-medium text-navy">{value}</span>
+          {scopeNote && (
+            <span className="block text-xs text-text-muted">{scopeNote}</span>
+          )}
+        </div>
       </div>
     </div>
   );

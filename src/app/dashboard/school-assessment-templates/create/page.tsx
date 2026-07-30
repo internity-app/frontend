@@ -42,9 +42,9 @@ export default function CreateSchoolAssessmentTemplatePage() {
 
   
   
-  const canRead = hasRole("Super Admin") || hasPermission("school-assessment-templates:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("school-assessment-templates:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("school-assessment-templates:update");
+  const canRead = hasPermission("school-assessment-templates:read");
+  const canCreate = hasPermission("school-assessment-templates:create");
+  const canUpdate = hasPermission("school-assessment-templates:update");
 
   // Set Header Title
   useEffect(() => {

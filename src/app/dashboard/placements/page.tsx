@@ -79,10 +79,10 @@ export default function PlacementsPage() {
     onConfirm: () => {}
   });
 
-  const canRead = hasRole("Super Admin") || hasPermission("placements:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("placements:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("placements:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("placements:delete");
+  const canRead = hasPermission("placements:read");
+  const canCreate = hasPermission("placements:create");
+  const canUpdate = hasPermission("placements:update");
+  const canDelete = hasPermission("placements:delete");
 
   useEffect(() => {
     setHeaderTitle("Penempatan & Plotting Siswa");

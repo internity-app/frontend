@@ -51,14 +51,8 @@ frontend-jurnalpkl/
 │   │   │   ├── follow-ups/        # Catatan Pembinaan & Tindak Lanjut (/dashboard/follow-ups)
 │   │   │   ├── announcements/     # Pengumuman & Informasi Lowongan PKL (/dashboard/announcements)
 │   │   │   ├── reports/
-│   │   │   │   ├── company/
-│   │   │   │   │   ├── attendance/ # Rekapitulasi Kehadiran Siswa Perusahaan (/dashboard/reports/company/attendance)
-│   │   │   │   │   └── journal/    # Rekap Jurnal Harian Siswa Perusahaan (/dashboard/reports/company/journal)
-│   │   │   │   ├── school/
-│   │   │   │   │   ├── attendance/ # Rekapitulasi Kehadiran Siswa Sekolah (/dashboard/reports/school/attendance)
-│   │   │   │   │   └── journal/    # Rekap Jurnal Harian Siswa Sekolah (/dashboard/reports/school/journal)
-│   │   │   │   ├── attendance/     # Auto-Redirect Route (/dashboard/reports/attendance)
-│   │   │   │   └── journal/        # Auto-Redirect Route (/dashboard/reports/journal)
+│   │   │   │   ├── attendance/    # Rekapitulasi Kehadiran Siswa PKL Terpadu (/dashboard/reports/attendance)
+│   │   │   │   └── journal/       # Rekapitulasi Jurnal Harian Siswa PKL Terpadu (/dashboard/reports/journal)
 │   │   │   ├── assessments/
 │   │   │   │   └── defense/       # Penilaian Sidang & Ujian Laporan PKL (/dashboard/assessments/defense)
 │   │   │   ├── grade-summary/     # Rekapitulasi Nilai Akhir PKL (/dashboard/grade-summary)
@@ -885,4 +879,28 @@ Sebelum melakukan deployment atau integrasi lanjutan, pengembang wajib memastika
    ```bash
    npm run build
    ```
-   *Ekspektasi: 58/58 Rute terkompilasi bersih.*
+   *Ekspektasi: Seluruh rute terkompilasi bersih.*
+
+---
+
+## 7. Catatan Refaktorisasi Arsitektur Scoping & Dasbor Terpadu (Unified Architecture Refactoring)
+
+Telah dilakukan pembaruan arsitektur besar-besaran pada proyek frontend ini guna mengadopsi standar **Backend-Driven Data Scoping** dan **Unified Component Architecture**:
+
+### A. Backend-Driven Scoping (Pembersihan Injeksi Client-Side)
+- **Eliminasi Injeksi Query Parameter Manual**: Seluruh modul (`company/schedules`, `company/shifts`, `company/branches`, `company/staffs`, `company/allocations`, `company/assessment-templates`, `company/questionnaires`, `company/certificates`, `company/validate-attendance`, `company/validate-journal`, `feedbacks`, `placements`, `follow-ups`, `announcements`, `assessments/defense`, `audit-logs`, `school-certificates`, `graduation`, `grade-summary`) kini memanggil endpoint API `GET` secara bersih tanpa menyuntikkan parameter scoping manual (seperti `company_id`, `student_id`, atau `isSchoolManagement`) dari client.
+- **Penyaringan Otomatis via Sanctum Token**: Backend Laravel via middleware/trait `ResolvesUserScoping` secara otomatis menyaring data yang boleh diakses berdasarkan identitas dan peran pengguna yang sedang aktif bertransaksi.
+- **Filter Query Eksplisit**: Parameter seperti `company_id`, `major_id`, atau `class_id` **hanya** dikirim ke backend apabila pengguna secara eksplisit memilih opsi filter tersebut dari Dropdown UI.
+
+### B. Dasbor Terpadu (Unified Dashboard)
+- **Satu Halaman Utama (`/dashboard`)**: Menghapus `CompanyDashboardView.tsx` dan `SchoolDashboardView.tsx` yang bersifat redundan. Mengonsolidasikan seluruh logis Dasbor langsung pada `src/app/dashboard/page.tsx`.
+- **Integrasi Single Endpoint**: Memanggil `systemService.getDashboard()` (`GET /v1/dashboard`). Data statistik dan grafik disesuaikan secara dinamis oleh backend berdasarkan token Sanctum pengguna.
+- **Tampilan Modern & Responsif**: Dilengkapi dengan *Hero Welcome Banner*, *Dynamic Stat Cards*, *Quick Action Navigation Grid*, dan *Interactive Distribution Table* per jurusan.
+
+### C. Modul Rekapitulasi Terpadu (Unified Reports)
+- **Eliminasi Sub-Folder Terpisah**: Menghapus sub-folder terpisah `reports/company/` dan `reports/school/`.
+- **Dua Endpoint Laporan Utama**:
+  1. `/dashboard/reports/attendance` (Rekap Kehadiran Siswa PKL Terpadu).
+  2. `/dashboard/reports/journal` (Rekap Jurnal Harian Siswa PKL Terpadu).
+- **Otorisasi Murni RBAC**: Menggunakan `hasPermission("rekap-attendances:read")` dan `hasPermission("rekap-daily-reports:read")` tanpa ada pengondisian berbasis `hasRole` atau `hasRoleType`.
+- **Fitur Lengkap**: Dilengkapi dengan paginasi terpusat `<TablePagination>`, filter tanggal & dropdown jurusan/kelas/perusahaan, badge indikator status, serta dukungan ekspor laporan asinkron ke format Excel dan PDF.

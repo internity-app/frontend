@@ -31,8 +31,10 @@ export default function CompanyAssessmentsPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const isSuperAdmin = hasRole("Super Admin");
-
+  // Queries
+  const canRead = hasPermission("industry-assessments:read");
+  const canCreate = hasPermission("industry-assessments:create");
+  const canUpdate = hasPermission("industry-assessments:update");
 
   // Search & Filter State using custom usePagination hook
   const [search, setSearch] = useState("");
@@ -43,11 +45,6 @@ export default function CompanyAssessmentsPage() {
   const { isOpen: isModalOpen, selectedData: selectedPlacement, setSelectedData: setSelectedPlacement, openEdit: openScoringModal, closeModal } = useModalState<InternshipPlacement>();
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>("");
   const [scoresMap, setScoresMap] = useState<Record<number, number>>({});
-
-  // Queries
-  const canRead = isSuperAdmin || hasPermission("industry-assessments:read");
-  const canCreate = isSuperAdmin || hasPermission("industry-assessments:create");
-  const canUpdate = isSuperAdmin || hasPermission("industry-assessments:update");
 
   // Manual States
   const [placementsList, setPlacementsList] = useState<InternshipPlacement[]>([]);

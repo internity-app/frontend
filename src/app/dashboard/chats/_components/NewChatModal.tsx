@@ -88,7 +88,7 @@ export default function NewChatModal({
                   </span>
                 </div>
                 <div className="shrink-0">
-                  {contact.roles && contact.roles.length > 0 && renderRoleBadge(contact.roles[0].name)}
+                  {contact.roles && contact.roles.length > 0 && renderRoleBadge(typeof contact.roles[0] === "string" ? contact.roles[0] : contact.roles[0].name)}
                 </div>
               </div>
             ))

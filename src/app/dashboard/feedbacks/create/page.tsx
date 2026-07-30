@@ -40,8 +40,7 @@ export default function CreateSchoolFeedbackPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const isSuperAdmin = hasRole("Super Admin");
-  const canCreate = isSuperAdmin || hasPermission("school-feedbacks:create");
+  const canCreate = hasPermission("school-feedbacks:create");
 
   const [title, setTitle] = useState("");
   const [targetRole, setTargetRole] = useState("Student");

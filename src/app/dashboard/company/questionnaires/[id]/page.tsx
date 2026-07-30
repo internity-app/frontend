@@ -35,8 +35,7 @@ export default function QuestionnaireDetailPage() {
   const params = useParams();
   const id = Number(params.id);
 
-  const isSuperAdmin = useMemo(() => hasRole("Super Admin"), [hasRole]);
-  const canRead = isSuperAdmin || hasPermission("company-questionnaires:read");
+  const canRead = hasPermission("company-questionnaires:read");
 
   useEffect(() => {
     setHeaderTitle("Kuesioner Perusahaan > Detail Kuesioner");

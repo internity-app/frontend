@@ -197,24 +197,14 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       subItems: [
         {
           name: "Rekap Kehadiran",
-          href: "/dashboard/reports/school/attendance",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || (checkRoleType("school") && checkPerm("rekap-attendances:read")),
+          href: "/dashboard/reports/attendance",
+          show: (isSA: boolean, checkRole: any, checkPerm: any) => checkPerm("rekap-attendances:read"),
         },
         {
           name: "Rekap Jurnal Harian",
-          href: "/dashboard/reports/school/journal",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || (checkRoleType("school") && checkPerm("rekap-daily-reports:read")),
+          href: "/dashboard/reports/journal",
+          show: (isSA: boolean, checkRole: any, checkPerm: any) => checkPerm("rekap-daily-reports:read"),
         },
-        {
-          name: "Rekap Kehadiran Perusahaan",
-          href: "/dashboard/reports/company/attendance",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || checkRoleType("company"),
-        },
-        {
-          name: "Rekap Jurnal Perusahaan",
-          href: "/dashboard/reports/company/journal",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || checkRoleType("company"),
-        }
       ]
     },
     {
@@ -371,7 +361,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       {isOpen && (
         <div 
           onClick={onClose}
-          className="fixed inset-0 z-40 bg-zinc-950/20 backdrop-blur-sm md:hidden"
+          className="fixed inset-0 z-40 bg-navy/40 backdrop-blur-sm md:hidden"
         ></div>
       )}
 
@@ -384,7 +374,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-zinc-200 bg-white transition-all duration-300 ease-in-out md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-navy transition-all duration-300 ease-in-out md:translate-x-0 ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         } ${
           isCollapsed 
@@ -393,11 +383,11 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         }`}
       >
         {/* Sidebar Header / Logo */}
-        <div className={`flex flex-col items-center justify-center border-b border-zinc-200 px-4 relative transition-all duration-300 ${
+        <div className={`flex flex-col items-center justify-center border-b border-white/10 px-4 relative transition-all duration-300 ${
           isCollapsed ? "py-4 md:py-6" : "py-2"
         }`}>
           <Image 
-            src="/InternityLogoTransparant.svg" 
+            src="/InternityLogoWhiteBG.svg" 
             alt="Logo Internity" 
             width={96}
             height={96}
@@ -405,7 +395,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
               isCollapsed ? "h-12 md:h-8 group-hover/sidebar:md:h-20" : "h-24"
             }`} 
           />
-          <span className={`text-2xl font-extrabold text-zinc-950 tracking-tight transition-all duration-300 ${
+          <span className={`text-2xl font-extrabold text-white tracking-tight transition-all duration-300 ${
             isCollapsed 
               ? "opacity-100 md:opacity-0 group-hover/sidebar:md:opacity-100 md:w-auto md:max-w-50 overflow-hidden whitespace-nowrap" 
               : "w-auto"
@@ -416,7 +406,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           {/* Desktop Pin/Collapse Toggle Button */}
           <button 
             onClick={toggleCollapse}
-            className={`hidden md:flex absolute top-4 right-4 rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 cursor-pointer transition-opacity duration-300 ${
+            className={`hidden md:flex absolute top-4 right-4 rounded-sm p-1.5 text-white/60 hover:bg-white/10 cursor-pointer transition-opacity duration-300 ${
               isCollapsed ? "opacity-0 group-hover/sidebar:opacity-100" : "opacity-100"
             }`}
             title={isCollapsed ? "Pin Sidebar" : "Collapse Sidebar"}
@@ -427,14 +417,14 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           {/* Mobile Close Button */}
           <button 
             onClick={onClose}
-            className="absolute top-4 right-4 rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 md:hidden"
+            className="absolute top-4 right-4 rounded-sm p-1.5 text-white/60 hover:bg-white/10 md:hidden"
           >
             <X size={18} />
           </button>
         </div>
 
         {/* Sidebar Navigation Links */}
-        <nav className="flex-1 space-y-1 px-4 py-4 overflow-y-auto">
+        <nav className="flex-1 space-y-1 px-3 py-4 overflow-y-auto">
           {visibleMenuItems.map((item: any) => {
             const Icon = item.icon;
 
@@ -446,10 +436,10 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                 <div key={item.name} className="space-y-1">
                   <button
                     onClick={() => handleToggleMenu(item.name)}
-                    className={`w-full flex items-center justify-between gap-3 rounded-lg px-4 py-2.5 text-sm font-medium transition cursor-pointer text-start ${
+                    className={`w-full flex items-center justify-between gap-3 rounded-sm px-3.5 py-2.5 text-sm font-medium transition cursor-pointer text-start ${
                       isAnySubActive
-                        ? "bg-zinc-100 text-zinc-950 font-bold border border-zinc-200/50"
-                        : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900"
+                        ? "bg-white/10 text-white font-bold"
+                        : "text-white/65 hover:bg-white/5 hover:text-white"
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -463,18 +453,18 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                       </span>
                     </div>
                     {isSubOpen ? (
-                      <ChevronUp size={16} className={`text-zinc-500 shrink-0 transition-opacity duration-300 ${
+                      <ChevronUp size={16} className={`text-white/45 shrink-0 transition-opacity duration-300 ${
                         isCollapsed ? "opacity-100 md:opacity-0 group-hover/sidebar:md:opacity-100" : "opacity-100"
                       }`} />
                     ) : (
-                      <ChevronDown size={16} className={`text-zinc-500 shrink-0 transition-opacity duration-300 ${
+                      <ChevronDown size={16} className={`text-white/45 shrink-0 transition-opacity duration-300 ${
                         isCollapsed ? "opacity-100 md:opacity-0 group-hover/sidebar:md:opacity-100" : "opacity-100"
                       }`} />
                     )}
                   </button>
 
                   {isSubOpen && (
-                    <div className={`pl-4 space-y-1 transition-all duration-200 ${
+                    <div className={`pl-3 space-y-1 transition-all duration-200 ${
                       isCollapsed 
                         ? "md:max-h-0 md:opacity-0 md:overflow-hidden group-hover/sidebar:md:opacity-100 group-hover/sidebar:md:max-h-125 group-hover/sidebar:md:overflow-visible" 
                         : ""
@@ -486,10 +476,10 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                             key={sub.name}
                             href={sub.href}
                             onClick={onClose}
-                            className={`flex items-center gap-2 rounded-lg pl-6 pr-4 py-2 text-sm font-medium transition ${
+                            className={`flex items-center gap-2 rounded-sm pl-6 pr-4 py-2 text-xs md:text-sm font-medium transition ${
                               isSubActive
-                                ? "text-primary font-bold bg-zinc-50 border-l-2 border-primary"
-                                : "text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50/50"
+                                ? "text-white font-bold bg-primary/15 border-l-4 border-primary"
+                                : "text-white/65 hover:text-white hover:bg-white/5"
                             }`}
                           >
                             <span className={`transition-all duration-300 ${
@@ -514,10 +504,10 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                 key={item.name}
                 href={item.href || "#"}
                 onClick={onClose}
-                className={`flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium transition ${
+                className={`flex items-center gap-3 rounded-sm px-3.5 py-2.5 text-sm font-medium transition ${
                   isActive
-                    ? "bg-primary text-white shadow-sm"
-                    : "text-zinc-600 hover:bg-primary-hover hover:text-text-light"
+                    ? "bg-primary/20 text-white font-bold border-l-4 border-primary"
+                    : "text-white/65 hover:bg-white/5 hover:text-white"
                 }`}
               >
                 <Icon size={18} className="shrink-0" />
@@ -534,13 +524,13 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         </nav>
 
         {/* Sidebar Footer (Settings & Logout) */}
-        <div className="border-t border-zinc-200 px-4 py-2 space-y-1">
+        <div className="border-t border-white/10 px-3 py-2 space-y-1">
           <Link
             href="/dashboard/settings"
-            className={`flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium transition ${
+            className={`flex items-center gap-3 rounded-sm px-3.5 py-2.5 text-sm font-medium transition ${
               pathname === "/dashboard/settings"
-                ? "bg-primary text-white"
-                : "text-zinc-600 hover:bg-primary-hover hover:text-text-light"
+                ? "bg-primary/20 text-white font-bold border-l-4 border-primary"
+                : "text-white/65 hover:bg-white/5 hover:text-white"
             }`}
           >
             <Settings size={18} className="shrink-0" />
@@ -554,7 +544,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           </Link>
           <button
             onClick={handleSidebarLogout}
-            className="flex w-full items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50 text-left cursor-pointer"
+            className="flex w-full items-center gap-3 rounded-sm px-3.5 py-2.5 text-sm font-medium text-red-400 hover:text-red-300 transition hover:bg-white/5 text-left cursor-pointer"
           >
             <LogOut size={18} className="shrink-0" />
             <span className={`transition-all duration-300 ${

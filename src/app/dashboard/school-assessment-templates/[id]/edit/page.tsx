@@ -37,8 +37,8 @@ export default function EditSchoolAssessmentTemplatePage() {
   const [selectedMajorId, setSelectedMajorId] = useState("");
   const [items, setItems] = useState<Array<{ id?: number; aspect: string; weight: number }>>([]);
   
-  const canRead = hasRole("Super Admin") || hasPermission("school-assessment-templates:read");
-  const canUpdate = hasRole("Super Admin") || hasPermission("school-assessment-templates:update");
+  const canRead = hasPermission("school-assessment-templates:read");
+  const canUpdate = hasPermission("school-assessment-templates:update");
 
   // Set Header Title
   useEffect(() => {

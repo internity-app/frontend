@@ -66,7 +66,7 @@ export default function CreateCompanyStaffPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isSubmittingRef = useRef(false);
 
-  const canCreate = hasRole("Super Admin") || hasPermission("company-staffs:create");
+  const canCreate = hasPermission("company-staffs:create");
 
   // Sync title
   useEffect(() => {

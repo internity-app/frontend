@@ -57,10 +57,10 @@ export default function EditShiftPage() {
 
 
 
-  const canRead = hasRole("Super Admin") || hasPermission("work-schedules:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("work-schedules:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("work-schedules:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("work-schedules:delete");
+  const canRead = hasPermission("work-schedules:read");
+  const canCreate = hasPermission("work-schedules:create");
+  const canUpdate = hasPermission("work-schedules:update");
+  const canDelete = hasPermission("work-schedules:delete");
 
   // Guard access
   useEffect(() => {

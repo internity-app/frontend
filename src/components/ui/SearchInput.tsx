@@ -22,9 +22,9 @@ export default function SearchInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
-        className="w-full rounded-md border border-zinc-200 bg-white pl-9 pr-3 py-1.5 text-sm text-zinc-700 outline-none focus:border-zinc-500 transition disabled:opacity-60 cursor-text"
+        className="w-full h-10 rounded-[4px] border border-border bg-bg pl-9 pr-3 py-2 text-sm text-navy outline-none focus:border-blue focus:ring-2 focus:ring-[rgba(12,73,201,0.15)] transition disabled:opacity-60 cursor-text placeholder:text-text-muted/60"
       />
-      <Search className="absolute left-3 top-2.5 text-zinc-400" size={12} />
+      <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" size={14} />
     </div>
   );
 }

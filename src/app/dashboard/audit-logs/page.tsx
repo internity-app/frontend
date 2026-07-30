@@ -32,7 +32,7 @@ import { usePagination, useModalState } from "@/hooks";
 export default function AuditLogsPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
-  const canRead = hasRole("Super Admin") || hasPermission("audit-logs:read");
+  const canRead = hasPermission("audit-logs:read");
 
   // Tab State: "audit" atau "login"
   const [activeTab, setActiveTab] = useState<"audit" | "login">("audit");

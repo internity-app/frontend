@@ -1,50 +1,64 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #F3F6F7;
+  --foreground: #06182B;
 }
 
 @theme {
+  /* === Primary Palette === */
+  --color-primary: #0F8389;
+  --color-primary-hover: #0b6e73;
+  --color-navy: #06182B;
+  --color-navy-hover: #030c16;
+  --color-blue: #0C49C9;
+
+  /* === Neutral / Surface === */
+  --color-bg: #F3F6F7;
+  --color-surface: #FFFFFF;
+  --color-border: #E6EAF0;
+  --color-text-muted: #5D6B80;
+
+  /* === Semantic Status === */
+  --color-success: #1FA971;
+  --color-warning: #E0A82E;
+  --color-danger: #D64545;
+  --color-info: #0C49C9;
+
+  /* === Zinc remap (for Tailwind utility compat) === */
   --color-zinc-50: #F3F6F7;
   --color-zinc-100: #E6EAF0;
-  --color-zinc-200: #DCE3EB;
+  --color-zinc-200: #E6EAF0;
   --color-zinc-300: #BCC8D6;
   --color-zinc-400: #5D6B80;
   --color-zinc-500: #5D6B80;
   --color-zinc-600: #4C596A;
   --color-zinc-700: #5D6B80;
-  --color-zinc-800: #030c16;
+  --color-zinc-800: #06182B;
   --color-zinc-900: #06182B;
   --color-zinc-950: #06182B;
-  
-  --color-primary: #06182B;
-  --color-primary-hover: #030c16;
-  
-  --color-secondary: #0F8389;
-  --color-secondary-hover: #0b5e62;
-  
-  --color-text-light: #F3F6F7;
-  --color-text-slate: #E6EAF0;
-  --color-text-grey: #5D6B80;
+
+  /* === Radius === */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-full: 999px;
+
+  /* === Shadow (navy-based, not pure black) === */
+  --shadow-sm: 0 1px 2px rgba(6, 24, 43, 0.06);
+  --shadow-md: 0 4px 12px rgba(6, 24, 43, 0.08);
+  --shadow-lg: 0 8px 24px rgba(6, 24, 43, 0.12);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: 'Public Sans', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: 'Public Sans', sans-serif;
 }

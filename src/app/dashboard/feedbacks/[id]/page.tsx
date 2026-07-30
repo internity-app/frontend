@@ -32,9 +32,8 @@ export default function SchoolFeedbackDetailPage() {
   const params = useParams();
   const id = Number(params.id);
 
-  const isSuperAdmin = hasRole("Super Admin");
-  const canRead = isSuperAdmin || hasPermission("school-feedbacks:read");
-  const canUpdate = isSuperAdmin || hasPermission("school-feedbacks:update");
+  const canRead = hasPermission("school-feedbacks:read");
+  const canUpdate = hasPermission("school-feedbacks:update");
 
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [reportData, setReportData] = useState<Record<string, unknown> | null>(null);

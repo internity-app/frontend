@@ -28,9 +28,8 @@ export default function EditFollowUpPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const isSuperAdmin = hasRole("Super Admin");
-  const canUpdate = isSuperAdmin || hasPermission("follow-ups:update");
-  const canRead = isSuperAdmin || hasPermission("follow-ups:read");
+  const canUpdate = hasPermission("follow-ups:update");
+  const canRead = hasPermission("follow-ups:read");
 
 
 

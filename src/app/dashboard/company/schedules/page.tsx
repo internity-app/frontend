@@ -46,16 +46,13 @@ const monthNames = [
 ];
 
 export default function CompanySchedulesPage() {
-  const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRole, hasRoleType, user, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
-
-  const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
-  const companyId = isSchoolManagement && queryCompanyId
-    ? Number(queryCompanyId)
-    : undefined;
+  const isSchoolManagement = hasRoleType("school") || !!queryCompanyId;
+  const companyId = queryCompanyId ? Number(queryCompanyId) : undefined;
 
   // Utilize custom state hook
   const {
@@ -84,11 +81,10 @@ export default function CompanySchedulesPage() {
     nationalHolidays
   } = useScheduleOverrideState(companyId || undefined);
 
-  const isSuperAdmin = hasRole("Super Admin");
-  const canRead = isSuperAdmin || hasPermission("schedules-override:read");
-  const canCreate = isSuperAdmin || hasPermission("schedules-override:create");
-  const canUpdate = isSuperAdmin || hasPermission("schedules-override:update");
-  const canDelete = isSuperAdmin || hasPermission("schedules-override:delete");
+  const canRead = hasPermission("schedules-override:read");
+  const canCreate = hasPermission("schedules-override:create");
+  const canUpdate = hasPermission("schedules-override:update");
+  const canDelete = hasPermission("schedules-override:delete");
 
   // Sync header title
   useEffect(() => {

@@ -37,7 +37,7 @@ export default function EditCompanyPage() {
   const [isError, setIsError] = useState(false);
   const [companyDetail, setCompanyDetail] = useState<Company | null>(null);
 
-  const canUpdate = hasRole("Super Admin") || hasPermission("companies:update");
+  const canUpdate = hasPermission("companies:update");
 
   // Sync title
   useEffect(() => {

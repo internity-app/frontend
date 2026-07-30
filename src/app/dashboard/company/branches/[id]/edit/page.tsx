@@ -42,10 +42,10 @@ export default function EditCompanyBranchPage() {
 
 
 
-  const canRead = hasRole("Super Admin") || hasPermission("company-branches:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("company-branches:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("company-branches:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("company-branches:delete");
+  const canRead = hasPermission("company-branches:read");
+  const canCreate = hasPermission("company-branches:create");
+  const canUpdate = hasPermission("company-branches:update");
+  const canDelete = hasPermission("company-branches:delete");
 
   // Sync title
   useEffect(() => {

@@ -38,8 +38,8 @@ export default function CompanyProfilePage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const canRead = hasRole("Super Admin") || hasPermission("company-profile:read");
-  const canUpdate = hasRole("Super Admin") || hasPermission("company-profile:update");
+  const canRead = hasPermission("company-profile:read");
+  const canUpdate = hasPermission("company-profile:update");
 
   // Fetch company detail
   const fetchCompanyDetail = async () => {

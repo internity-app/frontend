@@ -29,13 +29,8 @@ export default function CompanyShiftsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
-  const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
-  const isCompanyUser = hasRoleType("company");
-  const isSuperAdmin = hasRole("Super Admin");
-
-  const companyId = isSchoolManagement && queryCompanyId
-    ? Number(queryCompanyId)
-    : (user?.profile?.company_id as number | undefined);
+  const isSchoolManagement = hasRoleType("school") || !!queryCompanyId;
+  const companyId = queryCompanyId ? Number(queryCompanyId) : undefined;
 
   // Branch filter state
   const [selectedBranchId, setSelectedBranchId] = useState<number | "">("");
@@ -72,10 +67,10 @@ export default function CompanyShiftsPage() {
     onConfirm: () => {}
   });
 
-  const canRead = isSuperAdmin || hasPermission("work-schedules:read");
-  const canCreate = isSuperAdmin || hasPermission("work-schedules:create");
-  const canUpdate = isSuperAdmin || hasPermission("work-schedules:update");
-  const canDelete = isSuperAdmin || hasPermission("work-schedules:delete");
+  const canRead = hasPermission("work-schedules:read");
+  const canCreate = hasPermission("work-schedules:create");
+  const canUpdate = hasPermission("work-schedules:update");
+  const canDelete = hasPermission("work-schedules:delete");
 
   // Guard access
   useEffect(() => {

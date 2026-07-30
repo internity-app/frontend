@@ -31,7 +31,6 @@ export default function CreateCompanyAssessmentTemplatePage() {
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
-  const isSuperAdmin = hasRole("Super Admin");
 
   // Form States
   const [templateName, setTemplateName] = useState("");
@@ -48,10 +47,10 @@ export default function CreateCompanyAssessmentTemplatePage() {
   
 
   
-  const canRead = hasRole("Super Admin") || hasPermission("company-assessment-templates:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("company-assessment-templates:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("company-assessment-templates:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("company-assessment-templates:delete");
+  const canRead = hasPermission("company-assessment-templates:read");
+  const canCreate = hasPermission("company-assessment-templates:create");
+  const canUpdate = hasPermission("company-assessment-templates:update");
+  const canDelete = hasPermission("company-assessment-templates:delete");
 
   // Set Header Title
   useEffect(() => {

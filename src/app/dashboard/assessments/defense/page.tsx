@@ -52,10 +52,10 @@ export default function SchoolSidangAssessmentsPage() {
   const [scoresMap, setScoresMap] = useState<Record<number, number>>({});
 
   // Check Permissions
-  const canRead = hasRole("Super Admin") || hasPermission("sidang-assessments:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("sidang-assessments:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("sidang-assessments:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("sidang-assessments:delete");
+  const canRead = hasPermission("sidang-assessments:read");
+  const canCreate = hasPermission("sidang-assessments:create");
+  const canUpdate = hasPermission("sidang-assessments:update");
+  const canDelete = hasPermission("sidang-assessments:delete");
 
   // Pagination State using custom usePagination hook
   const { currentPage: page, perPage, setPaginationMeta, goToPage: setPage } = usePagination();

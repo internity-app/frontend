@@ -21,8 +21,8 @@ export default function EditPeriodPage() {
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const params = useParams();
-  const canRead = hasRole("Super Admin") || hasPermission("academic-years:read");
-  const canUpdate = hasRole("Super Admin") || hasPermission("academic-years:update");
+  const canRead = hasPermission("academic-years:read");
+  const canUpdate = hasPermission("academic-years:update");
   const periodId = params.id as string;
 
   // Form States

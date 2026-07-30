@@ -75,10 +75,10 @@ export default function CompaniesPage() {
     quota: 0
   });
 
-  const canRead = hasRole("Super Admin") || hasPermission("companies:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("companies:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("companies:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("companies:delete");
+  const canRead = hasPermission("companies:read");
+  const canCreate = hasPermission("companies:create");
+  const canUpdate = hasPermission("companies:update");
+  const canDelete = hasPermission("companies:delete");
 
   // Sync title
   useEffect(() => {

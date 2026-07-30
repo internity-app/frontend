@@ -29,11 +29,8 @@ export default function CompanyBranchesPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
-  const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
-
-  const companyId = isSchoolManagement && queryCompanyId
-    ? Number(queryCompanyId)
-    : undefined;
+  const isSchoolManagement = hasRoleType("school") || !!queryCompanyId;
+  const companyId = queryCompanyId ? Number(queryCompanyId) : undefined;
 
   // Pagination & Filter States using custom usePagination hook
   const { currentPage, perPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination();
@@ -67,10 +64,10 @@ export default function CompanyBranchesPage() {
     onConfirm: () => {}
   });
 
-  const canRead = hasRole("Super Admin") || hasPermission("company-branches:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("company-branches:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("company-branches:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("company-branches:delete");
+  const canRead = hasPermission("company-branches:read");
+  const canCreate = hasPermission("company-branches:create");
+  const canUpdate = hasPermission("company-branches:update");
+  const canDelete = hasPermission("company-branches:delete");
 
   // Sync title
   useEffect(() => {

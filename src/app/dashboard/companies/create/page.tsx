@@ -39,7 +39,7 @@ export default function CreateCompanyPage() {
 
   const [adminRoleId, setAdminRoleId] = useState<number | null>(null);
 
-  const canCreate = hasRole("Super Admin") || hasPermission("companies:create");
+  const canCreate = hasPermission("companies:create");
 
   // Sync title
   useEffect(() => {

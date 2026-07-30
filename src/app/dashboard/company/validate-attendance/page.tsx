@@ -79,9 +79,8 @@ export default function ValidateAttendancePage() {
   }, [setHeaderTitle]);
 
   // Permission checks — company uses validate-attendances:* permissions
-  const isSuperAdmin = hasRole("Super Admin");
-  const canRead = isSuperAdmin || hasPermission("validate-attendances:read");
-  const canValidate = isSuperAdmin || hasPermission("validate-attendances:update");
+  const canRead = hasPermission("validate-attendances:read");
+  const canValidate = hasPermission("validate-attendances:update");
 
   // ==========================================
   //  MANUAL FETCHING STATE

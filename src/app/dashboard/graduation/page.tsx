@@ -36,9 +36,8 @@ export default function KelulusanPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const isSuperAdmin = hasRole("Super Admin");
-  const canRead = isSuperAdmin || hasPermission("alumni-archive:read");
-  const canUpdate = isSuperAdmin || hasPermission("alumni-archive:update");
+  const canRead = hasPermission("alumni-archive:read");
+  const canUpdate = hasPermission("alumni-archive:update");
 
   // Filters & Pagination hook
   const { currentPage: page, perPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination();

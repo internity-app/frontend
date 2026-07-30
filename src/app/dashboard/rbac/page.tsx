@@ -49,10 +49,10 @@ export default function RbacPage() {
     onConfirm: () => {}
   });
 
-  const canRead = hasRole("Super Admin") || hasPermission("rbac:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("rbac:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("rbac:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("rbac:delete");
+  const canRead = hasPermission("rbac:read");
+  const canCreate = hasPermission("rbac:create");
+  const canUpdate = hasPermission("rbac:update");
+  const canDelete = hasPermission("rbac:delete");
 
   // Pagination State using custom usePagination hook
   const { currentPage: page, perPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination();

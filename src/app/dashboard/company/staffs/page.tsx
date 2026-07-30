@@ -34,14 +34,9 @@ export default function StaffListPage() {
   const [isDeleting, setIsDeleting] = useState(false);
   const isDeletingRef = useRef(false);
 
-  const isSchoolManagement = hasRole("Super Admin") || hasRoleType("school");
-  const userRec = (user as unknown) as Record<string, unknown> | null;
-  const isCompanyUser = hasRoleType("company") || (!isSchoolManagement && !!userRec?.company_id);
-
+  const isSchoolManagement = hasRoleType("school") || !!queryCompanyId;
   // Resolution of company_id: Query string for School Management, omitted for Company Users
-  const effectiveCompanyId = isSchoolManagement && queryCompanyId
-    ? String(queryCompanyId)
-    : "";
+  const effectiveCompanyId = queryCompanyId ? String(queryCompanyId) : "";
 
   const {
     currentPage,
@@ -53,10 +48,10 @@ export default function StaffListPage() {
     setPaginationMeta,
   } = usePagination();
 
-  const canRead = hasRole("Super Admin") || hasPermission("company-staffs:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("company-staffs:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("company-staffs:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("company-staffs:delete");
+  const canRead = hasPermission("company-staffs:read");
+  const canCreate = hasPermission("company-staffs:create");
+  const canUpdate = hasPermission("company-staffs:update");
+  const canDelete = hasPermission("company-staffs:delete");
 
   // Sync title
   useEffect(() => {

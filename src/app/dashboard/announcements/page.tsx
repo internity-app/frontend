@@ -62,10 +62,10 @@ export default function AnnouncementsPage() {
     }
   }, []);
 
-  const canRead = hasRole("Super Admin") || hasPermission("announcements:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("announcements:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("announcements:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("announcements:delete");
+  const canRead = hasPermission("announcements:read");
+  const canCreate = hasPermission("announcements:create");
+  const canUpdate = hasPermission("announcements:update");
+  const canDelete = hasPermission("announcements:delete");
 
   // Set Header Title
   useEffect(() => {

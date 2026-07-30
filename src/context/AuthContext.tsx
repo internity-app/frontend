@@ -121,10 +121,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           await ensureTokenRefreshed();
         }
 
-        const [userRes] = await Promise.all([
-          api.get("/v1/user"),
-          ensureRoleMap(),
-        ]);
+        const userRes = await api.get("/v1/user");
 
         if (cancelled) return;
         const userData = userRes.data as User;
@@ -136,8 +133,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setUser(null);
           clearAccessToken();
         } else {
-          const map = roleMapRef.current || new Map();
-          userData.permissions = resolvePermissions(roleNames, map);
+          if (!Array.isArray(userData.permissions)) {
+            const map = await ensureRoleMap();
+            userData.permissions = resolvePermissions(roleNames, map);
+          }
           setUser(userData);
         }
       } catch {
@@ -157,15 +156,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const refreshProfile = async () => {
     try {
-      const [userRes] = await Promise.all([
-        api.get("/v1/user"),
-        ensureRoleMap(),
-      ]);
+      const userRes = await api.get("/v1/user");
 
       const userData = userRes.data as User;
       const roleNames = getUserRoleNames(userData.roles as unknown[]);
-      const map = roleMapRef.current || new Map();
-      userData.permissions = resolvePermissions(roleNames, map);
+      if (!Array.isArray(userData.permissions)) {
+        const map = await ensureRoleMap();
+        userData.permissions = resolvePermissions(roleNames, map);
+      }
       setUser(userData);
     } catch (err) {
       console.error("Failed to refresh profile:", err);
@@ -184,10 +182,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       remember_me: rememberMe,
     });
 
-    const [profileRes] = await Promise.all([
-      api.get("/v1/user"),
-      ensureRoleMap(),
-    ]);
+    const profileRes = await api.get("/v1/user");
 
     const userData = profileRes.data as User;
     const roleNames = getUserRoleNames(userData.roles as unknown[]);
@@ -197,8 +192,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       throw new Error("ROLE_RESTRICTED");
     }
 
-    const map = roleMapRef.current || new Map();
-    userData.permissions = resolvePermissions(roleNames, map);
+    if (!Array.isArray(userData.permissions)) {
+      const map = await ensureRoleMap();
+      userData.permissions = resolvePermissions(roleNames, map);
+    }
     setUser(userData);
   };
 
@@ -229,6 +226,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const hasPermission = (permission: string): boolean => {
     if (!user) return false;
+    if (hasRole("Super Admin")) return true;
     return (user.permissions || []).some(
       (p) => p.toLowerCase() === permission.toLowerCase()
     );

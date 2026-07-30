@@ -42,11 +42,10 @@ export default function SchoolFeedbacksPage() {
 
 
   // Otorisasi & Role Checks
-  const isSuperAdmin = useMemo(() => hasRole("Super Admin"), [hasRole]);
-  const canRead = isSuperAdmin || hasPermission("school-feedbacks:read");
-  const canCreate = isSuperAdmin || hasPermission("school-feedbacks:create");
-  const canUpdate = isSuperAdmin || hasPermission("school-feedbacks:update");
-  const canDelete = isSuperAdmin || hasPermission("school-feedbacks:delete");
+  const canRead = hasPermission("school-feedbacks:read");
+  const canCreate = hasPermission("school-feedbacks:create");
+  const canUpdate = hasPermission("school-feedbacks:update");
+  const canDelete = hasPermission("school-feedbacks:delete");
 
   // Filters & State using custom usePagination hook
   const { currentPage: page, perPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination();

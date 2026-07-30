@@ -32,11 +32,10 @@ export default function CompanyQuestionnairesPage() {
   const { setHeaderTitle } = useLayout();
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
 
-  const isSuperAdmin = useMemo(() => hasRole("Super Admin"), [hasRole]);
-  const canRead = isSuperAdmin || hasPermission("company-questionnaires:read");
-  const canCreate = isSuperAdmin || hasPermission("company-questionnaires:create");
-  const canUpdate = isSuperAdmin || hasPermission("company-questionnaires:update");
-  const canDelete = isSuperAdmin || hasPermission("company-questionnaires:delete");
+  const canRead = hasPermission("company-questionnaires:read");
+  const canCreate = hasPermission("company-questionnaires:create");
+  const canUpdate = hasPermission("company-questionnaires:update");
+  const canDelete = hasPermission("company-questionnaires:delete");
 
   useEffect(() => {
     setHeaderTitle("Kuesioner Perusahaan");

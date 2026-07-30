@@ -38,7 +38,7 @@ export default function CreateAnnouncementPage() {
   const [isSaving, setIsSaving] = useState(false);
   const isSavingRef = useRef(false);
 
-  const canCreate = hasRole("Super Admin") || hasPermission("announcements:create");
+  const canCreate = hasPermission("announcements:create");
 
   // Set Header Title
   useEffect(() => {

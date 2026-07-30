@@ -83,10 +83,10 @@ export default function SchoolAssessmentTemplatesPage() {
   }, []);
 
   // Queries & Mutations
-  const canRead = hasRole("Super Admin") || hasPermission("school-assessment-templates:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("school-assessment-templates:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("school-assessment-templates:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("school-assessment-templates:delete");
+  const canRead = hasPermission("school-assessment-templates:read");
+  const canCreate = hasPermission("school-assessment-templates:create");
+  const canUpdate = hasPermission("school-assessment-templates:update");
+  const canDelete = hasPermission("school-assessment-templates:delete");
 
   const [majorsList, setMajorsList] = useState<Major[]>([]);
   const [templatesRes, setTemplatesRes] = useState<{ data: AssessmentTemplate[]; pagination: PaginatedMeta } | null>(null);

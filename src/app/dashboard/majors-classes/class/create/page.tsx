@@ -37,7 +37,7 @@ export default function CreateClassPage() {
   const [isAssigningRole, setIsAssigningRole] = useState(false);
   const [rolesList, setRolesList] = useState<Role[]>([]);
 
-  const canCreate = hasRole("Super Admin") || hasPermission("classes:create");
+  const canCreate = hasPermission("classes:create");
 
   // Sync title
   useEffect(() => {

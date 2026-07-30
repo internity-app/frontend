@@ -34,9 +34,8 @@ export default function EditSchoolFeedbackPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const isSuperAdmin = hasRole("Super Admin");
-  const canUpdate = isSuperAdmin || hasPermission("school-feedbacks:update");
-  const canRead = isSuperAdmin || hasPermission("school-feedbacks:read");
+  const canUpdate = hasPermission("school-feedbacks:update");
+  const canRead = hasPermission("school-feedbacks:read");
 
   const [title, setTitle] = useState("");
   const [targetRole, setTargetRole] = useState("Student");

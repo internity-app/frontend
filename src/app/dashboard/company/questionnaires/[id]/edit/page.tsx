@@ -42,8 +42,7 @@ export default function EditCompanyQuestionnairePage() {
   const params = useParams();
   const id = params?.id as string;
 
-  const isSuperAdmin = hasRole("Super Admin");
-  const canUpdate = isSuperAdmin || hasPermission("company-questionnaires:update");
+  const canUpdate = hasPermission("company-questionnaires:update");
 
   // Form State
   const [selectedCompanyId, setSelectedCompanyId] = useState<string>("");

@@ -54,7 +54,7 @@ export default function EditAnnouncementPage() {
   const [isDetailLoading, setIsDetailLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
 
-  const canUpdate = hasRole("Super Admin") || hasPermission("announcements:update");
+  const canUpdate = hasPermission("announcements:update");
 
   // 1. Fetch majors
   useEffect(() => {

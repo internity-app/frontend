@@ -43,8 +43,8 @@ export default function ChatsPage() {
 
   const isAllowed = useMemo(() => {
     if (!currentUser) return false;
-    return hasRole("Super Admin") || hasPermission("chat-messenger:read") || hasPermission("chats:read");
-  }, [currentUser, hasRole, hasPermission]);
+    return hasPermission("chat-messenger:read") || hasPermission("chats:read");
+  }, [currentUser, hasPermission]);
 
   const isReadOnly = useMemo(() => {
     // Super Admin is strictly for monitoring existing chats (Read-Only mode)

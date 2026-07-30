@@ -49,11 +49,10 @@ export default function FollowUpsPage() {
 
 
 
-  const isSuperAdmin = hasRole("Super Admin");
-  const canRead = isSuperAdmin || hasPermission("follow-ups:read");
-  const canCreate = isSuperAdmin || hasPermission("follow-ups:create");
-  const canUpdate = isSuperAdmin || hasPermission("follow-ups:update");
-  const canDelete = isSuperAdmin || hasPermission("follow-ups:delete");
+  const canRead = hasPermission("follow-ups:read");
+  const canCreate = hasPermission("follow-ups:create");
+  const canUpdate = hasPermission("follow-ups:update");
+  const canDelete = hasPermission("follow-ups:delete");
 
   // Filters & State using custom usePagination hook
   const { currentPage: page, perPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination();

@@ -81,9 +81,8 @@ export default function ValidateWeeklyPage() {
   }, [setHeaderTitle]);
 
   // Permissions check
-  const isSuperAdmin = hasRole("Super Admin");
-  const canRead = isSuperAdmin || hasPermission("weekly-approvals:read");
-  const canValidate = isSuperAdmin || hasPermission("weekly-approvals:update");
+  const canRead = hasPermission("weekly-approvals:read");
+  const canValidate = hasPermission("weekly-approvals:update");
   const hasReadPermission = canRead;
 
   // ==========================================

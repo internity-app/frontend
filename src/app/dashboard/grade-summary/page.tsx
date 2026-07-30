@@ -34,9 +34,8 @@ export default function RekapNilaiPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const isSuperAdmin = hasRole("Super Admin");
-  const canRead = isSuperAdmin || hasPermission("final-scores:read");
-  const canExport = isSuperAdmin || hasPermission("final-scores:export");
+  const canRead = hasPermission("final-scores:read");
+  const canExport = hasPermission("final-scores:export");
 
   const [selectedMajorId, setSelectedMajorId] = useState("");
   const [selectedMajorLabel, setSelectedMajorLabel] = useState("");

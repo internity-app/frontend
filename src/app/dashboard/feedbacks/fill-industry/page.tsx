@@ -13,7 +13,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import { Feedback } from "@/types";
 
 export default function FillIndustryFeedbackListPage() {
-  const { user, hasRole, hasRoleType, isLoading: authLoading } = useAuth();
+  const { user, hasPermission, hasRoleType, isLoading: authLoading } = useAuth();
   const router = useRouter();
   const { setHeaderTitle } = useLayout();
 
@@ -22,7 +22,7 @@ export default function FillIndustryFeedbackListPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const canAccess = hasRoleType("Pembimbing Perusahaan") || hasRole("Super Admin");
+  const canAccess = hasPermission("school-feedbacks:read") || hasRoleType("company");
 
   const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "success" as "success" | "info" | "error" });
 

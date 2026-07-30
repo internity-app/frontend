@@ -32,10 +32,10 @@ export default function SertifikatPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const canRead = hasRole("Super Admin") || hasPermission("certificates:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("certificates:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("certificates:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("certificates:delete");
+  const canRead = hasPermission("certificates:read");
+  const canCreate = hasPermission("certificates:create");
+  const canUpdate = hasPermission("certificates:update");
+  const canDelete = hasPermission("certificates:delete");
 
   // Pagination & Filter States using custom usePagination hook
   const { currentPage: page, perPage, setPaginationMeta, goToPage: setPage } = usePagination();

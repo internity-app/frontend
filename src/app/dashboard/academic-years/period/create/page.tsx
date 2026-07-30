@@ -20,8 +20,8 @@ export default function CreatePeriodPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-  const canRead = hasRole("Super Admin") || hasPermission("academic-years:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("academic-years:create");
+  const canRead = hasPermission("academic-years:read");
+  const canCreate = hasPermission("academic-years:create");
 
   // Form States
   const [academicYearId, setAcademicYearId] = useState("");

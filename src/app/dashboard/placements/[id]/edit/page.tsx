@@ -51,7 +51,7 @@ export default function EditPlacementPage() {
   const [status, setStatus] = useState("Pending");
   const [notes, setNotes] = useState("");
 
-  const canUpdate = hasRole("Super Admin") || hasPermission("placements:update");
+  const canUpdate = hasPermission("placements:update");
 
   // Quick Assign Role Modal state
   const [isAssignRoleModalOpen, setIsAssignRoleModalOpen] = useState(false);

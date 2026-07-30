@@ -15,22 +15,22 @@ export default function Button({
   disabled,
   ...props
 }: ButtonProps) {
-  const baseStyles = "inline-flex items-center justify-center font-semibold rounded-lg transition duration-200 outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed";
+  const baseStyles = "inline-flex items-center justify-center font-semibold rounded-[6px] transition duration-200 outline-none focus:ring-2 focus:ring-[rgba(12,73,201,0.3)] focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer";
   
   const variants = {
-    solid: "bg-zinc-950 text-white hover:bg-zinc-800 focus:ring-zinc-950",
-    secondary: "bg-secondary text-white hover:bg-secondary-hover focus:ring-secondary",
-    outline: "border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 focus:ring-zinc-500",
-    ghost: "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 focus:ring-zinc-500",
-    danger: "bg-red-600 text-white hover:bg-red-700 focus:ring-red-600",
+    solid: "bg-primary text-white hover:bg-primary-hover hover:shadow-sm",
+    secondary: "bg-white border border-border text-navy hover:bg-bg",
+    outline: "border border-border bg-white text-navy hover:bg-bg",
+    ghost: "text-text-muted hover:bg-bg hover:text-navy",
+    danger: "bg-danger text-white hover:opacity-90",
   };
 
   const sizes = {
-    sm: "px-3 py-1.5 text-xs",
-    md: "px-4 py-2 text-sm",
-    lg: "px-5 py-2.5 text-base",
-    icon: "p-2 text-sm",
-    "icon-sm": "p-1.5 text-xs",
+    sm: "h-8 px-3 py-1.5 text-xs",
+    md: "h-10 px-4 py-2 text-sm",
+    lg: "h-11 px-5 py-2.5 text-base",
+    icon: "h-10 w-10 p-2 text-sm",
+    "icon-sm": "h-8 w-8 p-1.5 text-xs",
   };
 
   return (

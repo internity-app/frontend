@@ -48,7 +48,7 @@ export default function CreatePlacementPage() {
   const [status, setStatus] = useState("Pending");
   const [notes, setNotes] = useState("");
 
-  const canCreate = hasRole("Super Admin") || hasPermission("placements:create");
+  const canCreate = hasPermission("placements:create");
 
   // Quick Assign Role Modal state
   const [isAssignRoleModalOpen, setIsAssignRoleModalOpen] = useState(false);

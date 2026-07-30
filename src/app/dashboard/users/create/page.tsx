@@ -68,10 +68,10 @@ export default function CreateUserPage() {
   const [guardianAddress, setGuardianAddress] = useState("");
 
   
-  const canRead = hasRole("Super Admin") || hasPermission("school-users:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("school-users:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("school-users:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("school-users:delete");
+  const canRead = hasPermission("school-users:read");
+  const canCreate = hasPermission("school-users:create");
+  const canUpdate = hasPermission("school-users:update");
+  const canDelete = hasPermission("school-users:delete");
 
   // Sync title
   useEffect(() => {

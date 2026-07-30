@@ -29,7 +29,7 @@ export default function Header({ onMenuToggle, title }: HeaderProps) {
     : "Peran Pengguna";
 
   // Check announcements read permission
-  const canReadAnnouncements = hasRole("Super Admin") || hasPermission("announcements:read");
+  const canReadAnnouncements = hasPermission("announcements:read");
 
   // Fetch recent announcements for dropdown preview
   const [recentAnnouncements, setRecentAnnouncements] = useState<any[]>([]);
@@ -116,12 +116,12 @@ export default function Header({ onMenuToggle, title }: HeaderProps) {
     hasPermission("chat-messenger:read");
 
   return (
-    <header className="relative flex h-20 items-center justify-between border-b border-zinc-200 bg-white px-4 md:px-6">
+    <header className="relative flex h-20 items-center justify-between border-b border-border bg-white px-4 md:px-6">
       {/* Mobile Toggle & Page Title (styled as breadcrumbs) */}
       <div className="flex items-center gap-2.5 md:gap-4 overflow-hidden pr-2">
         <button
           onClick={onMenuToggle}
-          className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 md:hidden shrink-0 cursor-pointer"
+          className="rounded-sm p-1.5 text-text-muted hover:bg-bg md:hidden shrink-0 cursor-pointer"
         >
           <Menu size={20} />
         </button>
@@ -130,17 +130,17 @@ export default function Header({ onMenuToggle, title }: HeaderProps) {
           <div className="flex items-center gap-1 text-xs md:text-base select-none truncate">
             <Link 
               href={getBreadcrumbLink(titleParts[0])}
-              className="font-medium text-zinc-400 hover:text-zinc-600 transition truncate max-w-27.5 sm:max-w-none"
+              className="font-medium text-text-muted hover:text-navy transition truncate max-w-27.5 sm:max-w-none"
             >
               {titleParts[0]}
             </Link>
-            <ChevronRight size={18} className="text-zinc-600 shrink-0 md:size-5" />
-            <span className="font-bold text-zinc-950 truncate">
+            <ChevronRight size={18} className="text-text-muted shrink-0 md:size-5" />
+            <span className="font-bold text-navy truncate">
               {titleParts[1]}
             </span>
           </div>
         ) : (
-          <h2 className="text-sm md:text-xl font-bold text-zinc-950 tracking-tight truncate">
+          <h2 className="text-sm md:text-xl font-bold text-navy tracking-tight truncate">
             {title}
           </h2>
         )}

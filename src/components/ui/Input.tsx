@@ -24,23 +24,23 @@ export default function Input({
   return (
     <div className="space-y-1.5 w-full">
       {label && (
-        <label htmlFor={id} className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+        <label htmlFor={id} className="block text-xs font-medium uppercase tracking-[0.03em] text-text-muted">
           {label}
         </label>
       )}
       <div className="relative">
         {icon && (
-          <div className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-zinc-400 pointer-events-none">
+          <div className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-text-muted pointer-events-none">
             {icon}
           </div>
         )}
         <input
           id={id}
           type={inputType}
-          className={`block w-full rounded-lg border border-zinc-200 bg-zinc-50 ${icon ? "pl-10" : "pl-3.5"} ${
+          className={`block w-full h-10 rounded-[4px] border border-border bg-white ${icon ? "pl-10" : "pl-3.5"} ${
             isPassword ? "pr-10" : "pr-3.5"
-          } py-2 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-500 focus:bg-white disabled:opacity-50 ${
-            error ? "border-red-500 focus:border-red-500" : ""
+          } py-2 text-sm text-navy outline-none transition placeholder:text-text-muted/60 focus:border-blue focus:ring-2 focus:ring-[rgba(12,73,201,0.15)] disabled:opacity-50 ${
+            error ? "border-danger focus:border-danger focus:ring-danger/15" : ""
           } ${className}`}
           {...props}
         />
@@ -48,14 +48,14 @@ export default function Input({
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute inset-y-0 right-0 flex items-center pr-3 text-zinc-400 hover:text-zinc-600 transition cursor-pointer"
+            className="absolute inset-y-0 right-0 flex items-center pr-3 text-text-muted hover:text-navy transition cursor-pointer"
           >
             {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>
         )}
       </div>
       {error && (
-        <p className="text-xs text-red-600">{error}</p>
+        <p className="text-xs text-danger">{error}</p>
       )}
     </div>
   );

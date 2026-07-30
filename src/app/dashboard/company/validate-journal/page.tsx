@@ -71,9 +71,8 @@ export default function ValidateJournalPage() {
   }, [setHeaderTitle]);
 
   // Roles & Permissions check
-  const isSuperAdmin = hasRole("Super Admin");
-  const canRead = isSuperAdmin || hasPermission("validate-daily-reports:read");
-  const canValidate = isSuperAdmin || hasPermission("validate-daily-reports:update");
+  const canRead = hasPermission("validate-daily-reports:read");
+  const canValidate = hasPermission("validate-daily-reports:update");
 
   // ==========================================
   //  MANUAL FETCHING STATE

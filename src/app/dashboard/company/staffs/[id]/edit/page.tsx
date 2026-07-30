@@ -37,7 +37,7 @@ export default function EditStaffPage() {
   const [isDetailLoading, setIsDetailLoading] = useState(true);
   const [isError, setIsError] = useState(false);
 
-  const canUpdate = hasRole("Super Admin") || hasPermission("company-staffs:update");
+  const canUpdate = hasPermission("company-staffs:update");
 
   // Sync title
   useEffect(() => {

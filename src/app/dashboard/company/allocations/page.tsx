@@ -23,11 +23,8 @@ export default function CompanyAllocationsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
-  const isSchoolManagement = hasRole("Super Admin") || hasRoleType("school");
-
-  const companyId = isSchoolManagement && queryCompanyId
-    ? Number(queryCompanyId)
-    : undefined;
+  const isSchoolManagement = hasRoleType("school") || !!queryCompanyId;
+  const companyId = queryCompanyId ? Number(queryCompanyId) : undefined;
 
   // Pagination & Filter States using custom usePagination hook
   const { currentPage, perPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination();
@@ -38,10 +35,10 @@ export default function CompanyAllocationsPage() {
     setCurrentPage(1);
   }, [statusFilter, setCurrentPage]);
 
-  const canRead = hasRole("Super Admin") || hasPermission("mentor-allocations:read");
-  const canCreate = hasRole("Super Admin") || hasPermission("mentor-allocations:create");
-  const canUpdate = hasRole("Super Admin") || hasPermission("mentor-allocations:update");
-  const canDelete = hasRole("Super Admin") || hasPermission("mentor-allocations:delete");
+  const canRead = hasPermission("mentor-allocations:read");
+  const canCreate = hasPermission("mentor-allocations:create");
+  const canUpdate = hasPermission("mentor-allocations:update");
+  const canDelete = hasPermission("mentor-allocations:delete");
 
   // Sync title
   useEffect(() => {

@@ -41,24 +41,7 @@ export interface ClassModel {
   homeroom_teacher?: User | Record<string, unknown> | null;
 }
 
-export interface Student {
-  id: number;
-  student_number: string;
-  nis?: string;
-  user_id: number;
-  user: User;
-  full_name?: string;
-  email?: string;
-  phone_number?: string;
-  status?: string;
-  guardian?: Record<string, unknown>;
-  major?: Major;
-  class?: {
-    id: number;
-    name: string;
-    major?: Major;
-  };
-}
+export type ClassItem = ClassModel;
 
 export interface SchoolSupervisor {
   id: number;
@@ -66,14 +49,5 @@ export interface SchoolSupervisor {
   user: User;
   employee_number?: string;
   position?: string;
-  created_at?: string;
-}
-
-export interface Guardian {
-  id: number;
-  user_id: number;
-  user: User;
-  relationship?: string;
-  address?: string;
   created_at?: string;
 }

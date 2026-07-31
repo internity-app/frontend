@@ -34,20 +34,19 @@ export function AcademicYearTable({
         <TableRow>
           <TableHead>TAHUN AJARAN</TableHead>
           <TableHead>STATUS</TableHead>
-          <TableHead>JUMLAH PERIODE</TableHead>
           <TableHead className="text-right">AKSI</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={4} className="text-center py-8 text-slate-400 text-xs">
+            <TableCell colSpan={3} className="text-center py-8 text-slate-400 text-xs">
               Memuat data tahun ajaran...
             </TableCell>
           </TableRow>
         ) : years.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={4} className="text-center py-8 text-slate-400 text-xs">
+            <TableCell colSpan={3} className="text-center py-8 text-slate-400 text-xs">
               Belum ada tahun ajaran terdaftar.
             </TableCell>
           </TableRow>
@@ -66,9 +65,6 @@ export function AcademicYearTable({
                 <Badge variant={year.is_active ? "success" : "neutral"}>
                   {year.is_active ? "Aktif" : "Tidak Aktif"}
                 </Badge>
-              </TableCell>
-              <TableCell className="text-xs text-slate-700 font-medium">
-                {((year as unknown) as Record<string, unknown>).internship_periods_count as number || (((year as unknown) as Record<string, unknown>).internship_periods as unknown[])?.length || 0} Periode Magang
               </TableCell>
               <TableCell className="text-right">
                 <div className="flex justify-end gap-1.5">

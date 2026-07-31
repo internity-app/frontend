@@ -10,3 +10,6 @@ export * from "./evaluation";
 export * from "./certificate";
 export * from "./chat";
 export * from "./system";
+export * from "./student";
+export * from "./guardian";
+export * from "./category";

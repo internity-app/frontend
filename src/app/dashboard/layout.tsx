@@ -78,7 +78,7 @@ export default function DashboardLayout({
     return "Portal PKL";
   };
 
-  const canAccessChat = hasPermission("chat-messenger:read") || hasPermission("chats:read");
+  const canAccessChat = hasPermission("chat-messenger:read");
 
   const isChatPage = pathname === "/dashboard/chats";
   const showChatWidget = !isChatPage && canAccessChat;

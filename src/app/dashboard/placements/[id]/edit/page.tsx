@@ -92,10 +92,10 @@ export default function EditPlacementPage() {
           usersRes
         ] = await Promise.all([
           placementService.getPlacements({ id }),
-          academicService.getInternshipPeriods({ per_page: 50 }),
-          academicService.getSupervisors({ per_page: 50 }),
-          assessmentService.getSchoolTemplates({ per_page: 50 }),
-          userService.getUsers({ per_page: 50 })
+          academicService.getInternshipPeriods({ per_page: 10 }),
+          academicService.getSupervisors({ per_page: 10 }),
+          assessmentService.getSchoolTemplates({ per_page: 10 }),
+          userService.getUsers({ per_page: 10 })
         ]);
 
         if (!isMounted) return;
@@ -342,7 +342,7 @@ export default function EditPlacementPage() {
       setIsAssignRoleModalOpen(false);
       setSelectedUserToAssign("");
       
-      userService.getUsers({ per_page: 50 }).then(usersRes => {
+      userService.getUsers({ per_page: 10 }).then(usersRes => {
         const usersData = (usersRes.data as unknown as Record<string, unknown>)?.data || [];
         const rawUsers = Array.isArray(usersData) ? usersData : ((usersData as Record<string, unknown>)?.data as Record<string, unknown>[]) || [];
         setAllSupervisors(prev => prev.map(s => {

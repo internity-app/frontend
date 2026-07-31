@@ -70,14 +70,10 @@ export default function CreatePlacementPage() {
   const fetchMetadata = async () => {
     try {
       setIsLoadingMetadata(true);
-      const [
-        periodsRes,
-        supervisorsRes,
-        usersRes
-      ] = await Promise.all([
-        academicService.getInternshipPeriods({ per_page: 50 }),
-        academicService.getSupervisors({ per_page: 50 }),
-        userService.getUsers({ per_page: 50 })
+      const [periodsRes, supervisorsRes, usersRes] = await Promise.all([
+        academicService.getInternshipPeriods({ per_page: 10 }),
+        academicService.getSupervisors({ per_page: 10 }),
+        userService.getUsers({ per_page: 10 })
       ]);
 
       setAllPeriods(periodsRes.data?.data || []);

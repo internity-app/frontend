@@ -68,14 +68,15 @@ export default function CreateUserPage() {
   const [guardianAddress, setGuardianAddress] = useState("");
 
   
-  const canRead = hasPermission("school-users:read");
-  const canCreate = hasPermission("school-users:create");
-  const canUpdate = hasPermission("school-users:update");
-  const canDelete = hasPermission("school-users:delete");
+  const isSuperAdmin = hasRole("Super Admin");
+  const canRead = isSuperAdmin;
+  const canCreate = isSuperAdmin;
+  const canUpdate = isSuperAdmin;
+  const canDelete = isSuperAdmin;
 
   // Sync title
   useEffect(() => {
-    setHeaderTitle("Manajemen Pengguna > Tambah Pengguna");
+    setHeaderTitle("Manajemen Users > Tambah User");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 

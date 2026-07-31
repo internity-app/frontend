@@ -2,15 +2,14 @@
 
 import React, { useEffect, useState, useRef } from "react";
 import { getErrorMessage } from "@/lib/utils";
-import { academicService, userService } from "@/services";
+import { academicService } from "@/services";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { MajorDetailModal } from "./_components/MajorDetailModal";
-import { MajorCreateModal } from "./_components/MajorCreateModal";
-import { MajorEditModal } from "./_components/MajorEditModal";
+
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
@@ -22,10 +21,10 @@ import { Major, ClassModel, PaginatedMeta } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState } from "@/hooks";
 import { TablePagination } from "@/components/ui/Table";
-import {  BookOpen,  Layers,  GraduationCap,  Info, PlusCircle,} from "lucide-react";
+import { BookOpen, Layers, GraduationCap, PlusCircle } from "lucide-react";
 
 export default function MajorClassPage() {
-  const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
+  const { hasPermission, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
@@ -40,15 +39,8 @@ export default function MajorClassPage() {
   const majorsDebouncedSearch = useDebounce(majorsSearch, 400);
   const classesDebouncedSearch = useDebounce(classesSearch, 400);
 
-  // Modal States untuk Jurusan (Create/Edit) using custom useModalState hook
-  const [isMajorModalOpen, setIsMajorModalOpen] = useState(false);
-  const [editingMajorId, setEditingMajorId] = useState<number | null>(null);
-
-  // Modal State untuk Detail Jurusan using custom useModalState hook
+  // Modal State untuk Detail Jurusan
   const { isOpen: isDetailModalOpen, selectedData: detailMajor, setSelectedData: setDetailMajor, setIsOpen: setIsDetailModalOpen } = useModalState<Major>();
-
-  // General States
-  const [errorMsg, setErrorMsg] = useState("");
 
   const [alertConfig, setAlertConfig] = useState({
     isOpen: false,
@@ -101,26 +93,17 @@ export default function MajorClassPage() {
   const [classesResult, setClassesResult] = useState<{ data: ClassModel[]; pagination: PaginatedMeta }>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE } });
   const [isClassesLoading, setIsClassesLoading] = useState(false);
 
-  const [supervisors, setSupervisors] = useState<Record<string, unknown>[]>([]);
   const [allMajors, setAllMajors] = useState<Major[]>([]);
   const [allClassesResult, setAllClassesResult] = useState<ClassModel[]>([]);
 
-  // 1. Fetch static dependencies on mount
+  // 1. Fetch static dependencies on mount (for stat cards & panel titles)
   const fetchStaticDependencies = async () => {
     if (authLoading) return;
     try {
-      const [supervisorsRes, allMajorsRes, allClassesRes, usersRes] = await Promise.all([
-        academicService.getSupervisors(),
+      const [allMajorsRes, allClassesRes] = await Promise.all([
         academicService.getMajors({ per_page: DEFAULT_PAGE_SIZE }),
         academicService.getClasses({ per_page: DEFAULT_PAGE_SIZE }),
-        userService.getUsers()
       ]);
-      const usersData = usersRes.data?.data || [];
-      const mappedSupervisors = (supervisorsRes.data?.data || []).map((s: Record<string, unknown>) => {
-        const u = ((usersData as unknown) as Record<string, unknown>[]).find((user) => user.id === s.user_id);
-        return { ...s, roles: u?.roles || [] };
-      });
-      setSupervisors(mappedSupervisors);
       setAllMajors(allMajorsRes.data?.data || []);
       setAllClassesResult(allClassesRes.data?.data || []);
     } catch (err) {
@@ -202,15 +185,6 @@ export default function MajorClassPage() {
   const classes = classesResult.data;
   const classesPagination = classesResult.pagination;
 
-  // ==========================================
-  //  ROLE BASED FILTERING & AUTO-SELECTION
-  // ==========================================
-  const currentSupervisor = supervisors?.find((s: Record<string, unknown>) => s.user_id === user?.id);
-  const supervisorId = currentSupervisor?.id;
-
-  // Cari kelas wali dari daftar kelas global
-  const homeroomClass = allClassesResult?.find((cls: ClassModel) => cls.homeroom_teacher ? (cls.homeroom_teacher as Record<string, unknown>).id === supervisorId : false);
-  
   const filteredMajors = majors;
   const showMajorsPagination = true;
 
@@ -230,18 +204,12 @@ export default function MajorClassPage() {
   const showClassesPagination = true;
 
   // ==========================================
-  //  MAJOR FORM SUBMISSIONS (MODAL ACTION)
-  // ==========================================
   const handleOpenMajorCreate = () => {
-    setDetailMajor(null);
-    setEditingMajorId(null);
-    setIsMajorModalOpen(true);
+    router.push("/dashboard/majors-classes/create");
   };
 
   const handleOpenMajorEdit = (major: Major) => {
-    setDetailMajor(major);
-    setEditingMajorId(major.id);
-    setIsMajorModalOpen(true);
+    router.push(`/dashboard/majors-classes/${major.id}/edit`);
   };
 
   const handleOpenMajorDetail = (major: Major) => {
@@ -250,8 +218,6 @@ export default function MajorClassPage() {
   };
 
 
-  const [isDeletingMajor, setIsDeletingMajor] = useState(false);
-  const [isDeletingClass, setIsDeletingClass] = useState(false);
   const isDeletingMajorRef = useRef(false);
   const isDeletingClassRef = useRef(false);
 
@@ -264,7 +230,7 @@ export default function MajorClassPage() {
       onConfirm: async () => {
         if (isDeletingMajorRef.current) return;
         isDeletingMajorRef.current = true;
-        setIsDeletingMajor(true);
+
         try {
           await academicService.deleteMajor(major.id);
           toast.success(`Jurusan '${major.name}' berhasil dihapus.`);
@@ -279,7 +245,7 @@ export default function MajorClassPage() {
           toast.error(axiosErr.response?.data?.message || "Terjadi kesalahan saat menghapus data.");
         } finally {
           isDeletingMajorRef.current = false;
-          setIsDeletingMajor(false);
+
           closeAlert();
         }
       }
@@ -295,7 +261,7 @@ export default function MajorClassPage() {
       onConfirm: async () => {
         if (isDeletingClassRef.current) return;
         isDeletingClassRef.current = true;
-        setIsDeletingClass(true);
+
         try {
           await academicService.deleteClass(targetClass.id);
           toast.success(`Kelas '${targetClass.name}' berhasil dihapus.`);
@@ -307,7 +273,7 @@ export default function MajorClassPage() {
           toast.error(axiosErr.response?.data?.message || "Terjadi kesalahan saat menghapus data.");
         } finally {
           isDeletingClassRef.current = false;
-          setIsDeletingClass(false);
+
           closeAlert();
         }
       }
@@ -319,15 +285,7 @@ export default function MajorClassPage() {
 
   const selectedMajor = allMajors.find((m: Major) => m.id === selectedMajorId);
 
-  const formatJoinedDate = (dateStr?: string) => {
-    if (!dateStr) return "-";
-    const date = new Date(dateStr);
-    return date.toLocaleDateString("id-ID", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric"
-    });
-  };
+
 
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
@@ -363,12 +321,7 @@ export default function MajorClassPage() {
         />
       </div>
 
-      {errorMsg && (
-        <div className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 p-3.5 text-sm font-semibold text-red-700">
-          <Info className="shrink-0 mt-0.5" size={16} />
-          <span>{errorMsg}</span>
-        </div>
-      )}
+
 
       {/* ========================================================
           SPLIT LAYOUT (SIDE-BY-SIDE JURUSAN & KELAS)
@@ -498,29 +451,7 @@ export default function MajorClassPage() {
         detailMajor={detailMajor}
       />
 
-      <MajorCreateModal
-        isOpen={isMajorModalOpen && !detailMajor}
-        onClose={() => setIsMajorModalOpen(false)}
-        supervisors={supervisors}
-        onSuccess={() => {
-          fetchMajors();
-          fetchStaticDependencies();
-        }}
-      />
 
-      <MajorEditModal
-        isOpen={isMajorModalOpen && !!detailMajor}
-        onClose={() => {
-          setIsMajorModalOpen(false);
-          setDetailMajor(null);
-        }}
-        initialData={detailMajor}
-        supervisors={supervisors}
-        onSuccess={() => {
-          fetchMajors();
-          fetchStaticDependencies();
-        }}
-      />
     </div>
     </PermissionGate>
   );

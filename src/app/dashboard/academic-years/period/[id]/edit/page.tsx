@@ -155,7 +155,7 @@ export default function EditPeriodPage() {
 
   return (
     <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/academic-years">
-    <div className="space-y-6 max-w-2xl mx-auto animate-in fade-in duration-200">
+    <div className="space-y-6 w-full animate-in fade-in duration-200">
       <SubpageHeader
         title={`Edit Periode PKL #${periodId}`}
         subtitle="Perbarui data tahapan pelaksanaan PKL siswa."

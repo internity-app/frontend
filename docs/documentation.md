@@ -1,6 +1,6 @@
 # Dokumentasi Teknis Portal Web Internity (Frontend Next.js 16)
 
-Dokumen ini mendefinisikan panduan arsitektur komprehensif, standar gaya pengkodean, sistem keamanan RBAC 3-Lapis (`hasRole`, `hasPermission`, `hasRoleType`), arsitektur komponen UI modular, spesifikasi teknis API rinci (HTTP Method, Endpoint Path, Handler Service, Parameter Query/Params, Request Body Payload, Validasi, serta Hak Akses Permission), **ALUR KERJA & SUB-KOMPONEN MODULAR**, serta **PANDUAN PENGEMBANG, STATE MANAGEMENT & PENANGANAN ERROR** untuk **31 modul utama** yang **100% Selesai & Terverifikasi (Done & Clear)** pada aplikasi web **Internity - Jurnal PKL**.
+Dokumen ini mendefinisikan panduan arsitektur komprehensif, standar gaya pengkodean, sistem keamanan RBAC 3-Lapis (`hasRole`, `hasPermission`, `hasRoleType`), arsitektur komponen UI modular, spesifikasi teknis API rinci (HTTP Method, Endpoint Path, Handler Service, Parameter Query/Params, Request Body Payload, Validasi, serta Hak Akses Permission), **ALUR KERJA & SUB-KOMPONEN MODULAR**, serta **PANDUAN PENGEMBANG, STATE MANAGEMENT & PENANGANAN ERROR** untuk **36 modul utama** yang **100% Selesai & Terverifikasi (Done & Clear)** pada aplikasi web **Internity - Jurnal PKL**.
 
 Semua pengembang, AI agent, atau kontributor proyek **wajib mematuhi arsitektur, standar tipe data (Type-Safety), dan konvensi modul ini secara 100%**.
 
@@ -48,6 +48,9 @@ frontend-jurnalpkl/
 │   │   │   ├── school-certificates/ # Validasi & Penerbitan Sertifikat Sekolah (/dashboard/school-certificates)
 │   │   │   ├── feedbacks/         # Kuesioner Feedback & Survei Kepuasan (/dashboard/feedbacks)
 │   │   │   ├── placements/        # Penempatan & Plotting Siswa Magang PKL (/dashboard/placements)
+│   │   │   ├── students/          # Manajemen Siswa PKL & Impor Massal (/dashboard/students)
+│   │   │   ├── guardians/         # Data Wali Murid & Orang Tua (/dashboard/guardians)
+│   │   │   ├── categories/        # Master Kategori Sektor & Pemetaan (/dashboard/categories)
 │   │   │   ├── follow-ups/        # Catatan Pembinaan & Tindak Lanjut (/dashboard/follow-ups)
 │   │   │   ├── announcements/     # Pengumuman & Informasi Lowongan PKL (/dashboard/announcements)
 │   │   │   ├── reports/
@@ -356,19 +359,20 @@ Berikut adalah daftar lengkap seluruh API Endpoint yang digunakan khusus untuk m
 | HTTP Method | API Endpoint Path | Handler Service | Query Params / Payload Body | Validasi & Otorisasi | Fungsi Utama |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `GET` | `/v1/company/questionnaires` | `questionnaireService.getQuestionnaires` | `?page={N}&per_page={N}&search={S}` | `company-questionnaires:read` | Memuat daftar kuesioner industri |
-| `POST` | `/v1/company/questionnaires` | `questionnaireService.createQuestionnaire` | `{ title, description, questions: [{ question_text, type, options }] }` | Minim 1 pertanyaan | Membuat kuesioner industri baru |
-| `GET` | `/v1/company/questionnaires/{id}` | `questionnaireService.getQuestionnaireById` | `id: number` | `company-questionnaires:read` | Memuat detail kuesioner & pertanyaan |
-| `PUT` | `/v1/company/questionnaires/{id}` | `questionnaireService.updateQuestionnaire` | `{ title, description, questions: [...] }` | Minim 1 pertanyaan | Mengubah data kuesioner |
+| `POST` | `/v1/company/questionnaires` | `questionnaireService.createQuestionnaire` | `{ company_id, title, is_active, questions: [{ question_text, type, options, is_required }] }` | Minim 1 pertanyaan | Membuat kuesioner industri baru |
+| `GET` | `/v1/company/questionnaires/{id}` | `questionnaireService.getQuestionnaireById` | `id: number` | `company-questionnaires:read` | Memuat detail master kuesioner & daftar pertanyaan |
+| `PUT` | `/v1/company/questionnaires/{id}` | `questionnaireService.updateQuestionnaire` | `{ company_id, title, is_active, questions: [...] }` | Minim 1 pertanyaan | Mengubah data kuesioner & pertanyaan |
 | `DELETE` | `/v1/company/questionnaires/{id}` | `questionnaireService.deleteQuestionnaire` | `id: number` | `company-questionnaires:delete` | Menghapus kuesioner |
 
 #### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
-1. **Penyusunan Pertanyaan Survei**:
-   - Menyediakan tipe pertanyaan: Skala Likert (1-5), Pilihan Ganda, dan Teks Terbuka.
-2. **Sub-Komponen Questionnaire Builder**:
-   - Komponen interaktif merender preview tampilan kuesioner sebelum disimpan.
+1. **Penyusunan Pertanyaan Evaluasi**:
+   - Menyediakan tipe pertanyaan: Skala Likert (1-5), Pilihan Ganda, dan Essay/Isian Bebas.
+2. **Master CRUD Pure Management**:
+   - Pengelolaan master kuesioner DUDI (Judul, Perusahaan Target, Status Aktif, dan Butir Soal Evaluasi) yang disajikan dalam tampilan bersih 100% murni CRUD tanpa menyisakan dependensi endpoint respon eksternal.
 
 #### C. Panduan Pengembang, State Management & Penanganan Error
-- **Validation Check**: Minimal 1 teks pertanyaan terisi non-kosong.
+- **Pure CRUD Compliance**: Murni berfokus pada manajemen master data kuesioner dan daftar butir soal sesuai skema backend Laravel.
+- **Validation Check**: Minimal 1 teks pertanyaan terisi non-kosong, pilihan ganda minimal memiliki 2 opsi.
 
 ---
 
@@ -865,6 +869,95 @@ Berikut adalah daftar lengkap seluruh API Endpoint yang digunakan khusus untuk m
 
 ---
 
+### 32. Modul Manajemen Siswa PKL & Impor Massal (`/dashboard/students`)
+
+#### A. Integrasi API Endpoints
+| HTTP Method | API Endpoint Path | Handler Service | Query Params / Payload Body | Validasi & Otorisasi | Fungsi Utama |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/v1/school/students` | `studentService.getStudents` | `?page={N}&per_page={N}&search={S}&major_id={M}&class_id={C}&status={ST}` | `students:read` | Memuat daftar siswa terpaginasi dengan filter pencarian NISN/Nama, Jurusan (`major_id`), Kelas (`class_id`), dan Status |
+| `GET` | `/v1/school/students/{id}` | `studentService.getStudentById` | `{ id: number }` | `students:read` | Memuat detail data profil siswa, kelas, dan akun wali murid (mengembalikan struktur bertingkat `class.id` & `class.major.id`) |
+| `POST` | `/v1/school/students` | `studentService.createStudent` | `CreateStudentPayload` | `students:create` | Mendaftarkan akun & profil siswa baru secara eksplisit |
+| `PUT` | `/v1/school/students/{id}` | `studentService.updateStudent` | `UpdateStudentPayload` | `students:update` | Memperbarui profil, NISN, kelas, dan data orang tua siswa |
+| `DELETE` | `/v1/school/students/{id}` | `studentService.deleteStudent` | `{ id: number }` | `students:delete` | Menghapus akun & profil siswa dari sistem |
+| `GET` | `/v1/school/students/import-template` | `studentService.downloadImportTemplate` | N/A | `students:import` | Mengunduh berkas template Excel resmi (`student_import_template.xlsx`) |
+| `POST` | `/v1/school/students/import` | `studentService.importStudents` | `FormData { file: File }` | `students:import` | Mengunggah berkas Excel data siswa untuk diproses secara asinkron (Background Queue) |
+| `GET` | `/v1/system/imports/{id}` | `systemService.getImportStatus` | `{ id: number }` | `imports:read` | Polling progress status impor batch siswa (total, diproses, sukses, gagal) |
+
+#### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
+1. **Daftar & Filtering Siswa**: Menggunakan `<StudentTableComponent>` dan `<TablePagination>` untuk merender tabel data siswa (lengkap dengan Nama Kelas & Kode Jurusan). Filter pencarian ter-debounce via `useDebounce`, serta mendukung filter mandiri berdasar Jurusan (`major_id`) maupun Kelas (`class_id`).
+2. **Form Tambah & Edit Siswa**: Mengisi NIS/NISN, Username, Nama, Email, Password, Jurusan, Kelas, dan Wali Murid. Halaman Edit secara otomatis membaca objek bertingkat (`student.class.id` & `student.class.major.id`) sehingga Jurusan dan Kelas otomatis terpilih (*auto-selected*).
+3. **Impor Massal Excel/CSV**: User menekan tombol **Impor Excel**, mengunduh template format `student_import_template.xlsx`, lalu mengunggah berkas Excel. Modal `<ImportStudentModal>` melakukan polling progress status impor secara *real-time* via `systemService.getImportStatus(batchId)`.
+
+---
+
+### 33. Modul Data Wali Murid & Orang Tua (`/dashboard/guardians`)
+
+#### A. Integrasi API Endpoints
+| HTTP Method | API Endpoint Path | Handler Service | Query Params / Payload Body | Validasi & Otorisasi | Fungsi Utama |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/v1/school/guardians` | `guardianService.getGuardians` | `?page={N}&per_page={N}&search={S}` | `guardians:read` | Memuat daftar akun orang tua / wali murid terpaginasi |
+| `GET` | `/v1/school/guardians/{id}` | `guardianService.getGuardianById` | `{ id: number }` | `guardians:read` | Memuat detail data wali murid |
+| `GET` | `/v1/school/guardians/{id}/students` | `guardianService.getGuardianStudents` | `{ id: number }` | `guardians:read` | Memuat daftar siswa/anak bimbingan yang dinaungi wali murid terpilih |
+| `POST` | `/v1/school/guardians` | `guardianService.createGuardian` | `CreateGuardianPayload` | `guardians:create` | Mendaftarkan akun & profil wali murid baru |
+| `PUT` | `/v1/school/guardians/{id}` | `guardianService.updateGuardian` | `UpdateGuardianPayload` | `guardians:update` | Memperbarui profil dan kontak wali murid |
+| `DELETE` | `/v1/school/guardians/{id}` | `guardianService.deleteGuardian` | `{ id: number }` | `guardians:delete` | Menghapus akun & profil wali murid |
+
+#### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
+1. **Daftar Wali Murid**: Menggunakan `<GuardianTableComponent>` untuk merender data wali murid, kontak, alamat, dan jumlah anak bimbingan.
+2. **Lihat Anak Bimbingan**: Mengklik tombol jumlah siswa pada baris tabel membuka modal `<GuardianStudentsModal>` untuk menampilkan daftar anak terhubung.
+
+---
+
+### 34. Modul Master Kategori Sektor & Pemetaan (`/dashboard/categories`)
+
+#### A. Integrasi API Endpoints
+| HTTP Method | API Endpoint Path | Handler Service | Query Params / Payload Body | Validasi & Otorisasi | Fungsi Utama |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/v1/school/categories` | `categoryService.getCategories` | `?page={N}&per_page={N}&search={S}` | `categories:read` | Memuat daftar master kategori sektor keahlian/industri |
+| `POST` | `/v1/school/categories` | `categoryService.createCategory` | `CreateCategoryPayload` | `categories:create` | Membuat master kategori sektor baru (`name` required, `slug` & `description` optional, tanpa field `code`) |
+| `PUT` | `/v1/school/categories/{id}` | `categoryService.updateCategory` | `UpdateCategoryPayload` | `categories:update` | Memperbarui nama, slug, dan deskripsi kategori |
+| `DELETE` | `/v1/school/categories/{id}` | `categoryService.deleteCategory` | `{ id: number }` | `categories:delete` | Menghapus master kategori |
+| `POST` | `/v1/school/categories/{majorId}/map-majors` | `categoryService.mapMajorCategories` | `{ category_ids: number[] }` | `categories:update` | Memetakan kelompok kategori sektor ke jurusan (`POST /v1/school/categories/{majorId}/map-majors`) |
+
+#### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
+1. **Daftar Kategori**: Menggunakan `<CategoryTableComponent>` untuk menampilkan nama, slug, dan deskripsi sektor industri (sesuai skema tabel `m_categories`).
+---
+
+### 35. Modul Pengguna Staf Sekolah & Guru (`/dashboard/school-users`)
+
+#### A. Integrasi API Endpoints
+| HTTP Method | API Endpoint Path | Handler Service | Query Params / Payload Body | Validasi & Otorisasi | Fungsi Utama |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/v1/system/users` | `userService.getUsers` | `?page={N}&per_page={N}&search={S}&role={R}` | `school-users:read` \| `users:read` | Memuat daftar pengguna staf sekolah & guru berpaginasi |
+| `POST` | `/v1/system/users` | `userService.createUser` | `CreateUserPayload` | `school-users:create` | Mendaftarkan akun staf/guru sekolah baru |
+| `PUT` | `/v1/system/users/{id}` | `userService.updateUser` | `UpdateUserPayload` | `school-users:update` | Memperbarui data akun staf/guru sekolah |
+| `DELETE` | `/v1/system/users/{id}` | `userService.deleteUser` | `{ id: number }` | `school-users:delete` | Menghapus akun staf/guru sekolah |
+
+#### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
+1. **Daftar Staf Sekolah**: Menggunakan `<SchoolUsersTableComponent>` dan `<TablePagination>` untuk merender daftar pengguna ber-role staf sekolah (Kepala Sekolah, Hubin, Kaprog, Wali Kelas, Pembimbing Sekolah).
+2. **Detail & Manajemen**: Mengklik tombol detail membuka modal `<SchoolUserDetailModal>` untuk menampilkan rincian akun dan tanggal bergabung.
+
+---
+
+### 36. Modul Konsultasi Chat Realtime (`/dashboard/chats`)
+
+#### A. Integrasi API Endpoints
+| HTTP Method | API Endpoint Path | Handler Service | Query Params / Payload Body | Validasi & Otorisasi | Fungsi Utama |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/v1/chats` | `chatService.getChatRooms` | `?search={S}` | `chat-messenger:read` | Memuat daftar ruang obrolan/konsultasi pengguna |
+| `POST` | `/v1/chats` | `chatService.createChatRoom` | `{ recipient_id: number, title?: string }` | `chat-messenger:create` | Membuka ruang obrolan/konsultasi baru |
+| `GET` | `/v1/chats/{id}/messages` | `chatService.getChatMessages` | `{ id: number }` | `chat-messenger:read` | Memuat riwayat pesan pada ruang obrolan terpilih |
+| `POST` | `/v1/chats/{id}/messages` | `chatService.sendMessage` | `FormData { message: string, attachment?: File }` | `chat-messenger:create` | Mengirim pesan teks atau lampiran berkas ke ruang obrolan |
+
+#### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
+1. **Chat Sidebar & Search**: Menggunakan `<ChatSidebar>` untuk menampilkan daftar ruang obrolan beserta pencarian nama kontak/ruangan.
+2. **Chat Window & Websocket Echo**: Menggunakan `<ChatWindow>` dengan integrasi Laravel Echo WebSockets via `getEcho()` untuk menerima dan merender pesan balasan secara *real-time*.
+3. **Mode Monitoring Super Admin**: Jika dikunjungi oleh Super Admin (`isReadOnly`), antarmuka beralih ke Read-Only Mode untuk pengawasan komunikasi tanpa opsi mengirim pesan.
+
+---
+
+---
+
 ## 6. Panduan Verifikasi & Quality Assurance (QA)
 
 Sebelum melakukan deployment atau integrasi lanjutan, pengembang wajib memastikan pengujian berikut lulus 100%:
@@ -881,26 +974,4 @@ Sebelum melakukan deployment atau integrasi lanjutan, pengembang wajib memastika
    ```
    *Ekspektasi: Seluruh rute terkompilasi bersih.*
 
----
 
-## 7. Catatan Refaktorisasi Arsitektur Scoping & Dasbor Terpadu (Unified Architecture Refactoring)
-
-Telah dilakukan pembaruan arsitektur besar-besaran pada proyek frontend ini guna mengadopsi standar **Backend-Driven Data Scoping** dan **Unified Component Architecture**:
-
-### A. Backend-Driven Scoping (Pembersihan Injeksi Client-Side)
-- **Eliminasi Injeksi Query Parameter Manual**: Seluruh modul (`company/schedules`, `company/shifts`, `company/branches`, `company/staffs`, `company/allocations`, `company/assessment-templates`, `company/questionnaires`, `company/certificates`, `company/validate-attendance`, `company/validate-journal`, `feedbacks`, `placements`, `follow-ups`, `announcements`, `assessments/defense`, `audit-logs`, `school-certificates`, `graduation`, `grade-summary`) kini memanggil endpoint API `GET` secara bersih tanpa menyuntikkan parameter scoping manual (seperti `company_id`, `student_id`, atau `isSchoolManagement`) dari client.
-- **Penyaringan Otomatis via Sanctum Token**: Backend Laravel via middleware/trait `ResolvesUserScoping` secara otomatis menyaring data yang boleh diakses berdasarkan identitas dan peran pengguna yang sedang aktif bertransaksi.
-- **Filter Query Eksplisit**: Parameter seperti `company_id`, `major_id`, atau `class_id` **hanya** dikirim ke backend apabila pengguna secara eksplisit memilih opsi filter tersebut dari Dropdown UI.
-
-### B. Dasbor Terpadu (Unified Dashboard)
-- **Satu Halaman Utama (`/dashboard`)**: Menghapus `CompanyDashboardView.tsx` dan `SchoolDashboardView.tsx` yang bersifat redundan. Mengonsolidasikan seluruh logis Dasbor langsung pada `src/app/dashboard/page.tsx`.
-- **Integrasi Single Endpoint**: Memanggil `systemService.getDashboard()` (`GET /v1/dashboard`). Data statistik dan grafik disesuaikan secara dinamis oleh backend berdasarkan token Sanctum pengguna.
-- **Tampilan Modern & Responsif**: Dilengkapi dengan *Hero Welcome Banner*, *Dynamic Stat Cards*, *Quick Action Navigation Grid*, dan *Interactive Distribution Table* per jurusan.
-
-### C. Modul Rekapitulasi Terpadu (Unified Reports)
-- **Eliminasi Sub-Folder Terpisah**: Menghapus sub-folder terpisah `reports/company/` dan `reports/school/`.
-- **Dua Endpoint Laporan Utama**:
-  1. `/dashboard/reports/attendance` (Rekap Kehadiran Siswa PKL Terpadu).
-  2. `/dashboard/reports/journal` (Rekap Jurnal Harian Siswa PKL Terpadu).
-- **Otorisasi Murni RBAC**: Menggunakan `hasPermission("rekap-attendances:read")` dan `hasPermission("rekap-daily-reports:read")` tanpa ada pengondisian berbasis `hasRole` atau `hasRoleType`.
-- **Fitur Lengkap**: Dilengkapi dengan paginasi terpusat `<TablePagination>`, filter tanggal & dropdown jurusan/kelas/perusahaan, badge indikator status, serta dukungan ekspor laporan asinkron ke format Excel dan PDF.

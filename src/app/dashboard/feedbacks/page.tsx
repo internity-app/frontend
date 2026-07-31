@@ -42,10 +42,10 @@ export default function SchoolFeedbacksPage() {
 
 
   // Otorisasi & Role Checks
-  const canRead = hasPermission("school-feedbacks:read");
-  const canCreate = hasPermission("school-feedbacks:create");
-  const canUpdate = hasPermission("school-feedbacks:update");
-  const canDelete = hasPermission("school-feedbacks:delete");
+  const canRead = hasPermission("feedbacks:read");
+  const canCreate = hasPermission("feedbacks:create");
+  const canUpdate = hasPermission("feedbacks:update");
+  const canDelete = hasPermission("feedbacks:delete");
 
   // Filters & State using custom usePagination hook
   const { currentPage: page, perPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination();

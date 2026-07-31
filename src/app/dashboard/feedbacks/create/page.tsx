@@ -40,7 +40,7 @@ export default function CreateSchoolFeedbackPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const canCreate = hasPermission("school-feedbacks:create");
+  const canCreate = hasPermission("feedbacks:create");
 
   const [title, setTitle] = useState("");
   const [targetRole, setTargetRole] = useState("Student");

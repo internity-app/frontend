@@ -34,8 +34,8 @@ export default function EditSchoolFeedbackPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const canUpdate = hasPermission("school-feedbacks:update");
-  const canRead = hasPermission("school-feedbacks:read");
+  const canUpdate = hasPermission("feedbacks:create");
+  const canRead = hasPermission("feedbacks:read");
 
   const [title, setTitle] = useState("");
   const [targetRole, setTargetRole] = useState("Student");

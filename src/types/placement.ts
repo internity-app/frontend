@@ -1,4 +1,4 @@
-import { Student } from "./school";
+import { Student } from "./student";
 import { Company, CompanyBranch } from "./company";
 import { AssessmentTemplate } from "./assessment";
 

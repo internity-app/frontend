@@ -22,7 +22,7 @@ export default function FillIndustryFeedbackListPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const canAccess = hasPermission("school-feedbacks:read") || hasRoleType("company");
+  const canAccess = hasPermission("feedbacks:read") || hasRoleType("company");
 
   const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "success" as "success" | "info" | "error" });
 

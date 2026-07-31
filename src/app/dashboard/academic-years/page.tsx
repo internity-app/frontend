@@ -8,8 +8,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
-import { AcademicYearCreateModal } from "./_components/AcademicYearCreateModal";
-import { AcademicYearEditModal } from "./_components/AcademicYearEditModal";
+
 import { AcademicDetailModal } from "./_components/AcademicDetailModal";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
@@ -25,7 +24,7 @@ import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
 
 export default function AcademicYearPage() {
-  const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
+  const { hasPermission, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
@@ -44,9 +43,6 @@ export default function AcademicYearPage() {
 
   const yearsDebouncedSearch = useDebounce(yearsSearch, 400);
   const periodsDebouncedSearch = useDebounce(periodsSearch, 400);
-
-  const [isYearModalOpen, setIsYearModalOpen] = useState(false);
-  const [selectedYearForEdit, setSelectedYearForEdit] = useState<AcademicYear | null>(null);
 
   const [alertConfig, setAlertConfig] = useState({
     isOpen: false,
@@ -185,13 +181,11 @@ export default function AcademicYearPage() {
   }, [periodsPage, periodsPerPage, periodsDebouncedSearch, authLoading]);
 
   const handleOpenYearCreate = () => {
-    setSelectedYearForEdit(null);
-    setIsYearModalOpen(true);
+    router.push("/dashboard/academic-years/create");
   };
 
   const handleOpenYearEdit = (year: AcademicYear) => {
-    setSelectedYearForEdit(year);
-    setIsYearModalOpen(true);
+    router.push(`/dashboard/academic-years/${year.id}/edit`);
   };
 
   const [isDeletingYear, setIsDeletingYear] = useState(false);
@@ -437,27 +431,7 @@ export default function AcademicYearPage() {
         </>
       )}
 
-      <AcademicYearCreateModal
-        isOpen={isYearModalOpen && !selectedYearForEdit}
-        onClose={() => setIsYearModalOpen(false)}
-        onSuccess={() => {
-          fetchYears();
-          fetchYearsMetadata();
-        }}
-      />
 
-      <AcademicYearEditModal
-        isOpen={isYearModalOpen && !!selectedYearForEdit}
-        onClose={() => {
-          setIsYearModalOpen(false);
-          setSelectedYearForEdit(null);
-        }}
-        initialData={selectedYearForEdit}
-        onSuccess={() => {
-          fetchYears();
-          fetchYearsMetadata();
-        }}
-      />
 
       <AcademicDetailModal
         selectedDetail={selectedDetail}

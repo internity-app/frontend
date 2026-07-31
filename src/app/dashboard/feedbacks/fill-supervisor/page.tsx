@@ -22,7 +22,7 @@ export default function FillSupervisorFeedbackListPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const canAccess = hasPermission("school-feedbacks:read") || hasRoleType("school");
+  const canAccess = hasPermission("feedbacks:read") || hasRoleType("school");
 
   const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "success" as "success" | "info" | "error" });
 

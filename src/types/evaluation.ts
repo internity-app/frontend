@@ -1,5 +1,5 @@
 import { Company } from "./company";
-import { Student } from "./school";
+import { Student } from "./student";
 import { InternshipPlacement } from "./placement";
 import { User } from "./auth";
 

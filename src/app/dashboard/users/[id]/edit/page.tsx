@@ -70,14 +70,15 @@ export default function EditUserPage() {
   const [guardianAddress, setGuardianAddress] = useState("");
 
   
-  const canRead = hasPermission("school-users:read");
-  const canCreate = hasPermission("school-users:create");
-  const canUpdate = hasPermission("school-users:update");
-  const canDelete = hasPermission("school-users:delete");
+  const isSuperAdmin = hasRole("Super Admin");
+  const canRead = isSuperAdmin;
+  const canCreate = isSuperAdmin;
+  const canUpdate = isSuperAdmin;
+  const canDelete = isSuperAdmin;
 
   // Sync title
   useEffect(() => {
-    setHeaderTitle("Manajemen Pengguna > Edit Pengguna");
+    setHeaderTitle("Manajemen Users > Edit User");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 

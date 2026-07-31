@@ -20,8 +20,4 @@ export const questionnaireService = {
   deleteQuestionnaire: async (id: number | string) => {
     return await api.delete(`/v1/company/questionnaires/${id}`);
   },
-
-  getQuestionnaireResponses: async (id: number | string) => {
-    return await api.get(`/v1/company/questionnaires/${id}/responses`);
-  },
 };

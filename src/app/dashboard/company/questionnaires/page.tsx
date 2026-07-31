@@ -242,7 +242,7 @@ export default function CompanyQuestionnairesPage() {
                     <TableRow key={q.id}>
                       <TableCell className="text-center text-zinc-400 font-mono">{idx + 1 + (pagination.current_page - 1) * pagination.per_page}</TableCell>
                       <TableCell className="font-bold text-zinc-900">{q.title}</TableCell>
-                      <TableCell className="text-zinc-700">{(q as unknown as Record<string, unknown>).company_name as string || "-"}</TableCell>
+                      <TableCell className="text-zinc-700">{q.company?.name || (q as unknown as Record<string, unknown>).company_name as string || "-"}</TableCell>
                       <TableCell className="text-center">{q.questions?.length || 0}</TableCell>
                       <TableCell className="text-center">
                         <Badge variant={q.is_active ? "success" : "neutral"}>{q.is_active ? "Aktif" : "Nonaktif"}</Badge>

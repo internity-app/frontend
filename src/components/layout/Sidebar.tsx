@@ -21,7 +21,9 @@ import {
   ChevronDown,
   ChevronUp,
   Pin,
-  PinOff
+  PinOff,
+  Tag,
+  User
 } from "lucide-react";
 
 
@@ -34,7 +36,7 @@ interface SubMenuItem {
 
 interface MenuItem {
   name: string;
-  icon?: React.ElementType;
+  icon?: React.ComponentType<any>;
   href?: string;
   badge?: string;
   subItems?: SubMenuItem[];
@@ -96,6 +98,11 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("classes:read"),
         },
         {
+          name: "Master Kategori Sektor",
+          href: "/dashboard/categories",
+          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("categories:read"),
+        },
+        {
           name: "Template Penilaian Sidang",
           href: "/dashboard/school-assessment-templates",
           show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("school-assessment-templates:read"),
@@ -113,7 +120,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         {
           name: "Feedback Sekolah",
           href: "/dashboard/feedbacks",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkPerm("school-feedbacks:read"),
+          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkPerm("feedbacks:read"),
         }
       ]
     },
@@ -274,9 +281,24 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       icon: Users,
       subItems: [
         {
-          name: "Manajemen Pengguna",
+          name: "Manajemen Users",
           href: "/dashboard/users",
-          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("users:read"),
+          show: (isSA: boolean) => isSA,
+        },
+        {
+          name: "Manajemen Sekolah",
+          href: "/dashboard/school-users",
+          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("school-users:read"),
+        },
+        {
+          name: "Manajemen Siswa PKL",
+          href: "/dashboard/students",
+          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("students:read"),
+        },
+        {
+          name: "Data Wali Murid",
+          href: "/dashboard/guardians",
+          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("guardians:read"),
         }
       ]
     },
@@ -299,8 +321,8 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   ];
 
   // Saring dan ratakan menu secara reaktif
-  const visibleMenuItems = useMemo(() => {
-    const computed: any[] = [];
+  const visibleMenuItems = useMemo<MenuItem[]>(() => {
+    const computed: MenuItem[] = [];
 
     MENU_CONFIG.forEach(group => {
       if (group.show && !group.show(isSuperAdmin, hasRole, hasPermission, hasRoleType)) {
@@ -308,7 +330,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       }
 
       if (group.subItems) {
-        const visibleSubs = group.subItems.filter((sub: any) =>
+        const visibleSubs = group.subItems.filter((sub: SubMenuItem) =>
           !sub.show || sub.show(isSuperAdmin, hasRole, hasPermission, hasRoleType)
         );
 
@@ -327,7 +349,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         }
       } else {
         if (!group.show || group.show(isSuperAdmin, hasRole, hasPermission, hasRoleType)) {
-          computed.push(group);
+          computed.push(group as MenuItem);
         }
       }
     });
@@ -337,7 +359,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
   useEffect(() => {
     // Automatically expand the menu group that contains the current active pathname
-    const activeGroup = visibleMenuItems.find(item => item.subItems?.some((sub: any) => pathname === sub.href));
+    const activeGroup = visibleMenuItems.find(item => item.subItems?.some((sub: SubMenuItem) => pathname === sub.href));
     if (activeGroup) {
       setOpenMenus({ [activeGroup.name]: true });
     }
@@ -374,7 +396,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-navy transition-all duration-300 ease-in-out md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-navy transition-all duration-300 ease-in-out md:translate-x-0 overflow-hidden h-screen max-h-screen ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         } ${
           isCollapsed 
@@ -383,7 +405,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         }`}
       >
         {/* Sidebar Header / Logo */}
-        <div className={`flex flex-col items-center justify-center border-b border-white/10 px-4 relative transition-all duration-300 ${
+        <div className={`flex flex-col items-center justify-center border-b border-white/10 px-4 relative transition-all duration-300 shrink-0 ${
           isCollapsed ? "py-4 md:py-6" : "py-2"
         }`}>
           <Image 
@@ -424,13 +446,13 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         </div>
 
         {/* Sidebar Navigation Links */}
-        <nav className="flex-1 space-y-1 px-3 py-4 overflow-y-auto">
-          {visibleMenuItems.map((item: any) => {
+        <nav className="flex-1 space-y-1 px-3 py-4 overflow-y-auto overflow-x-hidden custom-sidebar-scroll">
+          {visibleMenuItems.map((item: MenuItem) => {
             const Icon = item.icon;
 
             if (item.subItems) {
               const isSubOpen = !!openMenus[item.name];
-              const isAnySubActive = item.subItems.some((sub: any) => pathname === sub.href);
+              const isAnySubActive = item.subItems.some((sub: SubMenuItem) => pathname === sub.href);
 
               return (
                 <div key={item.name} className="space-y-1">
@@ -443,7 +465,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <Icon size={18} className="shrink-0" />
+                      {Icon && <Icon size={18} className="shrink-0" />}
                       <span className={`transition-all duration-300 ${
                         isCollapsed 
                           ? "opacity-100 md:opacity-0 group-hover/sidebar:md:opacity-100 md:w-auto overflow-hidden whitespace-nowrap" 
@@ -469,7 +491,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                         ? "md:max-h-0 md:opacity-0 md:overflow-hidden group-hover/sidebar:md:opacity-100 group-hover/sidebar:md:max-h-125 group-hover/sidebar:md:overflow-visible" 
                         : ""
                     }`}>
-                      {item.subItems.map((sub: any) => {
+                      {item.subItems.map((sub: SubMenuItem) => {
                         const isSubActive = pathname === sub.href;
                         return (
                           <Link
@@ -510,7 +532,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                     : "text-white/65 hover:bg-white/5 hover:text-white"
                 }`}
               >
-                <Icon size={18} className="shrink-0" />
+                {Icon && <Icon size={18} className="shrink-0" />}
                 <span className={`transition-all duration-300 ${
                   isCollapsed 
                     ? "opacity-100 md:opacity-0 group-hover/sidebar:md:opacity-100 md:w-auto overflow-hidden whitespace-nowrap" 
@@ -524,7 +546,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         </nav>
 
         {/* Sidebar Footer (Settings & Logout) */}
-        <div className="border-t border-white/10 px-3 py-2 space-y-1">
+        <div className="border-t border-white/10 px-3 py-3 space-y-1 shrink-0 bg-navy">
           <Link
             href="/dashboard/settings"
             className={`flex items-center gap-3 rounded-sm px-3.5 py-2.5 text-sm font-medium transition ${

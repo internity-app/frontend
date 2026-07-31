@@ -27,7 +27,7 @@ export default function FillIndustryFeedbackDetailPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const canAccess = hasPermission("school-feedbacks:read") || hasRoleType("company");
+  const canAccess = hasPermission("feedbacks:read") || hasRoleType("company");
 
 
 

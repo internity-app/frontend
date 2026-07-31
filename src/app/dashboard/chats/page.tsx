@@ -43,19 +43,15 @@ export default function ChatsPage() {
 
   const isAllowed = useMemo(() => {
     if (!currentUser) return false;
-    return hasPermission("chat-messenger:read") || hasPermission("chats:read");
+    return hasPermission("chat-messenger:read");
   }, [currentUser, hasPermission]);
 
   const isReadOnly = useMemo(() => {
     // Super Admin is strictly for monitoring existing chats (Read-Only mode)
     if (hasRole("Super Admin")) return true;
 
-    const canCreateOrUpdate =
-      hasPermission("chat-messenger:create") ||
-      hasPermission("chat-messenger:update") ||
-      hasPermission("chats:create") ||
-      hasPermission("chats:update");
-    return !canCreateOrUpdate;
+    const canCreate = hasPermission("chat-messenger:create");
+    return !canCreate;
   }, [hasRole, hasPermission]);
 
   // State variables
@@ -94,10 +90,10 @@ export default function ChatsPage() {
   const fetchRooms = async () => {
     if (authLoading || !currentUser) return;
     try {
-      const res = await chatService.getRooms({ params: { page: 1, per_page: 100 } });
+      const res = await chatService.getRooms({ params: { page: 1, per_page: 10 } });
       const raw = res.data;
       let data: ChatRoom[] = [];
-      let meta = { current_page: 1, last_page: 1, total: 0, per_page: 100 };
+      let meta = { current_page: 1, last_page: 1, total: 0, per_page: 10 };
 
       if (Array.isArray(raw)) {
         data = raw;
@@ -107,7 +103,7 @@ export default function ChatsPage() {
           current_page: raw.current_page || 1,
           last_page: raw.last_page || 1,
           total: raw.total || data.length,
-          per_page: raw.per_page || 100,
+          per_page: raw.per_page || 10,
         };
       }
       setRoomsData({ data, meta });
@@ -122,10 +118,10 @@ export default function ChatsPage() {
   const fetchMessages = async (roomId: number) => {
     if (!roomId) return;
     try {
-      const res = await chatService.getRoomMessages(roomId, { params: { page: 1, per_page: 100 } });
+      const res = await chatService.getRoomMessages(roomId, { params: { page: 1, per_page: 10 } });
       const raw = res.data;
       let data: ChatMessage[] = [];
-      let meta = { current_page: 1, last_page: 1, total: 0, per_page: 100 };
+      let meta = { current_page: 1, last_page: 1, total: 0, per_page: 10 };
 
       if (Array.isArray(raw)) {
         data = raw;
@@ -135,7 +131,7 @@ export default function ChatsPage() {
           current_page: raw.current_page || 1,
           last_page: raw.last_page || 1,
           total: raw.total || data.length,
-          per_page: raw.per_page || 100,
+          per_page: raw.per_page || 10,
         };
       }
       setMessagesData({ data, meta });

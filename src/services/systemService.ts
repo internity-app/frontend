@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { Announcement, Feedback, FollowUp, AuditLog, PaginatedMeta } from "@/types";
+import { Announcement, Feedback, FollowUp, AuditLog, PaginatedMeta, ImportBatchItem } from "@/types";
 
 export const systemService = {
   // Announcements (school-side)
@@ -74,6 +74,11 @@ export const systemService = {
   // Export Status Polling
   getExportStatus: async (id: number | string) => {
     return await api.get<{ data: { id: number; status: string; download_url: string | null; error_message?: string } }>(`/v1/system/exports/${id}`);
+  },
+
+  // Import Status Polling
+  getImportStatus: async (id: number | string) => {
+    return await api.get<{ data: ImportBatchItem }>(`/v1/system/imports/${id}`);
   },
 
   // Calendar Info

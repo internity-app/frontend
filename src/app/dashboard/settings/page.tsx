@@ -209,9 +209,11 @@ export default function PengaturanPage() {
       const reader = new FileReader();
       reader.onloadend = async () => {
         const base64Data = reader.result as string;
-        await userService.updateUser("me", {
-          avatar: base64Data
-        });
+        if (user?.id) {
+          await userService.updateUser(user.id, {
+            avatar: base64Data
+          });
+        }
         await refreshProfile();
         toast.success("Foto profil Anda berhasil diperbarui.");
         isUploadingRef.current = false;

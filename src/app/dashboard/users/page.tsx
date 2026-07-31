@@ -89,14 +89,15 @@ export default function UsersPage() {
     onConfirm: () => {}
   });
 
-  const canRead = hasPermission("school-users:read");
-  const canCreate = hasPermission("school-users:create");
-  const canUpdate = hasPermission("school-users:update");
-  const canDelete = hasPermission("school-users:delete");
+  const isSuperAdmin = hasRole("Super Admin");
+  const canRead = isSuperAdmin;
+  const canCreate = isSuperAdmin;
+  const canUpdate = isSuperAdmin;
+  const canDelete = isSuperAdmin;
 
   // Sync title
   useEffect(() => {
-    setHeaderTitle("Manajemen Pengguna");
+    setHeaderTitle("Manajemen Users");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
@@ -239,8 +240,8 @@ export default function UsersPage() {
 
         {/* Header Halaman */}
         <PageHeader
-          title="Manajemen Pengguna"
-          subtitle="Kelola kredensial akun pengguna sistem, sinkronisasi profil, serta alokasi wewenang operasional."
+          title="Manajemen Users"
+          subtitle="Kelola seluruh kredensial dan akun pengguna sistem secara terpusat (Khusus Super Admin)."
           icon={Users}
           action={
             <PermissionGate canAccess={canCreate}>

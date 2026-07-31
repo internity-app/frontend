@@ -13,8 +13,17 @@ import Modal from "@/components/ui/Modal";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { academicService, userService } from "@/services";
 import { toast } from "@/lib/toast";
-import { Major, Role } from "@/types";
+import { Major, Role, User } from "@/types";
 import { GraduationCap, Save, X, PlusCircle, CheckCircle2, RefreshCw } from "lucide-react";
+
+interface Supervisor {
+  id: number;
+  user_id: number;
+  full_name?: string;
+  employee_number?: string;
+  roles?: string[];
+  user?: User;
+}
 
 export default function CreateClassPage() {
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
@@ -46,25 +55,43 @@ export default function CreateClassPage() {
   }, [setHeaderTitle]);
 
   const [majors, setMajors] = useState<Major[]>([]);
-  const [supervisors, setSupervisors] = useState<Record<string, unknown>[]>([]);
+  const [supervisors, setSupervisors] = useState<Supervisor[]>([]);
   const [isMajorsLoading, setIsMajorsLoading] = useState(true);
+  const [waliKelasRoleId, setWaliKelasRoleId] = useState<number | null>(null);
+
+  const fetchSupervisors = useCallback(async () => {
+    try {
+      const [supervisorsRes, usersRes] = await Promise.all([
+        academicService.getSupervisors(),
+        userService.getUsers(),
+      ]);
+      const usersData = (usersRes.data?.data || []) as User[];
+      const mapped: Supervisor[] = (supervisorsRes.data?.data || []).map((s: Supervisor) => {
+        const u = usersData.find((user) => user.id === s.user_id);
+        const rolesListMapped = (u?.roles || []).map((r: string | Role) => typeof r === "string" ? r : r.name);
+        return { ...s, roles: rolesListMapped };
+      });
+      setSupervisors(mapped);
+    } catch (err) {
+      console.error("Gagal memuat data pembimbing:", err);
+    }
+  }, []);
 
   const fetchMetadata = async () => {
     try {
       setIsMajorsLoading(true);
-      const [majorsRes, supervisorsRes, usersRes] = await Promise.all([
+      const [majorsRes, rolesRes] = await Promise.all([
         academicService.getMajors({ per_page: 20 }),
-        academicService.getSupervisors({ per_page: 50 }),
-        userService.getUsers({ per_page: 50 })
+        userService.getRoles()
       ]);
       setMajors(majorsRes.data?.data || []);
-      
-      const usersData = usersRes.data?.data || [];
-      const mappedSupervisors = (supervisorsRes.data?.data || []).map((s: Record<string, unknown>) => {
-        const u = ((usersData as unknown) as Record<string, unknown>[]).find((user) => user.id === s.user_id);
-        return { ...s, roles: u?.roles || [] };
-      });
-      setSupervisors(mappedSupervisors);
+
+      const rolesData = rolesRes.data?.data || rolesRes.data || [];
+      setRolesList(Array.isArray(rolesData) ? (rolesData as Role[]) : []);
+      const r = (rolesData as Role[]).find(x => x.name === "Wali Kelas");
+      if (r) setWaliKelasRoleId(r.id);
+
+      await fetchSupervisors();
     } catch (err) {
       console.error(err);
     } finally {
@@ -78,14 +105,31 @@ export default function CreateClassPage() {
 
   // Async option fetcher for Wali Kelas
   const fetchTeacherOptions = useCallback(async (query: string) => {
-    const res = await academicService.getSupervisors({ search: query, per_page: 10 });
-    const list = res.data?.data || [];
-    return list.map((s: Record<string, unknown>) => ({
-      value: String(s.id),
-      label: (s.full_name as string) || ((s.user as Record<string, unknown>)?.full_name as string) || "Guru",
-      sublabel: `NIP: ${(s.employee_number as string) || "-"}`
-    }));
-  }, []);
+    if (!waliKelasRoleId) return [];
+    try {
+      const [usersRes, supervisorsRes] = await Promise.all([
+        userService.getUsers({ role_id: waliKelasRoleId, search: query }),
+        academicService.getSupervisors()
+      ]);
+      const usersList = (usersRes.data?.data || []) as User[];
+      const supervisorsList = (supervisorsRes.data?.data || []) as Supervisor[];
+
+      return usersList
+        .map((u: User) => {
+          const s = supervisorsList.find((x: Supervisor) => x.user_id === u.id);
+          if (!s) return null;
+          return {
+            value: String(s.id),
+            label: u.full_name,
+            sublabel: `NIP: ${s.employee_number || "-"}`
+          };
+        })
+        .filter(Boolean) as { value: string; label: string; sublabel: string }[];
+    } catch (err) {
+      console.error("Gagal memuat opsi Wali Kelas:", err);
+      return [];
+    }
+  }, [waliKelasRoleId]);
 
   useEffect(() => {
     if (isAssignRoleModalOpen && rolesList.length === 0) {
@@ -145,9 +189,9 @@ export default function CreateClassPage() {
   const handleAssignRole = async () => {
     if (!selectedUserToAssign) return;
     
-    const psRole = rolesList.find(r => r.name === "Pembimbing Sekolah" || r.name === "Wali Kelas");
+    const psRole = rolesList.find(r => r.name === "Wali Kelas");
     if (!psRole) {
-      toast.error("Role Pembimbing Sekolah / Wali Kelas tidak ditemukan di sistem.");
+      toast.error("Role Wali Kelas tidak ditemukan di sistem.");
       return;
     }
 
@@ -159,27 +203,44 @@ export default function CreateClassPage() {
 
     setIsAssigningRole(true);
     try {
-      const existingRoles = (targetSupervisor.roles as string[]) || [];
-      const roleIdsToKeep = rolesList
-        .filter(r => existingRoles.includes(r.name))
+      // Fetch fresh user data
+      const userRes = await userService.getUserById(targetSupervisor.user_id);
+      const userData = (userRes.data?.data || userRes.data) as User;
+      
+      // Extract string names of current roles (handling both string and object structures)
+      const currentRoleNames: string[] = (userData.roles || []).map((r: string | Role) => {
+        if (typeof r === "string") return r;
+        if (r && typeof r === "object" && "name" in r) return r.name;
+        return "";
+      }).filter(Boolean);
+
+      // Map current role names to role IDs
+      const roleIds = rolesList
+        .filter(r => currentRoleNames.includes(r.name))
         .map(r => r.id);
+
+      // Append Wali Kelas role if not already present
+      if (!roleIds.includes(psRole.id)) {
+        roleIds.push(psRole.id);
+      }
       
       const payload: Record<string, unknown> = {
-        role_ids: [...roleIdsToKeep, psRole.id]
+        role_ids: roleIds
       };
       
       if (targetSupervisor.employee_number) {
         payload.nip = targetSupervisor.employee_number;
       }
 
-      await userService.updateUser(targetSupervisor.user_id as number | string, payload);
-      toast.success("Role berhasil ditambahkan kepada pengguna.");
+      await userService.updateUser(targetSupervisor.user_id, payload);
+      toast.success("Role Wali Kelas berhasil ditambahkan kepada pengguna.");
       
+      await fetchSupervisors();
+
       setHomeroomTeacherId(String(targetSupervisor.id));
+      setHomeroomTeacherLabel((targetSupervisor.full_name as string) || "Guru");
       setIsAssignRoleModalOpen(false);
       setSelectedUserToAssign("");
-
-      fetchMetadata();
     } catch (err: unknown) {
       console.error(err);
       toast.error("Terjadi kesalahan saat menugaskan role.");
@@ -188,9 +249,9 @@ export default function CreateClassPage() {
     }
   };
 
-  const ineligibleSupervisors = supervisors.filter((s: Record<string, unknown>) => {
-    const roles = (s.roles as string[]) || [];
-    return !roles.includes("Pembimbing Sekolah");
+  const ineligibleSupervisors = supervisors.filter((s: Supervisor) => {
+    const roles = s.roles || [];
+    return !roles.includes("Wali Kelas");
   });
 
   if (authLoading || isMajorsLoading) {
@@ -309,13 +370,13 @@ export default function CreateClassPage() {
       <Modal
         isOpen={isAssignRoleModalOpen}
         onClose={() => setIsAssignRoleModalOpen(false)}
-        title="Tugaskan Role Pembimbing Sekolah"
+        title="Tugaskan Role Wali Kelas"
         size="md"
         isSubmitting={isAssigningRole}
       >
         <div className="space-y-4">
           <p className="text-sm text-zinc-600">
-            Pilih staf pembimbing yang <strong>belum memiliki role Pembimbing Sekolah</strong> untuk diberikan akses role tersebut di sistem.
+            Pilih staf pembimbing yang <strong>belum memiliki role Wali Kelas</strong> untuk diberikan akses role tersebut di sistem.
           </p>
 
           <Select
@@ -324,15 +385,15 @@ export default function CreateClassPage() {
             onChange={(e) => setSelectedUserToAssign(e.target.value)}
             options={[
               { value: "", label: "-- Pilih Guru --" },
-              ...ineligibleSupervisors.map((s: Record<string, unknown>) => ({
+              ...ineligibleSupervisors.map((s: Supervisor) => ({
                 value: String(s.id),
-                label: `${(s.full_name as string) || ((s.user as Record<string, unknown>)?.full_name as string) || "Guru"} ${s.employee_number ? `(${s.employee_number})` : ""}`
+                label: `${s.full_name || s.user?.full_name || "Guru"} ${s.employee_number ? `(${s.employee_number})` : ""}`
               }))
             ]}
           />
 
           {ineligibleSupervisors.length === 0 && (
-            <p className="text-xs text-amber-600 mt-1">Semua guru sudah memiliki role Pembimbing Sekolah.</p>
+            <p className="text-xs text-amber-600 mt-1">Semua guru sudah memiliki role Wali Kelas.</p>
           )}
 
           <div className="flex items-center justify-end mt-6 pt-4 border-t border-zinc-100 gap-2">

@@ -18,6 +18,7 @@ import { academicService, systemService } from "@/services";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { Major, Announcement } from "@/types";
 import { toast } from "@/lib/toast";
+import { APP_CONFIG } from "@/config/appConfig";
 
 export default function EditAnnouncementPage() {
   const { user, hasRole, hasPermission, isLoading: authLoading } = useAuth();
@@ -370,19 +371,19 @@ export default function EditAnnouncementPage() {
               onChange={(e) => setPublishedAt(e.target.value)}
             />
 
-            <FileUpload
-              label="Berkas Lampiran Pendukung (Maks 5MB)"
-              accept=".jpg,.jpeg,.png,.pdf,.doc,.docx"
-              onFileChange={(file) => {
-                if (file && file.size > 5 * 1024 * 1024) {
-                  toast.error("Maksimal ukuran lampiran dokumen adalah 5MB.", "Ukuran File Terlalu Besar");
-                  return;
-                }
-                setAttachmentFile(file);
-                if (file) setExistingAttachmentPath(null);
-              }}
-              fileName={attachmentFile?.name}
-            />
+             <FileUpload
+               label={`Berkas Lampiran Pendukung (Maks ${APP_CONFIG.maxFileUploadSize / 1024 / 1024}MB)`}
+               accept=".jpg,.jpeg,.png,.pdf,.doc,.docx"
+               onFileChange={(file) => {
+                 if (file && file.size > APP_CONFIG.maxFileUploadSize) {
+                   toast.error(`Maksimal ukuran lampiran dokumen adalah ${APP_CONFIG.maxFileUploadSize / 1024 / 1024}MB.`, "Ukuran File Terlalu Besar");
+                   return;
+                 }
+                 setAttachmentFile(file);
+                 if (file) setExistingAttachmentPath(null);
+               }}
+               fileName={attachmentFile?.name}
+             />
             {existingAttachmentPath && !attachmentFile && (
               <div className="flex items-center gap-1 mt-1 text-zinc-500 font-semibold text-sm">
                 <FileText size={14} />

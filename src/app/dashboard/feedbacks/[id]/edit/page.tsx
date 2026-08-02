@@ -219,7 +219,6 @@ export default function EditSchoolFeedbackPage() {
     <PermissionGate canAccess={canUpdate}>
     <div className="space-y-6 animate-in fade-in duration-200 w-full">
 
-
       <SubpageHeader
         title={`Ubah Formulir Feedback: ${title || "..."}`}
         subtitle="Edit judul, target responden, dan butir pertanyaan evaluasi."

@@ -2,22 +2,7 @@
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { 
-  MessageSquare, 
-  Plus, 
-  Search, 
-  Send, 
-  Paperclip, 
-  FileText, 
-  Image as ImageIcon, 
-  ArrowLeft, 
-  Download, 
-  User as UserIcon, 
-  X, 
-  Loader2,
-  CheckCircle2,
-  AlertCircle
-} from "lucide-react";
+import { Send } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { chatService } from "@/services";
@@ -26,7 +11,8 @@ import { getEcho } from "@/lib/echo";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { getAccessToken } from "@/lib/authToken";
 import { getStorageUrl } from "@/lib/utils";
-import { ChatRoom, ChatMessage, ChatMember, User, Placement, PaginatedMeta, Role } from "@/types";
+import { APP_CONFIG } from "@/config/appConfig";
+import { ChatRoom, ChatMessage, User, Placement, PaginatedMeta, Role } from "@/types";
 import NewChatModal from "./_components/NewChatModal";
 import ChatSidebar from "./_components/ChatSidebar";
 import ChatWindow from "./_components/ChatWindow";
@@ -361,8 +347,8 @@ export default function ChatsPage() {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       const file = e.target.files[0];
-      if (file.size > 10 * 1024 * 1024) {
-        toast.error("Ukuran berkas maksimum adalah 10 MB.");
+      if (file.size > APP_CONFIG.maxFileUploadSize) {
+        toast.error(`Ukuran berkas maksimum adalah ${APP_CONFIG.maxFileUploadSize / 1024 / 1024} MB.`);
         return;
       }
       setSelectedFile(file);
@@ -488,7 +474,6 @@ export default function ChatsPage() {
         isSendingMessage={isSendingMessage}
         renderRoleBadge={renderRoleBadge}
       />
-
 
 
       {/* NEW CHAT / CONTACT SELECTOR MODAL (Backdrop Click Auto-Closes) */}

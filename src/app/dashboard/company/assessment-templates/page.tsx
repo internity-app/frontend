@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -8,7 +8,7 @@ import { assessmentService, companyService } from "@/services";
 
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
-import Select from "@/components/ui/Select";
+
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";

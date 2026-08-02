@@ -9,7 +9,7 @@ import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { ArrowLeft, Save, Clock, ShieldAlert } from "lucide-react";
+import { Save, Clock, ShieldAlert } from "lucide-react";
 import { CompanyBranch } from "@/types";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
@@ -52,7 +52,6 @@ export default function CreateShiftPage() {
   const [branches, setBranches] = useState<CompanyBranch[]>([]);
   const isSavingRef = useRef(false);
   const [isSaving, setIsSaving] = useState(false);
-
 
 
   const canRead = hasPermission("work-schedules:read");

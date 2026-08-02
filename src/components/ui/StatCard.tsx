@@ -9,9 +9,9 @@ interface StatCardProps {
 
 export default function StatCard({ title, value, icon: Icon, scopeNote }: StatCardProps) {
   return (
-    <div className="rounded-[8px] border border-border bg-white p-5 shadow-sm transition duration-200 hover:shadow-md">
+    <div className="rounded-lg border border-border bg-white p-5 shadow-sm transition duration-200 hover:shadow-md">
       <div className="flex items-center gap-4">
-        <div className="rounded-[4px] bg-primary/10 p-3 text-primary">
+        <div className="rounded bg-primary/10 p-3 text-primary">
           <Icon size={22} />
         </div>
         <div className="space-y-1">

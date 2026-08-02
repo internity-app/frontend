@@ -12,7 +12,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { userService, academicService, companyService } from "@/services";
 import { toast } from "@/lib/toast";
 import { User, Role, ClassModel, Major, Company, CompanyBranch, Student } from "@/types";
-import { Edit, RefreshCw, Save, Camera, User as UserIcon } from "lucide-react";
+import { Edit, RefreshCw, Save } from "lucide-react";
 import Checkbox from "@/components/ui/Checkbox";
 import Textarea from "@/components/ui/Textarea";
 
@@ -100,14 +100,8 @@ export default function EditUserPage() {
       try {
         setIsMetadataLoading(true);
 
-        let rolesList: Role[] = [];
-        try {
-          const rolesRes = await userService.getAssignableRoles();
-          rolesList = (rolesRes.data as any)?.data || rolesRes.data || [];
-        } catch {
-          const rolesRes = await userService.getRoles();
-          rolesList = (rolesRes.data as any)?.data || rolesRes.data || [];
-        }
+        const rolesRes = await userService.getAssignableRoles();
+        const rolesList = (rolesRes.data as any)?.data || rolesRes.data || [];
 
         const [userRes, classesRes, companiesRes, majorsRes] = await Promise.all([
           userService.getUserById(userId),

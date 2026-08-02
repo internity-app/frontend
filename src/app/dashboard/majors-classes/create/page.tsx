@@ -81,23 +81,27 @@ export default function CreateMajorPage() {
   }, [fetchSupervisors]);
 
   const fetchKaprogOptions = useCallback(async (query: string) => {
-    if (!kaprogRoleId) return [];
     try {
+      const rList = rolesList.length > 0 ? rolesList : ((await userService.getRoles()).data?.data || []) as Role[];
+      const targetRole = rList.find(r => r.name === "Kaprog/Kaprodi" || r.name === "Kaprog" || r.name.toLowerCase().includes("kaprog"));
+      if (!targetRole?.id) return [];
+
       const [usersRes, supervisorsRes] = await Promise.all([
-        userService.getUsers({ role_id: kaprogRoleId, search: query }),
+        userService.getUsers({ role_id: targetRole.id, search: query, per_page: 20 }),
         academicService.getSupervisors()
       ]);
-      const usersList = (usersRes.data?.data || []) as User[];
-      const supervisorsList = (supervisorsRes.data?.data || []) as Supervisor[];
+
+      const usersList = (usersRes.data?.data || usersRes.data || []) as User[];
+      const supervisorsList = (supervisorsRes.data?.data || supervisorsRes.data || []) as Record<string, unknown>[];
 
       return usersList
         .map((u: User) => {
-          const s = supervisorsList.find((x: Supervisor) => x.user_id === u.id);
+          const s = supervisorsList.find((x) => Number(x.user_id) === u.id);
           if (!s) return null;
           return {
             value: String(s.id),
             label: u.full_name,
-            sublabel: `NIP: ${s.employee_number || "-"}`
+            sublabel: `NIP: ${(s.employee_number as string) || "-"}`
           };
         })
         .filter(Boolean) as { value: string; label: string; sublabel: string }[];
@@ -105,7 +109,7 @@ export default function CreateMajorPage() {
       console.error("Gagal memuat opsi Kaprog:", err);
       return [];
     }
-  }, [kaprogRoleId]);
+  }, [rolesList]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -214,7 +218,7 @@ export default function CreateMajorPage() {
           icon={BookOpen}
         />
 
-        <div className="bg-white border border-border rounded-[8px] p-6 shadow-sm">
+        <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
           <form onSubmit={handleSubmit} className="space-y-5">
             <Input
               label="Kode Jurusan *"

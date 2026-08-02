@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { Menu, User, ChevronDown, Settings, LogOut, ChevronRight, Megaphone, MessageSquare, ArrowRight } from "lucide-react";
@@ -192,10 +192,10 @@ export default function Header({ onMenuToggle, title }: HeaderProps) {
                     </div>
                     <div>
                       <h4 className="font-bold text-zinc-950 text-sm">Konsultasi Chat</h4>
-                      <p className="text-[11px] text-zinc-500">Pusat komunikasi & bimbingan PKL</p>
+                      <p className="text-xs text-zinc-500">Pusat komunikasi & bimbingan PKL</p>
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1 text-[10px] md:text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
+                  <span className="inline-flex items-center gap-1 text-xs md:text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Aktif
                   </span>
                 </div>
@@ -204,9 +204,9 @@ export default function Header({ onMenuToggle, title }: HeaderProps) {
                   <div className="p-3 rounded-lg border border-zinc-100 bg-zinc-50/70 space-y-1.5">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-zinc-900">Bimbingan Online</span>
-                      <span className="text-[10px] font-medium text-zinc-400">Siap Digunakan</span>
+                      <span className="text-xs font-medium text-zinc-400">Siap Digunakan</span>
                     </div>
-                    <p className="text-[11px] md:text-xs text-zinc-600 leading-relaxed">
+                    <p className="text-xs md:text-xs text-zinc-600 leading-relaxed">
                       Lakukan diskusi interaktif dengan pembimbing sekolah maupun instansi perusahaan melalui fitur konsultasi chat secara praktis.
                     </p>
                   </div>
@@ -260,10 +260,10 @@ export default function Header({ onMenuToggle, title }: HeaderProps) {
                     </div>
                     <div>
                       <h4 className="font-bold text-zinc-950 text-sm">Pengumuman & Lowongan</h4>
-                      <p className="text-[11px] text-zinc-500">Informasi terbaru seputar PKL</p>
+                      <p className="text-xs text-zinc-500">Informasi terbaru seputar PKL</p>
                     </div>
                   </div>
-                  <span className="text-[10px] md:text-[11px] font-bold text-zinc-500 bg-zinc-100 px-2 py-0.5 rounded-full">
+                  <span className="text-xs md:text-xs font-bold text-zinc-500 bg-zinc-100 px-2 py-0.5 rounded-full">
                     Terbaru
                   </span>
                 </div>
@@ -286,14 +286,14 @@ export default function Header({ onMenuToggle, title }: HeaderProps) {
                         className="block p-2.5 rounded-lg border border-zinc-100 hover:border-zinc-200 hover:bg-zinc-50/80 transition space-y-1 group cursor-pointer"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${
+                          <span className={`text-xs font-bold px-2 py-0.5 rounded ${
                             item.type === "Lowongan" 
                               ? "bg-blue-50 text-blue-700 border border-blue-200/60" 
                               : "bg-amber-50 text-amber-700 border border-amber-200/60"
                           }`}>
                             {item.type || "Pengumuman"}
                           </span>
-                          <span className="text-[10px] font-mono text-zinc-400">
+                          <span className="text-xs font-mono text-zinc-400">
                             {item.created_at ? new Date(item.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short" }) : ""}
                           </span>
                         </div>
@@ -301,7 +301,7 @@ export default function Header({ onMenuToggle, title }: HeaderProps) {
                           {item.title}
                         </h5>
                         {item.content && (
-                          <p className="text-[11px] text-zinc-500 line-clamp-2 leading-tight">
+                          <p className="text-xs text-zinc-500 line-clamp-2 leading-tight">
                             {item.content.replace(/<[^>]*>?/gm, '')}
                           </p>
                         )}
@@ -344,7 +344,7 @@ export default function Header({ onMenuToggle, title }: HeaderProps) {
             <p className="text-sm font-bold text-zinc-900 leading-tight">
               {user?.full_name || "Pengguna"}
             </p>
-            <p className="text-[12px] text-zinc-500 mt-0.5">
+            <p className="text-xs text-zinc-500 mt-0.5">
               {roleName}
             </p>
           </div>

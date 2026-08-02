@@ -1,4 +1,4 @@
-import React from "react";
+
 import Image from "next/image";
 import Modal from "@/components/ui/Modal";
 import Badge from "@/components/ui/Badge";

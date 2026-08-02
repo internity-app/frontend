@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -13,7 +13,7 @@ import StatCard from "@/components/ui/StatCard";
 import { TablePagination } from "@/components/ui/Table";
 import AlertModal from "@/components/ui/AlertModal";
 import { toast } from "@/lib/toast";
-import Badge from "@/components/ui/Badge";
+
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { FeedbacksTableComponent } from "./_components/FeedbacksTableComponent";
@@ -22,12 +22,7 @@ import { Feedback, PaginatedMeta } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination } from "@/hooks";
 
-import { 
-  Plus, 
-  FileText, 
-  CheckCircle2, 
-  Users,
-} from "lucide-react";
+import { Plus, FileText, CheckCircle2, Users } from "lucide-react";
 
 export default function SchoolFeedbacksPage() {
   const { user, isLoading: authLoading, hasPermission, hasRole } = useAuth();
@@ -39,7 +34,6 @@ export default function SchoolFeedbacksPage() {
     setHeaderTitle("Feedback Evaluasi");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
-
 
   // Otorisasi & Role Checks
   const canRead = hasPermission("feedbacks:read");
@@ -116,7 +110,6 @@ export default function SchoolFeedbacksPage() {
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6">
-
 
         <AlertModal
           isOpen={alertConfig.isOpen}

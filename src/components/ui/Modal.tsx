@@ -61,14 +61,14 @@ export default function Modal({
       ></div>
 
       {/* Modal Dialog Card */}
-      <div className={`relative z-10 w-full overflow-hidden rounded-[8px] border border-border bg-white p-6 shadow-lg transition-all animate-in zoom-in-95 duration-200 ${sizeClasses[size]} ${className}`}>
+      <div className={`relative z-10 w-full overflow-hidden rounded-lg border border-border bg-white p-6 shadow-lg transition-all animate-in zoom-in-95 duration-200 ${sizeClasses[size]} ${className}`}>
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-border pb-4">
           <h3 className="text-lg md:text-xl font-bold text-navy tracking-tight">{title}</h3>
           <button 
             onClick={() => !isSubmitting && onClose()}
             disabled={isSubmitting}
-            className="rounded-[6px] p-1.5 text-text-muted hover:bg-bg hover:text-navy transition cursor-pointer disabled:opacity-50"
+            className="rounded-md p-1.5 text-text-muted hover:bg-bg hover:text-navy transition cursor-pointer disabled:opacity-50"
           >
             <X size={18} />
           </button>

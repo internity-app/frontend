@@ -56,7 +56,6 @@ export default function EditShiftPage() {
   const [isSaving, setIsSaving] = useState(false);
 
 
-
   const canRead = hasPermission("work-schedules:read");
   const canCreate = hasPermission("work-schedules:create");
   const canUpdate = hasPermission("work-schedules:update");
@@ -121,7 +120,6 @@ export default function EditShiftPage() {
     fetchBranchesAndDetail();
     return () => { isMounted = false; };
   }, [shiftId, companyId, authLoading]);
-
 
 
   const handleDayChange = (dayKey: string, checked: boolean) => {
@@ -395,5 +393,4 @@ export default function EditShiftPage() {
     </PermissionGate>
   );
 }
-
 

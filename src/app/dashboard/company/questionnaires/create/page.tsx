@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState, useMemo, useEffect, useCallback } from "react";
+import React, { useRef, useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -13,17 +13,9 @@ import AsyncSelect from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { toast } from "@/lib/toast";
 import { Company } from "@/types";
+import { QUESTION_TYPE_OPTIONS } from "@/constants";
 
-import { 
-  HelpCircle, 
-  Plus, 
-  Trash2, 
-  Save, 
-  ArrowLeft, 
-  ListPlus, 
-  CheckSquare, 
-  FileText
-} from "lucide-react";
+import { HelpCircle, Plus, Trash2, Save, ListPlus, CheckSquare, FileText } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 interface QuestionInput {
@@ -189,7 +181,6 @@ export default function CreateCompanyQuestionnairePage() {
     <PermissionGate canAccess={canCreate} redirectTo="/dashboard/company/questionnaires">
     <div className="w-full space-y-6">
 
-
       <SubpageHeader
         title="Tambah Kuesioner Perusahaan"
         subtitle="Buat formulir kuesioner kustom untuk pemantauan rutin siswa magang di instansi perusahaan."
@@ -301,11 +292,7 @@ export default function CreateCompanyQuestionnairePage() {
                       label="Tipe Jawaban"
                       value={q.type}
                       onChange={(e) => handleQuestionChange(qIdx, "type", e.target.value as QuestionInput["type"])}
-                      options={[
-                        { value: "Essay", label: "Isian Bebas (Essay)" },
-                        { value: "Options", label: "Pilihan Ganda (Options)" },
-                        { value: "Scale", label: "Skala Penilaian (1 - 5)" }
-                      ]}
+                      options={QUESTION_TYPE_OPTIONS}
                     />
                   </div>
                 </div>

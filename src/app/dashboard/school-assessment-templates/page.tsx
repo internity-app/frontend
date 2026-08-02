@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -19,18 +19,7 @@ import { Major, AssessmentTemplate, PaginatedMeta } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination } from "@/hooks";
 
-import { 
-  Plus, 
-  Trash2, 
-  Edit2, 
-  Layers, 
-  BookOpen, 
-  Percent, 
-  AlertCircle,
-  GraduationCap,
-  CheckCircle2,
-  RefreshCw
-} from "lucide-react";
+import { Plus, Layers, BookOpen, GraduationCap } from "lucide-react";
 
 export default function SchoolAssessmentTemplatesPage() {
   const pathname = usePathname();
@@ -49,7 +38,6 @@ export default function SchoolAssessmentTemplatesPage() {
   const { currentPage: page, perPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination();
   const [search, setSearch] = useState("");
   const [selectedMajorFilter, setSelectedMajorFilter] = useState("");
-
 
   const [alertConfig, setAlertConfig] = useState<{
     isOpen: boolean;

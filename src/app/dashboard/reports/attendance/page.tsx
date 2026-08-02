@@ -1,20 +1,14 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { 
-  ClipboardList, 
-  RefreshCw,
-  Info,
-  Download,
-  Loader2,
-} from "lucide-react";
+import { ClipboardList, RefreshCw, Info, Download, Loader2 } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import { Major, ClassModel, Company, PaginatedMeta } from "@/types";
 import { useDebounce } from "@/hooks/useDebounce";
 import { usePagination } from "@/hooks";
-import { toast } from "@/lib/toast";
+
 import Button from "@/components/ui/Button";
 import { TablePagination, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Input from "@/components/ui/Input";

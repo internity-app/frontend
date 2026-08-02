@@ -12,7 +12,7 @@ import Badge from "@/components/ui/Badge";
 import AlertModal from "@/components/ui/AlertModal";
 import { useAlertModal } from "@/hooks/useAlertModal";
 import { TablePagination } from "@/components/ui/Table";
-import { Loader2, Award, FileText, FileCheck2, PenTool, Trash2, AlertCircle, Plus } from "lucide-react";
+import { Loader2, Award, FileText, PenTool, Trash2, AlertCircle, Plus } from "lucide-react";
 import { getStorageUrl } from "@/lib/utils";
 import { toast } from "@/lib/toast";
 import PageHeader from "@/components/ui/PageHeader";
@@ -315,72 +315,101 @@ export default function SertifikatPage() {
           <h2 className="text-base md:text-lg font-bold text-zinc-950 border-b border-zinc-100 pb-2 flex items-center gap-2">
             <FileText size={20} className="text-zinc-700" />
             Tinjauan & Detail Sertifikat
-          </h2>
-
-          {selectedCert ? (
+          </h2>          {selectedCert ? (
             (() => {
               const info = getPlacementInfo(selectedCert);
               return (
                 <div className="space-y-6">
-                  <div className="space-y-4">
-                    <div className="flex justify-between items-start gap-4">
-                      <div>
-                        <h3 className="text-sm md:text-base font-bold text-zinc-950">{info.studentName}</h3>
-                        <p className="text-xs md:text-sm text-zinc-500">NIS: {info.studentNumber}</p>
-                      </div>
-                      <Badge variant={selectedCert.status === "Active" ? "success" : "warning"}>
-                        {selectedCert.status === "Active" ? "Telah Ditandatangani" : "Draf"}
-                      </Badge>
+                  {/* Digital Certificate Preview Card */}
+                  <div className="relative overflow-hidden rounded-2xl border border-zinc-200 bg-linear-to-b from-zinc-50 to-white p-5 shadow-sm">
+                    {/* Watermark loop motif background */}
+                    <div className="absolute top-0 right-0 w-24 h-24 text-zinc-100 opacity-20 pointer-events-none select-none">
+                      <Award size={96} />
                     </div>
+                    
+                    <div className="text-center space-y-4 relative z-10">
+                      <div className="mx-auto w-12 h-12 bg-primary/10 text-primary flex items-center justify-center rounded-full">
+                        <Award className="h-6 w-6 text-[#0F8389]" />
+                      </div>
+                      
+                      <div className="space-y-1">
+                        <span className="text-[10px] uppercase font-bold tracking-widest text-[#0F8389]">Sertifikat Digital PKL</span>
+                        <h4 className="text-base font-bold text-zinc-950 tracking-tight">{info.studentName}</h4>
+                        <p className="text-xs font-mono text-zinc-500">{info.studentNumber}</p>
+                      </div>
 
-                    <div className="space-y-2 text-sm md:text-base">
-                      <div className="flex justify-between py-1.5 border-b border-zinc-100">
-                        <span className="text-zinc-500">Nomor Sertifikat</span>
-                        <span className="font-semibold text-zinc-950">{selectedCert.certificate_number}</span>
-                      </div>
-                      <div className="flex justify-between py-1.5 border-b border-zinc-100">
-                        <span className="text-zinc-500">Tanggal Rilis</span>
-                        <span className="font-semibold text-zinc-950">{selectedCert.issue_date}</span>
-                      </div>
-                      <div className="flex justify-between py-1.5 border-b border-zinc-100">
-                        <span className="text-zinc-500">Instansi Penempatan</span>
-                        <span className="font-semibold text-zinc-950">{info.companyName || "Wirausaha Mandiri"}</span>
-                      </div>
-                      <div className="flex justify-between py-1.5 border-b border-zinc-100">
-                        <span className="text-zinc-500">Nilai Akhir Gabungan</span>
-                        <span className="font-bold text-zinc-950">{selectedCert.final_score ? Number(selectedCert.final_score).toFixed(2) : "-"}</span>
-                      </div>
-                      <div className="flex justify-between py-1.5 border-b border-zinc-100">
-                        <span className="text-zinc-500">Predikat Kelulusan</span>
-                        <span className="font-bold text-emerald-700">{selectedCert.predicate || "-"}</span>
+                      <div className="py-3 px-4 bg-white/80 border border-zinc-100 rounded-xl inline-block shadow-xs">
+                        <p className="text-[10px] text-zinc-500 uppercase tracking-wider font-semibold">Nilai Akhir Gabungan</p>
+                        <p className="text-2xl font-bold font-mono text-zinc-950 mt-0.5">
+                          {selectedCert.final_score ? Number(selectedCert.final_score).toFixed(2) : "-"}
+                        </p>
+                        <span className="inline-block mt-1 text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-100">
+                          {selectedCert.predicate || "-"}
+                        </span>
                       </div>
                     </div>
                   </div>
 
+                  {/* Details List */}
+                  <div className="bg-zinc-50/50 rounded-xl border border-zinc-200/60 p-4 space-y-3.5">
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="text-zinc-500 font-medium">Nomor Sertifikat</span>
+                      <span className="font-semibold font-mono text-zinc-900">{selectedCert.certificate_number || "-"}</span>
+                    </div>
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="text-zinc-500 font-medium">Tanggal Rilis</span>
+                      <span className="font-semibold text-zinc-900">{selectedCert.issue_date || "-"}</span>
+                    </div>
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="text-zinc-500 font-medium">Instansi Penempatan</span>
+                      <span className="font-semibold text-zinc-900 truncate max-w-[160px]" title={info.companyName}>
+                        {info.companyName || "Wirausaha Mandiri"}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="text-zinc-500 font-medium">Status Validasi</span>
+                      <Badge variant={selectedCert.status === "Active" ? "success" : "warning"}>
+                        {selectedCert.status === "Active" ? "Telah Ditandatangani" : "Draf"}
+                      </Badge>
+                    </div>
+                  </div>
+
+                  {/* Actions */}
                   <div className="space-y-2.5 pt-2">
                     {selectedCert.status === "Draft" && (
                       <PermissionGate canAccess={canUpdate}>
-                        <Button variant="solid" className="w-full justify-center" disabled={isSignPending} isLoading={isSignPending}
-                          onClick={() => handleSignCertificate(selectedCert.id)}>
-                          <PenTool size={18} /> Tandatangani Sertifikat
+                        <Button 
+                          variant="solid" 
+                          className="w-full justify-center bg-[#0F8389] hover:bg-[#0c6b70] shadow-sm font-bold text-sm" 
+                          disabled={isSignPending} 
+                          isLoading={isSignPending}
+                          onClick={() => handleSignCertificate(selectedCert.id)}
+                        >
+                          <PenTool className="mr-2 h-4 w-4" /> Tandatangani Sertifikat (E-Sign)
                         </Button>
                       </PermissionGate>
                     )}
 
                     {(selectedCert.pdf_path || selectedCert.file) && (
-                      <Button variant="solid" className="w-full justify-center bg-emerald-700 hover:bg-emerald-600"
+                      <Button 
+                        variant="outline" 
+                        className="w-full justify-center border-zinc-200 text-[#0C49C9] hover:bg-[#F3F6F7] font-semibold text-sm"
                         onClick={() => {
                           const fileUrl = selectedCert.pdf_path ?? (typeof selectedCert.file === "string" ? selectedCert.file : (selectedCert.file as unknown as Record<string, unknown>)?.file_url ?? (selectedCert.file as unknown as Record<string, unknown>)?.file_path ?? "");
                           if (fileUrl) window.open(getStorageUrl(String(fileUrl)), "_blank");
-                        }}>
-                        <FileText size={18} /> Lihat Dokumen PDF
+                        }}
+                      >
+                        <FileText className="mr-2 h-4 w-4" /> Lihat Dokumen PDF
                       </Button>
                     )}
 
                     <PermissionGate canAccess={canDelete}>
-                      <Button variant="danger" className="w-full justify-center" onClick={() => handleDeleteCertificate(selectedCert.id)}>
-                        <Trash2 size={16} /> Hapus / Revoke Sertifikat
-                      </Button>
+                      <button 
+                        className="w-full text-xs font-semibold text-danger hover:underline pt-2 text-center flex items-center justify-center gap-1 transition cursor-pointer" 
+                        onClick={() => handleDeleteCertificate(selectedCert.id)}
+                      >
+                        <Trash2 size={13} /> Hapus / Batalkan Sertifikat
+                      </button>
                     </PermissionGate>
                   </div>
                 </div>

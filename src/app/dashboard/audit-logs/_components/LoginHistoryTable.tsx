@@ -1,16 +1,7 @@
 "use client";
 
-import React from "react";
 import { Info, RefreshCw, Eye, CheckCircle, Clock } from "lucide-react";
-import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell,
-  TablePagination,
-} from "@/components/ui/Table";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -39,7 +30,7 @@ export default function LoginHistoryTable({
   return (
     <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative animate-in fade-in duration-200">
       {isLoading && (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[1px] transition-all">
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-sm transition-all">
           <RefreshCw size={24} className="text-zinc-500 animate-spin" />
         </div>
       )}

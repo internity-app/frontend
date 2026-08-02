@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { systemService } from "@/services";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -14,15 +14,7 @@ import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
 import StatCard from "@/components/ui/StatCard";
 import Button from "@/components/ui/Button";
-import { 
-  ClipboardList, 
-  RefreshCw, 
-  Server,
-  UserCheck,
-  Activity,
-  History,
-  Shield
-} from "lucide-react";
+import { ClipboardList, RefreshCw, Server, UserCheck, Activity, History, Shield } from "lucide-react";
 import AuditLogDetailModal from "./_components/AuditLogDetailModal";
 import LoginHistoryDetailModal from "./_components/LoginHistoryDetailModal";
 import AuditLogTable from "./_components/AuditLogTable";
@@ -141,7 +133,6 @@ export default function AuditLogsPage() {
 
   const loginHistories = loginQueryResult?.data || [];
   const loginPagination = loginQueryResult?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: perPage, from: 0, to: 0 };
-
 
   const getActionBadgeClass = (action: string) => {
     const act = action.toLowerCase();

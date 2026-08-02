@@ -3,30 +3,16 @@
 import React, { useEffect, useMemo, useState, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import { Student, Attendance, InternshipPlacement } from "@/types";
-import { DEFAULT_PAGE_SIZE, ATTENDANCE_STATUS_VARIANTS } from "@/constants";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 import PageHeader from "@/components/ui/PageHeader";
 import { toast } from "@/lib/toast";
 import SearchInput from "@/components/ui/SearchInput";
-import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Badge from "@/components/ui/Badge";
-import { 
-  Table, 
-  TableHeader, 
-  TableBody, 
-  TableRow, 
-  TableHead, 
-  TableCell, 
-  TablePagination 
-} from "@/components/ui/Table";
-import { UserCheck, 
-  AlertTriangle, 
-  Info,
-  RefreshCw,
-  Plus, ShieldAlert } from "lucide-react";
+import { TablePagination } from "@/components/ui/Table";
+import { UserCheck, RefreshCw } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 // Sub-components & Hooks imports
@@ -45,11 +31,8 @@ interface MergedAttendanceItem {
 }
 
 export default function ValidateAttendancePage() {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
   const { hasRole, hasPermission, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
-  const router = useRouter();
 
   // Custom State Hook
   const {
@@ -91,14 +74,17 @@ export default function ValidateAttendancePage() {
   const [isAttendanceLoading, setIsAttendanceLoading] = useState(true);
   const [isAllocationsLoading, setIsAllocationsLoading] = useState(true);
 
-  // 1. Fetch Allocations (Active Students)
+  const { user, hasRoleType } = useAuth();
+  const isSchoolUser = user?.profile?.type === "Guru" || hasRoleType("school");
+
+  // 1. Fetch Allocations / Active Placements
   const fetchAllocations = async () => {
     if (authLoading) return;
     try {
       setIsAllocationsLoading(true);
-      const res = await placementService.getAllocations({
-        status: "Active", per_page: DEFAULT_PAGE_SIZE
-      });
+      const res = isSchoolUser
+        ? await placementService.getPlacements({ status: "Active", per_page: DEFAULT_PAGE_SIZE })
+        : await placementService.getAllocations({ status: "Active", per_page: DEFAULT_PAGE_SIZE });
       setAllocations(res.data?.data || []);
     } catch (err) {
       console.error(err);
@@ -109,7 +95,7 @@ export default function ValidateAttendancePage() {
 
   useEffect(() => {
     fetchAllocations();
-  }, [authLoading]);
+  }, [authLoading, isSchoolUser]);
 
   // 2. Fetch Attendances for selected date & yesterday date
   const fetchAttendances = async () => {
@@ -382,7 +368,6 @@ export default function ValidateAttendancePage() {
     <PermissionGate canAccess={canRead}>
     <div className="space-y-6 w-full animate-in fade-in duration-200">
 
-
       <PageHeader
         title="Validasi Presensi & Lembur Siswa"
         subtitle="Tinjau absensi harian, verifikasi WFH/lapangan, dan setujui lembur siswa cabang secara langsung."
@@ -417,7 +402,7 @@ export default function ValidateAttendancePage() {
       {/* Attendance List Table */}
       <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
         {showLoading && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[1px] transition-all">
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-sm transition-all">
             <RefreshCw size={24} className="text-zinc-500 animate-spin" />
           </div>
         )}

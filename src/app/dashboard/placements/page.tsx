@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { placementService, academicService, companyService } from "@/services";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -13,7 +13,7 @@ import AsyncSelect from "@/components/ui/AsyncSelect";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
-import Badge from "@/components/ui/Badge";
+
 import { toast } from "@/lib/toast";
 import PlacementDetailModal from "./_components/PlacementDetailModal";
 import { PlacementsTableComponent } from "./_components/PlacementsTableComponent";
@@ -21,27 +21,8 @@ import { InternshipPlacement, Company, InternshipPeriod, PaginatedMeta } from "@
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState } from "@/hooks";
 import { handleAsyncExport } from "@/lib/export";
-import { 
-  Table, 
-  TableHeader, 
-  TableBody, 
-  TableRow, 
-  TableHead, 
-  TableCell,
-  TablePagination
-} from "@/components/ui/Table";
-import { 
-  MapPin, 
-  PlusCircle, 
-  RefreshCw, 
-  Edit2, 
-  Trash2, 
-  Info,
-  Eye,
-  Download,
-  Loader2,
-  CheckCircle2
-} from "lucide-react";
+import { TablePagination } from "@/components/ui/Table";
+import { MapPin, PlusCircle, RefreshCw, Download, Loader2, CheckCircle2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function PlacementsPage() {
@@ -408,7 +389,7 @@ export default function PlacementsPage() {
       {/* Tabel Data */}
       <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
         {isPlacementsLoading && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[1px] transition-all">
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-sm transition-all">
             <RefreshCw size={24} className="text-zinc-500 animate-spin" />
           </div>
         )}

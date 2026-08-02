@@ -17,7 +17,7 @@ import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 import Badge from "@/components/ui/Badge";
 
-import {  Building2,  PlusCircle,  Globe,  Users2, BookmarkCheck } from "lucide-react";
+import { Building2, PlusCircle, Globe, Users2, BookmarkCheck } from "lucide-react";
 import { CompaniesTableComponent } from "./_components/CompaniesTableComponent";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { companyService } from "@/services";

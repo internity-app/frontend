@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { getErrorMessage } from "@/lib/utils";
 import { academicService } from "@/services";
 import { useAuth } from "@/context/AuthContext";
@@ -217,7 +217,6 @@ export default function MajorClassPage() {
     setIsDetailModalOpen(true);
   };
 
-
   const isDeletingMajorRef = useRef(false);
   const isDeletingClassRef = useRef(false);
 
@@ -286,7 +285,6 @@ export default function MajorClassPage() {
   const selectedMajor = allMajors.find((m: Major) => m.id === selectedMajorId);
 
 
-
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
     <div className="space-y-6 animate-in fade-in duration-200">
@@ -320,7 +318,6 @@ export default function MajorClassPage() {
           icon={GraduationCap}
         />
       </div>
-
 
 
       {/* ========================================================
@@ -450,7 +447,6 @@ export default function MajorClassPage() {
         onClose={() => setIsDetailModalOpen(false)}
         detailMajor={detailMajor}
       />
-
 
     </div>
     </PermissionGate>

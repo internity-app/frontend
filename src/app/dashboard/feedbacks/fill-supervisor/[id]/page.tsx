@@ -30,7 +30,6 @@ export default function FillSupervisorFeedbackDetailPage() {
   const canAccess = hasPermission("feedbacks:read") || hasRoleType("school");
 
 
-
   const [activeFeedback, setActiveFeedback] = useState<Feedback | null>(null);
   const [isLoadingFeedback, setIsLoadingFeedback] = useState(true);
 
@@ -163,7 +162,6 @@ export default function FillSupervisorFeedbackDetailPage() {
   return (
     <PermissionGate canAccess={canAccess}>
     <div className="space-y-6 animate-in fade-in duration-200 w-full">
-
 
       <SubpageHeader
         title={activeFeedback.title}

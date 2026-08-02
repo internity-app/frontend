@@ -141,7 +141,7 @@ export function TablePagination({
             <select
               value={per_page}
               onChange={(e) => onPerPageChange(Number(e.target.value))}
-              className="h-8 rounded-[4px] border border-border bg-white px-2 py-0 text-xs font-medium text-navy focus:outline-none focus:ring-1 focus:ring-blue cursor-pointer"
+              className="h-8 rounded-md border border-border bg-white px-2 py-0 text-xs font-medium text-navy focus:outline-none focus:ring-1 focus:ring-blue cursor-pointer"
             >
               <option value={10}>10</option>
               <option value={25}>25</option>

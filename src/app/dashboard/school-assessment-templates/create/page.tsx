@@ -15,14 +15,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { academicService, assessmentService } from "@/services";
 import { Major } from "@/types";
 
-import { 
-  Save, 
-  Plus, 
-  Trash2, 
-  BookOpen, 
-  Layers,
-  RefreshCw
-} from "lucide-react";
+import { Save, Plus, Trash2, BookOpen, Layers } from "lucide-react";
 
 export default function CreateSchoolAssessmentTemplatePage() {
   const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
@@ -37,7 +30,6 @@ export default function CreateSchoolAssessmentTemplatePage() {
     { aspect: "Presentasi & Penguasaan Materi", weight: 40 },
     { aspect: "Tanya Jawab & Respon Ujian", weight: 30 }
   ]);
-
 
 
   
@@ -295,7 +287,6 @@ export default function CreateSchoolAssessmentTemplatePage() {
           </Button>
         </div>
       </form>
-
 
 
           </div>

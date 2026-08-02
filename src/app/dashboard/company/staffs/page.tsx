@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
-import SubpageHeader from "@/components/ui/SubpageHeader";
-import { Users, Plus, ShieldAlert } from "lucide-react";
+import PageHeader from "@/components/ui/PageHeader";
+import { Users, Plus, ShieldAlert, ArrowLeft } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { TablePagination } from "@/components/ui/Table";
@@ -55,7 +55,7 @@ export default function StaffListPage() {
 
   // Sync title
   useEffect(() => {
-    setHeaderTitle("Kelola Perusahaan > Staf Pembimbing");
+    setHeaderTitle("Staf Pembimbing");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
@@ -154,23 +154,36 @@ export default function StaffListPage() {
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 w-full animate-in fade-in duration-200">
-        <SubpageHeader
-          title="Kelola Staf Pembimbing Perusahaan"
-          subtitle="Kelola akun dan penugasan staf pembimbing perusahaan mitra."
-          backUrl="/dashboard/companies"
+        {isSchoolManagement && (
+          <div className="flex items-center gap-2 mb-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => router.push("/dashboard/companies")}
+              className="flex items-center gap-1.5"
+            >
+              <ArrowLeft size={14} />
+              Kembali ke Daftar Perusahaan
+            </Button>
+          </div>
+        )}
+
+        <PageHeader
+          title="Staf Pembimbing"
+          subtitle="Kelola data akun dan penugasan staf pembimbing perusahaan mitra."
           icon={Users}
           action={
             <PermissionGate canAccess={canCreate}>
               <Button
                 variant="solid"
-                size="sm"
+                size="md"
                 onClick={() => {
                   const targetUrl = effectiveCompanyId
                     ? `/dashboard/company/staffs/create?company_id=${effectiveCompanyId}`
                     : `/dashboard/company/staffs/create`;
                   router.push(targetUrl);
                 }}
-                className="flex items-center gap-1.5 cursor-pointer shadow-sm"
+                className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
               >
                 <Plus size={14} />
                 Tambah Staf

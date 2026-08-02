@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import Button from "@/components/ui/Button";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 

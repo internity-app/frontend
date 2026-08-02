@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
@@ -17,40 +16,15 @@ import { PaginatedMeta, DailyReport } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState } from "@/hooks";
 import SearchInput from "@/components/ui/SearchInput";
-import { 
-  Table, 
-  TableHeader, 
-  TableBody, 
-  TableRow, 
-  TableHead, 
-  TableCell, 
-  TablePagination 
-} from "@/components/ui/Table";
-import { ClipboardCheck, 
-  Clock, 
-  CheckCircle2, 
-  XCircle, 
-  AlertTriangle, 
-  Calendar,
-  Search,
-  Filter,
-  User,
-  Info,
-  RefreshCw,
-  Edit,
-  Eye,
-  FileText,
-  X, ShieldAlert } from "lucide-react";
+import { TablePagination } from "@/components/ui/Table";
+import { ClipboardCheck, RefreshCw } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Modal from "@/components/ui/Modal";
 
 export default function ValidateJournalPage() {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
   const { hasRole, hasPermission, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
-  const router = useRouter();
 
   // Filters State using custom usePagination hook
   const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().split("T")[0]);
@@ -220,7 +194,7 @@ export default function ValidateJournalPage() {
       {/* Journal Table */}
       <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
         {isReportLoading && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[1px] transition-all">
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-sm transition-all">
             <RefreshCw size={24} className="text-zinc-500 animate-spin" />
           </div>
         )}

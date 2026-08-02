@@ -9,8 +9,9 @@ import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { Building2, Save, X } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
+import CreateCompanyAdminModal from "../../_components/CreateCompanyAdminModal";
+import { Building2, Save, X, Plus } from "lucide-react";
 import { Company } from "@/types";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
@@ -32,6 +33,9 @@ export default function EditCompanyPage() {
   const [partnershipStatus, setPartnershipStatus] = useState("Active");
   const [adminSupervisorId, setAdminSupervisorId] = useState<string>("");
   const [supervisors, setSupervisors] = useState<Record<string, unknown>[]>([]);
+
+  // Create Admin Modal state
+  const [isCreateAdminModalOpen, setIsCreateAdminModalOpen] = useState(false);
 
   const [isDetailLoading, setIsDetailLoading] = useState(true);
   const [isError, setIsError] = useState(false);
@@ -240,9 +244,21 @@ export default function EditCompanyPage() {
                 </div>
 
                 <div className="space-y-1.5 sm:col-span-2">
-                  <label className="text-sm font-bold text-zinc-950">
-                    Penanggung Jawab / Admin Utama Perusahaan (Opsional)
-                  </label>
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="text-sm font-bold text-zinc-950">
+                      Penanggung Jawab / Admin Utama Perusahaan
+                    </label>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setIsCreateAdminModalOpen(true)}
+                      className="gap-1.5 text-xs text-primary border-primary/30 hover:bg-primary/5"
+                    >
+                      <Plus size={14} />
+                      Buat Akun Admin Perusahaan
+                    </Button>
+                  </div>
                   <Select
                     value={adminSupervisorId}
                     onChange={(e) => setAdminSupervisorId(e.target.value)}
@@ -254,7 +270,6 @@ export default function EditCompanyPage() {
                           const roleObj = (s.role as Record<string, unknown> | undefined) || (userObj?.role as Record<string, unknown> | undefined);
                           const roleName = (roleObj?.name as string) || (s.role_name as string) || "";
                           const pos = (s.position as string) || "";
-                          // Strict filter: Role 'Admin Perusahaan' or position contains Admin
                           return roleName === "Admin Perusahaan" || roleName.toLowerCase().includes("admin") || pos.toLowerCase().includes("admin");
                         })
                         .map((s) => ({
@@ -311,6 +326,25 @@ export default function EditCompanyPage() {
             </div>
           </form>
         </div>
+
+        {/* Modal Buat Akun Admin Perusahaan Baru */}
+        <CreateCompanyAdminModal
+          isOpen={isCreateAdminModalOpen}
+          onClose={() => setIsCreateAdminModalOpen(false)}
+          companyId={id}
+          onSuccess={async (newSupId) => {
+            // Re-fetch supervisors and set adminSupervisorId
+            try {
+              const res = await companyService.getSupervisors({ company_id: id });
+              const resObj = res.data as Record<string, unknown>;
+              const list = Array.isArray(resObj?.data) ? resObj.data : (Array.isArray(res.data) ? res.data : []);
+              setSupervisors(list as Record<string, unknown>[]);
+              setAdminSupervisorId(String(newSupId));
+            } catch (err) {
+              console.error("Gagal memperbarui data pembimbing:", err);
+            }
+          }}
+        />
       </div>
     </PermissionGate>
   );

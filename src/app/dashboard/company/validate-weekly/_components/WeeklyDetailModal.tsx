@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { X, Calendar, ClipboardCheck, Clock, CheckCircle2, User, AlertCircle, FileText, MapPin, RefreshCw } from "lucide-react";
+import { X, ClipboardCheck, User, FileText, RefreshCw } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { toast } from "@/lib/toast";
 import { WeeklyApproval, InternshipPlacement, DailyReport, Attendance } from "@/types";
@@ -122,7 +122,7 @@ export function WeeklyDetailModal({
                       <div key={rep.id} className="p-3 border rounded bg-white shadow-sm space-y-2">
                         <div className="flex justify-between items-center text-xs">
                           <span className="font-bold text-zinc-800 font-mono">{rep.report_date}</span>
-                          <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold border ${
+                          <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold border ${
                             rep.status === "Approved" || rep.report_status === "Approved" ? "bg-emerald-50 text-emerald-700 border-emerald-100" : "bg-blue-50 text-blue-700 border-blue-100"
                           }`}>
                             {rep.status || rep.report_status}
@@ -130,7 +130,7 @@ export function WeeklyDetailModal({
                         </div>
                         <p className="text-xs text-zinc-700 leading-relaxed font-medium">{rep.work_description}</p>
                         {rep.tools && (
-                          <div className="text-[10px] text-zinc-500">
+                          <div className="text-xs text-zinc-500">
                             <b>Tools:</b> {rep.tools} | <b>Skill:</b> {rep.skill_learned || "-"}
                           </div>
                         )}
@@ -154,12 +154,12 @@ export function WeeklyDetailModal({
                       <div key={att.id} className="p-3 border rounded bg-white shadow-sm flex items-center justify-between gap-4">
                         <div className="min-w-0">
                           <span className="font-bold text-zinc-800 font-mono text-xs block">{att.check_in_at ? att.check_in_at.split("T")[0] : "-"}</span>
-                          <span className="text-[10px] text-zinc-500 font-mono block">
+                          <span className="text-xs text-zinc-500 font-mono block">
                             In: {att.check_in_at ? new Date(att.check_in_at).toLocaleTimeString("id-ID") : "-"} | Out: {att.check_out_at ? new Date(att.check_out_at).toLocaleTimeString("id-ID") : "-"}
                           </span>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                          <span className={`inline-flex items-center rounded px-2 py-0.5 text-[10px] font-bold border ${
+                          <span className={`inline-flex items-center rounded px-2 py-0.5 text-xs font-bold border ${
                             att.attendance_status === "Present" ? "bg-emerald-50 text-emerald-700 border-emerald-100" : "bg-red-50 text-red-700 border-red-100"
                           }`}>
                             {att.attendance_status}

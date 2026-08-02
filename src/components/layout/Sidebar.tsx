@@ -2,30 +2,10 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import Image from "next/image";
+
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { 
-  LayoutDashboard, 
-  BookOpen, 
-  Award, 
-  Megaphone, 
-  ClipboardList, 
-  Settings, 
-  LogOut,
-  X,
-  ShieldCheck,
-  Users,
-  Building2,
-  UserCheck,
-  ChevronDown,
-  ChevronUp,
-  Pin,
-  PinOff,
-  Tag,
-  User
-} from "lucide-react";
-
+import { LayoutDashboard, BookOpen, Award, Megaphone, ClipboardList, Settings, LogOut, X, ShieldCheck, Users, Building2, UserCheck, ChevronDown, ChevronUp, Pin, PinOff } from "lucide-react";
 
 interface SubMenuItem {
   name: string;
@@ -184,17 +164,17 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         {
           name: "Validasi Kehadiran",
           href: "/dashboard/company/validate-attendance",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkRoleType("company"),
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkPerm("validate-attendances:read"),
         },
         {
           name: "Validasi Jurnal PKL",
           href: "/dashboard/company/validate-journal",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkRoleType("company"),
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkPerm("validate-daily-reports:read"),
         },
         {
           name: "Persetujuan Mingguan",
           href: "/dashboard/company/validate-weekly",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkRoleType("company"),
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkPerm("weekly-approvals:read"),
         }
       ]
     },
@@ -408,11 +388,9 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         <div className={`flex flex-col items-center justify-center border-b border-white/10 px-4 relative transition-all duration-300 shrink-0 ${
           isCollapsed ? "py-4 md:py-6" : "py-2"
         }`}>
-          <Image 
+          <img 
             src="/InternityLogoWhiteBG.svg" 
             alt="Logo Internity" 
-            width={96}
-            height={96}
             className={`w-auto transition-all duration-300 ${
               isCollapsed ? "h-12 md:h-8 group-hover/sidebar:md:h-20" : "h-24"
             }`} 

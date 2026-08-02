@@ -7,7 +7,7 @@ import { useLayout } from "@/context/LayoutContext";
 import { placementService, certificateService } from "@/services";
 import PageHeader from "@/components/ui/PageHeader";
 import { toast } from "@/lib/toast";
-import Select from "@/components/ui/Select";
+
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import Input from "@/components/ui/Input";
 import SearchInput from "@/components/ui/SearchInput";
@@ -16,10 +16,10 @@ import AlertModal from "@/components/ui/AlertModal";
 import { useAlertModal } from "@/hooks/useAlertModal";
 import { CompanyCertificatesTableComponent } from "./_components/CompanyCertificatesTableComponent";
 import { Certificate, PaginatedMeta, Placement } from "@/types";
-import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { DEFAULT_PAGE_SIZE, APP_CONFIG } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
 import { TablePagination } from "@/components/ui/Table";
-import { Loader2,  Award,  FileText,  Upload,  FileCheck2, Layers } from "lucide-react";
+import { Loader2, Award, FileText, Upload, FileCheck2, Layers } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function CompanyCertificatesPage() {
@@ -56,7 +56,6 @@ export default function CompanyCertificatesPage() {
   
   // Drag and drop visual state
   const [isDragging, setIsDragging] = useState(false);
-
 
 
   const [isUploadPending, setIsUploadPending] = useState(false);
@@ -165,8 +164,8 @@ export default function CompanyCertificatesPage() {
         toast.error("Berkas sertifikat harus berupa file PDF.");
         return;
       }
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error("Ukuran berkas tidak boleh melebihi 5 MB.");
+      if (file.size > APP_CONFIG.maxFileUploadSize) {
+        toast.error(`Ukuran berkas tidak boleh melebihi ${APP_CONFIG.maxFileUploadSize / 1024 / 1024} MB.`);
         return;
       }
       setSelectedFile(file);
@@ -180,8 +179,8 @@ export default function CompanyCertificatesPage() {
         toast.error("Berkas sertifikat harus berupa file PDF.");
         return;
       }
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error("Ukuran berkas tidak boleh melebihi 5 MB.");
+      if (file.size > APP_CONFIG.maxFileUploadSize) {
+        toast.error(`Ukuran berkas tidak boleh melebihi ${APP_CONFIG.maxFileUploadSize / 1024 / 1024} MB.`);
         return;
       }
       setSelectedFile(file);
@@ -288,7 +287,7 @@ export default function CompanyCertificatesPage() {
                 </div>
                 Unggah Sertifikat
               </h2>
-              <span className="text-[11px] font-semibold bg-zinc-100 text-zinc-600 px-2.5 py-1 rounded-full">
+              <span className="text-xs font-semibold bg-zinc-100 text-zinc-600 px-2.5 py-1 rounded-full">
                 Formulir Resmi
               </span>
             </div>

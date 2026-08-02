@@ -1,5 +1,5 @@
-import React from "react";
-import { Certificate, Placement } from "@/types";
+
+import { Placement } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Button from "@/components/ui/Button";
 import { FileText, Trash2, Calendar } from "lucide-react";

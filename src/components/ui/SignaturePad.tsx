@@ -120,7 +120,7 @@ export default function SignaturePad({
           className="bg-white border border-zinc-100 rounded shadow-xs cursor-crosshair touch-none max-w-full"
         />
         <div className="absolute top-1/2 left-0 right-0 border-t border-dashed border-zinc-200 pointer-events-none transform -translate-y-1/2 opacity-60"></div>
-        <span className="text-[10px] text-zinc-400 font-semibold mt-2 flex items-center gap-1">
+        <span className="text-xs text-zinc-400 font-semibold mt-2 flex items-center gap-1">
           <PenTool size={10} />
           Area Tanda Tangan (Touch Screen / Mouse support)
         </span>

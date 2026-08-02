@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { Users, Plus } from "lucide-react";
 
@@ -135,7 +135,7 @@ export default function GuardianManagementPage() {
         />
 
         {/* Search Filter */}
-        <div className="bg-white border border-border rounded-[8px] p-4 shadow-sm max-w-md">
+        <div className="bg-white border border-border rounded-lg p-4 shadow-sm w-full">
           <SearchInput
             placeholder="Cari nama wali, email, atau no HP..."
             value={searchQuery}
@@ -144,7 +144,7 @@ export default function GuardianManagementPage() {
         </div>
 
         {/* Table Container */}
-        <div className="bg-white border border-border rounded-[8px] shadow-sm overflow-hidden">
+        <div className="bg-white border border-border rounded-lg shadow-sm overflow-hidden">
           <GuardianTableComponent
             guardians={guardians}
             isLoading={isLoading}

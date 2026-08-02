@@ -7,7 +7,7 @@ import { useLayout } from "@/context/LayoutContext";
 import { placementService, followUpService } from "@/services";
 
 import Button from "@/components/ui/Button";
-import Input from "@/components/ui/Input";
+
 import Select from "@/components/ui/Select";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import Textarea from "@/components/ui/Textarea";
@@ -15,7 +15,7 @@ import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { FileText, Loader2 } from "lucide-react";
+import { FileText } from "lucide-react";
 import { InternshipPlacement } from "@/types";
 
 export default function CreateFollowUpPage() {
@@ -29,7 +29,6 @@ export default function CreateFollowUpPage() {
   }, [setHeaderTitle]);
 
   const canCreate = hasPermission("follow-ups:create");
-
 
 
   const [placementId, setPlacementId] = useState("");
@@ -84,7 +83,6 @@ export default function CreateFollowUpPage() {
   return (
     <PermissionGate canAccess={canCreate}>
     <div className="space-y-6 animate-in fade-in duration-200 w-full">
-
 
       <SubpageHeader
         title="Buat Catatan Pembinaan Baru"

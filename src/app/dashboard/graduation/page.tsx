@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
@@ -14,14 +14,7 @@ import { GraduationTableComponent } from "./_components/GraduationTableComponent
 import { InternshipPlacement, Certificate, PaginatedMeta } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState, useDebounce } from "@/hooks";
-import { 
-  Archive, 
-  ShieldAlert, 
-  CheckCircle2, 
-  Lock,
-  GraduationCap,
-  AlertCircle
-} from "lucide-react";
+import { Archive, ShieldAlert, CheckCircle2, Lock, GraduationCap, AlertCircle } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { placementService, certificateService } from "@/services";
@@ -260,85 +253,148 @@ export default function KelulusanPage() {
 
         {/* Right Side: Security Review Panel */}
         <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm space-y-6">
-          <h2 className="text-base md:text-lg font-bold text-zinc-950 border-b border-zinc-100 pb-2 flex items-center gap-2">
+          <h2 className="text-base md:text-lg font-bold text-zinc-950 border-b border-zinc-100 pb-3 flex items-center gap-2">
             <Archive size={20} className="text-zinc-700" />
             Tinjauan Kelayakan Kelulusan
           </h2>
 
           {selectedPlacement ? (
             <div className="space-y-6">
-              <div className="space-y-4">
-                <div>
-                  <h3 className="text-sm md:text-base font-bold text-zinc-950">
-                    {selectedPlacement.student?.full_name || `Siswa #${selectedPlacement.student_id}`}
-                  </h3>
-                  <p className="text-xs md:text-sm text-zinc-500">
-                    NIS: {selectedPlacement.student?.student_number || "-"}
-                  </p>
-                </div>
-
-                <div className="space-y-2 text-sm md:text-base">
-                  <div className="flex justify-between py-1.5 border-b border-zinc-100">
-                    <span className="text-zinc-500">Tempat Magang</span>
-                    <span className="font-semibold text-zinc-950">{selectedPlacement.company?.name || "Wirausaha Mandiri"}</span>
+              {/* Student Profile Overview */}
+              <div className="relative overflow-hidden rounded-xl border border-zinc-200 bg-linear-to-b from-zinc-50 to-white p-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-[#0F8389]/10 text-[#0F8389] flex items-center justify-center font-bold">
+                    {selectedPlacement.student?.full_name?.charAt(0) || "S"}
                   </div>
-                  <div className="flex justify-between py-1.5 border-b border-zinc-100">
-                    <span className="text-zinc-500">Periode Selesai</span>
-                    <span className="font-semibold text-zinc-950">{selectedPlacement.end_date || "-"}</span>
+                  <div>
+                    <h3 className="text-sm md:text-base font-bold text-zinc-950">
+                      {selectedPlacement.student?.full_name || `Siswa #${selectedPlacement.student_id}`}
+                    </h3>
+                    <p className="text-xs font-mono text-zinc-500">
+                      NIS: {selectedPlacement.student?.student_number || "-"}
+                    </p>
                   </div>
-                  <div className="flex justify-between py-1.5 border-b border-zinc-100 items-center">
-                    <span className="text-zinc-500">Sertifikat Digital</span>
-                    <span className={`font-semibold ${matchedCertificate ? "text-zinc-900" : ""}`}>
-                      {matchedCertificate ? matchedCertificate.certificate_number : (
-                        <PermissionGate canAccess={canUpdate}>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            isLoading={isGenerating}
-                            onClick={handleGenerateCertificate}
-                            className="h-7 text-xs"
-                          >
-                            Generate Sertifikat
-                          </Button>
-                        </PermissionGate>
-                      )}
-                    </span>
-                  </div>
-                  <div className="flex justify-between py-1.5 border-b border-zinc-100">
-                    <span className="text-zinc-500">Tanda Tangan Kepsek</span>
-                    <span className={`font-bold ${isEligibleToFinalize ? "text-emerald-700" : "text-amber-600"}`}>
-                      {isEligibleToFinalize ? "Sudah TTD (Signed)" : "Belum TTD (Pending)"}
-                    </span>
-                  </div>
-                  {matchedCertificate && (
-                    <div className="flex justify-between py-1.5 border-b border-zinc-100">
-                      <span className="text-zinc-500">Nilai Akhir / Predikat</span>
-                      <span className="font-bold text-zinc-950">
-                        {matchedCertificate.final_score ? Number(matchedCertificate.final_score).toFixed(2) : "-"} ({matchedCertificate.predicate || "-"})
-                      </span>
-                    </div>
-                  )}
                 </div>
               </div>
 
-              {/* Status Warning Cards */}
+              {/* Requirement Checklist */}
+              <div className="space-y-4">
+                <h4 className="text-xs uppercase font-bold tracking-wider text-zinc-400">Daftar Kelayakan Dokumen</h4>
+                
+                <div className="space-y-3">
+                  {/* Step 1: Penempatan Aktif */}
+                  <div className="flex items-start gap-3">
+                    <div className="mt-0.5">
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 border border-emerald-100">
+                        ✓
+                      </span>
+                    </div>
+                    <div className="text-sm">
+                      <p className="font-semibold text-zinc-900">Tempat Magang Terdaftar</p>
+                      <p className="text-xs text-zinc-500">{selectedPlacement.company?.name || "Wirausaha Mandiri"}</p>
+                    </div>
+                  </div>
+
+                  {/* Step 2: Draf Sertifikat */}
+                  <div className="flex items-start gap-3">
+                    <div className="mt-0.5">
+                      {matchedCertificate ? (
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 border border-emerald-100">
+                          ✓
+                        </span>
+                      ) : (
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-50 text-amber-600 border border-amber-100 text-xs font-bold font-mono">
+                          !
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-sm flex-1">
+                      <div className="flex justify-between items-center">
+                        <p className="font-semibold text-zinc-900">Sertifikat Digital Sekolah</p>
+                        {!matchedCertificate && (
+                          <PermissionGate canAccess={canUpdate}>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              isLoading={isGenerating}
+                              onClick={handleGenerateCertificate}
+                              className="h-6 px-2 text-[10px] border-zinc-200 text-[#0F8389]"
+                            >
+                              Buat Draf
+                            </Button>
+                          </PermissionGate>
+                        )}
+                      </div>
+                      <p className="text-xs text-zinc-500">
+                        {matchedCertificate ? matchedCertificate.certificate_number : "Belum di-generate"}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Step 3: Nilai Gabungan */}
+                  <div className="flex items-start gap-3">
+                    <div className="mt-0.5">
+                      {matchedCertificate?.final_score ? (
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 border border-emerald-100">
+                          ✓
+                        </span>
+                      ) : (
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-50 text-amber-600 border border-amber-100 text-xs font-bold font-mono">
+                          !
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-sm">
+                      <p className="font-semibold text-zinc-900">Rekap Nilai Kelulusan</p>
+                      <p className="text-xs font-mono text-zinc-500">
+                        {matchedCertificate?.final_score 
+                          ? `${Number(matchedCertificate.final_score).toFixed(2)} (${matchedCertificate.predicate || "-"})` 
+                          : "Menunggu Kelengkapan Penilaian"}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Step 4: TTD Kepsek */}
+                  <div className="flex items-start gap-3">
+                    <div className="mt-0.5">
+                      {isEligibleToFinalize ? (
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 border border-emerald-100">
+                          ✓
+                        </span>
+                      ) : (
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-50 text-amber-600 border border-amber-100 text-xs font-bold font-mono">
+                          !
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-sm">
+                      <p className="font-semibold text-zinc-900">Tanda Tangan Digital Kepala Sekolah</p>
+                      <p className={`text-xs font-semibold ${isEligibleToFinalize ? "text-emerald-600" : "text-amber-600"}`}>
+                        {isEligibleToFinalize ? "Sudah Ditandatangani" : "Belum Ditandatangani"}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Status Indicator Card */}
               {selectedPlacement.status === "Completed" ? (
-                <div className="bg-zinc-100 border border-zinc-200 text-zinc-600 p-4 rounded-xl flex gap-3 text-xs md:text-sm">
+                <div className="bg-zinc-50 border border-zinc-200 text-zinc-600 p-4 rounded-xl flex gap-3 text-xs md:text-sm">
                   <Lock className="h-5 w-5 shrink-0 text-zinc-500" />
                   <div>
-                    <p className="font-bold">Penempatan Terkunci (Arsip)</p>
+                    <p className="font-bold text-zinc-800">Status Penempatan: Diarsipkan (Lulus)</p>
                     <p className="mt-0.5 text-zinc-500 leading-tight">
-                      Siswa ini telah lulus dan datanya diarsipkan secara permanen. Status tidak dapat diubah lagi.
+                      Siswa ini telah lulus PKL. Seluruh data presensi dan jurnal magang telah dikunci permanen.
                     </p>
                   </div>
                 </div>
               ) : !isEligibleToFinalize ? (
                 <div className="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-xl flex gap-3 text-xs md:text-sm">
-                  <ShieldAlert className="h-5 w-5 shrink-0 text-amber-500" />
+                  <ShieldAlert className="h-5 w-5 shrink-0 text-amber-600" />
                   <div>
-                    <p className="font-bold">Syarat Belum Terpenuhi</p>
+                    <p className="font-bold text-amber-900">Kelulusan Ditangguhkan</p>
                     <p className="mt-0.5 text-amber-700 leading-tight">
-                      Siswa belum memiliki sertifikat digital yang sah atau belum ditandatangani oleh Kepala Sekolah. Silakan selesaikan penandatanganan terlebih dahulu di menu <strong>Validasi Sertifikat</strong>.
+                      Sertifikat sekolah wajib diterbitkan dan ditandatangani Kepala Sekolah terlebih dahulu di menu <strong>Validasi Sertifikat</strong>.
                     </p>
                   </div>
                 </div>
@@ -346,26 +402,25 @@ export default function KelulusanPage() {
                 <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-xl flex gap-3 text-xs md:text-sm">
                   <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
                   <div>
-                    <p className="font-bold">Memenuhi Syarat Kelulusan</p>
+                    <p className="font-bold text-emerald-950">Siap untuk Kelulusan</p>
                     <p className="mt-0.5 text-emerald-700 leading-tight">
-                      Sertifikat digital telah sah ditandatangani. Klik tombol di bawah untuk meluluskan siswa ini.
+                      Siswa ini telah memenuhi semua persyaratan dokumen & penilaian. Data siap dikunci dan diarsipkan.
                     </p>
                   </div>
                 </div>
               )}
 
-              {/* Submit Finalize Button */}
+              {/* Action Button */}
               {selectedPlacement.status !== "Completed" && (
                 <PermissionGate canAccess={canUpdate}>
                   <Button
                     variant="solid"
-                    className="w-full justify-center"
+                    className="w-full justify-center bg-[#0F8389] hover:bg-[#0c6b70] shadow-sm font-bold text-sm"
                     disabled={isFinalizePending || !isEligibleToFinalize}
                     isLoading={isFinalizePending}
                     onClick={handleFinalize}
                   >
-                    <GraduationCap size={18} />
-                    Luluskan Siswa Sekarang
+                    <GraduationCap className="mr-2 h-4 w-4" /> Luluskan Siswa Sekarang
                   </Button>
                 </PermissionGate>
               )}

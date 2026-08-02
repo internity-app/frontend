@@ -95,14 +95,8 @@ export default function CreateUserPage() {
       try {
         setIsMetadataLoading(true);
 
-        let rolesList: Role[] = [];
-        try {
-          const rolesRes = await userService.getAssignableRoles();
-          rolesList = (rolesRes.data as any)?.data || rolesRes.data || [];
-        } catch {
-          const rolesRes = await userService.getRoles();
-          rolesList = (rolesRes.data as any)?.data || rolesRes.data || [];
-        }
+        const rolesRes = await userService.getAssignableRoles();
+        const rolesList = (rolesRes.data as any)?.data || rolesRes.data || [];
 
         const [classesRes, companiesRes, majorsRes] = await Promise.all([
           academicService.getClasses(),
@@ -312,7 +306,6 @@ export default function CreateUserPage() {
       <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
         <form onSubmit={handleSubmit} className="space-y-6">
           
-
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             

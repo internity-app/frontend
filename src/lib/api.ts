@@ -61,13 +61,53 @@ const processQueue = (error: AxiosError | Error | null) => {
   failedQueue = [];
 };
 
-// Request Interceptor: Attach Bearer token from in-memory store
+import { getUserScope } from "./userScope";
+
+// Request Interceptor: Attach Bearer token & Auto-scope GET requests
 api.interceptors.request.use(
   (config) => {
     const token = getAccessToken();
     if (token) {
       config.headers["Authorization"] = `Bearer ${token}`;
     }
+
+    if (config.method?.toLowerCase() === "get") {
+      const scope = getUserScope();
+      const url = config.url || "";
+
+      // Skip scope injection for internal lookups
+      const isInternalLookup =
+        url.includes("/v1/user") ||
+        url.includes("/v1/system/roles") ||
+        url.includes("/v1/auth/") ||
+        url.includes("/v1/dashboard") ||
+        config.params?._raw === true;
+
+      const isCompanyEndpoint = url.includes("/v1/company/");
+
+      if (scope && !scope.isSuperAdmin && !isInternalLookup) {
+        config.params = config.params || {};
+
+        // Company ID: inject for both /v1/school/* and /v1/company/* endpoints
+        if (scope.companyId && config.params.company_id === undefined) {
+          config.params.company_id = scope.companyId;
+        }
+
+        // School scope params: only inject for non-company endpoints (school/system)
+        if (!isCompanyEndpoint) {
+          if (scope.majorId && config.params.major_id === undefined) {
+            config.params.major_id = scope.majorId;
+          }
+          if (scope.classId && config.params.class_id === undefined) {
+            config.params.class_id = scope.classId;
+          }
+          if (!scope.majorId && scope.schoolSupervisorId && config.params.school_supervisor_id === undefined) {
+            config.params.school_supervisor_id = scope.schoolSupervisorId;
+          }
+        }
+      }
+    }
+
     return config;
   },
   (error) => {

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { userService } from "@/services";
 import { useAuth } from "@/context/AuthContext";
@@ -53,16 +53,6 @@ function extractPaginatedMeta(payload: unknown, currentPage: number, perPage: nu
   };
 }
 
-const isSchoolRole = (role: Role | string): boolean => {
-  if (typeof role === "string") {
-    const name = role.toLowerCase();
-    return name.includes("kepala") || name.includes("hubin") || name.includes("kaprog") || name.includes("wali") || name.includes("pembimbing") || name.includes("sekolah") || name.includes("staf");
-  }
-  if (role.role_type?.toLowerCase() === "school") return true;
-  const name = role.name.toLowerCase();
-  return name.includes("kepala") || name.includes("hubin") || name.includes("kaprog") || name.includes("wali") || name.includes("pembimbing") || name.includes("sekolah") || name.includes("staf");
-};
-
 export default function SchoolUsersPage() {
   const { hasPermission, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
@@ -81,7 +71,7 @@ export default function SchoolUsersPage() {
   // Reset to page 1 on search change
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearch]);
+  }, [debouncedSearch, setCurrentPage]);
 
   const [alertConfig, setAlertConfig] = useState<{
     isOpen: boolean;
@@ -125,7 +115,7 @@ export default function SchoolUsersPage() {
   };
 
   // ==========================================
-  //  FETCH ROLES (Filtered for School Roles)
+  //  FETCH ROLES FOR SCHOOL
   // ==========================================
   const [rolesData, setRolesData] = useState<Role[]>([]);
   const [usersResult, setUsersResult] = useState<{
@@ -137,17 +127,17 @@ export default function SchoolUsersPage() {
   });
   const [isUsersLoading, setIsUsersLoading] = useState(true);
 
-  // 1. Fetch Assignable Roles from backend & filter for role_type === "school"
+  // 1. Fetch Assignable Roles for School from backend
   useEffect(() => {
     if (authLoading) return;
     let isMounted = true;
     const fetchRoles = async () => {
       try {
-        const res = await userService.getRoles();
+        const res = await userService.getRoles({ role_type: "school" });
         if (isMounted) {
           const allRoles = extractArrayData<Role>(res.data);
-          const schoolOnlyRoles = allRoles.filter(r => isSchoolRole(r));
-          setRolesData(schoolOnlyRoles);
+          const schoolOnlyRoles = allRoles.filter(r => r.role_type === "school" || !r.role_type);
+          setRolesData(schoolOnlyRoles.length > 0 ? schoolOnlyRoles : allRoles);
         }
       } catch (err) {
         console.error(err);
@@ -163,7 +153,11 @@ export default function SchoolUsersPage() {
     if (authLoading) return;
     try {
       setIsUsersLoading(true);
-      const params: Record<string, unknown> = { page: currentPage, per_page: perPage };
+      const params: Record<string, unknown> = {
+        page: currentPage,
+        per_page: perPage,
+        role_type: "school",
+      };
       if (debouncedSearch.trim()) {
         params.search = debouncedSearch.trim();
       }
@@ -172,16 +166,9 @@ export default function SchoolUsersPage() {
       }
       const res = await userService.getUsers(params);
       const fetchedData = extractArrayData<User>(res.data);
+      const meta = extractPaginatedMeta(res.data, currentPage, perPage, fetchedData.length);
 
-      // Filter only users that have at least one school role
-      const filteredSchoolUsers = fetchedData.filter(u => {
-        const userRoles = u.roles || [];
-        if (userRoles.length === 0) return true; // Include if untyped staff
-        return userRoles.some(r => isSchoolRole(r));
-      });
-
-      const meta = extractPaginatedMeta(res.data, currentPage, perPage, filteredSchoolUsers.length);
-      setUsersResult({ data: filteredSchoolUsers, pagination: meta });
+      setUsersResult({ data: fetchedData, pagination: meta });
       setPaginationMeta(meta);
     } catch (err: unknown) {
       console.error(err);
@@ -285,7 +272,7 @@ export default function SchoolUsersPage() {
         </div>
 
         {/* Panel Pencarian & Filter */}
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-white border border-border p-4 rounded-[8px] shadow-sm">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-white border border-border p-4 rounded-lg shadow-sm">
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 flex-1">
             <SearchInput
               placeholder="Cari nama, NIP, email staf..."
@@ -310,7 +297,7 @@ export default function SchoolUsersPage() {
         </div>
 
         {/* Card Table */}
-        <div className="overflow-hidden border border-border rounded-[8px] bg-white shadow-sm relative">
+        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <SchoolUsersTableComponent
             users={usersList}
             isLoading={isUsersLoading}

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
@@ -14,19 +14,7 @@ import { placementService, assessmentService } from "@/services";
 import { useRouter } from "next/navigation";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
-import { 
-  Award, 
-  Search, 
-  CheckCircle2, 
-  Lock, 
-  User, 
-  Save, 
-  FileText, 
-  BookOpen, 
-  AlertCircle,
-  AlertTriangle,
-  ShieldAlert
-} from "lucide-react";
+import { Award, Search, CheckCircle2, User, Save, BookOpen, AlertTriangle } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { InternshipPlacement, AssessmentTemplate, AssessmentTemplateItem } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
@@ -314,7 +302,7 @@ export default function SchoolSidangAssessmentsPage() {
                         </div>
                         <div>
                           <span>{p.student?.full_name || "Siswa"}</span>
-                          <span className="block text-[11px] font-mono font-normal text-zinc-500">
+                          <span className="block text-xs font-mono font-normal text-zinc-500">
                             NIS: {p.student?.student_number || "-"}
                           </span>
                         </div>
@@ -421,7 +409,7 @@ export default function SchoolSidangAssessmentsPage() {
                           <span className="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
                             <span className="text-blue-600">#{idx + 1}</span> {String(item.component_name || item.aspect || (item as unknown as Record<string, unknown>).name || `Aspek #${item.id}`)}
                           </span>
-                          <span className="text-[11px] text-zinc-500 block">
+                          <span className="text-xs text-zinc-500 block">
                             Bobot Persentase: <strong className="text-zinc-700">{item.weight}%</strong>
                           </span>
                         </div>

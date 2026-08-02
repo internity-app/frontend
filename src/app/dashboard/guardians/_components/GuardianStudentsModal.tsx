@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Users, UserCheck, RefreshCw } from "lucide-react";
+import { useState, useEffect } from "react";
+import { UserCheck, RefreshCw } from "lucide-react";
 
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
@@ -65,7 +65,7 @@ export default function GuardianStudentsModal({
             <p className="text-xs font-semibold">Memuat daftar siswa...</p>
           </div>
         ) : students.length === 0 ? (
-          <div className="p-8 text-center text-text-muted italic text-sm rounded-[6px] border border-border bg-bg">
+          <div className="p-8 text-center text-text-muted italic text-sm rounded-md border border-border bg-bg">
             Belum ada data siswa terhubung dengan wali murid ini.
           </div>
         ) : (
@@ -78,10 +78,10 @@ export default function GuardianStudentsModal({
               return (
                 <div
                   key={student.id}
-                  className="rounded-[6px] border border-border bg-white p-3.5 flex items-center justify-between gap-4 shadow-xs"
+                  className="rounded-md border border-border bg-white p-3.5 flex items-center justify-between gap-4 shadow-xs"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="rounded-[4px] bg-primary/10 p-2.5 text-primary">
+                    <div className="rounded bg-primary/10 p-2.5 text-primary">
                       <UserCheck size={20} />
                     </div>
                     <div className="space-y-0.5">

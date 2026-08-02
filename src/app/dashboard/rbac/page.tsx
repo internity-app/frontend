@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -195,7 +195,7 @@ export default function RbacPage() {
             <Shield size={24} />
           </div>
           <div>
-            <span className="block text-zinc-500 text-[10px] font-bold uppercase tracking-wider">Total Peran</span>
+            <span className="block text-zinc-500 text-xs font-bold uppercase tracking-wider">Total Peran</span>
             <span className="block text-xl md:text-2xl font-extrabold text-zinc-950">{roles.length} Peran</span>
           </div>
         </div>
@@ -205,7 +205,7 @@ export default function RbacPage() {
             <KeyRound size={24} />
           </div>
           <div>
-            <span className="block text-zinc-500 text-[10px] font-bold uppercase tracking-wider">Modul Sistem</span>
+            <span className="block text-zinc-500 text-xs font-bold uppercase tracking-wider">Modul Sistem</span>
             <span className="block text-xl md:text-2xl font-extrabold text-zinc-950">35 Modul</span>
           </div>
         </div>
@@ -215,7 +215,7 @@ export default function RbacPage() {
             <Users size={24} />
           </div>
           <div>
-            <span className="block text-zinc-500 text-[10px] font-bold uppercase tracking-wider">Proteksi Sesi</span>
+            <span className="block text-zinc-500 text-xs font-bold uppercase tracking-wider">Proteksi Sesi</span>
             <span className="block text-xl md:text-2xl font-extrabold text-zinc-950">Aktif (RBAC)</span>
           </div>
         </div>

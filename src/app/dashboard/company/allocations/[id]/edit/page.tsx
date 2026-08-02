@@ -9,8 +9,8 @@ import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { placementService, companyService } from "@/services";
-import { Save, UserCheck, Calendar, ShieldAlert, MapPin, User, Clock, AlertCircle } from "lucide-react";
-import { Company, CompanyBranch, InternshipPlacement, WorkSchedule, User as UserType, Role } from "@/types";
+import { Save, UserCheck, Calendar, ShieldAlert, User, AlertCircle } from "lucide-react";
+import { Company, CompanyBranch, InternshipPlacement, WorkSchedule, User as UserType } from "@/types";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
 
@@ -35,7 +35,6 @@ export default function EditAllocationPage() {
   
   const [placement, setPlacement] = useState<InternshipPlacement | null>(null);
   const [isDataLoading, setIsDataLoading] = useState(true);
-
 
   const canRead = hasPermission("mentor-allocations:read");
   const canCreate = hasPermission("mentor-allocations:create");
@@ -62,24 +61,7 @@ export default function EditAllocationPage() {
       if (!placementId) return;
       try {
         const res = await placementService.getPlacementById(placementId);
-        let data = res.data?.data || res.data;
-
-        // Fallback: If student or period is missing from detail response, fetch from listing which has eager loaded relations
-        if ((!data?.student || !data?.internship_period) && companyId) {
-          try {
-            const listRes = await placementService.getPlacements({
-              params: { company_id: companyId }
-            });
-            const list = listRes.data?.data || listRes.data || [];
-            const found = list.find((item: InternshipPlacement) => item.id === placementId);
-            if (found) {
-              data = { ...data, ...found };
-            }
-          } catch (listErr) {
-            console.error("Gagal memuat list fallback penempatan:", listErr);
-          }
-        }
-
+        const data = res.data?.data || res.data;
         setPlacement(data);
 
         // The current API may return either foreign keys or nested relations.
@@ -158,7 +140,6 @@ export default function EditAllocationPage() {
     fetchSchedules();
     return () => { isMounted = false; };
   }, [branchId]);
-
 
 
 

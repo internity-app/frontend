@@ -30,6 +30,7 @@ export interface Company {
   quota_remaining?: number;
   partnership_status?: string;
   supervisors?: User[];
+  categories?: { id: number; name: string }[];
   is_active?: boolean;
   created_at?: string;
 }

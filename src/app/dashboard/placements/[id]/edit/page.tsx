@@ -11,16 +11,8 @@ import AsyncSelect from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Modal from "@/components/ui/Modal";
 import { toast } from "@/lib/toast";
-import { InternshipPlacement, Student, InternshipPeriod, Company, Role, AssessmentTemplate } from "@/types";
-import { 
-  MapPin, 
-  Save, 
-  X, 
-  Info,
-  RefreshCw,
-  PlusCircle,
-  CheckCircle2
-} from "lucide-react";
+import { InternshipPlacement, Student, InternshipPeriod, Company, Role, AssessmentTemplate, User } from "@/types";
+import { MapPin, Save, X, Info, RefreshCw, PlusCircle, CheckCircle2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { placementService, academicService, companyService, assessmentService, userService } from "@/services";
 
@@ -146,16 +138,37 @@ export default function EditPlacementPage() {
     }));
   }, []);
 
-  // Async option fetcher for School Supervisor
+  // Async option fetcher for School Supervisor (Queried directly by role_id Pembimbing Sekolah)
   const fetchSupervisorOptions = useCallback(async (query: string) => {
-    const res = await academicService.getSupervisors({ search: query, per_page: 10 });
-    const list = res.data?.data || [];
-    return list.map((s: Record<string, unknown>) => ({
-      value: String(s.id),
-      label: (s.full_name as string) || ((s.user as Record<string, unknown>)?.full_name as string) || "Guru",
-      sublabel: `NIP: ${(s.employee_number as string) || "-"}`
-    }));
-  }, []);
+    try {
+      const rList = rolesList.length > 0 ? rolesList : ((await userService.getRoles()).data?.data || []) as Role[];
+      const targetRole = rList.find(r => r.name === "Pembimbing Sekolah" || r.name.toLowerCase().includes("pembimbing"));
+      if (!targetRole?.id) return [];
+
+      const [usersRes, supervisorsRes] = await Promise.all([
+        userService.getUsers({ role_id: targetRole.id, search: query, per_page: 20 }),
+        academicService.getSupervisors()
+      ]);
+
+      const usersList = (usersRes.data?.data || usersRes.data || []) as User[];
+      const supervisorsList = (supervisorsRes.data?.data || supervisorsRes.data || []) as Record<string, unknown>[];
+
+      return usersList
+        .map((u: User) => {
+          const s = supervisorsList.find((x) => Number(x.user_id) === u.id);
+          if (!s) return null;
+          return {
+            value: String(s.id),
+            label: u.full_name,
+            sublabel: `NIP: ${(s.employee_number as string) || "-"}`
+          };
+        })
+        .filter(Boolean) as { value: string; label: string; sublabel: string }[];
+    } catch (err) {
+      console.error("Gagal memuat opsi Pembimbing Sekolah:", err);
+      return [];
+    }
+  }, [rolesList]);
 
   // Async option fetcher for School Assessment Template
   const fetchTemplateOptions = useCallback(async (query: string) => {
@@ -511,7 +524,7 @@ export default function EditPlacementPage() {
                 }}
                 fetchOptions={fetchTemplateOptions}
               />
-              <p className="text-[11px] text-zinc-500">
+              <p className="text-xs text-zinc-500">
                 Plotting tidak terblokir meskipun perusahaan belum memiliki template (template industri dipilih langsung oleh Pembimbing Perusahaan saat memasukkan nilai).
               </p>
             </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { academicService } from "@/services";
@@ -15,7 +15,7 @@ import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 import { TablePagination } from "@/components/ui/Table";
-import { Calendar,  CalendarCheck2,  Clock, PlusCircle } from "lucide-react";
+import { Calendar, CalendarCheck2, Clock, PlusCircle } from "lucide-react";
 import { AcademicYearTable, InternshipPeriodTable } from "./_components/AcademicYearsTables";
 import { AcademicYear, InternshipPeriod, PaginatedMeta } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
@@ -430,7 +430,6 @@ export default function AcademicYearPage() {
           </div>
         </>
       )}
-
 
 
       <AcademicDetailModal

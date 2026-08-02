@@ -1,4 +1,4 @@
-import React from "react";
+
 import { DailyReport } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";

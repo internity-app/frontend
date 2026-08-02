@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 
 import React, { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -8,15 +7,7 @@ import { api } from "@/lib/api";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import AlertModal from "@/components/ui/AlertModal";
-import { 
-  MapPin, 
-  BookOpen, 
-  Calendar, 
-  FileCheck, 
-  Landmark, 
-  Mail,
-  ArrowLeft
-} from "lucide-react";
+import { MapPin, BookOpen, Calendar, FileCheck, Landmark, Mail, ArrowLeft } from "lucide-react";
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
@@ -125,7 +116,7 @@ export default function ForgotPasswordPage() {
         
         <div className="relative hidden flex-col justify-between bg-zinc-900 p-16 text-white md:flex overflow-hidden">
           <div className="z-10 flex items-center gap-3">
-            <Image src="/InternityLogoWhiteBG.svg" alt="Logo" width={160} height={40} className="h-10 w-auto rounded-md" />
+            <img src="/InternityLogoWhiteBG.svg" alt="Logo" className="h-10 w-auto rounded-md" />
             <span className="text-xl font-bold tracking-tight text-zinc-50">Internity</span>
           </div>
 

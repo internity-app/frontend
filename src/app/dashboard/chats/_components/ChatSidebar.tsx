@@ -95,7 +95,7 @@ export default function ChatSidebar({
                       {recipient.full_name}
                     </span>
                     {lastMsg && (
-                      <span className="text-[10px] text-zinc-400 font-mono shrink-0">
+                      <span className="text-xs text-zinc-400 font-mono shrink-0">
                         {formatMessageTime(lastMsg.created_at)}
                       </span>
                     )}

@@ -1,21 +1,16 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
-import Select from "@/components/ui/Select";
+
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import SearchInput from "@/components/ui/SearchInput";
 import { TablePagination } from "@/components/ui/Table";
 import { toast } from "@/lib/toast";
-import { 
-  Loader2, 
-  ClipboardList, 
-  Download,
-  RefreshCw
-} from "lucide-react";
+import { Loader2, ClipboardList, Download, RefreshCw } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { academicService, assessmentService, placementService } from "@/services";
 import { GradeSummaryTableComponent, GradeSummaryItem } from "./_components/GradeSummaryTableComponent";
@@ -303,7 +298,7 @@ export default function RekapNilaiPage() {
 
       <div className="bg-white rounded-lg border border-zinc-200 shadow-sm overflow-hidden relative">
         {isCompiling && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[1px] transition-all">
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-sm transition-all">
             <RefreshCw size={24} className="text-zinc-500 animate-spin" />
           </div>
         )}

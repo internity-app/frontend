@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useRef } from "react";
-import { X, CheckCircle2, ShieldCheck, PenTool, AlertTriangle, Loader2 } from "lucide-react";
+import { useState, useRef } from "react";
+import { X, CheckCircle2, ShieldCheck, Loader2 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import SignaturePad from "@/components/ui/SignaturePad";
 import { toast } from "@/lib/toast";

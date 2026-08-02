@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { useRouter } from "next/navigation";
+
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
-import Select from "@/components/ui/Select";
+
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import Input from "@/components/ui/Input";
 import Badge from "@/components/ui/Badge";
@@ -232,7 +232,6 @@ export default function CompanyAssessmentsPage() {
     }
   };
 
-
   return (
     <PermissionGate canAccess={canRead}>
     <div className="space-y-6 w-full animate-in fade-in duration-200">
@@ -326,7 +325,7 @@ export default function CompanyAssessmentsPage() {
                         </div>
                         <div>
                           <span>{p.student?.full_name || "Siswa"}</span>
-                          <span className="block text-[11px] font-mono font-normal text-zinc-500">
+                          <span className="block text-xs font-mono font-normal text-zinc-500">
                             NIS: {p.student?.student_number || "-"}
                           </span>
                         </div>
@@ -411,7 +410,7 @@ export default function CompanyAssessmentsPage() {
               }}
               fetchOptions={fetchTemplateOptions}
             />
-            <p className="text-[11px] text-zinc-500">
+            <p className="text-xs text-zinc-500">
               Template ini akan direkam langsung ke riwayat nilai evaluasi industri siswa.
             </p>
           </div>
@@ -435,7 +434,7 @@ export default function CompanyAssessmentsPage() {
                       <span className="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
                         <span className="text-blue-600">#{idx + 1}</span> {item.component_name || item.aspect || item.name}
                       </span>
-                      <span className="text-[11px] text-zinc-500 block">
+                      <span className="text-xs text-zinc-500 block">
                         Bobot Persentase: <strong className="text-zinc-700">{item.weight}%</strong>
                       </span>
                     </div>

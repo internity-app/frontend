@@ -1,6 +1,6 @@
-import React from "react";
+
 import Modal from "@/components/ui/Modal";
-import { Layers, CheckCircle2, User } from "lucide-react";
+import { Layers, User } from "lucide-react";
 import Button from "@/components/ui/Button";
 
 import { Major } from "@/types";

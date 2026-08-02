@@ -11,7 +11,7 @@ import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Checkbox from "@/components/ui/Checkbox";
-import { Save, RefreshCw, Clock } from "lucide-react";
+import { Save, Clock } from "lucide-react";
 import { AcademicYear, InternshipPeriod } from "@/types";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";

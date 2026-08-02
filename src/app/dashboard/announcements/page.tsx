@@ -1,29 +1,15 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { 
-  Megaphone, 
-  Briefcase, 
-  Plus, 
-  Search, 
-  Edit, 
-  Trash2, 
-  FileText, 
-  Calendar, 
-  ChevronLeft, 
-  ChevronRight, 
-  User, 
-  RefreshCw,
-  Info
-} from "lucide-react";
+import { Megaphone, Plus, Search, RefreshCw, Info } from "lucide-react";
 import { useDebounce } from "@/hooks/useDebounce";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import { TablePagination } from "@/components/ui/Table";
-import Badge from "@/components/ui/Badge";
+
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import PermissionGate from "@/components/auth/PermissionGate";

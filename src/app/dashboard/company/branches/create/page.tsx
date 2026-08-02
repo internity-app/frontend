@@ -14,6 +14,7 @@ import { Building2, Save, MapPin, ShieldAlert } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
+import { HOLIDAY_POLICY_OPTIONS } from "@/constants";
 
 export default function CreateCompanyBranchPage() {
   const { user, hasRole, hasRoleType, hasPermission, isLoading: authLoading } = useAuth();
@@ -195,11 +196,7 @@ export default function CreateCompanyBranchPage() {
                   id="holidayPolicy"
                   value={holidayPolicy}
                   onChange={(e) => setHolidayPolicy(e.target.value)}
-                  options={[
-                    { value: "AllHolidays", label: "Seluruh Hari Libur (Nasional + Akhir Pekan)" },
-                    { value: "NationalHolidaysOnly", label: "Hanya Hari Libur Nasional" },
-                    { value: "NoHolidays", label: "Tanpa Hari Libur" }
-                  ]}
+                  options={HOLIDAY_POLICY_OPTIONS}
                 />
             </div>
           </div>

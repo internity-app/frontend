@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useParams } from "next/navigation";
@@ -13,23 +13,8 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import Badge from "@/components/ui/Badge";
 import { academicService } from "@/services";
 import { ClassModel, Student, PaginatedMeta } from "@/types";
-import { 
-  Table, 
-  TableHeader, 
-  TableBody, 
-  TableRow, 
-  TableHead, 
-  TableCell, 
-  TablePagination 
-} from "@/components/ui/Table";
-import { 
-  GraduationCap, 
-  RefreshCw, 
-  Info, 
-  User, 
-  Mail, 
-  Phone,
-} from "lucide-react";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
+import { GraduationCap, RefreshCw, Info, User, Mail, Phone } from "lucide-react";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 export default function ClassDetailPage() {
@@ -81,20 +66,9 @@ export default function ClassDetailPage() {
       try {
         setIsClassLoading(true);
         setClassError(null);
-        let found = null;
-        try {
-          const res = await academicService.getClasses();
-          const resObj = res.data as Record<string, unknown>;
-          const classes = Array.isArray(resObj?.data) ? resObj.data : (Array.isArray(res.data) ? res.data : []);
-          found = classes.find((c: { id: number | string }) => String(c.id) === String(classId));
-        } catch (e) {
-          console.error(e);
-        }
-
-        if (!found) {
-          const fallbackRes = await academicService.getClassById(classId);
-          found = fallbackRes.data?.data || fallbackRes.data || null;
-        }
+        
+        const res = await academicService.getClassById(classId);
+        const found = res.data?.data || res.data || null;
 
         if (isMounted) {
           setTargetClass(found);
@@ -271,7 +245,7 @@ export default function ClassDetailPage() {
 
           <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white relative">
             {isStudentsLoading && (
-              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[1px] transition-all">
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-sm transition-all">
                 <RefreshCw size={24} className="text-zinc-500 animate-spin" />
               </div>
             )}

@@ -7,7 +7,7 @@ import { useLayout } from "@/context/LayoutContext";
 import { followUpService } from "@/services";
 
 import Button from "@/components/ui/Button";
-import Input from "@/components/ui/Input";
+
 import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
 import { toast } from "@/lib/toast";
@@ -30,7 +30,6 @@ export default function EditFollowUpPage() {
 
   const canUpdate = hasPermission("follow-ups:update");
   const canRead = hasPermission("follow-ups:read");
-
 
 
   const [category, setCategory] = useState("");
@@ -107,7 +106,6 @@ export default function EditFollowUpPage() {
   return (
     <PermissionGate canAccess={canUpdate}>
     <div className="space-y-6 animate-in fade-in duration-200 w-full">
-
 
       <SubpageHeader
         title="Ubah Catatan Pembinaan"

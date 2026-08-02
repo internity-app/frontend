@@ -1,7 +1,6 @@
 "use client";
 
-import React from "react";
-import { InternshipPlacement, Certificate } from "@/types";
+import { InternshipPlacement } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import { ChevronRight } from "lucide-react";

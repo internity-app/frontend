@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -168,7 +168,8 @@ export default function CompanyShiftsPage() {
   };
 
   useEffect(() => {
-    if (isBranchesLoading && companyId) return;
+    if (isBranchesLoading) return;
+    if (selectedBranchId === "") return; // Wait for a branch to be selected
     fetchShifts();
   }, [currentPage, perPage, debouncedSearch, selectedBranchId, branches, companyId, authLoading, isBranchesLoading]);
 
@@ -250,7 +251,6 @@ export default function CompanyShiftsPage() {
   }
 
 
-
   if (isSchoolManagement && !companyId) {
     return (
       <PermissionGate canAccess={canRead} redirectTo="/dashboard">
@@ -285,10 +285,15 @@ export default function CompanyShiftsPage() {
         
         {/* Back button for School Management */}
         {isSchoolManagement && (
-          <div>
-            <Button variant="ghost" size="sm" onClick={() => router.push("/dashboard/companies")} className="inline-flex items-center gap-1">
-              <ArrowLeft size={16} />
-              Kembali ke Kelola Perusahaan
+          <div className="flex items-center gap-2 mb-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => router.push("/dashboard/companies")}
+              className="flex items-center gap-1.5"
+            >
+              <ArrowLeft size={14} />
+              Kembali ke Daftar Perusahaan
             </Button>
           </div>
         )}

@@ -6,7 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 
 import Input from "@/components/ui/Input";
-import Select from "@/components/ui/Select";
+
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
@@ -14,14 +14,7 @@ import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { companyService, assessmentService } from "@/services";
 
-import { 
-  Save, 
-  Plus, 
-  Trash2, 
-  Building2, 
-  Layers,
-  RefreshCw
-} from "lucide-react";
+import { Save, Plus, Trash2, Building2, Layers, RefreshCw } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { Company, AssessmentTemplate } from "@/types";
 
@@ -32,7 +25,6 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-
 
   // Form States
   const [templateName, setTemplateName] = useState("");
@@ -322,7 +314,6 @@ export default function EditCompanyAssessmentTemplatePage({ params }: { params: 
       </form>
 
       {/* Alert Modal */}
-
 
           </div>
     </PermissionGate>

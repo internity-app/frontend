@@ -17,23 +17,7 @@ import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 
-import { 
-  Calendar as CalendarIcon, 
-  Plus, 
-  AlertTriangle, 
-  MapPin, 
-  Trash2, 
-  Edit2,
-  ChevronLeft, 
-  ChevronRight, 
-  Sparkles, 
-  CalendarDays, 
-  FileText, 
-  ShieldAlert,
-  ListFilter,
-  CheckCircle2,
-  UserSquare2
-} from "lucide-react";
+import { Calendar as CalendarIcon, Plus, AlertTriangle, MapPin, Trash2, Edit2, ChevronLeft, ChevronRight, CalendarDays, FileText, ShieldAlert, CheckCircle2, UserSquare2, ArrowLeft } from "lucide-react";
 
 // Sub-components & hooks imports
 import { useScheduleOverrideState } from "./hooks/useScheduleOverrideState";
@@ -523,6 +507,19 @@ export default function CompanySchedulesPage() {
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
     <div className="space-y-6 animate-in fade-in duration-200 w-full pb-12">
+      {isSchoolManagement && (
+        <div className="flex items-center gap-2 mb-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => router.push("/dashboard/companies")}
+            className="flex items-center gap-1.5"
+          >
+            <ArrowLeft size={14} />
+            Kembali ke Daftar Perusahaan
+          </Button>
+        </div>
+      )}
 
       {/* Alert Confirmation Modal for Delete */}
       <AlertModal

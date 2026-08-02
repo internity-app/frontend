@@ -1,22 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { 
-  Megaphone, 
-  Calendar, 
-  ChevronLeft, 
-  ChevronRight, 
-  User, 
-  RefreshCw,
-  Info,
-  FileText,
-  Eye,
-  X
-} from "lucide-react";
+import { Megaphone, Calendar, RefreshCw, FileText, Eye } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import Modal from "@/components/ui/Modal";
 import { systemService } from "@/services";
@@ -26,7 +15,7 @@ import Badge from "@/components/ui/Badge";
 import { TablePagination } from "@/components/ui/Table";
 import { usePagination, useDebounce } from "@/hooks";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
-import { Announcement, PaginatedMeta, FileEntry } from "@/types";
+import { Announcement, PaginatedMeta } from "@/types";
 
 export default function ViewAnnouncementsPage() {
   const pathname = usePathname();

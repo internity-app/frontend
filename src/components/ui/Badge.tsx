@@ -3,9 +3,10 @@ import React from "react";
 interface BadgeProps {
   children: React.ReactNode;
   variant?: "success" | "neutral" | "danger" | "warning" | "info";
+  className?: string;
 }
 
-export default function Badge({ children, variant = "neutral" }: BadgeProps) {
+export default function Badge({ children, variant = "neutral", className = "" }: BadgeProps) {
   const styles = {
     success: "bg-[#E7F7EF] text-[#1FA971] border-[#1FA971]/20",
     neutral: "bg-bg text-text-muted border-border",
@@ -15,7 +16,7 @@ export default function Badge({ children, variant = "neutral" }: BadgeProps) {
   };
 
   return (
-    <span className={`inline-flex items-center rounded-[4px] border px-2.5 py-0.5 text-xs font-semibold ${styles[variant]}`}>
+    <span className={`inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold ${styles[variant]} ${className}`}>
       {children}
     </span>
   );

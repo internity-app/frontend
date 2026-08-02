@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { CheckCircle2, AlertTriangle, XCircle, Info, X } from "lucide-react";
 import { ToastType } from "@/lib/toast";
 
@@ -27,10 +27,6 @@ export default function Toast({
   const [animate, setAnimate] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
 
-  // Timer & Remaining Time State
-  const [remainingTime, setRemainingTime] = useState(duration);
-  const startTimeRef = useRef<number | null>(null);
-
   // Drag / Swipe State
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffsetX, setDragOffsetX] = useState(0);
@@ -46,26 +42,19 @@ export default function Toast({
     }
   }, [isOpen]);
 
-  // Precise Hover Pause & Resume Timer
+  // Auto-dismiss timer
   useEffect(() => {
     if (!isOpen || isHovered || isDragging) return;
 
-    startTimeRef.current = Date.now();
-
-    const closeTimer = setTimeout(() => {
+    const timer = setTimeout(() => {
       setAnimate(false);
       setTimeout(onClose, 300);
-    }, remainingTime);
+    }, duration);
 
     return () => {
-      if (startTimeRef.current !== null) {
-        const elapsed = Date.now() - startTimeRef.current;
-        setRemainingTime((prev) => Math.max(prev - elapsed, 0));
-        startTimeRef.current = null;
-      }
-      clearTimeout(closeTimer);
+      clearTimeout(timer);
     };
-  }, [isOpen, isHovered, isDragging, remainingTime, onClose]);
+  }, [isOpen, isHovered, isDragging, duration, onClose]);
 
   // Mouse Drag & Touch Swipe Event Handlers
   const handleDragStart = (clientX: number) => {

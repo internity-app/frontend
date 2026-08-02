@@ -1,34 +1,13 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { 
-  Users, 
-  ArrowRight, 
-  ShieldCheck, 
-  FileEdit, 
-  Clock, 
-  RefreshCw, 
-  TrendingUp, 
-  Award, 
-  BookOpen, 
-  CheckCircle2,
-  UserCheck,
-  Building2,
-  Calendar
-} from "lucide-react";
+import { Users, ArrowRight, ShieldCheck, FileEdit, RefreshCw, TrendingUp, Award, BookOpen, CheckCircle2, UserCheck } from "lucide-react";
 import { systemService } from "@/services";
 import StatCard from "@/components/ui/StatCard";
 import Link from "next/link";
-import { 
-  Table, 
-  TableHeader, 
-  TableBody, 
-  TableRow, 
-  TableHead, 
-  TableCell 
-} from "@/components/ui/Table";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 
 export default function DashboardPage() {
   const { user, isLoading: authLoading } = useAuth();
@@ -93,9 +72,9 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6 animate-in fade-in duration-200 pb-10">
       {/* Welcome Hero Card */}
-      <div className="relative overflow-hidden rounded-[8px] bg-linear-to-r from-navy via-navy/95 to-primary p-6 md:p-8 text-white shadow-sm">
+      <div className="relative overflow-hidden rounded-lg bg-linear-to-r from-navy via-navy/95 to-primary p-6 md:p-8 text-white shadow-sm">
         <div className="relative z-10 max-w-2xl space-y-3">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[4px] bg-white/10 border border-white/20 text-white text-xs font-semibold backdrop-blur-sm">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-white/10 border border-white/20 text-white text-xs font-semibold backdrop-blur-sm">
             <ShieldCheck size={14} className="text-primary" />
             <span>Portal Sistem Jurnal PKL</span>
           </div>
@@ -172,7 +151,7 @@ export default function DashboardPage() {
       <div className="space-y-3 pt-2">
         <h2 className="text-base md:text-lg font-bold text-navy tracking-tight">Aksi Cepat & Navigasi Operasional</h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Link href="/dashboard/placements" className="group block rounded-[8px] border border-border bg-white p-5 hover:border-primary hover:shadow-md transition duration-200 cursor-pointer">
+          <Link href="/dashboard/placements" className="group block rounded-lg border border-border bg-white p-5 hover:border-primary hover:shadow-md transition duration-200 cursor-pointer">
             <div className="flex items-center justify-between">
               <span className="font-bold text-navy group-hover:text-primary transition text-sm">Penempatan Siswa</span>
               <ArrowRight size={16} className="text-text-muted group-hover:translate-x-1 group-hover:text-primary transition" />
@@ -180,7 +159,7 @@ export default function DashboardPage() {
             <p className="text-xs text-text-muted mt-2 leading-relaxed">Kelola ploting siswa ke mitra perusahaan dan pembimbing.</p>
           </Link>
 
-          <Link href="/dashboard/reports/attendance" className="group block rounded-[8px] border border-border bg-white p-5 hover:border-primary hover:shadow-md transition duration-200 cursor-pointer">
+          <Link href="/dashboard/reports/attendance" className="group block rounded-lg border border-border bg-white p-5 hover:border-primary hover:shadow-md transition duration-200 cursor-pointer">
             <div className="flex items-center justify-between">
               <span className="font-bold text-navy group-hover:text-primary transition text-sm">Rekap Presensi</span>
               <ArrowRight size={16} className="text-text-muted group-hover:translate-x-1 group-hover:text-primary transition" />
@@ -188,7 +167,7 @@ export default function DashboardPage() {
             <p className="text-xs text-text-muted mt-2 leading-relaxed">Pantau presensi harian geofencing seluruh siswa magang.</p>
           </Link>
 
-          <Link href="/dashboard/reports/journal" className="group block rounded-[8px] border border-border bg-white p-5 hover:border-primary hover:shadow-md transition duration-200 cursor-pointer">
+          <Link href="/dashboard/reports/journal" className="group block rounded-lg border border-border bg-white p-5 hover:border-primary hover:shadow-md transition duration-200 cursor-pointer">
             <div className="flex items-center justify-between">
               <span className="font-bold text-navy group-hover:text-primary transition text-sm">Rekap Jurnal Harian</span>
               <ArrowRight size={16} className="text-text-muted group-hover:translate-x-1 group-hover:text-primary transition" />
@@ -196,7 +175,7 @@ export default function DashboardPage() {
             <p className="text-xs text-text-muted mt-2 leading-relaxed">Tinjau dan validasi laporan kegiatan harian siswa PKL.</p>
           </Link>
 
-          <Link href="/dashboard/grade-summary" className="group block rounded-[8px] border border-border bg-white p-5 hover:border-primary hover:shadow-md transition duration-200 cursor-pointer">
+          <Link href="/dashboard/grade-summary" className="group block rounded-lg border border-border bg-white p-5 hover:border-primary hover:shadow-md transition duration-200 cursor-pointer">
             <div className="flex items-center justify-between">
               <span className="font-bold text-navy group-hover:text-primary transition text-sm">Rekapitulasi Nilai</span>
               <ArrowRight size={16} className="text-text-muted group-hover:translate-x-1 group-hover:text-primary transition" />
@@ -208,7 +187,7 @@ export default function DashboardPage() {
 
       {/* Distribution by Major Table (If Present) */}
       {placementsByMajor.length > 0 && (
-        <div className="bg-white border border-border rounded-[8px] p-5 shadow-sm space-y-4">
+        <div className="bg-white border border-border rounded-lg p-5 shadow-sm space-y-4">
           <div className="space-y-1 border-b border-border pb-3">
             <h3 className="text-xs font-bold text-navy uppercase tracking-[0.03em] flex items-center gap-1.5">
               <Award size={16} className="text-primary" />

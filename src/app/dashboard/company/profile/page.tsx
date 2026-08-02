@@ -247,17 +247,19 @@ export default function CompanyProfilePage() {
                 </div>
 
                 <div className="flex justify-end pt-4 border-t border-zinc-100">
-                  <Button
-                    type="submit"
-                    variant="solid"
-                    size="sm"
-                    disabled={isSaving || !canUpdate}
-                    isLoading={isSaving}
-                    className="flex items-center gap-1.5 cursor-pointer shadow-sm"
-                  >
-                    <Save size={14} />
-                    Simpan Perubahan
-                  </Button>
+                  <PermissionGate canAccess={canUpdate}>
+                    <Button
+                      type="submit"
+                      variant="solid"
+                      size="sm"
+                      disabled={isSaving}
+                      isLoading={isSaving}
+                      className="flex items-center gap-1.5 cursor-pointer shadow-sm"
+                    >
+                      <Save size={14} />
+                      Simpan Perubahan
+                    </Button>
+                  </PermissionGate>
                 </div>
               </form>
             </div>

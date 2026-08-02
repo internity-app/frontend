@@ -14,6 +14,7 @@ import { Save, Building2, MapPin, ShieldAlert } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
+import { HOLIDAY_POLICY_OPTIONS } from "@/constants";
 
 export default function EditCompanyBranchPage() {
   const { hasPermission, hasRole, hasRoleType, user, isLoading: authLoading } = useAuth();
@@ -39,7 +40,6 @@ export default function EditCompanyBranchPage() {
   const [isLoading, setIsLoading] = useState(true);
   const isSavingRef = useRef(false);
   const [isSaving, setIsSaving] = useState(false);
-
 
 
   const canRead = hasPermission("company-branches:read");
@@ -78,7 +78,6 @@ export default function EditCompanyBranchPage() {
       fetchBranchDetail();
     }
   }, [branchId, authLoading]);
-
 
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -225,11 +224,7 @@ export default function EditCompanyBranchPage() {
                   label="Kebijakan Hari Libur Cabang"
                   value={holidayPolicy}
                   onChange={(e) => setHolidayPolicy(e.target.value)}
-                  options={[
-                    { value: "AllHolidays", label: "Seluruh Hari Libur (Nasional + Akhir Pekan)" },
-                    { value: "NationalHolidaysOnly", label: "Hanya Hari Libur Nasional" },
-                    { value: "NoHolidays", label: "Tanpa Hari Libur" }
-                  ]}
+                  options={HOLIDAY_POLICY_OPTIONS}
                 />
               </div>
             </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Terminal, ShieldAlert, ArrowRight } from "lucide-react";
@@ -29,7 +29,7 @@ export default function Home() {
       <main className="relative z-10 text-center max-w-3xl px-6 py-12 flex flex-col items-center space-y-6">
         
         {/* Label Status Pengembangan */}
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-zinc-800 bg-zinc-900/60 backdrop-blur-md text-[11px] font-bold text-zinc-400 uppercase tracking-widest animate-pulse">
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-zinc-800 bg-zinc-900/60 backdrop-blur-md text-xs font-bold text-zinc-400 uppercase tracking-widest animate-pulse">
           <ShieldAlert size={12} className="text-amber-500" />
           <span>Dalam Development</span>
         </div>
@@ -56,7 +56,7 @@ export default function Home() {
         </div>
 
         {/* Info Tambahan di Footer */}
-        <div className="pt-12 text-[10px] sm:text-xs text-zinc-600 flex items-center gap-1.5 font-medium select-none">
+        <div className="pt-12 text-xs sm:text-xs text-zinc-600 flex items-center gap-1.5 font-medium select-none">
           <Terminal size={12} className="text-zinc-700" />
           <span>Sistem Informasi Praktek Kerja Lapangan SMK Negeri 1 Cibinong</span>
         </div>

@@ -23,7 +23,7 @@ export const categoryService = {
   },
 
   mapMajorCategories: async (majorId: number | string, payload: MapMajorCategoryPayload) => {
-    return await api.post(`/v1/school/categories/${majorId}/map-majors`, payload);
+    return await api.post(`/v1/school/majors/${majorId}/map-categories`, payload);
   },
 
   mapCompanyCategories: async (companyId: number | string, payload: MapCompanyCategoryPayload) => {

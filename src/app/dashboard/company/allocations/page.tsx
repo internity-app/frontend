@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
@@ -11,11 +11,11 @@ import Badge from "@/components/ui/Badge";
 import { toast } from "@/lib/toast";
 import { AllocationsTableComponent } from "./_components/AllocationsTableComponent";
 import { placementService } from "@/services";
-import { InternshipPlacement, PaginatedMeta, Company } from "@/types";
+import { InternshipPlacement, PaginatedMeta } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination } from "@/hooks";
-import { TablePagination  } from "@/components/ui/Table";
-import { UserCheck, ArrowLeft,ShieldAlert } from "lucide-react";
+import { TablePagination } from "@/components/ui/Table";
+import { UserCheck, ArrowLeft, ShieldAlert } from "lucide-react";
 
 export default function CompanyAllocationsPage() {
   const { hasPermission, hasRole, hasRoleType, user, isLoading: authLoading } = useAuth();
@@ -165,14 +165,15 @@ export default function CompanyAllocationsPage() {
       
       {/* Back button for School Management */}
       {isSchoolManagement && (
-        <div>
+        <div className="flex items-center gap-2 mb-2">
           <Button
-            variant="ghost"
+            variant="outline"
             size="sm"
             onClick={() => router.push("/dashboard/companies")}
+            className="flex items-center gap-1.5"
           >
-            <ArrowLeft size={16} />
-            Kembali ke Kelola Perusahaan
+            <ArrowLeft size={14} />
+            Kembali ke Daftar Perusahaan
           </Button>
         </div>
       )}

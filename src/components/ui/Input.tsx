@@ -37,7 +37,7 @@ export default function Input({
         <input
           id={id}
           type={inputType}
-          className={`block w-full h-10 rounded-[4px] border border-border bg-white ${icon ? "pl-10" : "pl-3.5"} ${
+          className={`block w-full h-10 rounded border border-border bg-white ${icon ? "pl-10" : "pl-3.5"} ${
             isPassword ? "pr-10" : "pr-3.5"
           } py-2 text-sm text-navy outline-none transition placeholder:text-text-muted/60 focus:border-blue focus:ring-2 focus:ring-[rgba(12,73,201,0.15)] disabled:opacity-50 ${
             error ? "border-danger focus:border-danger focus:ring-danger/15" : ""

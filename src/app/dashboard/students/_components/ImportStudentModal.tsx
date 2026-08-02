@@ -136,7 +136,7 @@ export default function ImportStudentModal({
     >
       <div className="space-y-5">
         {/* Template Download Option */}
-        <div className="rounded-[6px] border border-border bg-bg p-4 flex items-center justify-between gap-4">
+        <div className="rounded-md border border-border bg-bg p-4 flex items-center justify-between gap-4">
           <div className="space-y-0.5">
             <h4 className="text-xs font-bold uppercase tracking-[0.03em] text-navy flex items-center gap-1.5">
               <FileText size={16} className="text-primary" />
@@ -160,7 +160,7 @@ export default function ImportStudentModal({
 
         {/* Upload State / Polling Progress */}
         {activeBatch ? (
-          <div className="space-y-4 rounded-[6px] border border-border p-5 bg-white">
+          <div className="space-y-4 rounded-md border border-border p-5 bg-white">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <span className="text-xs font-bold uppercase tracking-[0.03em] text-navy flex items-center gap-2">
                 {isPolling && <RefreshCw size={14} className="animate-spin text-primary" />}
@@ -185,11 +185,11 @@ export default function ImportStudentModal({
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="rounded-[4px] bg-[#E7F7EF] p-2.5 border border-[#1FA971]/20">
+              <div className="rounded bg-[#E7F7EF] p-2.5 border border-[#1FA971]/20">
                 <span className="block font-medium text-[#1FA971]">Berhasil Diimpor</span>
                 <span className="text-lg font-bold font-mono text-[#1FA971]">{activeBatch.successful_rows} Siswa</span>
               </div>
-              <div className="rounded-[4px] bg-[#FBEAEA] p-2.5 border border-danger/20">
+              <div className="rounded bg-[#FBEAEA] p-2.5 border border-danger/20">
                 <span className="block font-medium text-danger">Gagal / Error</span>
                 <span className="text-lg font-bold font-mono text-danger">{activeBatch.failed_rows} Baris</span>
               </div>
@@ -208,7 +208,7 @@ export default function ImportStudentModal({
             <label className="block text-xs font-medium uppercase tracking-[0.03em] text-text-muted">
               Pilih Berkas Excel / CSV (.xlsx, .xls, .csv)
             </label>
-            <div className="border-2 border-dashed border-border rounded-[8px] p-6 text-center hover:border-primary transition bg-white">
+            <div className="border-2 border-dashed border-border rounded-lg p-6 text-center hover:border-primary transition bg-white">
               <input
                 type="file"
                 accept=".xlsx,.xls,.csv"
@@ -230,7 +230,7 @@ export default function ImportStudentModal({
         )}
 
         {errorMsg && (
-          <div className="rounded-[4px] bg-[#FBEAEA] border border-danger/20 p-3 text-xs text-danger flex items-center gap-2">
+          <div className="rounded bg-[#FBEAEA] border border-danger/20 p-3 text-xs text-danger flex items-center gap-2">
             <AlertCircle size={16} className="shrink-0" />
             {errorMsg}
           </div>

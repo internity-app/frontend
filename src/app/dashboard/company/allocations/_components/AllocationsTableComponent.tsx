@@ -3,7 +3,7 @@
 import React from "react";
 import { InternshipPlacement } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
-import Badge from "@/components/ui/Badge";
+
 import Button from "@/components/ui/Button";
 import { UserCheck, MapPin, User } from "lucide-react";
 

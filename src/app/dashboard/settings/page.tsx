@@ -11,26 +11,10 @@ import AlertModal from "@/components/ui/AlertModal";
 import { useAlertModal } from "@/hooks/useAlertModal";
 import { toast } from "@/lib/toast";
 import { getStorageUrl } from "@/lib/utils";
+import { APP_CONFIG } from "@/config/appConfig";
 import { systemService, userService } from "@/services";
-import { 
-  User as UserIcon, 
-  Settings, 
-  Lock,
-  Shield,
-  Camera,
-  RefreshCw,
-  Save,
-  Phone,
-  Mail,
-  UserCheck,
-  Building,
-  GraduationCap,
-  Briefcase,
-  Trash2,
-  PenTool
-} from "lucide-react";
+import { User as UserIcon, Settings, Lock, Shield, Camera, RefreshCw, Save, Phone, Mail, UserCheck, Building, GraduationCap, Briefcase, Trash2, PenTool } from "lucide-react";
 import SignaturePad from "@/components/ui/SignaturePad";
-
 
 export default function PengaturanPage() {
   const { user, refreshProfile } = useAuth();
@@ -193,7 +177,7 @@ export default function PengaturanPage() {
     const file = e.target.files?.[0];
     if (!file) return;
     
-    if (!file.type.startsWith("image/")) {
+    if (!(APP_CONFIG.allowedImageTypes as readonly string[]).includes(file.type)) {
       toast.error("File harus berupa file gambar (JPG, PNG, atau WEBP).");
       return;
     }
@@ -292,7 +276,7 @@ export default function PengaturanPage() {
                 {/* Edit Overlay */}
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition duration-200 flex flex-col items-center justify-center text-white">
                   <Camera size={16} />
-                  <span className="text-[10px] font-bold mt-1 uppercase tracking-wider">Ubah</span>
+                  <span className="text-xs font-bold mt-1 uppercase tracking-wider">Ubah</span>
                 </div>
                 
                 <input 

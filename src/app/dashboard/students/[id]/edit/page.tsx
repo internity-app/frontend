@@ -242,10 +242,10 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
           icon={Users}
         />
 
-        <div className="bg-white border border-border rounded-[8px] p-6 shadow-sm">
+        <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
           <form onSubmit={handleSubmit} className="space-y-5">
             {errors.form && (
-              <div className="p-3 bg-[#FBEAEA] border border-danger/20 text-danger text-xs rounded-[4px]">
+              <div className="mb-5 p-3.5 bg-[#FBEAEA] border border-danger/20 text-danger text-xs rounded-md font-semibold">
                 {errors.form}
               </div>
             )}

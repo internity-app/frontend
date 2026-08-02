@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -15,11 +15,11 @@ import { toast } from "@/lib/toast";
 import Badge from "@/components/ui/Badge";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { FollowUpsTableComponent } from "./_components/FollowUpsTableComponent";
+
 import { systemService } from "@/services";
 
-import { Plus, Trash2, Eye, Edit3, FileText, MessageSquareWarning } from "lucide-react";
-import { FollowUp, FollowUpCategory, FollowUpStatusType, PaginatedMeta } from "@/types";
+import { Plus, Trash2, Edit3, MessageSquareWarning } from "lucide-react";
+import { FollowUp, PaginatedMeta } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { getErrorMessage } from "@/lib/utils";
 import { usePagination, useDebounce } from "@/hooks";
@@ -46,7 +46,6 @@ export default function FollowUpsPage() {
     setHeaderTitle("Catatan Pembinaan (Tindak Lanjut)");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
-
 
 
   const canRead = hasPermission("follow-ups:read");

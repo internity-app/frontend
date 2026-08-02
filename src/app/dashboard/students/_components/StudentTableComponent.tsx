@@ -1,20 +1,12 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
-import { Edit2, Trash2, User, ShieldCheck } from "lucide-react";
+import { Edit2, Trash2, User } from "lucide-react";
 
-import { 
-  Table, 
-  TableHeader, 
-  TableBody, 
-  TableRow, 
-  TableHead, 
-  TableCell 
-} from "@/components/ui/Table";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import PermissionGate from "@/components/auth/PermissionGate";
+
 import { Student } from "@/types";
 
 interface StudentTableComponentProps {

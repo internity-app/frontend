@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useEffect, useState, use } from "react";
+import React, { useRef, useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -15,14 +15,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { academicService, assessmentService } from "@/services";
 import { Major, AssessmentTemplate } from "@/types";
 
-import { 
-  Save, 
-  Plus, 
-  Trash2, 
-  BookOpen, 
-  Layers,
-  RefreshCw
-} from "lucide-react";
+import { Save, Plus, Trash2, BookOpen, Layers, RefreshCw } from "lucide-react";
 
 export default function EditSchoolAssessmentTemplatePage() {
   const params = useParams();
@@ -309,7 +302,6 @@ export default function EditSchoolAssessmentTemplatePage() {
           </Button>
         </div>
       </form>
-
 
 
           </div>

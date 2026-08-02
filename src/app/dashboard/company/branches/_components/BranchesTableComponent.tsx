@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { CompanyBranch } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Button from "@/components/ui/Button";

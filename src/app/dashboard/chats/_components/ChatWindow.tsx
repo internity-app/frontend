@@ -115,7 +115,7 @@ export default function ChatWindow({
               <div key={msg.id} className="space-y-3">
                 {showDateHeader && (
                   <div className="flex justify-center my-3 select-none">
-                    <span className="bg-zinc-200/70 border border-zinc-300/20 px-3 py-1 rounded-full text-[10px] font-bold text-zinc-500 uppercase tracking-wide">
+                    <span className="bg-zinc-200/70 border border-zinc-300/20 px-3 py-1 rounded-full text-xs font-bold text-zinc-500 uppercase tracking-wide">
                       {dateLabel}
                     </span>
                   </div>
@@ -129,7 +129,7 @@ export default function ChatWindow({
                     }`}
                   >
                     {!isMe && (
-                      <span className="block text-[10px] font-bold text-zinc-400 mb-1 select-none">
+                      <span className="block text-xs font-bold text-zinc-400 mb-1 select-none">
                         {msg.sender?.full_name}
                       </span>
                     )}
@@ -168,7 +168,7 @@ export default function ChatWindow({
                       </div>
                     )}
 
-                    <span className="block text-[9px] font-mono mt-1 text-right text-zinc-400 select-none">
+                    <span className="block text-xs font-mono mt-1 text-right text-zinc-400 select-none">
                       {formatMessageTime(msg.created_at)}
                     </span>
                   </div>

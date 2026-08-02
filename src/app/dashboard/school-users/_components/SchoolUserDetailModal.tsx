@@ -1,12 +1,11 @@
 "use client";
 
-import React from "react";
 import Modal from "@/components/ui/Modal";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { User, Role } from "@/types";
 import { formatJoinedDate } from "@/lib/utils";
-import { User as UserIcon, Mail, Phone, Calendar, Shield, BookOpen, Building } from "lucide-react";
+import { Mail, Phone, Calendar, Shield } from "lucide-react";
 
 interface SchoolUserDetailModalProps {
   user: User | null;
@@ -50,21 +49,21 @@ export default function SchoolUserDetailModal({ user, onClose }: SchoolUserDetai
 
         {/* Info Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-          <div className="space-y-1 rounded-[6px] border border-border p-3 bg-bg">
+          <div className="space-y-1 rounded-md border border-border p-3 bg-bg">
             <span className="text-text-muted flex items-center gap-1 font-medium uppercase tracking-wider">
               <Mail size={12} className="text-primary" /> Email
             </span>
             <span className="block font-semibold text-navy">{user.email || "-"}</span>
           </div>
 
-          <div className="space-y-1 rounded-[6px] border border-border p-3 bg-bg">
+          <div className="space-y-1 rounded-md border border-border p-3 bg-bg">
             <span className="text-text-muted flex items-center gap-1 font-medium uppercase tracking-wider">
               <Phone size={12} className="text-primary" /> Telepon
             </span>
             <span className="block font-semibold text-navy">{user.phone_number || "-"}</span>
           </div>
 
-          <div className="space-y-1 rounded-[6px] border border-border p-3 bg-bg">
+          <div className="space-y-1 rounded-md border border-border p-3 bg-bg">
             <span className="text-text-muted flex items-center gap-1 font-medium uppercase tracking-wider">
               <Shield size={12} className="text-primary" /> NIP / Nomor Pegawai
             </span>
@@ -73,7 +72,7 @@ export default function SchoolUserDetailModal({ user, onClose }: SchoolUserDetai
             </span>
           </div>
 
-          <div className="space-y-1 rounded-[6px] border border-border p-3 bg-bg">
+          <div className="space-y-1 rounded-md border border-border p-3 bg-bg">
             <span className="text-text-muted flex items-center gap-1 font-medium uppercase tracking-wider">
               <Calendar size={12} className="text-primary" /> Terdaftar Sejak
             </span>

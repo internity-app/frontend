@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { Edit2, Trash2, ShieldCheck, Mail, Phone, Eye } from "lucide-react";
 import { User, Role } from "@/types";
 import Badge from "@/components/ui/Badge";

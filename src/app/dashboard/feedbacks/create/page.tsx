@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -12,16 +12,9 @@ import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { systemService } from "@/services";
+import { QUESTION_TYPE_OPTIONS } from "@/constants";
 
-import { 
-  ArrowLeft, 
-  Plus, 
-  Trash2, 
-  HelpCircle, 
-  FileText, 
-  ListPlus, 
-  CheckSquare 
-} from "lucide-react";
+import { Plus, Trash2, FileText, ListPlus, CheckSquare } from "lucide-react";
 
 interface QuestionInput {
   question_text: string;
@@ -56,7 +49,6 @@ export default function CreateSchoolFeedbackPage() {
   ]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-
 
   const handleAddQuestion = () => {
     setQuestions(prev => [
@@ -176,7 +168,6 @@ export default function CreateSchoolFeedbackPage() {
     <PermissionGate canAccess={canCreate} redirectTo="/dashboard/feedbacks">
     <div className="space-y-6 animate-in fade-in duration-200 w-full">
 
-
       <SubpageHeader
         title="Buat Formulir Feedback Sekolah Baru (360-Degree)"
         subtitle="Susun judul, tentukan target responden, dan susun butir-butir pertanyaan evaluasi."
@@ -276,11 +267,7 @@ export default function CreateSchoolFeedbackPage() {
                   label="Tipe Jawaban *"
                   value={q.type}
                   onChange={(e) => handleQuestionChange(qIndex, "type", e.target.value)}
-                  options={[
-                    { value: "Essay", label: "Teks Bebas / Esai" },
-                    { value: "Scale", label: "Skala Penilaian (1 - 5)" },
-                    { value: "Options", label: "Pilihan Ganda" }
-                  ]}
+                  options={QUESTION_TYPE_OPTIONS}
                 />
               </div>
 

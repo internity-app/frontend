@@ -1,53 +1,22 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 
 import { WeeklyDetailModal } from "./_components/WeeklyDetailModal";
 import { WeeklyVerifyModal } from "./_components/WeeklyVerifyModal";
 
-// Import UI components
-import Input from "@/components/ui/Input";
-import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import Select from "@/components/ui/Select";
 import SearchInput from "@/components/ui/SearchInput";
-import { toast } from "@/lib/toast";
 import { PaginatedMeta, Major, ClassModel, InternshipPlacement, WeeklyApproval } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
-import { 
-  Table, 
-  TableHeader, 
-  TableBody, 
-  TableRow, 
-  TableHead, 
-  TableCell, 
-  TablePagination 
-} from "@/components/ui/Table";
+import { TablePagination } from "@/components/ui/Table";
 
 // Import Lucide Icons
-import { ClipboardCheck, 
-  Clock, 
-  CheckCircle2, 
-  XCircle, 
-  Calendar,
-  Search,
-  Filter,
-  User,
-  Info,
-  RefreshCw,
-  Eye,
-  X,
-  FileText,
-  ShieldCheck,
-  PenTool,
-  Check,
-  AlertTriangle,
-  ChevronRight,
-  MapPin, ShieldAlert } from "lucide-react";
+import { ClipboardCheck, Clock, CheckCircle2, RefreshCw } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { ValidateWeeklyTableComponent } from "./_components/ValidateWeeklyTableComponent";
@@ -55,11 +24,8 @@ import { journalService, academicService, placementService } from "@/services";
 import { usePagination, useModalState } from "@/hooks";
 
 export default function ValidateWeeklyPage() {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const { hasRole, hasPermission, isLoading: authLoading } = useAuth();
+  const { hasRole, hasRoleType, hasPermission, user, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
-  const router = useRouter();
 
   // Filters State using custom usePagination hook
   const [searchQuery, setSearchQuery] = useState("");
@@ -105,13 +71,17 @@ export default function ValidateWeeklyPage() {
     if (authLoading || !hasReadPermission) return;
     let isMounted = true;
     
+    const isSchoolUser = user?.profile?.type === "Guru" || hasRoleType("school");
+
     const fetchStaticAndPlacements = async () => {
       try {
         setIsPlacementsLoading(true);
         const [majorsRes, classesRes, placementsRes] = await Promise.all([
           academicService.getMajors({ per_page: DEFAULT_PAGE_SIZE }),
           academicService.getClasses({ per_page: DEFAULT_PAGE_SIZE }),
-          placementService.getAllocations({ status: "Active", per_page: DEFAULT_PAGE_SIZE })
+          isSchoolUser
+            ? placementService.getPlacements({ status: "Active", per_page: DEFAULT_PAGE_SIZE })
+            : placementService.getAllocations({ status: "Active", per_page: DEFAULT_PAGE_SIZE })
         ]);
 
         if (!isMounted) return;
@@ -129,8 +99,7 @@ export default function ValidateWeeklyPage() {
 
     fetchStaticAndPlacements();
     return () => { isMounted = false; };
-  }, [authLoading, hasReadPermission]);
-
+  }, [authLoading, hasReadPermission, user, hasRoleType]);
 
   // 2. Fetch weekly approvals
   const fetchWeeklyApprovals = async () => {
@@ -340,7 +309,7 @@ export default function ValidateWeeklyPage() {
       {/* Approvals Table */}
       <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
         {(isApprovalsLoading || isPlacementsLoading) && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[1px] transition-all">
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-sm transition-all">
             <RefreshCw size={24} className="text-zinc-500 animate-spin" />
           </div>
         )}
@@ -420,5 +389,4 @@ function Building2({ size = 16, className, ...props }: Building2IconProps) {
     </svg>
   );
 }
-
 

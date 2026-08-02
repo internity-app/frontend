@@ -13,12 +13,7 @@ import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Badge from "@/components/ui/Badge";
 import { toast } from "@/lib/toast";
-import { 
-  ShieldAlert, 
-  Save, 
-  RefreshCw, 
-  ArrowLeft
-} from "lucide-react";
+import { ShieldAlert, Save, RefreshCw } from "lucide-react";
 
 const MATRIX_ACTIONS = [
   { key: "C", label: "Create" },

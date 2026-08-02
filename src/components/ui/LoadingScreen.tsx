@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
-import { User, Camera } from "lucide-react"; // Import needed SVG elements or icons if fallback needed, though we draw path directly.
+import { useEffect, useState, useRef } from "react";
+ // Import needed SVG elements or icons if fallback needed, though we draw path directly.
 
 export default function LoadingScreen() {
   const [visible, setVisible] = useState<boolean>(false);

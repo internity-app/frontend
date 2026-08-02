@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -14,16 +14,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { Feedback, FeedbackQuestion } from "@/types";
 import { feedbackService } from "@/services";
 
-import { 
-  ArrowLeft, 
-  FileText, 
-  HelpCircle, 
-  RefreshCw, 
-  BarChart3, 
-  Users, 
-  CheckCircle2,
-  Edit3
-} from "lucide-react";
+import { FileText, HelpCircle, BarChart3, Users, CheckCircle2, Edit3 } from "lucide-react";
 
 export default function SchoolFeedbackDetailPage() {
   const { isLoading: authLoading, hasPermission, hasRole } = useAuth();

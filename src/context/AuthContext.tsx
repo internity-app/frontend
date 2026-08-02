@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect, useRef, useMemo 
 import { User } from "@/types";
 import { api, ensureTokenRefreshed } from "@/lib/api";
 import { clearAccessToken, getAccessToken } from "@/lib/authToken";
+import { setUserScope, resolveScopeFromUser } from "@/lib/userScope";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -133,14 +134,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setUser(null);
           clearAccessToken();
         } else {
+          const map = await ensureRoleMap();
           if (!Array.isArray(userData.permissions)) {
-            const map = await ensureRoleMap();
             userData.permissions = resolvePermissions(roleNames, map);
           }
+          const scope = await resolveScopeFromUser(userData);
+          setUserScope(scope);
           setUser(userData);
         }
       } catch {
         if (cancelled) return;
+        setUserScope(null);
         setUser(null);
         clearAccessToken();
       } finally {
@@ -160,10 +164,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       const userData = userRes.data as User;
       const roleNames = getUserRoleNames(userData.roles as unknown[]);
+      const map = await ensureRoleMap();
       if (!Array.isArray(userData.permissions)) {
-        const map = await ensureRoleMap();
         userData.permissions = resolvePermissions(roleNames, map);
       }
+      const scope = await resolveScopeFromUser(userData);
+      setUserScope(scope);
       setUser(userData);
     } catch (err) {
       console.error("Failed to refresh profile:", err);
@@ -192,10 +198,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       throw new Error("ROLE_RESTRICTED");
     }
 
+    const map = await ensureRoleMap();
     if (!Array.isArray(userData.permissions)) {
-      const map = await ensureRoleMap();
       userData.permissions = resolvePermissions(roleNames, map);
     }
+    const scope = await resolveScopeFromUser(userData);
+    setUserScope(scope);
     setUser(userData);
   };
 
@@ -206,20 +214,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = async () => {
     if (isLoggingOutRef.current) return;
     isLoggingOutRef.current = true;
+    setIsLoading(true);
+
     try {
       await api.post("/v1/auth/logout");
     } catch {
       // swallow
-    } finally {
-      isLoggingOutRef.current = false;
-      roleMapRef.current = null;
-      setUser(null);
-      clearAccessToken();
-      if (typeof window !== "undefined") {
-        sessionStorage.setItem("show_logout_toast", "true");
-        window.location.href = "/login";
-      }
     }
+
+    roleMapRef.current = null;
+    setUserScope(null);
+    clearAccessToken();
+    setUser(null);
+
+    if (typeof window !== "undefined") {
+      sessionStorage.setItem("show_logout_toast", "true");
+      window.location.href = "/login";
+      return;
+    }
+
+    isLoggingOutRef.current = false;
+    setIsLoading(false);
   };
 
   // ---------- RBAC helpers ----------

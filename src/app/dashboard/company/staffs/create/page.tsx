@@ -6,23 +6,14 @@ import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import Select from "@/components/ui/Select";
+
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { userService, companyService } from "@/services";
 import { toast } from "@/lib/toast";
 import { Company, Role } from "@/types";
-import { 
-  Users, 
-  Save, 
-  X, 
-  Building2,
-  UserPlus,
-  Link,
-  UserCheck,
-  CheckCircle2
-} from "lucide-react";
+import { Users, Save, X, Building2, UserPlus, Link, UserCheck } from "lucide-react";
 
 export default function CreateCompanyStaffPage() {
   const { user, hasPermission, hasRole, isLoading: authLoading } = useAuth();
@@ -360,7 +351,7 @@ export default function CreateCompanyStaffPage() {
                     <UserPlus size={16} className="text-primary" />
                     Informasi Akun Pengguna Baru
                   </h4>
-                  <span className="text-[11px] font-semibold text-zinc-500 bg-zinc-100 px-2 py-0.5 rounded">
+                  <span className="text-xs font-semibold text-zinc-500 bg-zinc-100 px-2 py-0.5 rounded">
                     Akun &amp; Profil Terbuat Sekaligus
                   </span>
                 </div>

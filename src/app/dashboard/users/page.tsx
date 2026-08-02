@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { userService } from "@/services";
 import { useAuth } from "@/context/AuthContext";
@@ -20,7 +20,7 @@ import { User, Role, PaginatedMeta } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination } from "@/hooks";
 import { formatJoinedDate } from "@/lib/utils";
-import { TablePagination} from "@/components/ui/Table";
+import { TablePagination } from "@/components/ui/Table";
 import { Users, UserPlus, ShieldAlert } from "lucide-react";
 
 function extractArrayData<T>(payload: unknown): T[] {

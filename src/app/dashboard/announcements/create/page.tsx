@@ -18,6 +18,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { Major } from "@/types";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
+import { APP_CONFIG } from "@/config/appConfig";
 
 export default function CreateAnnouncementPage() {
   const { user, hasRole, hasPermission, isLoading: authLoading } = useAuth();
@@ -266,11 +267,11 @@ export default function CreateAnnouncementPage() {
             />
 
             <FileUpload
-              label="Berkas Lampiran Pendukung (Maks 5MB)"
+              label={`Berkas Lampiran Pendukung (Maks ${APP_CONFIG.maxFileUploadSize / 1024 / 1024}MB)`}
               accept=".jpg,.jpeg,.png,.pdf,.doc,.docx"
               onFileChange={(file) => {
-                if (file && file.size > 5 * 1024 * 1024) {
-                  toast.error("Maksimal ukuran lampiran dokumen adalah 5MB.", "Ukuran File Terlalu Besar");
+                if (file && file.size > APP_CONFIG.maxFileUploadSize) {
+                  toast.error(`Maksimal ukuran lampiran dokumen adalah ${APP_CONFIG.maxFileUploadSize / 1024 / 1024}MB.`, "Ukuran File Terlalu Besar");
                   return;
                 }
                 setAttachmentFile(file);

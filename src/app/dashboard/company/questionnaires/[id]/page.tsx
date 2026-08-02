@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -10,12 +10,7 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import Badge from "@/components/ui/Badge";
 import StatCard from "@/components/ui/StatCard";
 
-import { 
-  HelpCircle, 
-  FileText, 
-  Building2,
-  CheckCircle2
-} from "lucide-react";
+import { HelpCircle, FileText, Building2, CheckCircle2 } from "lucide-react";
 import { CompanyQuestionnaire } from "@/types";
 import PermissionGate from "@/components/auth/PermissionGate";
 

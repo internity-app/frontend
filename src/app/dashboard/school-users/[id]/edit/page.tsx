@@ -205,7 +205,7 @@ export default function EditSchoolUserPage() {
           icon={Edit}
         />
 
-        <div className="rounded-[8px] border border-border bg-white p-6 shadow-sm">
+        <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <Input
@@ -267,7 +267,7 @@ export default function EditSchoolUserPage() {
                 <label className="block text-xs font-medium uppercase tracking-[0.03em] text-text-muted">
                   Pilih Peran Sekolah (Role Type: School) <span className="text-danger">*</span>
                 </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-[6px] border border-border bg-bg p-4 max-h-56 overflow-y-auto">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-md border border-border bg-bg p-4 max-h-56 overflow-y-auto">
                   {schoolRoles.length > 0 ? (
                     schoolRoles.map((role: Role) => {
                       const isChecked = selectedRoleIds.includes(role.id);

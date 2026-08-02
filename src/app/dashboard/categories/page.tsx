@@ -1,25 +1,25 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { Tag, Plus } from "lucide-react";
+import { Tag, Plus, GitFork, Building2, BookOpen } from "lucide-react";
 
 import PageHeader from "@/components/ui/PageHeader";
 import SearchInput from "@/components/ui/SearchInput";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
+import StatCard from "@/components/ui/StatCard";
 import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { usePagination, useDebounce, useAlertModal, useModalState } from "@/hooks";
-import { categoryService } from "@/services";
+import { usePagination, useDebounce, useAlertModal } from "@/hooks";
+import { categoryService, academicService, companyService } from "@/services";
 import { Category } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 import CategoryTableComponent from "./_components/CategoryTableComponent";
-import MapMajorCategoryModal from "./_components/MapMajorCategoryModal";
 
 export default function CategoryManagementPage() {
   const { hasPermission, isLoading: authLoading } = useAuth();
@@ -31,6 +31,8 @@ export default function CategoryManagementPage() {
   }, [setHeaderTitle]);
 
   const [categories, setCategories] = useState<Category[]>([]);
+  const [totalMajors, setTotalMajors] = useState<number>(0);
+  const [totalCompanies, setTotalCompanies] = useState<number>(0);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearch = useDebounce(searchQuery, 300);
@@ -45,14 +47,6 @@ export default function CategoryManagementPage() {
     setPerPage,
     setPaginationMeta,
   } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
-
-  // Map Modal
-  const {
-    isOpen: isMapOpen,
-    selectedData: categoryToMap,
-    openView: openMapModal,
-    closeModal: closeMapModal,
-  } = useModalState<Category>();
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [categoryToDelete, setCategoryToDelete] = useState<Category | null>(null);
@@ -88,6 +82,39 @@ export default function CategoryManagementPage() {
     fetchCategories();
   }, [fetchCategories]);
 
+  // Fetch total Majors & Companies for StatCards
+  useEffect(() => {
+    if (authLoading) return;
+    let isMounted = true;
+    const fetchTotals = async () => {
+      try {
+        const [majorsRes, companiesRes] = await Promise.all([
+          academicService.getMajors(),
+          companyService.getSchoolCompanies(),
+        ]);
+        if (!isMounted) return;
+
+        const mMeta = majorsRes.data?.meta;
+        const mData = majorsRes.data?.data || majorsRes.data;
+        setTotalMajors(mMeta?.total || (Array.isArray(mData) ? mData.length : 0));
+
+        const cObj = companiesRes.data as Record<string, unknown>;
+        const cMeta = cObj?.meta as { total?: number } | undefined;
+        const cData = Array.isArray(cObj?.data) ? cObj.data : (Array.isArray(companiesRes.data) ? companiesRes.data : []);
+        setTotalCompanies(cMeta?.total || (Array.isArray(cData) ? cData.length : 0));
+      } catch (err) {
+        console.error("Gagal memuat total statistik jurusan & perusahaan:", err);
+      }
+    };
+    fetchTotals();
+    return () => { isMounted = false; };
+  }, [authLoading]);
+
+  // Stat computations
+  const totalCategories = total || categories.length;
+  const mappedMajorsCount = categories.reduce((acc, cat) => acc + (cat.majors?.length || 0), 0);
+  const mappedCompaniesCount = categories.reduce((acc, cat) => acc + (cat.companies_count || cat.companies?.length || 0), 0);
+
   const handleDeleteRequest = (cat: Category) => {
     setCategoryToDelete(cat);
     showAlert({
@@ -122,19 +149,63 @@ export default function CategoryManagementPage() {
           subtitle="Kelola master kategori industri dan pemetaan ke jurusan/perusahaan mitra."
           icon={Tag}
           action={
-            <PermissionGate permission="categories:create">
-              <Link href="/dashboard/categories/create">
-                <Button variant="solid" size="md" className="gap-2">
-                  <Plus size={16} />
-                  Tambah Kategori Baru
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Link href="/dashboard/categories/map-majors">
+                <Button
+                  variant="outline"
+                  size="md"
+                  className="gap-2 bg-white"
+                >
+                  <GitFork size={16} className="text-primary" />
+                  Pemetaan Jurusan
                 </Button>
               </Link>
-            </PermissionGate>
+              <Link href="/dashboard/categories/map-companies">
+                <Button
+                  variant="outline"
+                  size="md"
+                  className="gap-2 bg-white"
+                >
+                  <Building2 size={16} className="text-primary" />
+                  Pemetaan Perusahaan
+                </Button>
+              </Link>
+              <PermissionGate permission="categories:create">
+                <Link href="/dashboard/categories/create">
+                  <Button variant="solid" size="md" className="gap-2">
+                    <Plus size={16} />
+                    Tambah Kategori Baru
+                  </Button>
+                </Link>
+              </PermissionGate>
+            </div>
           }
         />
 
+        {/* Stat Cards Grid */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <StatCard
+            title="Total Kategori Sektor"
+            value={totalCategories}
+            scopeNote="Kategori keahlian master"
+            icon={Tag}
+          />
+          <StatCard
+            title="Total Jurusan"
+            value={totalMajors}
+            scopeNote="Jurusan sekolah terdaftar"
+            icon={BookOpen}
+          />
+          <StatCard
+            title="Total Perusahaan"
+            value={totalCompanies}
+            scopeNote="Mitra industri terdaftar"
+            icon={Building2}
+          />
+        </div>
+
         {/* Search Filter */}
-        <div className="bg-white border border-border rounded-[8px] p-4 shadow-sm max-w-md">
+        <div className="bg-white border border-border rounded-lg p-4 shadow-sm w-full">
           <SearchInput
             placeholder="Cari kode atau nama kategori..."
             value={searchQuery}
@@ -143,11 +214,10 @@ export default function CategoryManagementPage() {
         </div>
 
         {/* Table Container */}
-        <div className="bg-white border border-border rounded-[8px] shadow-sm overflow-hidden">
+        <div className="bg-white border border-border rounded-lg shadow-sm overflow-hidden">
           <CategoryTableComponent
             categories={categories}
             isLoading={isLoading}
-            onMapClick={openMapModal}
             onDeleteClick={handleDeleteRequest}
             hasPermission={hasPermission}
           />
@@ -162,14 +232,6 @@ export default function CategoryManagementPage() {
             isLoading={isLoading}
           />
         </div>
-
-        {/* Modal Pemetaan Jurusan */}
-        <MapMajorCategoryModal
-          category={categoryToMap}
-          isOpen={isMapOpen}
-          onClose={closeMapModal}
-          onSuccess={fetchCategories}
-        />
 
         {/* Modal Konfirmasi Hapus */}
         <AlertModal

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { userService } from "@/services";
@@ -9,17 +9,11 @@ import { useLayout } from "@/context/LayoutContext";
 import { RoleAdmin, PermissionGroup } from "@/types";
 import { useAuth } from "@/context/AuthContext";
 import Button from "@/components/ui/Button";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
+
 import SearchInput from "@/components/ui/SearchInput";
 import Badge from "@/components/ui/Badge";
 import { toast } from "@/lib/toast";
-import { 
-  Key, 
-  Save, 
-  RefreshCw, 
-  ArrowLeft,
-  Info
-} from "lucide-react";
+import { Key, Save, RefreshCw, Info } from "lucide-react";
 
 const MATRIX_ACTIONS = [
   { key: "C", label: "Create" },

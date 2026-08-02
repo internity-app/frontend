@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { Users, Plus, Upload } from "lucide-react";
 
@@ -211,7 +211,7 @@ export default function StudentManagementPage() {
         />
 
         {/* Filters */}
-        <div className="bg-white border border-border rounded-[8px] p-4 shadow-sm grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="bg-white border border-border rounded-lg p-4 shadow-sm grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <SearchInput
             placeholder="Cari NIS, Nama Siswa, atau Email..."
             value={searchQuery}
@@ -235,7 +235,7 @@ export default function StudentManagementPage() {
         </div>
 
         {/* Table Container */}
-        <div className="bg-white border border-border rounded-[8px] shadow-sm overflow-hidden">
+        <div className="bg-white border border-border rounded-lg shadow-sm overflow-hidden">
           <StudentTableComponent
             students={students}
             isLoading={isLoading}

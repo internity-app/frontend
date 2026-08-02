@@ -1,17 +1,9 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
 import { Edit2, Trash2, Users, Phone, MapPin } from "lucide-react";
 
-import { 
-  Table, 
-  TableHeader, 
-  TableBody, 
-  TableRow, 
-  TableHead, 
-  TableCell 
-} from "@/components/ui/Table";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Button from "@/components/ui/Button";
 import { Guardian } from "@/types";
 

@@ -157,6 +157,7 @@ export default function PlacementsPage() {
         data: fetchedData,
         pagination: meta
       });
+      setPaginationMeta(meta);
     } catch (err) {
       console.error("Gagal mengambil data penempatan:", err);
       toast.error("Gagal memuat data penempatan.");

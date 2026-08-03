@@ -4,13 +4,12 @@ import React, { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useDebounce } from "@/hooks/useDebounce";
-import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
 import Badge from "@/components/ui/Badge";
-import Textarea from "@/components/ui/Textarea";
-import Select from "@/components/ui/Select";
 import { toast } from "@/lib/toast";
 import { ValidateJournalTableComponent } from "./_components/ValidateJournalTableComponent";
+import { JournalVerifyModal } from "./_components/JournalVerifyModal";
 import { journalService } from "@/services";
 import { PaginatedMeta, DailyReport } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
@@ -21,6 +20,7 @@ import { ClipboardCheck, RefreshCw } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Modal from "@/components/ui/Modal";
+import { getErrorMessage } from "@/lib/utils";
 
 export default function ValidateJournalPage() {
   const { hasRole, hasPermission, isLoading: authLoading } = useAuth();
@@ -106,16 +106,15 @@ export default function ValidateJournalPage() {
   const [isSubmitPending, setIsSubmitPending] = useState(false);
   const isSubmitPendingRef = useRef(false);
 
-  const handleVerifySubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleVerifySubmit = async (data: { report_status: string; feedback?: string }) => {
     if (isSubmitPendingRef.current || !selectedJournal) return;
     isSubmitPendingRef.current = true;
     setIsSubmitPending(true);
 
     try {
       await journalService.validateDailyReport(selectedJournal.id, {
-        report_status: reportStatus,
-        feedback: feedback.trim() || undefined
+        report_status: data.report_status,
+        feedback: data.feedback?.trim() || undefined
       });
 
       toast.success("Status jurnal harian berhasil diperbarui.");
@@ -124,8 +123,7 @@ export default function ValidateJournalPage() {
       fetchDailyReports();
     } catch (err: unknown) {
       console.error(err);
-      const axiosErr = err as { response?: { data?: { message?: string } } };
-      toast.error(axiosErr.response?.data?.message || "Terjadi kesalahan saat memproses.");
+      toast.error(getErrorMessage(err));
     } finally {
       isSubmitPendingRef.current = false;
       setIsSubmitPending(false);
@@ -174,7 +172,7 @@ export default function ValidateJournalPage() {
             label="Tanggal Jurnal"
             id="date_picker"
             value={selectedDate}
-            onChange={(e) => {
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
               setSelectedDate(e.target.value);
               setCurrentPage(1);
             }}
@@ -302,71 +300,15 @@ export default function ValidateJournalPage() {
         </Modal>
       )}
 
-      {isVerifyModalOpen && selectedJournal && (
-        <Modal
-          isOpen={isVerifyModalOpen}
-          onClose={() => setIsVerifyModalOpen(false)}
-          title="Validasi Jurnal Harian"
-          size="md"
-        >
-          <form onSubmit={handleVerifySubmit}>
-            <div className="space-y-4">
-              <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-3 space-y-1">
-                <div className="text-sm font-semibold text-zinc-500 uppercase tracking-wide">Nama Siswa</div>
-                <div className="text-base font-bold text-zinc-900">
-                  {selectedJournal.internshipPlacement?.student?.user?.full_name}
-                </div>
-                <div className="text-sm text-zinc-600 max-h-16 overflow-y-auto italic">
-                  "{selectedJournal.work_description}"
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label htmlFor="verify_status_select" className="text-sm font-semibold text-zinc-700 block">Status Validasi</label>
-                <Select
-                  id="verify_status_select"
-                  value={reportStatus}
-                  onChange={(e) => setReportStatus(e.target.value)}
-                  options={[
-                    { value: "Approved", label: "Setujui Laporan Jurnal" },
-                    { value: "Revision", label: "Minta Direvisi Siswa" },
-                    { value: "Rejected", label: "Tolak Laporan Jurnal" }
-                  ]}
-                />
-              </div>
-
-              <Textarea
-                label="Feedback / Komentar Perbaikan"
-                id="verify_notes"
-                value={feedback}
-                onChange={(e) => setFeedback(e.target.value)}
-                placeholder="Masukkan evaluasi atau poin perbaikan untuk siswa..."
-                rows={3}
-                required={reportStatus === "Revision"}
-              />
-
-            </div>
-
-            <div className="pt-4 border-t border-zinc-100 flex justify-end gap-2 mt-6">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setIsVerifyModalOpen(false)}
-              >
-                Batal
-              </Button>
-              <Button
-                type="submit"
-                variant="solid"
-                disabled={isSubmitPending}
-                isLoading={isSubmitPending}
-              >
-                Simpan Validasi
-              </Button>
-            </div>
-          </form>
-        </Modal>
-      )}
+      <JournalVerifyModal
+        isOpen={isVerifyModalOpen}
+        onClose={() => setIsVerifyModalOpen(false)}
+        onSubmit={handleVerifySubmit}
+        selectedJournal={selectedJournal}
+        reportStatus={reportStatus}
+        feedback={feedback}
+        isPending={isSubmitPending}
+      />
     </div>
     </PermissionGate>
   );

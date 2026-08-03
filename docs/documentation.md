@@ -61,6 +61,9 @@ frontend-jurnalpkl/
 │   │   │   ├── grade-summary/     # Rekapitulasi Nilai Akhir PKL (/dashboard/grade-summary)
 │   │   │   ├── graduation/        # Kelulusan & Pengarsipan Alumni (/dashboard/graduation)
 │   │   │   └── audit-logs/        # Pemantauan Jejak & Log Aktivitas Sistem (/dashboard/audit-logs)
+│   ├── schemas/                   # Zod Validation Schemas Terpusat & Barrel Export (index.ts)
+│   ├── stores/                    # Zustand State Management & In-Memory Auth Store (useAuthStore.ts)
+```,StartLine:60,TargetContent:
 ```
 
 ---
@@ -109,6 +112,36 @@ Setiap halaman modul (`page.tsx`), sub-halaman (`create/page.tsx`, `edit/page.ts
   toast.success("Data berhasil disimpan");
   toast.error(getErrorMessage(err));
   ```
+
+### G. Wajib Menggunakan React Hook Form + Zod Schema Validation (`src/schemas/`)
+- **Dilarang Form Polos Tanpa Validasi & Dilarang Native `required`**: Seluruh form input dan modal di aplikasi (`(auth)` dan seluruh modul `dashboard`) **WAJIB 100% menggunakan React Hook Form (`useForm`)** dan **Zod Resolver (`zodResolver`)**. Dilarang keras menambahkan atribut native HTML `required` pada komponen `<Input>`, `<Select>`, `<AsyncSelect>`, atau `<Textarea>` karena validasi dikendalikan penuh oleh skema Zod.
+- **Terpusat di Barrel Export**: Seluruh skema Zod terdefinisi secara modular di `src/schemas/` dan diekspor terpusat via `src/schemas/index.ts`:
+  - `authSchema.ts`: `loginSchema`, `forgotPasswordSchema`, `resetPasswordSchema`
+  - `userSchema.ts`: `userFormSchema`, `changePasswordSchema`, `profileFormSchema`
+  - `academicSchema.ts`: `academicYearSchema`, `periodFormSchema`
+  - `majorClassSchema.ts`: `majorFormSchema`, `classFormSchema`
+  - `companySchema.ts`: `companyFormSchema`, `branchFormSchema`, `shiftFormSchema`, `staffFormSchema`
+  - `categorySchema.ts`: `categoryFormSchema`, `mapCompanyCategorySchema`, `mapMajorCategorySchema`
+  - `templateSchema.ts`: `schoolAssessmentTemplateSchema`, `companyAssessmentTemplateSchema`
+  - `questionnaireSchema.ts`: `questionnaireFormSchema`
+  - `feedbackSchema.ts`: `feedbackFormSchema`, `fillFeedbackFormSchema`
+  - `placementSchema.ts`: `placementFormSchema`
+  - `announcementSchema.ts`: `announcementFormSchema`
+  - `followUpSchema.ts`: `followUpFormSchema`
+  - `assessmentValidationSchema.ts`: `defenseAssessmentSchema`, `companyAssessmentSchema`, `attendanceValidationSchema`, `forceCheckoutSchema`, `manualAttendanceSchema`, `journalValidationSchema`, `weeklyValidationSchema`
+  - `certificateSchema.ts`: `companyCertificateSchema`, `generateCertificateSchema`
+- **Umpan Balik Error Instant**: Pesan error validasi dari Zod dikirimkan langsung ke prop `error={errors.field?.message}` pada komponen UI (`Input`, `Select`, `Textarea`, `AsyncSelect`) tanpa perlu re-render berat.
+
+### H. Bebas Type Any, Unused Imports, & Kode Terbengkalai
+- **Strict Type-Safety**: Dilarang keras menggunakan tipe `any`, `typeof any`, atau `as any`. Seluruh interface/tipe data wajib diimpor dari `@/types`.
+- **Clean Code Standard**: Setiap file wajib dibersihkan dari import yang tidak dipakai (`unused imports`), variabel tidak terpakai, dan sisa kode terbengkalai.
+
+### I. Integrasi Paginasi Tabel Terpusat (`TablePagination`)
+- Seluruh halaman dan modal yang memiliki tabel daftar data wajib menggunakan komponen `<TablePagination>` yang dipadukan dengan hook `usePagination()`, `DEFAULT_PAGE_SIZE`, `setPaginationMeta`, dan event `onPerPageChange={setPerPage}`.
+
+### H. Wajib Menggunakan Zustand Store & In-Memory Auth Security (`src/stores/useAuthStore.ts`)
+- **In-Memory Token Storage**: Access Token JWT disimpan murni di memori melalui Zustand Store (`useAuthStore.ts`) untuk mematuhi Standar Keamanan Global 2026 (OWASP API Security & OAuth 2.0 BCP), meminimalkan risiko pencurian token via XSS.
+- **Multi-Tab Real-Time Sync**: Sinkronisasi status autentikasi antar-tab browser menggunakan `BroadcastChannel("internity_auth_channel")` dan `visibilitychange` listener. Logout di Tab A otomatis mereset Zustand store di Tab B dan melakukan auto-redirect ke `/login`.
 
 ---
 

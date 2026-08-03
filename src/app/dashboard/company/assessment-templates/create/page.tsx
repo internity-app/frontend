@@ -2,281 +2,249 @@
 
 import React, { useRef, useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { useForm, useFieldArray } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { companyAssessmentTemplateSchema, CompanyAssessmentTemplateInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 
 import Input from "@/components/ui/Input";
-
-import AsyncSelect from "@/components/ui/AsyncSelect";
+import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { companyService, assessmentService } from "@/services";
-
-import { Save, Plus, Trash2, Building2, Sliders } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { Company } from "@/types";
+import { assessmentService, companyService } from "@/services";
+import { Company, AssessmentTemplate } from "@/types";
+
+import { Save, Plus, Trash2, Building2, Layers } from "lucide-react";
 
 export default function CreateCompanyAssessmentTemplatePage() {
-  const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
-  // Form States
-  const [templateName, setTemplateName] = useState("");
-  const [selectedCompanyId, setSelectedCompanyId] = useState("");
+  const canCreate = hasPermission("company-assessment-templates:create");
+
   const [selectedCompanyLabel, setSelectedCompanyLabel] = useState("");
 
-  const [items, setItems] = useState<Array<{ aspect: string; weight: number }>>([
-    { aspect: "Kedisiplinan & Kehadiran Industri", weight: 25 },
-    { aspect: "Keahlian Teknis & Produktivitas Kerja", weight: 50 },
-    { aspect: "Etika, Sikap & Kerjasama Tim", weight: 25 }
-  ]);
+  const {
+    register,
+    control,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm<CompanyAssessmentTemplateInput>({
+    resolver: zodResolver(companyAssessmentTemplateSchema),
+    defaultValues: {
+      name: "",
+      company_id: "",
+      items: [
+        { component_name: "Kedisiplinan & Kehadiran", weight: 30 },
+        { component_name: "Hasil Kerja & Kualitas Tugas", weight: 40 },
+        { component_name: "Kerjasama Tim & Komunikasi", weight: 30 },
+      ],
+    },
+  });
 
-  // Alert State
-  
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: "items",
+  });
 
-  
-  const canRead = hasPermission("company-assessment-templates:read");
-  const canCreate = hasPermission("company-assessment-templates:create");
-  const canUpdate = hasPermission("company-assessment-templates:update");
-  const canDelete = hasPermission("company-assessment-templates:delete");
+  const watchItems = watch("items") || [];
+  const selectedCompanyId = watch("company_id");
+  const totalWeight = watchItems.reduce((acc, curr) => acc + (Number(curr.weight) || 0), 0);
 
-  // Set Header Title
   useEffect(() => {
     setHeaderTitle("Template Penilaian Industri > Tambah Template");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const fetchCompanyOptions = useCallback(async (query: string) => {
-    const res = await companyService.getCompanies({ search: query, per_page: 10 });
-    const list = res.data?.data || [];
-    return list.map((c: Company) => ({ value: String(c.id), label: c.name }));
-  }, []);
-
-  const handleAddItem = () => {
-    setItems(prev => [...prev, { aspect: "", weight: 10 }]);
-  };
-
-  const handleRemoveItem = (index: number) => {
-    if (items.length <= 1) {
-      toast.info("Minimal harus ada 1 item kriteria penilaian.");
-      return;
+  const fetchCompanyOptions = useCallback(async (query: string): Promise<AsyncSelectOption[]> => {
+    try {
+      const res = await companyService.getSchoolCompanies({ per_page: 10, search: query });
+      const compResObj = res.data as Record<string, unknown>;
+      const companies = Array.isArray(compResObj?.data) ? compResObj.data : Array.isArray(res.data) ? res.data : [];
+      return (companies as Company[]).map((c: Company) => ({
+        value: String(c.id),
+        label: c.name,
+        sublabel: c.email || undefined,
+      }));
+    } catch (err) {
+      console.error("Gagal memuat opsi perusahaan mitra:", err);
+      return [];
     }
-    setItems(prev => prev.filter((_, i) => i !== index));
-  };
-
-  const handleItemChange = (index: number, field: "aspect" | "weight", value: unknown) => {
-    setItems(prev => prev.map((item, i) => i === index ? { ...item, [field]: value } : item));
-  };
-
-  const totalWeight = items.reduce((acc, curr) => acc + (Number(curr.weight) || 0), 0);
+  }, []);
 
   const isSavingRef = useRef(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const onSubmit = async (data: CompanyAssessmentTemplateInput) => {
     if (isSavingRef.current) return;
-    isSavingRef.current = true;
-    setIsSaving(true);
-
-    if (!templateName.trim()) {
-      toast.info("Nama template kriteria wajib diisi.");
-      isSavingRef.current = false;
-      setIsSaving(false);
-      return;
-    }
-
-    if (!selectedCompanyId) {
-      toast.info("Silakan pilih Perusahaan Mitra pemilik template.");
-      isSavingRef.current = false;
-      setIsSaving(false);
-      return;
-    }
-
-    if (items.some(i => !i.aspect.trim())) {
-      toast.info("Seluruh nama kriteria aspek wajib diisi.");
-      isSavingRef.current = false;
-      setIsSaving(false);
-      return;
-    }
 
     if (totalWeight !== 100) {
       toast.info(`Total bobot persentase harus tepat 100%. Total saat ini: ${totalWeight}%.`);
-      isSavingRef.current = false;
-      setIsSaving(false);
       return;
     }
 
+    isSavingRef.current = true;
+    setIsSaving(true);
+
     const payload = {
-      name: templateName.trim(),
-      company_id: Number(selectedCompanyId),
-      items: items.map(i => ({
-        component_name: i.aspect.trim(),
-        weight: Number(i.weight)
-      }))
+      name: data.name.trim(),
+      company_id: Number(data.company_id),
+      items: data.items.map((i) => ({
+        component_name: i.component_name.trim(),
+        weight: Number(i.weight),
+      })),
     };
 
     try {
-      await assessmentService.createCompanyTemplate(payload as Parameters<typeof assessmentService.createCompanyTemplate>[0]);
-      sessionStorage.setItem("alert_message_success", `Template penilaian '${templateName}' berhasil dibuat.`);
+      await assessmentService.createCompanyTemplate(payload as unknown as Partial<AssessmentTemplate>);
+      sessionStorage.setItem("alert_message_success", `Template penilaian industri '${data.name}' berhasil dibuat.`);
       router.push("/dashboard/company/assessment-templates");
     } catch (err: unknown) {
       isSavingRef.current = false;
       setIsSaving(false);
-      const axiosError = err as { response?: { data?: { message?: string } } };
-      toast.error(axiosError.response?.data?.message || "Terjadi kesalahan saat membuat template.");
+      const axiosErr = err as { response?: { data?: { message?: string } } };
+      toast.error(axiosErr.response?.data?.message || "Terjadi kesalahan saat membuat template.");
     }
   };
 
   return (
     <PermissionGate canAccess={canCreate} redirectTo="/dashboard/company/assessment-templates">
-    <div className="space-y-6 w-full pb-12">
-      {/* Subpage Header Component */}
-      <SubpageHeader
-        title="Tambah Template Penilaian Industri"
-        subtitle="Buat varian standar kriteria penilaian aspek teknis perusahaan per posisi/divisi magang."
-        backUrl="/dashboard/company/assessment-templates"
-        icon={Building2}
-      />
+      <div className="space-y-6 w-full pb-12">
+        <SubpageHeader
+          title="Tambah Template Penilaian Industri Baru"
+          subtitle="Buat master format kriteria penilaian industri untuk mitra perusahaan tertentu."
+          backUrl="/dashboard/company/assessment-templates"
+          icon={Building2}
+        />
 
-      {/* Main Form */}
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Form Meta Information */}
-        <div className="bg-white border border-zinc-200 rounded-lg p-5 shadow-xs space-y-4">
-          <h2 className="text-base font-bold text-zinc-950 border-b border-zinc-100 pb-3 flex items-center gap-2">
-            <Building2 size={18} className="text-zinc-500" />
-            Informasi Dasar Template
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <AsyncSelect
-              label="Perusahaan Mitra Pembina *"
-              placeholder="Ketik nama perusahaan mitra..."
-              value={selectedCompanyId}
-              initialLabel={selectedCompanyLabel}
-              onChange={(val, opt) => {
-                setSelectedCompanyId(val);
-                setSelectedCompanyLabel(opt?.label || "");
-              }}
-              fetchOptions={fetchCompanyOptions}
-            />
-
+        <form noValidate onSubmit={handleSubmit(onSubmit)} className="bg-white p-6 rounded-lg border border-zinc-200 shadow-xs space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <Input
-              label="Nama Varian Template"
-              placeholder="Contoh: Kriteria Penilaian Divisi Web Development"
-              value={templateName}
-              onChange={(e) => setTemplateName(e.target.value)}
-              required
+              label="Nama Template *"
+              {...register("name")}
+              error={errors.name?.message}
+              placeholder="Contoh: Format Nilai Performa Industri PT Telekomunikasi"
+              className="bg-white"
             />
+
+            <div>
+              <label className="block text-xs font-bold text-zinc-900 uppercase tracking-wider mb-1">
+                Perusahaan Mitra *
+              </label>
+              <AsyncSelect
+                placeholder="Ketik nama perusahaan mitra..."
+                value={selectedCompanyId}
+                initialLabel={selectedCompanyLabel}
+                onChange={(val, opt) => {
+                  setValue("company_id", val);
+                  setSelectedCompanyLabel(opt?.label || "");
+                }}
+                fetchOptions={fetchCompanyOptions}
+              />
+              {errors.company_id && (
+                <p className="text-xs text-danger font-medium mt-1">{errors.company_id.message}</p>
+              )}
+            </div>
           </div>
-        </div>
 
-        {/* Dynamic Items Builder Card */}
-        <div className="bg-white border border-zinc-200 rounded-lg p-5 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-zinc-100 pb-3 gap-2">
-            <h2 className="text-base font-bold text-zinc-950 flex items-center gap-2">
-              <Sliders size={18} className="text-zinc-500" />
-              Rincian Aspek & Bobot Penilaian (Wajib 100%)
-            </h2>
+          <div className="pt-4 border-t border-zinc-100 space-y-3">
+            <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
+              <span className="text-xs font-bold text-zinc-900 uppercase tracking-wider flex items-center gap-2">
+                <Layers size={16} className="text-blue-600" />
+                Kriteria Aspek Penilaian Industri & Bobot (%)
+              </span>
+              {totalWeight === 100 ? (
+                <Badge variant="success">Total Bobot: 100% ✓ OK</Badge>
+              ) : (
+                <Badge variant="danger">Total Bobot: {totalWeight}% (Wajib 100%)</Badge>
+              )}
+            </div>
 
-            <Badge variant={totalWeight === 100 ? "success" : "danger"}>
-              Total Bobot: {totalWeight}% / 100%
-            </Badge>
-          </div>
-
-          <div className="space-y-3">
-            {items.map((item, index) => (
-              <div 
-                key={index}
-                className="flex items-center gap-3 p-3 rounded-lg border border-zinc-200 bg-zinc-50/50 hover:bg-zinc-50 transition"
-              >
-                <span className="h-7 w-7 rounded-full bg-zinc-200 text-zinc-700 text-xs font-bold flex items-center justify-center font-mono shrink-0">
-                  {index + 1}
-                </span>
-
-                <div className="flex-1 grid grid-cols-1 sm:grid-cols-4 gap-3 items-center">
-                  <div className="sm:col-span-3">
+            <div className="space-y-3">
+              {fields.map((field, idx) => (
+                <div key={field.id} className="flex items-center gap-3 bg-zinc-50/80 p-3 rounded-lg border border-zinc-200">
+                  <span className="text-xs font-bold text-zinc-400 w-6 text-center">{idx + 1}.</span>
+                  <div className="flex-1">
                     <Input
-                      placeholder="Nama Aspek Kriteria (Contoh: Penguasaan Framework React / Kedisiplinan Kode)"
-                      value={item.aspect}
-                      onChange={(e) => handleItemChange(index, "aspect", e.target.value)}
-                      required
+                      {...register(`items.${idx}.component_name`)}
+                      error={errors.items?.[idx]?.component_name?.message}
+                      placeholder="Nama Aspek (contoh: Kedisiplinan & Kehadiran)"
+                      className="bg-white text-xs font-medium"
                     />
                   </div>
-
-                  <div className="relative">
+                  <div className="w-28 flex items-center gap-1.5">
                     <Input
                       type="number"
-                      min={1}
-                      max={100}
-                      placeholder="Bobot %"
-                      value={item.weight}
-                      onChange={(e) => handleItemChange(index, "weight", Number(e.target.value))}
-                      required
+                      min="1"
+                      max="100"
+                      {...register(`items.${idx}.weight`)}
+                      error={errors.items?.[idx]?.weight?.message}
+                      placeholder="30"
+                      className="bg-white text-xs font-bold text-center"
                     />
-                    <span className="absolute right-3 top-2.5 text-xs font-bold text-zinc-400">
-                      %
-                    </span>
+                    <span className="text-xs font-bold text-zinc-500">%</span>
                   </div>
-                </div>
-
-                {items.length > 1 && (
                   <Button
                     type="button"
                     variant="ghost"
-                    size="icon-sm"
-                    onClick={() => handleRemoveItem(index)}
-                    title="Hapus Kriteria Ini"
+                    size="icon"
+                    onClick={() => {
+                      if (fields.length <= 1) {
+                        toast.info("Minimal harus ada 1 item kriteria penilaian.");
+                        return;
+                      }
+                      remove(idx);
+                    }}
+                    title="Hapus Kriteria"
                   >
                     <Trash2 size={16} />
                   </Button>
-                )}
-              </div>
-            ))}
+                </div>
+              ))}
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => append({ component_name: "", weight: 10 })}
+              className="w-full border-dashed border-zinc-300 text-zinc-600 hover:border-zinc-400 flex items-center justify-center gap-1.5 cursor-pointer py-2.5"
+            >
+              <Plus size={14} />
+              Tambah Item Kriteria Aspek
+            </Button>
           </div>
 
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleAddItem}
-            className="w-full sm:w-auto flex items-center justify-center gap-1.5 cursor-pointer text-xs"
-          >
-            <Plus size={14} />
-            Tambah Item Kriteria Aspek Industri
-          </Button>
-        </div>
-
-        {/* Footer Actions */}
-        <div className="flex items-center justify-end pt-5 border-t border-zinc-100 gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => router.push("/dashboard/company/assessment-templates")}
-            disabled={isSaving}
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            variant="solid"
-            size="sm"
-            disabled={isSaving}
-            className="flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
-          >
-            <Save size={14} />
-            {isSaving ? "Menyimpan..." : "Simpan Template Industri"}
-          </Button>
-        </div>
-      </form>
-
-      {/* Alert Modal */}
-
+          <div className="flex items-center justify-end pt-5 border-t border-zinc-100 gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => router.push("/dashboard/company/assessment-templates")}
+              disabled={isSaving}
+            >
+              Batal
+            </Button>
+            <Button
+              type="submit"
+              variant="solid"
+              size="sm"
+              disabled={isSaving}
+              className="flex items-center gap-1.5 cursor-pointer"
+            >
+              <Save size={14} />
+              {isSaving ? "Menyimpan..." : "Simpan Template Industri"}
+            </Button>
           </div>
+        </form>
+      </div>
     </PermissionGate>
   );
 }

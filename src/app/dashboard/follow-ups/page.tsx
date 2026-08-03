@@ -82,6 +82,7 @@ export default function FollowUpsPage() {
       const fetchedData = res.data?.data || [];
       const meta = res.data?.meta || { current_page: page, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
       setFollowUpsRes({ data: fetchedData, pagination: meta });
+      setPaginationMeta(meta);
     } catch (err) {
       console.error(err);
       toast.error(getErrorMessage(err));
@@ -235,6 +236,7 @@ export default function FollowUpsPage() {
           per_page={perPage}
           dataCount={followUps.length}
           onPageChange={(p) => setPage(p)}
+          onPerPageChange={setPerPage}
         />
       </div>
     </div>

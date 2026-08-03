@@ -1,14 +1,15 @@
-let inMemoryAccessToken: string | null = null;
+import { useAuthStore } from "@/stores/useAuthStore";
 
 export const getAccessToken = (): string | null => {
-  return inMemoryAccessToken;
+  return useAuthStore.getState().accessToken;
 };
 
 export const setAccessToken = (token: string | null): void => {
-  inMemoryAccessToken = token;
+  useAuthStore.getState().setAccessToken(token);
 };
 
 export const clearAccessToken = (): void => {
-  inMemoryAccessToken = null;
+  useAuthStore.getState().clearAuth();
 };
+
 

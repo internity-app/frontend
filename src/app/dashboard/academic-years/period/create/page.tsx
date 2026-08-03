@@ -6,6 +6,9 @@ import { academicService } from "@/services";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { periodFormSchema, PeriodFormInput } from "@/schemas";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
@@ -17,213 +20,167 @@ import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
 
 export default function CreatePeriodPage() {
-  const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
+  const { hasPermission, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-  const canRead = hasPermission("academic-years:read");
   const canCreate = hasPermission("academic-years:create");
 
-  // Form States
-  const [academicYearId, setAcademicYearId] = useState("");
-  const [name, setName] = useState("");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
-  const [isActive, setIsActive] = useState(false);
-  
   const [isSaving, setIsSaving] = useState(false);
   const isSavingRef = useRef(false);
 
-  // Set page header title
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm<PeriodFormInput>({
+    resolver: zodResolver(periodFormSchema),
+    defaultValues: {
+      academic_year_id: "",
+      name: "",
+      start_date: "",
+      end_date: "",
+      is_active: false,
+    },
+  });
+
   useEffect(() => {
     setHeaderTitle("Periode & Tahun Ajaran > Tambah Periode");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  // ==========================================
-  //  MANUAL FETCHING STATE
-  // ==========================================
   const [academicYears, setAcademicYears] = useState<AcademicYear[]>([]);
-  const [isYearsLoading, setIsYearsLoading] = useState(true);
 
   useEffect(() => {
     if (authLoading) return;
     let isMounted = true;
     const fetchYears = async () => {
       try {
-        setIsYearsLoading(true);
         const res = await academicService.getAcademicYears();
         if (isMounted) {
           setAcademicYears(res.data?.data || []);
         }
       } catch (err) {
         console.error(err);
-      } finally {
-        if (isMounted) {
-          setIsYearsLoading(false);
-        }
       }
     };
     fetchYears();
-    return () => { isMounted = false; };
+    return () => {
+      isMounted = false;
+    };
   }, [authLoading]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const onSubmit = async (data: PeriodFormInput) => {
     if (isSavingRef.current) return;
     isSavingRef.current = true;
     setIsSaving(true);
 
-    if (!academicYearId) {
-      toast.error("Silakan pilih tahun ajaran.", "Tahun Ajaran Wajib");
-      isSavingRef.current = false;
-      setIsSaving(false);
-      return;
-    }
-    if (!name.trim()) {
-      toast.error("Silakan masukkan nama periode PKL.", "Nama Wajib");
-      isSavingRef.current = false;
-      setIsSaving(false);
-      return;
-    }
-    if (!startDate) {
-      toast.error("Silakan pilih tanggal mulai.", "Tanggal Mulai Wajib");
-      isSavingRef.current = false;
-      setIsSaving(false);
-      return;
-    }
-    if (!endDate) {
-      toast.error("Silakan pilih tanggal selesai.", "Tanggal Selesai Wajib");
-      isSavingRef.current = false;
-      setIsSaving(false);
-      return;
-    }
-
-    // Client-side date order validation
-    if (new Date(startDate) >= new Date(endDate)) {
-      toast.error("Tanggal Mulai harus sebelum Tanggal Selesai.", "Rentang Tanggal Salah");
-      isSavingRef.current = false;
-      setIsSaving(false);
-      return;
-    }
-
     try {
       const payload = {
-        academic_year_id: parseInt(academicYearId),
-        name: name.trim(),
-        start_date: startDate,
-        end_date: endDate,
-        is_active: isActive
+        academic_year_id: parseInt(data.academic_year_id),
+        name: data.name.trim(),
+        start_date: data.start_date,
+        end_date: data.end_date,
+        is_active: data.is_active,
       };
 
       await academicService.createInternshipPeriod(payload);
-      
-      sessionStorage.setItem("alert_message_success", `Periode '${name}' berhasil didaftarkan.`);
+
+      sessionStorage.setItem("alert_message_success", `Periode '${data.name}' berhasil didaftarkan.`);
       router.push("/dashboard/academic-years");
     } catch (err: unknown) {
       isSavingRef.current = false;
       setIsSaving(false);
       console.error("Gagal menyimpan periode PKL:", err);
       toast.error(getErrorMessage(err), "Gagal Menyimpan");
-
-      // Reset guard HANYA jika gagal, agar user dapat mencoba submit kembali
-      isSavingRef.current = false;
-      setIsSaving(false);
     }
   };
 
   return (
     <PermissionGate canAccess={canCreate} redirectTo="/dashboard/academic-years">
-    <div className="space-y-6 w-full animate-in fade-in duration-200">
-      <SubpageHeader
-        title="Tambah Periode PKL Baru"
-        subtitle="Daftarkan periode tahapan pelaksanaan PKL siswa."
-        backUrl="/dashboard/academic-years"
-        icon={Clock}
-      />
+      <div className="space-y-6 w-full animate-in fade-in duration-200">
+        <SubpageHeader
+          title="Tambah Periode PKL Baru"
+          subtitle="Daftarkan periode tahapan pelaksanaan PKL siswa."
+          backUrl="/dashboard/academic-years"
+          icon={Clock}
+        />
 
-      {/* Form Card */}
-      <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
-        <form onSubmit={handleSubmit} className="space-y-5">
-          
-          <Select
-            label="Tahun Ajaran"
-            required
-            id="period_year"
-            value={academicYearId}
-            onChange={(e) => setAcademicYearId(e.target.value)}
-            options={[
-              { value: "", label: "Pilih Tahun Ajaran" },
-              ...academicYears.map((y) => ({ value: String(y.id), label: y.name }))
-            ]}
-          />
-
-          <Input
-            label="Nama Periode PKL"
-            required
-            id="period_name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Contoh: Tahap I (Januari - Juni 2025)"
-          />
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Input
-              label="Tanggal Mulai"
-              required
-              type="date"
-              id="period_start"
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
+        <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+          <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+            <Select
+              label="Tahun Ajaran *"
+              id="period_year"
+              {...register("academic_year_id")}
+              error={errors.academic_year_id?.message}
+              options={[
+                { value: "", label: "Pilih Tahun Ajaran" },
+                ...academicYears.map((y) => ({ value: String(y.id), label: y.name })),
+              ]}
             />
 
             <Input
-              label="Tanggal Selesai"
-              required
-              type="date"
-              id="period_end"
-              value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
+              label="Nama Periode PKL *"
+              id="period_name"
+              {...register("name")}
+              error={errors.name?.message}
+              placeholder="Contoh: Tahap I (Januari - Juni 2025)"
             />
-          </div>
 
-          <div className="space-y-1.5 pt-2">
-            <Checkbox
-              label="Setel Sebagai Aktif"
-              id="period_is_active"
-              checked={isActive}
-              onChange={(e) => setIsActive(e.target.checked)}
-            />
-            <p className="text-xs text-zinc-400 font-semibold leading-relaxed">
-              * Menyetel ini sebagai aktif akan otomatis menonaktifkan periode aktif lainnya saat ini di database.
-            </p>
-          </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Input
+                label="Tanggal Mulai *"
+                type="date"
+                id="period_start"
+                {...register("start_date")}
+                error={errors.start_date?.message}
+              />
 
-          {/* Action buttons */}
-          <div className="flex gap-2 pt-4 border-t border-zinc-100 justify-end">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => router.push("/dashboard/academic-years")}
-            >
-              Batal
-            </Button>
-            
-            <Button
-              type="submit"
-              variant="solid"
-              disabled={isSaving}
-              isLoading={isSaving}
-              className="flex justify-center items-center gap-1.5"
-            >
-              <Save size={14} />
-              Daftarkan Periode
-            </Button>
-          </div>
+              <Input
+                label="Tanggal Selesai *"
+                type="date"
+                id="period_end"
+                {...register("end_date")}
+                error={errors.end_date?.message}
+              />
+            </div>
 
-        </form>
+            <div className="space-y-1.5 pt-2">
+              <Checkbox
+                label="Setel Sebagai Aktif"
+                id="period_is_active"
+                checked={watch("is_active")}
+                onChange={(e) => setValue("is_active", e.target.checked)}
+              />
+              <p className="text-xs text-zinc-400 font-semibold leading-relaxed">
+                * Menyetel ini sebagai aktif akan otomatis menonaktifkan periode aktif lainnya saat ini di database.
+              </p>
+            </div>
+
+            <div className="flex gap-2 pt-4 border-t border-zinc-100 justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => router.push("/dashboard/academic-years")}
+              >
+                Batal
+              </Button>
+
+              <Button
+                type="submit"
+                variant="solid"
+                disabled={isSaving}
+                isLoading={isSaving}
+                className="flex justify-center items-center gap-1.5"
+              >
+                <Save size={14} />
+                Daftarkan Periode
+              </Button>
+            </div>
+          </form>
+        </div>
       </div>
-
-    </div>
     </PermissionGate>
   );
 }

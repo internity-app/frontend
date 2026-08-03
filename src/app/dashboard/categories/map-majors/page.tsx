@@ -3,6 +3,9 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { GitFork, Tag, Check, BookOpen, Save, X } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { mapMajorCategorySchema, MapMajorCategoryInput } from "@/schemas";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Button from "@/components/ui/Button";
@@ -23,13 +26,27 @@ export default function MapMajorCategoryPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [selectedMajorId, setSelectedMajorId] = useState<string>("");
   const [selectedMajorLabel, setSelectedMajorLabel] = useState<string>("");
   const [allCategories, setAllCategories] = useState<Category[]>([]);
-  const [selectedCategoryIds, setSelectedCategoryIds] = useState<number[]>([]);
   const [isLoadingCategories, setIsLoadingCategories] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+
+  const {
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm<MapMajorCategoryInput>({
+    resolver: zodResolver(mapMajorCategorySchema),
+    defaultValues: {
+      major_id: "",
+      category_ids: [],
+    },
+  });
+
+  const selectedMajorId = watch("major_id");
+  const selectedCategoryIds = watch("category_ids") || [];
 
   // Fetch all master categories
   useEffect(() => {
@@ -55,7 +72,7 @@ export default function MapMajorCategoryPage() {
     };
   }, []);
 
-  // Fetch Majors for AsyncSelect (per_page: 10)
+  // Fetch Majors for AsyncSelect
   const fetchMajorOptions = useCallback(async (searchQuery: string): Promise<AsyncSelectOption[]> => {
     try {
       const res = await academicService.getMajors({ per_page: 10, search: searchQuery });
@@ -75,7 +92,7 @@ export default function MapMajorCategoryPage() {
   // When selectedMajorId changes, sync the mapped category IDs
   useEffect(() => {
     if (!selectedMajorId) {
-      setSelectedCategoryIds([]);
+      setValue("category_ids", []);
       return;
     }
 
@@ -84,30 +101,22 @@ export default function MapMajorCategoryPage() {
       .filter((cat) => (cat.majors || []).some((m) => m.id === majorIdNum))
       .map((cat) => cat.id);
 
-    setSelectedCategoryIds(currentlyMappedCatIds);
-  }, [selectedMajorId, allCategories]);
+    setValue("category_ids", currentlyMappedCatIds);
+  }, [selectedMajorId, allCategories, setValue]);
 
   const handleToggleCategory = (catId: number) => {
-    setSelectedCategoryIds((prev) =>
-      prev.includes(catId) ? prev.filter((id) => id !== catId) : [...prev, catId]
-    );
+    const current = selectedCategoryIds;
+    const next = current.includes(catId) ? current.filter((id) => id !== catId) : [...current, catId];
+    setValue("category_ids", next);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!selectedMajorId) {
-      setErrorMsg("Silakan pilih jurusan sekolah terlebih dahulu.");
-      toast.error("Silakan pilih jurusan sekolah terlebih dahulu.");
-      return;
-    }
-
+  const onSubmit = async (data: MapMajorCategoryInput) => {
     try {
       setIsSubmitting(true);
       setErrorMsg("");
 
-      await categoryService.mapMajorCategories(Number(selectedMajorId), {
-        category_ids: selectedCategoryIds,
+      await categoryService.mapMajorCategories(Number(data.major_id), {
+        category_ids: data.category_ids,
       });
 
       toast.success("Pemetaan kategori sektor ke jurusan berhasil disimpan!");
@@ -134,8 +143,7 @@ export default function MapMajorCategoryPage() {
         />
 
         <div className="bg-white border border-border rounded-lg p-6 shadow-sm space-y-6">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* AsyncSelect Dropdown Pilih Jurusan Sekolah */}
+          <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-2 w-full">
               <label className="text-sm font-bold text-navy flex items-center gap-2">
                 <BookOpen size={16} className="text-primary" />
@@ -146,19 +154,21 @@ export default function MapMajorCategoryPage() {
                 value={selectedMajorId}
                 initialLabel={selectedMajorLabel}
                 onChange={(val, opt) => {
-                  setSelectedMajorId(val);
+                  setValue("major_id", val);
                   setSelectedMajorLabel(opt?.label || "");
                   setErrorMsg("");
                 }}
                 fetchOptions={fetchMajorOptions}
                 disabled={isSubmitting}
               />
+              {errors.major_id && (
+                <p className="text-xs text-danger font-medium mt-1">{errors.major_id.message}</p>
+              )}
               <p className="text-xs text-text-muted">
                 Pencarian terbatas 10 jurusan teratas per pencarian. Ketik untuk memfilter jurusan sekolah.
               </p>
             </div>
 
-            {/* Checkbox Cards Grid Kategori Master */}
             <div className="space-y-3 pt-2 border-t border-border">
               <div className="flex items-center justify-between">
                 <label className="text-sm font-bold text-navy flex items-center gap-2">
@@ -168,7 +178,7 @@ export default function MapMajorCategoryPage() {
                 {selectedCategoryIds.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => setSelectedCategoryIds([])}
+                    onClick={() => setValue("category_ids", [])}
                     className="text-xs font-semibold text-danger hover:underline"
                   >
                     Reset Pilihan
@@ -240,7 +250,6 @@ export default function MapMajorCategoryPage() {
               </div>
             )}
 
-            {/* Actions */}
             <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
               <Button
                 type="button"

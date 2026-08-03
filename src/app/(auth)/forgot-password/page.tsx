@@ -1,8 +1,10 @@
 "use client";
 
-
 import React, { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { forgotPasswordSchema, ForgotPasswordInput } from "@/schemas";
 import { api } from "@/lib/api";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -11,16 +13,26 @@ import { MapPin, BookOpen, Calendar, FileCheck, Landmark, Mail, ArrowLeft } from
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const isLoadingRef = useRef(false);
-  
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<ForgotPasswordInput>({
+    resolver: zodResolver(forgotPasswordSchema),
+    defaultValues: {
+      email: "",
+    },
+  });
+
   const [alertConfig, setAlertConfig] = useState<any>({
     isOpen: false,
     title: "",
     message: "",
     type: "error",
-    onConfirm: () => {}
+    onConfirm: () => {},
   });
 
   const triggerAlert = (title: string, message: string, type: "success" | "error" = "error", onConfirm?: () => void) => {
@@ -29,7 +41,7 @@ export default function ForgotPasswordPage() {
       title,
       message,
       type,
-      onConfirm: onConfirm || closeAlert
+      onConfirm: onConfirm || closeAlert,
     });
   };
 
@@ -37,33 +49,32 @@ export default function ForgotPasswordPage() {
     setAlertConfig((prev: any) => ({ ...prev, isOpen: false }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const onSubmit = async (data: ForgotPasswordInput) => {
     if (isLoadingRef.current) return;
     isLoadingRef.current = true;
     setIsLoading(true);
 
     try {
-      await api.post("/v1/auth/forgot-password", { email });
-      
+      await api.post("/v1/auth/forgot-password", { email: data.email });
+
       triggerAlert(
-        "Kode OTP Terkirim", 
+        "Kode OTP Terkirim",
         "Kode verifikasi OTP 6-karakter telah dikirim ke email Anda. Silakan periksa folder inbox atau spam Anda.",
         "success",
         () => {
           closeAlert();
-          router.push(`/reset-password?email=${encodeURIComponent(email)}`);
+          router.push(`/reset-password?email=${encodeURIComponent(data.email)}`);
         }
       );
     } catch (err: any) {
       console.error("Forgot password request failed:", err);
-      
+
       if (err.response) {
-        const data = err.response.data;
-        const validationErrors = data.errors;
-        const errorText = validationErrors 
-          ? Object.values(validationErrors).flat().join("\n") 
-          : (data.message || "Gagal mengirimkan tautan lupa kata sandi.");
+        const respData = err.response.data;
+        const validationErrors = respData.errors;
+        const errorText = validationErrors
+          ? Object.values(validationErrors).flat().join("\n")
+          : (respData.message || "Gagal mengirimkan tautan lupa kata sandi.");
         triggerAlert("Permintaan Gagal", errorText);
       } else {
         triggerAlert("Gagal Koneksi", "Tidak dapat terhubung se server. Periksa koneksi internet Anda.");
@@ -76,7 +87,6 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="relative z-0 flex min-h-screen flex-col items-center justify-between bg-zinc-50 px-4 py-12 font-sans overflow-hidden">
-      
       <AlertModal
         isOpen={alertConfig.isOpen}
         title={alertConfig.title}
@@ -85,11 +95,11 @@ export default function ForgotPasswordPage() {
         onClose={alertConfig.onConfirm || closeAlert}
       />
 
-      <div 
+      <div
         className="absolute inset-0 -z-30 opacity-[0.8]"
         style={{
           backgroundImage: "radial-gradient(#d4d4d8 1.5px, transparent 1.5px)",
-          backgroundSize: "24px 24px"
+          backgroundSize: "24px 24px",
         }}
       ></div>
 
@@ -113,7 +123,6 @@ export default function ForgotPasswordPage() {
       </div>
 
       <div className="my-auto z-10 flex w-full max-w-5xl min-h-145 grid-cols-1 overflow-hidden rounded-lg border border-zinc-200/80 bg-white shadow-2xl md:grid md:grid-cols-2 justify-center">
-        
         <div className="relative hidden flex-col justify-between bg-zinc-900 p-16 text-white md:flex overflow-hidden">
           <div className="z-10 flex items-center gap-3">
             <img src="/InternityLogoWhiteBG.svg" alt="Logo" className="h-10 w-auto rounded-md" />
@@ -136,7 +145,6 @@ export default function ForgotPasswordPage() {
 
         <div className="flex flex-col justify-center px-8 py-16 sm:px-16 md:py-20 bg-white">
           <div className="w-full max-w-sm mx-auto space-y-8">
-            
             <Button
               variant="ghost"
               size="sm"
@@ -152,14 +160,12 @@ export default function ForgotPasswordPage() {
               <p className="text-sm text-zinc-500 mt-1.5">Atur ulang kata sandi melalui tautan verifikasi email</p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
-              
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
               <Input
                 label="Alamat Email Terdaftar"
                 type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                {...register("email")}
+                error={errors.email?.message}
                 placeholder="nama@domain.com"
                 icon={<Mail size={16} />}
               />
@@ -172,12 +178,9 @@ export default function ForgotPasswordPage() {
               >
                 {isLoading ? "Mengirim Tautan..." : "Kirim Tautan Atur Ulang"}
               </Button>
-
             </form>
-
           </div>
         </div>
-
       </div>
 
       <span className="text-sm text-zinc-400 select-none mt-4 text-center">

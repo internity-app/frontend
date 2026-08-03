@@ -4,9 +4,13 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { companyCertificateSchema, CompanyCertificateInput } from "@/schemas";
 import { placementService, certificateService } from "@/services";
 import PageHeader from "@/components/ui/PageHeader";
 import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import Input from "@/components/ui/Input";
@@ -15,7 +19,7 @@ import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 import { useAlertModal } from "@/hooks/useAlertModal";
 import { CompanyCertificatesTableComponent } from "./_components/CompanyCertificatesTableComponent";
-import { Certificate, PaginatedMeta, Placement } from "@/types";
+import { PaginatedMeta, Placement } from "@/types";
 import { DEFAULT_PAGE_SIZE, APP_CONFIG } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
 import { TablePagination } from "@/components/ui/Table";
@@ -52,7 +56,22 @@ export default function CompanyCertificatesPage() {
   const debouncedSearch = useDebounce(search, 300);
 
   // Pagination hook for certificates list
-  const { currentPage: page, perPage, goToPage: setPage } = usePagination();
+  const { currentPage: page, perPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination();
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    reset,
+    formState: { errors },
+  } = useForm<CompanyCertificateInput>({
+    resolver: zodResolver(companyCertificateSchema),
+    defaultValues: {
+      internship_placement_id: "",
+      certificate_number: "",
+      issue_date: "",
+    },
+  });
   
   // Drag and drop visual state
   const [isDragging, setIsDragging] = useState(false);
@@ -114,6 +133,7 @@ export default function CompanyCertificatesPage() {
       const certs = res.data?.data || [];
       const meta = res.data?.meta || { current_page: page, last_page: 1, total: certs.length, per_page: perPage, from: 1, to: certs.length };
       setCertsRes({ data: certs as unknown as Record<string, unknown>[], pagination: meta });
+      setPaginationMeta(meta);
     } catch (err) {
       console.error(err);
     } finally {
@@ -138,8 +158,11 @@ export default function CompanyCertificatesPage() {
     setSelectedPlacementId("");
     setSelectedPlacementLabel("");
     setSelectedFile(null);
-    setCertNumberInput("");
-    setIssueDateInput("");
+    reset({
+      internship_placement_id: "",
+      certificate_number: "",
+      issue_date: "",
+    });
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
@@ -187,14 +210,13 @@ export default function CompanyCertificatesPage() {
     }
   };
 
-  const handleUploadSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleUploadSubmit = async (data: CompanyCertificateInput) => {
     if (isUploadPendingRef.current) return;
     isUploadPendingRef.current = true;
     setIsUploadPending(true);
 
-    if (!selectedPlacementId || !selectedFile) {
-      toast.error("Silakan pilih siswa dan unggah berkas PDF sertifikat industri.");
+    if (!selectedFile) {
+      toast.error("Silakan unggah berkas PDF sertifikat industri.");
       isUploadPendingRef.current = false;
       setIsUploadPending(false);
       return;
@@ -202,10 +224,10 @@ export default function CompanyCertificatesPage() {
 
     try {
       const formData = new FormData();
-      formData.append("internship_placement_id", String(selectedPlacementId));
+      formData.append("internship_placement_id", data.internship_placement_id);
       formData.append("certificate_file", selectedFile);
-      if (certNumberInput.trim()) formData.append("certificate_number", certNumberInput.trim());
-      if (issueDateInput) formData.append("issue_date", issueDateInput);
+      if (data.certificate_number?.trim()) formData.append("certificate_number", data.certificate_number.trim());
+      if (data.issue_date) formData.append("issue_date", data.issue_date);
 
       await certificateService.createCompanyCertificate(formData);
 
@@ -214,9 +236,7 @@ export default function CompanyCertificatesPage() {
       handleResetForm();
       fetchCertificates();
     } catch (err: unknown) {
-      const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };
-      const errMsg = axiosErr?.response?.data?.message || axiosErr?.message || "Gagal mengunggah sertifikat.";
-      toast.error(errMsg);
+      toast.error(getErrorMessage(err));
     } finally {
       isUploadPendingRef.current = false;
       setIsUploadPending(false);
@@ -292,7 +312,7 @@ export default function CompanyCertificatesPage() {
               </span>
             </div>
 
-            <form onSubmit={handleUploadSubmit} className="space-y-4">
+            <form noValidate onSubmit={handleSubmit(handleUploadSubmit)} className="space-y-4">
               {/* Student selection with AsyncSelect */}
               <div>
                 <AsyncSelect
@@ -303,8 +323,10 @@ export default function CompanyCertificatesPage() {
                   onChange={(val, opt) => {
                     setSelectedPlacementId(val ? Number(val) : "");
                     setSelectedPlacementLabel(opt?.label || "");
+                    setValue("internship_placement_id", val || "");
                   }}
                   fetchOptions={fetchPlacementOptions}
+                  error={errors.internship_placement_id?.message}
                 />
               </div>
 
@@ -321,17 +343,19 @@ export default function CompanyCertificatesPage() {
                 <div>
                   <Input
                     label="Nomor Sertifikat (Opsional)"
+                    id="certificate_number"
                     placeholder="Contoh: CERT-IND-2026-0098"
-                    value={certNumberInput}
-                    onChange={(e) => setCertNumberInput(e.target.value)}
+                    {...register("certificate_number")}
+                    error={errors.certificate_number?.message}
                   />
                 </div>
 
                 <Input
                   label="Tanggal Terbit (Opsional)"
                   type="date"
-                  value={issueDateInput}
-                  onChange={(e) => setIssueDateInput(e.target.value)}
+                  id="issue_date"
+                  {...register("issue_date")}
+                  error={errors.issue_date?.message}
                 />
               </div>
 
@@ -461,6 +485,7 @@ export default function CompanyCertificatesPage() {
             per_page={certsRes.pagination.per_page}
             dataCount={certificates.length}
             onPageChange={(p) => setPage(p)}
+            onPerPageChange={setPerPage}
             isLoading={isLoadingCerts}
           />
         </div>

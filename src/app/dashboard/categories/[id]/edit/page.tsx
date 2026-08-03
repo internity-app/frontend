@@ -3,6 +3,9 @@
 import React, { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { Tag } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { categoryFormSchema, CategoryFormInput } from "@/schemas";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Input from "@/components/ui/Input";
@@ -11,7 +14,6 @@ import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useLayout } from "@/context/LayoutContext";
 import { categoryService } from "@/services";
-import { UpdateCategoryPayload } from "@/types";
 
 export default function EditCategoryPage() {
   const router = useRouter();
@@ -24,13 +26,22 @@ export default function EditCategoryPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [formData, setFormData] = useState<UpdateCategoryPayload>({
-    name: "",
-    description: "",
-  });
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm<CategoryFormInput>({
+    resolver: zodResolver(categoryFormSchema),
+    defaultValues: {
+      name: "",
+      description: "",
+    },
+  });
 
   useEffect(() => {
     if (!categoryId) return;
@@ -43,10 +54,8 @@ export default function EditCategoryPage() {
         if (!isMounted) return;
         const cat = res.data?.data || res.data;
         if (cat) {
-          setFormData({
-            name: cat.name || "",
-            description: cat.description || "",
-          });
+          setValue("name", cat.name || "");
+          setValue("description", cat.description || "");
         }
       } catch (err) {
         console.error("Gagal memuat detail kategori:", err);
@@ -59,47 +68,21 @@ export default function EditCategoryPage() {
     return () => {
       isMounted = false;
     };
-  }, [categoryId]);
+  }, [categoryId, setValue]);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev: UpdateCategoryPayload) => ({ ...prev, [name]: value }));
-    if (errors[name]) {
-      setErrors((prev: Record<string, string>) => ({ ...prev, [name]: "" }));
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    const errs: Record<string, string> = {};
-    if (!formData.name) errs.name = "Nama kategori wajib diisi";
-
-    if (Object.keys(errs).length > 0) {
-      setErrors(errs);
-      return;
-    }
-
+  const onSubmit = async (data: CategoryFormInput) => {
     try {
       setIsSubmitting(true);
-      await categoryService.updateCategory(categoryId, formData);
+      setFormError(null);
+      await categoryService.updateCategory(categoryId, {
+        name: data.name.trim(),
+        description: data.description ? data.description.trim() : undefined,
+      });
       router.push("/dashboard/categories");
     } catch (err: unknown) {
       console.error("Gagal memperbarui kategori:", err);
-      const axiosErr = err as { response?: { data?: { errors?: Record<string, string[]>; message?: string } } };
-      const serverErr = axiosErr.response?.data?.errors;
-      if (serverErr && typeof serverErr === "object") {
-        const formatted: Record<string, string> = {};
-        Object.keys(serverErr).forEach((k) => {
-          const fieldErrors = serverErr[k];
-          if (Array.isArray(fieldErrors) && fieldErrors.length > 0) {
-            formatted[k] = fieldErrors[0];
-          }
-        });
-        setErrors(formatted);
-      } else {
-        setErrors({ form: axiosErr.response?.data?.message || "Terjadi kesalahan saat memperbarui kategori." });
-      }
+      const axiosErr = err as { response?: { data?: { message?: string } } };
+      setFormError(axiosErr.response?.data?.message || "Terjadi kesalahan saat memperbarui kategori.");
     } finally {
       setIsSubmitting(false);
     }
@@ -125,29 +108,25 @@ export default function EditCategoryPage() {
         />
 
         <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {errors.form && (
+          <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+            {formError && (
               <div className="p-3.5 bg-[#FBEAEA] border border-danger/20 text-danger text-xs rounded-md font-semibold">
-                {errors.form}
+                {formError}
               </div>
             )}
 
             <Input
               label="Nama Kategori Sektor *"
-              name="name"
-              value={formData.name}
-              onChange={handleChange}
+              {...register("name")}
               placeholder="Contoh: Teknologi Informasi & Rekayasa Perangkat Lunak"
-              error={errors.name}
+              error={errors.name?.message}
             />
 
             <Input
               label="Deskripsi Kategori (Opsional)"
-              name="description"
-              value={formData.description || ""}
-              onChange={handleChange}
+              {...register("description")}
               placeholder="Penjelasan ringkas bidang sektor industri"
-              error={errors.description}
+              error={errors.description?.message}
             />
 
             <div className="flex justify-end gap-3 pt-4 border-t border-border">

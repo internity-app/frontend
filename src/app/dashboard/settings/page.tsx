@@ -1,6 +1,9 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { userSettingsProfileSchema, UserSettingsProfileInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import Input from "@/components/ui/Input";
@@ -10,24 +13,33 @@ import PageHeader from "@/components/ui/PageHeader";
 import AlertModal from "@/components/ui/AlertModal";
 import { useAlertModal } from "@/hooks/useAlertModal";
 import { toast } from "@/lib/toast";
-import { getStorageUrl } from "@/lib/utils";
+import { getStorageUrl, getErrorMessage } from "@/lib/utils";
 import { APP_CONFIG } from "@/config/appConfig";
 import { systemService, userService } from "@/services";
-import { User as UserIcon, Settings, Lock, Shield, Camera, RefreshCw, Save, Phone, Mail, UserCheck, Building, GraduationCap, Briefcase, Trash2, PenTool } from "lucide-react";
+import {
+  User as UserIcon,
+  Settings,
+  Lock,
+  Shield,
+  Camera,
+  RefreshCw,
+  Save,
+  Phone,
+  Mail,
+  UserCheck,
+  Building,
+  GraduationCap,
+  Briefcase,
+  Trash2,
+  PenTool,
+} from "lucide-react";
 import SignaturePad from "@/components/ui/SignaturePad";
 
 export default function PengaturanPage() {
   const { user, refreshProfile } = useAuth();
   const { setHeaderTitle } = useLayout();
   const fileInputRef = useRef<HTMLInputElement>(null);
- 
-  // Profile inputs state
-  const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  
-  // Status flags
+
   const [isUpdating, setIsUpdating] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const isUpdatingRef = useRef(false);
@@ -35,17 +47,37 @@ export default function PengaturanPage() {
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
 
-  // Signature States & Handlers
   const [signatureData, setSignatureData] = useState<Record<string, unknown> | null>(null);
   const [isFetchingSignature, setIsFetchingSignature] = useState(true);
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    reset,
+    formState: { errors },
+  } = useForm<UserSettingsProfileInput>({
+    resolver: zodResolver(userSettingsProfileSchema),
+    defaultValues: {
+      full_name: "",
+      email: "",
+      phone_number: "",
+      current_password: "",
+      new_password: "",
+      confirm_password: "",
+    },
+  });
 
   const fetchSignature = async () => {
     try {
       setIsFetchingSignature(true);
       const res = await systemService.getSignature();
-      // Safe check since interceptor might unwrap response.data directly or keep structure
       const sig = res?.data !== undefined ? res.data : res;
-      setSignatureData(sig && typeof sig === "object" && (sig as Record<string, unknown>).file_path ? (sig as Record<string, unknown>) : null);
+      setSignatureData(
+        sig && typeof sig === "object" && (sig as Record<string, unknown>).file_path
+          ? (sig as Record<string, unknown>)
+          : null
+      );
     } catch (err) {
       console.error("Gagal mengambil tanda tangan:", err);
     } finally {
@@ -72,13 +104,15 @@ export default function PengaturanPage() {
       const res = await systemService.uploadSignature(formData);
       toast.success("Tanda tangan master digital berhasil dibuat.");
       const sig = res?.data !== undefined ? res.data : res;
-      setSignatureData(sig && typeof sig === "object" && (sig as Record<string, unknown>).file_path ? (sig as Record<string, unknown>) : null);
+      setSignatureData(
+        sig && typeof sig === "object" && (sig as Record<string, unknown>).file_path
+          ? (sig as Record<string, unknown>)
+          : null
+      );
       await refreshProfile();
     } catch (err: unknown) {
       console.error(err);
-      const axiosErr = err as { response?: { data?: { message?: string } } };
-      const errMsg = axiosErr.response?.data?.message || "Gagal mengunggah tanda tangan.";
-      toast.error(errMsg);
+      toast.error(getErrorMessage(err));
     } finally {
       setIsUpdating(false);
     }
@@ -102,66 +136,48 @@ export default function PengaturanPage() {
           await refreshProfile();
         } catch (err: unknown) {
           console.error(err);
-          const axiosErr = err as { response?: { data?: { message?: string } } };
-          const errMsg = axiosErr.response?.data?.message || "Gagal menghapus tanda tangan.";
-          toast.error(errMsg);
+          toast.error(getErrorMessage(err));
         } finally {
           setIsUpdating(false);
         }
-      }
+      },
     });
   };
 
-  // Page header sync
   useEffect(() => {
     setHeaderTitle("Pengaturan Profil");
     if (user) {
-      setFullName(user.full_name ?? "");
-      setPhone(user.phone_number ?? "");
+      setValue("full_name", user.full_name ?? "");
+      setValue("email", user.email ?? "");
+      setValue("phone_number", user.phone_number ?? "");
     }
     return () => setHeaderTitle("");
-  }, [user, setHeaderTitle]);
+  }, [user, setHeaderTitle, setValue]);
 
-  const handleUpdateProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const onSubmit = async (data: UserSettingsProfileInput) => {
     if (isUpdatingRef.current) return;
-
-    if (password && password !== confirmPassword) {
-      toast.error("Konfirmasi password baru tidak sesuai.");
-      return;
-    }
-
-    if (password && password.length < 8) {
-      toast.error("Password baru minimal 8 karakter.");
-      return;
-    }
 
     isUpdatingRef.current = true;
     setIsUpdating(true);
     try {
       const payload: Record<string, unknown> = {
-        phone_number: phone || null,
+        phone_number: data.phone_number || null,
       };
 
-      if (password) {
-        payload.password = password;
-        payload.password_confirmation = confirmPassword;
+      if (data.new_password) {
+        payload.password = data.new_password;
+        payload.password_confirmation = data.confirm_password;
       }
 
       await userService.updateProfile(payload);
       await refreshProfile();
-      
+
       toast.success("Data profil Anda berhasil disimpan.");
-      setPassword("");
-      setConfirmPassword("");
+      setValue("new_password", "");
+      setValue("confirm_password", "");
     } catch (err: unknown) {
       console.error("Gagal mengupdate profil:", err);
-      const axiosErr = err as { response?: { data?: { message?: string; errors?: Record<string, string[]> } } };
-      const validationErrors = axiosErr.response?.data?.errors;
-      const errorText = validationErrors 
-        ? Object.values(validationErrors).flat().join("\n") 
-        : (axiosErr.response?.data?.message || "Gagal mengupdate profil.");
-      toast.error(errorText);
+      toast.error(getErrorMessage(err));
     } finally {
       isUpdatingRef.current = false;
       setIsUpdating(false);
@@ -176,7 +192,7 @@ export default function PengaturanPage() {
     if (isUploadingRef.current) return;
     const file = e.target.files?.[0];
     if (!file) return;
-    
+
     if (!(APP_CONFIG.allowedImageTypes as readonly string[]).includes(file.type)) {
       toast.error("File harus berupa file gambar (JPG, PNG, atau WEBP).");
       return;
@@ -195,7 +211,7 @@ export default function PengaturanPage() {
         const base64Data = reader.result as string;
         if (user?.id) {
           await userService.updateUser(user.id, {
-            avatar: base64Data
+            avatar: base64Data,
           });
         }
         await refreshProfile();
@@ -211,21 +227,22 @@ export default function PengaturanPage() {
       reader.readAsDataURL(file);
     } catch (err: unknown) {
       console.error("Gagal mengunggah avatar:", err);
-      const axiosErr = err as { response?: { data?: { message?: string } } };
-      toast.error(axiosErr.response?.data?.message || "Terjadi kesalahan saat menyimpan foto.");
+      toast.error(getErrorMessage(err));
       isUploadingRef.current = false;
       setIsUploading(false);
     }
   };
 
-  const roleName = user?.roles && user.roles.length > 0 
-    ? (typeof user.roles[0] === "string" ? user.roles[0] : (user.roles[0] as { name: string }).name)
-    : "Peran Pengguna";
+  const roleName =
+    user?.roles && user.roles.length > 0
+      ? typeof user.roles[0] === "string"
+        ? user.roles[0]
+        : (user.roles[0] as { name: string }).name
+      : "Peran Pengguna";
   const profileMeta: Record<string, unknown> = (user?.profile as Record<string, unknown>) || {};
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
-
       <AlertModal
         isOpen={alertConfig.isOpen}
         onClose={closeAlert}
@@ -245,16 +262,12 @@ export default function PengaturanPage() {
       />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left Column: Premium Profile Card */}
         <div className="lg:col-span-4 space-y-6">
           <div className="rounded-lg border border-zinc-200 bg-white overflow-hidden shadow-sm flex flex-col items-center">
-            
-            {/* Banner Background */}
             <div className="w-full h-24 bg-linear-to-r from-zinc-800 to-zinc-950 relative"></div>
 
-            {/* Avatar Uploader Overlay */}
             <div className="relative -mt-12 mb-4">
-              <div 
+              <div
                 onClick={handleAvatarClick}
                 className="relative group h-24 w-24 rounded-full border-4 border-white bg-zinc-50 flex items-center justify-center overflow-hidden cursor-pointer select-none shadow-md hover:border-zinc-300 transition duration-200"
                 title="Klik untuk mengubah foto profil"
@@ -264,32 +277,30 @@ export default function PengaturanPage() {
                     <RefreshCw size={24} className="text-zinc-500 animate-spin" />
                   </div>
                 ) : user?.avatar ? (
-                  <img 
-                    src={user.avatar} 
-                    alt="Foto Profil" 
-                    className="h-full w-full object-cover transition duration-200 group-hover:scale-105" 
+                  <img
+                    src={user.avatar}
+                    alt="Foto Profil"
+                    className="h-full w-full object-cover transition duration-200 group-hover:scale-105"
                   />
                 ) : (
                   <UserIcon size={36} strokeWidth={1.5} className="text-zinc-400 transition duration-200 group-hover:scale-105" />
                 )}
 
-                {/* Edit Overlay */}
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition duration-200 flex flex-col items-center justify-center text-white">
                   <Camera size={16} />
                   <span className="text-xs font-bold mt-1 uppercase tracking-wider">Ubah</span>
                 </div>
-                
-                <input 
-                  type="file" 
-                  ref={fileInputRef} 
-                  onChange={handleAvatarUpload} 
-                  className="hidden" 
-                  accept="image/jpeg,image/png,image/webp" 
+
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleAvatarUpload}
+                  className="hidden"
+                  accept="image/jpeg,image/png,image/webp"
                 />
               </div>
             </div>
 
-            {/* Name & Credentials */}
             <div className="space-y-1.5 text-center px-6 pb-5 w-full">
               <h2 className="text-lg font-bold text-zinc-950 tracking-tight line-clamp-1">
                 {user?.full_name || "Nama Pengguna"}
@@ -299,7 +310,6 @@ export default function PengaturanPage() {
               </div>
             </div>
 
-            {/* Detailed Quick Info */}
             <div className="w-full px-6 py-4 border-t border-zinc-100 bg-zinc-50/50 space-y-3 text-sm">
               <div className="flex justify-between items-center">
                 <span className="text-zinc-400 font-semibold flex items-center gap-1.5">
@@ -325,28 +335,21 @@ export default function PengaturanPage() {
                     <Phone size={14} className="text-zinc-400" />
                     No. Telepon:
                   </span>
-                  <span className="font-mono text-zinc-700">
-                    {user.phone_number}
-                  </span>
+                  <span className="font-mono text-zinc-700">{user.phone_number}</span>
                 </div>
               )}
             </div>
 
-            {/* Secure Badge Info */}
             <div className="p-4 bg-zinc-100 border-t border-zinc-200 w-full text-sm text-zinc-500 flex items-start gap-2">
               <Shield size={16} className="text-zinc-400 shrink-0 mt-0.5" />
               <p className="leading-relaxed">
                 Keamanan akun diatur standar industri. Hubungi admin sekolah jika memerlukan penyesuaian email atau nama lengkap.
               </p>
             </div>
-
           </div>
         </div>
 
-        {/* Right Column: Settings Panels */}
         <div className="lg:col-span-8 space-y-6">
-          
-          {/* Main Account Settings */}
           <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm space-y-6">
             <div className="border-b border-zinc-100 pb-3 flex items-center gap-2">
               <Settings size={18} className="text-zinc-700" />
@@ -355,23 +358,22 @@ export default function PengaturanPage() {
               </h3>
             </div>
 
-            <form onSubmit={handleUpdateProfile} className="space-y-6">
-              
+            <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Input
                   label="Nama Lengkap"
                   disabled
                   id="full_name"
-                  value={fullName}
+                  {...register("full_name")}
                   className="bg-zinc-50 cursor-not-allowed opacity-80"
                 />
 
                 <Input
                   label="Nomor Telepon"
                   type="tel"
-                  id="phone"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
+                  id="phone_number"
+                  {...register("phone_number")}
+                  error={errors.phone_number?.message}
                   placeholder="Contoh: 0812xxxxxxxx"
                 />
 
@@ -387,12 +389,11 @@ export default function PengaturanPage() {
                   label="Email"
                   disabled
                   id="email"
-                  value={user?.email ?? ""}
+                  {...register("email")}
                   className="bg-zinc-50 cursor-not-allowed opacity-80 font-mono"
                 />
               </div>
 
-              {/* Password Change Sub-section */}
               <div className="border-t border-zinc-200 pt-5 space-y-4">
                 <h4 className="text-sm font-bold text-zinc-950 flex items-center gap-1.5 uppercase tracking-wider">
                   <Lock size={14} className="text-zinc-500" />
@@ -401,46 +402,43 @@ export default function PengaturanPage() {
                 <p className="text-sm text-zinc-400">
                   Kosongkan isian di bawah ini jika Anda tidak ingin memperbarui password.
                 </p>
-                
+
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <Input
                     label="Password Baru"
                     type="password"
-                    id="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Minimal 8 karakter"
+                    id="new_password"
+                    {...register("new_password")}
+                    error={errors.new_password?.message}
+                    placeholder="Minimal 6 karakter"
                   />
 
                   <Input
                     label="Konfirmasi Password Baru"
                     type="password"
                     id="confirm_password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    {...register("confirm_password")}
+                    error={errors.confirm_password?.message}
                     placeholder="Ulangi password baru"
                   />
                 </div>
               </div>
 
-              {/* Submit Buttons */}
               <div className="flex justify-end pt-3 border-t border-zinc-200">
                 <Button
                   type="submit"
                   variant="solid"
                   disabled={isUpdating}
                   isLoading={isUpdating}
-                  className="flex items-center gap-1.5"
+                  className="flex items-center gap-1.5 cursor-pointer"
                 >
                   <Save size={14} />
                   Simpan Perubahan
                 </Button>
               </div>
-
             </form>
           </div>
 
-          {/* Master Digital Signature Management Card */}
           <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm space-y-6">
             <div className="border-b border-zinc-100 pb-3 flex items-center gap-2">
               <PenTool size={18} className="text-zinc-700" />
@@ -488,15 +486,11 @@ export default function PengaturanPage() {
                   Gambar tanda tangan master Anda langsung pada pad di bawah ini. Tanda tangan master akan digunakan saat memberikan persetujuan jurnal mingguan siswa secara otomatis.
                 </p>
 
-                <SignaturePad
-                  onSave={handleSaveCanvasSignature}
-                  isSaving={isUpdating}
-                />
+                <SignaturePad onSave={handleSaveCanvasSignature} isSaving={isUpdating} />
               </div>
             )}
           </div>
 
-          {/* Academic/Employment Profile Metadata ( NIS, NIP, Kelas, dll. ) */}
           {Object.keys(profileMeta).length > 0 && (
             <div className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm space-y-4">
               <div className="border-b border-zinc-100 pb-3 flex items-center gap-2">
@@ -505,9 +499,8 @@ export default function PengaturanPage() {
                   Informasi Akademik & PKL
                 </h3>
               </div>
-              
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                
                 {Boolean(profileMeta.nis) && (
                   <div className="rounded-lg border border-zinc-200 bg-zinc-50/50 p-4 space-y-1">
                     <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">NIS (Nomor Induk Siswa)</span>
@@ -578,16 +571,11 @@ export default function PengaturanPage() {
                     </div>
                   </div>
                 )}
-
               </div>
             </div>
           )}
-
         </div>
-
       </div>
-
     </div>
   );
 }
-

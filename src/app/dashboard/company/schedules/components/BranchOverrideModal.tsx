@@ -46,7 +46,7 @@ export default function BranchOverrideModal({
   setOverrideType,
   branchNotes,
   setBranchNotes,
-  isSubmitting = false
+  isSubmitting = false,
 }: BranchOverrideModalProps) {
   return (
     <Modal
@@ -56,11 +56,11 @@ export default function BranchOverrideModal({
       size="md"
       isSubmitting={isSubmitting}
     >
-      <form onSubmit={onSubmit} className="space-y-4 pt-2">
+      <form noValidate onSubmit={onSubmit} className="space-y-4 pt-2">
         {selectedBranchId ? (
           <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-3 space-y-1">
             <div className="text-xs font-bold text-zinc-400 uppercase">Cabang Terpilih</div>
-            <div className="text-sm font-bold text-zinc-800">
+            <div className="text-sm font-bold text-zinc-800 font-mono">
               {targetBranch?.name || "Kantor Cabang"}
             </div>
             {targetBranch?.holiday_policy && (
@@ -78,10 +78,9 @@ export default function BranchOverrideModal({
               { value: "", label: "-- Pilih Kantor Cabang --" },
               ...branches.map((b: CompanyBranch) => ({
                 value: String(b.id),
-                label: b.name
-              }))
+                label: b.name,
+              })),
             ]}
-            required
           />
         )}
 
@@ -91,14 +90,12 @@ export default function BranchOverrideModal({
             type="date"
             value={branchStartDate}
             onChange={(e) => setBranchStartDate(e.target.value)}
-            required
           />
           <Input
             label="Tanggal Selesai *"
             type="date"
             value={branchEndDate}
             onChange={(e) => setBranchEndDate(e.target.value)}
-            required
           />
         </div>
 
@@ -108,9 +105,8 @@ export default function BranchOverrideModal({
           onChange={(e) => setOverrideType(e.target.value)}
           options={[
             { value: "Holiday", label: "Hari Libur (Cabang Tutup)" },
-            { value: "Workday", label: "Hari Kerja Khusus (Masuk)" }
+            { value: "Workday", label: "Hari Kerja Khusus (Masuk)" },
           ]}
-          required
         />
 
         <Textarea

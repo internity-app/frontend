@@ -1,8 +1,5 @@
 export * from "../config/appConfig";
 
-// Dedicated constant for form dropdown / pre-fetch lookup lists
-export const MAX_LOOKUP_PAGE_SIZE = 1000;
-
 // ---------------------------------------------------------------------------
 // Status Badge Variant Mappings
 // ---------------------------------------------------------------------------
@@ -78,9 +75,9 @@ export const HOLIDAY_POLICY_OPTIONS = [
 ] as const;
 
 export const FEEDBACK_TARGET_ROLE_OPTIONS = [
-  { value: "Company", label: "Industri / DUDI" },
-  { value: "Supervisor", label: "Pembimbing Sekolah" },
-  { value: "Student", label: "Siswa PKL" },
+  { value: "Student", label: "Siswa Magang" },
+  { value: "CompanySupervisor", label: "Pembimbing Industri / DUDI" },
+  { value: "SchoolSupervisor", label: "Pembimbing Sekolah" },
 ] as const;
 
 export const QUESTION_TYPE_OPTIONS = [

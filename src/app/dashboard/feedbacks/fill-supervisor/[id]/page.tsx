@@ -3,6 +3,9 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { Send, Loader2, AlertCircle, User as UserIcon, Building2, FileText } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { fillFeedbackFormSchema, FillFeedbackFormInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { feedbackService, placementService } from "@/services";
@@ -29,17 +32,29 @@ export default function FillSupervisorFeedbackDetailPage() {
 
   const canAccess = hasPermission("feedbacks:read") || hasRoleType("school");
 
-
   const [activeFeedback, setActiveFeedback] = useState<Feedback | null>(null);
   const [isLoadingFeedback, setIsLoadingFeedback] = useState(true);
 
   const [placements, setPlacements] = useState<InternshipPlacement[]>([]);
   const [isLoadingPlacements, setIsLoadingPlacements] = useState(false);
-  const [selectedPlacementId, setSelectedPlacementId] = useState("");
-
-  const [answers, setAnswers] = useState<Record<number, string>>({});
-  const [errors, setErrors] = useState<Record<number, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm<FillFeedbackFormInput>({
+    resolver: zodResolver(fillFeedbackFormSchema),
+    defaultValues: {
+      internship_placement_id: "",
+      answers: {},
+    },
+  });
+
+  const selectedPlacementId = watch("internship_placement_id");
+  const watchAnswers = watch("answers") || {};
 
   useEffect(() => {
     if (authLoading || !canAccess || !feedbackId) return;
@@ -91,47 +106,33 @@ export default function FillSupervisorFeedbackDetailPage() {
   }, [placements, selectedPlacementId]);
 
   const handleAnswerChange = (questionId: number, value: string) => {
-    setAnswers((prev) => ({ ...prev, [questionId]: value }));
-    if (errors[questionId]) {
-      setErrors((prev) => {
-        const next = { ...prev };
-        delete next[questionId];
-        return next;
-      });
-    }
+    setValue("answers", { ...watchAnswers, [questionId]: value });
   };
 
-  const validate = (): boolean => {
-    const newErrors: Record<number, string> = {};
-    if (!selectedPlacementId) {
-      toast.error("Pilih siswa/penempatan terlebih dahulu.");
-      return false;
-    }
-    if (!activeFeedback || !activeFeedback.questions) return false;
-    for (const q of activeFeedback.questions) {
-      const val = (answers[q.id] ?? "").trim();
-      if (q.is_required && !val) {
-        newErrors[q.id] = "Pertanyaan ini wajib diisi.";
+  const onSubmit = async (data: FillFeedbackFormInput) => {
+    if (!activeFeedback) return;
+
+    if (activeFeedback.questions) {
+      for (const q of activeFeedback.questions) {
+        const val = (data.answers[q.id] ?? "").trim();
+        if (q.is_required && !val) {
+          toast.error(`Pertanyaan '${q.question || q.question_text}' wajib diisi.`);
+          return;
+        }
       }
     }
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!activeFeedback || !selectedPlacementId) return;
-    if (!validate()) return;
     try {
       setIsSubmitting(true);
       await feedbackService.createSchoolFeedbackResponse({
         school_feedback_id: activeFeedback.id,
-        internship_placement_id: Number(selectedPlacementId),
-        answers: Object.entries(answers).map(([questionId, answerText]) => ({
+        internship_placement_id: Number(data.internship_placement_id),
+        answers: Object.entries(data.answers).map(([questionId, answerText]) => ({
           question_id: Number(questionId),
           answer_text: answerText,
         })),
       });
+
       sessionStorage.setItem("alert_message_success", "Feedback berhasil dikirim.");
       router.push("/dashboard/feedbacks/fill-supervisor");
     } catch (err: unknown) {
@@ -161,121 +162,130 @@ export default function FillSupervisorFeedbackDetailPage() {
 
   return (
     <PermissionGate canAccess={canAccess}>
-    <div className="space-y-6 animate-in fade-in duration-200 w-full">
+      <div className="space-y-6 animate-in fade-in duration-200 w-full">
+        <SubpageHeader
+          title={activeFeedback.title}
+          subtitle="Pilih siswa PKL binaan Anda dan isi pertanyaan evaluasi di bawah ini secara objektif."
+          backUrl="/dashboard/feedbacks/fill-supervisor"
+          icon={FileText}
+        />
 
-      <SubpageHeader
-        title={activeFeedback.title}
-        subtitle="Pilih siswa PKL binaan Anda dan isi pertanyaan evaluasi di bawah ini secara objektif."
-        backUrl="/dashboard/feedbacks/fill-supervisor"
-        icon={FileText}
-      />
-
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Placement Selector */}
-        <div className="bg-white border border-zinc-200 rounded-xl p-6 shadow-xs space-y-4">
-          <h2 className="text-sm font-bold text-zinc-900 uppercase tracking-wider border-b border-zinc-100 pb-3 flex items-center gap-2">
-            <UserIcon size={16} />
-            Pilih Siswa PKL Binaan
-          </h2>
-          {isLoadingPlacements ? (
-            <div className="flex items-center gap-2 text-sm text-zinc-400 py-2">
-              <Loader2 size={16} className="animate-spin" />
-              Memuat data siswa...
-            </div>
-          ) : placements.length === 0 ? (
-            <p className="text-sm text-amber-600 flex items-center gap-1"><AlertCircle size={14} />Tidak ada penempatan siswa aktif.</p>
-          ) : (
-            <Select
-              value={selectedPlacementId}
-              onChange={(e) => setSelectedPlacementId(e.target.value)}
-              options={[
-                { value: "", label: "-- Pilih Siswa --" },
-                ...placements.map((p) => ({
-                  value: String(p.id),
-                  label: `${p.student?.full_name || `Siswa #${p.student_id}`} — ${p.company?.name || "Perusahaan"}`,
-                })),
-              ]}
-            />
-          )}
-          {selectedPlacement && (
-            <div className="flex items-center gap-2 text-sm text-zinc-500">
-              <Badge variant="success">{selectedPlacement.status}</Badge>
-              <span>{selectedPlacement.student?.full_name}</span>
-              <span>—</span>
-              <Building2 size={14} />
-              <span>{selectedPlacement.company?.name}</span>
-            </div>
-          )}
-        </div>
-
-        {/* Questions */}
-        <div className="space-y-4">
-          {(activeFeedback.questions || []).map((q: FeedbackQuestion, idx: number) => (
-            <div key={q.id} className="bg-white border border-zinc-200 rounded-xl p-5 shadow-xs space-y-4">
-              <div className="flex items-start justify-between gap-3 border-b border-zinc-100 pb-3">
-                <label className="text-sm font-bold text-zinc-900">
-                  {idx + 1}. {q.question || q.question_text}
-                  {q.is_required && <span className="text-rose-500 ml-1">*</span>}
-                </label>
-                <Badge variant="warning">
-                  {(q.question_type || q.type) === "Options" ? "Pilihan" : (q.question_type || q.type) === "Scale" ? "Skala 1-5" : "Esai"}
-                </Badge>
+        <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <div className="bg-white border border-zinc-200 rounded-xl p-6 shadow-xs space-y-4">
+            <h2 className="text-sm font-bold text-zinc-900 uppercase tracking-wider border-b border-zinc-100 pb-3 flex items-center gap-2">
+              <UserIcon size={16} />
+              Pilih Siswa PKL Binaan
+            </h2>
+            {isLoadingPlacements ? (
+              <div className="flex items-center gap-2 text-sm text-zinc-400 py-2">
+                <Loader2 size={16} className="animate-spin" />
+                Memuat data siswa...
               </div>
-
-              {(q.question_type || q.type) === "Options" && q.options?.length ? (
-                <Select
-                  value={answers[q.id] ?? ""}
-                  onChange={(e) => handleAnswerChange(q.id, e.target.value)}
-                  options={[
-                    { value: "", label: "-- Pilih --" },
-                    ...q.options.map((opt: string) => ({ value: opt, label: opt })),
-                  ]}
-                />
-              ) : (q.question_type || q.type) === "Scale" ? (
-                <Select
-                  value={answers[q.id] ?? ""}
-                  onChange={(e) => handleAnswerChange(q.id, e.target.value)}
-                  options={[
-                    { value: "", label: "-- Pilih Skala 1-5 --" },
-                    { value: "1", label: "1 — Sangat Kurang" },
-                    { value: "2", label: "2 — Kurang" },
-                    { value: "3", label: "3 — Cukup" },
-                    { value: "4", label: "4 — Baik" },
-                    { value: "5", label: "5 — Sangat Baik" },
-                  ]}
-                />
-              ) : (
-                <div className="w-full">
-                  <Textarea
-                    value={(answers[q.id] as string) || ""}
-                    onChange={(e) => handleAnswerChange(q.id, e.target.value)}
-                    placeholder="Tuliskan masukan dan evaluasi Anda secara rinci..."
-                    rows={4}
-                    className={errors[q.id] ? "border-rose-400" : ""}
-                  />
-                </div>
-              )}
-
-              {errors[q.id] && (
-                <p className="text-xs text-rose-500 flex items-center gap-1"><AlertCircle size={12} />{errors[q.id]}</p>
-              )}
-            </div>
-          ))}
-        </div>
-
-        {/* Submit Buttons */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-200">
-          <Button type="button" variant="outline" onClick={() => router.push("/dashboard/feedbacks/fill-supervisor")} disabled={isSubmitting}>Batal</Button>
-          <Button type="submit" disabled={isSubmitting || !selectedPlacementId}>
-            {isSubmitting ? (
-              <><Loader2 size={16} className="animate-spin" /> Mengirim...</>
+            ) : placements.length === 0 ? (
+              <p className="text-sm text-amber-600 flex items-center gap-1">
+                <AlertCircle size={14} />
+                Tidak ada penempatan siswa aktif.
+              </p>
             ) : (
-              <><Send size={16} /> Kirim Feedback</>
+              <Select
+                {...register("internship_placement_id")}
+                error={errors.internship_placement_id?.message}
+                options={[
+                  { value: "", label: "-- Pilih Siswa --" },
+                  ...placements.map((p) => ({
+                    value: String(p.id),
+                    label: `${p.student?.full_name || `Siswa #${p.student_id}`} — ${p.company?.name || "Perusahaan"}`,
+                  })),
+                ]}
+              />
             )}
-          </Button>
-        </div>
-      </form>
-    </div>
+            {selectedPlacement && (
+              <div className="flex items-center gap-2 text-sm text-zinc-500">
+                <Badge variant="success">{selectedPlacement.status}</Badge>
+                <span>{selectedPlacement.student?.full_name}</span>
+                <span>—</span>
+                <Building2 size={14} />
+                <span>{selectedPlacement.company?.name}</span>
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-4">
+            {(activeFeedback.questions || []).map((q: FeedbackQuestion, idx: number) => (
+              <div key={q.id} className="bg-white border border-zinc-200 rounded-xl p-5 shadow-xs space-y-4">
+                <div className="flex items-start justify-between gap-3 border-b border-zinc-100 pb-3">
+                  <label className="text-sm font-bold text-zinc-900">
+                    {idx + 1}. {q.question || q.question_text}
+                    {q.is_required && <span className="text-rose-500 ml-1">*</span>}
+                  </label>
+                  <Badge variant="warning">
+                    {(q.question_type || q.type) === "Options"
+                      ? "Pilihan"
+                      : (q.question_type || q.type) === "Scale"
+                      ? "Skala 1-5"
+                      : "Esai"}
+                  </Badge>
+                </div>
+
+                {(q.question_type || q.type) === "Options" && q.options?.length ? (
+                  <Select
+                    value={watchAnswers[q.id] ?? ""}
+                    onChange={(e) => handleAnswerChange(q.id, e.target.value)}
+                    options={[
+                      { value: "", label: "-- Pilih --" },
+                      ...q.options.map((opt: string) => ({ value: opt, label: opt })),
+                    ]}
+                  />
+                ) : (q.question_type || q.type) === "Scale" ? (
+                  <Select
+                    value={watchAnswers[q.id] ?? ""}
+                    onChange={(e) => handleAnswerChange(q.id, e.target.value)}
+                    options={[
+                      { value: "", label: "-- Pilih Skala 1-5 --" },
+                      { value: "1", label: "1 — Sangat Kurang" },
+                      { value: "2", label: "2 — Kurang" },
+                      { value: "3", label: "3 — Cukup" },
+                      { value: "4", label: "4 — Baik" },
+                      { value: "5", label: "5 — Sangat Baik" },
+                    ]}
+                  />
+                ) : (
+                  <div className="w-full">
+                    <Textarea
+                      value={watchAnswers[q.id] ?? ""}
+                      onChange={(e) => handleAnswerChange(q.id, e.target.value)}
+                      placeholder="Tuliskan masukan dan evaluasi Anda secara rinci..."
+                      rows={4}
+                    />
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-200">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => router.push("/dashboard/feedbacks/fill-supervisor")}
+              disabled={isSubmitting}
+            >
+              Batal
+            </Button>
+            <Button type="submit" disabled={isSubmitting || !selectedPlacementId}>
+              {isSubmitting ? (
+                <>
+                  <Loader2 size={16} className="animate-spin" /> Mengirim...
+                </>
+              ) : (
+                <>
+                  <Send size={16} /> Kirim Feedback
+                </>
+              )}
+            </Button>
+          </div>
+        </form>
+      </div>
     </PermissionGate>
   );
 }

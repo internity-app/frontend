@@ -5,6 +5,7 @@ import { User } from "@/types";
 import { api, ensureTokenRefreshed } from "@/lib/api";
 import { clearAccessToken, getAccessToken } from "@/lib/authToken";
 import { setUserScope, resolveScopeFromUser } from "@/lib/userScope";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -56,6 +57,11 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  // Sync user state with Zustand Auth Store
+  useEffect(() => {
+    useAuthStore.getState().setUser(user);
+  }, [user]);
 
   // Cache: role-name -> { roleType, permissionCodes[] }
   // Populated once per login session from GET /v1/system/roles
@@ -154,6 +160,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     bootstrapAuth();
     return () => { cancelled = true; };
+  }, []);
+
+  // ---------- Tab Visibility Restoration (Background Tab Focus Sync) ----------
+
+  useEffect(() => {
+    const handleVisibilityChange = async () => {
+      if (document.visibilityState === "visible" && !getAccessToken()) {
+        const path = window.location.pathname;
+        if (path !== "/login" && path !== "/forgot-password" && path !== "/reset-password") {
+          await ensureTokenRefreshed().catch(() => {});
+        }
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
   }, []);
 
   // ---------- Refresh profile ----------

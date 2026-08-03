@@ -2,6 +2,9 @@
 
 import React, { useEffect, useState, useRef } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { companyStaffSchema, CompanyStaffInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
@@ -29,23 +32,38 @@ export default function EditStaffPage() {
   const [staffName, setStaffName] = useState("");
   const [staffEmail, setStaffEmail] = useState("");
 
-  // Position & Branches
-  const [position, setPosition] = useState("");
   const [branches, setBranches] = useState<Record<string, unknown>[]>([]);
   const [selectedBranchIds, setSelectedBranchIds] = useState<number[]>([]);
 
   const [isDetailLoading, setIsDetailLoading] = useState(true);
   const [isError, setIsError] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const isSubmittingRef = useRef(false);
 
   const canUpdate = hasPermission("company-staffs:update");
 
-  // Sync title
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm<CompanyStaffInput>({
+    resolver: zodResolver(companyStaffSchema),
+    defaultValues: {
+      user_id: "",
+      branch_id: "",
+      position: "",
+      department: "",
+      employee_number: "",
+      is_active: true,
+    },
+  });
+
   useEffect(() => {
     setHeaderTitle("Kelola Perusahaan > Edit Staf Pembimbing");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  // Fetch staff detail via GET /api/v1/company/supervisors/{id}
   useEffect(() => {
     if (authLoading || !id) return;
     let isMounted = true;
@@ -70,28 +88,34 @@ export default function EditStaffPage() {
 
         setCompanyId(compIdToUse);
         setCompanyName((compObj?.name as string) || "");
-        setPosition((data.position as string) || (userObj?.position as string) || "");
+        setValue("position", (data.position as string) || (userObj?.position as string) || "");
 
         setStaffName(
           (data.full_name as string) ||
-          (data.name as string) ||
-          (userObj?.full_name as string) ||
-          (userObj?.name as string) ||
-          (data.username as string) ||
-          "-"
+            (data.name as string) ||
+            (userObj?.full_name as string) ||
+            (userObj?.name as string) ||
+            (data.username as string) ||
+            "-"
         );
         setStaffEmail((data.email as string) || (userObj?.email as string) || "-");
 
-        const existingBranches = (data.company_branches as Record<string, unknown>[]) || (data.companyBranches as Record<string, unknown>[]) || [];
+        const existingBranches =
+          (data.company_branches as Record<string, unknown>[]) ||
+          (data.companyBranches as Record<string, unknown>[]) ||
+          [];
         if (Array.isArray(existingBranches)) {
           setSelectedBranchIds(existingBranches.map((b) => Number(b.id)));
         }
 
-        // Fetch company branches
         if (compIdToUse) {
           const branchRes = await companyService.getBranches({ company_id: compIdToUse });
           const branchObj = branchRes.data as Record<string, unknown>;
-          const bList = Array.isArray(branchObj?.data) ? branchObj.data : (Array.isArray(branchRes.data) ? branchRes.data : []);
+          const bList = Array.isArray(branchObj?.data)
+            ? branchObj.data
+            : Array.isArray(branchRes.data)
+            ? branchRes.data
+            : [];
           if (isMounted) {
             setBranches(bList as Record<string, unknown>[]);
           }
@@ -105,30 +129,20 @@ export default function EditStaffPage() {
     };
 
     fetchDetail();
-    return () => { isMounted = false; };
-  }, [id, authLoading, queryCompanyId]);
+    return () => {
+      isMounted = false;
+    };
+  }, [id, authLoading, queryCompanyId, setValue]);
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const isSubmittingRef = useRef(false);
-
-  // Submit Handler: PUT /api/v1/company/supervisors/{id}
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (isSubmittingRef.current) return;
+  const onSubmit = async (data: CompanyStaffInput) => {
+    if (isSubmittingRef.current || !id) return;
     isSubmittingRef.current = true;
     setIsSubmitting(true);
 
-    if (!position.trim()) {
-      toast.error("Jabatan staf wajib diisi.");
-      isSubmittingRef.current = false;
-      setIsSubmitting(false);
-      return;
-    }
-
     try {
       const updatePayload = {
-        position: position.trim(),
-        company_branch_ids: selectedBranchIds
+        position: data.position.trim(),
+        company_branch_ids: selectedBranchIds,
       };
 
       await companyService.updateStaff(id, updatePayload);
@@ -155,7 +169,7 @@ export default function EditStaffPage() {
     );
   }
 
-  if (isSchoolManagement && !companyId) {
+  if (isSchoolManagement && !companyId && !authLoading) {
     return (
       <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/company/staffs">
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
@@ -166,11 +180,7 @@ export default function EditStaffPage() {
               Silakan pilih perusahaan mitra yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
             </p>
             <div className="pt-2">
-              <Button
-                variant="solid"
-                size="sm"
-                onClick={() => router.push("/dashboard/companies")}
-              >
+              <Button variant="solid" size="sm" onClick={() => router.push("/dashboard/companies")}>
                 Kembali ke Kelola Perusahaan
               </Button>
             </div>
@@ -194,9 +204,7 @@ export default function EditStaffPage() {
           {isDetailLoading ? (
             <div className="p-8 text-center text-zinc-500 text-sm">Memuat data staf...</div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-6">
-
-              {/* Informational Header */}
+            <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
               <div className="p-4 rounded-xl border border-zinc-200 bg-zinc-50/60 flex flex-wrap gap-4 items-center justify-between">
                 <div>
                   <p className="text-xs font-medium text-zinc-500 uppercase tracking-wider">Nama Staf & Email</p>
@@ -214,7 +222,6 @@ export default function EditStaffPage() {
                 )}
               </div>
 
-              {/* Seksi Jabatan & Cabang */}
               <div className="space-y-4 pt-2">
                 <h4 className="text-xs font-bold text-zinc-500 uppercase tracking-wider border-b border-zinc-100 pb-2 flex items-center gap-2">
                   <UserCheck size={16} className="text-zinc-600" />
@@ -226,10 +233,9 @@ export default function EditStaffPage() {
                     <Input
                       label="Jabatan / Position *"
                       type="text"
-                      value={position}
-                      onChange={(e) => setPosition(e.target.value)}
+                      {...register("position")}
+                      error={errors.position?.message}
                       placeholder="cth. Pembimbing Lapangan / HRD Staff"
-                      required
                     />
                   </div>
 
@@ -251,7 +257,7 @@ export default function EditStaffPage() {
                                   if (e.target.checked) {
                                     setSelectedBranchIds([...selectedBranchIds, bId]);
                                   } else {
-                                    setSelectedBranchIds(selectedBranchIds.filter((id) => id !== bId));
+                                    setSelectedBranchIds(selectedBranchIds.filter((idx) => idx !== bId));
                                   }
                                 }}
                                 className="h-4 w-4 rounded border-zinc-300 text-primary focus:ring-primary"
@@ -266,7 +272,6 @@ export default function EditStaffPage() {
                 </div>
               </div>
 
-              {/* Action Buttons */}
               <div className="flex items-center justify-end gap-3 pt-6 border-t border-zinc-100">
                 <Button
                   type="button"

@@ -74,9 +74,13 @@ export default function GuardianManagementPage() {
       const responseMeta = res.data?.meta;
 
       setGuardians(Array.isArray(data) ? data : []);
-      if (responseMeta) {
-        setPaginationMeta(responseMeta);
-      }
+      const meta = responseMeta || {
+        current_page: currentPage,
+        last_page: 1,
+        total: Array.isArray(data) ? data.length : 0,
+        per_page: perPage,
+      };
+      setPaginationMeta(meta);
     } catch (err) {
       console.error("Gagal memuat data wali murid:", err);
     } finally {

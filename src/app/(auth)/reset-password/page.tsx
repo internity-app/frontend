@@ -1,8 +1,10 @@
 "use client";
 
-
 import React, { useState, useEffect, Suspense, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { resetPasswordSchema, ResetPasswordInput } from "@/schemas";
 import { api } from "@/lib/api";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -12,34 +14,44 @@ import { MapPin, BookOpen, Calendar, FileCheck, Landmark, Lock, Mail, ArrowLeft,
 function ResetPasswordForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  
-  const emailParam = searchParams.get("email") ?? "";
 
-  const [email, setEmail] = useState("");
-  const [token, setToken] = useState("");
-  const [password, setPassword] = useState("");
-  const [passwordConfirmation, setPasswordConfirmation] = useState("");
-  
+  const emailParam = searchParams.get("email") ?? "";
+  const tokenParam = searchParams.get("token") ?? "";
+
   const [isLoading, setIsLoading] = useState(false);
   const isLoadingRef = useRef(false);
-  
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm<ResetPasswordInput>({
+    resolver: zodResolver(resetPasswordSchema),
+    defaultValues: {
+      email: emailParam,
+      token: tokenParam,
+      password: "",
+      password_confirmation: "",
+    },
+  });
+
+  useEffect(() => {
+    if (emailParam) {
+      setValue("email", emailParam);
+    }
+    if (tokenParam) {
+      setValue("token", tokenParam);
+    }
+  }, [emailParam, tokenParam, setValue]);
+
   const [alertConfig, setAlertConfig] = useState<any>({
     isOpen: false,
     title: "",
     message: "",
     type: "error",
-    onConfirm: () => {}
+    onConfirm: () => {},
   });
-
-  useEffect(() => {
-    if (emailParam) {
-      setEmail(emailParam);
-    }
-    const tokenParam = searchParams.get("token") ?? "";
-    if (tokenParam) {
-      setToken(tokenParam);
-    }
-  }, [emailParam, searchParams]);
 
   const triggerAlert = (title: string, message: string, type: "success" | "error" = "error", onConfirm?: () => void) => {
     setAlertConfig({
@@ -47,7 +59,7 @@ function ResetPasswordForm() {
       title,
       message,
       type,
-      onConfirm: onConfirm || closeAlert
+      onConfirm: onConfirm || closeAlert,
     });
   };
 
@@ -55,45 +67,30 @@ function ResetPasswordForm() {
     setAlertConfig((prev: any) => ({ ...prev, isOpen: false }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const onSubmit = async (data: ResetPasswordInput) => {
     if (isLoadingRef.current) return;
     isLoadingRef.current = true;
     setIsLoading(true);
-    
-    if (!token.trim()) {
-      triggerAlert("OTP Wajib Diisi", "Silakan masukkan 6-karakter kode verifikasi OTP yang dikirim ke email Anda.");
-      isLoadingRef.current = false;
-      setIsLoading(false);
-      return;
-    }
-
-    if (password !== passwordConfirmation) {
-      triggerAlert("Kombinasi Tidak Cocok", "Kata sandi baru dan konfirmasi kata sandi tidak sama.");
-      isLoadingRef.current = false;
-      setIsLoading(false);
-      return;
-    }
 
     try {
       await api.post("/v1/auth/forgot-password/reset", {
-        token: token.trim(),
-        email,
-        password,
-        password_confirmation: passwordConfirmation
+        token: data.token.trim(),
+        email: data.email,
+        password: data.password,
+        password_confirmation: data.password_confirmation,
       });
-      
+
       sessionStorage.setItem("alert_message_success", "Kata sandi akun Anda berhasil diset ulang! Silakan masuk menggunakan kata sandi baru Anda.");
       router.push("/login");
     } catch (err: any) {
       console.error("Reset password request failed:", err);
-      
+
       if (err.response) {
-        const data = err.response.data;
-        const validationErrors = data.errors;
-        const errorText = validationErrors 
-          ? Object.values(validationErrors).flat().join("\n") 
-          : (data.message || "Gagal menyetel ulang kata sandi Anda. Kode OTP mungkin telah kedaluwarsa atau tidak valid.");
+        const respData = err.response.data;
+        const validationErrors = respData.errors;
+        const errorText = validationErrors
+          ? Object.values(validationErrors).flat().join("\n")
+          : (respData.message || "Gagal menyetel ulang kata sandi Anda. Kode OTP mungkin telah kedaluwarsa atau tidak valid.");
         triggerAlert("Penyetelan Ulang Gagal", errorText);
       } else {
         triggerAlert("Kesalahan Jaringan", "Tidak dapat terhubung ke server. Periksa jaringan Anda.");
@@ -106,7 +103,6 @@ function ResetPasswordForm() {
 
   return (
     <div className="my-auto z-10 flex w-full max-w-5xl min-h-145 grid-cols-1 overflow-hidden rounded-lg border border-zinc-200/80 bg-white shadow-2xl md:grid md:grid-cols-2 justify-center">
-      
       <AlertModal
         isOpen={alertConfig.isOpen}
         title={alertConfig.title}
@@ -137,7 +133,6 @@ function ResetPasswordForm() {
 
       <div className="flex flex-col justify-center px-8 py-16 sm:px-16 md:py-20 bg-white">
         <div className="w-full max-w-sm mx-auto space-y-8">
-          
           <Button
             variant="ghost"
             size="sm"
@@ -153,14 +148,12 @@ function ResetPasswordForm() {
             <p className="text-sm text-zinc-500 mt-1.5">Masukkan kata sandi baru untuk memulihkan akun Anda</p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <Input
               label="Alamat Email"
               type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              {...register("email")}
+              error={errors.email?.message}
               placeholder="email@sekolah.sch.id"
               disabled={!!emailParam}
               icon={<Mail size={16} />}
@@ -169,10 +162,9 @@ function ResetPasswordForm() {
             <Input
               label="Kode Verifikasi OTP (6 Karakter)"
               type="text"
-              required
               maxLength={6}
-              value={token}
-              onChange={(e) => setToken(e.target.value)}
+              {...register("token")}
+              error={errors.token?.message}
               placeholder="Contoh: X8Y7Z2"
               className="font-mono uppercase tracking-widest"
               icon={<FileCheck size={16} />}
@@ -181,9 +173,8 @@ function ResetPasswordForm() {
             <Input
               label="Kata Sandi Baru"
               type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              {...register("password")}
+              error={errors.password?.message}
               placeholder="Minimal 6 karakter"
               icon={<Lock size={16} />}
             />
@@ -191,9 +182,8 @@ function ResetPasswordForm() {
             <Input
               label="Konfirmasi Kata Sandi Baru"
               type="password"
-              required
-              value={passwordConfirmation}
-              onChange={(e) => setPasswordConfirmation(e.target.value)}
+              {...register("password_confirmation")}
+              error={errors.password_confirmation?.message}
               placeholder="Ulangi kata sandi baru"
               icon={<Lock size={16} />}
             />
@@ -206,12 +196,9 @@ function ResetPasswordForm() {
             >
               {isLoading ? "Mengubah Kata Sandi..." : "Ubah Kata Sandi Akun"}
             </Button>
-
           </form>
-
         </div>
       </div>
-
     </div>
   );
 }
@@ -219,12 +206,11 @@ function ResetPasswordForm() {
 export default function ResetPasswordPage() {
   return (
     <div className="relative z-0 flex min-h-screen flex-col items-center justify-between bg-zinc-50 px-4 py-12 font-sans overflow-hidden">
-      
-      <div 
+      <div
         className="absolute inset-0 -z-30 opacity-[0.8]"
         style={{
           backgroundImage: "radial-gradient(#d4d4d8 1.5px, transparent 1.5px)",
-          backgroundSize: "24px 24px"
+          backgroundSize: "24px 24px",
         }}
       ></div>
 
@@ -247,11 +233,13 @@ export default function ResetPasswordPage() {
         <Landmark size={68} strokeWidth={1} />
       </div>
 
-      <Suspense fallback={
-        <div className="my-auto z-10 flex w-full max-w-5xl min-h-145 items-center justify-center bg-white border border-zinc-200 rounded-lg shadow-2xl">
-          <RefreshCw size={28} className="text-zinc-400 animate-spin" />
-        </div>
-      }>
+      <Suspense
+        fallback={
+          <div className="my-auto z-10 flex w-full max-w-5xl min-h-145 items-center justify-center bg-white border border-zinc-200 rounded-lg shadow-2xl">
+            <RefreshCw size={28} className="text-zinc-400 animate-spin" />
+          </div>
+        }
+      >
         <ResetPasswordForm />
       </Suspense>
 

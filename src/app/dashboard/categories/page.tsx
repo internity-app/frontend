@@ -67,10 +67,15 @@ export default function CategoryManagementPage() {
       const data = res.data?.data || res.data || [];
       const responseMeta = res.data?.meta;
 
-      setCategories(Array.isArray(data) ? data : []);
-      if (responseMeta) {
-        setPaginationMeta(responseMeta);
-      }
+      const categoryList = Array.isArray(data) ? data : [];
+      setCategories(categoryList);
+      const meta = responseMeta || {
+        current_page: currentPage,
+        last_page: 1,
+        total: categoryList.length,
+        per_page: perPage,
+      };
+      setPaginationMeta(meta);
     } catch (err) {
       console.error("Gagal memuat data kategori:", err);
     } finally {
@@ -221,6 +226,7 @@ export default function CategoryManagementPage() {
             onDeleteClick={handleDeleteRequest}
             hasPermission={hasPermission}
           />
+          
           <TablePagination
             current_page={currentPage}
             last_page={lastPage}

@@ -1,26 +1,23 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
-
-import AsyncSelect from "@/components/ui/AsyncSelect";
-import Input from "@/components/ui/Input";
 import Badge from "@/components/ui/Badge";
-import Modal from "@/components/ui/Modal";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import { toast } from "@/lib/toast";
 import { placementService, assessmentService } from "@/services";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SearchInput from "@/components/ui/SearchInput";
-import { CheckCircle2, AlertTriangle, Award, User, Save, Layers } from "lucide-react";
+import { CheckCircle2, AlertTriangle, Award, User } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { InternshipPlacement, AssessmentTemplate, AssessmentTemplateItem, PaginatedMeta } from "@/types";
+import { CompanyScoreModal } from "./_components/CompanyScoreModal";
+import { InternshipPlacement, AssessmentTemplate, PaginatedMeta } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState, useDebounce } from "@/hooks";
+import { getErrorMessage } from "@/lib/utils";
 
 export default function CompanyAssessmentsPage() {
   const { user, isLoading: authLoading, hasRole, hasPermission } = useAuth();
@@ -39,7 +36,7 @@ export default function CompanyAssessmentsPage() {
   // Search & Filter State using custom usePagination hook
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 300);
-  const { currentPage, perPage, goToPage } = usePagination();
+  const { currentPage, perPage, setPerPage, setPaginationMeta, goToPage } = usePagination();
 
   // Scoring Modal State using custom useModalState hook
   const { isOpen: isModalOpen, selectedData: selectedPlacement, setSelectedData: setSelectedPlacement, openEdit: openScoringModal, closeModal } = useModalState<InternshipPlacement>();
@@ -75,6 +72,7 @@ export default function CompanyAssessmentsPage() {
       setPlacementsList(res.data?.data || []);
       const meta = res.data?.meta || { current_page: currentPage, last_page: 1, total: (res.data?.data || []).length, per_page: perPage, from: 1, to: (res.data?.data || []).length };
       setPaginationMetaState(meta);
+      setPaginationMeta(meta);
     } catch (err) {
       console.error(err);
     } finally {
@@ -177,55 +175,23 @@ export default function CompanyAssessmentsPage() {
     setScoresMap(prev => ({ ...prev, [itemId]: num }));
   };
 
-  const handleSubmitScore = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmitScore = async (payload: {
+    internship_placement_id: number;
+    company_assessment_template_id: number;
+    scores: { template_item_id: number; score: number }[];
+  }) => {
     if (isSubmitPendingRef.current || !selectedPlacement) return;
     isSubmitPendingRef.current = true;
     setIsSubmitPending(true);
 
-    if (!selectedTemplateId || !selectedTemplate) {
-      toast.info("Silakan pilih standar template penilaian PKL terlebih dahulu.");
-      isSubmitPendingRef.current = false;
-      setIsSubmitPending(false);
-      return;
-    }
-
-    const items = selectedTemplate.items || [];
-    if (items.length === 0) {
-      toast.info("Template yang dipilih belum memiliki item kriteria aspek.");
-      isSubmitPendingRef.current = false;
-      setIsSubmitPending(false);
-      return;
-    }
-
-    // Check all scores entered
-    for (const item of items) {
-      if (scoresMap[item.id] === undefined || scoresMap[item.id] === null) {
-        toast.info(`Skor untuk aspek '${item.component_name || item.aspect || item.name}' wajib diisi.`);
-        isSubmitPendingRef.current = false;
-        setIsSubmitPending(false);
-        return;
-      }
-    }
-
     try {
-      const payload = {
-        internship_placement_id: selectedPlacement.id,
-        company_assessment_template_id: Number(selectedTemplateId),
-        scores: items.map((i: AssessmentTemplateItem) => ({
-          template_item_id: i.id,
-          score: Number(scoresMap[i.id]) || 0
-        }))
-      };
-
       await assessmentService.createCompanyAssessment(payload);
       toast.success(`Nilai evaluasi PKL untuk ${selectedPlacement.student?.full_name} berhasil disimpan!`);
       setSelectedPlacement(null);
       fetchAssessments();
       fetchPlacements();
     } catch (err: unknown) {
-      const axiosErr = err as { response?: { data?: { message?: string } } };
-      toast.error(axiosErr.response?.data?.message || "Terjadi kesalahan saat menyimpan nilai industri.");
+      toast.error(getErrorMessage(err));
     } finally {
       isSubmitPendingRef.current = false;
       setIsSubmitPending(false);
@@ -378,117 +344,28 @@ export default function CompanyAssessmentsPage() {
           per_page={paginationMeta.per_page}
           dataCount={placementsList.length}
           onPageChange={(page) => goToPage(page)}
+          onPerPageChange={setPerPage}
           isLoading={isLoadingPlacements}
         />
       </div>
 
-      {/* Modal Selection & Scoring On-The-Fly */}
-      <Modal
+      <CompanyScoreModal
         isOpen={Boolean(selectedPlacement)}
         onClose={() => setSelectedPlacement(null)}
-        title={`Penilaian Evaluasi PKL: ${selectedPlacement?.student?.full_name || "Siswa"}`}
-        size="lg"
-      >
-        <form onSubmit={handleSubmitScore} className="space-y-5">
-          {/* Section 1: Template Selection Dropdown On-The-Fly */}
-          <div className="p-4 rounded-lg bg-blue-50/60 border border-blue-100 space-y-2">
-            <AsyncSelect
-              label="Pilih Standar Template PKL untuk Siswa ini *"
-              placeholder="Ketik untuk mencari template rubrik..."
-              value={selectedTemplateId}
-              initialLabel={selectedTemplate ? `${selectedTemplate.name} (${selectedTemplate.items?.length || 0} Aspek Kriteria)` : ""}
-              onChange={(val, opt) => {
-                setSelectedTemplateId(val);
-                if (opt?.raw) {
-                  const t = opt.raw as unknown as AssessmentTemplate;
-                  setTemplatesList((prev) => {
-                    if (prev.some((exist) => String(exist.id) === String(t.id))) return prev;
-                    return [...prev, t];
-                  });
-                }
-                setScoresMap({});
-              }}
-              fetchOptions={fetchTemplateOptions}
-            />
-            <p className="text-xs text-zinc-500">
-              Template ini akan direkam langsung ke riwayat nilai evaluasi industri siswa.
-            </p>
-          </div>
-
-          {/* Section 2: Items Aspect Input Scores */}
-          {selectedTemplate ? (
-            <div className="space-y-3 pt-2">
-              <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
-                <span className="text-xs font-bold text-zinc-900 uppercase tracking-wider">
-                  Kriteria Aspek Penilaian ({selectedTemplate.items?.length || 0} Aspek)
-                </span>
-                <span className="text-xs font-semibold text-zinc-500">
-                  Rentang Skor: 0 - 100
-                </span>
-              </div>
-
-              <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
-                {selectedTemplate.items?.map((item: AssessmentTemplateItem, idx: number) => (
-                  <div key={item.id} className="p-3 bg-zinc-50 rounded-lg border border-zinc-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                    <div className="space-y-0.5">
-                      <span className="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
-                        <span className="text-blue-600">#{idx + 1}</span> {item.component_name || item.aspect || item.name}
-                      </span>
-                      <span className="text-xs text-zinc-500 block">
-                        Bobot Persentase: <strong className="text-zinc-700">{item.weight}%</strong>
-                      </span>
-                    </div>
-
-                    <div className="w-full md:w-32 flex items-center gap-2 shrink-0">
-                      <Input
-                        type="number"
-                        min="0"
-                        max="100"
-                        value={scoresMap[item.id] !== undefined ? String(scoresMap[item.id]) : ""}
-                        onChange={(e) => handleScoreChange(item.id, e.target.value)}
-                        placeholder="Nilai (0-100)"
-                        className="bg-white font-bold text-center text-sm"
-                        required
-                      />
-                      <span className="text-xs font-bold text-zinc-400">/ 100</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div className="py-8 text-center border-2 border-dashed border-zinc-200 rounded-lg text-zinc-400 text-xs">
-              <Layers size={28} className="mx-auto mb-2 opacity-50" />
-              Silakan pilih salah satu template kriteria di atas untuk memunculkan form nilai.
-            </div>
-          )}
-
-          {/* Action Footer */}
-          <div className="flex items-center justify-end mt-6 pt-4 border-t border-zinc-100 gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setSelectedPlacement(null)}
-              disabled={isSubmitPending}
-            >
-              Batal
-            </Button>
-            <PermissionGate canAccess={canCreate || canUpdate}>
-              <Button
-                type="submit"
-                variant="solid"
-                size="sm"
-                disabled={isSubmitPending || !selectedTemplateId}
-                className="flex items-center gap-1.5 cursor-pointer"
-              >
-                <Save size={14} />
-                {isSubmitPending ? "Menyimpan Nilai..." : "Simpan Nilai Evaluasi PKL"}
-              </Button>
-            </PermissionGate>
-          </div>
-        </form>
-      </Modal>
+        onSubmit={handleSubmitScore}
+        selectedPlacement={selectedPlacement}
+        selectedTemplateId={selectedTemplateId}
+        setSelectedTemplateId={setSelectedTemplateId}
+        selectedTemplate={selectedTemplate}
+        templatesList={templatesList}
+        setTemplatesList={setTemplatesList}
+        scoresMap={scoresMap}
+        setScoresMap={setScoresMap}
+        fetchTemplateOptions={fetchTemplateOptions}
+        isSubmitPending={isSubmitPending}
+        canCreate={canCreate}
+        canUpdate={canUpdate}
+      />
 
     </div>
     </PermissionGate>

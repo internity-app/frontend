@@ -4,6 +4,9 @@ import React, { useEffect, useState, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { companyService } from "@/services";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { companyProfileSchema, CompanyProfileInput } from "@/schemas";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import PageHeader from "@/components/ui/PageHeader";
@@ -15,79 +18,95 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { Company } from "@/types";
 
 export default function CompanyProfilePage() {
-  const { user, hasPermission, hasRole, isLoading: authLoading } = useAuth();
+  const { user, hasPermission, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
 
-  const userRec = (user as unknown) as Record<string, unknown> | null;
-  const companyId = userRec?.company_id || (userRec?.profile as Record<string, unknown>)?.company_id || (userRec?.company_supervisor as Record<string, unknown>)?.company_id || (userRec?.companySupervisor as Record<string, unknown>)?.company_id;
+  const userRec = user as unknown as Record<string, unknown> | null;
+  const companyId =
+    userRec?.company_id ||
+    (userRec?.profile as Record<string, unknown>)?.company_id ||
+    (userRec?.company_supervisor as Record<string, unknown>)?.company_id ||
+    (userRec?.companySupervisor as Record<string, unknown>)?.company_id;
 
-  // Form states
   const [company, setCompany] = useState<Company | null>(null);
   const [isCompanyLoading, setIsCompanyLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const isSavingRef = useRef(false);
 
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [website, setWebsite] = useState("");
-  const [quota, setQuota] = useState<number | "">("");
+  const canRead = hasPermission("company-profile:read");
+  const canUpdate = hasPermission("company-profile:update");
 
-  // Sync header title
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm<CompanyProfileInput>({
+    resolver: zodResolver(companyProfileSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      phone: "-",
+      address: "-",
+      website: "",
+      description: "",
+    },
+  });
+
   useEffect(() => {
     setHeaderTitle("Profil Perusahaan");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const canRead = hasPermission("company-profile:read");
-  const canUpdate = hasPermission("company-profile:update");
-
-  // Fetch company detail
-  const fetchCompanyDetail = async () => {
-    if (!companyId || authLoading) return;
-    try {
-      setIsCompanyLoading(true);
-      const res = await companyService.getSchoolCompanyById(companyId as string | number);
-      const comp = (res.data?.data || res.data || {}) as Company;
-      setCompany(comp);
-      setName(comp.name ?? "");
-      setEmail(comp.email ?? "");
-      setWebsite(comp.website ?? "");
-      setQuota(comp.student_quota !== undefined && comp.student_quota !== null ? comp.student_quota : "");
-    } catch (err) {
-      console.error("Gagal mengambil profil perusahaan:", err);
-      toast.error(getErrorMessage(err));
-    } finally {
-      setIsCompanyLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchCompanyDetail();
-  }, [companyId, authLoading]);
+    if (!companyId || authLoading) return;
+    let isMounted = true;
 
-  const handleUpdateProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
+    const fetchCompanyDetail = async () => {
+      try {
+        setIsCompanyLoading(true);
+        const res = await companyService.getSchoolCompanyById(companyId as string | number);
+        const comp = (res.data?.data || res.data || {}) as Company;
+        if (!isMounted) return;
+
+        setCompany(comp);
+        setValue("name", comp.name ?? "");
+        setValue("email", comp.email ?? "");
+        setValue("phone", comp.phone ?? "-");
+        setValue("address", comp.address ?? "-");
+        setValue("website", comp.website ?? "");
+        setValue("description", comp.description ?? "");
+      } catch (err) {
+        console.error("Gagal mengambil profil perusahaan:", err);
+        toast.error(getErrorMessage(err));
+      } finally {
+        if (isMounted) setIsCompanyLoading(false);
+      }
+    };
+
+    fetchCompanyDetail();
+    return () => {
+      isMounted = false;
+    };
+  }, [companyId, authLoading, setValue]);
+
+  const onSubmit = async (data: CompanyProfileInput) => {
     if (isSavingRef.current) return;
     isSavingRef.current = true;
     setIsSaving(true);
 
-    if (!name.trim()) {
-      toast.error("Nama perusahaan wajib diisi.");
-      isSavingRef.current = false;
-      setIsSaving(false);
-      return;
-    }
-
     try {
       const payload = {
-        name: name.trim(),
-        email: email.trim(),
-        website: website.trim(),
-        student_quota: quota !== "" ? Number(quota) : null
+        name: data.name.trim(),
+        email: data.email.trim(),
+        phone: data.phone.trim(),
+        address: data.address.trim(),
+        website: data.website ? data.website.trim() : undefined,
+        description: data.description ? data.description.trim() : undefined,
       };
 
       await companyService.updateSchoolCompany(companyId as string | number, payload);
-      
+
       toast.success("Profil perusahaan berhasil diperbarui.");
       setCompany((prev) => (prev ? { ...prev, ...payload } : null));
     } catch (err: unknown) {
@@ -133,20 +152,16 @@ export default function CompanyProfilePage() {
         />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Left Card: Company Quick Stats */}
           <div className="lg:col-span-4 space-y-6">
             <div className="rounded-lg border border-zinc-200 bg-white overflow-hidden shadow-sm flex flex-col items-center">
-              {/* Banner gradient */}
               <div className="w-full h-24 bg-linear-to-r from-primary to-zinc-950 relative"></div>
-              
-              {/* Logo icon */}
+
               <div className="relative -mt-12 mb-4">
                 <div className="h-24 w-24 rounded-lg border-4 border-white bg-zinc-50 flex items-center justify-center shadow-md overflow-hidden">
                   <Building2 size={40} className="text-primary" />
                 </div>
               </div>
 
-              {/* Title / Name */}
               <div className="space-y-1.5 text-center px-6 pb-5 w-full">
                 <h2 className="text-lg font-bold text-zinc-950 tracking-tight line-clamp-2">
                   {company?.name || "Nama Perusahaan"}
@@ -156,7 +171,6 @@ export default function CompanyProfilePage() {
                 </Badge>
               </div>
 
-              {/* Quick Details List */}
               <div className="w-full px-6 py-4 border-t border-zinc-100 bg-zinc-50/50 space-y-3 text-sm">
                 <div className="flex justify-between items-center">
                   <span className="text-zinc-500 font-semibold flex items-center gap-1.5">
@@ -189,7 +203,6 @@ export default function CompanyProfilePage() {
             </div>
           </div>
 
-          {/* Right Card: Profile Form */}
           <div className="lg:col-span-8 space-y-6">
             <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm space-y-6">
               <div className="border-b border-zinc-100 pb-3 flex items-center gap-2">
@@ -199,51 +212,35 @@ export default function CompanyProfilePage() {
                 </h3>
               </div>
 
-              <form onSubmit={handleUpdateProfile} className="space-y-6">
+              <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="sm:col-span-2">
                     <Input
-                      label="Nama Perusahaan"
+                      label="Nama Perusahaan *"
                       id="name"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
+                      {...register("name")}
+                      error={errors.name?.message}
                       placeholder="Masukkan nama resmi perusahaan"
-                      required
                     />
                   </div>
 
                   <Input
-                    label="Email Kantor"
+                    label="Email Kantor *"
                     type="email"
                     id="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    {...register("email")}
+                    error={errors.email?.message}
                     placeholder="e.g. info@company.com"
                   />
 
                   <Input
-                    label="Website Perusahaan"
+                    label="Website Perusahaan (Opsional)"
                     type="text"
                     id="website"
-                    value={website}
-                    onChange={(e) => setWebsite(e.target.value)}
+                    {...register("website")}
+                    error={errors.website?.message}
                     placeholder="e.g. https://company.com"
                   />
-
-                  <div className="sm:col-span-2">
-                    <Input
-                      label="Kuota Siswa PKL"
-                      type="number"
-                      id="quota"
-                      min="0"
-                      value={quota}
-                      onChange={(e) => setQuota(e.target.value === "" ? "" : Number(e.target.value))}
-                      placeholder="Masukkan kuota penempatan maksimum"
-                    />
-                    <p className="text-sm text-zinc-400 mt-1.5 leading-relaxed">
-                      Kuota siswa menentukan batas maksimum siswa yang dapat dipetakan secara aktif di seluruh cabang perusahaan ini.
-                    </p>
-                  </div>
                 </div>
 
                 <div className="flex justify-end pt-4 border-t border-zinc-100">

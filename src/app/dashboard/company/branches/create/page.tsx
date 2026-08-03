@@ -2,6 +2,9 @@
 
 import React, { useRef, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { companyBranchSchema, CompanyBranchInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { companyService } from "@/services";
@@ -24,71 +27,66 @@ export default function CreateCompanyBranchPage() {
   const queryCompanyId = searchParams.get("company_id");
   const isSchoolManagement = hasRole("Super Admin") || hasRoleType("school");
 
-  const companyId = isSchoolManagement && queryCompanyId
-    ? Number(queryCompanyId)
-    : (user?.profile?.company_id as number | undefined);
-
-  // Form states
-  const [name, setName] = useState("");
-  const [address, setAddress] = useState("");
-  const [latitude, setLatitude] = useState("");
-  const [longitude, setLongitude] = useState("");
-  const [radius, setRadius] = useState<number | "">("");
-  const [holidayPolicy, setHolidayPolicy] = useState("AllHolidays");
+  const companyId =
+    isSchoolManagement && queryCompanyId
+      ? Number(queryCompanyId)
+      : (user?.profile?.company_id as number | undefined);
 
   const isSavingRef = useRef(false);
   const [isSaving, setIsSaving] = useState(false);
 
   const canCreate = hasPermission("company-branches:create");
 
-  // Sync title
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm<CompanyBranchInput>({
+    resolver: zodResolver(companyBranchSchema),
+    defaultValues: {
+      name: "",
+      address: "",
+      latitude: 0,
+      longitude: 0,
+      radius_meters: 50,
+      is_active: true,
+    },
+  });
+
+  const [holidayPolicy, setHolidayPolicy] = useState("AllHolidays");
+
   useEffect(() => {
     setHeaderTitle("Cabang Perusahaan > Tambah Cabang");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const onSubmit = async (data: CompanyBranchInput) => {
     if (isSavingRef.current) return;
-    isSavingRef.current = true;
-    setIsSaving(true);
-
-    if (!name.trim()) {
-      toast.error("Nama kantor cabang wajib diisi.");
-      isSavingRef.current = false;
-      setIsSaving(false);
-      return;
-    }
-
-    if (!address.trim()) {
-      toast.error("Alamat lengkap wajib diisi.");
-      isSavingRef.current = false;
-      setIsSaving(false);
-      return;
-    }
 
     if (!companyId) {
       toast.error("ID perusahaan tidak ditemukan.");
-      isSavingRef.current = false;
-      setIsSaving(false);
       return;
     }
+
+    isSavingRef.current = true;
+    setIsSaving(true);
 
     try {
       const payload: Record<string, unknown> = {
         company_id: companyId,
-        name: name.trim(),
-        address: address.trim(),
+        name: data.name.trim(),
+        address: data.address.trim(),
+        latitude: data.latitude,
+        longitude: data.longitude,
+        geofence_radius: data.radius_meters,
         holiday_policy: holidayPolicy,
       };
 
-      if (latitude) payload.latitude = Number(latitude);
-      if (longitude) payload.longitude = Number(longitude);
-      if (radius !== "") payload.geofence_radius = Number(radius);
-
       await companyService.createBranch(payload);
-      
-      sessionStorage.setItem("alert_message_success", `Kantor cabang '${name}' berhasil ditambahkan.`);
+
+      sessionStorage.setItem("alert_message_success", `Kantor cabang '${data.name}' berhasil ditambahkan.`);
       router.push(isSchoolManagement ? `/dashboard/company/branches?company_id=${companyId}` : "/dashboard/company/branches");
     } catch (err: unknown) {
       console.error(err);
@@ -98,7 +96,7 @@ export default function CreateCompanyBranchPage() {
     }
   };
 
-  if (isSchoolManagement && !companyId) {
+  if (isSchoolManagement && !companyId && !authLoading) {
     return (
       <PermissionGate canAccess={canCreate} redirectTo="/dashboard/company/branches">
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
@@ -109,11 +107,7 @@ export default function CreateCompanyBranchPage() {
               Halaman ini membutuhkan konteks Mitra Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
             </p>
             <div className="pt-2">
-              <Button
-                variant="solid"
-                size="sm"
-                onClick={() => router.push("/dashboard/companies")}
-              >
+              <Button variant="solid" size="sm" onClick={() => router.push("/dashboard/companies")}>
                 Kembali ke Kelola Perusahaan
               </Button>
             </div>
@@ -126,109 +120,112 @@ export default function CreateCompanyBranchPage() {
   return (
     <PermissionGate canAccess={canCreate} redirectTo="/dashboard/company/branches">
       <div className="space-y-6 animate-in fade-in duration-200">
-      
-      {/* Subpage Header */}
-      <SubpageHeader
-        title="Formulir Pendaftaran Kantor Cabang"
-        subtitle="Daftarkan titik lokasi kantor cabang dan zona batas geofence lokasi presensi."
-        backUrl={isSchoolManagement ? `/dashboard/company/branches?company_id=${companyId}` : "/dashboard/company/branches"}
-        icon={Building2}
-      />
+        <SubpageHeader
+          title="Formulir Pendaftaran Kantor Cabang"
+          subtitle="Daftarkan titik lokasi kantor cabang dan zona batas geofence lokasi presensi."
+          backUrl={isSchoolManagement ? `/dashboard/company/branches?company_id=${companyId}` : "/dashboard/company/branches"}
+          icon={Building2}
+        />
 
-      <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm w-full">
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2">
+        <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm w-full">
+          <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <Input
+                  label="Nama Kantor Cabang *"
+                  id="name"
+                  {...register("name")}
+                  error={errors.name?.message}
+                  placeholder="e.g. Kantor Cabang Bandung"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <Textarea
+                  label="Alamat Lengkap Kantor *"
+                  id="address"
+                  {...register("address")}
+                  error={errors.address?.message}
+                  placeholder="Tuliskan jalan, kota, provinsi, dan kode pos..."
+                  rows={3}
+                />
+              </div>
+
               <Input
-                label="Nama Kantor Cabang"
-                id="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Kantor Cabang Bandung"
-                required
+                label="Koordinat Latitude GPS *"
+                id="latitude"
+                type="number"
+                step="any"
+                {...register("latitude")}
+                error={errors.latitude?.message}
+                placeholder="e.g. -6.917464"
               />
-            </div>
 
-            <div className="sm:col-span-2">
-              <Textarea
-                label="Alamat Lengkap Kantor"
-                id="address"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                placeholder="Tuliskan jalan, kota, provinsi, dan kode pos..."
-                rows={3}
+              <Input
+                label="Koordinat Longitude GPS *"
+                id="longitude"
+                type="number"
+                step="any"
+                {...register("longitude")}
+                error={errors.longitude?.message}
+                placeholder="e.g. 107.619122"
               />
-            </div>
 
-            <Input
-              label="Koordinat Latitude GPS"
-              id="latitude"
-              type="text"
-              value={latitude}
-              onChange={(e) => setLatitude(e.target.value)}
-              placeholder="e.g. -6.917464"
-            />
+              <Input
+                label="Radius Geofence (Meter) *"
+                id="radius"
+                type="number"
+                min="10"
+                {...register("radius_meters")}
+                error={errors.radius_meters?.message}
+                placeholder="e.g. 50"
+              />
 
-            <Input
-              label="Koordinat Longitude GPS"
-              id="longitude"
-              type="text"
-              value={longitude}
-              onChange={(e) => setLongitude(e.target.value)}
-              placeholder="e.g. 107.619122"
-            />
-
-            <Input
-              label="Radius Geofence (Meter)"
-              id="radius"
-              type="number"
-              min="1"
-              value={radius}
-              onChange={(e) => setRadius(e.target.value === "" ? "" : Number(e.target.value))}
-              placeholder="e.g. 50"
-            />
-
-            <div className="space-y-1.5 w-full">
-              <label htmlFor="holidayPolicy" className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
-                Kebijakan Hari Libur Cabang
-              </label>
-              <Select
+              <div className="space-y-1.5 w-full">
+                <Select
+                  label="Kebijakan Hari Libur Cabang *"
                   id="holidayPolicy"
                   value={holidayPolicy}
                   onChange={(e) => setHolidayPolicy(e.target.value)}
                   options={HOLIDAY_POLICY_OPTIONS}
                 />
+              </div>
             </div>
-          </div>
 
-          <div className="border-t border-zinc-200 pt-4 flex items-center justify-between">
-            <p className="text-sm text-zinc-400 flex items-center gap-1.5">
-              <MapPin size={16} className="text-zinc-400" />
-              Radius menentukan jangkauan absensi siswa di cabang tersebut.
-            </p>
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => router.push(isSchoolManagement ? `/dashboard/company/branches?company_id=${companyId}` : "/dashboard/company/branches")}
-              >
-                Batal
-              </Button>
-              <Button
-                type="submit"
-                variant="solid"
-                className="bg-primary hover:bg-primary-hover text-white flex items-center gap-1.5"
-                disabled={isSaving}
-                isLoading={isSaving}
-              >
-                <Save size={14} />
-                Daftarkan Cabang
-              </Button>
+            <div className="border-t border-zinc-200 pt-4 flex items-center justify-between">
+              <p className="text-sm text-zinc-400 flex items-center gap-1.5">
+                <MapPin size={16} className="text-zinc-400" />
+                Radius menentukan jangkauan absensi siswa di cabang tersebut.
+              </p>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() =>
+                    router.push(
+                      isSchoolManagement
+                        ? `/dashboard/company/branches?company_id=${companyId}`
+                        : "/dashboard/company/branches"
+                    )
+                  }
+                >
+                  Batal
+                </Button>
+                <Button
+                  type="submit"
+                  variant="solid"
+                  className="bg-primary hover:bg-primary-hover text-white flex items-center gap-1.5"
+                  disabled={isSaving}
+                  isLoading={isSaving}
+                >
+                  <Save size={14} />
+                  Daftarkan Cabang
+                </Button>
+              </div>
             </div>
-          </div>
-        </form>
+          </form>
+        </div>
       </div>
-    </div>
     </PermissionGate>
   );
 }

@@ -2,6 +2,9 @@
 
 import React, { useState, useEffect, use } from "react";
 import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { guardianProfileSchema, GuardianProfileInput } from "@/schemas";
 import { Users, Save, RefreshCw } from "lucide-react";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
@@ -11,7 +14,9 @@ import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useLayout } from "@/context/LayoutContext";
 import { guardianService } from "@/services";
-import { UpdateGuardianPayload } from "@/types";
+import { Guardian } from "@/types";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export default function EditGuardianPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -24,18 +29,28 @@ export default function EditGuardianPage({ params }: { params: Promise<{ id: str
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [formData, setFormData] = useState<UpdateGuardianPayload>({
-    full_name: "",
-    email: "",
-    phone_number: "",
-    password: "",
-    relationship: "",
-    address: "",
-  });
-
-  const [errors, setErrors] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm<GuardianProfileInput>({
+    resolver: zodResolver(guardianProfileSchema),
+    defaultValues: {
+      username: "",
+      full_name: "",
+      email: "",
+      phone_number: "",
+      password: "",
+      nik: "",
+      occupation: "",
+      address: "",
+      is_active: true,
+    },
+  });
 
   useEffect(() => {
     let isMounted = true;
@@ -44,15 +59,14 @@ export default function EditGuardianPage({ params }: { params: Promise<{ id: str
         setIsLoading(true);
         const res = await guardianService.getGuardianById(guardianId);
         if (!isMounted) return;
-        const g = res.data?.data || res.data;
+        const g = (res.data?.data || res.data) as Guardian;
         if (g) {
-          setFormData({
-            full_name: g.full_name || g.user?.full_name || "",
-            email: g.email || g.user?.email || "",
-            phone_number: g.phone_number || g.user?.phone_number || "",
-            relationship: g.relationship || "Orang Tua / Wali",
-            address: g.address || "",
-          });
+          setValue("full_name", g.full_name || g.user?.full_name || "");
+          setValue("username", g.user?.username || "");
+          setValue("email", g.email || g.user?.email || "");
+          setValue("phone_number", g.phone_number || g.user?.phone_number || "");
+          setValue("occupation", ((g as unknown as Record<string, unknown>).occupation as string) || "");
+          setValue("address", g.address || "");
         }
       } catch (err) {
         console.error("Gagal memuat detail wali murid:", err);
@@ -65,51 +79,29 @@ export default function EditGuardianPage({ params }: { params: Promise<{ id: str
     return () => {
       isMounted = false;
     };
-  }, [guardianId]);
+  }, [guardianId, setValue]);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev: UpdateGuardianPayload) => ({ ...prev, [name]: value }));
-    if (errors[name]) {
-      setErrors((prev: Record<string, string>) => ({ ...prev, [name]: "" }));
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    const newErrors: Record<string, string> = {};
-    if (!formData.full_name) newErrors.full_name = "Nama lengkap wajib diisi";
-    if (!formData.email) newErrors.email = "Email wajib diisi";
-
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      return;
-    }
-
+  const onSubmit = async (data: GuardianProfileInput) => {
     try {
       setIsSubmitting(true);
-      const payload: UpdateGuardianPayload = { ...formData };
-      if (!payload.password) delete payload.password;
+      const payload: Record<string, unknown> = {
+        full_name: data.full_name.trim(),
+        email: data.email.trim(),
+        phone_number: data.phone_number ? data.phone_number.trim() : "",
+        relationship: "Orang Tua / Wali",
+        address: data.address ? data.address.trim() : "",
+      };
+
+      if (data.password) {
+        payload.password = data.password;
+      }
 
       await guardianService.updateGuardian(guardianId, payload);
+      sessionStorage.setItem("alert_message_success", `Wali murid '${data.full_name.trim()}' berhasil diperbarui.`);
       router.push("/dashboard/guardians");
     } catch (err: unknown) {
       console.error("Gagal memperbarui data wali:", err);
-      const axiosErr = err as { response?: { data?: { errors?: Record<string, string[]>; message?: string } } };
-      const serverErr = axiosErr.response?.data?.errors;
-      if (serverErr && typeof serverErr === "object") {
-        const formatted: Record<string, string> = {};
-        Object.keys(serverErr).forEach((k) => {
-          const fieldErrors = serverErr[k];
-          if (Array.isArray(fieldErrors) && fieldErrors.length > 0) {
-            formatted[k] = fieldErrors[0];
-          }
-        });
-        setErrors(formatted);
-      } else {
-        setErrors({ form: axiosErr.response?.data?.message || "Terjadi kesalahan saat memperbarui wali murid." });
-      }
+      toast.error(getErrorMessage(err));
     } finally {
       setIsSubmitting(false);
     }
@@ -135,69 +127,66 @@ export default function EditGuardianPage({ params }: { params: Promise<{ id: str
         />
 
         <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {errors.form && (
-              <div className="mb-5 p-3.5 bg-[#FBEAEA] border border-danger/20 text-danger text-xs rounded-md font-semibold">
-                {errors.form}
-              </div>
-            )}
-
+          <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <Input
                 label="Nama Lengkap Wali Murid *"
-                name="full_name"
-                value={formData.full_name}
-                onChange={handleChange}
+                id="full_name"
+                {...register("full_name")}
+                error={errors.full_name?.message}
                 placeholder="Contoh: Bambang Supriyadi"
-                error={errors.full_name}
+              />
+
+              <Input
+                label="Username Login *"
+                disabled
+                id="username"
+                {...register("username")}
+                className="bg-zinc-50 cursor-not-allowed opacity-80 font-semibold"
               />
 
               <Input
                 label="Email Wali Murid *"
                 type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
+                id="email"
+                {...register("email")}
+                error={errors.email?.message}
                 placeholder="bambang@gmail.com"
-                error={errors.email}
               />
 
               <Input
-                label="Nomor Telepon / WhatsApp"
-                name="phone_number"
-                value={formData.phone_number || ""}
-                onChange={handleChange}
+                label="Nomor Telepon / WhatsApp *"
+                type="tel"
+                id="phone_number"
+                {...register("phone_number")}
+                error={errors.phone_number?.message}
                 placeholder="081234567890"
-                error={errors.phone_number}
               />
 
               <Input
                 label="Kata Sandi Baru (Kosongkan jika tidak diubah)"
                 type="password"
-                name="password"
-                value={formData.password || ""}
-                onChange={handleChange}
-                placeholder="Password baru minimal 8 karakter"
-                error={errors.password}
+                id="password"
+                {...register("password")}
+                error={errors.password?.message}
+                placeholder="Password baru minimal 6 karakter"
               />
 
               <Input
-                label="Hubungan dengan Siswa"
-                name="relationship"
-                value={formData.relationship || ""}
-                onChange={handleChange}
-                placeholder="Ayah / Ibu / Wali"
-                error={errors.relationship}
+                label="Pekerjaan Orang Tua / Wali"
+                id="occupation"
+                {...register("occupation")}
+                error={errors.occupation?.message}
+                placeholder="Pegawai Swasta / PNS / Wiraswasta"
               />
 
               <div className="md:col-span-2">
                 <Input
                   label="Alamat Tempat Tinggal"
-                  name="address"
-                  value={formData.address || ""}
-                  onChange={handleChange}
+                  id="address"
+                  {...register("address")}
+                  error={errors.address?.message}
                   placeholder="Jl. Merdeka No. 123, Kota Bandung"
-                  error={errors.address}
                 />
               </div>
             </div>
@@ -206,7 +195,7 @@ export default function EditGuardianPage({ params }: { params: Promise<{ id: str
               <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/guardians")}>
                 Batal
               </Button>
-              <Button type="submit" variant="solid" isLoading={isSubmitting} className="gap-2">
+              <Button type="submit" variant="solid" isLoading={isSubmitting} className="gap-2 cursor-pointer">
                 <Save size={16} />
                 Perbarui Wali Murid
               </Button>

@@ -3,6 +3,9 @@
 import React, { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { Calendar } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { academicYearSchema, AcademicYearInput } from "@/schemas";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Input from "@/components/ui/Input";
@@ -23,11 +26,22 @@ export default function EditAcademicYearPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [name, setName] = useState("");
-  const [isActive, setIsActive] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm<AcademicYearInput>({
+    resolver: zodResolver(academicYearSchema),
+    defaultValues: {
+      name: "",
+      is_active: false,
+    },
+  });
 
   useEffect(() => {
     if (!yearId) return;
@@ -36,14 +50,14 @@ export default function EditAcademicYearPage() {
     const fetchYear = async () => {
       try {
         setIsLoading(true);
-        const res = await academicService.getAcademicYears({ per_page: 10 });
+        const res = await academicService.getAcademicYears({ per_page: 50 });
         if (!isMounted) return;
         const years = res.data?.data || res.data || [];
         const found = Array.isArray(years) ? years.find((y) => y.id === yearId) : null;
 
         if (found) {
-          setName(found.name || "");
-          setIsActive(!!found.is_active);
+          setValue("name", found.name || "");
+          setValue("is_active", !!found.is_active);
         }
       } catch (err) {
         console.error("Gagal memuat detail tahun ajaran:", err);
@@ -56,40 +70,22 @@ export default function EditAcademicYearPage() {
     return () => {
       isMounted = false;
     };
-  }, [yearId]);
+  }, [yearId, setValue]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!name.trim()) {
-      setErrors({ name: "Nama tahun ajaran wajib diisi" });
-      return;
-    }
-
+  const onSubmit = async (data: AcademicYearInput) => {
     try {
       setIsSubmitting(true);
+      setFormError(null);
       await academicService.updateAcademicYear(yearId, {
-        name: name.trim(),
-        is_active: isActive,
+        name: data.name.trim(),
+        is_active: data.is_active,
       });
-      sessionStorage.setItem("alert_message_success", `Tahun ajaran '${name.trim()}' berhasil diperbarui.`);
+      sessionStorage.setItem("alert_message_success", `Tahun ajaran '${data.name.trim()}' berhasil diperbarui.`);
       router.push("/dashboard/academic-years");
     } catch (err: unknown) {
       console.error("Gagal memperbarui tahun ajaran:", err);
-      const axiosErr = err as { response?: { data?: { errors?: Record<string, string[]>; message?: string } } };
-      const serverErr = axiosErr.response?.data?.errors;
-      if (serverErr && typeof serverErr === "object") {
-        const formatted: Record<string, string> = {};
-        Object.keys(serverErr).forEach((k) => {
-          const fieldErrors = serverErr[k];
-          if (Array.isArray(fieldErrors) && fieldErrors.length > 0) {
-            formatted[k] = fieldErrors[0];
-          }
-        });
-        setErrors(formatted);
-      } else {
-        setErrors({ form: axiosErr.response?.data?.message || "Terjadi kesalahan saat memperbarui tahun ajaran." });
-      }
+      const axiosErr = err as { response?: { data?: { message?: string } } };
+      setFormError(axiosErr.response?.data?.message || "Terjadi kesalahan saat memperbarui tahun ajaran.");
     } finally {
       setIsSubmitting(false);
     }
@@ -115,30 +111,25 @@ export default function EditAcademicYearPage() {
         />
 
         <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {errors.form && (
+          <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+            {formError && (
               <div className="p-3.5 bg-[#FBEAEA] border border-danger/20 text-danger text-xs rounded-md font-semibold">
-                {errors.form}
+                {formError}
               </div>
             )}
 
             <Input
               label="Nama Tahun Ajaran *"
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                if (errors.name) setErrors({ ...errors, name: "" });
-              }}
+              {...register("name")}
               placeholder="Contoh: 2026/2027"
-              error={errors.name}
+              error={errors.name?.message}
             />
 
             <div className="flex items-center gap-3 pt-2">
               <input
                 type="checkbox"
                 id="is_active"
-                checked={isActive}
-                onChange={(e) => setIsActive(e.target.checked)}
+                {...register("is_active")}
                 className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
               />
               <label htmlFor="is_active" className="text-sm font-medium text-navy cursor-pointer">

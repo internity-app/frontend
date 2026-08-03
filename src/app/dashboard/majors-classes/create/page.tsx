@@ -3,6 +3,9 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, Save, PlusCircle, CheckCircle2 } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { majorFormSchema, MajorFormInput } from "@/schemas";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Input from "@/components/ui/Input";
@@ -36,9 +39,6 @@ export default function CreateMajorPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [code, setCode] = useState("");
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
   const [headOfMajorId, setHeadOfMajorId] = useState("");
   const [headOfMajorLabel, setHeadOfMajorLabel] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -49,7 +49,21 @@ export default function CreateMajorPage() {
   const [isAssigningRole, setIsAssigningRole] = useState(false);
   const [rolesList, setRolesList] = useState<Role[]>([]);
   const [supervisors, setSupervisors] = useState<Supervisor[]>([]);
-  const [kaprogRoleId, setKaprogRoleId] = useState<number | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm<MajorFormInput>({
+    resolver: zodResolver(majorFormSchema),
+    defaultValues: {
+      code: "",
+      name: "",
+      description: "",
+      head_of_major_id: "",
+    },
+  });
 
   const fetchSupervisors = useCallback(async () => {
     try {
@@ -60,7 +74,7 @@ export default function CreateMajorPage() {
       const usersData = (usersRes.data?.data || []) as User[];
       const mapped: Supervisor[] = (supervisorsRes.data?.data || []).map((s: Supervisor) => {
         const u = usersData.find((user) => user.id === s.user_id);
-        const rolesListMapped = (u?.roles || []).map((r: string | Role) => typeof r === "string" ? r : r.name);
+        const rolesListMapped = (u?.roles || []).map((r: string | Role) => (typeof r === "string" ? r : r.name));
         return { ...s, roles: rolesListMapped };
       });
       setSupervisors(mapped);
@@ -72,63 +86,63 @@ export default function CreateMajorPage() {
   // Fetch supervisors and roles on mount
   useEffect(() => {
     fetchSupervisors();
-    userService.getRoles().then((res: { data?: { data?: Role[] } }) => {
-      const rolesData = res.data?.data || res.data || [];
-      setRolesList(Array.isArray(rolesData) ? (rolesData as Role[]) : []);
-      const r = (rolesData as Role[]).find(x => x.name === "Kaprog" || x.name === "Kaprog/Kaprodi");
-      if (r) setKaprogRoleId(r.id);
-    }).catch(err => console.error(err));
+    userService
+      .getRoles()
+      .then((res: { data?: { data?: Role[] } }) => {
+        const rolesData = res.data?.data || res.data || [];
+        setRolesList(Array.isArray(rolesData) ? (rolesData as Role[]) : []);
+      })
+      .catch((err) => console.error(err));
   }, [fetchSupervisors]);
 
-  const fetchKaprogOptions = useCallback(async (query: string) => {
-    try {
-      const rList = rolesList.length > 0 ? rolesList : ((await userService.getRoles()).data?.data || []) as Role[];
-      const targetRole = rList.find(r => r.name === "Kaprog/Kaprodi" || r.name === "Kaprog" || r.name.toLowerCase().includes("kaprog"));
-      if (!targetRole?.id) return [];
+  const fetchKaprogOptions = useCallback(
+    async (query: string) => {
+      try {
+        const rList = rolesList.length > 0 ? rolesList : (((await userService.getRoles()).data?.data || []) as Role[]);
+        const targetRole = rList.find(
+          (r) => r.name === "Kaprog/Kaprodi" || r.name === "Kaprog" || r.name.toLowerCase().includes("kaprog")
+        );
+        if (!targetRole?.id) return [];
 
-      const [usersRes, supervisorsRes] = await Promise.all([
-        userService.getUsers({ role_id: targetRole.id, search: query, per_page: 20 }),
-        academicService.getSupervisors()
-      ]);
+        const [usersRes, supervisorsRes] = await Promise.all([
+          userService.getUsers({ role_id: targetRole.id, search: query, per_page: 20 }),
+          academicService.getSupervisors(),
+        ]);
 
-      const usersList = (usersRes.data?.data || usersRes.data || []) as User[];
-      const supervisorsList = (supervisorsRes.data?.data || supervisorsRes.data || []) as Record<string, unknown>[];
+        const usersList = (usersRes.data?.data || usersRes.data || []) as User[];
+        const supervisorsList = (supervisorsRes.data?.data || supervisorsRes.data || []) as Record<string, unknown>[];
 
-      return usersList
-        .map((u: User) => {
-          const s = supervisorsList.find((x) => Number(x.user_id) === u.id);
-          if (!s) return null;
-          return {
-            value: String(s.id),
-            label: u.full_name,
-            sublabel: `NIP: ${(s.employee_number as string) || "-"}`
-          };
-        })
-        .filter(Boolean) as { value: string; label: string; sublabel: string }[];
-    } catch (err) {
-      console.error("Gagal memuat opsi Kaprog:", err);
-      return [];
-    }
-  }, [rolesList]);
+        return usersList
+          .map((u: User) => {
+            const s = supervisorsList.find((x) => Number(x.user_id) === u.id);
+            if (!s) return null;
+            return {
+              value: String(s.id),
+              label: u.full_name,
+              sublabel: `NIP: ${(s.employee_number as string) || "-"}`,
+            };
+          })
+          .filter(Boolean) as { value: string; label: string; sublabel: string }[];
+      } catch (err) {
+        console.error("Gagal memuat opsi Kaprog:", err);
+        return [];
+      }
+    },
+    [rolesList]
+  );
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!code.trim() || !name.trim()) {
-      toast.error("Kode dan Nama Jurusan wajib diisi.");
-      return;
-    }
-
+  const onSubmit = async (data: MajorFormInput) => {
     try {
       setIsSubmitting(true);
       const payload: Record<string, unknown> = {
-        code: code.trim().toUpperCase(),
-        name: name.trim(),
-        description: description.trim() || null,
+        code: data.code.trim().toUpperCase(),
+        name: data.name.trim(),
+        description: data.description ? data.description.trim() : null,
         head_of_major_id: headOfMajorId ? parseInt(headOfMajorId) : null,
       };
 
       await academicService.createMajor(payload);
-      sessionStorage.setItem("alert_message_success", `Jurusan '${name.trim()}' berhasil ditambahkan.`);
+      sessionStorage.setItem("alert_message_success", `Jurusan '${data.name.trim()}' berhasil ditambahkan.`);
       router.push("/dashboard/majors-classes");
     } catch (err: unknown) {
       console.error(err);
@@ -142,13 +156,13 @@ export default function CreateMajorPage() {
   const handleAssignRole = async () => {
     if (!selectedUserToAssign) return;
 
-    const kaprogRole = rolesList.find(r => r.name === "Kaprog" || r.name === "Kaprog/Kaprodi");
+    const kaprogRole = rolesList.find((r) => r.name === "Kaprog" || r.name === "Kaprog/Kaprodi");
     if (!kaprogRole) {
       toast.error("Role Kaprog/Kaprodi tidak ditemukan di sistem.");
       return;
     }
 
-    const targetSupervisor = supervisors.find(s => String(s.id) === selectedUserToAssign);
+    const targetSupervisor = supervisors.find((s) => String(s.id) === selectedUserToAssign);
     if (!targetSupervisor?.user_id) {
       toast.error("ID Pengguna tidak valid.");
       return;
@@ -156,29 +170,25 @@ export default function CreateMajorPage() {
 
     setIsAssigningRole(true);
     try {
-      // Fetch fresh user data to get accurate roles list
       const userRes = await userService.getUserById(targetSupervisor.user_id);
       const userData = (userRes.data?.data || userRes.data) as User;
-      
-      // Extract string names of current roles (handling both string and object structures)
-      const currentRoleNames: string[] = (userData.roles || []).map((r: string | Role) => {
-        if (typeof r === "string") return r;
-        if (r && typeof r === "object" && "name" in r) return r.name;
-        return "";
-      }).filter(Boolean);
 
-      // Map current role names to role IDs
-      const roleIds = rolesList
-        .filter(r => currentRoleNames.includes(r.name))
-        .map(r => r.id);
+      const currentRoleNames: string[] = (userData.roles || [])
+        .map((r: string | Role) => {
+          if (typeof r === "string") return r;
+          if (r && typeof r === "object" && "name" in r) return r.name;
+          return "";
+        })
+        .filter(Boolean);
 
-      // Append Kaprog role if not already present
+      const roleIds = rolesList.filter((r) => currentRoleNames.includes(r.name)).map((r) => r.id);
+
       if (!roleIds.includes(kaprogRole.id)) {
         roleIds.push(kaprogRole.id);
       }
 
       const payload: Record<string, unknown> = {
-        role_ids: roleIds
+        role_ids: roleIds,
       };
 
       if (targetSupervisor.employee_number) {
@@ -188,10 +198,10 @@ export default function CreateMajorPage() {
       await userService.updateUser(targetSupervisor.user_id, payload);
       toast.success("Role Kaprog berhasil ditambahkan kepada pengguna.");
 
-      // Refresh local supervisors list and set selection
       await fetchSupervisors();
 
       setHeadOfMajorId(String(targetSupervisor.id));
+      setValue("head_of_major_id", String(targetSupervisor.id));
       setHeadOfMajorLabel((targetSupervisor.full_name as string) || "Guru");
       setIsAssignRoleModalOpen(false);
       setSelectedUserToAssign("");
@@ -219,18 +229,18 @@ export default function CreateMajorPage() {
         />
 
         <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <Input
               label="Kode Jurusan *"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
+              {...register("code")}
+              error={errors.code?.message}
               placeholder="Contoh: RPL, TKJ, AKL"
             />
 
             <Input
               label="Nama Jurusan *"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+              {...register("name")}
+              error={errors.name?.message}
               placeholder="Contoh: Rekayasa Perangkat Lunak"
             />
 
@@ -255,6 +265,7 @@ export default function CreateMajorPage() {
                 initialLabel={headOfMajorLabel}
                 onChange={(val, opt) => {
                   setHeadOfMajorId(val);
+                  setValue("head_of_major_id", val);
                   setHeadOfMajorLabel(opt?.label || "");
                 }}
                 fetchOptions={fetchKaprogOptions}
@@ -263,8 +274,8 @@ export default function CreateMajorPage() {
 
             <Textarea
               label="Deskripsi"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              {...register("description")}
+              error={errors.description?.message}
               placeholder="Deskripsi singkat mengenai jurusan ini..."
               rows={3}
             />
@@ -282,7 +293,6 @@ export default function CreateMajorPage() {
         </div>
       </div>
 
-      {/* Modal Tugaskan Role Kaprog — tetap modal karena ini aksi utilitas, bukan form CRUD utama */}
       <Modal
         isOpen={isAssignRoleModalOpen}
         onClose={() => setIsAssignRoleModalOpen(false)}
@@ -303,8 +313,8 @@ export default function CreateMajorPage() {
               { value: "", label: "-- Pilih Staf Pembimbing --" },
               ...ineligibleSupervisors.map((s: Supervisor) => ({
                 value: String(s.id),
-                label: `${s.full_name || s.user?.full_name || "Guru"} ${s.employee_number ? `(${s.employee_number})` : ""}`
-              }))
+                label: `${s.full_name || s.user?.full_name || "Guru"} ${s.employee_number ? `(${s.employee_number})` : ""}`,
+              })),
             ]}
           />
 

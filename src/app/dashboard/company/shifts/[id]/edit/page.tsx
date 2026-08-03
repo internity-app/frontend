@@ -2,6 +2,9 @@
 
 import React, { useRef, useEffect, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { companyShiftSchema, CompanyShiftInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -16,7 +19,7 @@ import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
 
 export default function EditShiftPage() {
-  const { hasPermission, hasRole, hasRoleType ,user, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const params = useParams();
@@ -25,21 +28,17 @@ export default function EditShiftPage() {
   const queryCompanyId = searchParams.get("company_id");
   const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
 
-  const companyId = isSchoolManagement && queryCompanyId
-    ? Number(queryCompanyId)
-    : (user?.profile?.company_id as number | undefined);
+  const companyId =
+    isSchoolManagement && queryCompanyId
+      ? Number(queryCompanyId)
+      : (user?.profile?.company_id as number | undefined);
 
-  // Form states
-  const [branchId, setBranchId] = useState("");
-  const [name, setName] = useState("");
   const [checkInStart, setCheckInStart] = useState("");
   const [checkInEnd, setCheckInEnd] = useState("");
   const [checkOutStart, setCheckOutStart] = useState("");
   const [checkOutEnd, setCheckOutEnd] = useState("");
   const [lateAfter, setLateAfter] = useState("");
-  const [isActive, setIsActive] = useState(true);
 
-  // Active days state
   const [days, setDays] = useState({
     is_monday: true,
     is_tuesday: true,
@@ -55,26 +54,30 @@ export default function EditShiftPage() {
   const isSavingRef = useRef(false);
   const [isSaving, setIsSaving] = useState(false);
 
-
-  const canRead = hasPermission("work-schedules:read");
-  const canCreate = hasPermission("work-schedules:create");
   const canUpdate = hasPermission("work-schedules:update");
-  const canDelete = hasPermission("work-schedules:delete");
 
-  // Guard access
-  useEffect(() => {
-    if (!authLoading && !canUpdate) {
-      router.push("/dashboard");
-    }
-  }, [authLoading, canUpdate, router]);
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm<CompanyShiftInput>({
+    resolver: zodResolver(companyShiftSchema),
+    defaultValues: {
+      name: "",
+      check_in_time: "08:00",
+      check_out_time: "17:00",
+      branch_id: "",
+      is_active: true,
+    },
+  });
 
-  // Sync title
   useEffect(() => {
     setHeaderTitle("Shift Kerja > Edit Shift");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  // Fetch branches and shift details
   useEffect(() => {
     if (authLoading || !shiftId) return;
     let isMounted = true;
@@ -84,7 +87,7 @@ export default function EditShiftPage() {
         setIsLoading(true);
         const [branchesRes, shiftRes] = await Promise.all([
           companyService.getBranches({ company_id: companyId }),
-          companyService.getShifts({ id: shiftId })
+          companyService.getShifts({ id: shiftId }),
         ]);
 
         if (!isMounted) return;
@@ -92,14 +95,15 @@ export default function EditShiftPage() {
         setBranches(branchesRes.data?.data || []);
         const data = (shiftRes.data?.data || [])[0] || shiftRes.data;
 
-        setBranchId(data.company_branch_id ? data.company_branch_id.toString() : "");
-        setName(data.name ?? "");
+        setValue("branch_id", data.company_branch_id ? data.company_branch_id.toString() : "");
+        setValue("name", data.name ?? "");
+        setValue("is_active", Boolean(data.is_active));
+
         setCheckInStart(data.check_in_start ? data.check_in_start.substring(0, 5) : "");
         setCheckInEnd(data.check_in_end ? data.check_in_end.substring(0, 5) : "");
         setCheckOutStart(data.check_out_start ? data.check_out_start.substring(0, 5) : "");
         setCheckOutEnd(data.check_out_end ? data.check_out_end.substring(0, 5) : "");
         setLateAfter(data.late_after ? data.late_after.substring(0, 5) : "");
-        setIsActive(Boolean(data.is_active));
         setDays({
           is_monday: Boolean(data.is_monday),
           is_tuesday: Boolean(data.is_tuesday),
@@ -118,79 +122,46 @@ export default function EditShiftPage() {
     };
 
     fetchBranchesAndDetail();
-    return () => { isMounted = false; };
-  }, [shiftId, companyId, authLoading]);
-
+    return () => {
+      isMounted = false;
+    };
+  }, [shiftId, companyId, authLoading, setValue]);
 
   const handleDayChange = (dayKey: string, checked: boolean) => {
     setDays((prev) => ({ ...prev, [dayKey]: checked }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (isSavingRef.current) return;
+  const onSubmit = async (data: CompanyShiftInput) => {
+    if (isSavingRef.current || !shiftId) return;
+
+    if (checkInStart >= checkInEnd) {
+      toast.error("Jam mulai check-in harus sebelum jam selesai check-in.");
+      return;
+    }
+    if (checkOutStart >= checkOutEnd) {
+      toast.error("Jam mulai check-out harus sebelum jam selesai check-out.");
+      return;
+    }
+
     isSavingRef.current = true;
     setIsSaving(true);
 
-    if (!name.trim()) {
-      toast.error("Nama shift kerja wajib diisi.");
-      isSavingRef.current = false;
-      setIsSaving(false);
-      return;
-    }
-
-    if (!branchId) {
-      toast.error("Pilihan kantor cabang wajib diisi.");
-      isSavingRef.current = false;
-      setIsSaving(false);
-      return;
-    }
-
-    // Jam Mulai vs Jam Selesai Validations
-    if (checkInStart >= checkInEnd) {
-      toast.error("Jam mulai check-in harus sebelum jam selesai check-in.");
-      isSavingRef.current = false;
-      setIsSaving(false);
-      return;
-    }
-
-    if (checkOutStart >= checkOutEnd) {
-      toast.error("Jam mulai check-out harus sebelum jam selesai check-out.");
-      isSavingRef.current = false;
-      setIsSaving(false);
-      return;
-    }
-
-    // Toleransi keterlambatan validation
-    if (lateAfter < checkInStart || lateAfter > checkInEnd) {
-      toast.error("Batas toleransi keterlambatan harus berada di dalam jendela waktu check-in.");
-      isSavingRef.current = false;
-      setIsSaving(false);
-      return;
-    }
-
     try {
-      setIsSaving(true);
       const payload = {
-        company_branch_id: Number(branchId),
-        name: name.trim(),
+        company_branch_id: Number(data.branch_id),
+        name: data.name.trim(),
         check_in_start: checkInStart,
         check_in_end: checkInEnd,
         check_out_start: checkOutStart,
         check_out_end: checkOutEnd,
         late_after: lateAfter,
-        is_active: isActive,
-        ...days
+        is_active: data.is_active,
+        ...days,
       };
 
-      if (shiftId) {
-        await companyService.updateShift(shiftId, payload);
-      }
+      await companyService.updateShift(shiftId, payload);
 
-      if (typeof window !== "undefined") {
-        sessionStorage.setItem("alert_message_success", `Pola shift kerja '${name.trim()}' berhasil diperbarui.`);
-      }
-      
+      sessionStorage.setItem("alert_message_success", `Pola shift kerja '${data.name.trim()}' berhasil diperbarui.`);
       router.push(isSchoolManagement ? `/dashboard/company/shifts?company_id=${companyId}` : "/dashboard/company/shifts");
     } catch (err: unknown) {
       console.error(err);
@@ -219,11 +190,7 @@ export default function EditShiftPage() {
               Halaman ini membutuhkan konteks Mitra Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
             </p>
             <div className="pt-2">
-              <Button
-                variant="solid"
-                size="sm"
-                onClick={() => router.push("/dashboard/companies")}
-              >
+              <Button variant="solid" size="sm" onClick={() => router.push("/dashboard/companies")}>
                 Kembali ke Kelola Perusahaan
               </Button>
             </div>
@@ -236,161 +203,148 @@ export default function EditShiftPage() {
   return (
     <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/company/shifts">
       <div className="space-y-6 animate-in fade-in duration-200">
+        <SubpageHeader
+          title="Formulir Edit Shift Kerja"
+          subtitle="Perbarui jam masuk, jam pulang, dan toleransi keterlambatan jam kerja magang."
+          backUrl={isSchoolManagement ? `/dashboard/company/shifts?company_id=${companyId}` : "/dashboard/company/shifts"}
+          icon={Clock}
+        />
+        <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm w-full">
+          <div className="border-b border-zinc-100 pb-3 flex items-center gap-2 mb-6">
+            <Clock size={18} className="text-zinc-700" />
+            <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wider">
+              Formulir Edit Shift Kerja
+            </h3>
+          </div>
 
-      {/* Subpage Header */}
-      <SubpageHeader
-        title="Formulir Edit Shift Kerja"
-        subtitle="Perbarui jam masuk, jam pulang, dan toleransi keterlambatan jam kerja magang."
-        backUrl={isSchoolManagement ? `/dashboard/company/shifts?company_id=${companyId}` : "/dashboard/company/shifts"}
-        icon={Clock}
-      />
-      <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm w-full">
-        <div className="border-b border-zinc-100 pb-3 flex items-center gap-2 mb-6">
-          <Clock size={18} className="text-zinc-700" />
-          <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wider">
-            Formulir Edit Shift Kerja
-          </h3>
-        </div>
+          <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5 w-full">
+                <Select
+                  id="branchId"
+                  label="Pilih Kantor Cabang *"
+                  value={watch("branch_id")}
+                  onChange={(e) => setValue("branch_id", e.target.value)}
+                  options={[
+                    { value: "", label: "-- Pilih Kantor Cabang --" },
+                    ...branches.map((b: CompanyBranch) => ({ value: String(b.id), label: b.name })),
+                  ]}
+                  error={errors.branch_id?.message}
+                />
+              </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            
-            <div className="space-y-1.5 w-full">
-              <Select
-                id="branchId"
-                label="Pilih Kantor Cabang"
-                required
-                value={branchId}
-                onChange={(e) => setBranchId(e.target.value)}
-                options={[
-                  { value: "", label: "-- Pilih Kantor Cabang --" },
-                  ...branches.map((b: CompanyBranch) => ({ value: String(b.id), label: b.name }))
-                ]}
+              <Input
+                label="Nama Shift Kerja *"
+                id="name"
+                {...register("name")}
+                error={errors.name?.message}
+                placeholder="e.g. Shift Pagi / Siang / Full Time"
               />
-            </div>
 
-            <Input
-              label="Nama Shift Kerja"
-              id="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Shift Pagi / Siang / Full Time"
-              required
-            />
-
-            <Input
-              label="Jam Mulai Check-in"
-              id="checkInStart"
-              type="time"
-              value={checkInStart}
-              onChange={(e) => setCheckInStart(e.target.value)}
-              required
-            />
-
-            <Input
-              label="Jam Selesai Check-in"
-              id="checkInEnd"
-              type="time"
-              value={checkInEnd}
-              onChange={(e) => setCheckInEnd(e.target.value)}
-              required
-            />
-
-            <Input
-              label="Jam Mulai Check-out"
-              id="checkOutStart"
-              type="time"
-              value={checkOutStart}
-              onChange={(e) => setCheckOutStart(e.target.value)}
-              required
-            />
-
-            <Input
-              label="Jam Selesai Check-out"
-              id="checkOutEnd"
-              type="time"
-              value={checkOutEnd}
-              onChange={(e) => setCheckOutEnd(e.target.value)}
-              required
-            />
-
-            <Input
-              label="Toleransi Telat (Batas Check-in Normal)"
-              id="lateAfter"
-              type="time"
-              value={lateAfter}
-              onChange={(e) => setLateAfter(e.target.value)}
-              required
-            />
-
-            {/* Active Status Checkbox */}
-            <div className="flex items-center gap-2 pt-6">
-              <input
-                id="isActive"
-                type="checkbox"
-                checked={isActive}
-                onChange={(e) => setIsActive(e.target.checked)}
-                className="h-4 w-4 rounded border-zinc-300 text-primary focus:ring-primary cursor-pointer"
+              <Input
+                label="Jam Mulai Check-in *"
+                id="checkInStart"
+                type="time"
+                value={checkInStart}
+                onChange={(e) => setCheckInStart(e.target.value)}
               />
-              <label htmlFor="isActive" className="text-sm font-semibold uppercase tracking-wider text-zinc-600 cursor-pointer">
-                Aktifkan Pola Shift Ini
-              </label>
-            </div>
 
-            {/* Active Days Checkboxes */}
-            <div className="sm:col-span-2 border-t border-zinc-200 pt-5 space-y-3">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
-                Pilih Hari Kerja Aktif
-              </label>
-              
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 pt-1">
-                {[
-                  { label: "Senin", key: "is_monday" },
-                  { label: "Selasa", key: "is_tuesday" },
-                  { label: "Rabu", key: "is_wednesday" },
-                  { label: "Kamis", key: "is_thursday" },
-                  { label: "Jumat", key: "is_friday" },
-                  { label: "Sabtu", key: "is_saturday" },
-                  { label: "Minggu", key: "is_sunday" },
-                ].map((item) => (
-                  <label key={item.key} className="flex items-center gap-2.5 p-2 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 transition cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      checked={days[item.key as keyof typeof days]}
-                      onChange={(e) => handleDayChange(item.key, e.target.checked)}
-                      className="h-4 w-4 rounded border-zinc-300 text-primary focus:ring-primary cursor-pointer"
-                    />
-                    <span className="text-sm text-zinc-800 font-medium">{item.label}</span>
-                  </label>
-                ))}
+              <Input
+                label="Jam Selesai Check-in *"
+                id="checkInEnd"
+                type="time"
+                value={checkInEnd}
+                onChange={(e) => setCheckInEnd(e.target.value)}
+              />
+
+              <Input
+                label="Jam Mulai Check-out *"
+                id="checkOutStart"
+                type="time"
+                value={checkOutStart}
+                onChange={(e) => setCheckOutStart(e.target.value)}
+              />
+
+              <Input
+                label="Jam Selesai Check-out *"
+                id="checkOutEnd"
+                type="time"
+                value={checkOutEnd}
+                onChange={(e) => setCheckOutEnd(e.target.value)}
+              />
+
+              <Input
+                label="Toleransi Telat (Batas Check-in Normal) *"
+                id="lateAfter"
+                type="time"
+                value={lateAfter}
+                onChange={(e) => setLateAfter(e.target.value)}
+              />
+
+              <div className="flex items-center gap-2 pt-6">
+                <input
+                  id="isActive"
+                  type="checkbox"
+                  checked={watch("is_active")}
+                  onChange={(e) => setValue("is_active", e.target.checked)}
+                  className="h-4 w-4 rounded border-zinc-300 text-primary focus:ring-primary cursor-pointer"
+                />
+                <label htmlFor="isActive" className="text-sm font-semibold uppercase tracking-wider text-zinc-600 cursor-pointer">
+                  Aktifkan Pola Shift Ini
+                </label>
+              </div>
+
+              <div className="sm:col-span-2 border-t border-zinc-200 pt-5 space-y-3">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                  Pilih Hari Kerja Aktif
+                </label>
+
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 pt-1">
+                  {[
+                    { label: "Senin", key: "is_monday" },
+                    { label: "Selasa", key: "is_tuesday" },
+                    { label: "Rabu", key: "is_wednesday" },
+                    { label: "Kamis", key: "is_thursday" },
+                    { label: "Jumat", key: "is_friday" },
+                    { label: "Sabtu", key: "is_saturday" },
+                    { label: "Minggu", key: "is_sunday" },
+                  ].map((item) => (
+                    <label key={item.key} className="flex items-center gap-2.5 p-2 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 transition cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={days[item.key as keyof typeof days]}
+                        onChange={(e) => handleDayChange(item.key, e.target.checked)}
+                        className="h-4 w-4 rounded border-zinc-300 text-primary focus:ring-primary cursor-pointer"
+                      />
+                      <span className="text-sm text-zinc-800 font-medium">{item.label}</span>
+                    </label>
+                  ))}
+                </div>
               </div>
             </div>
 
-          </div>
-
-          <div className="border-t border-zinc-200 pt-4 flex justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => router.push(isSchoolManagement ? `/dashboard/company/shifts?company_id=${companyId}` : "/dashboard/company/shifts")}
-            >
-              Batal
-            </Button>
-            <Button
-              type="submit"
-              variant="solid"
-              className="bg-primary hover:bg-primary-hover text-white flex items-center gap-1.5"
-              disabled={isSaving}
-              isLoading={isSaving}
-            >
-              <Save size={14} />
-              Simpan Perubahan
-            </Button>
-          </div>
-        </form>
+            <div className="border-t border-zinc-200 pt-4 flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => router.push(isSchoolManagement ? `/dashboard/company/shifts?company_id=${companyId}` : "/dashboard/company/shifts")}
+              >
+                Batal
+              </Button>
+              <Button
+                type="submit"
+                variant="solid"
+                className="bg-primary hover:bg-primary-hover text-white flex items-center gap-1.5 cursor-pointer"
+                disabled={isSaving}
+                isLoading={isSaving}
+              >
+                <Save size={14} />
+                Simpan Perubahan
+              </Button>
+            </div>
+          </form>
+        </div>
       </div>
-    </div>
     </PermissionGate>
   );
 }
-

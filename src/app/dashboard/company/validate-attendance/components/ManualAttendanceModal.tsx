@@ -1,15 +1,17 @@
 "use client";
 
 import React from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { manualAttendanceSchema, ManualAttendanceInput } from "@/schemas";
 import { UserCheck, Info, X } from "lucide-react";
 import Button from "@/components/ui/Button";
-
 import { Student } from "@/types";
 
 interface ManualAttendanceModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (e: React.FormEvent) => void;
+  onSubmit: (data: ManualAttendanceInput) => void;
   selectedStudentForManual: Student | null;
   selectedDate: string;
   isStoringManual: boolean;
@@ -21,12 +23,19 @@ export default function ManualAttendanceModal({
   onSubmit,
   selectedStudentForManual,
   selectedDate,
-  isStoringManual
+  isStoringManual,
 }: ManualAttendanceModalProps) {
+  const { handleSubmit } = useForm<ManualAttendanceInput>({
+    resolver: zodResolver(manualAttendanceSchema),
+    defaultValues: {
+      notes: "",
+    },
+  });
+
   if (!isOpen || !selectedStudentForManual) return null;
 
   return (
-    <div 
+    <div
       onClick={(e) => e.target === e.currentTarget && onClose()}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/40 backdrop-blur-sm animate-in fade-in duration-150 cursor-pointer"
     >
@@ -45,7 +54,7 @@ export default function ManualAttendanceModal({
           </button>
         </div>
 
-        <form onSubmit={onSubmit}>
+        <form noValidate onSubmit={handleSubmit(onSubmit)}>
           <div className="p-6 space-y-4">
             <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-3 space-y-1">
               <div className="text-xs font-bold text-zinc-400 uppercase">Siswa Terpilih</div>
@@ -82,6 +91,7 @@ export default function ManualAttendanceModal({
               variant="solid"
               disabled={isStoringManual}
               isLoading={isStoringManual}
+              className="cursor-pointer"
             >
               Konfirmasi Kehadiran
             </Button>

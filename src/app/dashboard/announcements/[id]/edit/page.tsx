@@ -4,6 +4,9 @@ import React, { useEffect, useState, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useParams } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { announcementSchema, AnnouncementInput } from "@/schemas";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Megaphone, Save, RefreshCw, FileText } from "lucide-react";
 import Button from "@/components/ui/Button";
@@ -21,28 +24,20 @@ import { toast } from "@/lib/toast";
 import { APP_CONFIG } from "@/config/appConfig";
 
 export default function EditAnnouncementPage() {
-  const { user, hasRole, hasPermission, isLoading: authLoading } = useAuth();
+  const { hasPermission, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const params = useParams();
   const announcementId = params.id as string;
 
-  // Form states
-  const [title, setTitle] = useState("");
-  const [contentType, setContentType] = useState<"announcement" | "vacancy">("announcement");
-  const [content, setContent] = useState("");
-  const [publishedAt, setPublishedAt] = useState("");
   const [attachmentFile, setAttachmentFile] = useState<File | null>(null);
-
-  // Target Scope states
   const [targetType, setTargetType] = useState<"all_school" | "specific_majors">("all_school");
   const [selectedMajorIds, setSelectedMajorIds] = useState<number[]>([]);
   const [existingAttachmentPath, setExistingAttachmentPath] = useState<string | null>(null);
-  
+
   const [isSaving, setIsSaving] = useState(false);
   const isSavingRef = useRef(false);
 
-  // Set Header Title
   useEffect(() => {
     setHeaderTitle("Kelola Pengumuman > Edit Pengumuman");
     return () => setHeaderTitle("");
@@ -57,7 +52,25 @@ export default function EditAnnouncementPage() {
 
   const canUpdate = hasPermission("announcements:update");
 
-  // 1. Fetch majors
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm<AnnouncementInput>({
+    resolver: zodResolver(announcementSchema),
+    defaultValues: {
+      title: "",
+      type: "announcement",
+      target_type: "all_school",
+      content: "",
+      published_at: "",
+    },
+  });
+
+  const contentType = watch("type");
+
   useEffect(() => {
     if (authLoading) return;
     let isMounted = true;
@@ -77,10 +90,11 @@ export default function EditAnnouncementPage() {
       }
     };
     fetchMajors();
-    return () => { isMounted = false; };
+    return () => {
+      isMounted = false;
+    };
   }, [authLoading]);
 
-  // 2. Fetch specific announcement detail
   useEffect(() => {
     if (authLoading || !announcementId) return;
     let isMounted = true;
@@ -104,93 +118,81 @@ export default function EditAnnouncementPage() {
       }
     };
     fetchDetail();
-    return () => { isMounted = false; };
+    return () => {
+      isMounted = false;
+    };
   }, [announcementId, authLoading]);
 
   const formatDateTimeLocal = (isoString?: string) => {
     if (!isoString) return "";
     const date = new Date(isoString);
     const pad = (num: number) => String(num).padStart(2, "0");
-    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(
+      date.getMinutes()
+    )}`;
   };
 
-  // Sync form states from loaded details
   useEffect(() => {
     if (targetAnnouncement && allMajors.length > 0) {
-      // 1. Sync Title (and determine vacancy type if prefixed with [LOWONGAN])
       const rawTitle = targetAnnouncement.title ?? "";
-      setTitle(rawTitle.replace(/^\[LOWONGAN\]\s*/i, ""));
-      
-      const isVac = (targetAnnouncement.type === "vacancy") ||
-                    rawTitle.toUpperCase().includes("[LOWONGAN]") || 
-                    rawTitle.toUpperCase().includes("LOWONGAN") ||
-                    (targetAnnouncement.content ?? "").toLowerCase().includes("lowongan");
-      setContentType(isVac ? "vacancy" : "announcement");
+      setValue("title", rawTitle.replace(/^\[LOWONGAN\]\s*/i, ""));
 
-      // 2. Target Scope
-      const currentTargetType = targetAnnouncement.target_type || (targetAnnouncement.majors && targetAnnouncement.majors.length > 0 ? "specific_majors" : "all_school");
-      setTargetType(currentTargetType as "all_school" | "specific_majors");
+      const isVac =
+        targetAnnouncement.type === "vacancy" ||
+        rawTitle.toUpperCase().includes("[LOWONGAN]") ||
+        rawTitle.toUpperCase().includes("LOWONGAN") ||
+        (targetAnnouncement.content ?? "").toLowerCase().includes("lowongan");
+      setValue("type", isVac ? "vacancy" : "announcement");
+
+      const currentTargetType =
+        targetAnnouncement.target_type ||
+        (targetAnnouncement.majors && targetAnnouncement.majors.length > 0 ? "specific_majors" : "all_school");
+      const scopeVal = currentTargetType as "all_school" | "specific_majors";
+      setTargetType(scopeVal);
+      setValue("target_type", scopeVal);
 
       if (targetAnnouncement.majors && targetAnnouncement.majors.length > 0) {
-        const ids = targetAnnouncement.majors.map((m) => typeof m === "object" ? m.id : (m as number));
+        const ids = targetAnnouncement.majors.map((m) => (typeof m === "object" ? m.id : (m as number)));
         setSelectedMajorIds(ids);
       }
 
-      // 3. Sync Content
       let rawContent = targetAnnouncement.content ?? "";
       const targetRegex = /\n\nTarget Jurusan: \[(.*?)\]/;
       const match = rawContent.match(targetRegex);
       if (match) {
         rawContent = rawContent.replace(targetRegex, "");
       }
-      setContent(rawContent);
+      setValue("content", rawContent);
 
-      // 4. Sync Date
       if (targetAnnouncement.published_at) {
-        setPublishedAt(formatDateTimeLocal(targetAnnouncement.published_at));
+        setValue("published_at", formatDateTimeLocal(targetAnnouncement.published_at));
       }
 
-      // 5. Sync Attachment
       if (targetAnnouncement.attachment) {
         const att = targetAnnouncement.attachment;
-        setExistingAttachmentPath(typeof att === 'string' ? att : att.file_path);
+        setExistingAttachmentPath(typeof att === "string" ? att : att.file_path);
       }
     }
-  }, [targetAnnouncement, allMajors]);
+  }, [targetAnnouncement, allMajors, setValue]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const onSubmit = async (data: AnnouncementInput) => {
     if (isSavingRef.current) return;
-    isSavingRef.current = true;
-    setIsSaving(true);
-
-    if (!title.trim()) {
-      toast.error("Silakan masukkan judul pengumuman.", "Judul Wajib");
-      isSavingRef.current = false;
-      setIsSaving(false);
-      return;
-    }
-    if (!content.trim()) {
-      toast.error("Silakan masukkan isi pengumuman.", "Isi Wajib");
-      isSavingRef.current = false;
-      setIsSaving(false);
-      return;
-    }
 
     if (targetType === "specific_majors" && selectedMajorIds.length === 0) {
       toast.error("Silakan pilih minimal satu Jurusan Sasaran.", "Validasi Gagal");
-      isSavingRef.current = false;
-      setIsSaving(false);
       return;
     }
 
+    isSavingRef.current = true;
+    setIsSaving(true);
+
     try {
-      let finalTitle = title.trim();
-      if (contentType === "vacancy" && !finalTitle.toUpperCase().includes("[LOWONGAN]")) {
+      let finalTitle = data.title.trim();
+      if (data.type === "vacancy" && !finalTitle.toUpperCase().includes("[LOWONGAN]")) {
         finalTitle = `[LOWONGAN] ${finalTitle}`;
       }
 
-      let finalContent = content.trim();
+      let finalContent = data.content.trim();
       if (targetType === "specific_majors" && selectedMajorIds.length > 0) {
         const selectedNames = allMajors
           .filter((m) => selectedMajorIds.includes(m.id))
@@ -205,17 +207,17 @@ export default function EditAnnouncementPage() {
       formData.append("_method", "PUT");
       formData.append("title", finalTitle);
       formData.append("content", finalContent);
-      formData.append("type", contentType.toLowerCase());
+      formData.append("type", data.type.toLowerCase());
       formData.append("target_type", targetType);
-      
+
       if (targetType === "specific_majors") {
-        selectedMajorIds.forEach(id => {
+        selectedMajorIds.forEach((id) => {
           formData.append("major_ids[]", String(id));
         });
       }
 
-      if (publishedAt) {
-        formData.append("published_at", new Date(publishedAt).toISOString());
+      if (data.published_at) {
+        formData.append("published_at", new Date(data.published_at).toISOString());
       }
       if (attachmentFile instanceof File) {
         formData.append("attachment_file", attachmentFile);
@@ -223,15 +225,11 @@ export default function EditAnnouncementPage() {
 
       await systemService.updateAnnouncement(announcementId, formData);
 
-      sessionStorage.setItem("alert_message_success", `Informasi '${title}' berhasil disimpan.`);
+      sessionStorage.setItem("alert_message_success", `Informasi '${data.title}' berhasil disimpan.`);
       router.push("/dashboard/announcements");
     } catch (err: unknown) {
-      isSavingRef.current = false;
-      setIsSaving(false);
       console.error(err);
       toast.error(getErrorMessage(err), "Gagal Menyimpan");
-
-      // Reset guard HANYA jika gagal
       isSavingRef.current = false;
       setIsSaving(false);
     }
@@ -263,170 +261,160 @@ export default function EditAnnouncementPage() {
 
   return (
     <PermissionGate canAccess={canUpdate}>
-    <div className="space-y-6 w-full animate-in fade-in duration-200">
-      <SubpageHeader
-        title={`Edit Informasi & Lowongan PKL #${announcementId}`}
-        subtitle="Perbarui data pengumuman atau info lowongan DUDI untuk siswa."
-        backUrl="/dashboard/announcements"
-        icon={Megaphone}
-      />
+      <div className="space-y-6 w-full animate-in fade-in duration-200">
+        <SubpageHeader
+          title={`Edit Informasi & Lowongan PKL #${announcementId}`}
+          subtitle="Perbarui data pengumuman atau info lowongan DUDI untuk siswa."
+          backUrl="/dashboard/announcements"
+          icon={Megaphone}
+        />
 
-      {/* Form Card */}
-      <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
-        <form onSubmit={handleSubmit} className="space-y-5">
-          
-          <Select
-            label="Tipe Informasi"
-            required
-            id="announcement_type"
-            value={contentType}
-            onChange={(e) => setContentType(e.target.value as "announcement" | "vacancy")}
-            options={[
-              { value: "announcement", label: "Pengumuman Sekolah / Jadwal PKL" },
-              { value: "vacancy", label: "Lowongan Prakerin Industri (DUDI)" }
-            ]}
-          />
-
-          <Input
-            label="Judul Informasi"
-            required
-            id="announcement_title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder={contentType === "vacancy" ? "Contoh: PT. Solusi IT - Backend Developer" : "Contoh: Pembekalan Prakerin Tahap 1"}
-          />
-
-          {/* Scope Target Type Selection */}
-          <RadioGroup
-            name="target_type"
-            options={[
-              { value: "all_school", label: "Semua Jurusan (Lintas Sekolah)" },
-              { value: "specific_majors", label: "Jurusan Spesifik" }
-            ]}
-            value={targetType}
-            onChange={(val) => {
-              if (val === "all_school") {
-                setTargetType("all_school");
-                setSelectedMajorIds([]);
-              } else if (val === "specific_majors") {
-                setTargetType("specific_majors");
-              }
-            }}
-            label="Target Sasaran Penerima"
-          />
-
-          {/* Major Checkboxes (Tampil jika specific_majors dipilih) */}
-          {targetType === "specific_majors" && (
-            <div className="space-y-2 pt-1">
-              <label className="text-xs font-bold uppercase tracking-wider text-zinc-600 block">
-                Pilih Jurusan Sasaran <span className="text-red-500">*</span>
-              </label>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 max-h-48 overflow-y-auto border border-zinc-200 rounded-lg p-3 bg-zinc-50/50">
-                {allMajors.map((m) => {
-                  const isChecked = selectedMajorIds.includes(m.id);
-                  return (
-                    <div
-                      key={m.id}
-                      className={`flex items-center gap-2.5 rounded-md border p-2 text-xs font-semibold transition select-none ${
-                        isChecked
-                          ? "bg-primary text-white border-primary"
-                          : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50"
-                      }`}
-                    >
-                      <Checkbox
-                        id={`major-${m.id}`}
-                        checked={isChecked}
-                        onChange={() => {
-                          if (isChecked) {
-                            setSelectedMajorIds(selectedMajorIds.filter(id => id !== m.id));
-                          } else {
-                            setSelectedMajorIds([...selectedMajorIds, m.id]);
-                          }
-                        }}
-                        label={`${m.name} (${m.code})`}
-                      />
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          <Textarea
-            label="Isi Pengumuman / Detail Informasi *"
-            id="announcement_content"
-            rows={6}
-            required
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            placeholder="Tuliskan isi detail pengumuman atau deskripsi kualifikasi lowongan PKL di sini..."
-          />
-
-          <div className="space-y-5">
-            <Input
-              label="Tanggal Terbit (Opsional)"
-              type="datetime-local"
-              id="announcement_published"
-              value={publishedAt}
-              onChange={(e) => setPublishedAt(e.target.value)}
+        <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+          <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+            <Select
+              label="Tipe Informasi *"
+              id="announcement_type"
+              value={contentType}
+              onChange={(e) => setValue("type", e.target.value as "announcement" | "vacancy")}
+              error={errors.type?.message}
+              options={[
+                { value: "announcement", label: "Pengumuman Sekolah / Jadwal PKL" },
+                { value: "vacancy", label: "Lowongan Prakerin Industri (DUDI)" },
+              ]}
             />
 
-             <FileUpload
-               label={`Berkas Lampiran Pendukung (Maks ${APP_CONFIG.maxFileUploadSize / 1024 / 1024}MB)`}
-               accept=".jpg,.jpeg,.png,.pdf,.doc,.docx"
-               onFileChange={(file) => {
-                 if (file && file.size > APP_CONFIG.maxFileUploadSize) {
-                   toast.error(`Maksimal ukuran lampiran dokumen adalah ${APP_CONFIG.maxFileUploadSize / 1024 / 1024}MB.`, "Ukuran File Terlalu Besar");
-                   return;
-                 }
-                 setAttachmentFile(file);
-                 if (file) setExistingAttachmentPath(null);
-               }}
-               fileName={attachmentFile?.name}
-             />
-            {existingAttachmentPath && !attachmentFile && (
-              <div className="flex items-center gap-1 mt-1 text-zinc-500 font-semibold text-sm">
-                <FileText size={14} />
-                <a 
-                  href={getStorageUrl(existingAttachmentPath)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-primary hover:underline"
-                >
-                  Unduh Dokumen Lama
-                </a>
+            <Input
+              label="Judul Informasi *"
+              id="announcement_title"
+              {...register("title")}
+              error={errors.title?.message}
+              placeholder={
+                contentType === "vacancy" ? "Contoh: PT. Solusi IT - Backend Developer" : "Contoh: Pembekalan Prakerin Tahap 1"
+              }
+            />
+
+            <RadioGroup
+              name="target_type"
+              options={[
+                { value: "all_school", label: "Semua Jurusan (Lintas Sekolah)" },
+                { value: "specific_majors", label: "Jurusan Spesifik" },
+              ]}
+              value={targetType}
+              onChange={(val) => {
+                const typeVal = val as "all_school" | "specific_majors";
+                setTargetType(typeVal);
+                setValue("target_type", typeVal);
+                if (typeVal === "all_school") {
+                  setSelectedMajorIds([]);
+                }
+              }}
+              label="Target Sasaran Penerima"
+            />
+
+            {targetType === "specific_majors" && (
+              <div className="space-y-2 pt-1">
+                <label className="text-xs font-bold uppercase tracking-wider text-zinc-600 block">
+                  Pilih Jurusan Sasaran <span className="text-red-500">*</span>
+                </label>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 max-h-48 overflow-y-auto border border-zinc-200 rounded-lg p-3 bg-zinc-50/50">
+                  {allMajors.map((m) => {
+                    const isChecked = selectedMajorIds.includes(m.id);
+                    return (
+                      <div
+                        key={m.id}
+                        className={`flex items-center gap-2.5 rounded-md border p-2 text-xs font-semibold transition select-none ${
+                          isChecked ? "bg-primary text-white border-primary" : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50"
+                        }`}
+                      >
+                        <Checkbox
+                          id={`major-${m.id}`}
+                          checked={isChecked}
+                          onChange={() => {
+                            if (isChecked) {
+                              setSelectedMajorIds(selectedMajorIds.filter((id) => id !== m.id));
+                            } else {
+                              setSelectedMajorIds([...selectedMajorIds, m.id]);
+                            }
+                          }}
+                          label={`${m.name} (${m.code})`}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             )}
-          </div>
 
-          {/* Action buttons */}
-          <div className="flex gap-2 pt-4 border-t border-zinc-100 justify-end">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => router.push("/dashboard/announcements")}
-            >
-              Batal
-            </Button>
-            
-            <PermissionGate canAccess={canUpdate}>
-              <Button
-                type="submit"
-                variant="solid"
-                disabled={isSaving}
-                isLoading={isSaving}
-                className="flex justify-center items-center gap-1.5"
-              >
-                <Save size={14} />
-                Simpan Perubahan
+            <Textarea
+              label="Isi Pengumuman / Detail Informasi *"
+              id="announcement_content"
+              rows={6}
+              {...register("content")}
+              error={errors.content?.message}
+              placeholder="Tuliskan isi detail pengumuman atau deskripsi kualifikasi lowongan PKL di sini..."
+            />
+
+            <div className="space-y-5">
+              <Input
+                label="Tanggal Terbit (Opsional)"
+                type="datetime-local"
+                id="announcement_published"
+                {...register("published_at")}
+                error={errors.published_at?.message}
+              />
+
+              <FileUpload
+                label={`Berkas Lampiran Pendukung (Maks ${APP_CONFIG.maxFileUploadSize / 1024 / 1024}MB)`}
+                accept=".jpg,.jpeg,.png,.pdf,.doc,.docx"
+                onFileChange={(file) => {
+                  if (file && file.size > APP_CONFIG.maxFileUploadSize) {
+                    toast.error(
+                      `Maksimal ukuran lampiran dokumen adalah ${APP_CONFIG.maxFileUploadSize / 1024 / 1024}MB.`,
+                      "Ukuran File Terlalu Besar"
+                    );
+                    return;
+                  }
+                  setAttachmentFile(file);
+                  if (file) setExistingAttachmentPath(null);
+                }}
+                fileName={attachmentFile?.name}
+              />
+              {existingAttachmentPath && !attachmentFile && (
+                <div className="flex items-center gap-1 mt-1 text-zinc-500 font-semibold text-sm">
+                  <FileText size={14} />
+                  <a
+                    href={getStorageUrl(existingAttachmentPath)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-primary hover:underline"
+                  >
+                    Unduh Dokumen Lama
+                  </a>
+                </div>
+              )}
+            </div>
+
+            <div className="flex gap-2 pt-4 border-t border-zinc-100 justify-end">
+              <Button type="button" variant="outline" onClick={() => router.push("/dashboard/announcements")}>
+                Batal
               </Button>
-            </PermissionGate>
-          </div>
 
-        </form>
+              <PermissionGate canAccess={canUpdate}>
+                <Button
+                  type="submit"
+                  variant="solid"
+                  disabled={isSaving}
+                  isLoading={isSaving}
+                  className="flex justify-center items-center gap-1.5 cursor-pointer"
+                >
+                  <Save size={14} />
+                  Simpan Perubahan
+                </Button>
+              </PermissionGate>
+            </div>
+          </form>
+        </div>
       </div>
-
-    </div>
     </PermissionGate>
   );
 }

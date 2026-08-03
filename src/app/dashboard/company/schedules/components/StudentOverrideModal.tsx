@@ -42,7 +42,7 @@ export default function StudentOverrideModal({
   workSchedules,
   notes,
   setNotes,
-  isSavingOverride
+  isSavingOverride,
 }: StudentOverrideModalProps) {
   return (
     <Modal
@@ -52,7 +52,7 @@ export default function StudentOverrideModal({
       size="md"
       isSubmitting={isSavingOverride}
     >
-      <form onSubmit={onSubmit} className="space-y-4 pt-2">
+      <form noValidate onSubmit={onSubmit} className="space-y-4 pt-2">
         {selectedPlacementId ? (
           <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-3 space-y-1">
             <div className="text-xs font-bold text-zinc-400 uppercase">Siswa Terpilih</div>
@@ -72,10 +72,9 @@ export default function StudentOverrideModal({
               { value: "", label: "-- Pilih Siswa --" },
               ...activePlacements.map((alloc: InternshipPlacement) => ({
                 value: String(alloc.id),
-                label: `${alloc.student?.full_name} (${alloc.company_branch?.name || "Cabang"})`
-              }))
+                label: `${alloc.student?.full_name} (${alloc.company_branch?.name || "Cabang"})`,
+              })),
             ]}
-            required
           />
         )}
 
@@ -84,7 +83,6 @@ export default function StudentOverrideModal({
           type="date"
           value={scheduleDate}
           onChange={(e) => setScheduleDate(e.target.value)}
-          required
         />
 
         <Select
@@ -95,10 +93,9 @@ export default function StudentOverrideModal({
             { value: "", label: "-- Pilih Shift Kerja --" },
             ...workSchedules.map((schedule: WorkSchedule) => ({
               value: String(schedule.id),
-              label: `${schedule.name} (${schedule.check_in_start} - ${schedule.check_out_end})`
-            }))
+              label: `${schedule.name} (${schedule.check_in_start} - ${schedule.check_out_end})`,
+            })),
           ]}
-          required
         />
 
         <Textarea

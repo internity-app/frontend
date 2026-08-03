@@ -223,16 +223,15 @@ export default function ValidateAttendancePage() {
   const [isSubmitPending, setIsSubmitPending] = useState(false);
   const isSubmitPendingRef = useRef(false);
 
-  const handleVerifySubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleVerifySubmit = async (data: Record<string, unknown>) => {
     if (isSubmitPendingRef.current || !selectedAttendance) return;
     isSubmitPendingRef.current = true;
     setIsSubmitPending(true);
 
     try {
       await attendanceService.verifyAttendance(selectedAttendance.id, {
-        verification_status: verificationStatus,
-        notes: notes.trim() || undefined
+        verification_status: data.verification_status as string,
+        notes: (data.notes as string)?.trim() || undefined
       });
       toast.success("Status absensi berhasil diperbarui.");
       setIsVerifyModalOpen(false);
@@ -254,18 +253,17 @@ export default function ValidateAttendancePage() {
     setIsForceCheckoutOpen(true);
   };
 
-  const handleForceCheckoutSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleForceCheckoutSubmit = async (data: Record<string, unknown>) => {
     if (isSubmitPendingRef.current || !selectedAttendance) return;
     isSubmitPendingRef.current = true;
     setIsSubmitPending(true);
 
     try {
       await attendanceService.forceCheckout(selectedAttendance.id, {
-        notes: notes.trim() || undefined
+        notes: (data.notes as string)?.trim() || undefined
       });
       
-      toast.success(`Berhasil mengisi waktu checkout siswa pukul ${forceCheckoutTime}.`);
+      toast.success(`Berhasil mengisi waktu checkout siswa pukul ${data.force_checkout_time || forceCheckoutTime}.`);
       setIsForceCheckoutOpen(false);
       setSelectedAttendance(null);
       fetchAttendances();
@@ -278,14 +276,12 @@ export default function ValidateAttendancePage() {
     }
   };
 
-  // Open manual attendance modal for specific row student
   const handleOpenManualAbsen = (student: Student) => {
     setSelectedStudentForManual(student);
     setIsManualAbsenOpen(true);
   };
 
-  const handleManualAbsenSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleManualAbsenSubmit = async () => {
     if (isStoringManual || !selectedStudentForManual) return;
 
     setIsStoringManual(true);
@@ -440,11 +436,8 @@ export default function ValidateAttendancePage() {
         onSubmit={handleVerifySubmit}
         selectedAttendance={selectedAttendance}
         verificationStatus={verificationStatus}
-        setVerificationStatus={setVerificationStatus}
         isOvertime={isOvertime}
-        setIsOvertime={setIsOvertime}
         notes={notes}
-        setNotes={setNotes}
         isPending={isSubmitPending}
       />
 
@@ -457,9 +450,7 @@ export default function ValidateAttendancePage() {
         onSubmit={handleForceCheckoutSubmit}
         selectedAttendance={selectedAttendance}
         forceCheckoutTime={forceCheckoutTime}
-        setForceCheckoutTime={setForceCheckoutTime}
         notes={notes}
-        setNotes={setNotes}
         isPending={isSubmitPending}
       />
 

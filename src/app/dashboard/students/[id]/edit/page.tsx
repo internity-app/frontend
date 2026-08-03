@@ -2,6 +2,9 @@
 
 import React, { useState, useEffect, use } from "react";
 import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { studentProfileSchema, StudentProfileInput } from "@/schemas";
 import { Users, Save, RefreshCw } from "lucide-react";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
@@ -12,7 +15,10 @@ import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useLayout } from "@/context/LayoutContext";
 import { studentService, academicService, guardianService } from "@/services";
-import { ClassItem, Guardian, Major, UpdateStudentPayload } from "@/types";
+import { ClassItem, Guardian, Major, Student } from "@/types";
+import { GENDER_OPTIONS } from "@/constants";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export default function EditStudentPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -25,24 +31,36 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [formData, setFormData] = useState<UpdateStudentPayload>({
-    full_name: "",
-    email: "",
-    phone_number: "",
-    password: "",
-    student_number: "",
-    class_id: 0,
-    guardian_id: null,
-    status: "Active",
-  });
-
-  const [selectedMajorId, setSelectedMajorId] = useState<number | "">("");
-  const [errors, setErrors] = useState<Record<string, string>>({});
   const [majorList, setMajorList] = useState<Major[]>([]);
   const [classList, setClassList] = useState<ClassItem[]>([]);
   const [guardianList, setGuardianList] = useState<Guardian[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm<StudentProfileInput>({
+    resolver: zodResolver(studentProfileSchema),
+    defaultValues: {
+      username: "",
+      full_name: "",
+      email: "",
+      phone_number: "",
+      password: "",
+      student_number: "",
+      gender: "L",
+      major_id: "",
+      class_id: "",
+      guardian_id: "",
+      is_active: true,
+    },
+  });
+
+  const selectedMajorId = watch("major_id");
 
   useEffect(() => {
     let isMounted = true;
@@ -51,37 +69,36 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
         setIsLoading(true);
         const [studentRes, majorRes, classRes, guardianRes] = await Promise.all([
           studentService.getStudentById(studentId),
-          academicService.getMajors({ per_page: 100 }),
-          academicService.getClasses({ per_page: 100 }),
-          guardianService.getGuardians({ per_page: 100 }),
+          academicService.getMajors({ per_page: 20 }),
+          academicService.getClasses({ per_page: 20 }),
+          guardianService.getGuardians({ per_page: 20 }),
         ]);
 
         if (!isMounted) return;
-        const student = studentRes.data?.data || studentRes.data;
+        const student = (studentRes.data?.data || studentRes.data) as Student;
         const majors = majorRes.data?.data || majorRes.data || [];
         const classes = classRes.data?.data || classRes.data || [];
         const guardians = guardianRes.data?.data || guardianRes.data || [];
 
-        const loadedClasses = Array.isArray(classes) ? classes : [];
-        setMajorList(Array.isArray(majors) ? majors : []);
+        const loadedClasses = Array.isArray(classes) ? (classes as ClassItem[]) : [];
+        setMajorList(Array.isArray(majors) ? (majors as Major[]) : []);
         setClassList(loadedClasses);
-        setGuardianList(Array.isArray(guardians) ? guardians : []);
+        setGuardianList(Array.isArray(guardians) ? (guardians as Guardian[]) : []);
 
         if (student) {
           const studentClassId = student.class_id || student.class?.id || 0;
           const studentGuardianId = student.guardian_id || student.guardian?.id || null;
 
-          setFormData({
-            student_number: student.student_number || "",
-            full_name: student.full_name || student.user?.full_name || "",
-            email: student.email || student.user?.email || "",
-            phone_number: student.phone_number || student.user?.phone_number || "",
-            class_id: studentClassId,
-            guardian_id: studentGuardianId,
-            status: student.status || "Active",
-          });
+          setValue("student_number", student.student_number || "");
+          setValue("full_name", student.full_name || student.user?.full_name || "");
+          setValue("username", student.user?.username || "");
+          setValue("email", student.email || student.user?.email || "");
+          setValue("phone_number", student.phone_number || student.user?.phone_number || "");
+          setValue("gender", ((student as unknown as Record<string, unknown>).gender as "L" | "P") || "L");
+          setValue("class_id", studentClassId ? String(studentClassId) : "");
+          setValue("guardian_id", studentGuardianId ? String(studentGuardianId) : "");
+          setValue("is_active", student.status !== "Graduated");
 
-          // Detect student's current major from nested class.major or loadedClasses
           let targetMajorId: number | "" = "";
           const studentClassRec = student.class as unknown as Record<string, unknown> | undefined;
           if (student.class?.major?.id) {
@@ -96,7 +113,7 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
           }
 
           if (targetMajorId) {
-            setSelectedMajorId(targetMajorId);
+            setValue("major_id", String(targetMajorId));
           }
         }
       } catch (err) {
@@ -110,74 +127,32 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
     return () => {
       isMounted = false;
     };
-  }, [studentId]);
+  }, [studentId, setValue]);
 
-  const handleMajorChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const val = e.target.value ? Number(e.target.value) : "";
-    setSelectedMajorId(val);
-    // Reset class_id when major changes
-    setFormData((prev: UpdateStudentPayload) => ({
-      ...prev,
-      class_id: 0,
-    }));
-    if (errors.class_id || errors.major_id) {
-      setErrors((prev: Record<string, string>) => ({
-        ...prev,
-        class_id: "",
-        major_id: "",
-      }));
-    }
-  };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev: UpdateStudentPayload) => ({
-      ...prev,
-      [name]: name === "class_id" ? Number(value) : (name === "guardian_id" ? (value ? Number(value) : null) : value),
-    }));
-    if (errors[name]) {
-      setErrors((prev: Record<string, string>) => ({ ...prev, [name]: "" }));
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    const newErrors: Record<string, string> = {};
-    if (!formData.student_number) newErrors.student_number = "NIS / NISN wajib diisi";
-    if (!formData.full_name) newErrors.full_name = "Nama lengkap wajib diisi";
-    if (!formData.email) newErrors.email = "Email wajib diisi";
-    if (!selectedMajorId) newErrors.major_id = "Pilih jurusan terlebih dahulu";
-    if (!formData.class_id) newErrors.class_id = "Pilih kelas siswa";
-
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      return;
-    }
-
+  const onSubmit = async (data: StudentProfileInput) => {
     try {
       setIsSubmitting(true);
-      const payload: UpdateStudentPayload = { ...formData };
-      if (!payload.password) delete payload.password; // Don't update password if empty
+      const payload: Record<string, unknown> = {
+        student_number: data.student_number.trim(),
+        full_name: data.full_name.trim(),
+        email: data.email.trim(),
+        phone_number: data.phone_number ? data.phone_number.trim() : null,
+        gender: data.gender,
+        class_id: Number(data.class_id),
+        guardian_id: data.guardian_id ? Number(data.guardian_id) : null,
+        status: data.is_active ? "Active" : "Graduated",
+      };
+
+      if (data.password) {
+        payload.password = data.password;
+      }
 
       await studentService.updateStudent(studentId, payload);
+      sessionStorage.setItem("alert_message_success", `Siswa '${data.full_name.trim()}' berhasil diperbarui.`);
       router.push("/dashboard/students");
     } catch (err: unknown) {
-      console.error("Gagal mengintai siswa:", err);
-      const axiosErr = err as { response?: { data?: { errors?: Record<string, string[]>; message?: string } } };
-      const serverErr = axiosErr.response?.data?.errors;
-      if (serverErr && typeof serverErr === "object") {
-        const formatted: Record<string, string> = {};
-        Object.keys(serverErr).forEach((k) => {
-          const fieldErrors = serverErr[k];
-          if (Array.isArray(fieldErrors) && fieldErrors.length > 0) {
-            formatted[k] = fieldErrors[0];
-          }
-        });
-        setErrors(formatted);
-      } else {
-        setErrors({ form: axiosErr.response?.data?.message || "Terjadi kesalahan saat memperbarui siswa." });
-      }
+      console.error("Gagal memperbarui siswa:", err);
+      toast.error(getErrorMessage(err));
     } finally {
       setIsSubmitting(false);
     }
@@ -186,41 +161,33 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
   const majorOptions = [
     { value: "", label: "-- Pilih Jurusan Siswa --" },
     ...majorList.map((m) => ({
-      value: m.id,
+      value: String(m.id),
       label: m.code ? `${m.name} (${m.code})` : m.name,
     })),
   ];
 
-  // Filter classes based on selected major
   const filteredClasses = selectedMajorId
     ? classList.filter((c) => (c.major_id ? c.major_id === Number(selectedMajorId) : c.major?.id === Number(selectedMajorId)))
     : [];
 
   const classOptions = [
     {
-      value: 0,
+      value: "",
       label: !selectedMajorId
         ? "-- Pilih Jurusan Terlebih Dahulu --"
         : filteredClasses.length === 0
         ? "-- Tidak ada kelas di jurusan ini --"
         : "-- Pilih Kelas Siswa --",
     },
-    ...filteredClasses.map((c) => ({ value: c.id, label: c.name })),
+    ...filteredClasses.map((c) => ({ value: String(c.id), label: c.name })),
   ];
 
   const guardianOptions = [
     { value: "", label: "-- Tanpa Wali Murid (Opsional) --" },
     ...guardianList.map((g) => ({
-      value: g.id,
+      value: String(g.id),
       label: `${g.full_name || g.user?.full_name} (${g.relationship || "Wali"})`,
     })),
-  ];
-
-  const statusOptions = [
-    { value: "Active", label: "Aktif" },
-    { value: "Graduated", label: "Lulus" },
-    { value: "Transferred", label: "Pindah" },
-    { value: "Dropped", label: "Keluar" },
   ];
 
   if (isLoading) {
@@ -243,96 +210,96 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
         />
 
         <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {errors.form && (
-              <div className="mb-5 p-3.5 bg-[#FBEAEA] border border-danger/20 text-danger text-xs rounded-md font-semibold">
-                {errors.form}
-              </div>
-            )}
-
+          <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <Input
                 label="NIS / NISN Siswa *"
-                name="student_number"
-                value={formData.student_number}
-                onChange={handleChange}
+                id="student_number"
+                {...register("student_number")}
+                error={errors.student_number?.message}
                 placeholder="Contoh: 10293847"
-                error={errors.student_number}
+              />
+
+              <Input
+                label="Username Login *"
+                disabled
+                id="username"
+                {...register("username")}
+                className="bg-zinc-50 cursor-not-allowed opacity-80 font-semibold"
               />
 
               <Input
                 label="Nama Lengkap Siswa *"
-                name="full_name"
-                value={formData.full_name}
-                onChange={handleChange}
+                id="full_name"
+                {...register("full_name")}
+                error={errors.full_name?.message}
                 placeholder="Contoh: Ahmad Siswa Pratama"
-                error={errors.full_name}
               />
 
               <Input
                 label="Email Siswa *"
                 type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
+                id="email"
+                {...register("email")}
+                error={errors.email?.message}
                 placeholder="ahmad@siswa.belajar.id"
-                error={errors.email}
+              />
+
+              <Select
+                label="Jenis Kelamin *"
+                id="gender"
+                value={watch("gender")}
+                onChange={(e) => setValue("gender", e.target.value as "L" | "P")}
+                options={GENDER_OPTIONS}
+                error={errors.gender?.message}
               />
 
               <Input
                 label="Nomor Telepon / WhatsApp"
-                name="phone_number"
-                value={formData.phone_number || ""}
-                onChange={handleChange}
+                id="phone_number"
+                {...register("phone_number")}
+                error={errors.phone_number?.message}
                 placeholder="081234567890"
-                error={errors.phone_number}
               />
 
               <Input
                 label="Kata Sandi Baru (Kosongkan jika tidak diubah)"
                 type="password"
-                name="password"
-                value={formData.password || ""}
-                onChange={handleChange}
-                placeholder="Password baru minimal 8 karakter"
-                error={errors.password}
+                id="password"
+                {...register("password")}
+                error={errors.password?.message}
+                placeholder="Password baru minimal 6 karakter"
               />
 
               <Select
                 label="Pilih Jurusan Siswa *"
-                name="major_id"
-                options={majorOptions}
+                id="major_id"
                 value={selectedMajorId}
-                onChange={handleMajorChange}
-                error={errors.major_id}
+                onChange={(e) => {
+                  setValue("major_id", e.target.value);
+                  setValue("class_id", "");
+                }}
+                options={majorOptions}
+                error={errors.major_id?.message}
               />
 
               <Select
                 label="Pilih Kelas Siswa *"
-                name="class_id"
+                id="class_id"
+                value={watch("class_id")}
+                onChange={(e) => setValue("class_id", e.target.value)}
                 options={classOptions}
-                value={formData.class_id}
-                onChange={handleChange}
                 disabled={!selectedMajorId}
-                error={errors.class_id}
+                error={errors.class_id?.message}
               />
 
               <Select
                 label="Wali Murid / Orang Tua"
-                name="guardian_id"
+                id="guardian_id"
+                value={watch("guardian_id")}
+                onChange={(e) => setValue("guardian_id", e.target.value)}
                 options={guardianOptions}
-                value={formData.guardian_id || ""}
-                onChange={handleChange}
-                error={errors.guardian_id}
-              />
-
-              <Select
-                label="Status Keaktifan Siswa"
-                name="status"
-                options={statusOptions}
-                value={formData.status}
-                onChange={handleChange}
-                error={errors.status}
+                error={errors.guardian_id?.message}
               />
             </div>
 
@@ -340,7 +307,7 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
               <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/students")}>
                 Batal
               </Button>
-              <Button type="submit" variant="solid" isLoading={isSubmitting} className="gap-2">
+              <Button type="submit" variant="solid" isLoading={isSubmitting} className="gap-2 cursor-pointer">
                 <Save size={16} />
                 Perbarui Data Siswa
               </Button>

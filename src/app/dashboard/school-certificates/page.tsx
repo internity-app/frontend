@@ -13,7 +13,10 @@ import AlertModal from "@/components/ui/AlertModal";
 import { useAlertModal } from "@/hooks/useAlertModal";
 import { TablePagination } from "@/components/ui/Table";
 import { Loader2, Award, FileText, PenTool, Trash2, AlertCircle, Plus } from "lucide-react";
-import { getStorageUrl } from "@/lib/utils";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { generateCertificateSchema, GenerateCertificateInput } from "@/schemas";
+import { getStorageUrl, getErrorMessage } from "@/lib/utils";
 import { toast } from "@/lib/toast";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -38,13 +41,25 @@ export default function SertifikatPage() {
   const canDelete = hasPermission("certificates:delete");
 
   // Pagination & Filter States using custom usePagination hook
-  const { currentPage: page, perPage, setPaginationMeta, goToPage: setPage } = usePagination();
+  const { currentPage: page, perPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination();
+
+  const {
+    handleSubmit,
+    setValue,
+    reset,
+    formState: { errors },
+  } = useForm<GenerateCertificateInput>({
+    resolver: zodResolver(generateCertificateSchema),
+    defaultValues: {
+      placement_id: "",
+    },
+  });
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 300);
   const [status, setStatus] = useState("");
   
   // Modal State using custom useModalState hook
-  const { isOpen: isDetailOpen, selectedData: selectedCert, setSelectedData: setSelectedCert, openView: openCertModal, closeModal: closeCertModal } = useModalState<Certificate>();
+  const { selectedData: selectedCert, setSelectedData: setSelectedCert } = useModalState<Certificate>();
   const [isSignPending, setIsSignPending] = useState(false);
   const [isDeletePending, setIsDeletePending] = useState(false);
   const [isGenerateModalOpen, setIsGenerateModalOpen] = useState(false);
@@ -174,23 +189,17 @@ export default function SertifikatPage() {
     });
   };
 
-  const handleGenerateCertificate = async () => {
-    if (!generatePlacementId) return;
+  const handleGenerateCertificate = async (data: GenerateCertificateInput) => {
     setIsGeneratePending(true);
     try {
-      await certificateService.generateCertificate({ placement_id: Number(generatePlacementId) });
+      await certificateService.generateCertificate({ placement_id: Number(data.placement_id) });
       toast.success("Draf sertifikat berhasil di-generate.");
       setIsGenerateModalOpen(false);
       setGeneratePlacementId("");
+      reset({ placement_id: "" });
       fetchCertificates();
     } catch (err: unknown) {
-      const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };
-      const errMsg = axiosErr?.response?.data?.message || axiosErr?.message || "Gagal membuat draf.";
-      if (errMsg.includes("unique") || errMsg.includes("already exists") || errMsg.includes("duplicate")) {
-        toast.error("Sertifikat untuk siswa ini sudah pernah dibuat sebelumnya (meskipun telah dihapus). Silakan hubungi admin untuk membersihkan data lama.");
-      } else {
-        toast.error(errMsg);
-      }
+      toast.error(getErrorMessage(err));
     } finally { setIsGeneratePending(false); }
   };
 
@@ -219,7 +228,7 @@ export default function SertifikatPage() {
         size="lg"
         closeOnClickOutside={true}
       >
-        <div className="space-y-5 pb-2">
+        <form noValidate onSubmit={handleSubmit(handleGenerateCertificate)} className="space-y-5 pb-2">
           <p className="text-sm text-zinc-500">
             Pilih penempatan siswa untuk membuat draf sertifikat. Pastikan nilai telah lengkap.
           </p>
@@ -233,19 +242,21 @@ export default function SertifikatPage() {
               onChange={(val, opt) => {
                 setGeneratePlacementId(val);
                 setGeneratePlacementLabel(opt?.label || "");
+                setValue("placement_id", val || "");
               }}
               fetchOptions={fetchPlacementOptions}
+              error={errors.placement_id?.message}
             />
           </div>
 
           <div className="flex justify-end gap-3 pt-4 border-t border-zinc-100">
-            <Button variant="ghost" onClick={() => setIsGenerateModalOpen(false)}>
+            <Button type="button" variant="ghost" onClick={() => setIsGenerateModalOpen(false)}>
               Batal
             </Button>
             <PermissionGate canAccess={canCreate}>
               <Button
+                type="submit"
                 variant="solid"
-                onClick={handleGenerateCertificate}
                 disabled={!generatePlacementId || isGeneratePending}
                 isLoading={isGeneratePending}
               >
@@ -253,7 +264,7 @@ export default function SertifikatPage() {
               </Button>
             </PermissionGate>
           </div>
-        </div>
+        </form>
       </Modal>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-white border border-zinc-200 rounded-2xl p-4 shadow-xs">
@@ -307,6 +318,7 @@ export default function SertifikatPage() {
             per_page={pagination.per_page || perPage}
             dataCount={certificates.length}
             onPageChange={(p) => setPage(p)}
+            onPerPageChange={setPerPage}
             isLoading={isLoadingCerts}
           />
         </div>

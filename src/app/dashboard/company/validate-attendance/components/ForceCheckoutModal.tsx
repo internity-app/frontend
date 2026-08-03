@@ -1,21 +1,22 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { forceCheckoutSchema, ForceCheckoutInput } from "@/schemas";
 import { AlertTriangle, X } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Textarea from "@/components/ui/Textarea";
-
+import Input from "@/components/ui/Input";
 import { Attendance } from "@/types";
 
 interface ForceCheckoutModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (e: React.FormEvent) => void;
+  onSubmit: (data: ForceCheckoutInput) => void;
   selectedAttendance: Attendance | null;
   forceCheckoutTime: string;
-  setForceCheckoutTime: (val: string) => void;
   notes: string;
-  setNotes: (val: string) => void;
   isPending: boolean;
 }
 
@@ -25,15 +26,33 @@ export default function ForceCheckoutModal({
   onSubmit,
   selectedAttendance,
   forceCheckoutTime,
-  setForceCheckoutTime,
   notes,
-  setNotes,
-  isPending
+  isPending,
 }: ForceCheckoutModalProps) {
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm<ForceCheckoutInput>({
+    resolver: zodResolver(forceCheckoutSchema),
+    defaultValues: {
+      force_checkout_time: forceCheckoutTime,
+      notes: notes,
+    },
+  });
+
+  useEffect(() => {
+    if (isOpen) {
+      setValue("force_checkout_time", forceCheckoutTime);
+      setValue("notes", notes);
+    }
+  }, [isOpen, forceCheckoutTime, notes, setValue]);
+
   if (!isOpen || !selectedAttendance) return null;
 
   return (
-    <div 
+    <div
       onClick={(e) => e.target === e.currentTarget && onClose()}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/40 backdrop-blur-sm animate-in fade-in duration-150 cursor-pointer"
     >
@@ -52,21 +71,19 @@ export default function ForceCheckoutModal({
           </button>
         </div>
 
-        <form onSubmit={onSubmit}>
+        <form noValidate onSubmit={handleSubmit(onSubmit)}>
           <div className="p-6 space-y-4">
             <div className="bg-red-50/50 border border-red-200 rounded-lg p-3 text-red-800 text-sm">
               Siswa <strong>{selectedAttendance.internshipPlacement?.student?.user?.full_name}</strong> terdeteksi belum melakukan absen keluar kemarin.
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="force_checkout_time" className="text-sm font-semibold text-zinc-700 block">Jam Pulang Kemarin</label>
-              <input
+              <Input
+                label="Jam Pulang Kemarin *"
                 type="time"
                 id="force_checkout_time"
-                value={forceCheckoutTime}
-                onChange={(e) => setForceCheckoutTime(e.target.value)}
-                className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm md:text-base text-zinc-950 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900"
-                required
+                {...register("force_checkout_time")}
+                error={errors.force_checkout_time?.message}
               />
               <p className="text-sm text-zinc-400 leading-normal">
                 * Masukkan jam pulang riil siswa kemarin secara manual.
@@ -74,28 +91,23 @@ export default function ForceCheckoutModal({
             </div>
 
             <Textarea
-              label="Alasan / Catatan"
+              label="Alasan / Catatan *"
               id="force_notes"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
+              {...register("notes")}
+              error={errors.notes?.message}
               placeholder="Alasan pengisian paksa (misal: Siswa HP mati/lupa)..."
               rows={3}
-              required
             />
           </div>
 
           <div className="px-6 py-4 border-t border-zinc-100 bg-zinc-50 flex justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onClose}
-            >
+            <Button type="button" variant="outline" onClick={onClose}>
               Batal
             </Button>
             <Button
               type="submit"
               variant="solid"
-              className="bg-red-600 hover:bg-red-700 text-white border-red-600"
+              className="bg-red-600 hover:bg-red-700 text-white border-red-600 cursor-pointer"
               disabled={isPending}
               isLoading={isPending}
             >

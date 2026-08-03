@@ -339,7 +339,7 @@ export default function ValidateWeeklyPage() {
         />
       </div>
 
-            <WeeklyDetailModal
+      <WeeklyDetailModal
         isOpen={isDetailModalOpen}
         onClose={() => setIsDetailModalOpen(false)}
         selectedApproval={selectedApproval}

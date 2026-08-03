@@ -3,6 +3,9 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { Building2, Tag, Check, Save, X } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { mapCompanyCategorySchema, MapCompanyCategoryInput } from "@/schemas";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Button from "@/components/ui/Button";
@@ -23,14 +26,28 @@ export default function MapCompanyCategoryPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [selectedCompanyId, setSelectedCompanyId] = useState<string>("");
   const [selectedCompanyLabel, setSelectedCompanyLabel] = useState<string>("");
   const [allCompanies, setAllCompanies] = useState<Company[]>([]);
   const [allCategories, setAllCategories] = useState<Category[]>([]);
-  const [selectedCategoryIds, setSelectedCategoryIds] = useState<number[]>([]);
   const [isLoadingCategories, setIsLoadingCategories] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+
+  const {
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm<MapCompanyCategoryInput>({
+    resolver: zodResolver(mapCompanyCategorySchema),
+    defaultValues: {
+      company_id: "",
+      category_ids: [],
+    },
+  });
+
+  const selectedCompanyId = watch("company_id");
+  const selectedCategoryIds = watch("category_ids") || [];
 
   // Fetch all master categories
   useEffect(() => {
@@ -56,7 +73,7 @@ export default function MapCompanyCategoryPage() {
     };
   }, []);
 
-  // Fetch Companies for AsyncSelect (per_page: 10)
+  // Fetch Companies for AsyncSelect
   const fetchCompanyOptions = useCallback(async (searchQuery: string): Promise<AsyncSelectOption[]> => {
     try {
       const res = await companyService.getSchoolCompanies({ per_page: 10, search: searchQuery });
@@ -64,7 +81,6 @@ export default function MapCompanyCategoryPage() {
       const companies = Array.isArray(compResObj?.data) ? compResObj.data : (Array.isArray(res.data) ? res.data : []);
       const companyList = (companies as Company[]) || [];
 
-      // Keep loaded companies in state so we can check targetCompany.categories
       setAllCompanies((prev) => {
         const merged = [...prev];
         companyList.forEach((c) => {
@@ -87,7 +103,7 @@ export default function MapCompanyCategoryPage() {
   // When selectedCompanyId changes, sync the mapped category IDs
   useEffect(() => {
     if (!selectedCompanyId) {
-      setSelectedCategoryIds([]);
+      setValue("category_ids", []);
       return;
     }
 
@@ -95,36 +111,31 @@ export default function MapCompanyCategoryPage() {
     const targetCompany = allCompanies.find((c) => c.id === companyIdNum);
 
     if (targetCompany && targetCompany.categories) {
-      setSelectedCategoryIds(targetCompany.categories.map((cat) => cat.id));
+      setValue(
+        "category_ids",
+        targetCompany.categories.map((cat) => cat.id)
+      );
     } else {
       const mappedCatIds = allCategories
         .filter((cat) => (cat.companies || []).some((c) => c.id === companyIdNum))
         .map((cat) => cat.id);
-      setSelectedCategoryIds(mappedCatIds);
+      setValue("category_ids", mappedCatIds);
     }
-  }, [selectedCompanyId, allCompanies, allCategories]);
+  }, [selectedCompanyId, allCompanies, allCategories, setValue]);
 
   const handleToggleCategory = (catId: number) => {
-    setSelectedCategoryIds((prev) =>
-      prev.includes(catId) ? prev.filter((id) => id !== catId) : [...prev, catId]
-    );
+    const current = selectedCategoryIds;
+    const next = current.includes(catId) ? current.filter((id) => id !== catId) : [...current, catId];
+    setValue("category_ids", next);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!selectedCompanyId) {
-      setErrorMsg("Silakan pilih perusahaan mitra terlebih dahulu.");
-      toast.error("Silakan pilih perusahaan mitra terlebih dahulu.");
-      return;
-    }
-
+  const onSubmit = async (data: MapCompanyCategoryInput) => {
     try {
       setIsSubmitting(true);
       setErrorMsg("");
 
-      await categoryService.mapCompanyCategories(Number(selectedCompanyId), {
-        category_ids: selectedCategoryIds,
+      await categoryService.mapCompanyCategories(Number(data.company_id), {
+        category_ids: data.category_ids,
       });
 
       toast.success("Pemetaan kategori sektor ke perusahaan mitra berhasil disimpan!");
@@ -151,8 +162,7 @@ export default function MapCompanyCategoryPage() {
         />
 
         <div className="bg-white border border-border rounded-lg p-6 shadow-sm space-y-6">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* AsyncSelect Dropdown Pilih Perusahaan Mitra */}
+          <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-2 w-full">
               <label className="text-sm font-bold text-navy flex items-center gap-2">
                 <Building2 size={16} className="text-primary" />
@@ -163,19 +173,21 @@ export default function MapCompanyCategoryPage() {
                 value={selectedCompanyId}
                 initialLabel={selectedCompanyLabel}
                 onChange={(val, opt) => {
-                  setSelectedCompanyId(val);
+                  setValue("company_id", val);
                   setSelectedCompanyLabel(opt?.label || "");
                   setErrorMsg("");
                 }}
                 fetchOptions={fetchCompanyOptions}
                 disabled={isSubmitting}
               />
+              {errors.company_id && (
+                <p className="text-xs text-danger font-medium mt-1">{errors.company_id.message}</p>
+              )}
               <p className="text-xs text-text-muted">
                 Pencarian terbatas 10 perusahaan teratas per pencarian. Ketik kata kunci untuk mencari mitra industri.
               </p>
             </div>
 
-            {/* Checkbox Cards Grid Kategori Master */}
             <div className="space-y-3 pt-2 border-t border-border">
               <div className="flex items-center justify-between">
                 <label className="text-sm font-bold text-navy flex items-center gap-2">
@@ -185,7 +197,7 @@ export default function MapCompanyCategoryPage() {
                 {selectedCategoryIds.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => setSelectedCategoryIds([])}
+                    onClick={() => setValue("category_ids", [])}
                     className="text-xs font-semibold text-danger hover:underline"
                   >
                     Reset Pilihan
@@ -257,7 +269,6 @@ export default function MapCompanyCategoryPage() {
               </div>
             )}
 
-            {/* Actions */}
             <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
               <Button
                 type="button"

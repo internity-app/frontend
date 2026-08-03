@@ -1,9 +1,11 @@
 "use client";
 
-
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { loginSchema, LoginInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -15,6 +17,20 @@ export default function LoginPage() {
   const { login, isAuthenticated, isLoading: authLoading } = useAuth();
   const router = useRouter();
 
+  // React Hook Form + Zod Integration
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginInput>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      login: "",
+      password: "",
+      remember_me: false,
+    },
+  });
+
   // Auto-redirect jika sudah login
   useEffect(() => {
     if (!authLoading && isAuthenticated) {
@@ -22,11 +38,8 @@ export default function LoginPage() {
     }
   }, [authLoading, isAuthenticated, router]);
 
-  const [identifier, setIdentifier] = useState("");
-  const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
-  
+
   const [alertOpen, setAlertOpen] = useState(false);
   const [alertTitle, setAlertTitle] = useState("");
   const [alertMessage, setAlertMessage] = useState("");
@@ -63,41 +76,40 @@ export default function LoginPage() {
     setAlertOpen(true);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const onSubmit = async (data: LoginInput) => {
     setIsLoading(true);
 
     try {
-      await login(identifier, password, rememberMe);
+      await login(data.login, data.password, data.remember_me);
       sessionStorage.setItem("show_login_toast", "true");
-      
+
       const searchParams = new URLSearchParams(window.location.search);
       const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
       router.push(callbackUrl);
     } catch (err: any) {
       console.error("Login failed:", err);
-      
+
       if (err.message === "ROLE_RESTRICTED") {
         triggerAlert(
-          "Akses Ditolak", 
+          "Akses Ditolak",
           "Siswa dan Orang Tua hanya diperbolehkan masuk melalui Aplikasi Mobile."
         );
       } else if (err.response) {
         const status = err.response.status;
-        const data = err.response.data;
+        const respData = err.response.data;
 
-        if (status === 422 && data.errors?.login) {
+        if (status === 422 && respData.errors?.login) {
           triggerAlert(
-            "Gagal Masuk", 
+            "Gagal Masuk",
             "Email/username atau kata sandi yang Anda masukkan salah. Silakan periksa kembali."
           );
-        } else if (status === 403 && data.message) {
-          triggerAlert("Akun Tidak Aktif", data.message);
-        } else if (data.message) {
-          triggerAlert("Gagal Masuk", data.message);
+        } else if (status === 403 && respData.message) {
+          triggerAlert("Akun Tidak Aktif", respData.message);
+        } else if (respData.message) {
+          triggerAlert("Gagal Masuk", respData.message);
         } else {
           triggerAlert(
-            "Gagal Masuk", 
+            "Gagal Masuk",
             "Email/username atau kata sandi yang Anda masukkan salah. Silakan periksa kembali."
           );
         }
@@ -110,7 +122,6 @@ export default function LoginPage() {
 
   return (
     <div className="relative z-0 flex min-h-screen flex-col items-center justify-between bg-zinc-50 px-4 py-12 font-sans overflow-hidden">
-      
       <AlertModal
         isOpen={alertOpen}
         onClose={() => setAlertOpen(false)}
@@ -128,11 +139,11 @@ export default function LoginPage() {
         duration={2000}
       />
 
-      <div 
+      <div
         className="absolute inset-0 -z-30 opacity-[0.8]"
         style={{
           backgroundImage: "radial-gradient(#d4d4d8 1.5px, transparent 1.5px)",
-          backgroundSize: "24px 24px"
+          backgroundSize: "24px 24px",
         }}
       ></div>
 
@@ -156,7 +167,6 @@ export default function LoginPage() {
       </div>
 
       <div className="my-auto z-10 flex w-full max-w-5xl min-h-145 grid-cols-1 overflow-hidden rounded-lg border border-zinc-200/80 bg-white shadow-2xl md:grid md:grid-cols-2 justify-center">
-        
         <div className="relative hidden flex-col justify-between bg-zinc-900 p-16 text-white md:flex overflow-hidden">
           <div className="z-10 flex items-center gap-3">
             <img src="/InternityLogoWhiteBG.svg" alt="Logo" className="h-10 w-auto rounded-md" />
@@ -179,20 +189,17 @@ export default function LoginPage() {
 
         <div className="flex flex-col justify-center px-8 py-16 sm:px-16 md:py-20 bg-white">
           <div className="w-full max-w-sm mx-auto space-y-8">
-            
             <div>
               <h2 className="text-3xl font-bold text-zinc-900 tracking-tight">Selamat Datang</h2>
               <p className="text-sm text-zinc-500 mt-1.5">Masuk untuk melanjutkan ke portal PKL</p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-5">
-              
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
               <Input
                 label="Email atau Username"
                 type="text"
-                required
-                value={identifier}
-                onChange={(e) => setIdentifier(e.target.value)}
+                {...register("login")}
+                error={errors.login?.message}
                 placeholder="Masukkan email, username, atau NIP/NIS"
                 icon={<UserIcon size={16} />}
               />
@@ -200,9 +207,8 @@ export default function LoginPage() {
               <Input
                 label="Kata Sandi"
                 type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                {...register("password")}
+                error={errors.password?.message}
                 placeholder="Masukkan kata sandi Anda"
                 icon={<Lock size={16} />}
               />
@@ -212,8 +218,7 @@ export default function LoginPage() {
                   <input
                     id="remember-me"
                     type="checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
+                    {...register("remember_me")}
                     className="h-4 w-4 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900 cursor-pointer"
                   />
                   <label htmlFor="remember-me" className="ml-2 block text-xs text-zinc-600 cursor-pointer select-none">
@@ -233,7 +238,6 @@ export default function LoginPage() {
               >
                 {isLoading ? "Menghubungkan..." : "Masuk"}
               </Button>
-
             </form>
 
             <div className="text-center text-xs text-zinc-500 pt-2">
@@ -242,10 +246,8 @@ export default function LoginPage() {
                 Hubungi Hubin Sekolah
               </a>
             </div>
-
           </div>
         </div>
-
       </div>
 
       <span className="text-sm text-zinc-400 select-none mt-4 text-center">

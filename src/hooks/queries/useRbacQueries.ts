@@ -71,21 +71,12 @@ export function useRoleDetailQuery(id: number | string | null) {
     queryFn: async () => {
       if (!id) return null;
 
-      let roleData: RoleAdmin | null = null;
-      try {
-        const res = await userService.getRoleById(id);
-        roleData = (res.data?.data || res.data || null) as RoleAdmin | null;
-      } catch {
-        // Fallback to getRoles if getRoleById fail
-        const rolesRes = await userService.getRoles();
-        const rolesList = extractRolesAndMeta(rolesRes.data).data;
-        roleData = rolesList.find((r) => String(r.id) === String(id)) || null;
-      }
-
+      const res = await userService.getRoleById(id);
+      const roleData = (res.data?.data || res.data || null) as RoleAdmin | null;
       if (!roleData) return null;
 
       let perms = roleData.permissions || [];
-      if ((!perms || perms.length === 0) && userService.getRolePermissions) {
+      if (!perms || perms.length === 0) {
         try {
           const permRes = await userService.getRolePermissions(id);
           const permRaw = permRes.data?.data || permRes.data;

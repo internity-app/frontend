@@ -756,7 +756,7 @@ Berikut adalah daftar lengkap seluruh API Endpoint yang digunakan khusus untuk m
 #### A. Integrasi API Endpoints
 | HTTP Method | API Endpoint Path | Handler Service | Query Params / Payload Body | Validasi & Otorisasi | Fungsi Utama |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/v1/student/daily-reports` | `journalService.getDailyReports` | `?start_date={YYYY-MM-DD}&end_date={YYYY-MM-DD}&page={N}&per_page={N}&search={S}` | `validate-daily-reports:read` \| RoleType `company` | Memuat daftar jurnal harian siswa magang |
+| `GET` | `/v1/student/daily-reports` | `journalService.getJournalValidationList` | `?start_date={YYYY-MM-DD}&end_date={YYYY-MM-DD}&page={N}&per_page={N}&search={S}` | `validate-daily-reports:read` \| RoleType `company` | Memuat daftar jurnal harian siswa magang |
 | `POST` | `/v1/student/daily-reports/{id}/verify` | `journalService.validateDailyReport` | `{ report_status: 'Approved' \| 'Rejected', feedback?: string }` | report_status valid | Menyetujui/menolak jurnal harian & memberi umpan balik |
 
 #### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
@@ -775,7 +775,7 @@ Berikut adalah daftar lengkap seluruh API Endpoint yang digunakan khusus untuk m
 #### A. Integrasi API Endpoints
 | HTTP Method | API Endpoint Path | Handler Service | Query Params / Payload Body | Validasi & Otorisasi | Fungsi Utama |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/v1/student/weekly-approvals` | `journalService.getWeeklyApprovals` | `?page={N}&per_page={N}&class_id={C}&major_id={M}&company_status={CS}` | `weekly-approvals:read` \| RoleType `company` | Memuat daftar ringkasan laporan mingguan siswa |
+| `GET` | `/v1/student/weekly-approvals` | `journalService.getWeeklyValidationList` | `?page={N}&per_page={N}&class_id={C}&major_id={M}&company_status={CS}` | `weekly-approvals:read` \| RoleType `company` | Memuat daftar ringkasan laporan mingguan siswa |
 | `POST` | `/v1/student/weekly-approvals/{id}/sign` | `journalService.validateWeeklyApproval` | `{ company_status: 'Approved' \| 'Rejected', company_notes?: string }` | company_status valid | Menyetujui/menolak berkas laporan mingguan siswa |
 
 #### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
@@ -987,7 +987,6 @@ Berikut adalah daftar lengkap seluruh API Endpoint yang digunakan khusus untuk m
 2. **Chat Window & Websocket Echo**: Menggunakan `<ChatWindow>` dengan integrasi Laravel Echo WebSockets via `getEcho()` untuk menerima dan merender pesan balasan secara *real-time*.
 3. **Mode Monitoring Super Admin**: Jika dikunjungi oleh Super Admin (`isReadOnly`), antarmuka beralih ke Read-Only Mode untuk pengawasan komunikasi tanpa opsi mengirim pesan.
 
----
 
 ---
 

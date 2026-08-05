@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -19,6 +19,8 @@ import { academicService, userService } from "@/services";
 import { toast } from "@/lib/toast";
 import { Major, Role, User } from "@/types";
 import { GraduationCap, Save, X, PlusCircle, CheckCircle2, RefreshCw } from "lucide-react";
+import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useCreateClassMutation } from "@/hooks/mutations/useMajorClassMutations";
 
 interface Supervisor {
   id: number;
@@ -30,23 +32,26 @@ interface Supervisor {
 }
 
 export default function CreateClassPage() {
-  const { hasPermission, isLoading: authLoading } = useAuth();
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
   const [homeroomTeacherId, setHomeroomTeacherId] = useState("");
   const [homeroomTeacherLabel, setHomeroomTeacherLabel] = useState("");
 
-  const [isSaving, setIsSaving] = useState(false);
-  const isSavingRef = useRef(false);
-
   // Quick Assign Role Modal state
   const [isAssignRoleModalOpen, setIsAssignRoleModalOpen] = useState(false);
   const [selectedUserToAssign, setSelectedUserToAssign] = useState("");
   const [isAssigningRole, setIsAssigningRole] = useState(false);
   const [rolesList, setRolesList] = useState<Role[]>([]);
+  const [supervisors, setSupervisors] = useState<Supervisor[]>([]);
 
   const canCreate = hasPermission("classes:create");
+
+  const { data: majorsQueryResult, isLoading: isMajorsLoading } = useMajorsQuery({ per_page: 50 });
+  const createClassMutation = useCreateClassMutation();
+
+  const majors = majorsQueryResult?.data || [];
 
   const {
     register,
@@ -68,10 +73,6 @@ export default function CreateClassPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [majors, setMajors] = useState<Major[]>([]);
-  const [supervisors, setSupervisors] = useState<Supervisor[]>([]);
-  const [isMajorsLoading, setIsMajorsLoading] = useState(true);
-
   const fetchSupervisors = useCallback(async () => {
     try {
       const [supervisorsRes, usersRes] = await Promise.all([
@@ -90,29 +91,16 @@ export default function CreateClassPage() {
     }
   }, []);
 
-  const fetchMetadata = async () => {
-    try {
-      setIsMajorsLoading(true);
-      const [majorsRes, rolesRes] = await Promise.all([
-        academicService.getMajors({ per_page: 20 }),
-        userService.getRoles(),
-      ]);
-      setMajors(majorsRes.data?.data || []);
-
-      const rolesData = rolesRes.data?.data || rolesRes.data || [];
-      setRolesList(Array.isArray(rolesData) ? (rolesData as Role[]) : []);
-
-      await fetchSupervisors();
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setIsMajorsLoading(false);
-    }
-  };
-
   useEffect(() => {
-    if (!authLoading) fetchMetadata();
-  }, [authLoading]);
+    fetchSupervisors();
+    userService
+      .getRoles()
+      .then((res: { data?: { data?: Role[] } }) => {
+        const rolesData = res.data?.data || res.data || [];
+        setRolesList(Array.isArray(rolesData) ? (rolesData as Role[]) : []);
+      })
+      .catch((err) => console.error(err));
+  }, [fetchSupervisors]);
 
   const fetchTeacherOptions = useCallback(
     async (query: string) => {
@@ -149,28 +137,17 @@ export default function CreateClassPage() {
   );
 
   const onSubmit = async (data: ClassFormInput) => {
-    if (isSavingRef.current) return;
-    isSavingRef.current = true;
-    setIsSaving(true);
-
     try {
-      const payload: Record<string, unknown> = {
-        level: parseInt(data.level),
+      await createClassMutation.mutateAsync({
+        level: data.level,
         name: data.name.trim().toUpperCase(),
         major_id: parseInt(data.major_id),
         homeroom_teacher_id: homeroomTeacherId ? parseInt(homeroomTeacherId) : null,
-      };
+      });
 
-      await academicService.createClass(payload);
-
-      sessionStorage.setItem("alert_message_success", `Kelas ${data.level} ${data.name.trim().toUpperCase()} berhasil ditambahkan.`);
       router.push("/dashboard/majors-classes");
     } catch (err: unknown) {
-      isSavingRef.current = false;
-      setIsSaving(false);
-      console.error(err);
-      const axiosErr = err as { response?: { data?: { message?: string } } };
-      toast.error(axiosErr.response?.data?.message || "Gagal menyimpan data kelas.");
+      console.error("Gagal menyimpan kelas baru:", err);
     }
   };
 
@@ -239,7 +216,7 @@ export default function CreateClassPage() {
     return !roles.includes("Wali Kelas");
   });
 
-  if (authLoading || isMajorsLoading) {
+  if (isMajorsLoading) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
         <RefreshCw size={24} className="text-zinc-400 animate-spin" />
@@ -325,22 +302,25 @@ export default function CreateClassPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => router.push("/dashboard/majors-classes")}
-                disabled={isSaving}
+                disabled={createClassMutation.isPending}
                 className="flex items-center gap-1.5 cursor-pointer"
               >
                 <X size={14} />
                 Batal
               </Button>
-              <Button
-                type="submit"
-                variant="solid"
-                size="sm"
-                disabled={isSaving}
-                className="flex items-center gap-1.5 shadow-sm cursor-pointer"
-              >
-                <Save size={14} />
-                {isSaving ? "Menyimpan..." : "Simpan Kelas"}
-              </Button>
+              <PermissionGate canAccess={canCreate}>
+                <Button
+                  type="submit"
+                  variant="solid"
+                  size="sm"
+                  disabled={createClassMutation.isPending}
+                  isLoading={createClassMutation.isPending}
+                  className="flex items-center gap-1.5 shadow-sm cursor-pointer"
+                >
+                  <Save size={14} />
+                  Simpan Kelas
+                </Button>
+              </PermissionGate>
             </div>
           </form>
         </div>

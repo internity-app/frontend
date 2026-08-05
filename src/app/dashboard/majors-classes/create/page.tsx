@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, Save, PlusCircle, CheckCircle2 } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -16,10 +16,12 @@ import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import PermissionGate from "@/components/auth/PermissionGate";
 
+import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { academicService, userService } from "@/services";
 import { toast } from "@/lib/toast";
 import { Role, User } from "@/types";
+import { useCreateMajorMutation } from "@/hooks/mutations/useMajorClassMutations";
 
 interface Supervisor {
   id: number;
@@ -32,16 +34,20 @@ interface Supervisor {
 
 export default function CreateMajorPage() {
   const router = useRouter();
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
+
+  const canCreate = hasPermission("classes:create");
 
   useEffect(() => {
     setHeaderTitle("Tambah Jurusan Baru");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
+  const createMajorMutation = useCreateMajorMutation();
+
   const [headOfMajorId, setHeadOfMajorId] = useState("");
   const [headOfMajorLabel, setHeadOfMajorLabel] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Quick Assign Role Modal state
   const [isAssignRoleModalOpen, setIsAssignRoleModalOpen] = useState(false);
@@ -83,7 +89,6 @@ export default function CreateMajorPage() {
     }
   }, []);
 
-  // Fetch supervisors and roles on mount
   useEffect(() => {
     fetchSupervisors();
     userService
@@ -133,23 +138,16 @@ export default function CreateMajorPage() {
 
   const onSubmit = async (data: MajorFormInput) => {
     try {
-      setIsSubmitting(true);
-      const payload: Record<string, unknown> = {
+      await createMajorMutation.mutateAsync({
         code: data.code.trim().toUpperCase(),
         name: data.name.trim(),
-        description: data.description ? data.description.trim() : null,
+        description: data.description ? data.description.trim() : "",
         head_of_major_id: headOfMajorId ? parseInt(headOfMajorId) : null,
-      };
+      });
 
-      await academicService.createMajor(payload);
-      sessionStorage.setItem("alert_message_success", `Jurusan '${data.name.trim()}' berhasil ditambahkan.`);
       router.push("/dashboard/majors-classes");
     } catch (err: unknown) {
-      console.error(err);
-      const axiosErr = err as { response?: { data?: { message?: string } } };
-      toast.error(axiosErr.response?.data?.message || "Terjadi kesalahan saat menyimpan data.");
-    } finally {
-      setIsSubmitting(false);
+      console.error("Gagal menyimpan jurusan baru:", err);
     }
   };
 
@@ -219,7 +217,7 @@ export default function CreateMajorPage() {
   });
 
   return (
-    <PermissionGate permission="classes:create">
+    <PermissionGate canAccess={canCreate} redirectTo="/dashboard/majors-classes">
       <div className="space-y-6 w-full animate-in fade-in duration-200">
         <SubpageHeader
           title="Tambah Jurusan Baru"
@@ -281,13 +279,15 @@ export default function CreateMajorPage() {
             />
 
             <div className="flex justify-end gap-3 pt-4 border-t border-border">
-              <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/majors-classes")} disabled={isSubmitting}>
+              <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/majors-classes")} disabled={createMajorMutation.isPending}>
                 Batal
               </Button>
-              <Button type="submit" variant="solid" isLoading={isSubmitting} className="flex items-center gap-1.5">
-                <Save size={14} />
-                Simpan Jurusan
-              </Button>
+              <PermissionGate canAccess={canCreate}>
+                <Button type="submit" variant="solid" isLoading={createMajorMutation.isPending} className="flex items-center gap-1.5">
+                  <Save size={14} />
+                  Simpan Jurusan
+                </Button>
+              </PermissionGate>
             </div>
           </form>
         </div>

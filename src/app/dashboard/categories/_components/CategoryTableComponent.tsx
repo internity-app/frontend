@@ -6,6 +6,7 @@ import { Edit2, Trash2, Tag, BookOpen, Building2 } from "lucide-react";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
+import PermissionGate from "@/components/auth/PermissionGate";
 import { Category } from "@/types";
 
 interface CategoryTableComponentProps {
@@ -87,7 +88,7 @@ export default function CategoryTableComponent({
                   </TableCell>
                   <TableCell className="text-center">
                     <div className="flex items-center justify-center gap-1.5">
-                      {canEdit && (
+                      <PermissionGate canAccess={canEdit}>
                         <Link href={`/dashboard/categories/${cat.id}/edit`}>
                           <Button
                             variant="ghost"
@@ -97,8 +98,8 @@ export default function CategoryTableComponent({
                             <Edit2 size={15} className="text-blue" />
                           </Button>
                         </Link>
-                      )}
-                      {canDelete && (
+                      </PermissionGate>
+                      <PermissionGate canAccess={canDelete}>
                         <Button
                           variant="ghost"
                           size="icon-sm"
@@ -107,7 +108,7 @@ export default function CategoryTableComponent({
                         >
                           <Trash2 size={15} className="text-danger" />
                         </Button>
-                      )}
+                      </PermissionGate>
                     </div>
                   </TableCell>
                 </TableRow>

@@ -17,10 +17,14 @@ export const queryKeys = {
   periods: (params?: Record<string, unknown>) => ["internship-periods", params] as const,
   periodDetail: (id: number | string) => ["internship-periods", id] as const,
   majors: (params?: Record<string, unknown>) => ["majors", params] as const,
+  majorDetail: (id: number | string) => ["majors", id] as const,
   classes: (params?: Record<string, unknown>) => ["classes", params] as const,
+  classDetail: (id: number | string) => ["classes", id] as const,
+  supervisors: () => ["supervisors"] as const,
 
   // Categories & Companies
   categories: (params?: Record<string, unknown>) => ["categories", params] as const,
+  categoryDetail: (id: number | string) => ["categories", id] as const,
   companies: (params?: Record<string, unknown>) => ["companies", params] as const,
   companyProfile: () => ["company", "profile"] as const,
   branches: (params?: Record<string, unknown>) => ["company", "branches", params] as const,

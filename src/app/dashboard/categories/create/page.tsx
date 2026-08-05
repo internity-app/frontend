@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Tag } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -12,20 +12,23 @@ import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
+import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { categoryService } from "@/services";
+import { useCreateCategoryMutation } from "@/hooks/mutations/useCategoryMutations";
 
 export default function CreateCategoryPage() {
   const router = useRouter();
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
+
+  const canCreate = hasPermission("categories:create");
 
   useEffect(() => {
     setHeaderTitle("Tambah Master Kategori");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [formError, setFormError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const createCategoryMutation = useCreateCategoryMutation();
 
   const {
     register,
@@ -41,24 +44,18 @@ export default function CreateCategoryPage() {
 
   const onSubmit = async (data: CategoryFormInput) => {
     try {
-      setIsSubmitting(true);
-      setFormError(null);
-      await categoryService.createCategory({
+      await createCategoryMutation.mutateAsync({
         name: data.name.trim(),
         description: data.description ? data.description.trim() : undefined,
       });
       router.push("/dashboard/categories");
     } catch (err: unknown) {
       console.error("Gagal membuat kategori:", err);
-      const axiosErr = err as { response?: { data?: { message?: string } } };
-      setFormError(axiosErr.response?.data?.message || "Terjadi kesalahan saat menyimpan kategori.");
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
   return (
-    <PermissionGate permission="categories:create">
+    <PermissionGate canAccess={canCreate} redirectTo="/dashboard/categories">
       <div className="space-y-6 w-full animate-in fade-in duration-200">
         <SubpageHeader
           title="Tambah Master Kategori Sektor"
@@ -69,12 +66,6 @@ export default function CreateCategoryPage() {
 
         <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-            {formError && (
-              <div className="p-3.5 bg-[#FBEAEA] border border-danger/20 text-danger text-xs rounded-md font-semibold">
-                {formError}
-              </div>
-            )}
-
             <Input
               label="Nama Kategori Sektor *"
               {...register("name")}
@@ -90,12 +81,14 @@ export default function CreateCategoryPage() {
             />
 
             <div className="flex justify-end gap-3 pt-4 border-t border-border">
-              <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/categories")} disabled={isSubmitting}>
+              <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/categories")} disabled={createCategoryMutation.isPending}>
                 Batal
               </Button>
-              <Button type="submit" variant="solid" isLoading={isSubmitting}>
-                Simpan Kategori Baru
-              </Button>
+              <PermissionGate canAccess={canCreate}>
+                <Button type="submit" variant="solid" isLoading={createCategoryMutation.isPending}>
+                  Simpan Kategori Baru
+                </Button>
+              </PermissionGate>
             </div>
           </form>
         </div>

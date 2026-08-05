@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { Building2, Tag, Check, Save, X } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -12,14 +12,19 @@ import Button from "@/components/ui/Button";
 import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
 import PermissionGate from "@/components/auth/PermissionGate";
 
+import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { categoryService, companyService } from "@/services";
-import { Category, Company } from "@/types";
-import { toast } from "@/lib/toast";
+import { companyService } from "@/services";
+import { Company } from "@/types";
+import { useCategoriesQuery } from "@/hooks/queries/useCategoryQueries";
+import { useMapCompanyCategoriesMutation } from "@/hooks/mutations/useCategoryMutations";
 
 export default function MapCompanyCategoryPage() {
   const router = useRouter();
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
+
+  const canUpdate = hasPermission("categories:update");
 
   useEffect(() => {
     setHeaderTitle("Master Kategori > Pemetaan Perusahaan");
@@ -28,10 +33,11 @@ export default function MapCompanyCategoryPage() {
 
   const [selectedCompanyLabel, setSelectedCompanyLabel] = useState<string>("");
   const [allCompanies, setAllCompanies] = useState<Company[]>([]);
-  const [allCategories, setAllCategories] = useState<Category[]>([]);
-  const [isLoadingCategories, setIsLoadingCategories] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMsg, setErrorMsg] = useState("");
+
+  const { data: categoriesQueryResult, isLoading: isLoadingCategories } = useCategoriesQuery({ per_page: 100 });
+  const mapCompanyMutation = useMapCompanyCategoriesMutation();
+
+  const allCategories = categoriesQueryResult?.data || [];
 
   const {
     handleSubmit,
@@ -49,31 +55,6 @@ export default function MapCompanyCategoryPage() {
   const selectedCompanyId = watch("company_id");
   const selectedCategoryIds = watch("category_ids") || [];
 
-  // Fetch all master categories
-  useEffect(() => {
-    let isMounted = true;
-    const fetchCategories = async () => {
-      try {
-        setIsLoadingCategories(true);
-        const res = await categoryService.getCategories({ per_page: 100 });
-        if (!isMounted) return;
-        const data = res.data?.data || res.data || [];
-        setAllCategories(Array.isArray(data) ? data : []);
-      } catch (err) {
-        console.error("Gagal memuat daftar kategori:", err);
-        setErrorMsg("Gagal memuat data master kategori.");
-      } finally {
-        if (isMounted) setIsLoadingCategories(false);
-      }
-    };
-
-    fetchCategories();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  // Fetch Companies for AsyncSelect
   const fetchCompanyOptions = useCallback(async (searchQuery: string): Promise<AsyncSelectOption[]> => {
     try {
       const res = await companyService.getSchoolCompanies({ per_page: 10, search: searchQuery });
@@ -100,7 +81,6 @@ export default function MapCompanyCategoryPage() {
     }
   }, []);
 
-  // When selectedCompanyId changes, sync the mapped category IDs
   useEffect(() => {
     if (!selectedCompanyId) {
       setValue("category_ids", []);
@@ -131,28 +111,18 @@ export default function MapCompanyCategoryPage() {
 
   const onSubmit = async (data: MapCompanyCategoryInput) => {
     try {
-      setIsSubmitting(true);
-      setErrorMsg("");
-
-      await categoryService.mapCompanyCategories(Number(data.company_id), {
-        category_ids: data.category_ids,
+      await mapCompanyMutation.mutateAsync({
+        companyId: Number(data.company_id),
+        payload: { category_ids: data.category_ids },
       });
-
-      toast.success("Pemetaan kategori sektor ke perusahaan mitra berhasil disimpan!");
       router.push("/dashboard/categories");
     } catch (err: unknown) {
       console.error("Gagal menyimpan pemetaan perusahaan:", err);
-      const axiosErr = err as { response?: { data?: { message?: string } } };
-      const msg = axiosErr.response?.data?.message || "Gagal menyimpan pemetaan kategori perusahaan.";
-      setErrorMsg(msg);
-      toast.error(msg);
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
   return (
-    <PermissionGate permission="categories:update">
+    <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/categories">
       <div className="space-y-6 w-full animate-in fade-in duration-200">
         <SubpageHeader
           title="Pemetaan Kategori Keahlian ke Perusahaan Mitra"
@@ -175,10 +145,9 @@ export default function MapCompanyCategoryPage() {
                 onChange={(val, opt) => {
                   setValue("company_id", val);
                   setSelectedCompanyLabel(opt?.label || "");
-                  setErrorMsg("");
                 }}
                 fetchOptions={fetchCompanyOptions}
-                disabled={isSubmitting}
+                disabled={mapCompanyMutation.isPending}
               />
               {errors.company_id && (
                 <p className="text-xs text-danger font-medium mt-1">{errors.company_id.message}</p>
@@ -263,33 +232,29 @@ export default function MapCompanyCategoryPage() {
               )}
             </div>
 
-            {errorMsg && (
-              <div className="p-3.5 bg-[#FBEAEA] border border-danger/20 text-danger text-xs rounded-md font-semibold">
-                {errorMsg}
-              </div>
-            )}
-
             <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
               <Button
                 type="button"
                 variant="ghost"
                 onClick={() => router.push("/dashboard/categories")}
-                disabled={isSubmitting}
+                disabled={mapCompanyMutation.isPending}
                 className="gap-1.5"
               >
                 <X size={14} />
                 Batal
               </Button>
-              <Button
-                type="submit"
-                variant="solid"
-                isLoading={isSubmitting}
-                disabled={!selectedCompanyId || isSubmitting}
-                className="gap-1.5"
-              >
-                <Save size={14} />
-                Simpan Pemetaan Perusahaan
-              </Button>
+              <PermissionGate canAccess={canUpdate}>
+                <Button
+                  type="submit"
+                  variant="solid"
+                  isLoading={mapCompanyMutation.isPending}
+                  disabled={!selectedCompanyId || mapCompanyMutation.isPending}
+                  className="gap-1.5"
+                >
+                  <Save size={14} />
+                  Simpan Pemetaan Perusahaan
+                </Button>
+              </PermissionGate>
             </div>
           </form>
         </div>

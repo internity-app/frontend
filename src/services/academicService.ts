@@ -50,6 +50,10 @@ export const academicService = {
     return await api.get<{ data: Major[]; meta?: PaginatedMeta }>("/v1/school/majors", { params });
   },
 
+  getMajorById: async (id: number | string) => {
+    return await api.get<{ data: Major }>(`/v1/school/majors/${id}`);
+  },
+
   createMajor: async (data: Partial<Major>) => {
     return await api.post("/v1/school/majors", data);
   },

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { GitFork, Tag, Check, BookOpen, Save, X } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -12,14 +12,19 @@ import Button from "@/components/ui/Button";
 import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
 import PermissionGate from "@/components/auth/PermissionGate";
 
+import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { categoryService, academicService } from "@/services";
-import { Category, Major } from "@/types";
-import { toast } from "@/lib/toast";
+import { academicService } from "@/services";
+import { Major } from "@/types";
+import { useCategoriesQuery } from "@/hooks/queries/useCategoryQueries";
+import { useMapMajorCategoriesMutation } from "@/hooks/mutations/useCategoryMutations";
 
 export default function MapMajorCategoryPage() {
   const router = useRouter();
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
+
+  const canUpdate = hasPermission("categories:update");
 
   useEffect(() => {
     setHeaderTitle("Master Kategori > Pemetaan Jurusan");
@@ -27,10 +32,11 @@ export default function MapMajorCategoryPage() {
   }, [setHeaderTitle]);
 
   const [selectedMajorLabel, setSelectedMajorLabel] = useState<string>("");
-  const [allCategories, setAllCategories] = useState<Category[]>([]);
-  const [isLoadingCategories, setIsLoadingCategories] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMsg, setErrorMsg] = useState("");
+
+  const { data: categoriesQueryResult, isLoading: isLoadingCategories } = useCategoriesQuery({ per_page: 100 });
+  const mapMajorMutation = useMapMajorCategoriesMutation();
+
+  const allCategories = categoriesQueryResult?.data || [];
 
   const {
     handleSubmit,
@@ -48,31 +54,6 @@ export default function MapMajorCategoryPage() {
   const selectedMajorId = watch("major_id");
   const selectedCategoryIds = watch("category_ids") || [];
 
-  // Fetch all master categories
-  useEffect(() => {
-    let isMounted = true;
-    const fetchCategories = async () => {
-      try {
-        setIsLoadingCategories(true);
-        const res = await categoryService.getCategories({ per_page: 100 });
-        if (!isMounted) return;
-        const data = res.data?.data || res.data || [];
-        setAllCategories(Array.isArray(data) ? data : []);
-      } catch (err) {
-        console.error("Gagal memuat daftar kategori:", err);
-        setErrorMsg("Gagal memuat data master kategori.");
-      } finally {
-        if (isMounted) setIsLoadingCategories(false);
-      }
-    };
-
-    fetchCategories();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  // Fetch Majors for AsyncSelect
   const fetchMajorOptions = useCallback(async (searchQuery: string): Promise<AsyncSelectOption[]> => {
     try {
       const res = await academicService.getMajors({ per_page: 10, search: searchQuery });
@@ -89,7 +70,6 @@ export default function MapMajorCategoryPage() {
     }
   }, []);
 
-  // When selectedMajorId changes, sync the mapped category IDs
   useEffect(() => {
     if (!selectedMajorId) {
       setValue("category_ids", []);
@@ -112,28 +92,18 @@ export default function MapMajorCategoryPage() {
 
   const onSubmit = async (data: MapMajorCategoryInput) => {
     try {
-      setIsSubmitting(true);
-      setErrorMsg("");
-
-      await categoryService.mapMajorCategories(Number(data.major_id), {
-        category_ids: data.category_ids,
+      await mapMajorMutation.mutateAsync({
+        majorId: Number(data.major_id),
+        payload: { category_ids: data.category_ids },
       });
-
-      toast.success("Pemetaan kategori sektor ke jurusan berhasil disimpan!");
       router.push("/dashboard/categories");
     } catch (err: unknown) {
       console.error("Gagal menyimpan pemetaan jurusan:", err);
-      const axiosErr = err as { response?: { data?: { message?: string } } };
-      const msg = axiosErr.response?.data?.message || "Gagal menyimpan pemetaan kategori jurusan.";
-      setErrorMsg(msg);
-      toast.error(msg);
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
   return (
-    <PermissionGate permission="categories:update">
+    <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/categories">
       <div className="space-y-6 w-full animate-in fade-in duration-200">
         <SubpageHeader
           title="Pemetaan Kategori Keahlian ke Jurusan Sekolah"
@@ -156,10 +126,9 @@ export default function MapMajorCategoryPage() {
                 onChange={(val, opt) => {
                   setValue("major_id", val);
                   setSelectedMajorLabel(opt?.label || "");
-                  setErrorMsg("");
                 }}
                 fetchOptions={fetchMajorOptions}
-                disabled={isSubmitting}
+                disabled={mapMajorMutation.isPending}
               />
               {errors.major_id && (
                 <p className="text-xs text-danger font-medium mt-1">{errors.major_id.message}</p>
@@ -244,33 +213,29 @@ export default function MapMajorCategoryPage() {
               )}
             </div>
 
-            {errorMsg && (
-              <div className="p-3.5 bg-[#FBEAEA] border border-danger/20 text-danger text-xs rounded-md font-semibold">
-                {errorMsg}
-              </div>
-            )}
-
             <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
               <Button
                 type="button"
                 variant="ghost"
                 onClick={() => router.push("/dashboard/categories")}
-                disabled={isSubmitting}
+                disabled={mapMajorMutation.isPending}
                 className="gap-1.5"
               >
                 <X size={14} />
                 Batal
               </Button>
-              <Button
-                type="submit"
-                variant="solid"
-                isLoading={isSubmitting}
-                disabled={!selectedMajorId || isSubmitting}
-                className="gap-1.5"
-              >
-                <Save size={14} />
-                Simpan Pemetaan Jurusan
-              </Button>
+              <PermissionGate canAccess={canUpdate}>
+                <Button
+                  type="submit"
+                  variant="solid"
+                  isLoading={mapMajorMutation.isPending}
+                  disabled={!selectedMajorId || mapMajorMutation.isPending}
+                  className="gap-1.5"
+                >
+                  <Save size={14} />
+                  Simpan Pemetaan Jurusan
+                </Button>
+              </PermissionGate>
             </div>
           </form>
         </div>

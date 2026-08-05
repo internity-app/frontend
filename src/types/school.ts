@@ -36,7 +36,7 @@ export interface ClassModel {
   name: string;
   major_id?: number;
   major?: Major;
-  level?: string;
+  level?: string | number;
   homeroom_teacher_id?: number | null;
   homeroom_teacher?: User | Record<string, unknown> | null;
 }

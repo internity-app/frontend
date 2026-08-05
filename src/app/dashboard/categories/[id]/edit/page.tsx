@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { Tag } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -12,23 +12,27 @@ import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
+import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { categoryService } from "@/services";
+import { useCategoryDetailQuery } from "@/hooks/queries/useCategoryQueries";
+import { useUpdateCategoryMutation } from "@/hooks/mutations/useCategoryMutations";
 
 export default function EditCategoryPage() {
   const router = useRouter();
   const params = useParams();
   const categoryId = Number(params.id);
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
+
+  const canUpdate = hasPermission("categories:update");
 
   useEffect(() => {
     setHeaderTitle("Ubah Master Kategori");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [formError, setFormError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { data: categoryData, isLoading } = useCategoryDetailQuery(categoryId);
+  const updateCategoryMutation = useUpdateCategoryMutation();
 
   const {
     register,
@@ -44,47 +48,24 @@ export default function EditCategoryPage() {
   });
 
   useEffect(() => {
-    if (!categoryId) return;
-    let isMounted = true;
-
-    const fetchCategory = async () => {
-      try {
-        setIsLoading(true);
-        const res = await categoryService.getCategoryById(categoryId);
-        if (!isMounted) return;
-        const cat = res.data?.data || res.data;
-        if (cat) {
-          setValue("name", cat.name || "");
-          setValue("description", cat.description || "");
-        }
-      } catch (err) {
-        console.error("Gagal memuat detail kategori:", err);
-      } finally {
-        if (isMounted) setIsLoading(false);
-      }
-    };
-
-    fetchCategory();
-    return () => {
-      isMounted = false;
-    };
-  }, [categoryId, setValue]);
+    if (categoryData) {
+      setValue("name", categoryData.name || "");
+      setValue("description", categoryData.description || "");
+    }
+  }, [categoryData, setValue]);
 
   const onSubmit = async (data: CategoryFormInput) => {
     try {
-      setIsSubmitting(true);
-      setFormError(null);
-      await categoryService.updateCategory(categoryId, {
-        name: data.name.trim(),
-        description: data.description ? data.description.trim() : undefined,
+      await updateCategoryMutation.mutateAsync({
+        id: categoryId,
+        payload: {
+          name: data.name.trim(),
+          description: data.description ? data.description.trim() : undefined,
+        },
       });
       router.push("/dashboard/categories");
     } catch (err: unknown) {
       console.error("Gagal memperbarui kategori:", err);
-      const axiosErr = err as { response?: { data?: { message?: string } } };
-      setFormError(axiosErr.response?.data?.message || "Terjadi kesalahan saat memperbarui kategori.");
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -98,7 +79,7 @@ export default function EditCategoryPage() {
   }
 
   return (
-    <PermissionGate permission="categories:update">
+    <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/categories">
       <div className="space-y-6 w-full animate-in fade-in duration-200">
         <SubpageHeader
           title="Edit Master Kategori Sektor"
@@ -109,12 +90,6 @@ export default function EditCategoryPage() {
 
         <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-            {formError && (
-              <div className="p-3.5 bg-[#FBEAEA] border border-danger/20 text-danger text-xs rounded-md font-semibold">
-                {formError}
-              </div>
-            )}
-
             <Input
               label="Nama Kategori Sektor *"
               {...register("name")}
@@ -130,12 +105,14 @@ export default function EditCategoryPage() {
             />
 
             <div className="flex justify-end gap-3 pt-4 border-t border-border">
-              <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/categories")} disabled={isSubmitting}>
+              <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/categories")} disabled={updateCategoryMutation.isPending}>
                 Batal
               </Button>
-              <Button type="submit" variant="solid" isLoading={isSubmitting}>
-                Perbarui Kategori
-              </Button>
+              <PermissionGate canAccess={canUpdate}>
+                <Button type="submit" variant="solid" isLoading={updateCategoryMutation.isPending}>
+                  Perbarui Kategori
+                </Button>
+              </PermissionGate>
             </div>
           </form>
         </div>

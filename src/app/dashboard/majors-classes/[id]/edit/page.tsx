@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { BookOpen, Save, PlusCircle, CheckCircle2 } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -16,10 +16,13 @@ import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import PermissionGate from "@/components/auth/PermissionGate";
 
+import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { academicService, userService } from "@/services";
 import { toast } from "@/lib/toast";
-import { Role, Major, User } from "@/types";
+import { Role, User } from "@/types";
+import { useMajorDetailQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useUpdateMajorMutation } from "@/hooks/mutations/useMajorClassMutations";
 
 interface Supervisor {
   id: number;
@@ -34,17 +37,21 @@ export default function EditMajorPage() {
   const router = useRouter();
   const params = useParams();
   const majorId = Number(params.id);
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
+
+  const canUpdate = hasPermission("classes:update");
 
   useEffect(() => {
     setHeaderTitle("Ubah Jurusan");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
+  const { data: majorData, isLoading: isMajorLoading } = useMajorDetailQuery(majorId);
+  const updateMajorMutation = useUpdateMajorMutation();
+
   const [headOfMajorId, setHeadOfMajorId] = useState("");
   const [headOfMajorLabel, setHeadOfMajorLabel] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Quick Assign Role Modal state
   const [isAssignRoleModalOpen, setIsAssignRoleModalOpen] = useState(false);
@@ -87,51 +94,30 @@ export default function EditMajorPage() {
   }, []);
 
   useEffect(() => {
-    if (!majorId) return;
-    let isMounted = true;
-
-    const fetchData = async () => {
-      try {
-        setIsLoading(true);
-
-        const [majorsRes, rolesRes] = await Promise.all([
-          academicService.getMajors({ per_page: 20 }),
-          userService.getRoles(),
-        ]);
-
-        if (!isMounted) return;
-
-        const rolesData = rolesRes.data?.data || rolesRes.data || [];
+    fetchSupervisors();
+    userService
+      .getRoles()
+      .then((res: { data?: { data?: Role[] } }) => {
+        const rolesData = res.data?.data || res.data || [];
         setRolesList(Array.isArray(rolesData) ? (rolesData as Role[]) : []);
+      })
+      .catch((err) => console.error(err));
+  }, [fetchSupervisors]);
 
-        await fetchSupervisors();
+  useEffect(() => {
+    if (majorData) {
+      setValue("code", majorData.code ?? "");
+      setValue("name", majorData.name ?? "");
+      setValue("description", majorData.description ?? "");
+      const headId = majorData.head_of_major_id;
+      const headIdStr = headId ? String(headId) : "";
+      setHeadOfMajorId(headIdStr);
+      setValue("head_of_major_id", headIdStr);
 
-        const allMajors = majorsRes.data?.data || [];
-        const found = (allMajors as Major[]).find((m) => m.id === majorId);
-
-        if (found) {
-          setValue("code", found.code ?? "");
-          setValue("name", found.name ?? "");
-          setValue("description", found.description ?? "");
-          const headId = found.head_of_major_id ? String(found.head_of_major_id) : "";
-          setHeadOfMajorId(headId);
-          setValue("head_of_major_id", headId);
-
-          const headOfMajor = (found as unknown as Record<string, unknown>).head_of_major as Record<string, unknown> | undefined;
-          setHeadOfMajorLabel(headOfMajor ? (headOfMajor.full_name as string) || "" : "");
-        }
-      } catch (err) {
-        console.error("Gagal memuat data jurusan:", err);
-      } finally {
-        if (isMounted) setIsLoading(false);
-      }
-    };
-
-    fetchData();
-    return () => {
-      isMounted = false;
-    };
-  }, [majorId, fetchSupervisors, setValue]);
+      const headOfMajorObj = (majorData as unknown as Record<string, unknown>).head_of_major as Record<string, unknown> | undefined;
+      setHeadOfMajorLabel(headOfMajorObj ? (headOfMajorObj.full_name as string) || "" : "");
+    }
+  }, [majorData, setValue]);
 
   const fetchKaprogOptions = useCallback(
     async (query: string) => {
@@ -171,23 +157,19 @@ export default function EditMajorPage() {
 
   const onSubmit = async (data: MajorFormInput) => {
     try {
-      setIsSubmitting(true);
-      const payload: Record<string, unknown> = {
-        code: data.code.trim().toUpperCase(),
-        name: data.name.trim(),
-        description: data.description ? data.description.trim() : null,
-        head_of_major_id: headOfMajorId ? parseInt(headOfMajorId) : null,
-      };
+      await updateMajorMutation.mutateAsync({
+        id: majorId,
+        payload: {
+          code: data.code.trim().toUpperCase(),
+          name: data.name.trim(),
+          description: data.description ? data.description.trim() : "",
+          head_of_major_id: headOfMajorId ? parseInt(headOfMajorId) : null,
+        },
+      });
 
-      await academicService.updateMajor(majorId, payload);
-      sessionStorage.setItem("alert_message_success", `Jurusan '${data.name.trim()}' berhasil diperbarui.`);
       router.push("/dashboard/majors-classes");
     } catch (err: unknown) {
-      console.error(err);
-      const axiosErr = err as { response?: { data?: { message?: string } } };
-      toast.error(axiosErr.response?.data?.message || "Terjadi kesalahan saat menyimpan data.");
-    } finally {
-      setIsSubmitting(false);
+      console.error("Gagal memperbarui jurusan:", err);
     }
   };
 
@@ -256,17 +238,17 @@ export default function EditMajorPage() {
     return !roles.includes("Kaprog") && !roles.includes("Kaprog/Kaprodi");
   });
 
-  if (isLoading) {
+  if (isMajorLoading) {
     return (
-      <div className="p-12 text-center text-text-muted">
-        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent"></div>
+      <div className="p-12 text-center text-zinc-400">
+        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-zinc-900 border-t-transparent"></div>
         <p className="mt-2 text-xs font-semibold">Memuat data jurusan...</p>
       </div>
     );
   }
 
   return (
-    <PermissionGate permission="classes:update">
+    <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/majors-classes">
       <div className="space-y-6 w-full animate-in fade-in duration-200">
         <SubpageHeader
           title="Edit Jurusan"
@@ -328,13 +310,15 @@ export default function EditMajorPage() {
             />
 
             <div className="flex justify-end gap-3 pt-4 border-t border-border">
-              <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/majors-classes")} disabled={isSubmitting}>
+              <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/majors-classes")} disabled={updateMajorMutation.isPending}>
                 Batal
               </Button>
-              <Button type="submit" variant="solid" isLoading={isSubmitting} className="flex items-center gap-1.5">
-                <Save size={14} />
-                Simpan Perubahan
-              </Button>
+              <PermissionGate canAccess={canUpdate}>
+                <Button type="submit" variant="solid" isLoading={updateMajorMutation.isPending} className="flex items-center gap-1.5">
+                  <Save size={14} />
+                  Simpan Perubahan
+                </Button>
+              </PermissionGate>
             </div>
           </form>
         </div>

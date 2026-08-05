@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -17,8 +17,10 @@ import Modal from "@/components/ui/Modal";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { academicService, userService } from "@/services";
 import { toast } from "@/lib/toast";
-import { ClassModel, Major, Role, User } from "@/types";
+import { Major, Role, User } from "@/types";
 import { GraduationCap, Save, X, RefreshCw, PlusCircle, CheckCircle2 } from "lucide-react";
+import { useClassDetailQuery, useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useUpdateClassMutation } from "@/hooks/mutations/useMajorClassMutations";
 
 interface Supervisor {
   id: number;
@@ -30,7 +32,7 @@ interface Supervisor {
 }
 
 export default function EditClassPage() {
-  const { hasPermission, isLoading: authLoading } = useAuth();
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const params = useParams();
@@ -40,9 +42,6 @@ export default function EditClassPage() {
   const [homeroomTeacherId, setHomeroomTeacherId] = useState("");
   const [homeroomTeacherLabel, setHomeroomTeacherLabel] = useState("");
 
-  const [isSaving, setIsSaving] = useState(false);
-  const isSavingRef = useRef(false);
-
   // Quick Assign Role Modal state
   const [isAssignRoleModalOpen, setIsAssignRoleModalOpen] = useState(false);
   const [selectedUserToAssign, setSelectedUserToAssign] = useState("");
@@ -50,6 +49,12 @@ export default function EditClassPage() {
   const [rolesList, setRolesList] = useState<Role[]>([]);
 
   const canUpdate = hasPermission("classes:update");
+
+  const { data: targetClass, isLoading: isClassLoading } = useClassDetailQuery(classId);
+  const { data: majorsQueryResult } = useMajorsQuery({ per_page: 50 });
+  const updateClassMutation = useUpdateClassMutation();
+
+  const majors = majorsQueryResult?.data || [];
 
   const {
     register,
@@ -71,12 +76,7 @@ export default function EditClassPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle, classId]);
 
-  const [majors, setMajors] = useState<Major[]>([]);
   const [supervisors, setSupervisors] = useState<Supervisor[]>([]);
-  const [targetClass, setTargetClass] = useState<ClassModel | null>(null);
-
-  const [isMajorsLoading, setIsMajorsLoading] = useState(true);
-  const [isClassLoading, setIsClassLoading] = useState(true);
 
   const fetchSupervisors = useCallback(async () => {
     try {
@@ -96,52 +96,31 @@ export default function EditClassPage() {
     }
   }, []);
 
-  const fetchMetadataAndClass = async () => {
-    try {
-      setIsMajorsLoading(true);
-      setIsClassLoading(true);
-
-      const [classRes, majorsRes, rolesRes] = await Promise.all([
-        academicService.getClassById(classId),
-        academicService.getMajors({ per_page: 20 }),
-        userService.getRoles(),
-      ]);
-
-      setMajors(majorsRes.data?.data || []);
-
-      const rolesData = rolesRes.data?.data || rolesRes.data || [];
-      setRolesList(Array.isArray(rolesData) ? (rolesData as Role[]) : []);
-
-      await fetchSupervisors();
-
-      const fetchedClass = classRes.data?.data || classRes.data || null;
-      setTargetClass(fetchedClass as ClassModel | null);
-
-      if (fetchedClass) {
-        const c = fetchedClass as ClassModel;
-        setValue("level", String(c.level ?? ""));
-        setValue("name", c.name ?? "");
-        const mId = c.major?.id ? String(c.major.id) : (c as unknown as Record<string, unknown>).major_id ? String((c as unknown as Record<string, unknown>).major_id) : "";
-        setValue("major_id", mId);
-        const cRec = c as unknown as Record<string, unknown>;
-        const teacherObj = cRec.homeroom_teacher as Record<string, unknown> | null | undefined;
-        const teacherVal = teacherObj?.id ? String(teacherObj.id) : cRec.homeroom_teacher_id ? String(cRec.homeroom_teacher_id) : "";
-        setHomeroomTeacherId(teacherVal);
-        setValue("homeroom_teacher_id", teacherVal);
-        setHomeroomTeacherLabel((teacherObj?.full_name as string) || "");
-      }
-    } catch (err) {
-      console.error(err);
-      toast.error("Gagal memuat data kelas.");
-    } finally {
-      setIsMajorsLoading(false);
-      setIsClassLoading(false);
-    }
-  };
+  useEffect(() => {
+    fetchSupervisors();
+    userService
+      .getRoles()
+      .then((res: { data?: { data?: Role[] } }) => {
+        const rolesData = res.data?.data || res.data || [];
+        setRolesList(Array.isArray(rolesData) ? (rolesData as Role[]) : []);
+      })
+      .catch((err) => console.error(err));
+  }, [fetchSupervisors]);
 
   useEffect(() => {
-    if (!authLoading && classId) fetchMetadataAndClass();
-  }, [authLoading, classId]);
+    if (targetClass) {
+      setValue("level", String(targetClass.level ?? ""));
+      setValue("name", targetClass.name ?? "");
+      const mId = targetClass.major?.id ? String(targetClass.major.id) : (targetClass as unknown as Record<string, unknown>).major_id ? String((targetClass as unknown as Record<string, unknown>).major_id) : "";
+      setValue("major_id", mId);
+      const cRec = targetClass as unknown as Record<string, unknown>;
+      const teacherObj = cRec.homeroom_teacher as Record<string, unknown> | null | undefined;
+      const teacherVal = teacherObj?.id ? String(teacherObj.id) : cRec.homeroom_teacher_id ? String(cRec.homeroom_teacher_id) : "";
+      setHomeroomTeacherId(teacherVal);
+      setValue("homeroom_teacher_id", teacherVal);
+      setHomeroomTeacherLabel((teacherObj?.full_name as string) || "");
+    }
+  }, [targetClass, setValue]);
 
   const fetchTeacherOptions = useCallback(
     async (query: string) => {
@@ -178,28 +157,20 @@ export default function EditClassPage() {
   );
 
   const onSubmit = async (data: ClassFormInput) => {
-    if (isSavingRef.current) return;
-    isSavingRef.current = true;
-    setIsSaving(true);
-
     try {
-      const payload: Record<string, unknown> = {
-        level: parseInt(data.level),
-        name: data.name.trim().toUpperCase(),
-        major_id: parseInt(data.major_id),
-        homeroom_teacher_id: homeroomTeacherId ? parseInt(homeroomTeacherId) : null,
-      };
+      await updateClassMutation.mutateAsync({
+        id: classId,
+        payload: {
+          level: data.level,
+          name: data.name.trim().toUpperCase(),
+          major_id: parseInt(data.major_id),
+          homeroom_teacher_id: homeroomTeacherId ? parseInt(homeroomTeacherId) : null,
+        },
+      });
 
-      await academicService.updateClass(classId, payload);
-
-      sessionStorage.setItem("alert_message_success", "Data kelas berhasil diperbarui.");
       router.push("/dashboard/majors-classes");
     } catch (err: unknown) {
-      isSavingRef.current = false;
-      setIsSaving(false);
-      console.error(err);
-      const axiosErr = err as { response?: { data?: { message?: string } } };
-      toast.error(axiosErr.response?.data?.message || "Gagal mengakhiri suntingan kelas.");
+      console.error("Gagal memperbarui kelas:", err);
     }
   };
 
@@ -268,7 +239,7 @@ export default function EditClassPage() {
     return !roles.includes("Wali Kelas");
   });
 
-  if (authLoading || isMajorsLoading || isClassLoading) {
+  if (isClassLoading) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
         <RefreshCw size={24} className="text-zinc-400 animate-spin" />
@@ -279,7 +250,7 @@ export default function EditClassPage() {
   if (!targetClass) {
     return (
       <div className="flex flex-col items-center justify-center h-[50vh] gap-4">
-        <p className="text-zinc-500">Kelas tidak ditemukan atau telah dihapus.</p>
+        <p className="text-zinc-500 font-semibold">Kelas tidak ditemukan atau telah dihapus.</p>
         <Button variant="outline" onClick={() => router.push("/dashboard/majors-classes")}>
           Kembali ke Daftar Kelas
         </Button>
@@ -288,7 +259,7 @@ export default function EditClassPage() {
   }
 
   return (
-    <PermissionGate canAccess={canUpdate}>
+    <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/majors-classes">
       <div className="space-y-6 w-full animate-in fade-in duration-200">
         <SubpageHeader
           title={`Sunting Kelas #${classId}`}
@@ -365,22 +336,25 @@ export default function EditClassPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => router.push("/dashboard/majors-classes")}
-                disabled={isSaving}
+                disabled={updateClassMutation.isPending}
                 className="flex items-center gap-1.5 cursor-pointer"
               >
                 <X size={14} />
                 Batal
               </Button>
-              <Button
-                type="submit"
-                variant="solid"
-                size="sm"
-                disabled={isSaving}
-                className="flex items-center gap-1.5 shadow-sm cursor-pointer"
-              >
-                <Save size={14} />
-                {isSaving ? "Menyimpan..." : "Simpan Perubahan"}
-              </Button>
+              <PermissionGate canAccess={canUpdate}>
+                <Button
+                  type="submit"
+                  variant="solid"
+                  size="sm"
+                  disabled={updateClassMutation.isPending}
+                  isLoading={updateClassMutation.isPending}
+                  className="flex items-center gap-1.5 shadow-sm cursor-pointer"
+                >
+                  <Save size={14} />
+                  Simpan Perubahan
+                </Button>
+              </PermissionGate>
             </div>
           </form>
         </div>

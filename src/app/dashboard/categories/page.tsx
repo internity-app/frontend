@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { Tag, Plus, GitFork, Building2, BookOpen } from "lucide-react";
 
@@ -15,14 +15,16 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { usePagination, useDebounce, useAlertModal } from "@/hooks";
-import { categoryService, academicService, companyService } from "@/services";
-import { Category } from "@/types";
+import { Category, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 import CategoryTableComponent from "./_components/CategoryTableComponent";
+import { useCategoriesQuery } from "@/hooks/queries/useCategoryQueries";
+import { useDeleteCategoryMutation } from "@/hooks/mutations/useCategoryMutations";
+import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
 
 export default function CategoryManagementPage() {
-  const { hasPermission, isLoading: authLoading } = useAuth();
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
 
   useEffect(() => {
@@ -30,14 +32,9 @@ export default function CategoryManagementPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [totalMajors, setTotalMajors] = useState<number>(0);
-  const [totalCompanies, setTotalCompanies] = useState<number>(0);
-  const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearch = useDebounce(searchQuery, 300);
 
-  // Pagination hook
   const {
     currentPage,
     perPage,
@@ -50,75 +47,30 @@ export default function CategoryManagementPage() {
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [categoryToDelete, setCategoryToDelete] = useState<Category | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
 
-  // Fetch Categories list
-  const fetchCategories = useCallback(async () => {
-    if (authLoading) return;
-    try {
-      setIsLoading(true);
-      const params: Record<string, any> = {
-        page: currentPage,
-        per_page: perPage,
-      };
-      if (debouncedSearch) params.search = debouncedSearch;
+  const canRead = hasPermission("categories:read");
+  const canCreate = hasPermission("categories:create");
 
-      const res = await categoryService.getCategories(params);
-      const data = res.data?.data || res.data || [];
-      const responseMeta = res.data?.meta;
+  const queryParams = useMemo(() => {
+    const p: QueryParams = { page: currentPage, per_page: perPage };
+    if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
+    return p;
+  }, [currentPage, perPage, debouncedSearch]);
 
-      const categoryList = Array.isArray(data) ? data : [];
-      setCategories(categoryList);
-      const meta = responseMeta || {
-        current_page: currentPage,
-        last_page: 1,
-        total: categoryList.length,
-        per_page: perPage,
-      };
-      setPaginationMeta(meta);
-    } catch (err) {
-      console.error("Gagal memuat data kategori:", err);
-    } finally {
-      setIsLoading(false);
+  const { data: categoriesQueryResult, isLoading } = useCategoriesQuery(queryParams);
+  const { data: majorsQueryResult } = useMajorsQuery();
+  const deleteCategoryMutation = useDeleteCategoryMutation();
+
+  const categories = categoriesQueryResult?.data || [];
+  const totalMajors = majorsQueryResult?.meta?.total || majorsQueryResult?.data?.length || 0;
+
+  useEffect(() => {
+    if (categoriesQueryResult?.meta) {
+      setPaginationMeta(categoriesQueryResult.meta);
     }
-  }, [authLoading, currentPage, perPage, debouncedSearch, setPaginationMeta]);
+  }, [categoriesQueryResult, setPaginationMeta]);
 
-  useEffect(() => {
-    fetchCategories();
-  }, [fetchCategories]);
-
-  // Fetch total Majors & Companies for StatCards
-  useEffect(() => {
-    if (authLoading) return;
-    let isMounted = true;
-    const fetchTotals = async () => {
-      try {
-        const [majorsRes, companiesRes] = await Promise.all([
-          academicService.getMajors(),
-          companyService.getSchoolCompanies(),
-        ]);
-        if (!isMounted) return;
-
-        const mMeta = majorsRes.data?.meta;
-        const mData = majorsRes.data?.data || majorsRes.data;
-        setTotalMajors(mMeta?.total || (Array.isArray(mData) ? mData.length : 0));
-
-        const cObj = companiesRes.data as Record<string, unknown>;
-        const cMeta = cObj?.meta as { total?: number } | undefined;
-        const cData = Array.isArray(cObj?.data) ? cObj.data : (Array.isArray(companiesRes.data) ? companiesRes.data : []);
-        setTotalCompanies(cMeta?.total || (Array.isArray(cData) ? cData.length : 0));
-      } catch (err) {
-        console.error("Gagal memuat total statistik jurusan & perusahaan:", err);
-      }
-    };
-    fetchTotals();
-    return () => { isMounted = false; };
-  }, [authLoading]);
-
-  // Stat computations
   const totalCategories = total || categories.length;
-  const mappedMajorsCount = categories.reduce((acc, cat) => acc + (cat.majors?.length || 0), 0);
-  const mappedCompaniesCount = categories.reduce((acc, cat) => acc + (cat.companies_count || cat.companies?.length || 0), 0);
 
   const handleDeleteRequest = (cat: Category) => {
     setCategoryToDelete(cat);
@@ -134,20 +86,17 @@ export default function CategoryManagementPage() {
   const handleDeleteConfirm = async () => {
     if (!categoryToDelete) return;
     try {
-      setIsDeleting(true);
-      await categoryService.deleteCategory(categoryToDelete.id);
-      closeAlert();
-      fetchCategories();
-    } catch (err) {
+      await deleteCategoryMutation.mutateAsync(categoryToDelete.id);
+    } catch (err: unknown) {
       console.error("Gagal menghapus kategori:", err);
     } finally {
-      setIsDeleting(false);
+      closeAlert();
       setCategoryToDelete(null);
     }
   };
 
   return (
-    <PermissionGate permission="categories:read">
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200">
         <PageHeader
           title="Master Kategori Sektor & Keahlian"
@@ -156,26 +105,18 @@ export default function CategoryManagementPage() {
           action={
             <div className="flex flex-wrap items-center gap-2.5">
               <Link href="/dashboard/categories/map-majors">
-                <Button
-                  variant="outline"
-                  size="md"
-                  className="gap-2 bg-white"
-                >
+                <Button variant="outline" size="md" className="gap-2 bg-white">
                   <GitFork size={16} className="text-primary" />
                   Pemetaan Jurusan
                 </Button>
               </Link>
               <Link href="/dashboard/categories/map-companies">
-                <Button
-                  variant="outline"
-                  size="md"
-                  className="gap-2 bg-white"
-                >
+                <Button variant="outline" size="md" className="gap-2 bg-white">
                   <Building2 size={16} className="text-primary" />
                   Pemetaan Perusahaan
                 </Button>
               </Link>
-              <PermissionGate permission="categories:create">
+              <PermissionGate canAccess={canCreate}>
                 <Link href="/dashboard/categories/create">
                   <Button variant="solid" size="md" className="gap-2">
                     <Plus size={16} />
@@ -188,7 +129,7 @@ export default function CategoryManagementPage() {
         />
 
         {/* Stat Cards Grid */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <StatCard
             title="Total Kategori Sektor"
             value={totalCategories}
@@ -200,12 +141,6 @@ export default function CategoryManagementPage() {
             value={totalMajors}
             scopeNote="Jurusan sekolah terdaftar"
             icon={BookOpen}
-          />
-          <StatCard
-            title="Total Perusahaan"
-            value={totalCompanies}
-            scopeNote="Mitra industri terdaftar"
-            icon={Building2}
           />
         </div>
 
@@ -226,7 +161,7 @@ export default function CategoryManagementPage() {
             onDeleteClick={handleDeleteRequest}
             hasPermission={hasPermission}
           />
-          
+
           <TablePagination
             current_page={currentPage}
             last_page={lastPage}
@@ -250,7 +185,7 @@ export default function CategoryManagementPage() {
           showCancel={alertConfig.showCancel}
           confirmText={alertConfig.confirmText}
           cancelText={alertConfig.cancelText}
-          isLoading={isDeleting}
+          isLoading={deleteCategoryMutation.isPending}
         />
       </div>
     </PermissionGate>

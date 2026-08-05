@@ -13,7 +13,9 @@ export const queryKeys = {
 
   // Academic
   academicYears: (params?: Record<string, unknown>) => ["academic-years", params] as const,
+  academicYearDetail: (id: number | string) => ["academic-years", id] as const,
   periods: (params?: Record<string, unknown>) => ["internship-periods", params] as const,
+  periodDetail: (id: number | string) => ["internship-periods", id] as const,
   majors: (params?: Record<string, unknown>) => ["majors", params] as const,
   classes: (params?: Record<string, unknown>) => ["classes", params] as const,
 

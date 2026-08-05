@@ -96,7 +96,7 @@ export function useAcademicYearsQuery(params?: Record<string, unknown>) {
 
 export function useAcademicYearDetailQuery(id: number | string | null) {
   return useQuery({
-    queryKey: ["academic-years", "detail", id],
+    queryKey: queryKeys.academicYearDetail(id || 0),
     queryFn: async () => {
       if (!id) return null;
       const res = await academicService.getAcademicYearById(id);
@@ -119,7 +119,7 @@ export function useInternshipPeriodsQuery(params?: Record<string, unknown>) {
 
 export function useInternshipPeriodDetailQuery(id: number | string | null) {
   return useQuery({
-    queryKey: ["internship-periods", "detail", id],
+    queryKey: queryKeys.periodDetail(id || 0),
     queryFn: async () => {
       if (!id) return null;
       const res = await academicService.getInternshipPeriodById(id);

@@ -7,6 +7,7 @@ export interface Attendance {
   student?: Student;
   internship_placement_id: number;
   internshipPlacement?: InternshipPlacement;
+  internship_placement?: InternshipPlacement;
   check_in_at?: string;
   check_out_at?: string;
   attendance_status: "Present" | "Late" | "Leave" | "Absent";
@@ -49,6 +50,7 @@ export interface WeeklyApproval {
   id: number;
   internship_placement_id: number;
   placement?: InternshipPlacement;
+  internship_placement?: InternshipPlacement;
   week_number: number;
   school_status: string;
   company_status: string;

@@ -68,14 +68,15 @@ export function ValidateWeeklyTableComponent({
           </TableRow>
         ) : (
           approvals.map((app: WeeklyApproval, index: number) => {
-            const dateRange = getWeekDateRange(app.placement, app.week_number);
+            const placement = app.internship_placement || app.placement;
+            const dateRange = getWeekDateRange(placement, app.week_number);
             const rowNumber = index + 1 + (currentPage - 1) * perPage;
-            const studentUser = app.placement?.student?.user;
-            const studentName = studentUser?.full_name || app.placement?.student?.full_name || "Siswa";
-            const studentNis = app.placement?.student?.student_number || app.placement?.student?.nis || "-";
-            const classNameStr = app.placement?.student?.class?.name || "-";
-            const companyName = app.placement?.company?.name || "-";
-            const branchName = app.placement?.company_branch?.name || "Pusat";
+            const studentUser = placement?.student?.user;
+            const studentName = studentUser?.full_name || placement?.student?.full_name || "Siswa";
+            const studentNis = placement?.student?.student_number || placement?.student?.nis || "-";
+            const classNameStr = placement?.student?.class?.name || "-";
+            const companyName = placement?.company?.name || "-";
+            const branchName = placement?.company_branch?.name || "Pusat";
 
             return (
               <TableRow key={app.id}>
@@ -88,7 +89,7 @@ export function ValidateWeeklyTableComponent({
                       {studentName}
                     </span>
                     <span className="text-xs md:text-sm text-zinc-400 block font-mono">
-                      NIS: {studentNis} | {classNameStr}
+                      NIS: {studentNis}{classNameStr && classNameStr !== "-" ? ` | ${classNameStr}` : ""}
                     </span>
                   </div>
                 </TableCell>

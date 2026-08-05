@@ -20,11 +20,11 @@ import { ClipboardCheck, Clock, CheckCircle2, RefreshCw } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { ValidateWeeklyTableComponent } from "./_components/ValidateWeeklyTableComponent";
-import { journalService, academicService, placementService } from "@/services";
+import { journalService, academicService } from "@/services";
 import { usePagination, useModalState } from "@/hooks";
 
 export default function ValidateWeeklyPage() {
-  const { hasRole, hasRoleType, hasPermission, user, isLoading: authLoading } = useAuth();
+  const { hasPermission, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
 
   // Filters State using custom usePagination hook
@@ -49,16 +49,13 @@ export default function ValidateWeeklyPage() {
   // Permissions check
   const canRead = hasPermission("weekly-approvals:read");
   const canValidate = hasPermission("weekly-approvals:update");
-  const hasReadPermission = canRead;
 
   // ==========================================
-  //  MANUAL FETCHING STATE
+  //  METADATA & APPROVALS FETCHING
   // ==========================================
   const [allMajors, setAllMajors] = useState<Major[]>([]);
   const [allClasses, setAllClasses] = useState<ClassModel[]>([]);
-  
-  const [companyPlacements, setCompanyPlacements] = useState<InternshipPlacement[]>([]);
-  const [isPlacementsLoading, setIsPlacementsLoading] = useState(true);
+  const [isMetadataLoading, setIsMetadataLoading] = useState(true);
 
   const [approvalsData, setApprovalsData] = useState<{ data: WeeklyApproval[], meta: PaginatedMeta }>({
     data: [],
@@ -66,49 +63,44 @@ export default function ValidateWeeklyPage() {
   });
   const [isApprovalsLoading, setIsApprovalsLoading] = useState(true);
 
-  // 1. Fetch metadata and placements
+  // Fetch metadata on mount
   useEffect(() => {
-    if (authLoading || !hasReadPermission) return;
+    if (authLoading) return;
     let isMounted = true;
-    
-    const isSchoolUser = user?.profile?.type === "Guru" || hasRoleType("school");
 
-    const fetchStaticAndPlacements = async () => {
+    const fetchMetadata = async () => {
       try {
-        setIsPlacementsLoading(true);
-        const [majorsRes, classesRes, placementsRes] = await Promise.all([
+        setIsMetadataLoading(true);
+        const [majorsRes, classesRes] = await Promise.all([
           academicService.getMajors({ per_page: DEFAULT_PAGE_SIZE }),
           academicService.getClasses({ per_page: DEFAULT_PAGE_SIZE }),
-          isSchoolUser
-            ? placementService.getPlacements({ status: "Active", per_page: DEFAULT_PAGE_SIZE })
-            : placementService.getAllocations({ status: "Active", per_page: DEFAULT_PAGE_SIZE })
         ]);
 
         if (!isMounted) return;
         setAllMajors(majorsRes.data?.data || []);
         setAllClasses(classesRes.data?.data || []);
-        setCompanyPlacements(placementsRes.data?.data || []);
       } catch (err) {
         console.error(err);
       } finally {
         if (isMounted) {
-          setIsPlacementsLoading(false);
+          setIsMetadataLoading(false);
         }
       }
     };
 
-    fetchStaticAndPlacements();
+    fetchMetadata();
     return () => { isMounted = false; };
-  }, [authLoading, hasReadPermission, user, hasRoleType]);
+  }, [authLoading]);
 
-  // 2. Fetch weekly approvals
+  // Fetch weekly approvals when filters or pagination changes
   const fetchWeeklyApprovals = async () => {
-    if (authLoading || !hasReadPermission) return;
+    if (authLoading) return;
     try {
       setIsApprovalsLoading(true);
       const params: Record<string, unknown> = {
         page: currentPage,
-        per_page: 10
+        per_page: perPage,
+        search: debouncedSearch.trim() || undefined
       };
       if (selectedClassId) params.class_id = selectedClassId;
       if (selectedMajorId) params.major_id = selectedMajorId;
@@ -118,6 +110,7 @@ export default function ValidateWeeklyPage() {
       const res = await journalService.getWeeklyValidationList(params);
       const fetchedData = res.data?.data || [];
       const meta = res.data?.meta || { current_page: currentPage, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
+      
       setApprovalsData({ data: fetchedData, meta });
       setPaginationMeta(meta);
     } catch (err) {
@@ -128,8 +121,12 @@ export default function ValidateWeeklyPage() {
   };
 
   useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedClassId, selectedMajorId, schoolStatus, companyStatus, debouncedSearch]);
+
+  useEffect(() => {
     fetchWeeklyApprovals();
-  }, [currentPage, selectedClassId, selectedMajorId, schoolStatus, companyStatus, authLoading, hasReadPermission]);
+  }, [currentPage, perPage, selectedClassId, selectedMajorId, schoolStatus, companyStatus, debouncedSearch, authLoading]);
 
   // Filter classes based on selected major
   const filteredClassesList = useMemo(() => {
@@ -137,40 +134,7 @@ export default function ValidateWeeklyPage() {
     return allClasses.filter((c: ClassModel) => String(c.major?.id) === selectedMajorId);
   }, [allClasses, selectedMajorId]);
 
-  const activePlacements = companyPlacements;
-
-  const rawApprovals = approvalsData.data;
   const pagination = approvalsData.meta;
-
-  // Enrich approvals with placement details & filter by student name locally
-  const enrichedApprovals = useMemo(() => {
-    return rawApprovals.map((app: WeeklyApproval) => {
-      const placement = activePlacements.find((p: InternshipPlacement) => p.id === app.internship_placement_id);
-      return {
-        ...app,
-        placement
-      };
-    }).filter((app: WeeklyApproval) => {
-      // If student search is provided, filter client side
-      const placement = app.placement as InternshipPlacement | undefined;
-      if (debouncedSearch.trim() && placement) {
-        const studentName = placement.student?.user?.full_name ?? "";
-        const studentNis = placement.student?.student_number ?? placement.student?.nis ?? "";
-        return (
-          studentName.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
-          studentNis.toLowerCase().includes(debouncedSearch.toLowerCase())
-        );
-      }
-      return true;
-    });
-  }, [rawApprovals, activePlacements, debouncedSearch]);
-
-  const finalApprovals = enrichedApprovals;
-
-  // Reset page when filters change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [selectedClassId, selectedMajorId, schoolStatus, companyStatus, debouncedSearch]);
 
   // Calculate week date ranges
   const getWeekDateRange = (placement: InternshipPlacement | undefined, weekNumber: number) => {
@@ -215,178 +179,151 @@ export default function ValidateWeeklyPage() {
       case "Approved":
       case "approved":
         return (
-        <Badge variant="success"><CheckCircle2 size={12} /> Disetujui</Badge>
+          <Badge variant="success"><CheckCircle2 size={12} /> Disetujui</Badge>
         );
       default:
         return (
-        <Badge variant="neutral"><Clock size={12} /> Pending</Badge>
+          <Badge variant="neutral"><Clock size={12} /> Pending</Badge>
         );
     }
   };
 
+  const showLoading = isApprovalsLoading || isMetadataLoading;
+
   return (
     <PermissionGate canAccess={canRead}>
-    <div className="space-y-6 w-full animate-in fade-in duration-200">
-      
-      <PageHeader
-        title="Persetujuan Jurnal Mingguan Siswa"
-        subtitle="Evaluasi dan berikan persetujuan ganda (sekolah & industri) beserta paraf digital terhadap laporan mingguan prakerin siswa."
-        icon={ClipboardCheck}
-      />
-
-      {/* Filters Panel */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-4 bg-white border border-zinc-200 p-4 rounded-lg shadow-sm">
+      <div className="space-y-6 w-full animate-in fade-in duration-200">
         
-        {/* Search Student */}
-        <div className="md:col-span-1 space-y-1.5">
-          <label className="text-sm font-semibold text-zinc-700 block">Cari Siswa</label>
-          <SearchInput
-            placeholder="Cari nama/NIS..."
-            value={searchQuery}
-            onChange={setSearchQuery}
-          />
-        </div>
-
-        {/* Competensi Keahlian */}
-        <div className="space-y-1.5">
-          <label className="text-sm font-semibold text-zinc-700 block">Jurusan</label>
-          <Select
-            value={selectedMajorId}
-            onChange={(e) => {
-              setSelectedMajorId(e.target.value);
-              setSelectedClassId("");
-            }}
-            options={[
-              { value: "", label: "Semua Jurusan" },
-              ...allMajors.map((m: Major) => ({ value: m.id.toString(), label: m.name }))
-            ]}
-          />
-        </div>
-
-        {/* Rombel Kelas */}
-        <div className="space-y-1.5">
-          <label className="text-sm font-semibold text-zinc-700 block">Kelas</label>
-          <Select
-            value={selectedClassId}
-            onChange={(e) => setSelectedClassId(e.target.value)}
-            options={[
-              { value: "", label: "Semua Kelas" },
-              ...filteredClassesList.map((c: ClassModel) => ({ value: c.id.toString(), label: c.name }))
-            ]}
-          />
-        </div>
-
-        {/* School Status */}
-        <div className="space-y-1.5">
-          <label className="text-sm font-semibold text-zinc-700 block">Validasi Sekolah</label>
-          <Select
-            value={schoolStatus}
-            onChange={(e) => setSchoolStatus(e.target.value)}
-            options={[
-              { value: "", label: "Semua" },
-              { value: "pending", label: "Pending" },
-              { value: "approved", label: "Disetujui" }
-            ]}
-          />
-        </div>
-
-        {/* Company Status */}
-        <div className="space-y-1.5">
-          <label className="text-sm font-semibold text-zinc-700 block">Validasi Industri</label>
-          <Select
-            value={companyStatus}
-            onChange={(e) => setCompanyStatus(e.target.value)}
-            options={[
-              { value: "", label: "Semua" },
-              { value: "pending", label: "Pending" },
-              { value: "approved", label: "Disetujui" }
-            ]}
-          />
-        </div>
-
-      </div>
-
-      {/* Approvals Table */}
-      <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
-        {(isApprovalsLoading || isPlacementsLoading) && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-sm transition-all">
-            <RefreshCw size={24} className="text-zinc-500 animate-spin" />
-          </div>
-        )}
-
-        <div className="overflow-x-auto">
-          <ValidateWeeklyTableComponent
-            approvals={finalApprovals}
-            isLoading={isApprovalsLoading || isPlacementsLoading}
-            canValidate={canValidate}
-            currentPage={currentPage}
-            perPage={perPage}
-            getWeekDateRange={getWeekDateRange}
-            onVerify={handleOpenVerify}
-            onDetail={handleOpenDetail}
-          />
-        </div>
-
-        <TablePagination
-          current_page={pagination.current_page}
-          last_page={pagination.last_page}
-          total={pagination.total}
-          per_page={pagination.per_page}
-          dataCount={finalApprovals.length}
-          onPageChange={setCurrentPage}
-          onPerPageChange={setPerPage}
-          isLoading={isApprovalsLoading || isPlacementsLoading}
+        <PageHeader
+          title="Persetujuan Jurnal Mingguan Siswa"
+          subtitle="Evaluasi dan berikan persetujuan ganda (sekolah & industri) beserta paraf digital terhadap laporan mingguan prakerin siswa."
+          icon={ClipboardCheck}
         />
+
+        {/* Filters Panel */}
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-4 bg-white border border-zinc-200 p-4 rounded-lg shadow-sm">
+          
+          {/* Search Student */}
+          <div className="md:col-span-1 space-y-1.5">
+            <label className="text-sm font-semibold text-zinc-700 block">Cari Siswa</label>
+            <SearchInput
+              placeholder="Cari nama/NIS..."
+              value={searchQuery}
+              onChange={setSearchQuery}
+            />
+          </div>
+
+          {/* Competensi Keahlian */}
+          <div className="space-y-1.5">
+            <label className="text-sm font-semibold text-zinc-700 block">Jurusan</label>
+            <Select
+              value={selectedMajorId}
+              onChange={(e) => {
+                setSelectedMajorId(e.target.value);
+                setSelectedClassId("");
+              }}
+              options={[
+                { value: "", label: "Semua Jurusan" },
+                ...allMajors.map((m: Major) => ({ value: m.id.toString(), label: m.name }))
+              ]}
+            />
+          </div>
+
+          {/* Rombel Kelas */}
+          <div className="space-y-1.5">
+            <label className="text-sm font-semibold text-zinc-700 block">Kelas</label>
+            <Select
+              value={selectedClassId}
+              onChange={(e) => setSelectedClassId(e.target.value)}
+              options={[
+                { value: "", label: "Semua Kelas" },
+                ...filteredClassesList.map((c: ClassModel) => ({ value: c.id.toString(), label: c.name }))
+              ]}
+            />
+          </div>
+
+          {/* School Status */}
+          <div className="space-y-1.5">
+            <label className="text-sm font-semibold text-zinc-700 block">Validasi Sekolah</label>
+            <Select
+              value={schoolStatus}
+              onChange={(e) => setSchoolStatus(e.target.value)}
+              options={[
+                { value: "", label: "Semua" },
+                { value: "pending", label: "Pending" },
+                { value: "approved", label: "Disetujui" }
+              ]}
+            />
+          </div>
+
+          {/* Company Status */}
+          <div className="space-y-1.5">
+            <label className="text-sm font-semibold text-zinc-700 block">Validasi Industri</label>
+            <Select
+              value={companyStatus}
+              onChange={(e) => setCompanyStatus(e.target.value)}
+              options={[
+                { value: "", label: "Semua" },
+                { value: "pending", label: "Pending" },
+                { value: "approved", label: "Disetujui" }
+              ]}
+            />
+          </div>
+
+        </div>
+
+        {/* Approvals Table */}
+        <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
+          {showLoading && (
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-sm transition-all">
+              <RefreshCw size={24} className="text-zinc-500 animate-spin" />
+            </div>
+          )}
+
+          <div className="overflow-x-auto">
+            <ValidateWeeklyTableComponent
+              approvals={approvalsData.data}
+              isLoading={showLoading}
+              canValidate={canValidate}
+              currentPage={currentPage}
+              perPage={perPage}
+              getWeekDateRange={getWeekDateRange}
+              onVerify={handleOpenVerify}
+              onDetail={handleOpenDetail}
+            />
+          </div>
+
+          <TablePagination
+            current_page={pagination.current_page}
+            last_page={pagination.last_page}
+            total={pagination.total}
+            per_page={pagination.per_page}
+            dataCount={approvalsData.data.length}
+            onPageChange={setCurrentPage}
+            onPerPageChange={setPerPage}
+            isLoading={showLoading}
+          />
+        </div>
+
+        <WeeklyDetailModal
+          isOpen={isDetailModalOpen}
+          onClose={() => setIsDetailModalOpen(false)}
+          selectedApproval={selectedApproval}
+          getWeekDateRange={getWeekDateRange}
+          getStatusBadge={getStatusBadge}
+          canValidate={canValidate}
+          handleOpenVerify={handleOpenVerify}
+        />
+        
+        <WeeklyVerifyModal
+          isOpen={isVerifyModalOpen}
+          onClose={() => setIsVerifyModalOpen(false)}
+          selectedApproval={selectedApproval}
+          getWeekDateRange={getWeekDateRange}
+          onSuccess={fetchWeeklyApprovals}
+        />
+
       </div>
-
-      <WeeklyDetailModal
-        isOpen={isDetailModalOpen}
-        onClose={() => setIsDetailModalOpen(false)}
-        selectedApproval={selectedApproval}
-        getWeekDateRange={getWeekDateRange}
-        getStatusBadge={getStatusBadge}
-        canValidate={canValidate}
-        handleOpenVerify={handleOpenVerify}
-      />
-      
-      <WeeklyVerifyModal
-        isOpen={isVerifyModalOpen}
-        onClose={() => setIsVerifyModalOpen(false)}
-        selectedApproval={selectedApproval}
-        getWeekDateRange={getWeekDateRange}
-        onSuccess={fetchWeeklyApprovals}
-      />
-
-    </div>
     </PermissionGate>
   );
 }
-interface Building2IconProps extends React.ComponentProps<'svg'> {
-  size?: number;
-}
-function Building2({ size = 16, className, ...props }: Building2IconProps) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      {...props}
-    >
-      <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18" />
-      <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
-      <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
-      <path d="M10 6h4" />
-      <path d="M10 10h4" />
-      <path d="M10 14h4" />
-      <path d="M10 18h4" />
-    </svg>
-  );
-}
-

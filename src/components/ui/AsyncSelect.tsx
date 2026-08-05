@@ -38,6 +38,8 @@ export default function AsyncSelect({
   const [options, setOptions] = useState<AsyncSelectOption[]>([]);
   const [selectedLabel, setSelectedLabel] = useState<string>(initialLabel ?? "");
   const [isLoading, setIsLoading] = useState(false);
+  const [dropUp, setDropUp] = useState(false);
+
   const containerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -50,9 +52,24 @@ export default function AsyncSelect({
     }
   }, [initialLabel, value]);
 
-  // Focus search input when dropdown opens
+  // Determine drop direction based on available space below
+  const checkPosition = () => {
+    if (containerRef.current) {
+      const rect = containerRef.current.getBoundingClientRect();
+      const spaceBelow = window.innerHeight - rect.bottom;
+      // If space below is less than 260px and space above is larger, drop up
+      if (spaceBelow < 260 && rect.top > 260) {
+        setDropUp(true);
+      } else {
+        setDropUp(false);
+      }
+    }
+  };
+
+  // Focus search input and check position when dropdown opens
   useEffect(() => {
     if (isOpen) {
+      checkPosition();
       setTimeout(() => {
         searchInputRef.current?.focus();
       }, 50);
@@ -78,7 +95,7 @@ export default function AsyncSelect({
           setIsLoading(false);
         }
       }
-    }, 300);
+    }, 250);
 
     return () => {
       isMounted = false;
@@ -97,7 +114,7 @@ export default function AsyncSelect({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Filter options locally using case-insensitive substring matching (%search%)
+  // Filter options locally using case-insensitive substring matching
   const filteredOptions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return options;
@@ -126,7 +143,7 @@ export default function AsyncSelect({
   return (
     <div ref={containerRef} className={`space-y-1.5 w-full relative ${className}`}>
       {label && (
-        <label className="block text-sm font-medium text-zinc-700">
+        <label className="block text-xs font-medium uppercase tracking-[0.03em] text-text-muted">
           {label}
         </label>
       )}
@@ -134,15 +151,15 @@ export default function AsyncSelect({
       {/* Select Box Input Trigger */}
       <div
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
-        className={`flex items-center justify-between w-full rounded-md border px-3.5 py-2 text-base md:text-sm transition cursor-pointer bg-white ${
+        className={`flex items-center justify-between w-full h-10 rounded border px-3.5 text-sm transition cursor-pointer bg-white ${
           error
-            ? "border-red-500 bg-red-50/20"
+            ? "border-danger focus:ring-2 focus:ring-danger/20"
             : isOpen
-            ? "border-zinc-950 ring-2 ring-zinc-950/10 shadow-sm"
-            : "border-zinc-200 hover:border-zinc-300 shadow-xs"
+            ? "border-teal ring-2 ring-[rgba(15,131,137,0.15)] shadow-xs"
+            : "border-border hover:border-zinc-300 shadow-2xs"
         } ${disabled ? "opacity-50 cursor-not-allowed bg-zinc-100" : ""}`}
       >
-        <span className={`truncate ${selectedLabel ? "font-semibold text-zinc-900" : "text-zinc-400"}`}>
+        <span className={`truncate ${selectedLabel ? "font-bold text-navy" : "text-zinc-400"}`}>
           {selectedLabel || placeholder}
         </span>
         <div className="flex items-center gap-1 shrink-0 ml-2">
@@ -156,28 +173,32 @@ export default function AsyncSelect({
               <X size={14} />
             </button>
           )}
-          <ChevronDown size={16} className={`text-zinc-400 transition-transform duration-200 ${isOpen ? "rotate-180 text-zinc-700" : ""}`} />
+          <ChevronDown size={16} className={`text-zinc-400 transition-transform duration-200 ${isOpen ? "rotate-180 text-teal" : ""}`} />
         </div>
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-xs text-danger">{error}</p>}
 
       {/* Dropdown Options Popup */}
       {isOpen && (
-        <div className="absolute left-0 right-0 top-full mt-1.5 z-50 bg-white border border-zinc-200 rounded-lg shadow-xl p-2 space-y-2 animate-in fade-in-50 zoom-in-95 duration-100">
+        <div
+          className={`absolute left-0 right-0 z-[100] bg-white border border-zinc-200 rounded-lg shadow-2xl p-2 space-y-2 animate-in fade-in-50 zoom-in-95 duration-100 ${
+            dropUp ? "bottom-full mb-1.5" : "top-full mt-1.5"
+          }`}
+        >
           {/* Search Bar Input inside Popup */}
           <div className="relative">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-teal" />
             <input
               ref={searchInputRef}
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Ketik kata kunci untuk mencari..."
-              className="w-full pl-9 pr-8 py-2 border border-zinc-200 rounded-md text-sm text-zinc-950 placeholder:text-zinc-400 bg-white outline-none focus:border-zinc-950 focus:ring-1 focus:ring-zinc-950 transition font-normal"
+              placeholder="Cari nama, NIS, atau kelas..."
+              className="w-full pl-9 pr-8 py-2 border border-zinc-200 rounded-md text-sm text-navy placeholder:text-zinc-400 bg-zinc-50/50 outline-none focus:border-teal focus:bg-white focus:ring-2 focus:ring-[rgba(15,131,137,0.12)] transition font-normal"
             />
             {isLoading ? (
-              <Loader2 size={16} className="absolute right-3 top-2.5 text-zinc-400 animate-spin" />
+              <Loader2 size={16} className="absolute right-3 top-2.5 text-teal animate-spin" />
             ) : searchQuery ? (
               <button
                 type="button"
@@ -190,15 +211,15 @@ export default function AsyncSelect({
           </div>
 
           {/* Options List */}
-          <div className="max-h-56 overflow-y-auto space-y-0.5 custom-scrollbar">
+          <div className="max-h-56 overflow-y-auto space-y-1 custom-scrollbar pr-0.5">
             {isLoading && filteredOptions.length === 0 ? (
-              <div className="py-6 text-center text-xs font-medium text-zinc-400 flex items-center justify-center gap-2">
-                <Loader2 size={14} className="animate-spin text-zinc-500" />
-                Mencari data...
+              <div className="py-6 text-center text-xs font-medium text-text-muted flex items-center justify-center gap-2">
+                <Loader2 size={14} className="animate-spin text-teal" />
+                Mencari data yang sesuai...
               </div>
             ) : filteredOptions.length === 0 ? (
               <div className="py-5 text-center text-xs font-medium text-zinc-400">
-                Tidak ada data yang cocok dengan &quot;{searchQuery}&quot;
+                Tidak ada data aktif yang cocok dengan &quot;{searchQuery}&quot;
               </div>
             ) : (
               filteredOptions.map((opt) => {
@@ -207,20 +228,20 @@ export default function AsyncSelect({
                   <div
                     key={opt.value}
                     onClick={() => handleSelect(opt)}
-                    className={`px-3 py-2 rounded-md text-sm transition cursor-pointer flex items-center justify-between ${
+                    className={`px-3 py-2.5 rounded-md text-sm transition cursor-pointer flex items-center justify-between ${
                       isSelected
-                        ? "bg-zinc-100 text-zinc-950 font-bold"
-                        : "hover:bg-zinc-50 text-zinc-800"
+                        ? "bg-teal-50 border-l-4 border-teal text-navy font-bold shadow-2xs"
+                        : "hover:bg-teal-50/40 text-zinc-800 hover:text-navy"
                     }`}
                   >
-                    <div className="flex flex-col">
-                      <span className="leading-snug">{opt.label}</span>
+                    <div className="flex flex-col min-w-0 pr-2">
+                      <span className="leading-snug font-semibold text-navy truncate">{opt.label}</span>
                       {opt.sublabel && (
-                        <span className="text-xs text-zinc-500 font-normal mt-0.5">{opt.sublabel}</span>
+                        <span className="text-xs text-text-muted font-mono font-normal mt-0.5 truncate">{opt.sublabel}</span>
                       )}
                     </div>
                     {isSelected && (
-                      <Check size={16} className="text-zinc-900 shrink-0 ml-2" />
+                      <Check size={16} className="text-teal shrink-0 ml-2" />
                     )}
                   </div>
                 );

@@ -52,7 +52,8 @@ export function WeeklyVerifyModal({
 
   if (!isOpen || !selectedApproval) return null;
 
-  const dateRange = getWeekDateRange(selectedApproval.placement, selectedApproval.week_number);
+  const placement = selectedApproval.internship_placement || selectedApproval.placement;
+  const dateRange = getWeekDateRange(placement, selectedApproval.week_number);
 
   const onSubmit = async (data: WeeklyValidationInput) => {
     if (isSubmittingRef.current) return;
@@ -111,7 +112,7 @@ export function WeeklyVerifyModal({
             <div className="p-3 border border-zinc-150 bg-zinc-50/50 rounded-lg space-y-1">
               <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Verifikasi Laporan</h4>
               <div className="text-sm font-bold text-zinc-900">
-                {selectedApproval.placement?.student?.user?.full_name || selectedApproval.placement?.student?.full_name || "-"}
+                {placement?.student?.user?.full_name || placement?.student?.full_name || "-"}
               </div>
               <div className="text-xs text-zinc-500 font-medium">
                 Minggu Ke-{selectedApproval.week_number} ({dateRange.text})

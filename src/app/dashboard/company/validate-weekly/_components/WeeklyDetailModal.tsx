@@ -40,8 +40,9 @@ export function WeeklyDetailModal({
     if (!selectedApproval) return;
     try {
       setLoading(true);
-      const dateRange = getWeekDateRange(selectedApproval.placement, selectedApproval.week_number);
-      const studentId = selectedApproval.placement?.student?.id;
+      const placement = selectedApproval.internship_placement || selectedApproval.placement;
+      const dateRange = getWeekDateRange(placement, selectedApproval.week_number);
+      const studentId = placement?.student?.id;
 
       if (!studentId || !dateRange.start || !dateRange.end) return;
 
@@ -66,7 +67,8 @@ export function WeeklyDetailModal({
 
   if (!isOpen || !selectedApproval) return null;
 
-  const dateRange = getWeekDateRange(selectedApproval.placement, selectedApproval.week_number);
+  const placement = selectedApproval.internship_placement || selectedApproval.placement;
+  const dateRange = getWeekDateRange(placement, selectedApproval.week_number);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/40 backdrop-blur-sm animate-in fade-in duration-200">
@@ -85,9 +87,9 @@ export function WeeklyDetailModal({
                 <User size={22} />
               </div>
               <div>
-                <h3 className="font-bold text-zinc-900 text-base">{selectedApproval.placement?.student?.user?.full_name || selectedApproval.placement?.student?.full_name || "-"}</h3>
+                <h3 className="font-bold text-zinc-900 text-base">{placement?.student?.user?.full_name || placement?.student?.full_name || "-"}</h3>
                 <p className="text-xs text-zinc-500 font-mono">
-                  {selectedApproval.placement?.student?.student_number || selectedApproval.placement?.student?.nis || "-"} | {selectedApproval.placement?.student?.class?.name || "-"}
+                  {placement?.student?.student_number || placement?.student?.nis || "-"} | {placement?.student?.class?.name || "-"}
                 </p>
               </div>
             </div>

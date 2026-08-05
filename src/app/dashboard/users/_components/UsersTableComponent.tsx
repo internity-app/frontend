@@ -5,6 +5,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { Edit2, Trash2, Info } from "lucide-react";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 interface UsersTableComponentProps {
   users: User[];
@@ -40,8 +41,6 @@ function getRoleBadgeClasses(name: string): string {
   }
   return "bg-zinc-50 text-zinc-700 border-zinc-200";
 }
-
-import PermissionGate from "@/components/auth/PermissionGate";
 
 export function UsersTableComponent({
   users,
@@ -91,15 +90,15 @@ export function UsersTableComponent({
                 <TableCell className="text-center w-12 font-mono font-medium text-zinc-400">
                   {rowNumber}
                 </TableCell>
-                
+
                 <TableCell className="font-semibold text-zinc-950">
                   <div className="flex items-center gap-3">
                     {u.avatar ? (
                       <div className="h-9 w-9 rounded-full border border-zinc-200 overflow-hidden shadow-sm shrink-0">
-                        <img 
-                          src={u.avatar} 
-                          alt={u.full_name} 
-                          className="h-full w-full object-cover" 
+                        <img
+                          src={u.avatar}
+                          alt={u.full_name}
+                          className="h-full w-full object-cover"
                         />
                       </div>
                     ) : (

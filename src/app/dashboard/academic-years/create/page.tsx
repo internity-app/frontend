@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Calendar } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -12,20 +12,23 @@ import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
+import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { academicService } from "@/services";
+import { useCreateAcademicYearMutation } from "@/hooks/mutations/useAcademicMutations";
 
 export default function CreateAcademicYearPage() {
   const router = useRouter();
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
+
+  const canCreate = hasPermission("academic-years:create");
 
   useEffect(() => {
     setHeaderTitle("Tambah Tahun Ajaran");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [formError, setFormError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const createAcademicYearMutation = useCreateAcademicYearMutation();
 
   const {
     register,
@@ -41,25 +44,18 @@ export default function CreateAcademicYearPage() {
 
   const onSubmit = async (data: AcademicYearInput) => {
     try {
-      setIsSubmitting(true);
-      setFormError(null);
-      await academicService.createAcademicYear({
+      await createAcademicYearMutation.mutateAsync({
         name: data.name.trim(),
         is_active: data.is_active,
       });
-      sessionStorage.setItem("alert_message_success", `Tahun ajaran '${data.name.trim()}' berhasil dibuat.`);
       router.push("/dashboard/academic-years");
     } catch (err: unknown) {
       console.error("Gagal membuat tahun ajaran:", err);
-      const axiosErr = err as { response?: { data?: { message?: string } } };
-      setFormError(axiosErr.response?.data?.message || "Terjadi kesalahan saat menyimpan tahun ajaran.");
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
   return (
-    <PermissionGate permission="academic-years:create">
+    <PermissionGate canAccess={canCreate} redirectTo="/dashboard/academic-years">
       <div className="space-y-6 w-full animate-in fade-in duration-200">
         <SubpageHeader
           title="Tambah Tahun Ajaran Baru"
@@ -70,12 +66,6 @@ export default function CreateAcademicYearPage() {
 
         <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-            {formError && (
-              <div className="p-3.5 bg-[#FBEAEA] border border-danger/20 text-danger text-xs rounded-md font-semibold">
-                {formError}
-              </div>
-            )}
-
             <Input
               label="Nama Tahun Ajaran *"
               {...register("name")}
@@ -96,12 +86,14 @@ export default function CreateAcademicYearPage() {
             </div>
 
             <div className="flex justify-end gap-3 pt-4 border-t border-border">
-              <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/academic-years")} disabled={isSubmitting}>
+              <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/academic-years")} disabled={createAcademicYearMutation.isPending}>
                 Batal
               </Button>
-              <Button type="submit" variant="solid" isLoading={isSubmitting}>
-                Simpan Tahun Ajaran
-              </Button>
+              <PermissionGate canAccess={canCreate}>
+                <Button type="submit" variant="solid" isLoading={createAcademicYearMutation.isPending}>
+                  Simpan Tahun Ajaran
+                </Button>
+              </PermissionGate>
             </div>
           </form>
         </div>

@@ -8,6 +8,10 @@ export const academicService = {
     return res;
   },
 
+  getAcademicYearById: async (id: number | string) => {
+    return await api.get<{ data: AcademicYear }>(`/v1/school/academic-years/${id}`);
+  },
+
   createAcademicYear: async (data: Partial<AcademicYear>) => {
     return await api.post("/v1/school/academic-years", data);
   },

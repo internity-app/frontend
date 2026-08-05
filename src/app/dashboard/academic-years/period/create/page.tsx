@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { academicService } from "@/services";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
@@ -15,18 +14,14 @@ import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Checkbox from "@/components/ui/Checkbox";
 import { Save, Clock } from "lucide-react";
-import { AcademicYear } from "@/types";
-import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
+import { useAcademicYearsQuery } from "@/hooks/queries/useAcademicQueries";
+import { useCreateInternshipPeriodMutation } from "@/hooks/mutations/useAcademicMutations";
 
 export default function CreatePeriodPage() {
-  const { hasPermission, isLoading: authLoading } = useAuth();
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const canCreate = hasPermission("academic-years:create");
-
-  const [isSaving, setIsSaving] = useState(false);
-  const isSavingRef = useRef(false);
 
   const {
     register,
@@ -50,32 +45,12 @@ export default function CreatePeriodPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [academicYears, setAcademicYears] = useState<AcademicYear[]>([]);
+  const { data: yearsQueryResult } = useAcademicYearsQuery();
+  const createInternshipPeriodMutation = useCreateInternshipPeriodMutation();
 
-  useEffect(() => {
-    if (authLoading) return;
-    let isMounted = true;
-    const fetchYears = async () => {
-      try {
-        const res = await academicService.getAcademicYears();
-        if (isMounted) {
-          setAcademicYears(res.data?.data || []);
-        }
-      } catch (err) {
-        console.error(err);
-      }
-    };
-    fetchYears();
-    return () => {
-      isMounted = false;
-    };
-  }, [authLoading]);
+  const academicYears = yearsQueryResult?.data || [];
 
   const onSubmit = async (data: PeriodFormInput) => {
-    if (isSavingRef.current) return;
-    isSavingRef.current = true;
-    setIsSaving(true);
-
     try {
       const payload = {
         academic_year_id: parseInt(data.academic_year_id),
@@ -85,15 +60,10 @@ export default function CreatePeriodPage() {
         is_active: data.is_active,
       };
 
-      await academicService.createInternshipPeriod(payload);
-
-      sessionStorage.setItem("alert_message_success", `Periode '${data.name}' berhasil didaftarkan.`);
+      await createInternshipPeriodMutation.mutateAsync(payload);
       router.push("/dashboard/academic-years");
     } catch (err: unknown) {
-      isSavingRef.current = false;
-      setIsSaving(false);
       console.error("Gagal menyimpan periode PKL:", err);
-      toast.error(getErrorMessage(err), "Gagal Menyimpan");
     }
   };
 
@@ -167,16 +137,18 @@ export default function CreatePeriodPage() {
                 Batal
               </Button>
 
-              <Button
-                type="submit"
-                variant="solid"
-                disabled={isSaving}
-                isLoading={isSaving}
-                className="flex justify-center items-center gap-1.5"
-              >
-                <Save size={14} />
-                Daftarkan Periode
-              </Button>
+              <PermissionGate canAccess={canCreate}>
+                <Button
+                  type="submit"
+                  variant="solid"
+                  disabled={createInternshipPeriodMutation.isPending}
+                  isLoading={createInternshipPeriodMutation.isPending}
+                  className="flex justify-center items-center gap-1.5"
+                >
+                  <Save size={14} />
+                  Daftarkan Periode
+                </Button>
+              </PermissionGate>
             </div>
           </form>
         </div>

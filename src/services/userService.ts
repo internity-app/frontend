@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { User, Role, PaginatedMeta } from "@/types";
+import { User, Role, RoleAdmin, PaginatedMeta } from "@/types";
 
 export const userService = {
   // System Users (admin-side)
@@ -37,6 +37,10 @@ export const userService = {
     return await api.get<{ data: Role[]; meta?: PaginatedMeta }>("/v1/system/roles", { params });
   },
 
+  getRoleById: async (id: number | string) => {
+    return await api.get<{ data: RoleAdmin }>(`/v1/system/roles/${id}`);
+  },
+
   getAssignableRoles: async () => {
     return await api.get("/v1/system/assignable-roles");
   },
@@ -46,7 +50,11 @@ export const userService = {
   },
 
   updateRole: async (id: number | string, data: Record<string, any>) => {
-    return await api.put(`/v1/system/roles/${id}`, data);
+    try {
+      return await api.post(`/v1/system/roles/${id}/permissions`, data);
+    } catch {
+      return await api.put(`/v1/system/roles/${id}/permissions`, data);
+    }
   },
 
   deleteRole: async (id: number | string) => {

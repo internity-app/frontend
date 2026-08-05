@@ -1,23 +1,22 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { rbacRoleSchema, RbacRoleInput } from "@/schemas";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { userService } from "@/services";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { PermissionGroup } from "@/types";
+import { PermissionGroup, PermissionItem } from "@/types";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Badge from "@/components/ui/Badge";
-import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
 import { ShieldAlert, Save, RefreshCw } from "lucide-react";
+import { usePermissionsQuery } from "@/hooks/queries/useRbacQueries";
+import { useCreateRoleMutation } from "@/hooks/mutations/useRbacMutations";
 
 const MATRIX_ACTIONS = [
   { key: "C", label: "Create" },
@@ -28,14 +27,14 @@ const MATRIX_ACTIONS = [
   { key: "E", label: "Export" },
 ];
 
-function groupPermissions(flatPermissions: Record<string, unknown>[]): PermissionGroup[] {
+function groupPermissions(flatPermissions: PermissionItem[]): PermissionGroup[] {
   if (!Array.isArray(flatPermissions)) return [];
 
   const groupsMap: { [key: string]: PermissionGroup } = {};
 
   flatPermissions.forEach((permItem) => {
     if (!permItem) return;
-    const perm = permItem as Record<string, unknown>;
+    const perm = permItem as unknown as Record<string, unknown>;
     const resource = (perm.resource || {}) as Record<string, unknown>;
     const moduleObj = (resource.module || { code: "other", name: "Lainnya" }) as Record<string, unknown>;
 
@@ -86,7 +85,7 @@ function groupPermissions(flatPermissions: Record<string, unknown>[]): Permissio
 }
 
 export default function CreateRolePage() {
-  const { hasPermission, isLoading: authLoading } = useAuth();
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
@@ -99,7 +98,6 @@ export default function CreateRolePage() {
   ];
 
   const [checkedPermissions, setCheckedPermissions] = useState<number[]>([]);
-  const [isSaving, setIsSaving] = useState(false);
 
   const canCreate = hasPermission("rbac:create");
 
@@ -120,32 +118,12 @@ export default function CreateRolePage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [permissionGroups, setPermissionGroups] = useState<PermissionGroup[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data: rawPermissions = [], isLoading } = usePermissionsQuery();
+  const createRoleMutation = useCreateRoleMutation();
 
-  useEffect(() => {
-    if (authLoading || !canCreate) return;
-    let isMounted = true;
-    const fetchPermissions = async () => {
-      try {
-        setIsLoading(true);
-        const res = await userService.getPermissions();
-        if (isMounted) {
-          const resObj = res.data as Record<string, unknown>;
-          const rawPerms = Array.isArray(resObj?.data) ? resObj.data : Array.isArray(res.data) ? res.data : [];
-          setPermissionGroups(groupPermissions(rawPerms as Record<string, unknown>[]));
-        }
-      } catch (err) {
-        console.error(err);
-      } finally {
-        if (isMounted) setIsLoading(false);
-      }
-    };
-    fetchPermissions();
-    return () => {
-      isMounted = false;
-    };
-  }, [authLoading, canCreate]);
+  const permissionGroups = useMemo(() => {
+    return groupPermissions(rawPermissions);
+  }, [rawPermissions]);
 
   const handleCheckboxChange = (id: number) => {
     setCheckedPermissions((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
@@ -188,27 +166,19 @@ export default function CreateRolePage() {
     }
   };
 
-  const isSavingRef = useRef(false);
   const onSubmit = async (data: RbacRoleInput) => {
-    if (isSavingRef.current) return;
-    isSavingRef.current = true;
-    setIsSaving(true);
-
     try {
-      await userService.createRole({
+      await createRoleMutation.mutateAsync({
         name: data.name.trim(),
         role_type: roleType,
         description: data.description?.trim() || "",
         permission_ids: checkedPermissions,
+        permissions: checkedPermissions,
       });
 
-      sessionStorage.setItem("alert_message_success", `Peran '${data.name.trim()}' berhasil dibuat!`);
       router.push("/dashboard/rbac");
     } catch (err: unknown) {
       console.error("Failed to save new role:", err);
-      toast.error(getErrorMessage(err));
-      isSavingRef.current = false;
-      setIsSaving(false);
     }
   };
 
@@ -368,16 +338,18 @@ export default function CreateRolePage() {
               <Button type="button" variant="outline" onClick={() => router.push("/dashboard/rbac")}>
                 Batal
               </Button>
-              <Button
-                type="submit"
-                variant="solid"
-                disabled={isSaving}
-                isLoading={isSaving}
-                className="flex items-center gap-1.5 cursor-pointer"
-              >
-                <Save size={14} />
-                Buat Peran Baru
-              </Button>
+              <PermissionGate canAccess={canCreate}>
+                <Button
+                  type="submit"
+                  variant="solid"
+                  disabled={createRoleMutation.isPending}
+                  isLoading={createRoleMutation.isPending}
+                  className="flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Save size={14} />
+                  Buat Peran Baru
+                </Button>
+              </PermissionGate>
             </div>
           </div>
         </form>

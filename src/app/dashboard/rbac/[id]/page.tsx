@@ -1,20 +1,18 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useMemo } from "react";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { userService } from "@/services";
 import { useParams, useRouter } from "next/navigation";
 import { useLayout } from "@/context/LayoutContext";
-import { RoleAdmin, PermissionGroup } from "@/types";
+import { PermissionGroup, PermissionItem } from "@/types";
 import { useAuth } from "@/context/AuthContext";
 import Button from "@/components/ui/Button";
-
 import SearchInput from "@/components/ui/SearchInput";
 import Badge from "@/components/ui/Badge";
-import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
 import { Key, Save, RefreshCw, Info } from "lucide-react";
+import { useRoleDetailQuery, usePermissionsQuery } from "@/hooks/queries/useRbacQueries";
+import { useUpdateRoleMutation } from "@/hooks/mutations/useRbacMutations";
 
 const MATRIX_ACTIONS = [
   { key: "C", label: "Create" },
@@ -25,14 +23,14 @@ const MATRIX_ACTIONS = [
   { key: "E", label: "Export" },
 ];
 
-function groupPermissions(flatPermissions: Record<string, unknown>[]): PermissionGroup[] {
+function groupPermissions(flatPermissions: PermissionItem[]): PermissionGroup[] {
   if (!Array.isArray(flatPermissions)) return [];
 
   const groupsMap: { [key: string]: PermissionGroup } = {};
 
   flatPermissions.forEach((permItem) => {
     if (!permItem) return;
-    const perm = permItem as Record<string, unknown>;
+    const perm = permItem as unknown as Record<string, unknown>;
     const resource = (perm.resource || {}) as Record<string, unknown>;
     const moduleObj = (resource.module || { code: "other", name: "Lainnya" }) as Record<string, unknown>;
 
@@ -83,20 +81,22 @@ function groupPermissions(flatPermissions: Record<string, unknown>[]): Permissio
 }
 
 export default function RoleDetailPage() {
-  const { hasPermission, isLoading: authLoading } = useAuth();
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
   const params = useParams();
   const router = useRouter();
 
   const roleId = params.id as string;
 
-  const [role, setRole] = useState<RoleAdmin | null>(null);
   const [rolePermissions, setRolePermissions] = useState<number[]>([]);
   const [moduleSearch, setModuleSearch] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
 
   const canRead = hasPermission("rbac:read");
   const canUpdate = hasPermission("rbac:update");
+
+  const { data: role, isLoading: isRoleLoading } = useRoleDetailQuery(roleId);
+  const { data: rawPermissions = [], isLoading: isPermsLoading } = usePermissionsQuery();
+  const updateRoleMutation = useUpdateRoleMutation();
 
   useEffect(() => {
     if (role) {
@@ -104,78 +104,41 @@ export default function RoleDetailPage() {
     } else {
       setHeaderTitle("Akses Kontrol (RBAC) > Hak Akses");
     }
+    return () => setHeaderTitle("");
   }, [role, setHeaderTitle]);
 
   useEffect(() => {
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
+    if (role) {
+      const roleObj = role as unknown as Record<string, unknown>;
+      const perms = (roleObj.permissions || roleObj.permission_ids || []) as Array<number | string | { id: number; code?: string }>;
 
-  const [permissionGroups, setPermissionGroups] = useState<PermissionGroup[]>([]);
-
-  const [isRolesLoading, setIsRolesLoading] = useState(true);
-  const [isPermsLoading, setIsPermsLoading] = useState(true);
-  const [isActiveLoading, setIsActiveLoading] = useState(true);
-
-  const fetchRoleDataAndPermissions = async () => {
-    if (authLoading || (!canUpdate && !canRead) || !roleId) return;
-    try {
-      setIsRolesLoading(true);
-      setIsPermsLoading(true);
-      setIsActiveLoading(true);
-
-      const [rolesRes, permsRes] = await Promise.all([userService.getRoles(), userService.getPermissions()]);
-
-      const rolesObj = rolesRes.data as Record<string, unknown>;
-      const fetchedRoles = Array.isArray(rolesObj?.data) ? rolesObj.data : Array.isArray(rolesRes.data) ? rolesRes.data : [];
-      const rolesList = fetchedRoles as unknown as RoleAdmin[];
-
-      const currentRole = rolesList.find((r: RoleAdmin) => r.id === parseInt(roleId));
-      if (currentRole) setRole(currentRole);
-
-      const permsObj = permsRes.data as Record<string, unknown>;
-      const rawPerms = Array.isArray(permsObj?.data) ? permsObj.data : Array.isArray(permsRes.data) ? permsRes.data : [];
-      setPermissionGroups(groupPermissions(rawPerms as Record<string, unknown>[]));
-
-      let activePerms: number[] = [];
-      if (currentRole) {
-        const cRoleRec = currentRole as unknown as Record<string, unknown>;
-        if (Array.isArray(cRoleRec.permissions)) {
-          activePerms = cRoleRec.permissions.map((p) =>
-            typeof p === "number" ? p : Number((p as Record<string, unknown>).id)
-          );
-        }
-      }
-
-      if (activePerms.length === 0 && userService.getRolePermissions) {
-        try {
-          const rolePermsRes = await userService.getRolePermissions(roleId);
-          if (rolePermsRes) {
-            const rPermsObj = rolePermsRes.data as Record<string, unknown>;
-            const rawRolePerms = Array.isArray(rPermsObj?.data) ? rPermsObj.data : Array.isArray(rolePermsRes.data) ? rolePermsRes.data : [];
-            if (Array.isArray(rawRolePerms)) {
-              activePerms = rawRolePerms.map((p) =>
-                typeof p === "number" ? p : Number((p as Record<string, unknown>).id)
-              );
+      const activeIds: number[] = [];
+      perms.forEach((p) => {
+        if (typeof p === "number") {
+          activeIds.push(p);
+        } else if (typeof p === "string" && !isNaN(Number(p))) {
+          activeIds.push(Number(p));
+        } else if (p && typeof p === "object") {
+          if (p.id) activeIds.push(Number(p.id));
+          if (p.code && rawPermissions.length > 0) {
+            const foundPerm = rawPermissions.find((rawP) => rawP.code === p.code);
+            if (foundPerm && !activeIds.includes(foundPerm.id)) {
+              activeIds.push(foundPerm.id);
             }
           }
-        } catch {
-          // fallback
+        } else if (typeof p === "string" && rawPermissions.length > 0) {
+          const foundPerm = rawPermissions.find((rawP) => rawP.code === p);
+          if (foundPerm && !activeIds.includes(foundPerm.id)) {
+            activeIds.push(foundPerm.id);
+          }
         }
-      }
+      });
 
-      setRolePermissions(activePerms);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setIsRolesLoading(false);
-      setIsPermsLoading(false);
-      setIsActiveLoading(false);
+      setRolePermissions(activeIds);
     }
-  };
+  }, [role, rawPermissions]);
 
-  useEffect(() => {
-    fetchRoleDataAndPermissions();
-  }, [roleId, authLoading]);
+  const permissionGroups = useMemo(() => groupPermissions(rawPermissions), [rawPermissions]);
 
   const handleCheckboxChange = (permissionId: number) => {
     setRolePermissions((prev) => {
@@ -224,35 +187,41 @@ export default function RoleDetailPage() {
     }
   };
 
-  const isSavingRef = useRef(false);
   const handleSavePermissions = async () => {
-    if (isSavingRef.current || !roleId) return;
-    isSavingRef.current = true;
-    setIsSaving(true);
+    if (!roleId) return;
 
     try {
-      await userService.updateRole(roleId, {
-        permission_ids: rolePermissions.map(Number),
+      await updateRoleMutation.mutateAsync({
+        id: roleId,
+        payload: {
+          permission_ids: rolePermissions.map(Number),
+          permissions: rolePermissions.map(Number),
+        },
       });
 
-      sessionStorage.setItem("alert_message_success", "Hak akses peran berhasil diperbarui!");
       router.push("/dashboard/rbac");
     } catch (err: unknown) {
       console.error("Failed to sync permissions:", err);
-      toast.error(getErrorMessage(err));
-      isSavingRef.current = false;
-      setIsSaving(false);
     }
   };
 
-  const isLoading = isRolesLoading || isPermsLoading || isActiveLoading;
+  if (isRoleLoading) {
+    return (
+      <div className="flex h-[50vh] flex-col items-center justify-center space-y-2">
+        <RefreshCw size={28} className="text-zinc-400 animate-spin" />
+        <span className="text-sm font-bold text-zinc-500">Memuat detail peran pengguna...</span>
+      </div>
+    );
+  }
+
+  const roleTitleName = role?.name || `Peran #${roleId}`;
 
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard/rbac">
       <div className="space-y-6 animate-in fade-in duration-200">
         <SubpageHeader
-          title={`Hak Akses Peran: ${role?.name || "..."}`}
-          subtitle={`Kelola matriks perizinan modul yang dapat diakses oleh peran ${role?.name || "..."}.`}
+          title={`Hak Akses Peran: ${roleTitleName}`}
+          subtitle={`Kelola matriks perizinan modul yang dapat diakses oleh peran ${roleTitleName}.`}
           backUrl="/dashboard/rbac"
           icon={Key}
         />
@@ -285,7 +254,7 @@ export default function RoleDetailPage() {
             </div>
           )}
 
-          {isLoading ? (
+          {isPermsLoading ? (
             <div className="flex flex-col items-center justify-center py-20 space-y-2">
               <RefreshCw size={28} className="text-zinc-400 animate-spin" />
               <span className="text-sm md:text-base text-zinc-500">Memuat hak akses...</span>
@@ -406,17 +375,19 @@ export default function RoleDetailPage() {
             <Button type="button" variant="outline" onClick={() => router.push("/dashboard/rbac")}>
               Batal
             </Button>
-            <Button
-              type="button"
-              variant="solid"
-              onClick={handleSavePermissions}
-              disabled={isLoading || isSaving || role?.name === "Super Admin"}
-              isLoading={isSaving}
-              className="flex items-center gap-1.5 cursor-pointer"
-            >
-              <Save size={14} />
-              Simpan Perubahan
-            </Button>
+            <PermissionGate canAccess={canUpdate}>
+              <Button
+                type="button"
+                variant="solid"
+                onClick={handleSavePermissions}
+                disabled={isPermsLoading || updateRoleMutation.isPending || role?.name === "Super Admin"}
+                isLoading={updateRoleMutation.isPending}
+                className="flex items-center gap-1.5 cursor-pointer"
+              >
+                <Save size={14} />
+                Simpan Perubahan
+              </Button>
+            </PermissionGate>
           </div>
         </div>
       </div>

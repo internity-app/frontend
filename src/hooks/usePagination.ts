@@ -19,12 +19,30 @@ export function usePagination(options?: UsePaginationOptions) {
 
   const setPaginationMeta = useCallback((meta?: Partial<PaginatedMeta>) => {
     if (!meta) return;
-    if (typeof meta.current_page === "number") setCurrentPage(meta.current_page);
-    if (typeof meta.per_page === "number") setPerPageState(meta.per_page);
-    if (typeof meta.total === "number") setTotal(meta.total);
-    if (typeof meta.last_page === "number") setLastPage(meta.last_page);
-    if (typeof meta.from === "number") setFrom(meta.from);
-    if (typeof meta.to === "number") setTo(meta.to);
+    if (typeof meta.current_page === "number") {
+      const pageVal = meta.current_page;
+      setCurrentPage((prev) => (prev !== pageVal ? pageVal : prev));
+    }
+    if (typeof meta.per_page === "number") {
+      const perPageVal = meta.per_page;
+      setPerPageState((prev) => (prev !== perPageVal ? perPageVal : prev));
+    }
+    if (typeof meta.total === "number") {
+      const totalVal = meta.total;
+      setTotal((prev) => (prev !== totalVal ? totalVal : prev));
+    }
+    if (typeof meta.last_page === "number") {
+      const lastPageVal = meta.last_page;
+      setLastPage((prev) => (prev !== lastPageVal ? lastPageVal : prev));
+    }
+    if (typeof meta.from === "number") {
+      const fromVal = meta.from;
+      setFrom((prev) => (prev !== fromVal ? fromVal : prev));
+    }
+    if (typeof meta.to === "number") {
+      const toVal = meta.to;
+      setTo((prev) => (prev !== toVal ? toVal : prev));
+    }
   }, []);
 
   const goToPage = useCallback((page: number) => {

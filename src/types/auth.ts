@@ -44,6 +44,20 @@ export interface RoleAdmin {
   permissions?: { id: number; code: string; action?: string }[];
 }
 
+export interface PermissionItem {
+  id: number;
+  code: string;
+  name?: string;
+  action?: string;
+  resource?: Record<string, unknown>;
+  group?: string;
+  group_label?: string;
+  module?: string;
+  module_name?: string;
+  resource_code?: string;
+  resource_name?: string;
+}
+
 export interface PermissionAction {
   id: number;
   code: string;

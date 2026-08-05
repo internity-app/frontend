@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -14,11 +14,11 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { userService, academicService, companyService } from "@/services";
 import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
 import { User, Role, ClassModel, Major, Company, CompanyBranch, Student } from "@/types";
 import { Edit, RefreshCw, Save } from "lucide-react";
 import Checkbox from "@/components/ui/Checkbox";
 import Textarea from "@/components/ui/Textarea";
+import { useUpdateUserMutation } from "@/hooks/mutations/useUserMutations";
 
 const getRoleCategory = (role: Role): string => {
   const type = role.role_type?.toLowerCase();
@@ -43,7 +43,6 @@ export default function EditUserPage() {
   const router = useRouter();
   const params = useParams();
   const userId = params?.id as string;
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([]);
   const [isActive, setIsActive] = useState(true);
 
@@ -229,10 +228,9 @@ export default function EditUserPage() {
   const showMajorField = selectedRoleNames.some((name: string) => name.toLowerCase().includes("kaprog") || name.toLowerCase().includes("kaprodi"));
   const showCompanyField = isCompanyStaff;
 
-  const isSubmittingRef = useRef(false);
-  const onSubmit = async (data: UserAccountInput) => {
-    if (isSubmittingRef.current) return;
+  const updateUserMutation = useUpdateUserMutation();
 
+  const onSubmit = async (data: UserAccountInput) => {
     if (selectedRoleIds.length === 0) {
       toast.info("Wajib memilih minimal satu peran pengguna.");
       return;
@@ -243,9 +241,6 @@ export default function EditUserPage() {
       toast.info("Pengguna tidak boleh memiliki kombinasi peran lintas kategori (Siswa, Sekolah, Perusahaan, atau Orang Tua) secara bersamaan.");
       return;
     }
-
-    isSubmittingRef.current = true;
-    setIsSubmitting(true);
 
     try {
       const targetObj = targetUser as unknown as Record<string, unknown>;
@@ -300,7 +295,7 @@ export default function EditUserPage() {
           payload.position = position || null;
         }
 
-        await userService.updateUser(userId, payload);
+        await updateUserMutation.mutateAsync({ id: Number(userId), payload });
 
         if (companyId) {
           try {
@@ -336,13 +331,9 @@ export default function EditUserPage() {
         }
       }
 
-      sessionStorage.setItem("alert_message_success", "Profil pengguna berhasil diperbarui!");
       router.push("/dashboard/users");
     } catch (err: unknown) {
       console.error("Failed to update user:", err);
-      toast.error(getErrorMessage(err));
-      isSubmittingRef.current = false;
-      setIsSubmitting(false);
     }
   };
 
@@ -651,8 +642,8 @@ export default function EditUserPage() {
               <Button
                 type="submit"
                 variant="solid"
-                disabled={isSubmitting}
-                isLoading={isSubmitting}
+                disabled={updateUserMutation.isPending}
+                isLoading={updateUserMutation.isPending}
                 className="flex items-center gap-1.5 cursor-pointer"
               >
                 <Save size={14} />

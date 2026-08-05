@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -14,11 +14,11 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { userService, academicService, companyService } from "@/services";
 import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
 import { Role, ClassModel, Major, Company, CompanyBranch } from "@/types";
 import { UserPlus, RefreshCw, Plus } from "lucide-react";
 import Checkbox from "@/components/ui/Checkbox";
 import Textarea from "@/components/ui/Textarea";
+import { useCreateUserMutation } from "@/hooks/mutations/useUserMutations";
 
 const getRoleCategory = (role: Role): string => {
   const type = role.role_type?.toLowerCase();
@@ -42,7 +42,6 @@ export default function CreateUserPage() {
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([]);
 
   const [nis, setNis] = useState("");
@@ -167,10 +166,9 @@ export default function CreateUserPage() {
     };
   }, [companyId]);
 
-  const isSubmittingRef = useRef(false);
-  const onSubmit = async (data: UserAccountInput) => {
-    if (isSubmittingRef.current) return;
+  const createUserMutation = useCreateUserMutation();
 
+  const onSubmit = async (data: UserAccountInput) => {
     if (selectedRoleIds.length === 0) {
       toast.info("Wajib memilih minimal satu peran pengguna.");
       return;
@@ -181,9 +179,6 @@ export default function CreateUserPage() {
       toast.info("Pengguna tidak boleh memiliki kombinasi peran lintas kategori (Siswa, Sekolah, Perusahaan, atau Orang Tua) secara bersamaan.");
       return;
     }
-
-    isSubmittingRef.current = true;
-    setIsSubmitting(true);
 
     try {
       let createdUserId: number | null = null;
@@ -200,7 +195,7 @@ export default function CreateUserPage() {
           student_number: nis,
           status: studentStatus,
         };
-        const res = await userService.createUser(payload);
+        const res = await createUserMutation.mutateAsync(payload);
         const resObj = res.data as Record<string, unknown>;
         const innerData = (resObj?.data || resObj) as Record<string, unknown>;
         createdUserId = Number(innerData?.user_id || innerData?.id) || null;
@@ -214,7 +209,7 @@ export default function CreateUserPage() {
           relationship: guardianRelationship,
           address: guardianAddress || null,
         };
-        const res = await userService.createUser(payload);
+        const res = await createUserMutation.mutateAsync(payload);
         const resObj = res.data as Record<string, unknown>;
         const innerData = (resObj?.data || resObj) as Record<string, unknown>;
         createdUserId = Number(innerData?.user_id || innerData?.id) || null;
@@ -239,7 +234,7 @@ export default function CreateUserPage() {
           payload.position = position || null;
         }
 
-        const res = await userService.createUser(payload);
+        const res = await createUserMutation.mutateAsync(payload);
         const resObj = res.data as Record<string, unknown>;
         const innerData = (resObj?.data || resObj) as Record<string, unknown>;
         createdUserId = Number(innerData?.id || innerData?.user_id) || null;
@@ -269,13 +264,9 @@ export default function CreateUserPage() {
         }
       }
 
-      sessionStorage.setItem("alert_message_success", "Akun pengguna baru berhasil didaftarkan!");
       router.push("/dashboard/users");
     } catch (err: unknown) {
       console.error("Gagal mendaftarkan pengguna:", err);
-      toast.error(getErrorMessage(err));
-      isSubmittingRef.current = false;
-      setIsSubmitting(false);
     }
   };
 
@@ -555,8 +546,8 @@ export default function CreateUserPage() {
               <Button
                 type="submit"
                 variant="solid"
-                disabled={isSubmitting}
-                isLoading={isSubmitting}
+                disabled={createUserMutation.isPending}
+                isLoading={createUserMutation.isPending}
                 className="flex items-center gap-1.5 cursor-pointer"
               >
                 <Plus size={14} />

@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useMemo } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { userService } from "@/services";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
@@ -13,56 +12,26 @@ import Select from "@/components/ui/Select";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
-import { toast } from "@/lib/toast";
 import UserDetailModal from "./_components/UserDetailModal";
 import { UsersTableComponent } from "./_components/UsersTableComponent";
-import { User, Role, PaginatedMeta } from "@/types";
-import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { User, Role } from "@/types";
 import { usePagination } from "@/hooks";
 import { formatJoinedDate } from "@/lib/utils";
 import { TablePagination } from "@/components/ui/Table";
 import { Users, UserPlus, ShieldAlert } from "lucide-react";
-
-function extractArrayData<T>(payload: unknown): T[] {
-  if (!payload) return [];
-  if (Array.isArray(payload)) return payload as T[];
-  if (typeof payload === "object" && "data" in payload && Array.isArray((payload as { data: unknown }).data)) {
-    return (payload as { data: T[] }).data;
-  }
-  return [];
-}
-
-function extractPaginatedMeta(payload: unknown, currentPage: number, perPage: number, count: number): PaginatedMeta {
-  let metaObj: Record<string, unknown> = {};
-  if (payload && typeof payload === "object") {
-    const rec = payload as Record<string, unknown>;
-    if (rec.meta && typeof rec.meta === "object") {
-      metaObj = rec.meta as Record<string, unknown>;
-    } else {
-      metaObj = rec;
-    }
-  }
-
-  return {
-    current_page: Number(metaObj.current_page || currentPage),
-    last_page: Number(metaObj.last_page || 1),
-    total: Number(metaObj.total ?? count),
-    per_page: Number(metaObj.per_page || perPage),
-    from: Number(metaObj.from || (currentPage - 1) * perPage + 1),
-    to: Number(metaObj.to || (currentPage - 1) * perPage + count),
-  };
-}
+import { useUsersQuery, useAssignableRolesQuery } from "@/hooks/queries/useUserQueries";
+import { useDeleteUserMutation } from "@/hooks/mutations/useUserMutations";
 
 export default function UsersPage() {
-  const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
+  const { hasRole } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
-  // Pagination & Filter States using custom usePagination hook
-  const { currentPage, perPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination();
+  // Pagination & Filter States
+  const { currentPage, perPage, total, lastPage, goToPage, setPerPage, setPaginationMeta } = usePagination();
   const [searchTerm, setSearchTerm] = useState("");
   const [filterRoleId, setFilterRoleId] = useState("");
-  
+
   const debouncedSearch = useDebounce(searchTerm, 400);
 
   // Detail Modal State
@@ -70,8 +39,8 @@ export default function UsersPage() {
 
   // Reset to page 1 on search change
   useEffect(() => {
-    setCurrentPage(1);
-  }, [debouncedSearch]);
+    goToPage(1);
+  }, [debouncedSearch, goToPage]);
 
   const [alertConfig, setAlertConfig] = useState<{
     isOpen: boolean;
@@ -86,7 +55,7 @@ export default function UsersPage() {
     message: "",
     type: "error",
     showCancel: false,
-    onConfirm: () => {}
+    onConfirm: () => {},
   });
 
   const isSuperAdmin = hasRole("Super Admin");
@@ -101,93 +70,34 @@ export default function UsersPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const msg = sessionStorage.getItem("alert_message_success");
-      if (msg) {
-        toast.success(msg);
-        sessionStorage.removeItem("alert_message_success");
-      }
-    }
-  }, []);
-
   const closeAlert = () => {
-    setAlertConfig(prev => ({ ...prev, isOpen: false }));
+    setAlertConfig((prev) => ({ ...prev, isOpen: false }));
   };
 
-  // ==========================================
-  //  MANUAL FETCHING STATE
-  // ==========================================
-  const [rolesData, setRolesData] = useState<Role[]>([]);
-  const [usersResult, setUsersResult] = useState<{
-    data: User[];
-    pagination: PaginatedMeta;
-  }>({
-    data: [],
-    pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE }
-  });
-  const [isUsersLoading, setIsUsersLoading] = useState(true);
+  // Query Params
+  const queryParams = useMemo(() => {
+    const p: Record<string, unknown> = { page: currentPage, per_page: perPage };
+    if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
+    if (filterRoleId) p.role_id = filterRoleId;
+    return p;
+  }, [currentPage, perPage, debouncedSearch, filterRoleId]);
 
-  // 1. Fetch Assignable Roles from backend
+  // TanStack Queries & Mutations
+  const { data: usersQueryResult, isLoading: isUsersLoading } = useUsersQuery(queryParams);
+  const { data: roles = [] } = useAssignableRolesQuery();
+  const deleteUserMutation = useDeleteUserMutation();
+
+  const usersList = usersQueryResult?.data || [];
+
   useEffect(() => {
-    if (authLoading) return;
-    let isMounted = true;
-    const fetchRoles = async () => {
-      try {
-        const res = await userService.getRoles();
-        if (isMounted) {
-          setRolesData(extractArrayData<Role>(res.data));
-        }
-      } catch (err) {
-        console.error(err);
-      }
-    };
-    fetchRoles();
-    return () => { isMounted = false; };
-  }, [authLoading]);
-
-  const roles = rolesData;
-
-  const fetchUsers = async (signal?: AbortSignal) => {
-    if (authLoading) return;
-    try {
-      setIsUsersLoading(true);
-      const params: Record<string, unknown> = { page: currentPage, per_page: perPage };
-      if (debouncedSearch.trim()) {
-        params.search = debouncedSearch.trim();
-      }
-      if (filterRoleId) {
-        params.role_id = filterRoleId;
-      }
-      const res = await userService.getUsers(params);
-      const fetchedData = extractArrayData<User>(res.data);
-      const meta = extractPaginatedMeta(res.data, currentPage, perPage, fetchedData.length);
-      setUsersResult({ data: fetchedData, pagination: meta });
-      setPaginationMeta(meta);
-    } catch (err: unknown) {
-      console.error(err);
-    } finally {
-      setIsUsersLoading(false);
+    if (usersQueryResult?.meta) {
+      setPaginationMeta(usersQueryResult.meta);
     }
-  };
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchUsers(controller.signal);
-    return () => {
-      controller.abort();
-    };
-  }, [currentPage, perPage, debouncedSearch, filterRoleId, authLoading]);
-
-  const usersList = usersResult.data;
-  const pagination = usersResult.pagination;
+  }, [usersQueryResult, setPaginationMeta]);
 
   const handleEditUser = (targetUser: User) => {
     router.push(`/dashboard/users/${targetUser.id}/edit`);
   };
-
-  const [isDeleting, setIsDeleting] = useState(false);
-  const isDeletingRef = useRef(false);
 
   const handleDeleteUser = (targetUser: User) => {
     setAlertConfig({
@@ -197,32 +107,15 @@ export default function UsersPage() {
       type: "warning",
       showCancel: true,
       onConfirm: async () => {
-        if (isDeletingRef.current) return;
-        isDeletingRef.current = true;
-        setIsDeleting(true);
         try {
-          await userService.deleteUser(targetUser.id);
-          toast.success("Akun pengguna berhasil dinonaktifkan.");
-          fetchUsers();
+          await deleteUserMutation.mutateAsync(targetUser.id);
         } catch (err: unknown) {
           console.error("Failed to delete user:", err);
-          const axiosErr = err as { response?: { data?: { message?: string } } };
-          const errorMsg = axiosErr.response?.data?.message || "Gagal menghapus pengguna dari sistem.";
-          toast.error(errorMsg);
         } finally {
-          isDeletingRef.current = false;
-          setIsDeleting(false);
           closeAlert();
         }
-      }
+      },
     });
-  };
-
-  const getInitials = (name: string) => {
-    if (!name) return "?";
-    const parts = name.trim().split(/\s+/);
-    if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
-    return (parts[0][0] + parts[1][0]).toUpperCase();
   };
 
   return (
@@ -258,78 +151,69 @@ export default function UsersPage() {
           }
         />
 
-      {/* Grid Statistik Ringkas */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <StatCard
-          title="Total Pengguna"
-          value={pagination.total}
-          icon={Users}
-        />
-        <StatCard
-          title="Peran Terdefinisi"
-          value={roles.length}
-          icon={ShieldAlert}
-        />
-      </div>
+        {/* Grid Statistik Ringkas */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <StatCard title="Total Pengguna" value={total} icon={Users} />
+          <StatCard title="Peran Terdefinisi" value={roles.length} icon={ShieldAlert} />
+        </div>
 
-      {/* Panel Pencarian & Filter */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-white border border-zinc-200 p-4 rounded-lg shadow-sm">
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 flex-1">
-          <SearchInput
-            placeholder="Cari nama, email, username..."
-            value={searchTerm}
-            onChange={setSearchTerm}
-          />
-
-          <div>
-            <Select
-              value={filterRoleId}
-              onChange={(e) => {
-                setFilterRoleId(e.target.value);
-                setCurrentPage(1);
-              }}
-              options={[
-                { value: "", label: "Semua Peran / Role" },
-                ...roles.map((r: Role) => ({ value: String(r.id), label: r.name }))
-              ]}
+        {/* Panel Pencarian & Filter */}
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-white border border-zinc-200 p-4 rounded-lg shadow-sm">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 flex-1">
+            <SearchInput
+              placeholder="Cari nama, email, username..."
+              value={searchTerm}
+              onChange={setSearchTerm}
             />
+
+            <div>
+              <Select
+                value={filterRoleId}
+                onChange={(e) => {
+                  setFilterRoleId(e.target.value);
+                  goToPage(1);
+                }}
+                options={[
+                  { value: "", label: "Semua Peran / Role" },
+                  ...roles.map((r: Role) => ({ value: String(r.id), label: r.name })),
+                ]}
+              />
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Card Table */}
-      <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
-        <UsersTableComponent
-          users={usersList}
-          isLoading={isUsersLoading}
-          canUpdate={canUpdate}
-          canDelete={canDelete}
-          currentPage={pagination.current_page}
-          perPage={pagination.per_page}
-          onEdit={handleEditUser}
-          onDelete={handleDeleteUser}
-          formatJoinedDate={formatJoinedDate}
+        {/* Card Table */}
+        <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
+          <UsersTableComponent
+            users={usersList}
+            isLoading={isUsersLoading}
+            canUpdate={canUpdate}
+            canDelete={canDelete}
+            currentPage={currentPage}
+            perPage={perPage}
+            onEdit={handleEditUser}
+            onDelete={handleDeleteUser}
+            formatJoinedDate={formatJoinedDate}
+          />
+
+          <TablePagination
+            current_page={currentPage}
+            last_page={lastPage}
+            total={total}
+            per_page={perPage}
+            dataCount={usersList.length}
+            onPageChange={goToPage}
+            onPerPageChange={setPerPage}
+            isLoading={isUsersLoading}
+          />
+        </div>
+
+        {/* User Detail Modal */}
+        <UserDetailModal
+          user={selectedUserDetail}
+          onClose={() => setSelectedUserDetail(null)}
         />
-
-        <TablePagination
-          current_page={pagination.current_page}
-          last_page={pagination.last_page}
-          total={pagination.total}
-          per_page={pagination.per_page}
-          dataCount={usersList.length}
-          onPageChange={setCurrentPage}
-          onPerPageChange={setPerPage}
-          isLoading={isUsersLoading}
-        />
       </div>
-
-      {/* User Detail Modal */}
-      <UserDetailModal
-        user={selectedUserDetail}
-        onClose={() => setSelectedUserDetail(null)}
-      />
-
-    </div>
     </PermissionGate>
   );
 }

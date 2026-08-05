@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { academicService } from "@/services";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useParams } from "next/navigation";
@@ -15,20 +14,16 @@ import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Checkbox from "@/components/ui/Checkbox";
 import { Save, Clock } from "lucide-react";
-import { AcademicYear, InternshipPeriod } from "@/types";
-import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
+import { useAcademicYearsQuery, useInternshipPeriodDetailQuery } from "@/hooks/queries/useAcademicQueries";
+import { useUpdateInternshipPeriodMutation } from "@/hooks/mutations/useAcademicMutations";
 
 export default function EditPeriodPage() {
-  const { hasPermission, isLoading: authLoading } = useAuth();
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const params = useParams();
   const canUpdate = hasPermission("academic-years:update");
   const periodId = params.id as string;
-
-  const [isSaving, setIsSaving] = useState(false);
-  const isSavingRef = useRef(false);
 
   const {
     register,
@@ -52,52 +47,24 @@ export default function EditPeriodPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [academicYears, setAcademicYears] = useState<AcademicYear[]>([]);
-  const [isDataLoading, setIsDataLoading] = useState(true);
+  const { data: yearsQueryResult } = useAcademicYearsQuery();
+  const { data: resolvedPeriod, isLoading: isDataLoading } = useInternshipPeriodDetailQuery(periodId);
+  const updateInternshipPeriodMutation = useUpdateInternshipPeriodMutation();
+
+  const academicYears = yearsQueryResult?.data || [];
 
   useEffect(() => {
-    if (authLoading || !periodId) return;
-    let isMounted = true;
-
-    const fetchData = async () => {
-      try {
-        setIsDataLoading(true);
-        const [yearsRes, periodRes] = await Promise.all([
-          academicService.getAcademicYears(),
-          academicService.getInternshipPeriodById(periodId),
-        ]);
-
-        if (!isMounted) return;
-
-        setAcademicYears(yearsRes.data?.data || []);
-        const resolvedPeriod = (periodRes.data?.data || periodRes.data || null) as InternshipPeriod | null;
-        if (resolvedPeriod) {
-          const yearId = resolvedPeriod.academic_year_id ?? resolvedPeriod.academic_year?.id;
-          setValue("academic_year_id", yearId ? String(yearId) : "");
-          setValue("name", resolvedPeriod.name ?? "");
-          setValue("start_date", resolvedPeriod.start_date ?? "");
-          setValue("end_date", resolvedPeriod.end_date ?? "");
-          setValue("is_active", !!resolvedPeriod.is_active);
-        }
-      } catch (err) {
-        console.error(err);
-      } finally {
-        if (isMounted) {
-          setIsDataLoading(false);
-        }
-      }
-    };
-    fetchData();
-    return () => {
-      isMounted = false;
-    };
-  }, [periodId, authLoading, setValue]);
+    if (resolvedPeriod) {
+      const yearId = resolvedPeriod.academic_year_id ?? resolvedPeriod.academic_year?.id;
+      setValue("academic_year_id", yearId ? String(yearId) : "");
+      setValue("name", resolvedPeriod.name ?? "");
+      setValue("start_date", resolvedPeriod.start_date ?? "");
+      setValue("end_date", resolvedPeriod.end_date ?? "");
+      setValue("is_active", !!resolvedPeriod.is_active);
+    }
+  }, [resolvedPeriod, setValue]);
 
   const onSubmit = async (data: PeriodFormInput) => {
-    if (isSavingRef.current) return;
-    isSavingRef.current = true;
-    setIsSaving(true);
-
     try {
       const payload = {
         academic_year_id: parseInt(data.academic_year_id),
@@ -107,15 +74,10 @@ export default function EditPeriodPage() {
         is_active: data.is_active,
       };
 
-      await academicService.updateInternshipPeriod(periodId, payload);
-
-      sessionStorage.setItem("alert_message_success", `Periode '${data.name}' berhasil disimpan.`);
+      await updateInternshipPeriodMutation.mutateAsync({ id: periodId, payload });
       router.push("/dashboard/academic-years");
     } catch (err: unknown) {
-      isSavingRef.current = false;
-      setIsSaving(false);
       console.error("Gagal memperbarui periode PKL:", err);
-      toast.error(getErrorMessage(err), "Gagal Menyimpan");
     }
   };
 
@@ -198,16 +160,18 @@ export default function EditPeriodPage() {
                 Batal
               </Button>
 
-              <Button
-                type="submit"
-                variant="solid"
-                disabled={isSaving}
-                isLoading={isSaving}
-                className="flex justify-center items-center gap-1.5"
-              >
-                <Save size={14} />
-                Simpan Perubahan
-              </Button>
+              <PermissionGate canAccess={canUpdate}>
+                <Button
+                  type="submit"
+                  variant="solid"
+                  disabled={updateInternshipPeriodMutation.isPending}
+                  isLoading={updateInternshipPeriodMutation.isPending}
+                  className="flex justify-center items-center gap-1.5"
+                >
+                  <Save size={14} />
+                  Simpan Perubahan
+                </Button>
+              </PermissionGate>
             </div>
           </form>
         </div>

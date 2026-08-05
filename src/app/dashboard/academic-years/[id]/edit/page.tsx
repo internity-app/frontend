@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { Calendar } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -12,23 +12,27 @@ import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
+import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { academicService } from "@/services";
+import { useAcademicYearDetailQuery } from "@/hooks/queries/useAcademicQueries";
+import { useUpdateAcademicYearMutation } from "@/hooks/mutations/useAcademicMutations";
 
 export default function EditAcademicYearPage() {
   const router = useRouter();
   const params = useParams();
   const yearId = Number(params.id);
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
+
+  const canUpdate = hasPermission("academic-years:update");
 
   useEffect(() => {
     setHeaderTitle("Ubah Tahun Ajaran");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [formError, setFormError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { data: academicYear, isLoading } = useAcademicYearDetailQuery(yearId);
+  const updateAcademicYearMutation = useUpdateAcademicYearMutation();
 
   const {
     register,
@@ -44,50 +48,24 @@ export default function EditAcademicYearPage() {
   });
 
   useEffect(() => {
-    if (!yearId) return;
-    let isMounted = true;
-
-    const fetchYear = async () => {
-      try {
-        setIsLoading(true);
-        const res = await academicService.getAcademicYears({ per_page: 50 });
-        if (!isMounted) return;
-        const years = res.data?.data || res.data || [];
-        const found = Array.isArray(years) ? years.find((y) => y.id === yearId) : null;
-
-        if (found) {
-          setValue("name", found.name || "");
-          setValue("is_active", !!found.is_active);
-        }
-      } catch (err) {
-        console.error("Gagal memuat detail tahun ajaran:", err);
-      } finally {
-        if (isMounted) setIsLoading(false);
-      }
-    };
-
-    fetchYear();
-    return () => {
-      isMounted = false;
-    };
-  }, [yearId, setValue]);
+    if (academicYear) {
+      setValue("name", academicYear.name || "");
+      setValue("is_active", !!academicYear.is_active);
+    }
+  }, [academicYear, setValue]);
 
   const onSubmit = async (data: AcademicYearInput) => {
     try {
-      setIsSubmitting(true);
-      setFormError(null);
-      await academicService.updateAcademicYear(yearId, {
-        name: data.name.trim(),
-        is_active: data.is_active,
+      await updateAcademicYearMutation.mutateAsync({
+        id: yearId,
+        payload: {
+          name: data.name.trim(),
+          is_active: data.is_active,
+        },
       });
-      sessionStorage.setItem("alert_message_success", `Tahun ajaran '${data.name.trim()}' berhasil diperbarui.`);
       router.push("/dashboard/academic-years");
     } catch (err: unknown) {
       console.error("Gagal memperbarui tahun ajaran:", err);
-      const axiosErr = err as { response?: { data?: { message?: string } } };
-      setFormError(axiosErr.response?.data?.message || "Terjadi kesalahan saat memperbarui tahun ajaran.");
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -101,7 +79,7 @@ export default function EditAcademicYearPage() {
   }
 
   return (
-    <PermissionGate permission="academic-years:update">
+    <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/academic-years">
       <div className="space-y-6 w-full animate-in fade-in duration-200">
         <SubpageHeader
           title="Ubah Tahun Ajaran"
@@ -112,12 +90,6 @@ export default function EditAcademicYearPage() {
 
         <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-            {formError && (
-              <div className="p-3.5 bg-[#FBEAEA] border border-danger/20 text-danger text-xs rounded-md font-semibold">
-                {formError}
-              </div>
-            )}
-
             <Input
               label="Nama Tahun Ajaran *"
               {...register("name")}
@@ -138,12 +110,19 @@ export default function EditAcademicYearPage() {
             </div>
 
             <div className="flex justify-end gap-3 pt-4 border-t border-border">
-              <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/academic-years")} disabled={isSubmitting}>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => router.push("/dashboard/academic-years")}
+                disabled={updateAcademicYearMutation.isPending}
+              >
                 Batal
               </Button>
-              <Button type="submit" variant="solid" isLoading={isSubmitting}>
-                Perbarui Tahun Ajaran
-              </Button>
+              <PermissionGate canAccess={canUpdate}>
+                <Button type="submit" variant="solid" isLoading={updateAcademicYearMutation.isPending}>
+                  Perbarui Tahun Ajaran
+                </Button>
+              </PermissionGate>
             </div>
           </form>
         </div>

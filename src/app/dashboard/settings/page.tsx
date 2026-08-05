@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { userSettingsProfileSchema, UserSettingsProfileInput } from "@/schemas";
@@ -13,9 +13,15 @@ import PageHeader from "@/components/ui/PageHeader";
 import AlertModal from "@/components/ui/AlertModal";
 import { useAlertModal } from "@/hooks/useAlertModal";
 import { toast } from "@/lib/toast";
-import { getStorageUrl, getErrorMessage } from "@/lib/utils";
+import { getStorageUrl } from "@/lib/utils";
 import { APP_CONFIG } from "@/config/appConfig";
-import { systemService, userService } from "@/services";
+import { userService } from "@/services";
+import { useMasterSignatureQuery } from "@/hooks/queries/useSettingsQueries";
+import {
+  useUpdateProfileMutation,
+  useUploadSignatureMutation,
+  useDeleteSignatureMutation,
+} from "@/hooks/mutations/useSettingsMutations";
 import {
   User as UserIcon,
   Settings,
@@ -40,21 +46,12 @@ export default function PengaturanPage() {
   const { setHeaderTitle } = useLayout();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [isUpdating, setIsUpdating] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
-  const isUpdatingRef = useRef(false);
-  const isUploadingRef = useRef(false);
-
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
-
-  const [signatureData, setSignatureData] = useState<Record<string, unknown> | null>(null);
-  const [isFetchingSignature, setIsFetchingSignature] = useState(true);
 
   const {
     register,
     handleSubmit,
     setValue,
-    reset,
     formState: { errors },
   } = useForm<UserSettingsProfileInput>({
     resolver: zodResolver(userSettingsProfileSchema),
@@ -68,81 +65,10 @@ export default function PengaturanPage() {
     },
   });
 
-  const fetchSignature = async () => {
-    try {
-      setIsFetchingSignature(true);
-      const res = await systemService.getSignature();
-      const sig = res?.data !== undefined ? res.data : res;
-      setSignatureData(
-        sig && typeof sig === "object" && (sig as Record<string, unknown>).file_path
-          ? (sig as Record<string, unknown>)
-          : null
-      );
-    } catch (err) {
-      console.error("Gagal mengambil tanda tangan:", err);
-    } finally {
-      setIsFetchingSignature(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchSignature();
-  }, []);
-
-  const getFileUrl = (path: string) => {
-    return getStorageUrl(path);
-  };
-
-  const handleSaveCanvasSignature = async (blob: Blob) => {
-    if (isUpdating) return;
-    setIsUpdating(true);
-    try {
-      const file = new File([blob], "signature_master.png", { type: "image/png" });
-      const formData = new FormData();
-      formData.append("signature_file", file);
-
-      const res = await systemService.uploadSignature(formData);
-      toast.success("Tanda tangan master digital berhasil dibuat.");
-      const sig = res?.data !== undefined ? res.data : res;
-      setSignatureData(
-        sig && typeof sig === "object" && (sig as Record<string, unknown>).file_path
-          ? (sig as Record<string, unknown>)
-          : null
-      );
-      await refreshProfile();
-    } catch (err: unknown) {
-      console.error(err);
-      toast.error(getErrorMessage(err));
-    } finally {
-      setIsUpdating(false);
-    }
-  };
-
-  const handleDeleteSignature = () => {
-    if (isUpdating) return;
-
-    showAlert({
-      title: "Hapus Tanda Tangan Master",
-      message: "Apakah Anda yakin ingin menghapus tanda tangan master Anda?",
-      variant: "warning",
-      showCancel: true,
-      confirmText: "Ya, Hapus",
-      onConfirm: async () => {
-        setIsUpdating(true);
-        try {
-          await systemService.deleteSignature();
-          toast.success("Tanda tangan master berhasil dihapus.");
-          setSignatureData(null);
-          await refreshProfile();
-        } catch (err: unknown) {
-          console.error(err);
-          toast.error(getErrorMessage(err));
-        } finally {
-          setIsUpdating(false);
-        }
-      },
-    });
-  };
+  const { data: signatureUrl, isLoading: isFetchingSignature } = useMasterSignatureQuery();
+  const updateProfileMutation = useUpdateProfileMutation();
+  const uploadSignatureMutation = useUploadSignatureMutation();
+  const deleteSignatureMutation = useDeleteSignatureMutation();
 
   useEffect(() => {
     setHeaderTitle("Pengaturan Profil");
@@ -155,10 +81,6 @@ export default function PengaturanPage() {
   }, [user, setHeaderTitle, setValue]);
 
   const onSubmit = async (data: UserSettingsProfileInput) => {
-    if (isUpdatingRef.current) return;
-
-    isUpdatingRef.current = true;
-    setIsUpdating(true);
     try {
       const payload: Record<string, unknown> = {
         phone_number: data.phone_number || null,
@@ -169,27 +91,54 @@ export default function PengaturanPage() {
         payload.password_confirmation = data.confirm_password;
       }
 
-      await userService.updateProfile(payload);
+      await updateProfileMutation.mutateAsync(payload);
       await refreshProfile();
 
-      toast.success("Data profil Anda berhasil disimpan.");
       setValue("new_password", "");
       setValue("confirm_password", "");
     } catch (err: unknown) {
       console.error("Gagal mengupdate profil:", err);
-      toast.error(getErrorMessage(err));
-    } finally {
-      isUpdatingRef.current = false;
-      setIsUpdating(false);
     }
+  };
+
+  const handleSaveCanvasSignature = async (blob: Blob) => {
+    try {
+      const file = new File([blob], "signature_master.png", { type: "image/png" });
+      const formData = new FormData();
+      formData.append("signature_file", file);
+
+      await uploadSignatureMutation.mutateAsync(formData);
+      await refreshProfile();
+    } catch (err: unknown) {
+      console.error(err);
+    }
+  };
+
+  const handleDeleteSignature = () => {
+    showAlert({
+      title: "Hapus Tanda Tangan Master",
+      message: "Apakah Anda yakin ingin menghapus tanda tangan master Anda?",
+      variant: "warning",
+      showCancel: true,
+      confirmText: "Ya, Hapus",
+      onConfirm: async () => {
+        try {
+          await deleteSignatureMutation.mutateAsync();
+          await refreshProfile();
+        } catch (err: unknown) {
+          console.error(err);
+        }
+      },
+    });
   };
 
   const handleAvatarClick = () => {
     fileInputRef.current?.click();
   };
 
+  const [isUploadingAvatar, setIsUploadingAvatar] = React.useState(false);
+
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (isUploadingRef.current) return;
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -203,8 +152,7 @@ export default function PengaturanPage() {
       return;
     }
 
-    isUploadingRef.current = true;
-    setIsUploading(true);
+    setIsUploadingAvatar(true);
     try {
       const reader = new FileReader();
       reader.onloadend = async () => {
@@ -216,20 +164,16 @@ export default function PengaturanPage() {
         }
         await refreshProfile();
         toast.success("Foto profil Anda berhasil diperbarui.");
-        isUploadingRef.current = false;
-        setIsUploading(false);
+        setIsUploadingAvatar(false);
       };
       reader.onerror = () => {
         toast.error("Terjadi kesalahan saat membaca file gambar.");
-        isUploadingRef.current = false;
-        setIsUploading(false);
+        setIsUploadingAvatar(false);
       };
       reader.readAsDataURL(file);
     } catch (err: unknown) {
       console.error("Gagal mengunggah avatar:", err);
-      toast.error(getErrorMessage(err));
-      isUploadingRef.current = false;
-      setIsUploading(false);
+      setIsUploadingAvatar(false);
     }
   };
 
@@ -272,7 +216,7 @@ export default function PengaturanPage() {
                 className="relative group h-24 w-24 rounded-full border-4 border-white bg-zinc-50 flex items-center justify-center overflow-hidden cursor-pointer select-none shadow-md hover:border-zinc-300 transition duration-200"
                 title="Klik untuk mengubah foto profil"
               >
-                {isUploading ? (
+                {isUploadingAvatar ? (
                   <div className="absolute inset-0 bg-white/80 flex items-center justify-center">
                     <RefreshCw size={24} className="text-zinc-500 animate-spin" />
                   </div>
@@ -428,8 +372,8 @@ export default function PengaturanPage() {
                 <Button
                   type="submit"
                   variant="solid"
-                  disabled={isUpdating}
-                  isLoading={isUpdating}
+                  disabled={updateProfileMutation.isPending}
+                  isLoading={updateProfileMutation.isPending}
                   className="flex items-center gap-1.5 cursor-pointer"
                 >
                   <Save size={14} />
@@ -451,7 +395,7 @@ export default function PengaturanPage() {
               <div className="flex justify-center py-6">
                 <RefreshCw size={24} className="text-zinc-400 animate-spin" />
               </div>
-            ) : signatureData ? (
+            ) : signatureUrl ? (
               <div className="space-y-4">
                 <p className="text-sm text-zinc-500">
                   Tanda tangan master Anda telah didaftarkan di sistem. Tanda tangan ini akan ditempelkan pada dokumen persetujuan laporan mingguan siswa secara otomatis.
@@ -459,20 +403,21 @@ export default function PengaturanPage() {
                 <div className="flex flex-col items-center justify-center p-6 border border-zinc-200 rounded-lg bg-zinc-50">
                   <div className="bg-white p-4 border border-zinc-200 rounded shadow-xs max-w-xs overflow-hidden">
                     <img
-                      src={getFileUrl(signatureData.file_path as string)}
+                      src={getStorageUrl(signatureUrl)}
                       alt="Tanda Tangan Master"
                       className="max-h-36 object-contain"
                     />
                   </div>
                   <span className="text-xs text-zinc-400 font-mono mt-3 font-semibold">
-                    {(signatureData.file_name as string) || "master_signature.png"}
+                    master_signature.png
                   </span>
                 </div>
                 <div className="flex justify-end pt-3 border-t border-zinc-100">
                   <Button
                     type="button"
                     onClick={handleDeleteSignature}
-                    disabled={isUpdating}
+                    disabled={deleteSignatureMutation.isPending}
+                    isLoading={deleteSignatureMutation.isPending}
                     className="bg-red-50 text-red-600 border border-red-100 hover:bg-red-100 hover:text-red-700 flex items-center gap-1.5 font-bold cursor-pointer transition py-2 px-4 rounded-md animate-in fade-in"
                   >
                     <Trash2 size={14} />
@@ -486,7 +431,7 @@ export default function PengaturanPage() {
                   Gambar tanda tangan master Anda langsung pada pad di bawah ini. Tanda tangan master akan digunakan saat memberikan persetujuan jurnal mingguan siswa secara otomatis.
                 </p>
 
-                <SignaturePad onSave={handleSaveCanvasSignature} isSaving={isUpdating} />
+                <SignaturePad onSave={handleSaveCanvasSignature} isSaving={uploadSignatureMutation.isPending} />
               </div>
             )}
           </div>

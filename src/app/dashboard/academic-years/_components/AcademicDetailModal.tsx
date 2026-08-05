@@ -13,8 +13,6 @@ interface AcademicDetailModalProps {
 export function AcademicDetailModal({ selectedDetail, onClose }: AcademicDetailModalProps) {
   if (!selectedDetail) return null;
 
-  if (!selectedDetail) return null;
-
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return "-";
     const date = new Date(dateStr);

@@ -152,6 +152,18 @@ export default function StudentManagementPage() {
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200">
+        <AlertModal
+          isOpen={alertConfig.isOpen}
+          onClose={closeAlert}
+          onConfirm={handleDeleteConfirm}
+          title={alertConfig.title}
+          message={alertConfig.message}
+          type="error"
+          showCancel={alertConfig.showCancel}
+          confirmText={alertConfig.confirmText}
+          cancelText={alertConfig.cancelText}
+          isLoading={deleteStudentMutation.isPending}
+        />
         <PageHeader
           title="Manajemen Siswa PKL"
           subtitle="Kelola data siswa, NISN, jurusan, kelas, wali murid, serta impor massal dari berkas Excel."
@@ -226,19 +238,7 @@ export default function StudentManagementPage() {
           onClose={closeImportModal}
         />
 
-        {/* Modal Konfirmasi Hapus */}
-        <AlertModal
-          isOpen={alertConfig.isOpen}
-          onClose={closeAlert}
-          onConfirm={handleDeleteConfirm}
-          title={alertConfig.title}
-          message={alertConfig.message}
-          type="error"
-          showCancel={alertConfig.showCancel}
-          confirmText={alertConfig.confirmText}
-          cancelText={alertConfig.cancelText}
-          isLoading={deleteStudentMutation.isPending}
-        />
+
       </div>
     </PermissionGate>
   );

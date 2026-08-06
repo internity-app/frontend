@@ -106,6 +106,18 @@ export default function GuardianManagementPage() {
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200">
+        <AlertModal
+          isOpen={alertConfig.isOpen}
+          onClose={closeAlert}
+          onConfirm={handleDeleteConfirm}
+          title={alertConfig.title}
+          message={alertConfig.message}
+          type="error"
+          showCancel={alertConfig.showCancel}
+          confirmText={alertConfig.confirmText}
+          cancelText={alertConfig.cancelText}
+          isLoading={deleteGuardianMutation.isPending}
+        />
         <PageHeader
           title="Data Wali Murid & Orang Tua"
           subtitle="Kelola profil akun orang tua/wali siswa PKL dan relasi anak bimbingan."
@@ -159,19 +171,7 @@ export default function GuardianManagementPage() {
           onClose={closeStudentsModal}
         />
 
-        {/* Modal Konfirmasi Hapus */}
-        <AlertModal
-          isOpen={alertConfig.isOpen}
-          onClose={closeAlert}
-          onConfirm={handleDeleteConfirm}
-          title={alertConfig.title}
-          message={alertConfig.message}
-          type="error"
-          showCancel={alertConfig.showCancel}
-          confirmText={alertConfig.confirmText}
-          cancelText={alertConfig.cancelText}
-          isLoading={deleteGuardianMutation.isPending}
-        />
+
       </div>
     </PermissionGate>
   );

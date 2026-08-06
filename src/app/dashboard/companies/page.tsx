@@ -158,13 +158,15 @@ export default function CompaniesPage() {
 
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
-      <div className="space-y-6">
+      <div className="space-y-6 animate-in fade-in duration-200">
         <AlertModal
           isOpen={alertConfig.isOpen}
           title={alertConfig.title}
           message={alertConfig.message}
           type="error"
           showCancel={alertConfig.showCancel}
+          confirmText={alertConfig.confirmText}
+          cancelText={alertConfig.cancelText}
           onConfirm={handleDeleteConfirm}
           onClose={closeAlert}
           isLoading={deleteCompanyMutation.isPending}

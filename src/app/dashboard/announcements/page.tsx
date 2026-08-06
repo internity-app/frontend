@@ -93,7 +93,7 @@ export default function AnnouncementsPage() {
   };
 
   return (
-    <PermissionGate canAccess={canRead}>
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200 w-full">
         <AlertModal
           isOpen={alertConfig.isOpen}

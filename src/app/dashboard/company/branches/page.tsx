@@ -151,7 +151,7 @@ export default function CompanyBranchesPage() {
 
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
-      <div className="space-y-6">
+      <div className="space-y-6 animate-in fade-in duration-200">
         {isSchoolManagement && (
           <div className="flex items-center gap-2 mb-2">
             <Button

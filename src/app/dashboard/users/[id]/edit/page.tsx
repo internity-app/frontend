@@ -62,7 +62,6 @@ export default function EditUserPage() {
   const [guardianRelationship, setGuardianRelationship] = useState("Orang Tua/Wali");
   const [guardianAddress, setGuardianAddress] = useState("");
 
-  const isSuperAdmin = hasRole("Super Admin");
 
   useEffect(() => {
     setHeaderTitle("Manajemen Users > Edit User");

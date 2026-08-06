@@ -116,6 +116,18 @@ export default function FollowUpsPage() {
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200">
+        <AlertModal
+          isOpen={alertConfig.isOpen}
+          title={alertConfig.title}
+          message={alertConfig.message}
+          type="error"
+          showCancel={alertConfig.showCancel}
+          confirmText={alertConfig.confirmText}
+          cancelText={alertConfig.cancelText}
+          onConfirm={alertConfig.onConfirm}
+          onClose={closeAlert}
+          isLoading={deleteFollowUpMutation.isPending}
+        />
         <PageHeader
           title="Catatan Pembinaan (Tindak Lanjut)"
           subtitle="Kelola rekam medis bimbingan, catatan kasus, rekomendasi evaluasi, dan pendampingan siswa PKL."
@@ -261,17 +273,7 @@ export default function FollowUpsPage() {
           )}
         </Modal>
 
-        {/* Global Alert Modal */}
-        <AlertModal
-          isOpen={alertConfig.isOpen}
-          title={alertConfig.title}
-          message={alertConfig.message}
-          type="error"
-          showCancel={alertConfig.showCancel}
-          onConfirm={alertConfig.onConfirm}
-          onClose={closeAlert}
-          isLoading={deleteFollowUpMutation.isPending}
-        />
+
       </div>
     </PermissionGate>
   );

@@ -98,6 +98,18 @@ export default function CategoryManagementPage() {
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200">
+        <AlertModal
+          isOpen={alertConfig.isOpen}
+          onClose={closeAlert}
+          onConfirm={handleDeleteConfirm}
+          title={alertConfig.title}
+          message={alertConfig.message}
+          type="error"
+          showCancel={alertConfig.showCancel}
+          confirmText={alertConfig.confirmText}
+          cancelText={alertConfig.cancelText}
+          isLoading={deleteCategoryMutation.isPending}
+        />
         <PageHeader
           title="Master Kategori Sektor & Keahlian"
           subtitle="Kelola master kategori industri dan pemetaan ke jurusan/perusahaan mitra."
@@ -174,19 +186,7 @@ export default function CategoryManagementPage() {
           />
         </div>
 
-        {/* Modal Konfirmasi Hapus */}
-        <AlertModal
-          isOpen={alertConfig.isOpen}
-          onClose={closeAlert}
-          onConfirm={handleDeleteConfirm}
-          title={alertConfig.title}
-          message={alertConfig.message}
-          type="error"
-          showCancel={alertConfig.showCancel}
-          confirmText={alertConfig.confirmText}
-          cancelText={alertConfig.cancelText}
-          isLoading={deleteCategoryMutation.isPending}
-        />
+
       </div>
     </PermissionGate>
   );

@@ -87,7 +87,7 @@ export default function CreateSchoolAssessmentTemplatePage() {
 
   return (
     <PermissionGate canAccess={canCreate} redirectTo="/dashboard/school-assessment-templates">
-      <div className="space-y-6 w-full pb-12">
+      <div className="space-y-6 w-full pb-12 animate-in fade-in duration-200">
         <SubpageHeader
           title="Tambah Template Penilaian Sidang"
           subtitle="Buat master format aspek penilaian sidang sekolah untuk jurusan tertentu atau umum."

@@ -104,7 +104,7 @@ export default function UsersPage() {
       isOpen: true,
       title: "Hapus Akun Pengguna",
       message: `Apakah Anda yakin ingin menghapus akun '${targetUser.full_name}'? Tindakan ini akan menonaktifkan akses pengguna secara permanen.`,
-      type: "warning",
+      type: "error",
       showCancel: true,
       onConfirm: async () => {
         try {
@@ -120,7 +120,7 @@ export default function UsersPage() {
 
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
-      <div className="space-y-6">
+      <div className="space-y-6 animate-in fade-in duration-200">
         <AlertModal
           isOpen={alertConfig.isOpen}
           title={alertConfig.title}

@@ -203,7 +203,7 @@ export default function MajorClassPage() {
           isOpen={alertConfig.isOpen}
           title={alertConfig.title}
           message={alertConfig.message}
-          type="warning"
+          type="error"
           showCancel={alertConfig.showCancel}
           onConfirm={alertConfig.onConfirm}
           onClose={closeAlert}

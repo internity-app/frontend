@@ -30,15 +30,7 @@ export default function FillSupervisorFeedbackListPage() {
   const [isLoadingFeedbacks, setIsLoadingFeedbacks] = useState(true);
   const [searchFeedback, setSearchFeedback] = useState("");
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const successMsg = sessionStorage.getItem("alert_message_success");
-      if (successMsg) {
-        setToast({ open: true, title: "Berhasil", msg: successMsg, type: "success" });
-        sessionStorage.removeItem("alert_message_success");
-      }
-    }
-  }, []);
+
 
   useEffect(() => {
     if (authLoading || !canAccess) return;

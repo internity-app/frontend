@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,9 +15,11 @@ import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { Plus, Trash2, FileText, ListPlus, Loader2 } from "lucide-react";
-import { feedbackService } from "@/services";
+import { Plus, Trash2, FileText, HelpCircle, Loader2 } from "lucide-react";
 import { QUESTION_TYPE_OPTIONS, FEEDBACK_TARGET_ROLE_OPTIONS } from "@/constants";
+import { Feedback } from "@/types";
+import { useFeedbackDetailQuery } from "@/hooks/queries/useFeedbackQueries";
+import { useUpdateFeedbackMutation } from "@/hooks/mutations/useFeedbackMutations";
 
 export default function EditSchoolFeedbackPage() {
   const { isLoading: authLoading, hasPermission } = useAuth();
@@ -31,11 +33,10 @@ export default function EditSchoolFeedbackPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const canUpdate = hasPermission("feedbacks:create");
-  const canRead = hasPermission("feedbacks:read");
+  const canUpdate = hasPermission("feedbacks:update");
 
-  const [isLoadingData, setIsLoadingData] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { data: feedbackDetail, isLoading: isDetailLoading } = useFeedbackDetailQuery(id, !authLoading && canUpdate);
+  const updateFeedbackMutation = useUpdateFeedbackMutation();
 
   const {
     register,
@@ -62,25 +63,16 @@ export default function EditSchoolFeedbackPage() {
   const watchQuestions = watch("questions") || [];
 
   useEffect(() => {
-    if (authLoading || !canRead || !id) return;
-    let isMounted = true;
+    if (feedbackDetail) {
+      const data = feedbackDetail as Feedback;
+      setValue("title", data.title ?? "");
+      setValue("target_role", (data.target_role as FeedbackFormInput["target_role"]) || "Student");
+      setValue("is_active", data.is_active !== false);
 
-    const fetchFeedback = async () => {
-      try {
-        setIsLoadingData(true);
-        const res = await feedbackService.getSchoolFeedbackById(id);
-        if (!isMounted) return;
-
-        const data = res.data?.data || res.data;
-        setValue("title", data.title ?? "");
-        setValue("target_role", data.target_role || "Student");
-        setValue("is_active", data.is_active !== false);
-
-        const dataRec = data as Record<string, unknown>;
-        const rawQuestions = Array.isArray(data.questions) ? data.questions : Array.isArray(dataRec.items) ? dataRec.items : [];
-
-        const mappedQuestions = rawQuestions.map((q: Record<string, unknown>) => {
-          const rawType = ((q.question_type || q.type || "Essay") as string).toString();
+      const rawQuestions = data.questions || [];
+      if (rawQuestions.length > 0) {
+        const mappedQuestions = rawQuestions.map((q) => {
+          const rawType = (q.type || q.question_type || "Essay").toString();
           const lowerType = rawType.toLowerCase();
           let resolvedType: "Options" | "Essay" | "Scale" = "Essay";
 
@@ -95,44 +87,21 @@ export default function EditSchoolFeedbackPage() {
           let parsedOptions: string[] = [""];
           if (Array.isArray(q.options) && q.options.length > 0) {
             parsedOptions = q.options as string[];
-          } else if (typeof q.options === "string" && (q.options as string).trim()) {
-            try {
-              const parsed = JSON.parse(q.options as string);
-              if (Array.isArray(parsed) && parsed.length > 0) {
-                parsedOptions = parsed as string[];
-              }
-            } catch {
-              // fallback
-            }
           }
 
           return {
-            question_text: ((q.question_text as string) ?? (q.question as string) ?? (q.text as string) ?? "").trim(),
+            question_text: (q.question_text || q.question || "").trim(),
             type: resolvedType,
             options: parsedOptions,
             is_required: q.is_required !== false,
           };
         });
-
-        setValue(
-          "questions",
-          mappedQuestions.length > 0
-            ? mappedQuestions
-            : [{ question_text: "", type: "Essay", options: [""], is_required: true }]
-        );
-      } catch (err: unknown) {
-        console.error(err);
-        toast.error("Gagal memuat data feedback.");
-      } finally {
-        if (isMounted) setIsLoadingData(false);
+        setValue("questions", mappedQuestions);
+      } else {
+        setValue("questions", [{ question_text: "", type: "Essay", options: [""], is_required: true }]);
       }
-    };
-
-    fetchFeedback();
-    return () => {
-      isMounted = false;
-    };
-  }, [id, canRead, authLoading, setValue]);
+    }
+  }, [feedbackDetail, setValue]);
 
   const handleAddOption = (qIndex: number) => {
     const currentQuestions = [...watchQuestions];
@@ -157,231 +126,247 @@ export default function EditSchoolFeedbackPage() {
   };
 
   const onSubmit = async (data: FeedbackFormInput) => {
-    if (isSubmitting) return;
-
     for (let i = 0; i < data.questions.length; i++) {
       const q = data.questions[i];
       if (q.type === "Options") {
         const validOpts = (q.options || []).filter((o) => o.trim() !== "");
         if (validOpts.length < 2) {
-          toast.error(`Pertanyaan pilihan ganda #${i + 1} harus memiliki minimal 2 opsi.`);
+          toast.error(`Pertanyaan pilihan ganda #${i + 1} harus memiliki minimal 2 opsi pilihan.`);
           return;
         }
       }
     }
 
-    try {
-      setIsSubmitting(true);
-      const formattedQuestions = data.questions.map((q) => ({
+    const payload = {
+      title: data.title.trim(),
+      target_role: data.target_role,
+      is_active: Boolean(data.is_active),
+      questions: data.questions.map((q) => ({
         question_text: q.question_text.trim(),
         type: q.type,
-        options: q.type === "Options" ? (q.options || []).filter((o) => o.trim() !== "") : null,
-        is_required: q.is_required,
-      }));
+        options: q.type === "Options" ? (q.options || []).filter((o) => o.trim() !== "") : [],
+        is_required: Boolean(q.is_required),
+      })),
+    };
 
-      await feedbackService.updateSchoolFeedback(id, {
-        title: data.title.trim(),
-        target_role: data.target_role,
-        is_active: data.is_active,
-        questions: formattedQuestions,
-      });
-
-      sessionStorage.setItem("alert_message_success", "Formulir feedback berhasil diperbarui.");
+    try {
+      await updateFeedbackMutation.mutateAsync({ id, payload });
       router.push("/dashboard/feedbacks");
     } catch (err: unknown) {
-      const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };
-      const errMsg = axiosErr?.response?.data?.message || axiosErr?.message || "Gagal memperbarui feedback.";
-      toast.error(errMsg);
-    } finally {
-      setIsSubmitting(false);
+      console.error("Gagal memperbarui kuesioner feedback:", err);
     }
   };
 
-  if (authLoading || isLoadingData) {
+  if (isDetailLoading || authLoading) {
     return (
-      <div className="flex items-center justify-center py-24">
-        <Loader2 size={28} className="animate-spin text-zinc-400" />
-      </div>
-    );
-  }
-
-  if (!canUpdate) {
-    return (
-      <div className="text-center py-24 text-zinc-400 text-sm italic">
-        Anda tidak memiliki wewenang untuk mengubah feedback ini.
+      <div className="flex h-[50vh] flex-col items-center justify-center text-zinc-500 gap-2">
+        <Loader2 size={24} className="animate-spin text-zinc-400" />
+        <span className="text-xs font-medium">Memuat data feedback sekolah...</span>
       </div>
     );
   }
 
   return (
-    <PermissionGate canAccess={canUpdate}>
-      <div className="space-y-6 animate-in fade-in duration-200 w-full">
+    <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/feedbacks">
+      <div className="space-y-6 w-full pb-12 animate-in fade-in duration-200">
         <SubpageHeader
-          title={`Ubah Formulir Feedback: ${watch("title") || "..."}`}
-          subtitle="Edit judul, target responden, dan butir pertanyaan evaluasi."
+          title="Edit Kuesioner Feedback"
+          subtitle="Perbarui formulir survei evaluasi umpan balik untuk Siswa, Pembimbing Sekolah, atau Perusahaan Mitra."
           backUrl="/dashboard/feedbacks"
           icon={FileText}
         />
 
         <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          <div className="bg-white border border-zinc-200 rounded-xl p-6 shadow-xs space-y-5">
-            <h2 className="text-sm font-bold text-zinc-900 uppercase tracking-wider border-b border-zinc-100 pb-3 flex items-center gap-2">
-              Konfigurasi Utama Feedback
-            </h2>
+          <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
+            <h3 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
+              Informasi Umum Feedback
+            </h3>
 
-            <Input
-              label="Judul Formulir Feedback *"
-              placeholder="Contoh: Evaluasi Mitra PKL 2026"
-              {...register("title")}
-              error={errors.title?.message}
-            />
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label className="block text-sm font-semibold text-navy">
+                  Judul Formulir Feedback <span className="text-red-500">*</span>
+                </label>
+                <Input
+                  placeholder="Misal: Survei Kepuasan Pelaksanaan PKL Gelombang 1 2026"
+                  {...register("title")}
+                  error={errors.title?.message}
+                />
+              </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Select
-                label="Target Responden *"
-                {...register("target_role")}
-                error={errors.target_role?.message}
-                options={FEEDBACK_TARGET_ROLE_OPTIONS}
+              <div className="space-y-1.5">
+                <label className="block text-sm font-semibold text-navy">
+                  Target Sasaran Responden <span className="text-red-500">*</span>
+                </label>
+                <Select
+                  value={watch("target_role")}
+                  onChange={(e) => setValue("target_role", e.target.value as FeedbackFormInput["target_role"], { shouldValidate: true })}
+                  options={FEEDBACK_TARGET_ROLE_OPTIONS}
+                />
+                {errors.target_role && (
+                  <p className="text-xs text-red-500 font-medium mt-1">{errors.target_role.message}</p>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 pt-2">
+              <input
+                type="checkbox"
+                id="is_active"
+                className="w-4 h-4 rounded border-border text-navy focus:ring-navy cursor-pointer"
+                {...register("is_active")}
               />
-              <Select
-                label="Status Form *"
-                value={watch("is_active") ? "true" : "false"}
-                onChange={(e) => setValue("is_active", e.target.value === "true")}
-                options={[
-                  { value: "true", label: "Aktif (Dapat Diisi Responden)" },
-                  { value: "false", label: "Non-Aktif (Draft)" },
-                ]}
-              />
+              <label htmlFor="is_active" className="text-sm font-semibold text-navy cursor-pointer select-none">
+                Aktifkan formulir ini (Dapat diisi langsung oleh responden sasaran)
+              </label>
             </div>
           </div>
 
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold text-zinc-900 flex items-center gap-2">
-                <ListPlus size={18} />
-                Daftar Butir Pertanyaan ({fields.length})
-              </h2>
+          <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-3">
+              <div>
+                <h3 className="text-sm font-bold text-navy uppercase tracking-wider">
+                  Daftar Pertanyaan Feedback
+                </h3>
+                <p className="text-xs text-text-muted mt-0.5">
+                  Tambahkan pertanyaan evaluasi (Essay, Pilihan Ganda, atau Skala Likert).
+                </p>
+              </div>
+
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={() => append({ question_text: "", type: "Essay", options: [""], is_required: true })}
-                className="flex items-center gap-1.5"
+                className="flex items-center gap-1.5 shrink-0"
               >
                 <Plus size={14} />
                 Tambah Pertanyaan
               </Button>
             </div>
 
-            {fields.map((field, qIndex) => (
-              <div key={field.id} className="bg-white border border-zinc-200 rounded-xl p-5 shadow-xs space-y-4 relative">
-                <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
-                  <span className="text-xs font-bold text-zinc-500 uppercase tracking-wider font-mono">
-                    Pertanyaan #{qIndex + 1}
-                  </span>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={() => {
-                      if (fields.length === 1) {
-                        toast.info("Formulir wajib memiliki minimal 1 pertanyaan.");
-                        return;
-                      }
-                      remove(qIndex);
-                    }}
-                    title="Hapus Pertanyaan"
-                  >
-                    <Trash2 size={16} />
-                  </Button>
-                </div>
+            <div className="space-y-6">
+              {fields.map((field, qIndex) => {
+                const currentType = watchQuestions[qIndex]?.type || "Essay";
+                const currentOptions = watchQuestions[qIndex]?.options || [""];
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="md:col-span-2">
-                    <Input
-                      label="Teks Pertanyaan *"
-                      placeholder="Masukkan pertanyaan evaluasi..."
-                      {...register(`questions.${qIndex}.question_text`)}
-                      error={errors.questions?.[qIndex]?.question_text?.message}
-                    />
-                  </div>
-                  <Select
-                    label="Tipe Jawaban *"
-                    {...register(`questions.${qIndex}.type`)}
-                    options={QUESTION_TYPE_OPTIONS}
-                  />
-                </div>
-
-                {watchQuestions[qIndex]?.type === "Options" && (
-                  <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-4 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-zinc-700 uppercase">Pilihan Opsi Jawaban</span>
+                return (
+                  <div key={field.id} className="p-5 rounded-lg border border-zinc-200 bg-zinc-50/50 space-y-4 relative group">
+                    <div className="flex items-center justify-between border-b border-zinc-200 pb-2">
+                      <span className="text-xs font-bold text-navy uppercase tracking-wider flex items-center gap-1.5">
+                        <HelpCircle size={14} /> Pertanyaan #{qIndex + 1}
+                      </span>
                       <Button
                         type="button"
                         variant="ghost"
                         size="sm"
-                        onClick={() => handleAddOption(qIndex)}
+                        onClick={() => {
+                          if (fields.length <= 1) {
+                            toast.info("Formulir feedback minimal harus memiliki 1 pertanyaan.");
+                            return;
+                          }
+                          remove(qIndex);
+                        }}
+                        className="text-red-500 hover:text-red-700 hover:bg-red-50 p-1.5"
+                        title="Hapus Pertanyaan"
                       >
-                        <Plus size={12} /> Tambah Opsi
+                        <Trash2 size={16} />
                       </Button>
                     </div>
-                    <div className="space-y-2">
-                      {(watchQuestions[qIndex]?.options || []).map((opt, optIndex) => (
-                        <div key={optIndex} className="flex items-center gap-2">
-                          <span className="text-xs font-mono text-zinc-400 font-bold">{optIndex + 1}.</span>
-                          <Input
-                            placeholder={`Opsi ${optIndex + 1}`}
-                            value={opt}
-                            onChange={(e) => handleOptionChange(qIndex, optIndex, e.target.value)}
-                          />
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon-sm"
-                            onClick={() => handleRemoveOption(qIndex, optIndex)}
-                          >
-                            <Trash2 size={14} />
-                          </Button>
-                        </div>
-                      ))}
+
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                      <div className="sm:col-span-2 space-y-1.5">
+                        <label className="block text-xs font-semibold text-zinc-700">
+                          Teks Pertanyaan <span className="text-red-500">*</span>
+                        </label>
+                        <Input
+                          placeholder="Tuliskan butir pertanyaan..."
+                          {...register(`questions.${qIndex}.question_text`)}
+                          error={errors.questions?.[qIndex]?.question_text?.message}
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label className="block text-xs font-semibold text-zinc-700">
+                          Tipe Jawaban <span className="text-red-500">*</span>
+                        </label>
+                        <Select
+                          value={currentType}
+                          onChange={(e) => {
+                            const val = e.target.value as "Essay" | "Options" | "Scale";
+                            setValue(`questions.${qIndex}.type`, val);
+                          }}
+                          options={QUESTION_TYPE_OPTIONS}
+                        />
+                      </div>
+                    </div>
+
+                    {currentType === "Options" && (
+                      <div className="pl-4 border-l-2 border-navy/30 space-y-3 pt-2">
+                        <label className="block text-xs font-bold text-navy uppercase tracking-wider">
+                          Opsi Pilihan Ganda (Minimal 2 Opsi)
+                        </label>
+                        {currentOptions.map((optVal, optIdx) => (
+                          <div key={optIdx} className="flex items-center gap-2">
+                            <Input
+                              placeholder={`Pilihan Opsi ${optIdx + 1}`}
+                              value={optVal}
+                              onChange={(e) => handleOptionChange(qIndex, optIdx, e.target.value)}
+                            />
+                            {currentOptions.length > 2 && (
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleRemoveOption(qIndex, optIdx)}
+                                className="text-red-500 hover:bg-red-50 p-1.5"
+                              >
+                                <Trash2 size={14} />
+                              </Button>
+                            )}
+                          </div>
+                        ))}
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleAddOption(qIndex)}
+                          className="text-xs text-navy hover:bg-navy/5 font-semibold"
+                        >
+                          + Tambah Opsi Pilihan
+                        </Button>
+                      </div>
+                    )}
+
+                    <div className="flex items-center gap-2 pt-1">
+                      <input
+                        type="checkbox"
+                        id={`required_${qIndex}`}
+                        className="w-4 h-4 rounded border-border text-navy focus:ring-navy cursor-pointer"
+                        {...register(`questions.${qIndex}.is_required`)}
+                      />
+                      <label htmlFor={`required_${qIndex}`} className="text-xs font-semibold text-zinc-700 cursor-pointer select-none">
+                        Wajib Diisi oleh responden
+                      </label>
                     </div>
                   </div>
-                )}
-
-                <div className="flex items-center gap-2 pt-2">
-                  <input
-                    type="checkbox"
-                    id={`required_${qIndex}`}
-                    checked={watchQuestions[qIndex]?.is_required ?? true}
-                    onChange={(e) => {
-                      const currentQuestions = [...watchQuestions];
-                      currentQuestions[qIndex].is_required = e.target.checked;
-                      setValue("questions", currentQuestions);
-                    }}
-                    className="h-4 w-4 rounded border-zinc-300 text-primary focus:ring-primary cursor-pointer"
-                  />
-                  <label htmlFor={`required_${qIndex}`} className="text-xs font-bold text-zinc-700 cursor-pointer">
-                    Wajib Diisi
-                  </label>
-                </div>
-              </div>
-            ))}
+                );
+              })}
+            </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-200">
+          <div className="flex items-center justify-end gap-3 pt-4">
             <Button
               type="button"
               variant="outline"
               onClick={() => router.push("/dashboard/feedbacks")}
-              disabled={isSubmitting}
+              disabled={updateFeedbackMutation.isPending}
             >
               Batal
             </Button>
-            <PermissionGate canAccess={canUpdate}>
-              <Button type="submit" isLoading={isSubmitting} className="cursor-pointer">
-                Simpan Perubahan
-              </Button>
-            </PermissionGate>
+            <Button type="submit" variant="solid" isLoading={updateFeedbackMutation.isPending}>
+              Simpan Perubahan
+            </Button>
           </div>
         </form>
       </div>

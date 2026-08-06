@@ -15,12 +15,13 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { toast } from "@/lib/toast";
 import { placementService, assessmentService } from "@/services";
 import { AssessmentTemplate, InternshipPlacement } from "@/types";
-import { getErrorMessage } from "@/lib/utils";
+import { useCreateDefenseAssessmentMutation } from "@/hooks/mutations/useDefenseAssessmentMutations";
 
 export default function CreateDefenseAssessmentPage() {
   const router = useRouter();
   const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
+  const createDefenseAssessmentMutation = useCreateDefenseAssessmentMutation();
 
   const canCreate = hasPermission("sidang-assessments:create");
 
@@ -37,7 +38,6 @@ export default function CreateDefenseAssessmentPage() {
 
   // Scores State: itemId -> score
   const [scoresMap, setScoresMap] = useState<Record<number, number>>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Fetch Placements Options (Siswa Magang Aktif)
   const fetchPlacementOptions = useCallback(async (query: string) => {
@@ -60,24 +60,21 @@ export default function CreateDefenseAssessmentPage() {
 
     try {
       setIsLoadingTemplate(true);
-      // Check if placement directly has embedded school_assessment_template
       let tpl: AssessmentTemplate | null = rawPlacement.school_assessment_template || null;
 
-      // If not embedded, but template ID exists, fetch template details
       const templateId = rawPlacement.school_assessment_template_id || tpl?.id;
       if (templateId) {
         const res = await assessmentService.getSchoolTemplateById(templateId);
-        tpl = res.data?.data || (res.data as unknown as AssessmentTemplate);
+        tpl = res.data?.data || res.data;
       }
 
-      // If still no template found on placement object, fetch single placement detail
       if (!tpl) {
         const pRes = await placementService.getPlacementById(val);
-        const pDetail = pRes.data?.data || (pRes.data as unknown as InternshipPlacement);
+        const pDetail = pRes.data?.data || pRes.data;
         tpl = pDetail?.school_assessment_template || null;
         if (!tpl && pDetail?.school_assessment_template_id) {
           const tRes = await assessmentService.getSchoolTemplateById(pDetail.school_assessment_template_id);
-          tpl = tRes.data?.data || (tRes.data as unknown as AssessmentTemplate);
+          tpl = tRes.data?.data || tRes.data;
         }
       }
 
@@ -91,7 +88,7 @@ export default function CreateDefenseAssessmentPage() {
         }
         setScoresMap(initialMap);
       } else {
-        toast.error("Siswa ini belum memiliki Template Rubrik Sidang yang ditentukan pada data penempatan.");
+        toast.info("Siswa ini belum memiliki Template Rubrik Sidang yang ditentukan pada data penempatan.");
       }
     } catch (err) {
       console.error("Gagal memuat template sidang penempatan:", err);
@@ -101,151 +98,172 @@ export default function CreateDefenseAssessmentPage() {
     }
   };
 
-  const handleScoreChange = (itemId: number, value: string) => {
-    const num = Math.min(100, Math.max(0, Number(value) || 0));
-    setScoresMap((prev) => ({ ...prev, [itemId]: num }));
+  const handleScoreChange = (itemId: number, value: number) => {
+    const validVal = Math.min(100, Math.max(0, value));
+    setScoresMap((prev) => ({ ...prev, [itemId]: validVal }));
   };
+
+  // Calculate weighted final score preview
+  const calculatedFinalScore = selectedTemplate?.items
+    ? selectedTemplate.items.reduce((acc, item) => {
+        const score = scoresMap[item.id] || 0;
+        return acc + (score * (item.weight || 0)) / 100;
+      }, 0)
+    : 0;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
     if (!placementId) {
-      toast.error("Pilih siswa magang yang akan dinilai.");
+      toast.info("Silakan pilih siswa yang akan dinilai.");
       return;
     }
-    if (!selectedTemplate || !selectedTemplate.items || selectedTemplate.items.length === 0) {
-      toast.error("Template rubrik penilaian sidang tidak ditemukan untuk siswa ini.");
+    if (!selectedTemplate) {
+      toast.info("Siswa belum memiliki rubrik penilaian sidang.");
       return;
     }
 
-    const scoresArray = selectedTemplate.items.map((item) => ({
-      template_item_id: item.id,
-      score: scoresMap[item.id] ?? 0,
+    const detailsPayload = Object.entries(scoresMap).map(([itemId, score]) => ({
+      school_assessment_template_item_id: Number(itemId),
+      score: Number(score),
     }));
 
+    const payload = {
+      internship_placement_id: Number(placementId),
+      school_assessment_template_id: selectedTemplate.id,
+      details: detailsPayload,
+    };
+
     try {
-      setIsSubmitting(true);
-      // Backend automatically maps placement and template via SubmitSchoolAssessmentRequest
-      await assessmentService.createSchoolAssessment({
-        internship_placement_id: Number(placementId),
-        scores: scoresArray,
-      });
-      toast.success("Penilaian sidang berhasil disimpan.");
+      await createDefenseAssessmentMutation.mutateAsync(payload);
       router.push("/dashboard/assessments/defense");
     } catch (err: unknown) {
-      toast.error(getErrorMessage(err));
-    } finally {
-      setIsSubmitting(false);
+      console.error("Gagal menyimpan nilai sidang:", err);
     }
   };
 
   return (
     <PermissionGate canAccess={canCreate} redirectTo="/dashboard/assessments/defense">
-      <div className="space-y-6 w-full animate-in fade-in duration-200">
+      <div className="space-y-6 w-full pb-12 animate-in fade-in duration-200">
         <SubpageHeader
-          title="Tambah Penilaian Sidang Baru"
-          subtitle="Isi skor evaluasi presentasi, pemahaman materi, dan laporan sidang PKL siswa."
+          title="Input Penilaian Sidang & Ujian Laporan PKL"
+          subtitle="Isi rubrik penilaian penguji sekolah berdasarkan performa presentasi & tanya jawab siswa."
           backUrl="/dashboard/assessments/defense"
           icon={Award}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
-          <form noValidate onSubmit={handleSubmit} className="space-y-6">
-            <div className="space-y-4">
-              <h3 className="text-base font-bold text-navy border-b border-border pb-3">
-                1. Pilih Siswa PKL (Penempatan)
-              </h3>
+        <form noValidate onSubmit={handleSubmit} className="space-y-6">
+          <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
+            <h3 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
+              Identitas Peserta Sidang
+            </h3>
 
-              <div className="max-w-xl">
-                <AsyncSelect
-                  label="Pilih Siswa Magang *"
-                  placeholder="Ketik nama siswa atau NIS..."
-                  value={placementId}
-                  initialLabel={placementLabel}
-                  onChange={(val, opt) => {
-                    setPlacementLabel(opt?.label || "");
-                    handlePlacementSelect(val, opt?.raw as unknown as InternshipPlacement);
-                  }}
-                  fetchOptions={fetchPlacementOptions}
-                />
-              </div>
+            <div className="space-y-1.5 max-w-xl">
+              <label className="block text-sm font-semibold text-navy">
+                Pilih Siswa PKL <span className="text-red-500">*</span>
+              </label>
+              <AsyncSelect
+                placeholder="Cari nama siswa atau NIS..."
+                value={placementId}
+                initialLabel={placementLabel}
+                onChange={(val, opt) => {
+                  setPlacementLabel(opt?.label || "");
+                  handlePlacementSelect(val, opt?.raw as unknown as InternshipPlacement);
+                }}
+                fetchOptions={fetchPlacementOptions}
+              />
             </div>
+          </div>
 
-            {/* Form Skor per Kriteria dari Template Otomatis Siswa */}
-            {placementId && (
-              <div className="space-y-4 pt-2">
-                <h3 className="text-base font-bold text-navy border-b border-border pb-3 flex items-center justify-between">
-                  <span>2. Pengisian Skor Kriteria Penilaian Sidang</span>
-                  {selectedTemplate && (
-                    <span className="text-xs font-normal text-muted-foreground">
-                      Template Rubrik Jurusan: <strong>{selectedTemplate.name}</strong>
-                    </span>
-                  )}
-                </h3>
+          {/* Template Criteria & Score Inputs */}
+          {isLoadingTemplate ? (
+            <div className="rounded-lg border border-border bg-white p-12 text-center text-zinc-500 flex flex-col items-center justify-center gap-2">
+              <Loader2 size={24} className="animate-spin text-navy" />
+              <span className="text-xs font-medium">Memuat rubrik penilaian sidang untuk siswa ini...</span>
+            </div>
+          ) : selectedTemplate ? (
+            <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-3">
+                <div>
+                  <h3 className="text-sm font-bold text-navy uppercase tracking-wider">
+                    {selectedTemplate.name}
+                  </h3>
+                  <p className="text-xs text-text-muted mt-0.5">
+                    Isi nilai rentang 0 - 100 untuk setiap aspek penilaian sidang di bawah ini.
+                  </p>
+                </div>
 
-                {isLoadingTemplate ? (
-                  <div className="flex items-center justify-center py-8 text-muted-foreground text-sm">
-                    <Loader2 className="animate-spin mr-2 h-5 w-5" /> Memuat rubrik penilaian jurusan siswa...
-                  </div>
-                ) : selectedTemplate && selectedTemplate.items && selectedTemplate.items.length > 0 ? (
-                  <div className="space-y-3">
-                    {selectedTemplate.items.map((item, idx) => (
-                      <div
-                        key={item.id}
-                        className="p-4 rounded-lg border border-border bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                      >
-                        <div>
-                          <p className="text-sm font-semibold text-navy">
-                            {idx + 1}. {item.aspect || item.component_name || item.name || `Aspek #${item.id}`}
-                          </p>
-                          <p className="text-xs text-muted-foreground">Bobot Nilai: {item.weight}%</p>
-                        </div>
+                <div className="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-800 rounded-lg border border-emerald-200">
+                  <span className="text-xs font-semibold">Estimasi Nilai Akhir:</span>
+                  <span className="text-base font-bold">{calculatedFinalScore.toFixed(2)}</span>
+                </div>
+              </div>
 
-                        <div className="w-full sm:w-36">
-                          <Input
-                            type="number"
-                            min={0}
-                            max={100}
-                            value={scoresMap[item.id] ?? 0}
-                            onChange={(e) => handleScoreChange(item.id, e.target.value)}
-                            placeholder="Skor 0-100"
-                          />
-                        </div>
+              <div className="space-y-4">
+                {selectedTemplate.items?.map((item, index) => (
+                  <div
+                    key={item.id}
+                    className="p-4 rounded-lg border border-zinc-200 bg-zinc-50/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                  >
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold text-navy bg-navy/10 px-2 py-0.5 rounded">
+                          Aspek #{index + 1}
+                        </span>
+                        <span className="text-xs font-bold text-zinc-600">Bobot: {item.weight}%</span>
                       </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="p-4 rounded-lg bg-amber-50 border border-amber-200 flex items-center gap-3 text-amber-800 text-sm">
-                    <AlertCircle size={20} className="text-amber-600 shrink-0" />
-                    <span>
-                      Siswa ini belum memiliki Template Rubrik Penilaian Sidang yang terpasang pada jurusan/penempatannya. Silakan hubungi Kaprog / Admin Sekolah.
-                    </span>
-                  </div>
-                )}
-              </div>
-            )}
+                      <h4 className="text-sm font-bold text-zinc-800 mt-1">{item.component_name}</h4>
+                    </div>
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-border">
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => router.push("/dashboard/assessments/defense")}
-                disabled={isSubmitting}
-              >
-                Batal
-              </Button>
-              <PermissionGate canAccess={canCreate}>
-                <Button
-                  type="submit"
-                  variant="solid"
-                  disabled={isSubmitting || !placementId || !selectedTemplate || !selectedTemplate.items?.length}
-                  isLoading={isSubmitting}
-                >
-                  Simpan Penilaian Sidang
-                </Button>
-              </PermissionGate>
+                    <div className="w-full sm:w-36">
+                      <label className="block text-xs font-semibold text-zinc-600 mb-1">
+                        Nilai (0 - 100) <span className="text-red-500">*</span>
+                      </label>
+                      <Input
+                        type="number"
+                        min={0}
+                        max={100}
+                        placeholder="0"
+                        value={scoresMap[item.id] ?? 0}
+                        onChange={(e) => handleScoreChange(item.id, Number(e.target.value))}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
-          </form>
-        </div>
+          ) : placementId ? (
+            <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-6 text-yellow-800 flex items-start gap-3">
+              <AlertCircle size={20} className="shrink-0 mt-0.5 text-yellow-600" />
+              <div>
+                <h4 className="text-sm font-bold">Rubrik Penilaian Sidang Belum Ditentukan</h4>
+                <p className="text-xs mt-1 text-yellow-700">
+                  Siswa yang Anda pilih belum di-assign Template Rubrik Sidang pada data Plotting Penempatan PKL.
+                  Silakan atur template penilaian di menu Plotting Penempatan terlebih dahulu.
+                </p>
+              </div>
+            </div>
+          ) : null}
+
+          <div className="flex items-center justify-end gap-3 pt-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => router.push("/dashboard/assessments/defense")}
+              disabled={createDefenseAssessmentMutation.isPending}
+            >
+              Batal
+            </Button>
+            <Button
+              type="submit"
+              variant="solid"
+              isLoading={createDefenseAssessmentMutation.isPending}
+              disabled={!selectedTemplate}
+            >
+              Simpan Penilaian Sidang
+            </Button>
+          </div>
+        </form>
       </div>
     </PermissionGate>
   );

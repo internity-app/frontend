@@ -30,7 +30,7 @@ export function DefenseAssessmentDetailModal({
       try {
         setIsLoading(true);
         const res = await assessmentService.getSchoolAssessmentById(assessment.id);
-        const fetched = res.data?.data || (res.data as unknown as SchoolAssessment);
+        const fetched = res.data?.data || res.data;
         setDetailData(fetched);
       } catch (err) {
         console.error(err);

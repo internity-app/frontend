@@ -62,9 +62,11 @@ export const queryKeys = {
   companyQuestionnaires: (params?: Record<string, unknown>) => ["company-questionnaires", params] as const,
   companyQuestionnaireDetail: (id: number | string) => ["company-questionnaires", id] as const,
   feedbacks: (params?: Record<string, unknown>) => ["feedbacks", params] as const,
+  feedbackDetail: (id: number | string) => ["feedbacks", id] as const,
 
   // Validations & Assessments
   defenseAssessments: (params?: Record<string, unknown>) => ["assessments", "defense", params] as const,
+  defenseAssessmentDetail: (id: number | string) => ["assessments", "defense", id] as const,
   companyAssessments: (params?: Record<string, unknown>) => ["assessments", "company", params] as const,
   validateAttendance: (params?: Record<string, unknown>) => ["validate", "attendance", params] as const,
   validateJournal: (params?: Record<string, unknown>) => ["validate", "journal", params] as const,

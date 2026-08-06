@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -9,20 +9,23 @@ import { useAlertModal } from "@/hooks/useAlertModal";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
-import AlertModal from "@/components/ui/AlertModal";
-import { toast } from "@/lib/toast";
+import Modal from "@/components/ui/Modal";
 import Badge from "@/components/ui/Badge";
+import StatCard from "@/components/ui/StatCard";
+import AlertModal from "@/components/ui/AlertModal";
+import { TablePagination } from "@/components/ui/Table";
+import { toast } from "@/lib/toast";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { systemService } from "@/services";
-
-import { Plus, Trash2, Edit3, MessageSquareWarning } from "lucide-react";
+import { Plus, MessageSquareWarning, CheckCircle2, AlertCircle } from "lucide-react";
 import { FollowUp, PaginatedMeta } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { getErrorMessage } from "@/lib/utils";
-import { usePagination, useDebounce } from "@/hooks";
+import { usePagination, useDebounce, useModalState } from "@/hooks";
+
+import { FollowUpsTableComponent } from "./_components/FollowUpsTableComponent";
 
 const categoryLabels: Record<string, string> = {
   Recommendation: "Rekomendasi",
@@ -31,13 +34,8 @@ const categoryLabels: Record<string, string> = {
   Evaluation: "Evaluasi",
 };
 
-const statusLabels: Record<string, string> = {
-  Completed: "Selesai",
-  Pending: "Belum",
-};
-
 export default function FollowUpsPage() {
-  const { isLoading: authLoading, hasPermission, hasRole } = useAuth();
+  const { isLoading: authLoading, hasPermission } = useAuth();
   const router = useRouter();
   const { setHeaderTitle } = useLayout();
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
@@ -47,7 +45,6 @@ export default function FollowUpsPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-
   const canRead = hasPermission("follow-ups:read");
   const canCreate = hasPermission("follow-ups:create");
   const canUpdate = hasPermission("follow-ups:update");
@@ -56,20 +53,25 @@ export default function FollowUpsPage() {
   // Filters & State using custom usePagination hook
   const { currentPage: page, perPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination();
   const [search, setSearch] = useState("");
-  const debouncedSearch = useDebounce(search, 400);
+  const debouncedSearch = useDebounce(search, 300);
   const [categoryFilter, setCategoryFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
 
-  const [followUpsRes, setFollowUpsRes] = useState<{ data: FollowUp[]; pagination: PaginatedMeta }>({ data: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE, from: 0, to: 0 } });
+  const { selectedData: selectedFollowUp, setSelectedData: setSelectedFollowUp } = useModalState<FollowUp>();
+
+  const [followUpsRes, setFollowUpsRes] = useState<{ data: FollowUp[]; pagination: PaginatedMeta }>({
+    data: [],
+    pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE, from: 0, to: 0 }
+  });
   const [isLoading, setIsLoading] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
   const isDeletingRef = useRef(false);
 
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, categoryFilter, statusFilter]);
+  }, [debouncedSearch, categoryFilter, statusFilter, setPage]);
 
-  const fetchFollowUps = async () => {
+  const fetchFollowUps = useCallback(async () => {
     if (authLoading || !canRead) return;
     try {
       setIsLoading(true);
@@ -89,19 +91,29 @@ export default function FollowUpsPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [authLoading, canRead, page, perPage, debouncedSearch, categoryFilter, statusFilter, setPaginationMeta]);
 
   useEffect(() => {
     fetchFollowUps();
-  }, [page, perPage, debouncedSearch, categoryFilter, statusFilter, canRead, authLoading]);
+  }, [fetchFollowUps]);
 
-  const followUps: FollowUp[] = followUpsRes.data || [];
-  const pagination = followUpsRes.pagination;
+  const followUps: FollowUp[] = useMemo(() => followUpsRes.data || [], [followUpsRes]);
+  const pagination = useMemo(() => followUpsRes.pagination, [followUpsRes]);
+
+  // Compute metrics
+  const resolvedCount = useMemo(
+    () => followUps.filter((f) => f.status === "Completed" || (f.status as string) === "Resolved").length,
+    [followUps]
+  );
+  const pendingCount = useMemo(
+    () => followUps.filter((f) => f.status === "Pending" || !f.status).length,
+    [followUps]
+  );
 
   const handleDelete = (id: number, studentName: string) => {
     showAlert({
-      title: "Konfirmasi Hapus",
-      message: `Apakah Anda yakin ingin menghapus catatan pembinaan untuk "${studentName || "Siswa"}"?`,
+      title: "Konfirmasi Hapus Catatan Pembinaan",
+      message: `Apakah Anda yakin ingin menghapus catatan pembinaan untuk "${studentName || "Siswa"}"? Tindakan ini permanen.`,
       variant: "danger",
       showCancel: true,
       onConfirm: async () => {
@@ -111,14 +123,14 @@ export default function FollowUpsPage() {
         try {
           await systemService.deleteFollowUp(id);
           toast.success("Catatan pembinaan berhasil dihapus.");
+          if (selectedFollowUp?.id === id) setSelectedFollowUp(null);
           fetchFollowUps();
         } catch (err: unknown) {
-          const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };
-          const errMsg = axiosErr?.response?.data?.message || axiosErr?.message || "Gagal menghapus.";
-          toast.error(errMsg);
+          toast.error(getErrorMessage(err));
         } finally {
           isDeletingRef.current = false;
           setIsDeleting(false);
+          closeAlert();
         }
       },
     });
@@ -126,120 +138,178 @@ export default function FollowUpsPage() {
 
   return (
     <PermissionGate canAccess={canRead}>
-    <div className="space-y-6 animate-in fade-in duration-200 w-full">
-
-      <AlertModal isOpen={alertConfig.isOpen} onClose={closeAlert} onConfirm={alertConfig.onConfirm} title={alertConfig.title} message={alertConfig.message} type={alertConfig.variant === "danger" ? "error" : "info"} showCancel={alertConfig.showCancel} />
-
-      <PageHeader
-        title="Catatan Pembinaan (Tindak Lanjut)"
-        subtitle="Kelola catatan pembinaan, rekomendasi, dan evaluasi pasca feedback untuk siswa PKL."
-        icon={MessageSquareWarning}
-        action={
-          <PermissionGate canAccess={canCreate}>
-            <Button onClick={() => router.push("/dashboard/follow-ups/create")} className="flex items-center gap-2">
-              <Plus size={16} />
-              Buat Catatan Baru
-            </Button>
-          </PermissionGate>
-        }
-      />
-
-      <div className="flex flex-col sm:flex-row gap-3 items-center justify-between bg-white p-4 rounded-xl border border-zinc-200 shadow-xs">
-        <div className="w-full sm:w-72">
-          <SearchInput placeholder="Cari siswa/perusahaan..." value={search} onChange={(val) => { setSearch(val); setPage(1); }} />
-        </div>
-        <div className="w-full sm:w-48">
-          <Select value={categoryFilter} onChange={(e) => { setCategoryFilter(e.target.value); setPage(1); }}
-            options={[
-              { value: "", label: "Semua Kategori" },
-              { value: "Recommendation", label: "Rekomendasi" },
-              { value: "Coaching", label: "Pembinaan" },
-              { value: "Note", label: "Catatan" },
-              { value: "Evaluation", label: "Evaluasi" },
-            ]}
-          />
-        </div>
-        <div className="w-full sm:w-40">
-          <Select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-            options={[
-              { value: "", label: "Semua Status" },
-              { value: "Completed", label: "Selesai" },
-              { value: "Pending", label: "Belum" },
-            ]}
-          />
-        </div>
-      </div>
-
-      <div className="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-xs">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-12 text-center">No</TableHead>
-              <TableHead>Siswa</TableHead>
-              <TableHead>Perusahaan</TableHead>
-              <TableHead>Kategori</TableHead>
-              <TableHead className="text-center">Status</TableHead>
-              <TableHead className="text-center" style={{ minWidth: 100 }}>Tanggal</TableHead>
-              <TableHead className="text-center">Aksi</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableRow>
-                <TableCell colSpan={7} className="py-8 text-center text-zinc-400">Memuat data...</TableCell>
-              </TableRow>
-            ) : followUps.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={7} className="py-8 text-center text-zinc-400 italic">Belum ada catatan pembinaan.</TableCell>
-              </TableRow>
-            ) : (
-              followUps.map((fu: FollowUp, idx: number) => (
-                <TableRow key={fu.id}>
-                  <TableCell className="text-center font-mono font-medium text-zinc-400">{(page - 1) * perPage + idx + 1}</TableCell>
-                  <TableCell className="font-bold text-zinc-900">{fu.student_name || "-"}</TableCell>
-                  <TableCell className="text-sm text-zinc-600">{fu.company_name || "-"}</TableCell>
-                  <TableCell>
-                    <Badge variant="neutral">{categoryLabels[fu.category] || fu.category}</Badge>
-                  </TableCell>
-                  <TableCell className="text-center">
-                    <Badge variant={fu.status === "Completed" ? "success" : "warning"}>
-                      {statusLabels[fu.status] || fu.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-center text-xs text-zinc-500">
-                    {fu.created_at ? new Date(fu.created_at).toLocaleDateString("id-ID", { year: "numeric", month: "short", day: "numeric" }) : "-"}
-                  </TableCell>
-                  <TableCell className="text-center">
-                    <div className="flex items-center justify-center gap-1.5">
-                      <PermissionGate canAccess={canUpdate}>
-                        <Button variant="outline" size="icon-sm" onClick={() => router.push(`/dashboard/follow-ups/${fu.id}/edit`)} title="Lihat/Ubah">
-                          <Edit3 size={14} className="text-zinc-600" />
-                        </Button>
-                      </PermissionGate>
-                      <PermissionGate canAccess={canDelete}>
-                        <Button variant="danger" size="icon-sm" onClick={() => handleDelete(fu.id, fu.student_name || "Siswa")} title="Hapus">
-                          <Trash2 size={14} />
-                        </Button>
-                      </PermissionGate>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-
-        <TablePagination
-          current_page={pagination.current_page}
-          last_page={pagination.last_page}
-          total={pagination.total}
-          per_page={perPage}
-          dataCount={followUps.length}
-          onPageChange={(p) => setPage(p)}
-          onPerPageChange={setPerPage}
+      <div className="space-y-6 animate-in fade-in duration-200 w-full">
+        <AlertModal
+          isOpen={alertConfig.isOpen}
+          onClose={closeAlert}
+          onConfirm={alertConfig.onConfirm}
+          title={alertConfig.title}
+          message={alertConfig.message}
+          type={alertConfig.variant === "danger" ? "error" : "info"}
+          showCancel={alertConfig.showCancel}
         />
+
+        {/* Page Header */}
+        <PageHeader
+          title="Catatan Pembinaan (Tindak Lanjut)"
+          subtitle="Kelola catatan pembinaan, rekomendasi intervensi, dan evaluasi pasca kendala siswa PKL."
+          icon={MessageSquareWarning}
+          action={
+            <PermissionGate canAccess={canCreate}>
+              <Button
+                onClick={() => router.push("/dashboard/follow-ups/create")}
+                className="flex items-center gap-2 cursor-pointer"
+              >
+                <Plus size={18} />
+                Buat Catatan Baru
+              </Button>
+            </PermissionGate>
+          }
+        />
+
+        {/* StatCards Summary */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <StatCard
+            title="Total Catatan Pembinaan"
+            value={pagination.total}
+            icon={MessageSquareWarning}
+          />
+          <StatCard
+            title="Selesai / Ditindaklanjuti"
+            value={resolvedCount}
+            icon={CheckCircle2}
+          />
+          <StatCard
+            title="Perlu Penanganan"
+            value={pendingCount}
+            icon={AlertCircle}
+          />
+        </div>
+
+        {/* Search & Filter Bar */}
+        <div className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+          <div className="w-full md:w-80">
+            <SearchInput
+              placeholder="Cari nama siswa, NIS, atau catatan..."
+              value={search}
+              onChange={(val) => setSearch(val)}
+            />
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
+            <div className="w-full sm:w-48">
+              <Select
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+                options={[
+                  { value: "", label: "Semua Kategori" },
+                  { value: "Coaching", label: "Pembinaan" },
+                  { value: "Recommendation", label: "Rekomendasi" },
+                  { value: "Note", label: "Catatan" },
+                  { value: "Evaluation", label: "Evaluasi" },
+                ]}
+              />
+            </div>
+            <div className="w-full sm:w-48">
+              <Select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                options={[
+                  { value: "", label: "Semua Status" },
+                  { value: "Pending", label: "Perlu Penanganan" },
+                  { value: "Completed", label: "Selesai" },
+                ]}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Modular Table & Pagination */}
+        <div className="bg-white rounded-lg border border-zinc-200 overflow-hidden shadow-xs">
+          <FollowUpsTableComponent
+            followUps={followUps}
+            isLoading={isLoading}
+            canUpdate={canUpdate}
+            canDelete={canDelete}
+            onEdit={(item) => router.push(`/dashboard/follow-ups/${item.id}`)}
+            onDelete={handleDelete}
+            onDetail={(item) => setSelectedFollowUp(item)}
+          />
+
+          <TablePagination
+            current_page={pagination.current_page}
+            last_page={pagination.last_page}
+            total={pagination.total}
+            per_page={pagination.per_page}
+            dataCount={followUps.length}
+            onPageChange={(p) => setPage(p)}
+            onPerPageChange={setPerPage}
+            isLoading={isLoading}
+          />
+        </div>
+
+        {/* Detail Modal */}
+        {selectedFollowUp && (
+          <Modal
+            isOpen={Boolean(selectedFollowUp)}
+            onClose={() => setSelectedFollowUp(null)}
+            title="Detail Catatan Pembinaan & Tindak Lanjut"
+            size="lg"
+          >
+            <div className="space-y-5 pt-1">
+              <div className="p-4 rounded-lg bg-blue-50/60 border border-blue-100 flex items-center justify-between">
+                <div>
+                  <h4 className="text-base font-bold text-zinc-900">
+                    {selectedFollowUp.student_name || "Siswa PKL"}
+                  </h4>
+                  <p className="text-xs text-zinc-500 font-mono">
+                    Kategori: {categoryLabels[selectedFollowUp.category || ""] || selectedFollowUp.category || "Pembinaan"}
+                  </p>
+                </div>
+                <Badge
+                  variant={
+                    selectedFollowUp.status === "Completed"
+                      ? "success"
+                      : "warning"
+                  }
+                >
+                  {selectedFollowUp.status === "Completed"
+                    ? "Selesai"
+                    : "Perlu Penanganan"}
+                </Badge>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-semibold text-zinc-500 uppercase tracking-wider block">
+                  Rincian Catatan / Intervensi:
+                </label>
+                <div className="p-4 bg-zinc-50 rounded-lg border border-zinc-200 text-sm text-zinc-800 whitespace-pre-line leading-relaxed">
+                  {selectedFollowUp.content || (selectedFollowUp as unknown as Record<string, string>).notes || "Tidak ada catatan tambahan."}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end pt-4 border-t border-zinc-100 gap-2">
+                <Button variant="outline" size="sm" onClick={() => setSelectedFollowUp(null)}>
+                  Tutup
+                </Button>
+                <PermissionGate canAccess={canUpdate}>
+                  <Button
+                    variant="solid"
+                    size="sm"
+                    onClick={() => {
+                      setSelectedFollowUp(null);
+                      router.push(`/dashboard/follow-ups/${selectedFollowUp.id}/edit`);
+                    }}
+                    className="cursor-pointer"
+                  >
+                    Edit Catatan
+                  </Button>
+                </PermissionGate>
+              </div>
+            </div>
+          </Modal>
+        )}
       </div>
-    </div>
     </PermissionGate>
   );
 }

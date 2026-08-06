@@ -344,16 +344,18 @@ export default function CreateCompanyPage() {
                 <X size={14} />
                 Batal
               </Button>
-              <Button
-                type="submit"
-                variant="solid"
-                size="sm"
-                disabled={isSubmitting}
-                className="flex items-center gap-1.5 shadow-sm cursor-pointer"
-              >
-                <Save size={14} />
-                {isSubmitting ? "Menyimpan..." : "Daftarkan Mitra"}
-              </Button>
+              <PermissionGate canAccess={canCreate}>
+                <Button
+                  type="submit"
+                  variant="solid"
+                  size="sm"
+                  disabled={isSubmitting}
+                  className="flex items-center gap-1.5 shadow-sm cursor-pointer"
+                >
+                  <Save size={14} />
+                  {isSubmitting ? "Menyimpan..." : "Daftarkan Mitra"}
+                </Button>
+              </PermissionGate>
             </div>
           </form>
         </div>

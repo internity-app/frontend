@@ -9,6 +9,8 @@ export interface Certificate {
   issue_date?: string;
   status: "Draft" | "Signed" | "Issued" | "Revoked" | "Active" | string;
   pdf_path?: string;
+  signature_path?: string | null;
+  signed_at?: string | null;
   file?: FileEntry | string | null;
   student_name?: string;
   final_score?: number | null;

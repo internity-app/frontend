@@ -214,7 +214,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || checkPerm("industry-certificates:read"),
         },
         {
-          name: "Validasi Sertifikat",
+          name: "Sertifikat Kelulusan (Sekolah)",
           href: "/dashboard/school-certificates",
           show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("certificates:read"),
         },

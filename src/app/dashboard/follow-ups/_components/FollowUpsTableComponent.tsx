@@ -1,22 +1,33 @@
+"use client";
 
+import React from "react";
 import { FollowUp } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { Edit2, Eye, Trash2, AlertTriangle } from "lucide-react";
+import { User, Eye, Edit3, Trash2, CheckCircle2, AlertCircle } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 interface FollowUpsTableComponentProps {
   followUps: FollowUp[];
+  isLoading: boolean;
   canUpdate: boolean;
   canDelete: boolean;
   onEdit: (item: FollowUp) => void;
-  onDelete: (id: number | string) => void;
+  onDelete: (id: number, studentName: string) => void;
   onDetail: (item: FollowUp) => void;
 }
 
+const categoryLabels: Record<string, string> = {
+  Recommendation: "Rekomendasi",
+  Coaching: "Pembinaan",
+  Note: "Catatan",
+  Evaluation: "Evaluasi",
+};
+
 export function FollowUpsTableComponent({
   followUps,
+  isLoading,
   canUpdate,
   canDelete,
   onEdit,
@@ -27,56 +38,109 @@ export function FollowUpsTableComponent({
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Siswa Terkait</TableHead>
-          <TableHead>Kategori Masalah / Catatan</TableHead>
-          <TableHead>Status Tindak Lanjut</TableHead>
-          <TableHead className="text-right">Aksi</TableHead>
+          <TableHead>SISWA TERKAIT</TableHead>
+          <TableHead>KATEGORI & CATATAN</TableHead>
+          <TableHead>STATUS TINDAK LANJUT</TableHead>
+          <TableHead className="text-right">AKSI</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {followUps.map((item) => {
-          const rec = item as unknown as Record<string, unknown>;
-          const studentName = item.student_name || (rec.student as Record<string, unknown>)?.full_name || ((rec.student as Record<string, unknown>)?.user as Record<string, unknown>)?.name || "-";
-          const notesText = item.content || rec.notes || rec.description || "-";
-          const statusVal = String(item.status || "Pending");
-          const isResolved = statusVal === "Resolved" || statusVal === "Completed" || statusVal === "Selesai";
+        {isLoading ? (
+          <TableRow>
+            <TableCell colSpan={4} className="text-center py-8 text-zinc-400 text-xs">
+              Memuat daftar catatan pembinaan...
+            </TableCell>
+          </TableRow>
+        ) : followUps.length === 0 ? (
+          <TableRow>
+            <TableCell colSpan={4} className="text-center py-8 text-zinc-400 text-xs">
+              Belum ada catatan pembinaan atau tindak lanjut yang dicatat.
+            </TableCell>
+          </TableRow>
+        ) : (
+          followUps.map((item) => {
+            const rec = item as unknown as Record<string, unknown>;
+            const studentData = (rec.student || (item.internship_placement as unknown as Record<string, unknown>)?.student) as Record<string, string> | undefined;
+            const studentName = item.student_name || studentData?.full_name || "Siswa PKL";
+            const studentNis = studentData?.student_number || "-";
+            const notesText = item.content || rec.notes || rec.description || "-";
+            const categoryText = categoryLabels[item.category || ""] || item.category || "Pembinaan";
+            const statusVal = String(item.status || "Pending");
+            const isResolved = statusVal === "Resolved" || statusVal === "Completed" || statusVal === "Selesai";
 
-          return (
-            <TableRow key={item.id}>
-              <TableCell className="font-semibold text-slate-900">
-                <div className="flex items-center gap-1.5">
-                  <AlertTriangle className="w-4 h-4 text-amber-500" />
-                  <span>{String(studentName)}</span>
-                </div>
-              </TableCell>
-              <TableCell className="max-w-xs truncate text-xs text-slate-600">
-                {String(notesText)}
-              </TableCell>
-              <TableCell>
-                <Badge variant={isResolved ? "success" : "warning"}>
-                  {String(statusVal)}
-                </Badge>
-              </TableCell>
-              <TableCell className="text-right">
-                <div className="flex justify-end gap-1">
-                  <Button variant="ghost" size="sm" onClick={() => onDetail(item)}>
-                    <Eye className="w-4 h-4 text-slate-500" />
-                  </Button>
-                  <PermissionGate canAccess={canUpdate}>
-                    <Button variant="ghost" size="sm" onClick={() => onEdit(item)}>
-                      <Edit2 className="w-4 h-4 text-blue-600" />
+            return (
+              <TableRow key={item.id}>
+                <TableCell className="font-bold text-zinc-900">
+                  <div className="flex items-center gap-2">
+                    <div className="p-1.5 rounded-full bg-blue-50 text-blue-600 shrink-0">
+                      <User size={16} />
+                    </div>
+                    <div>
+                      <span>{String(studentName)}</span>
+                      <span className="block text-xs font-mono font-normal text-zinc-500">
+                        NIS: {String(studentNis)}
+                      </span>
+                    </div>
+                  </div>
+                </TableCell>
+                <TableCell className="text-xs text-zinc-700 max-w-xs">
+                  <span className="inline-block font-semibold text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded text-[11px] mb-1">
+                    {categoryText}
+                  </span>
+                  <p className="truncate text-zinc-600 font-normal">{String(notesText)}</p>
+                </TableCell>
+                <TableCell className="text-xs">
+                  {isResolved ? (
+                    <Badge variant="success" className="inline-flex items-center gap-1">
+                      <CheckCircle2 size={12} /> Selesai
+                    </Badge>
+                  ) : (
+                    <Badge variant="warning" className="inline-flex items-center gap-1">
+                      <AlertCircle size={12} /> Perlu Penanganan
+                    </Badge>
+                  )}
+                </TableCell>
+                <TableCell className="text-xs">
+                  <div className="flex items-center justify-end gap-1">
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => onDetail(item)}
+                      title="Lihat Detail"
+                      className="cursor-pointer"
+                    >
+                      <Eye size={16} className="text-zinc-600" />
                     </Button>
-                  </PermissionGate>
-                  <PermissionGate canAccess={canDelete}>
-                    <Button variant="ghost" size="sm" onClick={() => onDelete(item.id)}>
-                      <Trash2 className="w-4 h-4 text-red-600" />
-                    </Button>
-                  </PermissionGate>
-                </div>
-              </TableCell>
-            </TableRow>
-          );
-        })}
+
+                    <PermissionGate canAccess={canUpdate}>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={() => onEdit(item)}
+                        title="Edit Catatan"
+                        className="text-blue-600 cursor-pointer"
+                      >
+                        <Edit3 size={16} />
+                      </Button>
+                    </PermissionGate>
+
+                    <PermissionGate canAccess={canDelete}>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={() => onDelete(item.id, String(studentName))}
+                        title="Hapus Catatan"
+                        className="text-red-600 hover:bg-red-50 cursor-pointer"
+                      >
+                        <Trash2 size={16} />
+                      </Button>
+                    </PermissionGate>
+                  </div>
+                </TableCell>
+              </TableRow>
+            );
+          })
+        )}
       </TableBody>
     </Table>
   );

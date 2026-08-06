@@ -476,17 +476,19 @@ export default function CreatePlacementPage() {
                 <X size={14} />
                 Batal
               </Button>
-              <Button
-                type="submit"
-                variant="solid"
-                size="sm"
-                disabled={isSubmitting}
-                isLoading={isSubmitting}
-                className="flex items-center gap-1.5 shadow-sm cursor-pointer"
-              >
-                <Save size={14} />
-                Simpan Penempatan
-              </Button>
+              <PermissionGate canAccess={canCreate}>
+                <Button
+                  type="submit"
+                  variant="solid"
+                  size="sm"
+                  disabled={isSubmitting}
+                  isLoading={isSubmitting}
+                  className="flex items-center gap-1.5 shadow-sm cursor-pointer"
+                >
+                  <Save size={14} />
+                  Simpan Penempatan
+                </Button>
+              </PermissionGate>
             </div>
           </form>
         </div>

@@ -13,6 +13,7 @@ import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useLayout } from "@/context/LayoutContext";
+import { useAuth } from "@/context/AuthContext";
 import { guardianService } from "@/services";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
@@ -20,6 +21,8 @@ import { getErrorMessage } from "@/lib/utils";
 export default function CreateGuardianPage() {
   const router = useRouter();
   const { setHeaderTitle } = useLayout();
+  const { hasPermission } = useAuth();
+  const canCreate = hasPermission("guardians:create");
 
   useEffect(() => {
     setHeaderTitle("Tambah Wali Murid Baru");
@@ -58,6 +61,9 @@ export default function CreateGuardianPage() {
         password: data.password,
         relationship: "Orang Tua / Wali",
         address: data.address ? data.address.trim() : "",
+        nik: data.nik ? data.nik.trim() : "",
+        occupation: data.occupation ? data.occupation.trim() : "",
+        is_active: true,
       };
 
       await guardianService.createGuardian(payload);
@@ -72,70 +78,93 @@ export default function CreateGuardianPage() {
   };
 
   return (
-    <PermissionGate permission="guardians:create">
+    <PermissionGate canAccess={canCreate}>
       <div className="space-y-6 animate-in fade-in duration-200">
         <SubpageHeader
           title="Tambah Wali Murid Baru"
-          subtitle="Daftarkan profil akun orang tua/wali siswa ke dalam portal."
+          subtitle="Buat akun wali murid baru untuk pemantauan presensi dan jurnal magang."
           backUrl="/dashboard/guardians"
           icon={Users}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
-          <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <Input
-                label="Username Login *"
-                id="username"
-                {...register("username")}
-                error={errors.username?.message}
-                placeholder="Contoh: wali_ahmad"
-              />
+        <div className="border border-border bg-white rounded-lg p-6 shadow-xs">
+          <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+            <div className="space-y-5">
+              <h2 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
+                Informasi Akun Wali
+              </h2>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Input
+                  label="Username *"
+                  id="username"
+                  {...register("username")}
+                  error={errors.username?.message}
+                  placeholder="Contoh: wali.ahmad"
+                />
+
+                <Input
+                  label="Nama Lengkap *"
+                  id="full_name"
+                  {...register("full_name")}
+                  error={errors.full_name?.message}
+                  placeholder="Nama lengkap beserta gelar jika ada"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Input
+                  type="email"
+                  label="Email *"
+                  id="email"
+                  {...register("email")}
+                  error={errors.email?.message}
+                  placeholder="contoh@domain.com"
+                />
+
+                <Input
+                  label="Nomor HP / WhatsApp *"
+                  id="phone_number"
+                  {...register("phone_number")}
+                  error={errors.phone_number?.message}
+                  placeholder="081234567890"
+                />
+              </div>
 
               <Input
-                label="Nama Lengkap Wali Murid *"
-                id="full_name"
-                {...register("full_name")}
-                error={errors.full_name?.message}
-                placeholder="Contoh: Bambang Supriyadi"
-              />
-
-              <Input
-                label="Email Wali Murid *"
-                type="email"
-                id="email"
-                {...register("email")}
-                error={errors.email?.message}
-                placeholder="bambang@gmail.com"
-              />
-
-              <Input
-                label="Nomor Telepon / WhatsApp *"
-                type="tel"
-                id="phone_number"
-                {...register("phone_number")}
-                error={errors.phone_number?.message}
-                placeholder="081234567890"
-              />
-
-              <Input
-                label="Kata Sandi Login *"
                 type="password"
+                label="Kata Sandi *"
                 id="password"
                 {...register("password")}
                 error={errors.password?.message}
                 placeholder="Minimal 6 karakter"
               />
+            </div>
 
-              <Input
-                label="Pekerjaan Orang Tua / Wali"
-                id="occupation"
-                {...register("occupation")}
-                error={errors.occupation?.message}
-                placeholder="Pegawai Swasta / PNS / Wiraswasta"
-              />
+            <div className="space-y-5 pt-4 border-t border-border">
+              <h2 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
+                Informasi Profil Wali (Opsional)
+              </h2>
 
-              <div className="md:col-span-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Input
+                  label="NIK (Nomor Induk Kependudukan)"
+                  id="nik"
+                  {...register("nik")}
+                  error={errors.nik?.message}
+                  placeholder="16 digit NIK"
+                />
+
+                <Input
+                  label="Pekerjaan"
+                  id="occupation"
+                  {...register("occupation")}
+                  error={errors.occupation?.message}
+                  placeholder="Pegawai Swasta / PNS / Wiraswasta"
+                />
+              </div>
+
+              <div>
                 <Input
                   label="Alamat Tempat Tinggal"
                   id="address"
@@ -150,10 +179,12 @@ export default function CreateGuardianPage() {
               <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/guardians")}>
                 Batal
               </Button>
-              <Button type="submit" variant="solid" isLoading={isSubmitting} className="gap-2 cursor-pointer">
-                <Save size={16} />
-                Simpan Wali Murid
-              </Button>
+              <PermissionGate canAccess={canCreate}>
+                <Button type="submit" variant="solid" isLoading={isSubmitting} className="gap-2 cursor-pointer">
+                  <Save size={16} />
+                  Simpan Wali Murid
+                </Button>
+              </PermissionGate>
             </div>
           </form>
         </div>

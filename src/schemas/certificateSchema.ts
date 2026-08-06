@@ -15,7 +15,8 @@ export type CompanyCertificateInput = z.infer<typeof companyCertificateSchema>;
 // 2. School Certificate Draft Generation Schema
 // ---------------------------------------------------------------------------
 export const generateCertificateSchema = z.object({
-  placement_id: z.string().min(1, "Pilih penempatan siswa PKL terlebih dahulu"),
+  internship_placement_id: z.string().min(1, "Pilih penempatan siswa PKL terlebih dahulu"),
+  placement_id: z.string().optional(),
 });
 
 export type GenerateCertificateInput = z.infer<typeof generateCertificateSchema>;

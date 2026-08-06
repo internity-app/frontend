@@ -13,6 +13,7 @@ import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
+import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { studentService, academicService, guardianService } from "@/services";
 import { ClassItem, Guardian, Major, Student } from "@/types";
@@ -25,6 +26,8 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
   const studentId = resolvedParams.id;
   const router = useRouter();
   const { setHeaderTitle } = useLayout();
+  const { hasPermission } = useAuth();
+  const canUpdate = hasPermission("students:update");
 
   useEffect(() => {
     setHeaderTitle("Edit Data Siswa");
@@ -307,10 +310,12 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
               <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/students")}>
                 Batal
               </Button>
-              <Button type="submit" variant="solid" isLoading={isSubmitting} className="gap-2 cursor-pointer">
-                <Save size={16} />
-                Perbarui Data Siswa
-              </Button>
+              <PermissionGate canAccess={canUpdate}>
+                <Button type="submit" variant="solid" isLoading={isSubmitting} className="gap-2 cursor-pointer">
+                  <Save size={16} />
+                  Perbarui Data Siswa
+                </Button>
+              </PermissionGate>
             </div>
           </form>
         </div>

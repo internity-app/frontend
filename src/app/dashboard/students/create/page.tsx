@@ -12,6 +12,7 @@ import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { useAuth } from "@/context/AuthContext";
 
 import { useLayout } from "@/context/LayoutContext";
 import { studentService, academicService, guardianService } from "@/services";
@@ -23,6 +24,8 @@ import { getErrorMessage } from "@/lib/utils";
 export default function CreateStudentPage() {
   const router = useRouter();
   const { setHeaderTitle } = useLayout();
+  const { hasPermission } = useAuth();
+  const canCreate = hasPermission("students:create");
 
   useEffect(() => {
     setHeaderTitle("Tambah Siswa Baru");
@@ -254,10 +257,12 @@ export default function CreateStudentPage() {
               <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/students")}>
                 Batal
               </Button>
-              <Button type="submit" variant="solid" isLoading={isSubmitting} className="gap-2 cursor-pointer">
-                <Save size={16} />
-                Simpan Data Siswa
-              </Button>
+              <PermissionGate canAccess={canCreate}>
+                <Button type="submit" variant="solid" isLoading={isSubmitting} className="gap-2 cursor-pointer">
+                  <Save size={16} />
+                  Simpan Data Siswa
+                </Button>
+              </PermissionGate>
             </div>
           </form>
         </div>

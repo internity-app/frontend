@@ -38,7 +38,8 @@ const getRoleCategory = (role: Role): string => {
 };
 
 export default function CreateUserPage() {
-  const { hasRole, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
+  const canCreate = hasPermission("users:create");
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
@@ -60,7 +61,6 @@ export default function CreateUserPage() {
   const [guardianAddress, setGuardianAddress] = useState("");
 
   const isSuperAdmin = hasRole("Super Admin");
-  const canCreate = isSuperAdmin;
 
   useEffect(() => {
     setHeaderTitle("Manajemen Users > Tambah User");
@@ -543,16 +543,18 @@ export default function CreateUserPage() {
               <Button type="button" variant="outline" onClick={() => router.push("/dashboard/users")}>
                 Batal
               </Button>
-              <Button
-                type="submit"
-                variant="solid"
-                disabled={createUserMutation.isPending}
-                isLoading={createUserMutation.isPending}
-                className="flex items-center gap-1.5 cursor-pointer"
-              >
-                <Plus size={14} />
-                Tambah Akun
-              </Button>
+              <PermissionGate canAccess={canCreate}>
+                <Button
+                  type="submit"
+                  variant="solid"
+                  disabled={createUserMutation.isPending}
+                  isLoading={createUserMutation.isPending}
+                  className="flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Plus size={14} />
+                  Tambah Akun
+                </Button>
+              </PermissionGate>
             </div>
           </form>
         </div>

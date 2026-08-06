@@ -377,9 +377,11 @@ export default function EditSchoolFeedbackPage() {
             >
               Batal
             </Button>
-            <Button type="submit" isLoading={isSubmitting}>
-              Simpan Perubahan
-            </Button>
+            <PermissionGate canAccess={canUpdate}>
+              <Button type="submit" isLoading={isSubmitting} className="cursor-pointer">
+                Simpan Perubahan
+              </Button>
+            </PermissionGate>
           </div>
         </form>
       </div>

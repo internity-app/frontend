@@ -292,13 +292,15 @@ export default function CreateSchoolFeedbackPage() {
             >
               Batal
             </Button>
-            <Button
-              type="submit"
-              isLoading={isSubmitting}
-              className="flex items-center gap-2"
-            >
-              Simpan Formulir Feedback
-            </Button>
+            <PermissionGate canAccess={canCreate}>
+              <Button
+                type="submit"
+                isLoading={isSubmitting}
+                className="flex items-center gap-2 cursor-pointer"
+              >
+                Simpan Formulir Feedback
+              </Button>
+            </PermissionGate>
           </div>
         </form>
       </div>

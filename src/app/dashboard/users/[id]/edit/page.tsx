@@ -38,7 +38,8 @@ const getRoleCategory = (role: Role): string => {
 };
 
 export default function EditUserPage() {
-  const { hasRole, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
+  const canUpdate = hasPermission("users:update");
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const params = useParams();
@@ -62,7 +63,6 @@ export default function EditUserPage() {
   const [guardianAddress, setGuardianAddress] = useState("");
 
   const isSuperAdmin = hasRole("Super Admin");
-  const canUpdate = isSuperAdmin;
 
   useEffect(() => {
     setHeaderTitle("Manajemen Users > Edit User");
@@ -639,16 +639,18 @@ export default function EditUserPage() {
               <Button type="button" variant="outline" onClick={() => router.push("/dashboard/users")}>
                 Batal
               </Button>
-              <Button
-                type="submit"
-                variant="solid"
-                disabled={updateUserMutation.isPending}
-                isLoading={updateUserMutation.isPending}
-                className="flex items-center gap-1.5 cursor-pointer"
-              >
-                <Save size={14} />
-                Simpan Perubahan
-              </Button>
+              <PermissionGate canAccess={canUpdate}>
+                <Button
+                  type="submit"
+                  variant="solid"
+                  disabled={updateUserMutation.isPending}
+                  isLoading={updateUserMutation.isPending}
+                  className="flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Save size={14} />
+                  Simpan Perubahan
+                </Button>
+              </PermissionGate>
             </div>
           </form>
         </div>

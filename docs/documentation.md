@@ -643,21 +643,19 @@ Berikut adalah daftar lengkap seluruh API Endpoint yang digunakan khusus untuk m
 #### A. Integrasi API Endpoints
 | HTTP Method | API Endpoint Path | Handler Service | Query Params / Payload Body | Validasi & Otorisasi | Fungsi Utama |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/v1/school/internship-placements` | `placementService.getPlacements` | `?page={N}&per_page={N}&status=Active&search={S}` | `industry-assessments:read` \| RoleType `company` | Memuat daftar siswa magang aktif untuk dinilai |
-| `GET` | `/v1/company/assessment-templates` | `assessmentService.getCompanyTemplates` | `?search={S}&per_page=10` | `company-assessment-templates:read` | Memuat daftar template rubrik penilaian industri via pencarian interaktif `<AsyncSelect>` |
-| `GET` | `/v1/company/assessments` | `assessmentService.getCompanyAssessments` | None | `industry-assessments:read` | Memuat riwayat nilai industri yang telah di-input |
-| `GET` | `/v1/company/assessments/{id}` | `assessmentService.getCompanyAssessmentById` | `id: number` | `industry-assessments:read` | Memuat rincian skor per kriteria aspek |
-| `POST` | `/v1/company/assessments` | `assessmentService.createCompanyAssessment` | `{ internship_placement_id, company_assessment_template_id, scores: [{ template_item_id, score }] }` | Score 0-100 per kriteria, template terisi | Menyimpan input nilai evaluasi industri siswa |
+| `GET` | `/v1/company/assessments` | `assessmentService.getCompanyAssessments` | `?page={N}&per_page={N}&search={S}` | `industry-assessments:read` \| RoleType `company` | Memuat daftar riwayat penilaian industri yang telah dibuat |
+| `GET` | `/v1/company/assessments/{id}` | `assessmentService.getCompanyAssessmentById` | `id: number` | `industry-assessments:read` \| RoleType `company` | Memuat rincian skor per kriteria aspek penilaian industri |
+| `POST` | `/v1/company/assessments` | `assessmentService.createCompanyAssessment` | `{ internship_placement_id, company_assessment_template_id, scores: [{ template_item_id, score }] }` | `industry-assessments:create` \| Score 0-100 per kriteria | Menyimpan input nilai evaluasi industri siswa baru |
+| `GET` | `/v1/company/assessment-templates` | `assessmentService.getCompanyTemplates` | `?search={S}&per_page=10` | `company-assessment-templates:read` | Memuat daftar template rubrik penilaian industri |
 
 #### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
-1. **Seleksi Siswa & Rubrik Penilaian**:
-   - Pembimbing Industri memilih siswa magang aktif, memilih template rubrik industri via `<AsyncSelect>`, lalu mengisi skor per aspek kriteria.
-2. **Sub-Komponen Form Scoring Modal**:
-   - Modal interaktif menampilkan daftar kriteria aspek penilaian berdasarkan template terpilih dengan input angka (0-100).
+1. **Daftar Penilaian Industri**:
+   - Memuat riwayat nilai industri (`GET /v1/company/assessments`) dan menyajikannya dalam tabel penilaian.
+2. **Penilaian Siswa Baru (Form / Modal Create)**:
+   - Pembimbing Industri memilih siswa magang aktif, memilih template rubrik industri (`GET /v1/company/assessment-templates`), lalu memasukkan skor per kriteria (0-100) dan menyimpannya via `POST /v1/company/assessments`.
 
 #### C. Panduan Pengembang, State Management & Penanganan Error
-- **AsyncSelect Selector**: Menggunakan komponen `<AsyncSelect>` untuk pencarian interaktif template rubrik evaluasi industri.
-- **Validation**: Seluruh kriteria aspek wajib diisi skornya sebelum submit.
+- **Validation**: Seluruh kriteria aspek wajib diisi skornya (0–100) sebelum submit form/modal penilaian.
 
 ---
 
@@ -666,15 +664,19 @@ Berikut adalah daftar lengkap seluruh API Endpoint yang digunakan khusus untuk m
 #### A. Integrasi API Endpoints
 | HTTP Method | API Endpoint Path | Handler Service | Query Params / Payload Body | Validasi & Otorisasi | Fungsi Utama |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/v1/school/assessments/defense` | `assessmentService.getSchoolAssessments` | `?page={N}&per_page={N}&search={S}` | `sidang-assessments:read` | Memuat riwayat nilai sidang siswa |
-| `POST` | `/v1/school/assessments/defense` | `assessmentService.submitSchoolAssessment` | `{ internship_placement_id, school_assessment_template_id, scores: [{ template_item_id, score }] }` | Score 0-100 per kriteria | Menyimpan input nilai sidang siswa |
+| `GET` | `/v1/school/assessments` | `assessmentService.getSchoolAssessments` | `?page={N}&per_page={N}&search={S}` | `sidang-assessments:read` | Memuat daftar riwayat penilaian sidang sekolah yang telah dibuat |
+| `GET` | `/v1/school/assessments/{id}` | `assessmentService.getSchoolAssessmentById` | `id: number` | `sidang-assessments:read` | Memuat rincian skor per kriteria aspek penilaian sidang |
+| `POST` | `/v1/school/assessments` | `assessmentService.createSchoolAssessment` | `{ internship_placement_id, school_assessment_template_id, scores: [{ template_item_id, score }] }` | `sidang-assessments:create` \| Score 0-100 per kriteria | Menyimpan input nilai evaluasi sidang siswa baru |
+| `GET` | `/v1/school/assessment-templates` | `assessmentService.getSchoolTemplates` | `?search={S}&per_page=10` | `school-assessment-templates:read` | Memuat daftar template rubrik penilaian sidang sekolah |
 
 #### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
-1. **Ujian Sidang Laporan Sekolah**:
-   - Guru Penguji memilih siswa dan menginput skor penilaian presentasi dan laporan sidang.
+1. **Daftar Penilaian Sidang Sekolah**:
+   - Memuat riwayat nilai sidang (`GET /v1/school/assessments`) dan menyajikannya via `<DefenseAssessmentsTableComponent>`.
+2. **Penilaian Sidang Baru (Form / Page Create)**:
+   - Penguji Sekolah memilih siswa magang aktif, memilih template rubrik sekolah (`GET /v1/school/assessment-templates`), lalu memasukkan skor per kriteria (0-100) dan menyimpannya via `POST /v1/school/assessments`.
 
 #### C. Panduan Pengembang, State Management & Penanganan Error
-- **Calculated Final Score**: Nilai akhir dihitung berdasarkan akumulasi bobot template sekolah.
+- **Validation**: Seluruh kriteria aspek wajib diisi skornya (0–100) sebelum submit form penilaian sidang.
 
 ---
 
@@ -703,12 +705,11 @@ Berikut adalah daftar lengkap seluruh API Endpoint yang digunakan khusus untuk m
 #### A. Integrasi API Endpoints
 | HTTP Method | API Endpoint Path | Handler Service | Query Params / Payload Body | Validasi & Otorisasi | Fungsi Utama |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/v1/school/certificates` | `certificateService.getSchoolCertificates` | `?page={N}&per_page={N}&internship_placement_id={PID}&status=draft\|active&search={S}` | `certificates:read` | Memuat daftar sertifikat digital sekolah berpaginasi (filter status `draft`/`active`, ID penempatan, dan pencarian nama siswa/nomor sertifikat) |
-| `POST` | `/v1/school/certificates/generate` | `certificateService.generateCertificate` | `{ placement_id: number }` | `certificates:create` \| `alumni-archive:update` | **Generasi Draf Sertifikat Baru**: Menghitung akumulasi nilai akhir, menentukan predikat, dan menerbitkan draf sertifikat digital sekolah bernomor unik (`CERT-SCH/...`) dengan status awal **`draft`** |
+| `GET` | `/v1/school/certificates` | `certificateService.getSchoolCertificates` | `?page={N}&per_page={N}&internship_placement_id={PID}&status=draft\|active&search={S}` | `certificates:read` | Memuat daftar sertifikat digital sekolah berpaginasi |
+| `POST` | `/v1/school/certificates/generate` | `certificateService.generateCertificate` | `{ placement_id: number }` | `certificates:create` \| `alumni-archive:update` | **Generasi Draf Sertifikat Baru**: Menghitung akumulasi nilai akhir dan menerbitkan draf sertifikat digital sekolah dengan status awal **`draft`** |
 | `GET` | `/v1/school/certificates/{id}` | `certificateService.downloadCertificate` | `id: number` | `certificates:read` | Memuat rincian detail sertifikat sekolah atau mengunduh berkas fisik PDF sertifikat |
-| `POST` | `/v1/school/certificates/{id}/sign` | `certificateService.generateCertificate` | `{ placement_id, action: 'sign' }` \| Path `/sign` | `certificates:update` \| `alumni-archive:update` | **Penandatanganan Digital (Digital Signature)**: Kepala Sekolah menandatangani draf sertifikat secara digital berbasis berkas tanda tangan master (`signature_file_id`), mengubah status draf dari **`draft`** menjadi **`active`** (Resmi & Sah) |
-| `DELETE` | `/v1/school/certificates/{id}` | `certificateService.deleteCertificate` | `id: number` | `certificates:delete` | **Penghapusan / Pembatalan Draf**: Menghapus atau membatalkan draf sertifikat sekolah yang belum ditandatangani secara permanen |
-| `GET` | `/v1/certificates/verify/{certificateNumber}` | Public Verification Route | `certificateNumber: string` (via URL path) | Public (Tanpa Auth) | **Verifikasi Keabsahan Sertifikat (QR Verification)**: Memeriksa dan memvalidasi keaslian sertifikat digital secara publik berdasar nomor unik sertifikat / scan QR Code |
+| `POST` | `/v1/school/certificates/{id}/sign` | `certificateService.signSchoolCertificate` | None | `certificates:update` \| `alumni-archive:update` | **Penandatanganan Digital (Digital Signature)**: Kepala Sekolah menandatangani draf sertifikat secara digital berbasis berkas tanda tangan master (`signature_file_id`), mengubah status draf dari **`draft`** menjadi **`active`** (Resmi & Sah) |
+| `DELETE` | `/v1/school/certificates/{id}` | `certificateService.deleteSchoolCertificate` | `id: number` | `certificates:delete` | **Penghapusan / Pembatalan Draf**: Menghapus atau membatalkan draf sertifikat sekolah yang belum ditandatangani secara permanen |
 
 #### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
 1. **Generasi & Pemantauan Draf Sertifikat**:
@@ -716,9 +717,7 @@ Berikut adalah daftar lengkap seluruh API Endpoint yang digunakan khusus untuk m
    - Tombol **Generate Draf Sertifikat** diklik untuk menerbitkan draf berkas bagi siswa yang telah menyelesaikan masa PKL.
 2. **Proses Penandatanganan Digital (Kepala Sekolah)**:
    - Kepala sekolah meninjau rincian nilai akhir dan predikat siswa.
-   - Kepala sekolah melakukan tanda tangan digital instan (`action: "sign"`). Sistem memvalidasi keberadaan `signature_file_id` master, lalu mengubah status sertifikat menjadi **`active`** (resmi & sah).
-3. **Verifikasi Publik via QR Code**:
-   - Sertifikat digital dilengkapi QR Code terenkripsi yang dapat dipindai oleh publik / perusahaan penerima kerja untuk memverifikasi keabsahan dokumen via `/v1/certificates/verify/{certificateNumber}`.
+   - Kepala sekolah melakukan tanda tangan digital instan (`certificateService.signSchoolCertificate(id)`). Sistem memvalidasi keberadaan `signature_file_id` master, lalu mengubah status sertifikat menjadi **`active`** (resmi & sah).
 
 #### C. Panduan Pengembang, State Management & Penanganan Error
 - **Master Signature Guard**: Memastikan `signature_file_id` Kepala Sekolah sudah diunggah di Pengaturan Profil sebelum proses tanda tangan digital dilakukan.
@@ -859,7 +858,7 @@ Berikut adalah daftar lengkap seluruh API Endpoint yang digunakan khusus untuk m
 #### A. Integrasi API Endpoints
 | HTTP Method | API Endpoint Path | Handler Service | Query Params / Payload Body | Validasi & Otorisasi | Fungsi Utama |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/v1/school/placements` | `placementService.getPlacements` | `?page={N}&per_page={N}&major_id={M}&class_id={C}&search={S}` | `final-scores:read` | Memuat data penempatan siswa beserta `school_assessments` (Nilai Ujian Sidang) dan `company_assessments` (Nilai Pembimbing DUDI) untuk kalkulasi Nilai Akhir & Predikat |
+| `GET` | `/v1/school/reports/assessments` | `assessmentService.getGradeSummary` | `?page={N}&per_page={N}&major_id={M}&class_id={C}&search={S}` | `final-scores:read` | Memuat data rekapitulasi nilai akhir siswa beserta predikat dari server |
 | `GET` | `/v1/school/reports/assessments/export` | `assessmentService.exportAssessmentsReport` | `?format=excel\|pdf&major_id={M}&class_id={C}&search={S}` | `final-scores:export` | Memicu background job ekspor rekapitulasi nilai akhir (HTTP 202 Accepted) lalu diproses via Polling Helper `handleAsyncExport` (`GET /v1/system/exports/{batchId}`) |
 
 #### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
@@ -883,7 +882,7 @@ Berikut adalah daftar lengkap seluruh API Endpoint yang digunakan khusus untuk m
 | `GET` | `/v1/school/placements` | `placementService.getPlacements` | `?page={N}&per_page={N}&status=Active\|Completed&search={S}` | `alumni-archive:read` | Memuat daftar penempatan magang siswa yang menunggu kelulusan (`Active`) atau telah diarsipkan (`Completed`) |
 | `GET` | `/v1/school/certificates` | `certificateService.getSchoolCertificates` | `?internship_placement_id={PID}&per_page=1` | `alumni-archive:read` | **Targeted Cert Query**: Memuat detail sertifikat digital spesifik milik siswa yang terpilih untuk verifikasi status penandatanganan Kepala Sekolah (`active`/`signed`) |
 | `POST` | `/v1/school/certificates/generate` | `certificateService.generateCertificate` | `{ placement_id: number }` | `certificates:create` \| `alumni-archive:update` | Membuat draf sertifikat digital sekolah jika siswa belum memiliki sertifikat |
-| `PUT` | `/v1/school/placements/{id}` | `placementService.updatePlacement` | `{ action: "finalize" }` | `alumni-archive:update` | Memfinalisasi kelulusan PKL siswa: mengubah status penempatan menjadi `Completed`, menonaktifkan akun pengguna, mencabut sesi token login, dan mengunci data arsip secara permanen |
+| `POST` | `/v1/school/placements/{id}/finalize` | `placementService.finalizeGraduation` | None | `alumni-archive:update` | Memfinalisasi kelulusan PKL siswa: mengubah status penempatan menjadi `Completed`, menonaktifkan akun pengguna, mencabut sesi token login, dan mengunci data arsip secara permanen |
 
 #### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
 1. **Daftar Penempatan & Kelulusan**:

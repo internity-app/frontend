@@ -12,6 +12,7 @@ import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
+import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { guardianService } from "@/services";
 import { Guardian } from "@/types";
@@ -23,6 +24,8 @@ export default function EditGuardianPage({ params }: { params: Promise<{ id: str
   const guardianId = resolvedParams.id;
   const router = useRouter();
   const { setHeaderTitle } = useLayout();
+  const { hasPermission } = useAuth();
+  const canUpdate = hasPermission("guardians:update");
 
   useEffect(() => {
     setHeaderTitle("Edit Data Wali Murid");
@@ -48,59 +51,58 @@ export default function EditGuardianPage({ params }: { params: Promise<{ id: str
       nik: "",
       occupation: "",
       address: "",
-      is_active: true,
     },
   });
 
   useEffect(() => {
-    let isMounted = true;
     const fetchGuardian = async () => {
       try {
         setIsLoading(true);
         const res = await guardianService.getGuardianById(guardianId);
-        if (!isMounted) return;
-        const g = (res.data?.data || res.data) as Guardian;
-        if (g) {
-          setValue("full_name", g.full_name || g.user?.full_name || "");
-          setValue("username", g.user?.username || "");
-          setValue("email", g.email || g.user?.email || "");
-          setValue("phone_number", g.phone_number || g.user?.phone_number || "");
-          setValue("occupation", ((g as unknown as Record<string, unknown>).occupation as string) || "");
-          setValue("address", g.address || "");
+        const data = (res.data?.data || res.data) as unknown as Record<string, unknown>;
+        if (data) {
+          const userRec = data.user as Record<string, unknown> | undefined;
+          setValue("username", (data.username as string) || (userRec?.username as string) || "");
+          setValue("full_name", (data.full_name as string) || (userRec?.full_name as string) || "");
+          setValue("email", (data.email as string) || (userRec?.email as string) || "");
+          setValue("phone_number", (data.phone_number as string) || (userRec?.phone_number as string) || "");
+          setValue("nik", (data.nik as string) || "");
+          setValue("occupation", (data.occupation as string) || "");
+          setValue("address", (data.address as string) || "");
         }
-      } catch (err) {
-        console.error("Gagal memuat detail wali murid:", err);
+      } catch (err: unknown) {
+        console.error(err);
+        toast.error(getErrorMessage(err));
       } finally {
-        if (isMounted) setIsLoading(false);
+        setIsLoading(false);
       }
     };
-
     fetchGuardian();
-    return () => {
-      isMounted = false;
-    };
   }, [guardianId, setValue]);
 
   const onSubmit = async (data: GuardianProfileInput) => {
+    if (isSubmitting) return;
+
     try {
       setIsSubmitting(true);
       const payload: Record<string, unknown> = {
+        username: data.username.trim(),
         full_name: data.full_name.trim(),
         email: data.email.trim(),
         phone_number: data.phone_number ? data.phone_number.trim() : "",
-        relationship: "Orang Tua / Wali",
         address: data.address ? data.address.trim() : "",
+        nik: data.nik ? data.nik.trim() : "",
+        occupation: data.occupation ? data.occupation.trim() : "",
       };
-
       if (data.password) {
         payload.password = data.password;
       }
 
       await guardianService.updateGuardian(guardianId, payload);
-      sessionStorage.setItem("alert_message_success", `Wali murid '${data.full_name.trim()}' berhasil diperbarui.`);
+      toast.success("Data wali murid berhasil diperbarui.");
       router.push("/dashboard/guardians");
     } catch (err: unknown) {
-      console.error("Gagal memperbarui data wali:", err);
+      console.error(err);
       toast.error(getErrorMessage(err));
     } finally {
       setIsSubmitting(false);
@@ -109,78 +111,101 @@ export default function EditGuardianPage({ params }: { params: Promise<{ id: str
 
   if (isLoading) {
     return (
-      <div className="flex h-[50vh] flex-col items-center justify-center space-y-3">
-        <RefreshCw size={32} className="text-primary animate-spin" />
-        <span className="text-sm font-semibold text-text-muted">Memuat data wali murid...</span>
+      <div className="flex flex-col items-center justify-center py-20 text-zinc-500 gap-2">
+        <RefreshCw size={24} className="animate-spin text-zinc-400" />
+        <span className="text-xs font-medium">Memuat data wali murid...</span>
       </div>
     );
   }
 
   return (
-    <PermissionGate permission="guardians:update">
+    <PermissionGate canAccess={canUpdate}>
       <div className="space-y-6 animate-in fade-in duration-200">
         <SubpageHeader
-          title="Edit Data Wali Murid"
-          subtitle="Perbarui informasi profil dan kontak orang tua/wali siswa."
+          title="Ubah Data Wali Murid"
+          subtitle="Ubah profil akun wali murid."
           backUrl="/dashboard/guardians"
           icon={Users}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
-          <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <Input
-                label="Nama Lengkap Wali Murid *"
-                id="full_name"
-                {...register("full_name")}
-                error={errors.full_name?.message}
-                placeholder="Contoh: Bambang Supriyadi"
-              />
+        <div className="border border-border bg-white rounded-lg p-6 shadow-xs">
+          <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+            <div className="space-y-5">
+              <h2 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
+                Informasi Akun Wali
+              </h2>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Input
+                  label="Username *"
+                  id="username"
+                  {...register("username")}
+                  error={errors.username?.message}
+                  placeholder="Contoh: wali.ahmad"
+                />
+
+                <Input
+                  label="Nama Lengkap *"
+                  id="full_name"
+                  {...register("full_name")}
+                  error={errors.full_name?.message}
+                  placeholder="Nama lengkap"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Input
+                  type="email"
+                  label="Email *"
+                  id="email"
+                  {...register("email")}
+                  error={errors.email?.message}
+                  placeholder="contoh@domain.com"
+                />
+
+                <Input
+                  label="Nomor HP / WhatsApp *"
+                  id="phone_number"
+                  {...register("phone_number")}
+                  error={errors.phone_number?.message}
+                  placeholder="081234567890"
+                />
+              </div>
 
               <Input
-                label="Username Login *"
-                disabled
-                id="username"
-                {...register("username")}
-                className="bg-zinc-50 cursor-not-allowed opacity-80 font-semibold"
-              />
-
-              <Input
-                label="Email Wali Murid *"
-                type="email"
-                id="email"
-                {...register("email")}
-                error={errors.email?.message}
-                placeholder="bambang@gmail.com"
-              />
-
-              <Input
-                label="Nomor Telepon / WhatsApp *"
-                type="tel"
-                id="phone_number"
-                {...register("phone_number")}
-                error={errors.phone_number?.message}
-                placeholder="081234567890"
-              />
-
-              <Input
-                label="Kata Sandi Baru (Kosongkan jika tidak diubah)"
                 type="password"
+                label="Kata Sandi Baru (Kosongkan jika tidak ingin mengubah)"
                 id="password"
                 {...register("password")}
                 error={errors.password?.message}
-                placeholder="Password baru minimal 6 karakter"
+                placeholder="Kata sandi baru..."
               />
+            </div>
 
-              <Input
-                label="Pekerjaan Orang Tua / Wali"
-                id="occupation"
-                {...register("occupation")}
-                error={errors.occupation?.message}
-                placeholder="Pegawai Swasta / PNS / Wiraswasta"
-              />
+            <div className="space-y-5 pt-4 border-t border-border">
+              <h2 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
+                Informasi Profil Wali (Opsional)
+              </h2>
 
-              <div className="md:col-span-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Input
+                  label="NIK (Nomor Induk Kependudukan)"
+                  id="nik"
+                  {...register("nik")}
+                  error={errors.nik?.message}
+                  placeholder="16 digit NIK"
+                />
+
+                <Input
+                  label="Pekerjaan"
+                  id="occupation"
+                  {...register("occupation")}
+                  error={errors.occupation?.message}
+                  placeholder="Pegawai Swasta / PNS / Wiraswasta"
+                />
+              </div>
+
+              <div>
                 <Input
                   label="Alamat Tempat Tinggal"
                   id="address"
@@ -195,10 +220,12 @@ export default function EditGuardianPage({ params }: { params: Promise<{ id: str
               <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/guardians")}>
                 Batal
               </Button>
-              <Button type="submit" variant="solid" isLoading={isSubmitting} className="gap-2 cursor-pointer">
-                <Save size={16} />
-                Perbarui Wali Murid
-              </Button>
+              <PermissionGate canAccess={canUpdate}>
+                <Button type="submit" variant="solid" isLoading={isSubmitting} className="gap-2 cursor-pointer">
+                  <Save size={16} />
+                  Perbarui Wali Murid
+                </Button>
+              </PermissionGate>
             </div>
           </form>
         </div>

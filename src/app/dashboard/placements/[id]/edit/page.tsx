@@ -556,17 +556,19 @@ export default function EditPlacementPage() {
                 <X size={14} />
                 Batal
               </Button>
-              <Button
-                type="submit"
-                variant="solid"
-                size="sm"
-                disabled={isSubmitting}
-                isLoading={isSubmitting}
-                className="flex items-center gap-1.5 shadow-sm cursor-pointer"
-              >
-                <Save size={14} />
-                Simpan Perubahan
-              </Button>
+              <PermissionGate canAccess={canUpdate}>
+                <Button
+                  type="submit"
+                  variant="solid"
+                  size="sm"
+                  disabled={isSubmitting}
+                  isLoading={isSubmitting}
+                  className="flex items-center gap-1.5 shadow-sm cursor-pointer"
+                >
+                  <Save size={14} />
+                  Simpan Perubahan
+                </Button>
+              </PermissionGate>
             </div>
           </form>
         </div>

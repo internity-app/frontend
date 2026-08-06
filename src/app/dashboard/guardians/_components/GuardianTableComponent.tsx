@@ -5,6 +5,7 @@ import { Edit2, Trash2, Users, Phone, MapPin } from "lucide-react";
 
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Button from "@/components/ui/Button";
+import PermissionGate from "@/components/auth/PermissionGate";
 import { Guardian } from "@/types";
 
 interface GuardianTableComponentProps {
@@ -100,14 +101,14 @@ export default function GuardianTableComponent({
                   </TableCell>
                   <TableCell className="text-center">
                     <div className="flex items-center justify-center gap-1.5">
-                      {canEdit && (
+                      <PermissionGate canAccess={canEdit}>
                         <Link href={`/dashboard/guardians/${guardian.id}/edit`}>
                           <Button variant="ghost" size="icon-sm" title="Edit Wali">
                             <Edit2 size={15} className="text-blue" />
                           </Button>
                         </Link>
-                      )}
-                      {canDelete && (
+                      </PermissionGate>
+                      <PermissionGate canAccess={canDelete}>
                         <Button
                           variant="ghost"
                           size="icon-sm"
@@ -116,7 +117,7 @@ export default function GuardianTableComponent({
                         >
                           <Trash2 size={15} className="text-danger" />
                         </Button>
-                      )}
+                      </PermissionGate>
                     </div>
                   </TableCell>
                 </TableRow>

@@ -1,13 +1,13 @@
 import { api } from "@/lib/api";
-import { Company, CompanyBranch, WorkSchedule, User, PaginatedMeta, CompanyQuestionnaire } from "@/types";
+import { Company, CompanyBranch, WorkSchedule, User, PaginatedMeta, CompanyQuestionnaire, QueryParams } from "@/types";
 
 export const companyService = {
   // School Companies (school-side management)
-  getCompanies: async (params?: Record<string, any>) => {
+  getCompanies: async (params?: QueryParams) => {
     return await api.get<{ data: Company[]; meta?: PaginatedMeta }>("/v1/school/companies", { params });
   },
 
-  getSchoolCompanies: async (params?: Record<string, any>) => {
+  getSchoolCompanies: async (params?: QueryParams) => {
     return await api.get<{ data: Company[]; meta?: PaginatedMeta }>("/v1/school/companies", { params });
   },
 
@@ -28,7 +28,7 @@ export const companyService = {
   },
 
   // Company Branches (company-side)
-  getBranches: async (params?: Record<string, any>) => {
+  getBranches: async (params?: QueryParams) => {
     return await api.get<{ data: CompanyBranch[]; meta?: PaginatedMeta }>("/v1/company/branches", { params });
   },
 
@@ -49,15 +49,15 @@ export const companyService = {
   },
 
   // Company Supervisors
-  getSupervisors: async (params?: Record<string, any>) => {
+  getSupervisors: async (params?: QueryParams) => {
     return await api.get("/v1/company/supervisors", { params });
   },
 
-  createSupervisor: async (data: Record<string, any>) => {
+  createSupervisor: async (data: Record<string, unknown>) => {
     return await api.post("/v1/company/supervisors", data);
   },
 
-  updateSupervisor: async (id: number | string, data: Record<string, any>) => {
+  updateSupervisor: async (id: number | string, data: Record<string, unknown>) => {
     return await api.put(`/v1/company/supervisors/${id}`, data);
   },
 
@@ -66,15 +66,15 @@ export const companyService = {
   },
 
   // Staffs & Mentors (Company Supervisors)
-  getStaffs: async (params?: Record<string, any>) => {
+  getStaffs: async (params?: QueryParams) => {
     return await api.get<{ data: User[]; meta?: PaginatedMeta }>("/v1/company/supervisors", { params });
   },
 
-  createStaff: async (data: Record<string, any>) => {
+  createStaff: async (data: Record<string, unknown>) => {
     return await api.post("/v1/company/supervisors", data);
   },
 
-  updateStaff: async (id: number | string, data: Record<string, any>) => {
+  updateStaff: async (id: number | string, data: Record<string, unknown>) => {
     return await api.put(`/v1/company/supervisors/${id}`, data);
   },
 
@@ -87,7 +87,7 @@ export const companyService = {
   },
 
   // Shifts / Work Schedules
-  getShifts: async (params?: Record<string, any>) => {
+  getShifts: async (params?: QueryParams) => {
     return await api.get<{ data: WorkSchedule[]; meta?: PaginatedMeta }>("/v1/company/work-schedules", { params });
   },
 
@@ -104,7 +104,7 @@ export const companyService = {
   },
 
   // Work Schedules (detailed)
-  getWorkSchedules: async (params?: Record<string, any>) => {
+  getWorkSchedules: async (params?: QueryParams) => {
     return await api.get<{ data: WorkSchedule[]; meta?: PaginatedMeta }>("/v1/company/work-schedules", { params });
   },
 
@@ -113,15 +113,15 @@ export const companyService = {
   },
 
   // Branch Calendar Overrides
-  getBranchCalendarOverrides: async (params?: Record<string, any>) => {
+  getBranchCalendarOverrides: async (params?: QueryParams) => {
     return await api.get("/v1/company/branch-calendar-overrides", { params });
   },
 
-  createBranchCalendarOverride: async (data: Record<string, any>) => {
+  createBranchCalendarOverride: async (data: Record<string, unknown>) => {
     return await api.post("/v1/company/branch-calendar-overrides", data);
   },
 
-  updateBranchCalendarOverride: async (id: number | string, data: Record<string, any>) => {
+  updateBranchCalendarOverride: async (id: number | string, data: Record<string, unknown>) => {
     return await api.put(`/v1/company/branch-calendar-overrides/${id}`, data);
   },
 
@@ -130,7 +130,7 @@ export const companyService = {
   },
 
   // Questionnaires
-  getQuestionnaires: async (params?: Record<string, unknown>) => {
+  getQuestionnaires: async (params?: QueryParams) => {
     return await api.get<{ data: CompanyQuestionnaire[]; meta?: PaginatedMeta }>("/v1/company/questionnaires", { params });
   },
 
@@ -160,11 +160,11 @@ export const companyService = {
   },
 
   // Company Reports
-  getCompanyAttendanceReports: async (params?: Record<string, any>) => {
-    return await api.get<{ data: any[]; meta?: PaginatedMeta }>("/v1/company/reports/attendances", { params });
+  getCompanyAttendanceReports: async (params?: QueryParams) => {
+    return await api.get<{ data: unknown[]; meta?: PaginatedMeta }>("/v1/company/reports/attendances", { params });
   },
 
-  getCompanyDailyReports: async (params?: Record<string, any>) => {
-    return await api.get<{ data: any[]; meta?: PaginatedMeta }>("/v1/company/reports/daily-reports", { params });
+  getCompanyDailyReports: async (params?: QueryParams) => {
+    return await api.get<{ data: unknown[]; meta?: PaginatedMeta }>("/v1/company/reports/daily-reports", { params });
   },
 };

@@ -84,7 +84,9 @@ export const guardianProfileSchema = z.object({
   email: z.string().email("Format email tidak valid"),
   full_name: z.string().min(1, "Nama lengkap wali murid wajib diisi"),
   phone_number: z.string().optional(),
-  password: z.string().min(6, "Password minimal 6 karakter").optional().or(z.literal("")),
+  password: z.string().optional().refine((val) => !val || val.length === 0 || val.length >= 6, {
+    message: "Password minimal 6 karakter",
+  }),
   nik: z.string().optional(),
   occupation: z.string().optional(),
   address: z.string().optional(),

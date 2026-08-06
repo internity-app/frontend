@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { Users, Plus } from "lucide-react";
 
@@ -14,15 +14,16 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { usePagination, useDebounce, useAlertModal, useModalState } from "@/hooks";
-import { guardianService } from "@/services";
-import { Guardian } from "@/types";
+import { Guardian, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 import GuardianTableComponent from "./_components/GuardianTableComponent";
 import GuardianStudentsModal from "./_components/GuardianStudentsModal";
+import { useGuardiansQuery } from "@/hooks/queries/useGuardianQueries";
+import { useDeleteGuardianMutation } from "@/hooks/mutations/useGuardianMutations";
 
 export default function GuardianManagementPage() {
-  const { hasPermission, isLoading: authLoading } = useAuth();
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
 
   useEffect(() => {
@@ -30,8 +31,6 @@ export default function GuardianManagementPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [guardians, setGuardians] = useState<Guardian[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearch = useDebounce(searchQuery, 300);
 
@@ -56,41 +55,29 @@ export default function GuardianManagementPage() {
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [guardianToDelete, setGuardianToDelete] = useState<Guardian | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
 
-  // Fetch Guardians list
-  const fetchGuardians = useCallback(async () => {
-    if (authLoading) return;
-    try {
-      setIsLoading(true);
-      const params: Record<string, any> = {
-        page: currentPage,
-        per_page: perPage,
-      };
-      if (debouncedSearch) params.search = debouncedSearch;
+  const canRead = hasPermission("guardians:read");
+  const canCreate = hasPermission("guardians:create");
 
-      const res = await guardianService.getGuardians(params);
-      const data = res.data?.data || res.data || [];
-      const responseMeta = res.data?.meta;
+  const queryParams = useMemo(() => {
+    const p: QueryParams = {
+      page: currentPage,
+      per_page: perPage,
+    };
+    if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
+    return p;
+  }, [currentPage, perPage, debouncedSearch]);
 
-      setGuardians(Array.isArray(data) ? data : []);
-      const meta = responseMeta || {
-        current_page: currentPage,
-        last_page: 1,
-        total: Array.isArray(data) ? data.length : 0,
-        per_page: perPage,
-      };
-      setPaginationMeta(meta);
-    } catch (err) {
-      console.error("Gagal memuat data wali murid:", err);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [authLoading, currentPage, perPage, debouncedSearch, setPaginationMeta]);
+  const { data: guardiansQueryResult, isLoading } = useGuardiansQuery(queryParams);
+  const deleteGuardianMutation = useDeleteGuardianMutation();
+
+  const guardians = guardiansQueryResult?.data || [];
 
   useEffect(() => {
-    fetchGuardians();
-  }, [fetchGuardians]);
+    if (guardiansQueryResult?.meta) {
+      setPaginationMeta(guardiansQueryResult.meta);
+    }
+  }, [guardiansQueryResult, setPaginationMeta]);
 
   const handleDeleteRequest = (guardian: Guardian) => {
     setGuardianToDelete(guardian);
@@ -107,27 +94,24 @@ export default function GuardianManagementPage() {
   const handleDeleteConfirm = async () => {
     if (!guardianToDelete) return;
     try {
-      setIsDeleting(true);
-      await guardianService.deleteGuardian(guardianToDelete.id);
-      closeAlert();
-      fetchGuardians();
-    } catch (err) {
+      await deleteGuardianMutation.mutateAsync(guardianToDelete.id);
+    } catch (err: unknown) {
       console.error("Gagal menghapus data wali:", err);
     } finally {
-      setIsDeleting(false);
+      closeAlert();
       setGuardianToDelete(null);
     }
   };
 
   return (
-    <PermissionGate permission="guardians:read">
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200">
         <PageHeader
           title="Data Wali Murid & Orang Tua"
           subtitle="Kelola profil akun orang tua/wali siswa PKL dan relasi anak bimbingan."
           icon={Users}
           action={
-            <PermissionGate permission="guardians:create">
+            <PermissionGate canAccess={canCreate}>
               <Link href="/dashboard/guardians/create">
                 <Button variant="solid" size="md" className="gap-2">
                   <Plus size={16} />
@@ -186,7 +170,7 @@ export default function GuardianManagementPage() {
           showCancel={alertConfig.showCancel}
           confirmText={alertConfig.confirmText}
           cancelText={alertConfig.cancelText}
-          isLoading={isDeleting}
+          isLoading={deleteGuardianMutation.isPending}
         />
       </div>
     </PermissionGate>

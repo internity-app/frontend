@@ -47,4 +47,4 @@ export interface FileEntry {
   original_name?: string;
 }
 
-export type QueryParams = Record<string, string | number | boolean | undefined | null>;
+export type QueryParams = Record<string, unknown>;

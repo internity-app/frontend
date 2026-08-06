@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, use } from "react";
+import React, { useEffect, use } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -14,10 +14,9 @@ import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { guardianService } from "@/services";
-import { Guardian } from "@/types";
 import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
+import { useGuardianDetailQuery } from "@/hooks/queries/useGuardianQueries";
+import { useUpdateGuardianMutation } from "@/hooks/mutations/useGuardianMutations";
 
 export default function EditGuardianPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -32,8 +31,8 @@ export default function EditGuardianPage({ params }: { params: Promise<{ id: str
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { data: guardianData, isLoading } = useGuardianDetailQuery(guardianId);
+  const updateGuardianMutation = useUpdateGuardianMutation();
 
   const {
     register,
@@ -55,57 +54,38 @@ export default function EditGuardianPage({ params }: { params: Promise<{ id: str
   });
 
   useEffect(() => {
-    const fetchGuardian = async () => {
-      try {
-        setIsLoading(true);
-        const res = await guardianService.getGuardianById(guardianId);
-        const data = (res.data?.data || res.data) as unknown as Record<string, unknown>;
-        if (data) {
-          const userRec = data.user as Record<string, unknown> | undefined;
-          setValue("username", (data.username as string) || (userRec?.username as string) || "");
-          setValue("full_name", (data.full_name as string) || (userRec?.full_name as string) || "");
-          setValue("email", (data.email as string) || (userRec?.email as string) || "");
-          setValue("phone_number", (data.phone_number as string) || (userRec?.phone_number as string) || "");
-          setValue("nik", (data.nik as string) || "");
-          setValue("occupation", (data.occupation as string) || "");
-          setValue("address", (data.address as string) || "");
-        }
-      } catch (err: unknown) {
-        console.error(err);
-        toast.error(getErrorMessage(err));
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchGuardian();
-  }, [guardianId, setValue]);
+    if (guardianData) {
+      const data = guardianData as unknown as Record<string, unknown>;
+      const userRec = data.user as Record<string, unknown> | undefined;
+      setValue("username", (data.username as string) || (userRec?.username as string) || "");
+      setValue("full_name", (data.full_name as string) || (userRec?.full_name as string) || "");
+      setValue("email", (data.email as string) || (userRec?.email as string) || "");
+      setValue("phone_number", (data.phone_number as string) || (userRec?.phone_number as string) || "");
+      setValue("nik", (data.nik as string) || "");
+      setValue("occupation", (data.occupation as string) || "");
+      setValue("address", (data.address as string) || "");
+    }
+  }, [guardianData, setValue]);
 
   const onSubmit = async (data: GuardianProfileInput) => {
-    if (isSubmitting) return;
-
     try {
-      setIsSubmitting(true);
-      const payload: Record<string, unknown> = {
-        username: data.username.trim(),
-        full_name: data.full_name.trim(),
-        email: data.email.trim(),
-        phone_number: data.phone_number ? data.phone_number.trim() : "",
-        address: data.address ? data.address.trim() : "",
-        nik: data.nik ? data.nik.trim() : "",
-        occupation: data.occupation ? data.occupation.trim() : "",
-      };
-      if (data.password) {
-        payload.password = data.password;
-      }
+      await updateGuardianMutation.mutateAsync({
+        id: guardianId,
+        payload: {
+          username: data.username.trim(),
+          full_name: data.full_name.trim(),
+          email: data.email.trim(),
+          phone_number: data.phone_number ? data.phone_number.trim() : "",
+          address: data.address ? data.address.trim() : "",
+          nik: data.nik ? data.nik.trim() : "",
+          occupation: data.occupation ? data.occupation.trim() : "",
+          ...(data.password && data.password.trim() ? { password: data.password.trim() } : {}),
+        },
+      });
 
-      await guardianService.updateGuardian(guardianId, payload);
-      toast.success("Data wali murid berhasil diperbarui.");
       router.push("/dashboard/guardians");
     } catch (err: unknown) {
-      console.error(err);
-      toast.error(getErrorMessage(err));
-    } finally {
-      setIsSubmitting(false);
+      console.error("Gagal memperbarui wali murid:", err);
     }
   };
 
@@ -119,7 +99,7 @@ export default function EditGuardianPage({ params }: { params: Promise<{ id: str
   }
 
   return (
-    <PermissionGate canAccess={canUpdate}>
+    <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/guardians">
       <div className="space-y-6 animate-in fade-in duration-200">
         <SubpageHeader
           title="Ubah Data Wali Murid"
@@ -129,7 +109,19 @@ export default function EditGuardianPage({ params }: { params: Promise<{ id: str
         />
 
         <div className="border border-border bg-white rounded-lg p-6 shadow-xs">
-          <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <form
+            noValidate
+            onSubmit={handleSubmit(onSubmit, (formErrors) => {
+              const firstKey = Object.keys(formErrors)[0];
+              const firstErr = formErrors[firstKey as keyof typeof formErrors];
+              if (firstErr?.message) {
+                toast.error(String(firstErr.message));
+              } else {
+                toast.error("Mohon periksa kembali kelengkapan form.");
+              }
+            })}
+            className="space-y-6"
+          >
             <div className="space-y-5">
               <h2 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
                 Informasi Akun Wali
@@ -217,11 +209,11 @@ export default function EditGuardianPage({ params }: { params: Promise<{ id: str
             </div>
 
             <div className="flex justify-end gap-3 border-t border-border pt-5">
-              <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/guardians")}>
+              <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/guardians")} disabled={updateGuardianMutation.isPending}>
                 Batal
               </Button>
               <PermissionGate canAccess={canUpdate}>
-                <Button type="submit" variant="solid" isLoading={isSubmitting} className="gap-2 cursor-pointer">
+                <Button type="submit" variant="solid" isLoading={updateGuardianMutation.isPending} className="gap-2 cursor-pointer">
                   <Save size={16} />
                   Perbarui Wali Murid
                 </Button>

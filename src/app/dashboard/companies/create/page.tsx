@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
@@ -15,8 +15,8 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Building2, Save, X, UserPlus, ShieldCheck } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
 import { companyService, userService } from "@/services";
+import { useCreateCompanyMutation } from "@/hooks/mutations/useCompanyMutations";
 
 export default function CreateCompanyPage() {
   const { hasPermission, isLoading: authLoading } = useAuth();
@@ -24,10 +24,8 @@ export default function CreateCompanyPage() {
   const router = useRouter();
 
   const [adminRoleId, setAdminRoleId] = useState<number | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const isSubmittingRef = useRef(false);
-
   const canCreate = hasPermission("companies:create");
+  const createCompanyMutation = useCreateCompanyMutation();
 
   const {
     register,
@@ -85,27 +83,17 @@ export default function CreateCompanyPage() {
   }, [authLoading]);
 
   const onSubmit = async (data: SchoolCompanyInput) => {
-    if (isSubmittingRef.current) return;
-    isSubmittingRef.current = true;
-    setIsSubmitting(true);
-
     if (createAdminAccount) {
       if (!data.admin_name?.trim()) {
         toast.error("Nama lengkap admin wajib diisi.");
-        isSubmittingRef.current = false;
-        setIsSubmitting(false);
         return;
       }
       if (!data.admin_email?.trim()) {
         toast.error("Email admin wajib diisi.");
-        isSubmittingRef.current = false;
-        setIsSubmitting(false);
         return;
       }
       if (!data.admin_password || data.admin_password.length < 8) {
         toast.error("Password admin minimal 8 karakter.");
-        isSubmittingRef.current = false;
-        setIsSubmitting(false);
         return;
       }
     }
@@ -116,12 +104,12 @@ export default function CreateCompanyPage() {
         description: data.description?.trim() || null,
         email: data.email?.trim() || null,
         website: data.website?.trim() || null,
-        student_quota: data.student_quota,
+        student_quota: Number(data.student_quota),
         partnership_status: data.is_active ? "Active" : "Suspended",
       };
 
-      const compRes = await companyService.createSchoolCompany(companyPayload as Parameters<typeof companyService.createSchoolCompany>[0]);
-      const compResObj = compRes.data as Record<string, unknown>;
+      const compRes = await createCompanyMutation.mutateAsync(companyPayload as unknown as Parameters<typeof companyService.createSchoolCompany>[0]);
+      const compResObj = compRes as Record<string, unknown>;
       const compData = (compResObj?.data || compResObj) as Record<string, unknown>;
       const createdCompanyId = Number(compData?.id);
 
@@ -140,9 +128,6 @@ export default function CreateCompanyPage() {
 
           if (!roleIdToUse) {
             toast.error("Role Admin Perusahaan tidak ditemukan dalam sistem.");
-            await companyService.deleteSchoolCompany(createdCompanyId);
-            isSubmittingRef.current = false;
-            setIsSubmitting(false);
             return;
           }
 
@@ -173,27 +158,22 @@ export default function CreateCompanyPage() {
             if (createdSupervisorId) {
               await companyService.updateSchoolCompany(createdCompanyId, {
                 admin_supervisor_id: createdSupervisorId,
-              } as Parameters<typeof companyService.updateSchoolCompany>[1]);
+              } as unknown as Parameters<typeof companyService.updateSchoolCompany>[1]);
             }
           }
         } catch (adminErr) {
           console.warn("Gagal menautkan admin_supervisor_id pada perusahaan:", adminErr);
-          toast.error("Perusahaan berhasil dibuat, tetapi gagal menautkan Admin Utama secara otomatis.");
         }
       }
 
-      sessionStorage.setItem("alert_message_success", `Mitra perusahaan '${data.name}' berhasil didaftarkan!`);
       router.push("/dashboard/companies");
     } catch (err: unknown) {
       console.error("Gagal mendaftarkan perusahaan:", err);
-      toast.error(getErrorMessage(err));
-      isSubmittingRef.current = false;
-      setIsSubmitting(false);
     }
   };
 
   return (
-    <PermissionGate canAccess={canCreate}>
+    <PermissionGate canAccess={canCreate} redirectTo="/dashboard/companies">
       <div className="space-y-6 w-full animate-in fade-in duration-200">
         <SubpageHeader
           title="Tambah Mitra Industri Baru"
@@ -202,10 +182,10 @@ export default function CreateCompanyPage() {
           icon={Building2}
         />
 
-        <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+        <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-4">
-              <h4 className="text-sm font-bold text-zinc-950 uppercase tracking-wider border-b border-zinc-100 pb-2 flex items-center gap-2">
+              <h4 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-2 flex items-center gap-2">
                 <Building2 size={16} className="text-zinc-600" />
                 Profil Instansi & Mitra Industri
               </h4>
@@ -275,24 +255,24 @@ export default function CreateCompanyPage() {
               </div>
             </div>
 
-            <div className="pt-4 border-t border-zinc-100 space-y-4">
-              <div className="flex items-center gap-3 p-4 rounded-xl border border-zinc-200 bg-zinc-50/50">
+            <div className="pt-4 border-t border-border space-y-4">
+              <div className="flex items-center gap-3 p-4 rounded-xl border border-border bg-bg">
                 <input
                   type="checkbox"
                   id="toggleAdminAccount"
                   checked={createAdminAccount}
                   onChange={(e) => setValue("create_admin", e.target.checked)}
-                  className="h-4 w-4 rounded border-zinc-300 text-primary focus:ring-primary cursor-pointer"
+                  className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
                 />
-                <label htmlFor="toggleAdminAccount" className="text-sm font-bold text-zinc-900 cursor-pointer flex items-center gap-2">
+                <label htmlFor="toggleAdminAccount" className="text-sm font-bold text-navy cursor-pointer flex items-center gap-2">
                   <UserPlus size={18} className="text-primary" />
                   Buat Akun Admin Perusahaan Sekaligus
                 </label>
               </div>
 
               {createAdminAccount && (
-                <div className="p-5 rounded-xl border border-zinc-200 bg-white shadow-xs space-y-4 animate-in fade-in duration-200">
-                  <h4 className="text-sm font-bold text-zinc-950 uppercase tracking-wider border-b border-zinc-100 pb-2 flex items-center gap-2">
+                <div className="p-5 rounded-xl border border-border bg-white shadow-xs space-y-4 animate-in fade-in duration-200">
+                  <h4 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-2 flex items-center gap-2">
                     <ShieldCheck size={16} className="text-emerald-600" />
                     Kredensial Akun Admin Perusahaan Baru
                   </h4>
@@ -332,13 +312,13 @@ export default function CreateCompanyPage() {
               )}
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-6 border-t border-zinc-100">
+            <div className="flex items-center justify-end gap-3 pt-6 border-t border-border">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={() => router.push("/dashboard/companies")}
-                disabled={isSubmitting}
+                disabled={createCompanyMutation.isPending}
                 className="flex items-center gap-1.5 cursor-pointer"
               >
                 <X size={14} />
@@ -349,11 +329,11 @@ export default function CreateCompanyPage() {
                   type="submit"
                   variant="solid"
                   size="sm"
-                  disabled={isSubmitting}
+                  isLoading={createCompanyMutation.isPending}
                   className="flex items-center gap-1.5 shadow-sm cursor-pointer"
                 >
                   <Save size={14} />
-                  {isSubmitting ? "Menyimpan..." : "Daftarkan Mitra"}
+                  Daftarkan Mitra
                 </Button>
               </PermissionGate>
             </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -14,9 +14,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useLayout } from "@/context/LayoutContext";
 import { useAuth } from "@/context/AuthContext";
-import { guardianService } from "@/services";
-import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
+import { useCreateGuardianMutation } from "@/hooks/mutations/useGuardianMutations";
 
 export default function CreateGuardianPage() {
   const router = useRouter();
@@ -29,7 +27,7 @@ export default function CreateGuardianPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const createGuardianMutation = useCreateGuardianMutation();
 
   const {
     register,
@@ -52,33 +50,27 @@ export default function CreateGuardianPage() {
 
   const onSubmit = async (data: GuardianProfileInput) => {
     try {
-      setIsSubmitting(true);
-      const payload = {
+      await createGuardianMutation.mutateAsync({
         username: data.username.trim(),
         full_name: data.full_name.trim(),
         email: data.email.trim(),
         phone_number: data.phone_number ? data.phone_number.trim() : "",
-        password: data.password,
+        password: data.password || "",
         relationship: "Orang Tua / Wali",
         address: data.address ? data.address.trim() : "",
         nik: data.nik ? data.nik.trim() : "",
         occupation: data.occupation ? data.occupation.trim() : "",
         is_active: true,
-      };
+      });
 
-      await guardianService.createGuardian(payload);
-      sessionStorage.setItem("alert_message_success", `Wali murid '${data.full_name.trim()}' berhasil ditambahkan.`);
       router.push("/dashboard/guardians");
     } catch (err: unknown) {
       console.error("Gagal membuat data wali:", err);
-      toast.error(getErrorMessage(err));
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
   return (
-    <PermissionGate canAccess={canCreate}>
+    <PermissionGate canAccess={canCreate} redirectTo="/dashboard/guardians">
       <div className="space-y-6 animate-in fade-in duration-200">
         <SubpageHeader
           title="Tambah Wali Murid Baru"
@@ -176,11 +168,11 @@ export default function CreateGuardianPage() {
             </div>
 
             <div className="flex justify-end gap-3 border-t border-border pt-5">
-              <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/guardians")}>
+              <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/guardians")} disabled={createGuardianMutation.isPending}>
                 Batal
               </Button>
               <PermissionGate canAccess={canCreate}>
-                <Button type="submit" variant="solid" isLoading={isSubmitting} className="gap-2 cursor-pointer">
+                <Button type="submit" variant="solid" isLoading={createGuardianMutation.isPending} className="gap-2 cursor-pointer">
                   <Save size={16} />
                   Simpan Wali Murid
                 </Button>

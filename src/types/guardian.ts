@@ -4,11 +4,15 @@ import { Student } from "./student";
 export interface Guardian {
   id: number;
   user_id: number;
+  username?: string;
   full_name?: string;
   email?: string;
   phone_number?: string;
   relationship?: string;
   address?: string;
+  nik?: string;
+  occupation?: string;
+  is_active?: boolean;
   created_at?: string;
   updated_at?: string;
 
@@ -26,13 +30,20 @@ export interface CreateGuardianPayload {
   password?: string;
   relationship?: string;
   address?: string;
+  nik?: string;
+  occupation?: string;
+  is_active?: boolean;
 }
 
 export interface UpdateGuardianPayload {
+  username?: string;
   full_name?: string;
   email?: string;
   phone_number?: string;
   password?: string;
   relationship?: string;
   address?: string;
+  nik?: string;
+  occupation?: string;
+  is_active?: boolean;
 }

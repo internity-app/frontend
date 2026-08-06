@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
-import { useParams, useRouter } from "next/navigation";
+import React, { useEffect, useState, use } from "react";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
@@ -11,18 +11,19 @@ import Textarea from "@/components/ui/Textarea";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import CreateCompanyAdminModal from "../../_components/CreateCompanyAdminModal";
-import { Building2, Save, X, Plus } from "lucide-react";
-import { Company } from "@/types";
+import { Building2, Save, X, Plus, RefreshCw } from "lucide-react";
 import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
 import { companyService } from "@/services";
+import { Company } from "@/types";
+import { useCompanyDetailQuery } from "@/hooks/queries/useCompanyQueries";
+import { useUpdateCompanyMutation } from "@/hooks/mutations/useCompanyMutations";
 
-export default function EditCompanyPage() {
-  const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
+export default function EditCompanyPage({ params }: { params: Promise<{ id: string }> }) {
+  const resolvedParams = use(params);
+  const companyId = resolvedParams.id;
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-  const params = useParams();
-  const id = params?.id ? Number(params.id) : 0;
 
   // Company Form Fields
   const [name, setName] = useState("");
@@ -37,13 +38,11 @@ export default function EditCompanyPage() {
   // Create Admin Modal state
   const [isCreateAdminModalOpen, setIsCreateAdminModalOpen] = useState(false);
 
-  const [isDetailLoading, setIsDetailLoading] = useState(true);
-  const [isError, setIsError] = useState(false);
-  const [companyDetail, setCompanyDetail] = useState<Company | null>(null);
-
   const canUpdate = hasPermission("companies:update");
 
-  // Sync title
+  const { data: companyDetail, isLoading: isDetailLoading } = useCompanyDetailQuery(companyId);
+  const updateCompanyMutation = useUpdateCompanyMutation();
+
   useEffect(() => {
     setHeaderTitle("Kelola Perusahaan > Edit Perusahaan");
     return () => setHeaderTitle("");
@@ -51,11 +50,11 @@ export default function EditCompanyPage() {
 
   // Fetch supervisors for this company
   useEffect(() => {
-    if (authLoading || !id) return;
+    if (!companyId) return;
     let isMounted = true;
     const fetchSupervisors = async () => {
       try {
-        const res = await companyService.getSupervisors({ company_id: id });
+        const res = await companyService.getSupervisors({ company_id: companyId });
         const resObj = res.data as Record<string, unknown>;
         const list = Array.isArray(resObj?.data) ? resObj.data : (Array.isArray(res.data) ? res.data : []);
         if (isMounted) {
@@ -67,108 +66,60 @@ export default function EditCompanyPage() {
     };
     fetchSupervisors();
     return () => { isMounted = false; };
-  }, [id, authLoading]);
+  }, [companyId]);
 
-  // Fetch company detail on mount
+  // Populate company detail on query load
   useEffect(() => {
-    if (authLoading || !id) return;
-
-    let isMounted = true;
-    const fetchCompanyDetail = async () => {
-      try {
-        setIsDetailLoading(true);
-        setIsError(false);
-
-        const compRes = await companyService.getSchoolCompanyById(id);
-
-        if (!isMounted) return;
-
-        const resolvedComp = compRes.data?.data || compRes.data || null;
-        if (!resolvedComp) {
-          throw new Error("Data tidak ditemukan");
-        }
-        setCompanyDetail(resolvedComp);
-        setName(resolvedComp.name || "");
-        setDescription(resolvedComp.description ?? "");
-        setEmail(resolvedComp.email ?? "");
-        setWebsite(resolvedComp.website ?? "");
-        setStudentQuota(resolvedComp.student_quota ?? 0);
-        setPartnershipStatus(resolvedComp.partnership_status ?? "Active");
-        const compRec = resolvedComp as unknown as Record<string, unknown>;
-        setAdminSupervisorId(compRec.admin_supervisor_id ? String(compRec.admin_supervisor_id) : "");
-      } catch (err: unknown) {
-        console.error("Gagal mengambil detail perusahaan:", err);
-        if (isMounted) {
-          setIsError(true);
-        }
-      } finally {
-        if (isMounted) {
-          setIsDetailLoading(false);
-        }
-      }
-    };
-
-    fetchCompanyDetail();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [id, authLoading]);
-
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const isSubmittingRef = useRef(false);
+    if (companyDetail) {
+      setName(companyDetail.name || "");
+      setDescription(companyDetail.description ?? "");
+      setEmail(companyDetail.email ?? "");
+      setWebsite(companyDetail.website ?? "");
+      setStudentQuota(companyDetail.student_quota ?? 0);
+      setPartnershipStatus(companyDetail.partnership_status ?? "Active");
+      const compRec = companyDetail as unknown as Record<string, unknown>;
+      setAdminSupervisorId(compRec.admin_supervisor_id ? String(compRec.admin_supervisor_id) : "");
+    }
+  }, [companyDetail]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isSubmittingRef.current) return;
-    isSubmittingRef.current = true;
-    setIsSubmitting(true);
 
     if (!name.trim()) {
       toast.error("Nama perusahaan wajib diisi.");
-      isSubmittingRef.current = false;
-      setIsSubmitting(false);
       return;
     }
 
     if (studentQuota < 0) {
       toast.error("Kuota penerimaan siswa minimal adalah 0.");
-      isSubmittingRef.current = false;
-      setIsSubmitting(false);
       return;
     }
 
     try {
-      const companyPayload = {
-        name: name.trim(),
-        description: description.trim() || null,
-        email: email.trim() || null,
-        website: website.trim() || null,
-        student_quota: studentQuota,
-        partnership_status: partnershipStatus,
-        admin_supervisor_id: adminSupervisorId ? Number(adminSupervisorId) : null
-      };
+      await updateCompanyMutation.mutateAsync({
+        id: companyId,
+        payload: {
+          name: name.trim(),
+          description: description.trim() || undefined,
+          email: email.trim() || undefined,
+          website: website.trim() || undefined,
+          student_quota: studentQuota,
+          partnership_status: partnershipStatus,
+          admin_supervisor_id: adminSupervisorId ? Number(adminSupervisorId) : null,
+        } as Partial<Company>,
+      });
 
-      await companyService.updateSchoolCompany(id, companyPayload as Parameters<typeof companyService.updateSchoolCompany>[1]);
-
-      sessionStorage.setItem("alert_message_success", "Data kemitraan perusahaan berhasil diperbarui!");
       router.push("/dashboard/companies");
     } catch (err: unknown) {
       console.error("Gagal memperbarui perusahaan:", err);
-      toast.error(getErrorMessage(err));
-      isSubmittingRef.current = false;
-      setIsSubmitting(false);
     }
   };
 
-  if (isError || (!isDetailLoading && !companyDetail)) {
+  if (isDetailLoading) {
     return (
-      <div className="p-8 text-center text-zinc-500">
-        <p className="font-semibold text-lg">Gagal Memuat Detail Perusahaan</p>
-        <p className="text-sm mt-1">Data tidak ditemukan atau Anda tidak memiliki akses.</p>
-        <Button variant="solid" size="sm" onClick={() => router.push("/dashboard/companies")} className="mt-4">
-          Kembali ke Mitra
-        </Button>
+      <div className="flex flex-col items-center justify-center py-20 text-zinc-500 gap-2">
+        <RefreshCw size={24} className="animate-spin text-zinc-400" />
+        <span className="text-xs font-medium">Memuat data mitra perusahaan...</span>
       </div>
     );
   }
@@ -183,10 +134,10 @@ export default function EditCompanyPage() {
           icon={Building2}
         />
 
-        <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+        <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-4">
-              <h4 className="text-sm font-bold text-zinc-950 uppercase tracking-wider border-b border-zinc-100 pb-2">
+              <h4 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-2">
                 Profil Instansi & Mitra Industri
               </h4>
 
@@ -245,7 +196,7 @@ export default function EditCompanyPage() {
 
                 <div className="space-y-1.5 sm:col-span-2">
                   <div className="flex items-center justify-between gap-2">
-                    <label className="text-sm font-bold text-zinc-950">
+                    <label className="text-sm font-bold text-navy">
                       Penanggung Jawab / Admin Utama Perusahaan
                     </label>
                     <Button
@@ -253,7 +204,7 @@ export default function EditCompanyPage() {
                       variant="outline"
                       size="sm"
                       onClick={() => setIsCreateAdminModalOpen(true)}
-                      className="gap-1.5 text-xs text-primary border-primary/30 hover:bg-primary/5"
+                      className="gap-1.5 text-xs text-primary border-primary/30 hover:bg-primary/5 cursor-pointer"
                     >
                       <Plus size={14} />
                       Buat Akun Admin Perusahaan
@@ -278,14 +229,14 @@ export default function EditCompanyPage() {
                         }))
                     ]}
                   />
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-text-muted">
                     Hanya menampilkan staf pembimbing yang memiliki peran <strong>Admin Perusahaan</strong>.
                   </p>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-sm font-bold text-zinc-950">
-                    Status Kemitraan <span className="text-red-500">*</span>
+                  <label className="text-sm font-bold text-navy">
+                    Status Kemitraan <span className="text-danger">*</span>
                   </label>
                   <Select
                     value={partnershipStatus}
@@ -301,14 +252,14 @@ export default function EditCompanyPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-6 border-t border-zinc-100">
+            <div className="flex items-center justify-end gap-3 pt-6 border-t border-border">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={() => router.push("/dashboard/companies")}
-                disabled={isSubmitting}
-                className="flex items-center gap-1.5"
+                disabled={updateCompanyMutation.isPending}
+                className="flex items-center gap-1.5 cursor-pointer"
               >
                 <X size={14} />
                 Batal
@@ -318,11 +269,11 @@ export default function EditCompanyPage() {
                   type="submit"
                   variant="solid"
                   size="sm"
-                  disabled={isSubmitting}
+                  isLoading={updateCompanyMutation.isPending}
                   className="flex items-center gap-1.5 shadow-sm cursor-pointer"
                 >
                   <Save size={14} />
-                  {isSubmitting ? "Menyimpan..." : "Simpan Perubahan"}
+                  Simpan Perubahan
                 </Button>
               </PermissionGate>
             </div>
@@ -333,11 +284,10 @@ export default function EditCompanyPage() {
         <CreateCompanyAdminModal
           isOpen={isCreateAdminModalOpen}
           onClose={() => setIsCreateAdminModalOpen(false)}
-          companyId={id}
+          companyId={Number(companyId)}
           onSuccess={async (newSupId) => {
-            // Re-fetch supervisors and set adminSupervisorId
             try {
-              const res = await companyService.getSupervisors({ company_id: id });
+              const res = await companyService.getSupervisors({ company_id: companyId });
               const resObj = res.data as Record<string, unknown>;
               const list = Array.isArray(resObj?.data) ? resObj.data : (Array.isArray(res.data) ? res.data : []);
               setSupervisors(list as Record<string, unknown>[]);

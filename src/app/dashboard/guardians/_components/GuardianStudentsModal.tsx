@@ -1,13 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { UserCheck, RefreshCw } from "lucide-react";
 
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
-import { guardianService } from "@/services";
-import { Guardian, Student } from "@/types";
+import { Guardian } from "@/types";
+import { useGuardianStudentsQuery } from "@/hooks/queries/useGuardianQueries";
 
 interface GuardianStudentsModalProps {
   guardian: Guardian | null;
@@ -20,32 +19,8 @@ export default function GuardianStudentsModal({
   isOpen,
   onClose,
 }: GuardianStudentsModalProps) {
-  const [students, setStudents] = useState<Student[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    if (!isOpen || !guardian?.id) return;
-
-    let isMounted = true;
-    const fetchStudents = async () => {
-      try {
-        setIsLoading(true);
-        const res = await guardianService.getGuardianStudents(guardian.id);
-        if (!isMounted) return;
-        const data = res.data?.data || res.data || [];
-        setStudents(Array.isArray(data) ? data : []);
-      } catch (err) {
-        console.error("Gagal memuat siswa bimbingan wali:", err);
-      } finally {
-        if (isMounted) setIsLoading(false);
-      }
-    };
-
-    fetchStudents();
-    return () => {
-      isMounted = false;
-    };
-  }, [isOpen, guardian?.id]);
+  const guardianId = isOpen ? guardian?.id || null : null;
+  const { data: students = [], isLoading } = useGuardianStudentsQuery(guardianId);
 
   if (!guardian) return null;
 

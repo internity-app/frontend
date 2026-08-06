@@ -26,6 +26,7 @@ export const queryKeys = {
   categories: (params?: Record<string, unknown>) => ["categories", params] as const,
   categoryDetail: (id: number | string) => ["categories", id] as const,
   companies: (params?: Record<string, unknown>) => ["companies", params] as const,
+  companyDetail: (id: number | string) => ["companies", id] as const,
   companyProfile: () => ["company", "profile"] as const,
   branches: (params?: Record<string, unknown>) => ["company", "branches", params] as const,
   shifts: (params?: Record<string, unknown>) => ["company", "shifts", params] as const,
@@ -38,6 +39,7 @@ export const queryKeys = {
   students: (params?: Record<string, unknown>) => ["students", params] as const,
   studentDetail: (id: number | string) => ["students", id] as const,
   guardians: (params?: Record<string, unknown>) => ["guardians", params] as const,
+  guardianDetail: (id: number | string) => ["guardians", id] as const,
   placements: (params?: Record<string, unknown>) => ["placements", params] as const,
   placementDetail: (id: number) => ["placements", id] as const,
 

@@ -3,7 +3,7 @@ export const APP_CONFIG = {
   appVersion: "1.0.0",
   defaultPageSize: 10,
   pageSizeOptions: [5, 10, 20, 50, 100],
-  maxFileUploadSize: 10 * 1024 * 1024, // 10 MB in bytes
+  maxFileUploadSize: 10 * 1024 * 1024,
   allowedImageTypes: ["image/jpeg", "image/jpg", "image/png", "image/webp"],
   allowedDocumentTypes: [
     "application/pdf",

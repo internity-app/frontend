@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, use } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useRouter, useParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { announcementSchema, AnnouncementInput } from "@/schemas";
@@ -16,27 +16,27 @@ import RadioGroup from "@/components/ui/RadioGroup";
 import Checkbox from "@/components/ui/Checkbox";
 import Textarea from "@/components/ui/Textarea";
 import FileUpload from "@/components/ui/FileUpload";
-import { getStorageUrl, getErrorMessage } from "@/lib/utils";
-import { academicService, systemService } from "@/services";
+import { getStorageUrl } from "@/lib/utils";
+import { academicService } from "@/services";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { Major, Announcement } from "@/types";
+import { Major } from "@/types";
 import { toast } from "@/lib/toast";
 import { APP_CONFIG } from "@/config/appConfig";
+import { useAnnouncementDetailQuery } from "@/hooks/queries/useAnnouncementQueries";
+import { useUpdateAnnouncementMutation } from "@/hooks/mutations/useAnnouncementMutations";
 
-export default function EditAnnouncementPage() {
+export default function EditAnnouncementPage({ params }: { params: Promise<{ id: string }> }) {
+  const resolvedParams = use(params);
+  const announcementId = resolvedParams.id;
+
   const { hasPermission, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-  const params = useParams();
-  const announcementId = params.id as string;
 
   const [attachmentFile, setAttachmentFile] = useState<File | null>(null);
   const [targetType, setTargetType] = useState<"all_school" | "specific_majors">("all_school");
   const [selectedMajorIds, setSelectedMajorIds] = useState<number[]>([]);
   const [existingAttachmentPath, setExistingAttachmentPath] = useState<string | null>(null);
-
-  const [isSaving, setIsSaving] = useState(false);
-  const isSavingRef = useRef(false);
 
   useEffect(() => {
     setHeaderTitle("Kelola Pengumuman > Edit Pengumuman");
@@ -46,11 +46,9 @@ export default function EditAnnouncementPage() {
   const [allMajors, setAllMajors] = useState<Major[]>([]);
   const [isMajorsLoading, setIsMajorsLoading] = useState(true);
 
-  const [targetAnnouncement, setTargetAnnouncement] = useState<Announcement | null>(null);
-  const [isDetailLoading, setIsDetailLoading] = useState(true);
-  const [error, setError] = useState<unknown>(null);
-
   const canUpdate = hasPermission("announcements:update");
+  const { data: targetAnnouncement, isLoading: isDetailLoading } = useAnnouncementDetailQuery(announcementId, !authLoading && Boolean(announcementId));
+  const updateAnnouncementMutation = useUpdateAnnouncementMutation();
 
   const {
     register,
@@ -94,34 +92,6 @@ export default function EditAnnouncementPage() {
       isMounted = false;
     };
   }, [authLoading]);
-
-  useEffect(() => {
-    if (authLoading || !announcementId) return;
-    let isMounted = true;
-    const fetchDetail = async () => {
-      try {
-        setIsDetailLoading(true);
-        setError(null);
-        const res = await systemService.getAnnouncementById(announcementId);
-        if (isMounted) {
-          setTargetAnnouncement(res.data?.data || res.data || null);
-        }
-      } catch (err) {
-        console.error(err);
-        if (isMounted) {
-          setError(err);
-        }
-      } finally {
-        if (isMounted) {
-          setIsDetailLoading(false);
-        }
-      }
-    };
-    fetchDetail();
-    return () => {
-      isMounted = false;
-    };
-  }, [announcementId, authLoading]);
 
   const formatDateTimeLocal = (isoString?: string) => {
     if (!isoString) return "";
@@ -176,15 +146,10 @@ export default function EditAnnouncementPage() {
   }, [targetAnnouncement, allMajors, setValue]);
 
   const onSubmit = async (data: AnnouncementInput) => {
-    if (isSavingRef.current) return;
-
     if (targetType === "specific_majors" && selectedMajorIds.length === 0) {
       toast.error("Silakan pilih minimal satu Jurusan Sasaran.", "Validasi Gagal");
       return;
     }
-
-    isSavingRef.current = true;
-    setIsSaving(true);
 
     try {
       let finalTitle = data.title.trim();
@@ -223,15 +188,12 @@ export default function EditAnnouncementPage() {
         formData.append("attachment_file", attachmentFile);
       }
 
-      await systemService.updateAnnouncement(announcementId, formData);
+      await updateAnnouncementMutation.mutateAsync({ id: announcementId, payload: formData });
 
       sessionStorage.setItem("alert_message_success", `Informasi '${data.title}' berhasil disimpan.`);
       router.push("/dashboard/announcements");
     } catch (err: unknown) {
       console.error(err);
-      toast.error(getErrorMessage(err), "Gagal Menyimpan");
-      isSavingRef.current = false;
-      setIsSaving(false);
     }
   };
 
@@ -245,11 +207,11 @@ export default function EditAnnouncementPage() {
     );
   }
 
-  if (error || !targetAnnouncement) {
+  if (!targetAnnouncement) {
     return (
-      <div className="rounded-lg border border-red-200 bg-red-50 p-6 text-center text-red-800 animate-in fade-in max-w-2xl mx-auto">
+      <div className="rounded-lg border border-danger/30 bg-danger/10 p-6 text-center text-danger animate-in fade-in max-w-2xl mx-auto">
         <h3 className="text-base font-bold">Data Pengumuman Tidak Ditemukan</h3>
-        <p className="text-sm mt-2 text-red-600 font-semibold leading-relaxed">
+        <p className="text-sm mt-2 text-danger font-semibold leading-relaxed">
           Gagal mengambil data dari server atau pengumuman tidak terdaftar di database.
         </p>
         <Button variant="outline" className="mt-4" onClick={() => router.push("/dashboard/announcements")}>
@@ -269,8 +231,20 @@ export default function EditAnnouncementPage() {
           icon={Megaphone}
         />
 
-        <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
-          <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+        <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
+          <form
+            noValidate
+            onSubmit={handleSubmit(onSubmit, (formErrors) => {
+              const firstKey = Object.keys(formErrors)[0];
+              const firstErr = formErrors[firstKey as keyof typeof formErrors];
+              if (firstErr?.message) {
+                toast.error(String(firstErr.message));
+              } else {
+                toast.error("Mohon periksa kembali kelengkapan form.");
+              }
+            })}
+            className="space-y-5"
+          >
             <Select
               label="Tipe Informasi *"
               id="announcement_type"
@@ -313,17 +287,17 @@ export default function EditAnnouncementPage() {
 
             {targetType === "specific_majors" && (
               <div className="space-y-2 pt-1">
-                <label className="text-xs font-bold uppercase tracking-wider text-zinc-600 block">
-                  Pilih Jurusan Sasaran <span className="text-red-500">*</span>
+                <label className="text-xs font-bold uppercase tracking-wider text-navy block">
+                  Pilih Jurusan Sasaran <span className="text-danger">*</span>
                 </label>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 max-h-48 overflow-y-auto border border-zinc-200 rounded-lg p-3 bg-zinc-50/50">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 max-h-48 overflow-y-auto border border-border rounded-lg p-3 bg-bg">
                   {allMajors.map((m) => {
                     const isChecked = selectedMajorIds.includes(m.id);
                     return (
                       <div
                         key={m.id}
                         className={`flex items-center gap-2.5 rounded-md border p-2 text-xs font-semibold transition select-none ${
-                          isChecked ? "bg-primary text-white border-primary" : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50"
+                          isChecked ? "bg-primary text-white border-primary" : "bg-white border-border text-navy hover:bg-bg"
                         }`}
                       >
                         <Checkbox
@@ -380,7 +354,7 @@ export default function EditAnnouncementPage() {
                 fileName={attachmentFile?.name}
               />
               {existingAttachmentPath && !attachmentFile && (
-                <div className="flex items-center gap-1 mt-1 text-zinc-500 font-semibold text-sm">
+                <div className="flex items-center gap-1 mt-1 text-text-muted font-semibold text-sm">
                   <FileText size={14} />
                   <a
                     href={getStorageUrl(existingAttachmentPath)}
@@ -394,8 +368,13 @@ export default function EditAnnouncementPage() {
               )}
             </div>
 
-            <div className="flex gap-2 pt-4 border-t border-zinc-100 justify-end">
-              <Button type="button" variant="outline" onClick={() => router.push("/dashboard/announcements")}>
+            <div className="flex gap-2 pt-4 border-t border-border justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => router.push("/dashboard/announcements")}
+                disabled={updateAnnouncementMutation.isPending}
+              >
                 Batal
               </Button>
 
@@ -403,8 +382,7 @@ export default function EditAnnouncementPage() {
                 <Button
                   type="submit"
                   variant="solid"
-                  disabled={isSaving}
-                  isLoading={isSaving}
+                  isLoading={updateAnnouncementMutation.isPending}
                   className="flex justify-center items-center gap-1.5 cursor-pointer"
                 >
                   <Save size={14} />

@@ -46,10 +46,11 @@ export const queryKeys = {
   guardians: (params?: Record<string, unknown>) => ["guardians", params] as const,
   guardianDetail: (id: number | string) => ["guardians", id] as const,
   placements: (params?: Record<string, unknown>) => ["placements", params] as const,
-  placementDetail: (id: number) => ["placements", id] as const,
+  placementDetail: (id: number | string) => ["placements", id] as const,
 
   // Announcements & Follow Ups
   announcements: (params?: Record<string, unknown>) => ["announcements", params] as const,
+  announcementDetail: (id: number | string) => ["announcements", id] as const,
   followUps: (params?: Record<string, unknown>) => ["follow-ups", params] as const,
 
   // Templates & Questionnaires & Feedbacks

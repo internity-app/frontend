@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, useRef, useCallback } from "react";
-import { placementService, academicService, companyService } from "@/services";
+import { useEffect, useState, useMemo, useCallback } from "react";
+import { academicService, companyService, placementService } from "@/services";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
@@ -14,24 +14,25 @@ import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 
-import { toast } from "@/lib/toast";
 import PlacementDetailModal from "./_components/PlacementDetailModal";
 import { PlacementsTableComponent } from "./_components/PlacementsTableComponent";
-import { InternshipPlacement, Company, InternshipPeriod, PaginatedMeta } from "@/types";
+import { InternshipPlacement, Company, InternshipPeriod, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
-import { usePagination, useModalState } from "@/hooks";
+import { usePagination, useModalState, useAlertModal } from "@/hooks";
 import { handleAsyncExport } from "@/lib/export";
 import { TablePagination } from "@/components/ui/Table";
-import { MapPin, PlusCircle, RefreshCw, Download, Loader2, CheckCircle2 } from "lucide-react";
+import { MapPin, PlusCircle, Download, Loader2, CheckCircle2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
+import { useDeletePlacementMutation } from "@/hooks/mutations/usePlacementMutations";
 
 export default function PlacementsPage() {
-  const { user, hasPermission, hasRole, hasRoleType, isLoading: authLoading } = useAuth();
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
   // Pagination & Filter States using custom usePagination hook
-  const { currentPage, perPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination();
+  const { currentPage, perPage, total, lastPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [searchTerm, setSearchTerm] = useState("");
   const [filterPeriod, setFilterPeriod] = useState("");
   const [filterPeriodLabel, setFilterPeriodLabel] = useState("");
@@ -41,24 +42,15 @@ export default function PlacementsPage() {
   const [filterSupervisorLabel, setFilterSupervisorLabel] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
   const [isExporting, setIsExporting] = useState(false);
-  
+
   const debouncedSearch = useDebounce(searchTerm, 400);
 
   // Detail Modal State using custom useModalState hook
-  const { isOpen: isDetailOpen, selectedData: selectedPlacementDetail, setSelectedData: setSelectedPlacementDetail, openView: openDetailModal, closeModal: closeDetailModal } = useModalState<InternshipPlacement>();
+  const { selectedData: selectedPlacementDetail, setSelectedData: setSelectedPlacementDetail, openView: openDetailModal } = useModalState<InternshipPlacement>();
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [debouncedSearch, filterPeriod, filterCompany, filterSupervisor, filterStatus]);
-
-  const [alertConfig, setAlertConfig] = useState({
-    isOpen: false,
-    title: "",
-    message: "",
-    type: "error" as "error" | "warning" | "success",
-    showCancel: false,
-    onConfirm: () => {}
-  });
+  // Alert Modal Hook
+  const { alertConfig, showAlert, closeAlert } = useAlertModal();
+  const [placementToDelete, setPlacementToDelete] = useState<number | string | null>(null);
 
   const canRead = hasPermission("placements:read");
   const canCreate = hasPermission("placements:create");
@@ -70,32 +62,31 @@ export default function PlacementsPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const closeAlert = () => {
-    setAlertConfig(prev => ({ ...prev, isOpen: false }));
-  };
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearch, filterPeriod, filterCompany, filterSupervisor, filterStatus, setCurrentPage]);
 
-  const [allPeriods, setAllPeriods] = useState<InternshipPeriod[]>([]);
-  const [placementsResult, setPlacementsResult] = useState<{ data: InternshipPlacement[]; pagination: PaginatedMeta }>({
-    data: [],
-    pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE }
-  });
-  const [isPlacementsLoading, setIsPlacementsLoading] = useState(true);
+  // Query parameters for placements
+  const placementQueryParams = useMemo(() => {
+    const p: QueryParams = { page: currentPage, per_page: perPage };
+    if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
+    if (filterPeriod) p.internship_period_id = filterPeriod;
+    if (filterCompany) p.company_id = filterCompany;
+    if (filterSupervisor) p.school_supervisor_id = filterSupervisor;
+    if (filterStatus) p.status = filterStatus;
+    return p;
+  }, [currentPage, perPage, debouncedSearch, filterPeriod, filterCompany, filterSupervisor, filterStatus]);
+
+  const { data: placementsQueryResult, isLoading: isPlacementsLoading } = usePlacementsQuery(placementQueryParams);
+  const deletePlacementMutation = useDeletePlacementMutation();
+
+  const placementsList = placementsQueryResult?.data || [];
 
   useEffect(() => {
-    if (authLoading) return;
-    let isMounted = true;
-    const fetchMetadata = async () => {
-      try {
-        const periodsRes = await academicService.getInternshipPeriods({ per_page: DEFAULT_PAGE_SIZE });
-        if (!isMounted) return;
-        setAllPeriods(periodsRes.data?.data || []);
-      } catch (err) {
-        console.error("Gagal mengambil metadata:", err);
-      }
-    };
-    fetchMetadata();
-    return () => { isMounted = false; };
-  }, [authLoading, user]);
+    if (placementsQueryResult?.meta) {
+      setPaginationMeta(placementsQueryResult.meta);
+    }
+  }, [placementsQueryResult, setPaginationMeta]);
 
   // Async option fetchers for Filter Bar
   const fetchPeriodOptions = useCallback(async (query: string) => {
@@ -103,16 +94,16 @@ export default function PlacementsPage() {
     const list = res.data?.data || [];
     return list.map((p: InternshipPeriod) => ({
       value: String(p.id),
-      label: p.name
+      label: p.name,
     }));
   }, []);
 
   const fetchCompanyOptions = useCallback(async (query: string) => {
-    const res = await companyService.getCompanies({ search: query, per_page: 10 });
+    const res = await companyService.getSchoolCompanies({ search: query, per_page: 10 });
     const list = res.data?.data || [];
     return list.map((c: Company) => ({
       value: String(c.id),
-      label: c.name
+      label: c.name,
     }));
   }, []);
 
@@ -122,305 +113,239 @@ export default function PlacementsPage() {
     return list.map((s: Record<string, unknown>) => ({
       value: String(s.id),
       label: (s.full_name as string) || ((s.user as Record<string, unknown>)?.full_name as string) || "Guru",
-      sublabel: `NIP: ${(s.employee_number as string) || "-"}`
+      sublabel: `NIP: ${(s.employee_number as string) || "-"}`,
     }));
   }, []);
 
-  const fetchPlacements = async () => {
-    if (authLoading) return;
-
-    try {
-      setIsPlacementsLoading(true);
-
-      const params: Record<string, unknown> = { page: currentPage, per_page: perPage };
-      if (debouncedSearch.trim()) {
-        params.search = debouncedSearch.trim();
-      }
-      if (filterPeriod) {
-        params.internship_period_id = filterPeriod;
-      }
-      if (filterCompany) {
-        params.company_id = filterCompany;
-      }
-      if (filterSupervisor) {
-        params.school_supervisor_id = filterSupervisor;
-      }
-      if (filterStatus) {
-        params.status = filterStatus;
-      }
-
-      const res = await placementService.getPlacements(params);
-      const fetchedData = res.data?.data || [];
-      const meta = res.data?.meta || { current_page: currentPage, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
-
-      setPlacementsResult({
-        data: fetchedData,
-        pagination: meta
-      });
-      setPaginationMeta(meta);
-    } catch (err) {
-      console.error("Gagal mengambil data penempatan:", err);
-      toast.error("Gagal memuat data penempatan.");
-    } finally {
-      setIsPlacementsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchPlacements();
-  }, [currentPage, perPage, debouncedSearch, filterPeriod, filterCompany, filterSupervisor, filterStatus, authLoading]);
-
-  const placementsList = placementsResult.data;
-  const pagination = placementsResult.pagination;
-  const filteredPlacementsList = placementsList;
-
-  const isDeletingRef = useRef(false);
-
-  const handleDelete = (id: number | string) => {
-    setAlertConfig({
-      isOpen: true,
+  const handleDeleteRequest = (id: number | string) => {
+    setPlacementToDelete(id);
+    showAlert({
       title: "Hapus Penempatan Siswa",
       message: "Apakah Anda yakin ingin menghapus data penempatan siswa ini? Tindakan ini tidak dapat dibatalkan.",
-      type: "error",
+      variant: "danger",
+      confirmText: "Hapus Penempatan",
       showCancel: true,
-      onConfirm: async () => {
-        if (isDeletingRef.current) return;
-        isDeletingRef.current = true;
-
-        try {
-          await placementService.deletePlacement(id);
-          toast.success("Penempatan siswa berhasil dihapus.");
-          fetchPlacements();
-        } catch (err: unknown) {
-          console.error(err);
-          const axiosErr = err as { response?: { data?: { message?: string } } };
-          toast.error(axiosErr.response?.data?.message || "Gagal menghapus penempatan siswa.");
-        } finally {
-          isDeletingRef.current = false;
-          closeAlert();
-        }
-      }
     });
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!placementToDelete) return;
+    try {
+      await deletePlacementMutation.mutateAsync(placementToDelete);
+    } catch (err: unknown) {
+      console.error("Gagal menghapus penempatan:", err);
+    } finally {
+      closeAlert();
+      setPlacementToDelete(null);
+    }
   };
 
   const activeCount = placementsList.filter((p: InternshipPlacement) => p.status === "Active").length;
 
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
-    <div className="space-y-6 animate-in fade-in duration-200">
-      
-      <AlertModal
-        isOpen={alertConfig.isOpen}
-        title={alertConfig.title}
-        message={alertConfig.message}
-        type={alertConfig.type}
-        showCancel={alertConfig.showCancel}
-        onConfirm={alertConfig.onConfirm}
-        onClose={closeAlert}
-      />
+      <div className="space-y-6 animate-in fade-in duration-200">
+        <AlertModal
+          isOpen={alertConfig.isOpen}
+          title={alertConfig.title}
+          message={alertConfig.message}
+          type="error"
+          showCancel={alertConfig.showCancel}
+          confirmText={alertConfig.confirmText}
+          cancelText={alertConfig.cancelText}
+          onConfirm={handleDeleteConfirm}
+          onClose={closeAlert}
+          isLoading={deletePlacementMutation.isPending}
+        />
 
-      <PlacementDetailModal
-        placement={selectedPlacementDetail}
-        onClose={() => setSelectedPlacementDetail(null)}
-      />
+        <PlacementDetailModal
+          placement={selectedPlacementDetail}
+          onClose={() => setSelectedPlacementDetail(null)}
+        />
 
-      <PageHeader
-        title="Penempatan & Plotting Siswa"
-        subtitle="Kelola penempatan magang siswa SMK ke mitra industri (DUDI) dan plot guru pembimbing sekolah."
-        icon={MapPin}
-        action={
-          <div className="flex items-center gap-2">
-            <Button
-              variant="solid"
-              size="md"
-              onClick={async () => {
-                try {
-                  setIsExporting(true);
-                  const params: Record<string, unknown> = { format: "excel" };
-                  if (filterCompany) params.company_id = filterCompany;
-                  if (filterStatus) params.status = filterStatus;
-                  if (searchTerm.trim()) params.search = searchTerm.trim();
-
-                  await handleAsyncExport({
-                    triggerExport: () => placementService.exportPlacementsReport(params),
-                    successMessage: "Data penempatan magang (Excel) berhasil diunduh.",
-                  });
-                } catch (err: unknown) {
-                  console.error(err);
-                  const axiosErr = err as { response?: { data?: { message?: string } } };
-                  toast.error(axiosErr.response?.data?.message || "Gagal mengekspor data penempatan.");
-                } finally {
-                  setIsExporting(false);
-                }
-              }}
-              disabled={isExporting || isPlacementsLoading}
-              className="flex items-center gap-2 shadow-sm bg-emerald-700 hover:bg-emerald-600 border-none"
-            >
-              {isExporting ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
-              Ekspor Excel
-            </Button>
-            <Button
-              variant="outline"
-              size="md"
-              onClick={async () => {
-                try {
-                  setIsExporting(true);
-                  const params: Record<string, unknown> = { format: "pdf" };
-                  if (filterCompany) params.company_id = filterCompany;
-                  if (filterStatus) params.status = filterStatus;
-                  if (searchTerm.trim()) params.search = searchTerm.trim();
-
-                  await handleAsyncExport({
-                    triggerExport: () => placementService.exportPlacementsReport(params),
-                    successMessage: "Data penempatan magang (PDF) berhasil diunduh.",
-                  });
-                } catch (err: unknown) {
-                  console.error(err);
-                  const axiosErr = err as { response?: { data?: { message?: string } } };
-                  toast.error(axiosErr.response?.data?.message || "Gagal mengekspor PDF.");
-                } finally {
-                  setIsExporting(false);
-                }
-              }}
-              disabled={isExporting || isPlacementsLoading}
-              className="flex items-center gap-2 shadow-sm"
-            >
-              {isExporting ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
-              Ekspor PDF
-            </Button>
-            {canCreate && (
+        <PageHeader
+          title="Penempatan & Plotting Siswa"
+          subtitle="Kelola penempatan magang siswa SMK ke mitra industri (DUDI) dan plot guru pembimbing sekolah."
+          icon={MapPin}
+          action={
+            <div className="flex items-center gap-2">
               <Button
                 variant="solid"
                 size="md"
-                onClick={() => router.push("/dashboard/placements/create")}
-                className="flex items-center gap-1.5 shadow-sm"
+                onClick={async () => {
+                  try {
+                    setIsExporting(true);
+                    const params: Record<string, unknown> = { format: "excel" };
+                    if (filterCompany) params.company_id = filterCompany;
+                    if (filterStatus) params.status = filterStatus;
+                    if (searchTerm.trim()) params.search = searchTerm.trim();
+
+                    await handleAsyncExport({
+                      triggerExport: () => placementService.exportPlacementsReport(params),
+                      successMessage: "Data penempatan magang (Excel) berhasil diunduh.",
+                    });
+                  } catch (err: unknown) {
+                    console.error(err);
+                  } finally {
+                    setIsExporting(false);
+                  }
+                }}
+                disabled={isExporting || isPlacementsLoading}
+                className="flex items-center gap-2 shadow-sm bg-emerald-700 hover:bg-emerald-600 border-none"
               >
-                <PlusCircle size={14} />
-                Plot Penempatan
+                {isExporting ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+                Ekspor Excel
               </Button>
-            )}
-          </div>
-        }
-      />
+              <Button
+                variant="outline"
+                size="md"
+                onClick={async () => {
+                  try {
+                    setIsExporting(true);
+                    const params: Record<string, unknown> = { format: "pdf" };
+                    if (filterCompany) params.company_id = filterCompany;
+                    if (filterStatus) params.status = filterStatus;
+                    if (searchTerm.trim()) params.search = searchTerm.trim();
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <StatCard
-          title="Total Penempatan Siswa"
-          value={pagination.total}
-          icon={MapPin}
+                    await handleAsyncExport({
+                      triggerExport: () => placementService.exportPlacementsReport(params),
+                      successMessage: "Data penempatan magang (PDF) berhasil diunduh.",
+                    });
+                  } catch (err: unknown) {
+                    console.error(err);
+                  } finally {
+                    setIsExporting(false);
+                  }
+                }}
+                disabled={isExporting || isPlacementsLoading}
+                className="flex items-center gap-2 shadow-sm"
+              >
+                {isExporting ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+                Ekspor PDF
+              </Button>
+              <PermissionGate canAccess={canCreate}>
+                <Button
+                  variant="solid"
+                  size="md"
+                  onClick={() => router.push("/dashboard/placements/create")}
+                  className="flex items-center gap-1.5 shadow-sm"
+                >
+                  <PlusCircle size={14} />
+                  Plot Penempatan
+                </Button>
+              </PermissionGate>
+            </div>
+          }
         />
-        <StatCard
-          title="Siswa Status Aktif"
-          value={activeCount}
-          icon={CheckCircle2}
-        />
-      </div>
 
-      <div className="bg-white border border-zinc-200 p-4 rounded-lg shadow-sm space-y-3">
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
-          
-          <div className="sm:col-span-2">
-            <SearchInput
-              placeholder="Cari nama siswa atau perusahaan..."
-              value={searchTerm}
-              onChange={setSearchTerm}
-            />
-          </div>
-
-          <div>
-            <AsyncSelect
-              placeholder="Semua Periode PKL"
-              value={filterPeriod}
-              initialLabel={filterPeriodLabel}
-              onChange={(val, opt) => {
-                setFilterPeriod(val);
-                setFilterPeriodLabel(opt?.label || "");
-              }}
-              fetchOptions={fetchPeriodOptions}
-            />
-          </div>
-
-          <div>
-            <AsyncSelect
-              placeholder="Semua Perusahaan Mitra"
-              value={filterCompany}
-              initialLabel={filterCompanyLabel}
-              onChange={(val, opt) => {
-                setFilterCompany(val);
-                setFilterCompanyLabel(opt?.label || "");
-              }}
-              fetchOptions={fetchCompanyOptions}
-            />
-          </div>
-
-        </div>
-
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 pt-1">
-          <div>
-            <Select
-              value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
-              options={[
-                { value: "", label: "Semua Status" },
-                { value: "Draft", label: "Draft" },
-                { value: "Pending", label: "Menunggu" },
-                { value: "Active", label: "Aktif" },
-                { value: "Completed", label: "Selesai" },
-                { value: "Cancelled", label: "Dibatalkan" },
-                { value: "Dropped", label: "Dropped" }
-              ]}
-            />
-          </div>
-
-          <div>
-            <AsyncSelect
-              placeholder="Semua Pembimbing Sekolah"
-              value={filterSupervisor}
-              initialLabel={filterSupervisorLabel}
-              onChange={(val, opt) => {
-                setFilterSupervisor(val);
-                setFilterSupervisorLabel(opt?.label || "");
-              }}
-              fetchOptions={fetchSupervisorOptions}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Tabel Data */}
-      <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
-        {isPlacementsLoading && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-sm transition-all">
-            <RefreshCw size={24} className="text-zinc-500 animate-spin" />
-          </div>
-        )}
-
-        <div className={`overflow-x-auto transition duration-250 ${isPlacementsLoading ? "blur-[1.5px]" : ""}`}>
-          <PlacementsTableComponent
-            placements={filteredPlacementsList}
-            isLoading={isPlacementsLoading}
-            canUpdate={canUpdate}
-            canDelete={canDelete}
-            currentPage={pagination.current_page}
-            perPage={pagination.per_page}
-            onEdit={(p) => router.push(`/dashboard/placements/${p.id}/edit`)}
-            onDelete={(id) => handleDelete(id)}
-            onDetail={(p) => openDetailModal(p)}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <StatCard
+            title="Total Penempatan Siswa"
+            value={total}
+            icon={MapPin}
+          />
+          <StatCard
+            title="Siswa Status Aktif"
+            value={activeCount}
+            icon={CheckCircle2}
           />
         </div>
 
-        <TablePagination
-          current_page={pagination.current_page}
-          last_page={pagination.last_page}
-          total={pagination.total}
-          per_page={pagination.per_page}
-          dataCount={filteredPlacementsList.length}
-          onPageChange={setCurrentPage}
-          onPerPageChange={setPerPage}
-        />
-      </div>
+        <div className="bg-white border border-border p-4 rounded-lg shadow-sm space-y-3">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
+            <div className="sm:col-span-2">
+              <SearchInput
+                placeholder="Cari nama siswa atau perusahaan..."
+                value={searchTerm}
+                onChange={setSearchTerm}
+              />
+            </div>
 
-    </div>
+            <div>
+              <AsyncSelect
+                placeholder="Semua Periode PKL"
+                value={filterPeriod}
+                initialLabel={filterPeriodLabel}
+                onChange={(val, opt) => {
+                  setFilterPeriod(val);
+                  setFilterPeriodLabel(opt?.label || "");
+                }}
+                fetchOptions={fetchPeriodOptions}
+              />
+            </div>
+
+            <div>
+              <AsyncSelect
+                placeholder="Semua Perusahaan Mitra"
+                value={filterCompany}
+                initialLabel={filterCompanyLabel}
+                onChange={(val, opt) => {
+                  setFilterCompany(val);
+                  setFilterCompanyLabel(opt?.label || "");
+                }}
+                fetchOptions={fetchCompanyOptions}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 pt-1">
+            <div>
+              <Select
+                value={filterStatus}
+                onChange={(e) => setFilterStatus(e.target.value)}
+                options={[
+                  { value: "", label: "Semua Status" },
+                  { value: "Draft", label: "Draft" },
+                  { value: "Pending", label: "Menunggu" },
+                  { value: "Active", label: "Aktif" },
+                  { value: "Completed", label: "Selesai" },
+                  { value: "Cancelled", label: "Dibatalkan" },
+                  { value: "Dropped", label: "Dropped" },
+                ]}
+              />
+            </div>
+
+            <div>
+              <AsyncSelect
+                placeholder="Semua Pembimbing Sekolah"
+                value={filterSupervisor}
+                initialLabel={filterSupervisorLabel}
+                onChange={(val, opt) => {
+                  setFilterSupervisor(val);
+                  setFilterSupervisorLabel(opt?.label || "");
+                }}
+                fetchOptions={fetchSupervisorOptions}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Tabel Data */}
+        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+          <PlacementsTableComponent
+            placements={placementsList}
+            isLoading={isPlacementsLoading}
+            canUpdate={canUpdate}
+            canDelete={canDelete}
+            currentPage={currentPage}
+            perPage={perPage}
+            onEdit={(p) => router.push(`/dashboard/placements/${p.id}/edit`)}
+            onDelete={(id) => handleDeleteRequest(id)}
+            onDetail={(p) => openDetailModal(p)}
+          />
+
+          <TablePagination
+            current_page={currentPage}
+            last_page={lastPage}
+            total={total}
+            per_page={perPage}
+            dataCount={placementsList.length}
+            onPageChange={setCurrentPage}
+            onPerPageChange={setPerPage}
+            isLoading={isPlacementsLoading}
+          />
+        </div>
+      </div>
     </PermissionGate>
   );
 }

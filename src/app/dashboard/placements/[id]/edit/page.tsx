@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useState, useRef, useCallback } from "react";
-import { useParams, useRouter } from "next/navigation";
+import React, { useEffect, useState, use, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { placementSchema, PlacementInput } from "@/schemas";
@@ -15,21 +15,20 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import Modal from "@/components/ui/Modal";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
-import { InternshipPlacement, Student, InternshipPeriod, Company, Role, AssessmentTemplate, User } from "@/types";
+import { Student, InternshipPeriod, Company, Role, AssessmentTemplate, User } from "@/types";
 import { MapPin, Save, X, Info, RefreshCw, PlusCircle, CheckCircle2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { placementService, academicService, companyService, assessmentService, userService } from "@/services";
+import { academicService, companyService, assessmentService, userService } from "@/services";
+import { usePlacementDetailQuery } from "@/hooks/queries/usePlacementQueries";
+import { useUpdatePlacementMutation } from "@/hooks/mutations/usePlacementMutations";
 
-export default function EditPlacementPage() {
+export default function EditPlacementPage({ params }: { params: Promise<{ id: string }> }) {
+  const resolvedParams = use(params);
+  const id = resolvedParams.id ? Number(resolvedParams.id) : 0;
+
   const { hasPermission, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-  const params = useParams();
-
-  const id = params?.id ? parseInt(params.id as string) : 0;
-
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const isSubmittingRef = useRef(false);
 
   const [studentLabel, setStudentLabel] = useState("");
   const [companyLabel, setCompanyLabel] = useState("");
@@ -43,13 +42,12 @@ export default function EditPlacementPage() {
   const [isAssigningRole, setIsAssigningRole] = useState(false);
   const [rolesList, setRolesList] = useState<Role[]>([]);
 
-  const [placementDetail, setPlacementDetail] = useState<InternshipPlacement | null>(null);
-  const [isDetailLoading, setIsDetailLoading] = useState(true);
-  const [isError, setIsError] = useState(false);
-
   const [allPeriods, setAllPeriods] = useState<InternshipPeriod[]>([]);
   const [allSupervisors, setAllSupervisors] = useState<Record<string, unknown>[]>([]);
   const [isLoadingMetadata, setIsLoadingMetadata] = useState(true);
+
+  const { data: placementDetail, isLoading: isDetailLoading } = usePlacementDetailQuery(id, !authLoading && Boolean(id));
+  const updatePlacementMutation = useUpdatePlacementMutation();
 
   const {
     register,
@@ -87,30 +85,18 @@ export default function EditPlacementPage() {
   useEffect(() => {
     if (authLoading || !id) return;
     let isMounted = true;
-    const fetchAllData = async () => {
+    const fetchMetadata = async () => {
       try {
-        setIsDetailLoading(true);
         setIsLoadingMetadata(true);
-        setIsError(false);
 
-        const [detailRes, periodsRes, supervisorsRes, templatesRes, usersRes] = await Promise.all([
-          placementService.getPlacements({ id }),
+        const [periodsRes, supervisorsRes, usersRes] = await Promise.all([
           academicService.getInternshipPeriods({ per_page: 20 }),
           academicService.getSupervisors({ per_page: 20 }),
-          assessmentService.getSchoolTemplates({ per_page: 20 }),
           userService.getUsers({ per_page: 20 }),
         ]);
 
         if (!isMounted) return;
 
-        const rawPlacements = (detailRes.data as unknown as Record<string, unknown>)?.data || [];
-        const placementsArray = Array.isArray(rawPlacements)
-          ? rawPlacements
-          : (((rawPlacements as Record<string, unknown>)?.data as InternshipPlacement[]) || []);
-        const detail = Array.isArray(placementsArray) ? placementsArray.find((p: InternshipPlacement) => p.id === id) || placementsArray[0] : null;
-        if (!detail) throw new Error("Penempatan tidak ditemukan.");
-
-        setPlacementDetail(detail as InternshipPlacement);
         setAllPeriods(periodsRes.data?.data || []);
 
         const usersObj = usersRes.data as Record<string, unknown>;
@@ -125,17 +111,15 @@ export default function EditPlacementPage() {
         });
         setAllSupervisors(mappedSupervisors);
       } catch (err) {
-        console.error("Gagal memuat data penempatan:", err);
-        if (isMounted) setIsError(true);
+        console.error("Gagal memuat metadata penempatan:", err);
       } finally {
         if (isMounted) {
-          setIsDetailLoading(false);
           setIsLoadingMetadata(false);
         }
       }
     };
 
-    fetchAllData();
+    fetchMetadata();
     return () => {
       isMounted = false;
     };
@@ -203,7 +187,7 @@ export default function EditPlacementPage() {
   }, []);
 
   const fetchCompanyOptions = useCallback(async (query: string) => {
-    const res = await companyService.getCompanies({ search: query, per_page: 20 });
+    const res = await companyService.getSchoolCompanies({ search: query, per_page: 20 });
     const list = res.data?.data || [];
     return list.map((c: Company) => ({
       value: String(c.id),
@@ -257,15 +241,10 @@ export default function EditPlacementPage() {
   }, [placementDetail, setValue]);
 
   const onSubmit = async (data: PlacementInput) => {
-    if (isSubmittingRef.current) return;
-
     if (data.placement_type === "Industry" && !data.company_id) {
       toast.info("Perusahaan Mitra wajib dipilih untuk tipe penempatan Industri.");
       return;
     }
-
-    isSubmittingRef.current = true;
-    setIsSubmitting(true);
 
     try {
       const payload: Record<string, unknown> = {
@@ -281,14 +260,11 @@ export default function EditPlacementPage() {
         notes: data.notes?.trim() || null,
       };
 
-      await placementService.updatePlacement(id, payload);
+      await updatePlacementMutation.mutateAsync({ id, payload });
       sessionStorage.setItem("alert_message_success", "Data penempatan PKL berhasil diperbarui.");
       router.push("/dashboard/placements");
     } catch (err: unknown) {
       console.error("Gagal memperbarui penempatan:", err);
-      toast.error(getErrorMessage(err));
-      isSubmittingRef.current = false;
-      setIsSubmitting(false);
     }
   };
 
@@ -353,7 +329,7 @@ export default function EditPlacementPage() {
     );
   }
 
-  if (isError || !placementDetail) {
+  if (!placementDetail) {
     return (
       <div className="flex flex-col items-center justify-center h-[50vh] gap-4">
         <p className="text-zinc-500">Gagal memuat data penempatan atau ID tidak ditemukan.</p>
@@ -375,13 +351,25 @@ export default function EditPlacementPage() {
           icon={MapPin}
         />
 
-        <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
-          <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            <div className="rounded-lg bg-zinc-50 border border-zinc-200 p-4 flex gap-3 items-start">
-              <Info size={20} className="text-zinc-700 shrink-0 mt-0.5" />
+        <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
+          <form
+            noValidate
+            onSubmit={handleSubmit(onSubmit, (formErrors) => {
+              const firstKey = Object.keys(formErrors)[0];
+              const firstErr = formErrors[firstKey as keyof typeof formErrors];
+              if (firstErr?.message) {
+                toast.error(String(firstErr.message));
+              } else {
+                toast.error("Mohon periksa kembali kelengkapan form.");
+              }
+            })}
+            className="space-y-6"
+          >
+            <div className="rounded-lg bg-bg border border-border p-4 flex gap-3 items-start">
+              <Info size={20} className="text-navy shrink-0 mt-0.5" />
               <div className="space-y-1">
-                <span className="text-sm font-bold text-zinc-900">Ketentuan Penempatan Sekolah</span>
-                <p className="text-sm text-zinc-500 leading-relaxed">
+                <span className="text-sm font-bold text-navy">Ketentuan Penempatan Sekolah</span>
+                <p className="text-sm text-text-muted leading-relaxed">
                   Sekolah hanya menentukan Perusahaan Mitra induk. Cabang spesifik, pembimbing lapangan (DUDI), dan jadwal kerja siswa akan dikonfigurasikan kemudian langsung oleh Pembimbing Perusahaan terkait.
                 </p>
               </div>
@@ -453,7 +441,7 @@ export default function EditPlacementPage() {
 
               <div>
                 <div className="flex justify-between items-center mb-1">
-                  <label className="block text-sm font-medium text-zinc-700">Guru Pembimbing Sekolah *</label>
+                  <label className="block text-sm font-medium text-navy">Guru Pembimbing Sekolah *</label>
                   <button
                     type="button"
                     onClick={() => setIsAssignRoleModalOpen(true)}
@@ -474,7 +462,7 @@ export default function EditPlacementPage() {
                   fetchOptions={fetchSupervisorOptions}
                   error={errors.school_supervisor_id?.message}
                 />
-                <p className="text-xs text-zinc-500 mt-1.5">
+                <p className="text-xs text-text-muted mt-1.5">
                   Hanya menampilkan guru yang memiliki role Pembimbing Sekolah.
                 </p>
               </div>
@@ -492,7 +480,7 @@ export default function EditPlacementPage() {
                   fetchOptions={fetchTemplateOptions}
                   error={errors.school_assessment_template_id?.message}
                 />
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-text-muted">
                   Plotting tidak terblokir meskipun perusahaan belum memiliki template.
                 </p>
               </div>
@@ -533,24 +521,24 @@ export default function EditPlacementPage() {
               </div>
 
               <div className="space-y-1.5 md:col-span-2">
-                <label className="text-sm font-bold text-zinc-950">Catatan / Deskripsi Tambahan</label>
+                <label className="text-sm font-bold text-navy">Catatan / Deskripsi Tambahan</label>
                 <textarea
                   id="notes"
                   {...register("notes")}
                   placeholder="Tuliskan keterangan penempatan jika ada..."
                   rows={3}
-                  className="w-full rounded-md border border-zinc-200 px-3.5 py-2 text-base text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-500 transition"
+                  className="w-full rounded-md border border-border px-3.5 py-2 text-base text-navy placeholder-text-muted outline-none focus:border-primary transition"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-6 border-t border-zinc-100">
+            <div className="flex items-center justify-end gap-3 pt-6 border-t border-border">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={() => router.push("/dashboard/placements")}
-                disabled={isSubmitting}
+                disabled={updatePlacementMutation.isPending}
                 className="flex items-center gap-1.5"
               >
                 <X size={14} />
@@ -561,8 +549,7 @@ export default function EditPlacementPage() {
                   type="submit"
                   variant="solid"
                   size="sm"
-                  disabled={isSubmitting}
-                  isLoading={isSubmitting}
+                  isLoading={updatePlacementMutation.isPending}
                   className="flex items-center gap-1.5 shadow-sm cursor-pointer"
                 >
                   <Save size={14} />
@@ -583,7 +570,7 @@ export default function EditPlacementPage() {
           size="sm"
         >
           <div className="space-y-4">
-            <p className="text-sm text-zinc-600">
+            <p className="text-sm text-text-muted">
               Pilih guru yang ingin Anda jadikan Pembimbing Sekolah. Sistem akan secara otomatis menambahkan role tersebut kepada pengguna.
             </p>
             <Select
@@ -604,7 +591,7 @@ export default function EditPlacementPage() {
               <p className="text-xs text-amber-600 mt-1">Semua guru sudah memiliki role Pembimbing Sekolah.</p>
             )}
           </div>
-          <div className="flex items-center justify-end mt-6 pt-4 border-t border-zinc-100 gap-2">
+          <div className="flex items-center justify-end mt-6 pt-4 border-t border-border gap-2">
             <Button
               type="button"
               variant="outline"

@@ -60,15 +60,6 @@ export const GENDER_OPTIONS = [
   { value: "P", label: "Perempuan" },
 ] as const;
 
-export const RELIGION_OPTIONS = [
-  { value: "Islam", label: "Islam" },
-  { value: "Kristen", label: "Kristen Protestan" },
-  { value: "Katolik", label: "Katolik" },
-  { value: "Hindu", label: "Hindu" },
-  { value: "Buddha", label: "Buddha" },
-  { value: "Konghucu", label: "Konghucu" },
-] as const;
-
 export const HOLIDAY_POLICY_OPTIONS = [
   { value: "AllHolidays", label: "Semua Hari Libur (Nasional & Kolektif)" },
   { value: "NationalHolidaysOnly", label: "Hanya Libur Nasional" },

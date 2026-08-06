@@ -25,17 +25,6 @@ export default function PlacementDetailModal({ placement, onClose }: PlacementDe
     }
   };
 
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case "Active": return "bg-emerald-50 text-emerald-700 border-emerald-200";
-      case "Completed": return "bg-blue-50 text-blue-700 border-blue-200";
-      case "Draft": return "bg-zinc-100 text-zinc-600 border-zinc-200";
-      case "Cancelled": return "bg-amber-50 text-amber-700 border-amber-200";
-      case "Failed": return "bg-red-50 text-red-700 border-red-200";
-      default: return "bg-zinc-100 text-zinc-600 border-zinc-200";
-    }
-  };
-
   const getPlacementTypeLabel = (type?: string | null) => {
     switch (type) {
       case "Industry": return "Industri (DUDI)";

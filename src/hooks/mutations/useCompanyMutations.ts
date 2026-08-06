@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { companyService } from "@/services";
+import { companyService, placementService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
@@ -221,6 +221,25 @@ export function useDeleteCompanyStaffMutation() {
       toast.success("Staf pembimbing berhasil dihapus");
       queryClient.invalidateQueries({ queryKey: ["company", "staffs"] });
       queryClient.invalidateQueries({ queryKey: ["supervisors"] });
+    },
+    onError: (err: unknown) => {
+      toast.error(getErrorMessage(err));
+    },
+  });
+}
+
+export function useUpdateCompanyAllocationMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, payload }: { id: number | string; payload: Record<string, unknown> }) => {
+      const res = await placementService.updateAllocation(id, payload);
+      return res.data;
+    },
+    onSuccess: (_, variables) => {
+      toast.success("Alokasi pembimbing lapangan berhasil diperbarui");
+      queryClient.invalidateQueries({ queryKey: ["company", "allocations"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.allocationDetail(variables.id) });
     },
     onError: (err: unknown) => {
       toast.error(getErrorMessage(err));

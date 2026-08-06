@@ -35,7 +35,9 @@ export const queryKeys = {
   staffs: (params?: Record<string, unknown>) => ["company", "staffs", params] as const,
   staffDetail: (id: number | string) => ["company", "staffs", id] as const,
   schedules: (params?: Record<string, unknown>) => ["company", "schedules", params] as const,
+  scheduleDetail: (id: number | string) => ["company", "schedules", id] as const,
   allocations: (params?: Record<string, unknown>) => ["company", "allocations", params] as const,
+  allocationDetail: (id: number | string) => ["company", "allocations", id] as const,
 
   // Students & Placements & Guardians
   schoolUsers: (params?: Record<string, unknown>) => ["school-users", params] as const,

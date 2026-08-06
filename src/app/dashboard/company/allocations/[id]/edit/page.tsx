@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, use } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { useRouter, useParams, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyAllocationSchema, CompanyAllocationInput } from "@/schemas";
@@ -12,44 +12,46 @@ import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { placementService, companyService } from "@/services";
-import { Save, UserCheck, Calendar, ShieldAlert, User, AlertCircle } from "lucide-react";
-import { Company, CompanyBranch, InternshipPlacement, WorkSchedule, User as UserType } from "@/types";
+import { Save, UserCheck, Calendar, ShieldAlert, User, AlertCircle, RefreshCw } from "lucide-react";
+import { CompanyBranch, InternshipPlacement, WorkSchedule, User as UserType } from "@/types";
 import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
+import { useUpdateCompanyAllocationMutation } from "@/hooks/mutations/useCompanyMutations";
 
-export default function EditAllocationPage() {
+export default function EditAllocationPage({ params }: { params: Promise<{ id: string }> }) {
+  const resolvedParams = use(params);
+  const placementId = resolvedParams.id ? Number(resolvedParams.id) : null;
+
   const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-  const params = useParams();
-  const placementId = params?.id ? Number(params.id) : null;
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
   const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
 
+  const userRec = user as unknown as Record<string, unknown> | null;
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
-    : user?.profile?.company_id;
+    : Number(
+        userRec?.company_id ||
+          (userRec?.profile as Record<string, unknown>)?.company_id ||
+          (userRec?.company_supervisor as Record<string, unknown>)?.company_id ||
+          (userRec?.companySupervisor as Record<string, unknown>)?.company_id
+      ) || undefined;
 
   const [placement, setPlacement] = useState<InternshipPlacement | null>(null);
   const [isDataLoading, setIsDataLoading] = useState(true);
 
   const canUpdate = hasPermission("mentor-allocations:update");
+  const updateAllocationMutation = useUpdateCompanyAllocationMutation();
 
   useEffect(() => {
     setHeaderTitle("Alokasi Siswa > Edit Alokasi");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [companyDetail, setCompanyDetail] = useState<Company | null>(null);
-  const [activeAllocationsCount, setActiveAllocationsCount] = useState(0);
   const [branches, setBranches] = useState<CompanyBranch[]>([]);
   const [supervisors, setSupervisors] = useState<UserType[]>([]);
   const [schedules, setSchedules] = useState<WorkSchedule[]>([]);
-  const [isMetadataLoading, setIsMetadataLoading] = useState(true);
-
-  const [isSaving, setIsSaving] = useState(false);
-  const isSavingRef = useRef(false);
 
   const {
     register,
@@ -87,7 +89,6 @@ export default function EditAllocationPage() {
         setValue("work_schedule_id", resolvedScheduleId ? String(resolvedScheduleId) : "");
       } catch (err: unknown) {
         console.error(err);
-        toast.error(getErrorMessage(err));
       } finally {
         setIsDataLoading(false);
       }
@@ -103,26 +104,17 @@ export default function EditAllocationPage() {
     let isMounted = true;
     const fetchMetadata = async () => {
       try {
-        setIsMetadataLoading(true);
-        const [detailRes, activeAllocRes, branchesRes, supervisorsRes] = await Promise.all([
-          companyService.getSchoolCompanyById(companyId as string | number),
-          placementService.getAllocations({ page: 1, status: "Active", company_id: companyId }),
+        const [branchesRes, supervisorsRes] = await Promise.all([
           companyService.getBranches({ company_id: companyId }),
           companyService.getSupervisors({ company_id: companyId }),
         ]);
 
         if (!isMounted) return;
 
-        setCompanyDetail(detailRes.data?.data || null);
-        setActiveAllocationsCount(activeAllocRes.data?.meta?.total || activeAllocRes.data?.data?.length || 0);
         setBranches(branchesRes.data?.data || []);
         setSupervisors(supervisorsRes.data?.data || []);
       } catch (err: unknown) {
         console.error(err);
-      } finally {
-        if (isMounted) {
-          setIsMetadataLoading(false);
-        }
       }
     };
     fetchMetadata();
@@ -157,9 +149,7 @@ export default function EditAllocationPage() {
   }, [branchId]);
 
   const onSubmit = async (data: CompanyAllocationInput) => {
-    if (isSavingRef.current || !companyId || !placementId || !placement) return;
-    isSavingRef.current = true;
-    setIsSaving(true);
+    if (!companyId || !placementId || !placement) return;
 
     try {
       const payload = {
@@ -170,7 +160,10 @@ export default function EditAllocationPage() {
         status_reason: "Alokasi penempatan cabang dan pembimbing lapangan selesai dikonfigurasi.",
       };
 
-      await placementService.updateAllocation(placementId, payload);
+      await updateAllocationMutation.mutateAsync({
+        id: placementId,
+        payload,
+      });
 
       sessionStorage.setItem(
         "alert_message_success",
@@ -179,15 +172,21 @@ export default function EditAllocationPage() {
       router.push(isSchoolManagement ? `/dashboard/company/allocations?company_id=${companyId}` : "/dashboard/company/allocations");
     } catch (err: unknown) {
       console.error(err);
-      toast.error(getErrorMessage(err));
-      isSavingRef.current = false;
-      setIsSaving(false);
     }
   };
 
   const filteredSchedules = schedules.filter((s: WorkSchedule) => s.company_branch_id === Number(branchId));
 
-  if (isSchoolManagement && !companyId && !authLoading) {
+  if (isDataLoading || authLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-zinc-500 gap-2">
+        <RefreshCw size={24} className="animate-spin text-zinc-400" />
+        <span className="text-xs font-medium">Memuat data alokasi siswa...</span>
+      </div>
+    );
+  }
+
+  if (isSchoolManagement && !companyId) {
     return (
       <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/company/allocations">
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
@@ -218,49 +217,61 @@ export default function EditAllocationPage() {
           icon={UserCheck}
         />
 
-        <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-6 shadow-sm w-full">
+        <div className="rounded-lg border border-border bg-bg p-6 shadow-sm w-full">
           <div className="flex items-center gap-2 mb-4">
             <User className="text-primary" size={20} />
-            <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wider">
+            <h3 className="text-sm font-bold text-navy uppercase tracking-wider">
               Informasi Penempatan Siswa
             </h3>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-sm text-zinc-700">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-sm text-navy">
             <div className="space-y-1">
-              <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Nama Siswa</span>
-              <span className="text-zinc-900 font-bold text-base block">{placement?.student?.full_name || "-"}</span>
+              <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Nama Siswa</span>
+              <span className="text-navy font-bold text-base block">{placement?.student?.full_name || "-"}</span>
             </div>
 
             <div className="space-y-1">
-              <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Nomor Induk Siswa (NIS)</span>
-              <span className="text-zinc-800 font-mono block">{placement?.student?.student_number || "-"}</span>
+              <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Nomor Induk Siswa (NIS)</span>
+              <span className="text-navy font-mono block">{placement?.student?.student_number || "-"}</span>
             </div>
 
             <div className="space-y-1">
-              <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Periode PKL</span>
-              <span className="text-zinc-800 block">{placement?.internship_period?.name || "-"}</span>
+              <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Periode PKL</span>
+              <span className="text-navy block">{placement?.internship_period?.name || "-"}</span>
             </div>
 
             <div className="space-y-1">
-              <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider block">Durasi Rencana Magang</span>
-              <span className="text-zinc-800 flex items-center gap-1.5">
-                <Calendar size={14} className="text-zinc-400" />
+              <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Durasi Rencana Magang</span>
+              <span className="text-navy flex items-center gap-1.5">
+                <Calendar size={14} className="text-text-muted" />
                 {placement?.start_date} s/d {placement?.end_date}
               </span>
             </div>
           </div>
         </div>
 
-        <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm w-full">
-          <div className="border-b border-zinc-100 pb-3 flex items-center gap-2 mb-6">
-            <UserCheck size={18} className="text-zinc-700" />
-            <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wider">
+        <div className="rounded-lg border border-border bg-white p-6 shadow-sm w-full">
+          <div className="border-b border-border pb-3 flex items-center gap-2 mb-6">
+            <UserCheck size={18} className="text-navy" />
+            <h3 className="text-sm font-bold text-navy uppercase tracking-wider">
               Konfigurasi Cabang, Pembimbing, & Shift
             </h3>
           </div>
 
-          <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <form
+            noValidate
+            onSubmit={handleSubmit(onSubmit, (formErrors) => {
+              const firstKey = Object.keys(formErrors)[0];
+              const firstErr = formErrors[firstKey as keyof typeof formErrors];
+              if (firstErr?.message) {
+                toast.error(String(firstErr.message));
+              } else {
+                toast.error("Mohon periksa kembali kelengkapan form.");
+              }
+            })}
+            className="space-y-6"
+          >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Select
                 id="branchId"
@@ -311,9 +322,9 @@ export default function EditAllocationPage() {
               </div>
             </div>
 
-            <div className="border-t border-zinc-200 pt-4 flex items-center justify-between">
-              <p className="text-sm text-zinc-400 flex items-center gap-1.5">
-                <AlertCircle size={16} className="text-zinc-400" />
+            <div className="border-t border-border pt-4 flex items-center justify-between">
+              <p className="text-sm text-text-muted flex items-center gap-1.5">
+                <AlertCircle size={16} className="text-text-muted" />
                 Menyimpan alokasi akan memindahkan status siswa menjadi Aktif PKL.
               </p>
               <div className="flex gap-2">
@@ -321,15 +332,15 @@ export default function EditAllocationPage() {
                   type="button"
                   variant="outline"
                   onClick={() => router.push(isSchoolManagement ? `/dashboard/company/allocations?company_id=${companyId}` : "/dashboard/company/allocations")}
+                  disabled={updateAllocationMutation.isPending}
                 >
                   Batal
                 </Button>
                 <Button
                   type="submit"
                   variant="solid"
-                  className="bg-primary hover:bg-primary-hover text-white flex items-center gap-1.5 cursor-pointer"
-                  disabled={isSaving}
-                  isLoading={isSaving}
+                  className="flex items-center gap-1.5 cursor-pointer"
+                  isLoading={updateAllocationMutation.isPending}
                 >
                   <Save size={14} />
                   Simpan Alokasi

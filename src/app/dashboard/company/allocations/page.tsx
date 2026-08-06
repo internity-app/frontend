@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
@@ -10,15 +10,15 @@ import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import { toast } from "@/lib/toast";
 import { AllocationsTableComponent } from "./_components/AllocationsTableComponent";
-import { placementService } from "@/services";
-import { InternshipPlacement, PaginatedMeta } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination } from "@/hooks";
 import { TablePagination } from "@/components/ui/Table";
 import { UserCheck, ArrowLeft, ShieldAlert } from "lucide-react";
+import { QueryParams } from "@/types";
+import { useCompanyAllocationsQuery } from "@/hooks/queries/useCompanyQueries";
 
 export default function CompanyAllocationsPage() {
-  const { hasPermission, hasRole, hasRoleType, user, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRoleType, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -27,7 +27,7 @@ export default function CompanyAllocationsPage() {
   const companyId = queryCompanyId ? Number(queryCompanyId) : undefined;
 
   // Pagination & Filter States using custom usePagination hook
-  const { currentPage, perPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination();
+  const { currentPage, perPage, total, lastPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [statusFilter, setStatusFilter] = useState("Pending");
 
   // Reset to page 1 on status change
@@ -36,9 +36,7 @@ export default function CompanyAllocationsPage() {
   }, [statusFilter, setCurrentPage]);
 
   const canRead = hasPermission("mentor-allocations:read");
-  const canCreate = hasPermission("mentor-allocations:create");
   const canUpdate = hasPermission("mentor-allocations:update");
-  const canDelete = hasPermission("mentor-allocations:delete");
 
   // Sync title
   useEffect(() => {
@@ -56,85 +54,35 @@ export default function CompanyAllocationsPage() {
     }
   }, []);
 
-  // ==========================================
-  //  MANUAL FETCHING STATE
-  // ==========================================
-  const [allocationsResult, setAllocationsResult] = useState<{ data: InternshipPlacement[], pagination: PaginatedMeta }>({
-    data: [],
-    pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE, from: 0, to: 0 }
-  });
-  const [isAllocationsLoading, setIsAllocationsLoading] = useState(true);
+  // Query params for allocations
+  const allocationParams = useMemo(() => {
+    const p: QueryParams = {
+      page: currentPage,
+      per_page: perPage,
+    };
+    if (statusFilter) p.status = statusFilter;
+    if (companyId) p.company_id = companyId;
+    return p;
+  }, [currentPage, perPage, statusFilter, companyId]);
+
+  const { data: allocationsQueryResult, isLoading: isAllocationsLoading } = useCompanyAllocationsQuery(
+    allocationParams,
+    !authLoading && (!isSchoolManagement || Boolean(companyId))
+  );
+
+  const allocationsList = allocationsQueryResult?.data || [];
 
   useEffect(() => {
-    if (authLoading) return;
-    let isMounted = true;
-    const fetchAllocations = async () => {
-      try {
-        setIsAllocationsLoading(true);
-        const params: Record<string, unknown> = { page: currentPage, per_page: perPage };
-        if (statusFilter) {
-          params.status = statusFilter;
-        }
-        if (companyId) {
-          params.company_id = companyId;
-        }
-        const res = await placementService.getAllocations(params);
-        if (isMounted) {
-          const fetchedData = res.data?.data || [];
-          const meta = res.data?.meta || { current_page: currentPage, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
-          setAllocationsResult({ data: fetchedData, pagination: meta });
-          setPaginationMeta(meta);
-        }
-      } catch (err) {
-        console.error(err);
-      } finally {
-        if (isMounted) {
-          setIsAllocationsLoading(false);
-        }
-      }
-    };
-    fetchAllocations();
-    return () => { isMounted = false; };
-  }, [currentPage, statusFilter, companyId, authLoading]);
-
-  const allocationsList = allocationsResult.data;
-  const pagination = allocationsResult.pagination;
+    if (allocationsQueryResult?.meta) {
+      setPaginationMeta(allocationsQueryResult.meta);
+    }
+  }, [allocationsQueryResult, setPaginationMeta]);
 
   const handleAllocate = (id: number) => {
     router.push(isSchoolManagement ? `/dashboard/company/allocations/${id}/edit?company_id=${companyId}` : `/dashboard/company/allocations/${id}/edit`);
   };
 
-  const getStatusBadgeClass = (status: string) => {
-    switch (status) {
-      case "Pending":
-        return "bg-amber-50 text-amber-700 border-amber-200";
-      case "Active":
-        return "bg-emerald-50 text-emerald-700 border-emerald-200";
-      case "Done":
-        return "bg-blue-50 text-blue-700 border-blue-200";
-      case "Terminated":
-        return "bg-red-50 text-red-700 border-red-200";
-      default:
-        return "bg-zinc-100 text-zinc-600 border-zinc-200";
-    }
-  };
-
-  const getStatusLabel = (status: string) => {
-    switch (status) {
-      case "Pending":
-        return "Menunggu Cabang";
-      case "Active":
-        return "Aktif PKL";
-      case "Done":
-        return "Selesai PKL";
-      case "Terminated":
-        return "Diberhentikan";
-      default:
-        return status;
-    }
-  };
-
-  if (isSchoolManagement && !companyId) {
+  if (isSchoolManagement && !companyId && !authLoading) {
     return (
       <PermissionGate canAccess={canRead} redirectTo="/dashboard">
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
@@ -162,84 +110,84 @@ export default function CompanyAllocationsPage() {
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200">
-      
-      {/* Back button for School Management */}
-      {isSchoolManagement && (
-        <div className="flex items-center gap-2 mb-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => router.push("/dashboard/companies")}
-            className="flex items-center gap-1.5"
-          >
-            <ArrowLeft size={14} />
-            Kembali ke Daftar Perusahaan
-          </Button>
-        </div>
-      )}
-      <PageHeader
-        title="Alokasi Pembimbing Lapangan"
-        subtitle="Kelola penugasan mentor/pembimbing industri untuk mendampingi siswa magang."
-        icon={UserCheck}
-      />
-      <div className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1">
-            <h4 className="text-sm font-bold text-zinc-950 uppercase tracking-wider">
-              Filter Status Penempatan
-            </h4>
-            <p className="text-sm text-zinc-500">
-              Tampilkan data siswa magang berdasarkan status alokasi penempatan.
-            </p>
+        {/* Back button for School Management */}
+        {isSchoolManagement && (
+          <div className="flex items-center gap-2 mb-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => router.push("/dashboard/companies")}
+              className="flex items-center gap-1.5"
+            >
+              <ArrowLeft size={14} />
+              Kembali ke Daftar Perusahaan
+            </Button>
           </div>
-          
-          <div className="flex flex-wrap gap-1.5">
-            {[
-              { key: "Pending", label: "Menunggu Alokasi" },
-              { key: "Active", label: "Aktif Magang" },
-              { key: "Done", label: "Selesai Magang" },
-              { key: "Terminated", label: "Diberhentikan" }
-            ].map((statusTab) => (
-              <Button
-                key={statusTab.key}
-                variant={statusFilter === statusTab.key ? "solid" : "outline"}
-                size="sm"
-                onClick={() => setStatusFilter(statusTab.key)}
-              >
-                {statusTab.label}
-              </Button>
-            ))}
-          </div>
-        </div>
-      </div>
+        )}
 
-      {/* DATA TABLE CARD */}
-      <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
-        <AllocationsTableComponent
-          allocations={allocationsList}
-          isLoading={isAllocationsLoading}
-          canUpdate={canUpdate}
-          onAllocate={(alloc) => handleAllocate(alloc.id)}
-          getPlacementStatusBadge={(status) => (
-            <Badge variant={status === "Active" ? "success" : status === "Done" ? "neutral" : status === "Terminated" ? "danger" : "warning"}>
-              {status || "Pending"}
-            </Badge>
-          )}
+        <PageHeader
+          title="Alokasi Pembimbing Lapangan"
+          subtitle="Kelola penugasan mentor/pembimbing industri untuk mendampingi siswa magang."
+          icon={UserCheck}
         />
 
-        <TablePagination
-          current_page={currentPage}
-          last_page={pagination.last_page || 1}
-          total={pagination.total || allocationsList.length}
-          per_page={perPage}
-          dataCount={allocationsList.length}
-          onPageChange={setCurrentPage}
-          onPerPageChange={setPerPage}
-          isLoading={isAllocationsLoading}
-        />
-      </div>
+        <div className="rounded-lg border border-border bg-white p-5 shadow-sm">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1">
+              <h4 className="text-sm font-bold text-navy uppercase tracking-wider">
+                Filter Status Penempatan
+              </h4>
+              <p className="text-sm text-text-muted">
+                Tampilkan data siswa magang berdasarkan status alokasi penempatan.
+              </p>
+            </div>
 
-    </div>
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { key: "Pending", label: "Menunggu Alokasi" },
+                { key: "Active", label: "Aktif Magang" },
+                { key: "Done", label: "Selesai Magang" },
+                { key: "Terminated", label: "Diberhentikan" },
+              ].map((statusTab) => (
+                <Button
+                  key={statusTab.key}
+                  variant={statusFilter === statusTab.key ? "solid" : "outline"}
+                  size="sm"
+                  onClick={() => setStatusFilter(statusTab.key)}
+                >
+                  {statusTab.label}
+                </Button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* DATA TABLE CARD */}
+        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+          <AllocationsTableComponent
+            allocations={allocationsList}
+            isLoading={isAllocationsLoading}
+            canUpdate={canUpdate}
+            onAllocate={(alloc) => handleAllocate(alloc.id)}
+            getPlacementStatusBadge={(status) => (
+              <Badge variant={status === "Active" ? "success" : status === "Done" ? "neutral" : status === "Terminated" ? "danger" : "warning"}>
+                {status || "Pending"}
+              </Badge>
+            )}
+          />
+
+          <TablePagination
+            current_page={currentPage}
+            last_page={lastPage}
+            total={total}
+            per_page={perPage}
+            dataCount={allocationsList.length}
+            onPageChange={setCurrentPage}
+            onPerPageChange={setPerPage}
+            isLoading={isAllocationsLoading}
+          />
+        </div>
+      </div>
     </PermissionGate>
   );
 }

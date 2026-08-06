@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { companyService } from "@/services";
+import { companyService, placementService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
-import { Company, CompanyBranch, WorkSchedule, CompanySupervisor, PaginatedMeta, QueryParams } from "@/types";
+import { Company, CompanyBranch, WorkSchedule, CompanySupervisor, InternshipPlacement, PaginatedMeta, QueryParams } from "@/types";
 
 function extractGenericAndMeta<T>(payload: unknown, params?: QueryParams): { data: T[]; meta: PaginatedMeta } {
   let dataList: T[] = [];
@@ -135,5 +135,17 @@ export function useCompanyStaffDetailQuery(id: number | string | null, enabled: 
       return (res.data?.data || res.data || null) as unknown as CompanySupervisor | null;
     },
     enabled: Boolean(id) && enabled,
+  });
+}
+
+export function useCompanyAllocationsQuery(params?: QueryParams, enabled: boolean = true) {
+  return useQuery({
+    queryKey: queryKeys.allocations(params as Record<string, unknown>),
+    queryFn: async () => {
+      const res = await placementService.getAllocations(params);
+      return extractGenericAndMeta<InternshipPlacement>(res.data, params);
+    },
+    placeholderData: (previousData) => previousData,
+    enabled,
   });
 }

@@ -133,7 +133,7 @@ export default function FillSupervisorFeedbackDetailPage() {
         })),
       });
 
-      sessionStorage.setItem("alert_message_success", "Feedback berhasil dikirim.");
+      toast.success("Feedback berhasil dikirim.");
       router.push("/dashboard/feedbacks/fill-supervisor");
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };

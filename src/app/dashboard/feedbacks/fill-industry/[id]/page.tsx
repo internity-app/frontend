@@ -133,7 +133,7 @@ export default function FillIndustryFeedbackDetailPage() {
         })),
       });
 
-      sessionStorage.setItem("alert_message_success", "Feedback industri berhasil dikirim.");
+      toast.success("Feedback industri berhasil dikirim.");
       router.push("/dashboard/feedbacks/fill-industry");
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };

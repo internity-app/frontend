@@ -65,7 +65,9 @@ export const studentProfileSchema = z.object({
   student_number: z.string().min(1, "NIS / Nomor Induk Siswa wajib diisi"),
   gender: z.enum(["L", "P"], { required_error: "Pilih jenis kelamin" }),
   phone_number: z.string().optional(),
-  password: z.string().min(6, "Password minimal 6 karakter").optional().or(z.literal("")),
+  password: z.string().optional().refine((val) => !val || val.length === 0 || val.length >= 6, {
+    message: "Password minimal 6 karakter",
+  }),
   major_id: z.string().min(1, "Pilih jurusan siswa"),
   class_id: z.string().min(1, "Pilih kelas siswa"),
   guardian_id: z.string().optional(),

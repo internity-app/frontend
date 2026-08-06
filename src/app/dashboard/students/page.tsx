@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { Users, Plus, Upload } from "lucide-react";
 
@@ -15,26 +15,23 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { usePagination, useDebounce, useAlertModal, useModalState } from "@/hooks";
-import { studentService, academicService } from "@/services";
-import { Student, ClassItem, Major } from "@/types";
+import { Student, QueryParams, Major, ClassModel } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 import StudentTableComponent from "./_components/StudentTableComponent";
 import ImportStudentModal from "./_components/ImportStudentModal";
+import { useStudentsQuery } from "@/hooks/queries/useStudentQueries";
+import { useDeleteStudentMutation } from "@/hooks/mutations/useStudentMutations";
+import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
 
 export default function StudentManagementPage() {
-  const { hasPermission, isLoading: authLoading } = useAuth();
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
 
   useEffect(() => {
     setHeaderTitle("Manajemen Siswa PKL");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
-
-  const [students, setStudents] = useState<Student[]>([]);
-  const [majorList, setMajorList] = useState<Major[]>([]);
-  const [classList, setClassList] = useState<ClassItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
 
   // Filters
   const [searchQuery, setSearchQuery] = useState("");
@@ -63,69 +60,37 @@ export default function StudentManagementPage() {
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [studentToDelete, setStudentToDelete] = useState<Student | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
 
-  // Load Major & Class Dropdown options
+  const canRead = hasPermission("students:read");
+  const canCreate = hasPermission("students:create");
+  const canImport = hasPermission("students:import");
+
+  const queryParams = useMemo(() => {
+    const p: QueryParams = {
+      page: currentPage,
+      per_page: perPage,
+    };
+    if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
+    if (selectedMajorId) p.major_id = selectedMajorId;
+    if (selectedClassId) p.class_id = selectedClassId;
+    if (selectedStatus) p.status = selectedStatus;
+    return p;
+  }, [currentPage, perPage, debouncedSearch, selectedMajorId, selectedClassId, selectedStatus]);
+
+  const { data: studentsQueryResult, isLoading } = useStudentsQuery(queryParams);
+  const { data: majorsQueryResult } = useMajorsQuery({ per_page: 50 });
+  const { data: classesQueryResult } = useClassesQuery({ per_page: 50 });
+  const deleteStudentMutation = useDeleteStudentMutation();
+
+  const students = studentsQueryResult?.data || [];
+  const majorList: Major[] = majorsQueryResult?.data || [];
+  const classList: ClassModel[] = classesQueryResult?.data || [];
+
   useEffect(() => {
-    let isMounted = true;
-    const fetchOptions = async () => {
-      try {
-        const [majorRes, classRes] = await Promise.all([
-          academicService.getMajors({ per_page: 20 }),
-          academicService.getClasses({ per_page: 10 }),
-        ]);
-        if (!isMounted) return;
-        const majorsData = majorRes.data?.data || majorRes.data || [];
-        const classesData = classRes.data?.data || classRes.data || [];
-        setMajorList(Array.isArray(majorsData) ? majorsData : []);
-        setClassList(Array.isArray(classesData) ? classesData : []);
-      } catch (err) {
-        console.error("Gagal memuat opsi jurusan & kelas:", err);
-      }
-    };
-    fetchOptions();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  // Fetch Students list
-  const fetchStudents = useCallback(async () => {
-    if (authLoading) return;
-    try {
-      setIsLoading(true);
-      const params: Record<string, any> = {
-        page: currentPage,
-        per_page: perPage,
-      };
-      if (debouncedSearch) params.search = debouncedSearch;
-      if (selectedMajorId) params.major_id = selectedMajorId;
-      if (selectedClassId) params.class_id = selectedClassId;
-      if (selectedStatus) params.status = selectedStatus;
-
-      const res = await studentService.getStudents(params);
-      const data = res.data?.data || res.data || [];
-      const responseMeta = res.data?.meta;
-
-      const studentList = Array.isArray(data) ? data : [];
-      setStudents(studentList);
-      const meta = responseMeta || {
-        current_page: currentPage,
-        last_page: 1,
-        total: studentList.length,
-        per_page: perPage,
-      };
-      setPaginationMeta(meta);
-    } catch (err) {
-      console.error("Gagal memuat data siswa:", err);
-    } finally {
-      setIsLoading(false);
+    if (studentsQueryResult?.meta) {
+      setPaginationMeta(studentsQueryResult.meta);
     }
-  }, [authLoading, currentPage, perPage, debouncedSearch, selectedMajorId, selectedClassId, selectedStatus, setPaginationMeta]);
-
-  useEffect(() => {
-    fetchStudents();
-  }, [fetchStudents]);
+  }, [studentsQueryResult, setPaginationMeta]);
 
   const handleDeleteRequest = (student: Student) => {
     setStudentToDelete(student);
@@ -142,21 +107,17 @@ export default function StudentManagementPage() {
   const handleDeleteConfirm = async () => {
     if (!studentToDelete) return;
     try {
-      setIsDeleting(true);
-      await studentService.deleteStudent(studentToDelete.id);
-      closeAlert();
-      fetchStudents();
-    } catch (err) {
+      await deleteStudentMutation.mutateAsync(studentToDelete.id);
+    } catch (err: unknown) {
       console.error("Gagal menghapus siswa:", err);
     } finally {
-      setIsDeleting(false);
+      closeAlert();
       setStudentToDelete(null);
     }
   };
 
   const handleMajorFilterChange = (val: string) => {
     setSelectedMajorId(val);
-    // Reset class filter if not matching selected major
     if (val && selectedClassId) {
       const targetClass = classList.find((c) => String(c.id) === selectedClassId);
       const mId = targetClass?.major_id || targetClass?.major?.id;
@@ -189,7 +150,7 @@ export default function StudentManagementPage() {
   ];
 
   return (
-    <PermissionGate permission="students:read">
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200">
         <PageHeader
           title="Manajemen Siswa PKL"
@@ -197,13 +158,13 @@ export default function StudentManagementPage() {
           icon={Users}
           action={
             <div className="flex items-center gap-2.5">
-              <PermissionGate permission="students:import">
+              <PermissionGate canAccess={canImport}>
                 <Button variant="secondary" size="md" onClick={openImportModal} className="gap-2">
                   <Upload size={16} />
                   Impor Excel
                 </Button>
               </PermissionGate>
-              <PermissionGate permission="students:create">
+              <PermissionGate canAccess={canCreate}>
                 <Link href="/dashboard/students/create">
                   <Button variant="solid" size="md" className="gap-2">
                     <Plus size={16} />
@@ -263,7 +224,6 @@ export default function StudentManagementPage() {
         <ImportStudentModal
           isOpen={isImportOpen}
           onClose={closeImportModal}
-          onSuccess={fetchStudents}
         />
 
         {/* Modal Konfirmasi Hapus */}
@@ -277,7 +237,7 @@ export default function StudentManagementPage() {
           showCancel={alertConfig.showCancel}
           confirmText={alertConfig.confirmText}
           cancelText={alertConfig.cancelText}
-          isLoading={isDeleting}
+          isLoading={deleteStudentMutation.isPending}
         />
       </div>
     </PermissionGate>

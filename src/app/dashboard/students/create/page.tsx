@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,16 +10,17 @@ import { Users, Save } from "lucide-react";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
+import AsyncSelect from "@/components/ui/AsyncSelect";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuth } from "@/context/AuthContext";
 
 import { useLayout } from "@/context/LayoutContext";
-import { studentService, academicService, guardianService } from "@/services";
+import { guardianService } from "@/services";
 import { ClassItem, Guardian, Major } from "@/types";
 import { GENDER_OPTIONS } from "@/constants";
-import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
+import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useCreateStudentMutation } from "@/hooks/mutations/useStudentMutations";
 
 export default function CreateStudentPage() {
   const router = useRouter();
@@ -32,10 +33,13 @@ export default function CreateStudentPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [majorList, setMajorList] = useState<Major[]>([]);
-  const [classList, setClassList] = useState<ClassItem[]>([]);
-  const [guardianList, setGuardianList] = useState<Guardian[]>([]);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { data: majorsQueryResult } = useMajorsQuery({ per_page: 50 });
+  const { data: classesQueryResult } = useClassesQuery({ per_page: 50 });
+  const createStudentMutation = useCreateStudentMutation();
+
+  const majorList: Major[] = majorsQueryResult?.data || [];
+  const classList: ClassItem[] = classesQueryResult?.data || [];
+  const [guardianLabel, setGuardianLabel] = useState("");
 
   const {
     register,
@@ -62,39 +66,25 @@ export default function CreateStudentPage() {
 
   const selectedMajorId = watch("major_id");
 
-  useEffect(() => {
-    let isMounted = true;
-    const fetchOptions = async () => {
-      try {
-        const [majorRes, classRes, guardianRes] = await Promise.all([
-          academicService.getMajors({ per_page: 20 }),
-          academicService.getClasses({ per_page: 20 }),
-          guardianService.getGuardians({ per_page: 20 }),
-        ]);
-
-        if (!isMounted) return;
-        const majors = majorRes.data?.data || majorRes.data || [];
-        const classes = classRes.data?.data || classRes.data || [];
-        const guardians = guardianRes.data?.data || guardianRes.data || [];
-
-        setMajorList(Array.isArray(majors) ? majors : []);
-        setClassList(Array.isArray(classes) ? classes : []);
-        setGuardianList(Array.isArray(guardians) ? guardians : []);
-      } catch (err) {
-        console.error("Gagal memuat opsi form:", err);
-      }
-    };
-
-    fetchOptions();
-    return () => {
-      isMounted = false;
-    };
+  const fetchGuardianOptions = useCallback(async (query: string) => {
+    try {
+      const res = await guardianService.getGuardians({ search: query, per_page: 50 });
+      const raw = res.data?.data || res.data || [];
+      const list = Array.isArray(raw) ? (raw as Guardian[]) : [];
+      return list.map((g) => ({
+        value: String(g.id),
+        label: g.full_name || g.user?.full_name || "Wali Murid",
+        sublabel: `Hubungan: ${g.relationship || "Wali"} | Telp: ${g.phone_number || g.user?.phone_number || "-"}`,
+      }));
+    } catch (err) {
+      console.error("Gagal pencarian wali murid:", err);
+      return [];
+    }
   }, []);
 
   const onSubmit = async (data: StudentProfileInput) => {
     try {
-      setIsSubmitting(true);
-      const payload = {
+      await createStudentMutation.mutateAsync({
         username: data.username.trim(),
         full_name: data.full_name.trim(),
         email: data.email.trim(),
@@ -104,16 +94,11 @@ export default function CreateStudentPage() {
         class_id: Number(data.class_id),
         guardian_id: data.guardian_id ? Number(data.guardian_id) : undefined,
         status: data.is_active ? "Active" : "Graduated",
-      };
+      });
 
-      await studentService.createStudent(payload);
-      sessionStorage.setItem("alert_message_success", `Siswa '${data.full_name.trim()}' berhasil ditambahkan.`);
       router.push("/dashboard/students");
     } catch (err: unknown) {
       console.error("Gagal membuat siswa:", err);
-      toast.error(getErrorMessage(err));
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -126,8 +111,8 @@ export default function CreateStudentPage() {
   ];
 
   const filteredClasses = selectedMajorId
-    ? classList.filter((c) => (c.major_id ? c.major_id === Number(selectedMajorId) : c.major?.id === Number(selectedMajorId)))
-    : [];
+    ? classList.filter((c) => (c.major_id ? String(c.major_id) === selectedMajorId : String(c.major?.id) === selectedMajorId))
+    : classList;
 
   const classOptions = [
     {
@@ -141,16 +126,8 @@ export default function CreateStudentPage() {
     ...filteredClasses.map((c) => ({ value: String(c.id), label: c.name })),
   ];
 
-  const guardianOptions = [
-    { value: "", label: "-- Tanpa Wali Murid (Opsional) --" },
-    ...guardianList.map((g) => ({
-      value: String(g.id),
-      label: `${g.full_name || g.user?.full_name} (${g.relationship || "Wali"})`,
-    })),
-  ];
-
   return (
-    <PermissionGate permission="students:create">
+    <PermissionGate canAccess={canCreate} redirectTo="/dashboard/students">
       <div className="space-y-6 animate-in fade-in duration-200">
         <SubpageHeader
           title="Tambah Siswa Baru"
@@ -243,22 +220,29 @@ export default function CreateStudentPage() {
                 error={errors.class_id?.message}
               />
 
-              <Select
-                label="Wali Murid / Orang Tua"
-                id="guardian_id"
-                value={watch("guardian_id")}
-                onChange={(e) => setValue("guardian_id", e.target.value)}
-                options={guardianOptions}
-                error={errors.guardian_id?.message}
-              />
+              <div>
+                <label className="block text-xs font-medium uppercase tracking-[0.03em] text-text-muted mb-1">
+                  Wali Murid / Orang Tua (Opsional)
+                </label>
+                <AsyncSelect
+                  placeholder="Ketik nama / email wali murid..."
+                  value={watch("guardian_id") || ""}
+                  initialLabel={guardianLabel}
+                  onChange={(val, opt) => {
+                    setValue("guardian_id", val);
+                    setGuardianLabel(opt?.label || "");
+                  }}
+                  fetchOptions={fetchGuardianOptions}
+                />
+              </div>
             </div>
 
             <div className="flex justify-end gap-3 border-t border-border pt-5">
-              <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/students")}>
+              <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/students")} disabled={createStudentMutation.isPending}>
                 Batal
               </Button>
               <PermissionGate canAccess={canCreate}>
-                <Button type="submit" variant="solid" isLoading={isSubmitting} className="gap-2 cursor-pointer">
+                <Button type="submit" variant="solid" isLoading={createStudentMutation.isPending} className="gap-2 cursor-pointer">
                   <Save size={16} />
                   Simpan Data Siswa
                 </Button>

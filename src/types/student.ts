@@ -23,6 +23,7 @@ export interface Student {
   updated_at?: string;
 
   // Flattened/legacy field fallbacks for compatibility
+  username?: string;
   full_name?: string;
   email?: string;
   phone_number?: string;
@@ -47,10 +48,12 @@ export interface CreateStudentPayload {
 }
 
 export interface UpdateStudentPayload {
+  username?: string;
   full_name?: string;
   email?: string;
   phone_number?: string;
   password?: string;
+  gender?: "L" | "P" | string;
   class_id?: number;
   student_number?: string;
   guardian_id?: number | null;

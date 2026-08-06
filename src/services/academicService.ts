@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { AcademicYear, InternshipPeriod, Major, ClassModel, PaginatedMeta } from "@/types";
+import { AcademicYear, InternshipPeriod, Major, ClassModel, PaginatedMeta, QueryParams, Student, UpdateStudentPayload } from "@/types";
 
 export const academicService = {
   // Academic Years
@@ -88,25 +88,25 @@ export const academicService = {
   },
 
   // Students
-  getStudents: async (params?: Record<string, any>) => {
-    return await api.get<{ data: any[]; meta?: PaginatedMeta }>("/v1/school/students", { params });
+  getStudents: async (params?: QueryParams) => {
+    return await api.get<{ data: Student[]; meta?: PaginatedMeta }>("/v1/school/students", { params });
   },
 
-  updateStudent: async (id: number | string, data: Record<string, any>) => {
+  updateStudent: async (id: number | string, data: UpdateStudentPayload) => {
     return await api.put(`/v1/school/students/${id}`, data);
   },
 
   // Supervisors
-  getSupervisors: async (params?: Record<string, any>) => {
+  getSupervisors: async (params?: QueryParams) => {
     return await api.get("/v1/school/supervisors", { params });
   },
 
   // Guardians
-  getGuardians: async (params?: Record<string, any>) => {
+  getGuardians: async (params?: QueryParams) => {
     return await api.get("/v1/school/guardians", { params });
   },
 
-  updateGuardian: async (id: number | string, data: Record<string, any>) => {
+  updateGuardian: async (id: number | string, data: Record<string, unknown>) => {
     return await api.put(`/v1/school/guardians/${id}`, data);
   },
 };

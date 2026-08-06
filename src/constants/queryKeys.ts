@@ -36,6 +36,7 @@ export const queryKeys = {
   // Students & Placements & Guardians
   schoolUsers: (params?: Record<string, unknown>) => ["school-users", params] as const,
   students: (params?: Record<string, unknown>) => ["students", params] as const,
+  studentDetail: (id: number | string) => ["students", id] as const,
   guardians: (params?: Record<string, unknown>) => ["guardians", params] as const,
   placements: (params?: Record<string, unknown>) => ["placements", params] as const,
   placementDetail: (id: number) => ["placements", id] as const,

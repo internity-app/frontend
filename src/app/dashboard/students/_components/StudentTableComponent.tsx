@@ -6,6 +6,7 @@ import { Edit2, Trash2, User } from "lucide-react";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
+import PermissionGate from "@/components/auth/PermissionGate";
 
 import { Student } from "@/types";
 
@@ -75,7 +76,7 @@ export default function StudentTableComponent({
               const studentName = student.full_name || student.user?.full_name || "Siswa #" + student.id;
               const studentEmail = student.email || student.user?.email || "-";
               const className = student.class?.name || (student.class_id ? `Kelas #${student.class_id}` : "-");
-              const majorCode = student.class?.major?.code || student.class?.major?.name || "";
+              const majorName = student.class?.major?.name || student.class?.major?.code || student.major?.name || student.major?.code || "";
               const guardianName = student.guardian?.full_name || student.guardian?.user?.full_name || "-";
 
               return (
@@ -93,20 +94,20 @@ export default function StudentTableComponent({
                   </TableCell>
                   <TableCell className="font-medium text-navy">
                     <div>{className}</div>
-                    {majorCode && <div className="text-xs font-mono font-semibold text-primary">{majorCode}</div>}
+                    {majorName && <div className="text-xs font-semibold text-primary">{majorName}</div>}
                   </TableCell>
                   <TableCell className="text-sm text-text-muted">{guardianName}</TableCell>
                   <TableCell className="text-center">{getStatusBadge(student.status)}</TableCell>
                   <TableCell className="text-center">
                     <div className="flex items-center justify-center gap-1.5">
-                      {canEdit && (
+                      <PermissionGate canAccess={canEdit}>
                         <Link href={`/dashboard/students/${student.id}/edit`}>
                           <Button variant="ghost" size="icon-sm" title="Edit Siswa">
                             <Edit2 size={15} className="text-blue" />
                           </Button>
                         </Link>
-                      )}
-                      {canDelete && (
+                      </PermissionGate>
+                      <PermissionGate canAccess={canDelete}>
                         <Button
                           variant="ghost"
                           size="icon-sm"
@@ -115,7 +116,7 @@ export default function StudentTableComponent({
                         >
                           <Trash2 size={15} className="text-danger" />
                         </Button>
-                      )}
+                      </PermissionGate>
                     </div>
                   </TableCell>
                 </TableRow>

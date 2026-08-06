@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, use } from "react";
+import { useEffect, useState, useCallback, use } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,16 +10,20 @@ import { Users, Save, RefreshCw } from "lucide-react";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
+import AsyncSelect from "@/components/ui/AsyncSelect";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { studentService, academicService, guardianService } from "@/services";
-import { ClassItem, Guardian, Major, Student } from "@/types";
+import { guardianService } from "@/services";
+import { ClassItem, Guardian, Major } from "@/types";
 import { GENDER_OPTIONS } from "@/constants";
+import { useStudentDetailQuery } from "@/hooks/queries/useStudentQueries";
+import { useUpdateStudentMutation } from "@/hooks/mutations/useStudentMutations";
+import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
+
 import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
 
 export default function EditStudentPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -34,11 +38,14 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [majorList, setMajorList] = useState<Major[]>([]);
-  const [classList, setClassList] = useState<ClassItem[]>([]);
-  const [guardianList, setGuardianList] = useState<Guardian[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { data: studentData, isLoading: isStudentLoading } = useStudentDetailQuery(studentId);
+  const { data: majorsQueryResult, isLoading: isMajorsLoading } = useMajorsQuery({ per_page: 50 });
+  const { data: classesQueryResult, isLoading: isClassesLoading } = useClassesQuery({ per_page: 50 });
+  const updateStudentMutation = useUpdateStudentMutation();
+
+  const majorList: Major[] = majorsQueryResult?.data || [];
+  const classList: ClassItem[] = classesQueryResult?.data || [];
+  const [guardianLabel, setGuardianLabel] = useState("");
 
   const {
     register,
@@ -65,99 +72,72 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
 
   const selectedMajorId = watch("major_id");
 
+  const fetchGuardianOptions = useCallback(async (query: string) => {
+    try {
+      const res = await guardianService.getGuardians({ search: query, per_page: 50 });
+      const raw = res.data?.data || res.data || [];
+      const list = Array.isArray(raw) ? (raw as Guardian[]) : [];
+      return list.map((g) => ({
+        value: String(g.id),
+        label: g.full_name || g.user?.full_name || "Wali Murid",
+        sublabel: `Hubungan: ${g.relationship || "Wali"} | Telp: ${g.phone_number || g.user?.phone_number || "-"}`,
+      }));
+    } catch (err) {
+      console.error("Gagal pencarian wali murid:", err);
+      return [];
+    }
+  }, []);
+
+  // Populate form as soon as studentData is available
   useEffect(() => {
-    let isMounted = true;
-    const fetchData = async () => {
-      try {
-        setIsLoading(true);
-        const [studentRes, majorRes, classRes, guardianRes] = await Promise.all([
-          studentService.getStudentById(studentId),
-          academicService.getMajors({ per_page: 20 }),
-          academicService.getClasses({ per_page: 20 }),
-          guardianService.getGuardians({ per_page: 20 }),
-        ]);
+    if (studentData) {
+      const studentClassId = studentData.class_id || studentData.class?.id || 0;
+      const studentGuardianId = studentData.guardian_id || studentData.guardian?.id || null;
 
-        if (!isMounted) return;
-        const student = (studentRes.data?.data || studentRes.data) as Student;
-        const majors = majorRes.data?.data || majorRes.data || [];
-        const classes = classRes.data?.data || classRes.data || [];
-        const guardians = guardianRes.data?.data || guardianRes.data || [];
+      setValue("student_number", studentData.student_number || "");
+      setValue("full_name", studentData.full_name || studentData.user?.full_name || "");
+      setValue("username", studentData.username || studentData.user?.username || "");
+      setValue("email", studentData.email || studentData.user?.email || "");
+      setValue("phone_number", studentData.phone_number || studentData.user?.phone_number || "");
+      setValue("gender", ((studentData as unknown as Record<string, unknown>).gender as "L" | "P") || "L");
+      setValue("class_id", studentClassId ? String(studentClassId) : "");
+      setValue("guardian_id", studentGuardianId ? String(studentGuardianId) : "");
+      setValue("is_active", studentData.status !== "Graduated");
 
-        const loadedClasses = Array.isArray(classes) ? (classes as ClassItem[]) : [];
-        setMajorList(Array.isArray(majors) ? (majors as Major[]) : []);
-        setClassList(loadedClasses);
-        setGuardianList(Array.isArray(guardians) ? (guardians as Guardian[]) : []);
-
-        if (student) {
-          const studentClassId = student.class_id || student.class?.id || 0;
-          const studentGuardianId = student.guardian_id || student.guardian?.id || null;
-
-          setValue("student_number", student.student_number || "");
-          setValue("full_name", student.full_name || student.user?.full_name || "");
-          setValue("username", student.user?.username || "");
-          setValue("email", student.email || student.user?.email || "");
-          setValue("phone_number", student.phone_number || student.user?.phone_number || "");
-          setValue("gender", ((student as unknown as Record<string, unknown>).gender as "L" | "P") || "L");
-          setValue("class_id", studentClassId ? String(studentClassId) : "");
-          setValue("guardian_id", studentGuardianId ? String(studentGuardianId) : "");
-          setValue("is_active", student.status !== "Graduated");
-
-          let targetMajorId: number | "" = "";
-          const studentClassRec = student.class as unknown as Record<string, unknown> | undefined;
-          if (student.class?.major?.id) {
-            targetMajorId = student.class.major.id;
-          } else if (studentClassRec?.major_id) {
-            targetMajorId = Number(studentClassRec.major_id);
-          } else if (studentClassId) {
-            const currentClass = loadedClasses.find((c: ClassItem) => c.id === studentClassId);
-            if (currentClass) {
-              targetMajorId = currentClass.major_id || currentClass.major?.id || "";
-            }
-          }
-
-          if (targetMajorId) {
-            setValue("major_id", String(targetMajorId));
-          }
-        }
-      } catch (err) {
-        console.error("Gagal memuat detail siswa:", err);
-      } finally {
-        if (isMounted) setIsLoading(false);
+      if (studentData.guardian) {
+        const gName = studentData.guardian.full_name || studentData.guardian.user?.full_name || "";
+        if (gName) setGuardianLabel(gName);
       }
-    };
 
-    fetchData();
-    return () => {
-      isMounted = false;
-    };
-  }, [studentId, setValue]);
+      const studentClassRec = studentData.class as unknown as Record<string, unknown> | undefined;
+      const mId = studentData.class?.major?.id || studentClassRec?.major_id || (studentData as unknown as Record<string, unknown>).major_id;
+      if (mId) {
+        setValue("major_id", String(mId));
+      }
+    }
+  }, [studentData, setValue]);
 
   const onSubmit = async (data: StudentProfileInput) => {
     try {
-      setIsSubmitting(true);
-      const payload: Record<string, unknown> = {
-        student_number: data.student_number.trim(),
-        full_name: data.full_name.trim(),
-        email: data.email.trim(),
-        phone_number: data.phone_number ? data.phone_number.trim() : null,
-        gender: data.gender,
-        class_id: Number(data.class_id),
-        guardian_id: data.guardian_id ? Number(data.guardian_id) : null,
-        status: data.is_active ? "Active" : "Graduated",
-      };
+      await updateStudentMutation.mutateAsync({
+        id: studentId,
+        payload: {
+          username: data.username.trim(),
+          student_number: data.student_number.trim(),
+          full_name: data.full_name.trim(),
+          email: data.email.trim(),
+          phone_number: data.phone_number ? data.phone_number.trim() : undefined,
+          gender: data.gender,
+          class_id: Number(data.class_id),
+          guardian_id: data.guardian_id && data.guardian_id !== "" ? Number(data.guardian_id) : null,
+          status: data.is_active ? "Active" : "Graduated",
+          ...(data.password && data.password.trim() ? { password: data.password.trim() } : {}),
+        },
+      });
 
-      if (data.password) {
-        payload.password = data.password;
-      }
-
-      await studentService.updateStudent(studentId, payload);
-      sessionStorage.setItem("alert_message_success", `Siswa '${data.full_name.trim()}' berhasil diperbarui.`);
       router.push("/dashboard/students");
     } catch (err: unknown) {
-      console.error("Gagal memperbarui siswa:", err);
-      toast.error(getErrorMessage(err));
-    } finally {
-      setIsSubmitting(false);
+      console.error("Gagal memperbarui data siswa:", err);
     }
   };
 
@@ -170,8 +150,8 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
   ];
 
   const filteredClasses = selectedMajorId
-    ? classList.filter((c) => (c.major_id ? c.major_id === Number(selectedMajorId) : c.major?.id === Number(selectedMajorId)))
-    : [];
+    ? classList.filter((c) => String(c.major_id || c.major?.id) === selectedMajorId)
+    : classList;
 
   const classOptions = [
     {
@@ -185,15 +165,9 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
     ...filteredClasses.map((c) => ({ value: String(c.id), label: c.name })),
   ];
 
-  const guardianOptions = [
-    { value: "", label: "-- Tanpa Wali Murid (Opsional) --" },
-    ...guardianList.map((g) => ({
-      value: String(g.id),
-      label: `${g.full_name || g.user?.full_name} (${g.relationship || "Wali"})`,
-    })),
-  ];
+  const isLoadingPage = isStudentLoading || isMajorsLoading || isClassesLoading;
 
-  if (isLoading) {
+  if (isLoadingPage) {
     return (
       <div className="flex h-[50vh] flex-col items-center justify-center space-y-3">
         <RefreshCw size={32} className="text-primary animate-spin" />
@@ -203,7 +177,7 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
   }
 
   return (
-    <PermissionGate permission="students:update">
+    <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/students">
       <div className="space-y-6 animate-in fade-in duration-200">
         <SubpageHeader
           title="Edit Data Siswa"
@@ -213,7 +187,19 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
         />
 
         <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
-          <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+          <form
+            noValidate
+            onSubmit={handleSubmit(onSubmit, (formErrors) => {
+              const firstKey = Object.keys(formErrors)[0];
+              const firstErr = formErrors[firstKey as keyof typeof formErrors];
+              if (firstErr?.message) {
+                toast.error(String(firstErr.message));
+              } else {
+                toast.error("Mohon periksa kembali kelengkapan form.");
+              }
+            })}
+            className="space-y-5"
+          >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <Input
                 label="NIS / NISN Siswa *"
@@ -225,10 +211,10 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
 
               <Input
                 label="Username Login *"
-                disabled
                 id="username"
                 {...register("username")}
-                className="bg-zinc-50 cursor-not-allowed opacity-80 font-semibold"
+                error={errors.username?.message}
+                placeholder="Contoh: ahmad_siswa"
               />
 
               <Input
@@ -296,22 +282,29 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
                 error={errors.class_id?.message}
               />
 
-              <Select
-                label="Wali Murid / Orang Tua"
-                id="guardian_id"
-                value={watch("guardian_id")}
-                onChange={(e) => setValue("guardian_id", e.target.value)}
-                options={guardianOptions}
-                error={errors.guardian_id?.message}
-              />
+              <div>
+                <label className="block text-xs font-medium uppercase tracking-[0.03em] text-text-muted mb-1">
+                  Wali Murid / Orang Tua (Opsional)
+                </label>
+                <AsyncSelect
+                  placeholder="Ketik nama / email wali murid..."
+                  value={watch("guardian_id") || ""}
+                  initialLabel={guardianLabel}
+                  onChange={(val, opt) => {
+                    setValue("guardian_id", val);
+                    setGuardianLabel(opt?.label || "");
+                  }}
+                  fetchOptions={fetchGuardianOptions}
+                />
+              </div>
             </div>
 
             <div className="flex justify-end gap-3 border-t border-border pt-5">
-              <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/students")}>
+              <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/students")} disabled={updateStudentMutation.isPending}>
                 Batal
               </Button>
               <PermissionGate canAccess={canUpdate}>
-                <Button type="submit" variant="solid" isLoading={isSubmitting} className="gap-2 cursor-pointer">
+                <Button type="submit" variant="solid" isLoading={updateStudentMutation.isPending} className="gap-2 cursor-pointer">
                   <Save size={16} />
                   Perbarui Data Siswa
                 </Button>

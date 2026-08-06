@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -14,31 +14,21 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Checkbox from "@/components/ui/Checkbox";
 import { userService, academicService } from "@/services";
-import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
 import { Role, ClassModel, Major } from "@/types";
 import { UserPlus, RefreshCw, Plus } from "lucide-react";
+import { toast } from "@/lib/toast";
+import { useCreateSchoolUserMutation } from "@/hooks/mutations/useSchoolUserMutations";
 
 const isSchoolRole = (role: Role): boolean => {
-  if (role.role_type?.toLowerCase() === "school") return true;
-  const name = role.name.toLowerCase();
-  return (
-    name.includes("kepala") ||
-    name.includes("hubin") ||
-    name.includes("kaprog") ||
-    name.includes("wali") ||
-    name.includes("pembimbing") ||
-    name.includes("sekolah") ||
-    name.includes("staf")
-  );
+  if (!role.role_type) return true;
+  return role.role_type.toLowerCase() === "school";
 };
 
 export default function CreateSchoolUserPage() {
-  const { hasPermission, isLoading: authLoading } = useAuth();
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([]);
 
   const canCreate = hasPermission("school-users:create");
@@ -47,6 +37,8 @@ export default function CreateSchoolUserPage() {
   const [classesList, setClassesList] = useState<ClassModel[]>([]);
   const [majors, setMajors] = useState<Major[]>([]);
   const [isMetadataLoading, setIsMetadataLoading] = useState(true);
+
+  const createSchoolUserMutation = useCreateSchoolUserMutation();
 
   const {
     register,
@@ -74,47 +66,41 @@ export default function CreateSchoolUserPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  useEffect(() => {
-    if (authLoading) return;
-    let isMounted = true;
-    const fetchMetadata = async () => {
+  const fetchMetadata = useCallback(async () => {
+    try {
+      setIsMetadataLoading(true);
+
+      let rolesList: Role[] = [];
       try {
-        setIsMetadataLoading(true);
-
-        let rolesList: Role[] = [];
-        try {
-          const rolesRes = await userService.getAssignableRoles();
-          const rolesObj = rolesRes.data as Record<string, unknown>;
-          rolesList = Array.isArray(rolesObj?.data) ? (rolesObj.data as Role[]) : Array.isArray(rolesRes.data) ? (rolesRes.data as Role[]) : [];
-        } catch {
-          const rolesRes = await userService.getRoles();
-          const rolesObj = rolesRes.data as Record<string, unknown>;
-          rolesList = Array.isArray(rolesObj?.data) ? (rolesObj.data as Role[]) : Array.isArray(rolesRes.data) ? (rolesRes.data as Role[]) : [];
-        }
-
-        const [classesRes, majorsRes] = await Promise.all([
-          academicService.getClasses(),
-          academicService.getMajors({ per_page: 20 }),
-        ]);
-
-        if (!isMounted) return;
-
-        const filteredSchoolRoles = (Array.isArray(rolesList) ? rolesList : []).filter((r) => isSchoolRole(r));
-
-        setSchoolRoles(filteredSchoolRoles);
-        setClassesList(Array.isArray(classesRes.data?.data) ? classesRes.data.data : Array.isArray(classesRes.data) ? classesRes.data : []);
-        setMajors(Array.isArray(majorsRes.data?.data) ? majorsRes.data.data : Array.isArray(majorsRes.data) ? majorsRes.data : []);
-      } catch (err) {
-        console.error("Gagal memuat metadata staf sekolah:", err);
-      } finally {
-        if (isMounted) setIsMetadataLoading(false);
+        const rolesRes = await userService.getAssignableRoles();
+        const rolesObj = rolesRes.data as Record<string, unknown>;
+        rolesList = Array.isArray(rolesObj?.data) ? (rolesObj.data as Role[]) : Array.isArray(rolesRes.data) ? (rolesRes.data as Role[]) : [];
+      } catch {
+        const rolesRes = await userService.getRoles();
+        const rolesObj = rolesRes.data as Record<string, unknown>;
+        rolesList = Array.isArray(rolesObj?.data) ? (rolesObj.data as Role[]) : Array.isArray(rolesRes.data) ? (rolesRes.data as Role[]) : [];
       }
-    };
+
+      const [classesRes, majorsRes] = await Promise.all([
+        academicService.getClasses(),
+        academicService.getMajors({ per_page: 20 }),
+      ]);
+
+      const filteredSchoolRoles = (Array.isArray(rolesList) ? rolesList : []).filter((r) => isSchoolRole(r));
+
+      setSchoolRoles(filteredSchoolRoles);
+      setClassesList(Array.isArray(classesRes.data?.data) ? classesRes.data.data : Array.isArray(classesRes.data) ? classesRes.data : []);
+      setMajors(Array.isArray(majorsRes.data?.data) ? majorsRes.data.data : Array.isArray(majorsRes.data) ? majorsRes.data : []);
+    } catch (err) {
+      console.error("Gagal memuat metadata staf sekolah:", err);
+    } finally {
+      setIsMetadataLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
     fetchMetadata();
-    return () => {
-      isMounted = false;
-    };
-  }, [authLoading]);
+  }, [fetchMetadata]);
 
   const selectedRoles = schoolRoles.filter((r: Role) => selectedRoleIds.includes(r.id));
   const selectedRoleNames = selectedRoles.map((r: Role) => r.name);
@@ -122,17 +108,11 @@ export default function CreateSchoolUserPage() {
   const showClassField = selectedRoleNames.some((name: string) => name.toLowerCase().includes("wali kelas"));
   const showMajorField = selectedRoleNames.some((name: string) => name.toLowerCase().includes("kaprog") || name.toLowerCase().includes("kaprodi"));
 
-  const isSubmittingRef = useRef(false);
   const onSubmit = async (data: SchoolUserAccountInput) => {
-    if (isSubmittingRef.current) return;
-
     if (selectedRoleIds.length === 0) {
       toast.info("Wajib memilih minimal satu peran sekolah.");
       return;
     }
-
-    isSubmittingRef.current = true;
-    setIsSubmitting(true);
 
     try {
       const payload: Record<string, unknown> = {
@@ -145,19 +125,14 @@ export default function CreateSchoolUserPage() {
         nip: data.nip ? data.nip.trim() : null,
       };
 
-      const classIdVal = watch("role_id"); // using custom fields if needed
+      const classIdVal = watch("role_id");
       if (showClassField && classIdVal) payload.class_id = parseInt(classIdVal);
       if (showMajorField && data.major_id) payload.major_id = parseInt(data.major_id);
 
-      await userService.createUser(payload);
-
-      sessionStorage.setItem("alert_message_success", `Staf sekolah '${data.full_name.trim()}' berhasil ditambahkan!`);
+      await createSchoolUserMutation.mutateAsync(payload);
       router.push("/dashboard/school-users");
     } catch (err: unknown) {
       console.error("Gagal mendaftarkan staf sekolah:", err);
-      toast.error(getErrorMessage(err));
-      isSubmittingRef.current = false;
-      setIsSubmitting(false);
     }
   };
 
@@ -312,19 +287,21 @@ export default function CreateSchoolUserPage() {
             </div>
 
             <div className="flex justify-end gap-2 border-t border-border pt-4 mt-6">
-              <Button type="button" variant="outline" onClick={() => router.push("/dashboard/school-users")}>
+              <Button type="button" variant="outline" onClick={() => router.push("/dashboard/school-users")} disabled={createSchoolUserMutation.isPending}>
                 Batal
               </Button>
-              <Button
-                type="submit"
-                variant="solid"
-                disabled={isSubmitting}
-                isLoading={isSubmitting}
-                className="flex items-center gap-1.5 cursor-pointer"
-              >
-                <Plus size={14} />
-                Tambah Staf Sekolah
-              </Button>
+              <PermissionGate canAccess={canCreate}>
+                <Button
+                  type="submit"
+                  variant="solid"
+                  disabled={createSchoolUserMutation.isPending}
+                  isLoading={createSchoolUserMutation.isPending}
+                  className="flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Plus size={14} />
+                  Tambah Staf Sekolah
+                </Button>
+              </PermissionGate>
             </div>
           </form>
         </div>

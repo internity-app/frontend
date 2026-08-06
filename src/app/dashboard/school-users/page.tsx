@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useMemo } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { userService } from "@/services";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
@@ -13,81 +12,40 @@ import Select from "@/components/ui/Select";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
-import { toast } from "@/lib/toast";
 import SchoolUserDetailModal from "./_components/SchoolUserDetailModal";
 import { SchoolUsersTableComponent } from "./_components/SchoolUsersTableComponent";
-import { User, Role, PaginatedMeta } from "@/types";
+import { User, Role, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
-import { usePagination } from "@/hooks";
+import { usePagination, useAlertModal } from "@/hooks";
 import { formatJoinedDate } from "@/lib/utils";
 import { TablePagination } from "@/components/ui/Table";
 import { Building2, UserPlus, ShieldCheck, Users } from "lucide-react";
-
-function extractArrayData<T>(payload: unknown): T[] {
-  if (!payload) return [];
-  if (Array.isArray(payload)) return payload as T[];
-  if (typeof payload === "object" && "data" in payload && Array.isArray((payload as { data: unknown }).data)) {
-    return (payload as { data: T[] }).data;
-  }
-  return [];
-}
-
-function extractPaginatedMeta(payload: unknown, currentPage: number, perPage: number, count: number): PaginatedMeta {
-  let metaObj: Record<string, unknown> = {};
-  if (payload && typeof payload === "object") {
-    const rec = payload as Record<string, unknown>;
-    if (rec.meta && typeof rec.meta === "object") {
-      metaObj = rec.meta as Record<string, unknown>;
-    } else {
-      metaObj = rec;
-    }
-  }
-
-  return {
-    current_page: Number(metaObj.current_page || currentPage),
-    last_page: Number(metaObj.last_page || 1),
-    total: Number(metaObj.total ?? count),
-    per_page: Number(metaObj.per_page || perPage),
-    from: Number(metaObj.from || (currentPage - 1) * perPage + 1),
-    to: Number(metaObj.to || (currentPage - 1) * perPage + count),
-  };
-}
+import { useSchoolUsersQuery, useSchoolRolesQuery } from "@/hooks/queries/useSchoolUserQueries";
+import { useDeleteSchoolUserMutation } from "@/hooks/mutations/useSchoolUserMutations";
 
 export default function SchoolUsersPage() {
-  const { hasPermission, isLoading: authLoading } = useAuth();
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
-  // Pagination & Filter States using custom usePagination hook
-  const { currentPage, perPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination();
+  // Pagination & Filter States
+  const { currentPage, perPage, total, lastPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [searchTerm, setSearchTerm] = useState("");
   const [filterRoleId, setFilterRoleId] = useState("");
-  
+
   const debouncedSearch = useDebounce(searchTerm, 400);
 
   // Detail Modal State
   const [selectedUserDetail, setSelectedUserDetail] = useState<User | null>(null);
 
+  // Alert Modal
+  const { alertConfig, showAlert, closeAlert } = useAlertModal();
+  const [userToDelete, setUserToDelete] = useState<User | null>(null);
+
   // Reset to page 1 on search change
   useEffect(() => {
     setCurrentPage(1);
   }, [debouncedSearch, setCurrentPage]);
-
-  const [alertConfig, setAlertConfig] = useState<{
-    isOpen: boolean;
-    title: string;
-    message: string;
-    type: "info" | "success" | "error" | "warning";
-    showCancel: boolean;
-    onConfirm: () => void;
-  }>({
-    isOpen: false,
-    title: "",
-    message: "",
-    type: "error",
-    showCancel: false,
-    onConfirm: () => {}
-  });
 
   const canRead = hasPermission("school-users:read");
   const canCreate = hasPermission("school-users:create");
@@ -100,128 +58,54 @@ export default function SchoolUsersPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const msg = sessionStorage.getItem("alert_message_success");
-      if (msg) {
-        toast.success(msg);
-        sessionStorage.removeItem("alert_message_success");
-      }
-    }
-  }, []);
-
-  const closeAlert = () => {
-    setAlertConfig(prev => ({ ...prev, isOpen: false }));
-  };
-
-  // ==========================================
-  //  FETCH ROLES FOR SCHOOL
-  // ==========================================
-  const [rolesData, setRolesData] = useState<Role[]>([]);
-  const [usersResult, setUsersResult] = useState<{
-    data: User[];
-    pagination: PaginatedMeta;
-  }>({
-    data: [],
-    pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE }
-  });
-  const [isUsersLoading, setIsUsersLoading] = useState(true);
-
-  // 1. Fetch Assignable Roles for School from backend
-  useEffect(() => {
-    if (authLoading) return;
-    let isMounted = true;
-    const fetchRoles = async () => {
-      try {
-        const res = await userService.getRoles({ role_type: "school" });
-        if (isMounted) {
-          const allRoles = extractArrayData<Role>(res.data);
-          const schoolOnlyRoles = allRoles.filter(r => r.role_type === "school" || !r.role_type);
-          setRolesData(schoolOnlyRoles.length > 0 ? schoolOnlyRoles : allRoles);
-        }
-      } catch (err) {
-        console.error(err);
-      }
+  const queryParams = useMemo(() => {
+    const p: QueryParams = {
+      page: currentPage,
+      per_page: perPage,
+      role_type: "school",
     };
-    fetchRoles();
-    return () => { isMounted = false; };
-  }, [authLoading]);
+    if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
+    if (filterRoleId) p.role_id = filterRoleId;
+    return p;
+  }, [currentPage, perPage, debouncedSearch, filterRoleId]);
 
-  const schoolRoles = rolesData;
+  const { data: usersQueryResult, isLoading: isUsersLoading } = useSchoolUsersQuery(queryParams);
+  const { data: schoolRolesData = [] } = useSchoolRolesQuery();
+  const deleteSchoolUserMutation = useDeleteSchoolUserMutation();
 
-  const fetchUsers = async (signal?: AbortSignal) => {
-    if (authLoading) return;
-    try {
-      setIsUsersLoading(true);
-      const params: Record<string, unknown> = {
-        page: currentPage,
-        per_page: perPage,
-        role_type: "school",
-      };
-      if (debouncedSearch.trim()) {
-        params.search = debouncedSearch.trim();
-      }
-      if (filterRoleId) {
-        params.role_id = filterRoleId;
-      }
-      const res = await userService.getUsers(params);
-      const fetchedData = extractArrayData<User>(res.data);
-      const meta = extractPaginatedMeta(res.data, currentPage, perPage, fetchedData.length);
-
-      setUsersResult({ data: fetchedData, pagination: meta });
-      setPaginationMeta(meta);
-    } catch (err: unknown) {
-      console.error(err);
-    } finally {
-      setIsUsersLoading(false);
-    }
-  };
+  const usersList = usersQueryResult?.data || [];
 
   useEffect(() => {
-    const controller = new AbortController();
-    fetchUsers(controller.signal);
-    return () => {
-      controller.abort();
-    };
-  }, [currentPage, perPage, debouncedSearch, filterRoleId, authLoading]);
-
-  const usersList = usersResult.data;
-  const pagination = usersResult.pagination;
+    if (usersQueryResult?.meta) {
+      setPaginationMeta(usersQueryResult.meta);
+    }
+  }, [usersQueryResult, setPaginationMeta]);
 
   const handleEditUser = (targetUser: User) => {
     router.push(`/dashboard/school-users/${targetUser.id}/edit`);
   };
 
-  const [isDeleting, setIsDeleting] = useState(false);
-  const isDeletingRef = useRef(false);
-
   const handleDeleteUser = (targetUser: User) => {
-    setAlertConfig({
-      isOpen: true,
+    setUserToDelete(targetUser);
+    showAlert({
       title: "Hapus Akun Staf Sekolah",
       message: `Apakah Anda yakin ingin menghapus akun staf '${targetUser.full_name}'? Tindakan ini akan menonaktifkan akses staf secara permanen.`,
-      type: "warning",
+      variant: "danger",
+      confirmText: "Hapus Staf",
       showCancel: true,
-      onConfirm: async () => {
-        if (isDeletingRef.current) return;
-        isDeletingRef.current = true;
-        setIsDeleting(true);
-        try {
-          await userService.deleteUser(targetUser.id);
-          toast.success("Akun staf sekolah berhasil dinonaktifkan.");
-          fetchUsers();
-        } catch (err: unknown) {
-          console.error("Failed to delete school user:", err);
-          const axiosErr = err as { response?: { data?: { message?: string } } };
-          const errorMsg = axiosErr.response?.data?.message || "Gagal menghapus pengguna staf dari sistem.";
-          toast.error(errorMsg);
-        } finally {
-          isDeletingRef.current = false;
-          setIsDeleting(false);
-          closeAlert();
-        }
-      }
     });
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!userToDelete) return;
+    try {
+      await deleteSchoolUserMutation.mutateAsync(userToDelete.id);
+    } catch (err: unknown) {
+      console.error("Failed to delete school user:", err);
+    } finally {
+      closeAlert();
+      setUserToDelete(null);
+    }
   };
 
   return (
@@ -231,10 +115,11 @@ export default function SchoolUsersPage() {
           isOpen={alertConfig.isOpen}
           title={alertConfig.title}
           message={alertConfig.message}
-          type={alertConfig.type}
+          type="warning"
           showCancel={alertConfig.showCancel}
-          onConfirm={alertConfig.onConfirm}
+          onConfirm={handleDeleteConfirm}
           onClose={closeAlert}
+          isLoading={deleteSchoolUserMutation.isPending}
         />
 
         {/* Header Halaman */}
@@ -259,16 +144,8 @@ export default function SchoolUsersPage() {
 
         {/* Grid Statistik Ringkas */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <StatCard
-            title="Total Staf Sekolah"
-            value={pagination.total}
-            icon={Users}
-          />
-          <StatCard
-            title="Peran Tipe Sekolah"
-            value={schoolRoles.length}
-            icon={ShieldCheck}
-          />
+          <StatCard title="Total Staf Sekolah" value={total} icon={Users} />
+          <StatCard title="Peran Tipe Sekolah" value={schoolRolesData.length} icon={ShieldCheck} />
         </div>
 
         {/* Panel Pencarian & Filter */}
@@ -289,7 +166,7 @@ export default function SchoolUsersPage() {
                 }}
                 options={[
                   { value: "", label: "Semua Peran Sekolah" },
-                  ...schoolRoles.map((r: Role) => ({ value: String(r.id), label: r.name }))
+                  ...schoolRolesData.map((r: Role) => ({ value: String(r.id), label: r.name })),
                 ]}
               />
             </div>
@@ -303,8 +180,8 @@ export default function SchoolUsersPage() {
             isLoading={isUsersLoading}
             canUpdate={canUpdate}
             canDelete={canDelete}
-            currentPage={pagination.current_page}
-            perPage={pagination.per_page}
+            currentPage={currentPage}
+            perPage={perPage}
             onEdit={handleEditUser}
             onDelete={handleDeleteUser}
             onDetail={setSelectedUserDetail}
@@ -312,10 +189,10 @@ export default function SchoolUsersPage() {
           />
 
           <TablePagination
-            current_page={pagination.current_page}
-            last_page={pagination.last_page}
-            total={pagination.total}
-            per_page={pagination.per_page}
+            current_page={currentPage}
+            last_page={lastPage}
+            total={total}
+            per_page={perPage}
             dataCount={usersList.length}
             onPageChange={setCurrentPage}
             onPerPageChange={setPerPage}

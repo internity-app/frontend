@@ -12,7 +12,7 @@ import SearchInput from "@/components/ui/SearchInput";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Badge from "@/components/ui/Badge";
 import { academicService } from "@/services";
-import { ClassModel, Student, PaginatedMeta } from "@/types";
+import { ClassModel, Student, PaginatedMeta, QueryParams } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import { GraduationCap, RefreshCw, Info, User, Mail, Phone } from "lucide-react";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
@@ -98,7 +98,7 @@ export default function ClassDetailPage() {
     const fetchStudents = async () => {
       try {
         setIsStudentsLoading(true);
-        const params: Record<string, unknown> = { page: studentsPage, per_page: perPage, class_id: classId };
+        const params: QueryParams = { page: studentsPage, per_page: perPage, class_id: classId };
         if (studentsDebouncedSearch.trim()) {
           params.search = studentsDebouncedSearch.trim();
         }

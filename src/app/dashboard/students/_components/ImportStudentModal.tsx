@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { UploadCloud, Download, CheckCircle2, AlertCircle, RefreshCw, FileText } from "lucide-react";
 
 import Modal from "@/components/ui/Modal";
@@ -11,7 +11,7 @@ import { ImportBatchItem } from "@/types";
 interface ImportStudentModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: () => void;
+  onSuccess?: () => void;
 }
 
 export default function ImportStudentModal({
@@ -55,7 +55,7 @@ export default function ImportStudentModal({
           if (batchData.status === "completed" || batchData.status === "failed") {
             setIsPolling(false);
             if (batchData.status === "completed") {
-              onSuccess();
+              onSuccess?.();
             }
           }
         }
@@ -114,7 +114,7 @@ export default function ImportStudentModal({
         setActiveBatch(batchData);
         setIsPolling(true);
       } else {
-        onSuccess();
+        onSuccess?.();
         onClose();
       }
     } catch (err: unknown) {

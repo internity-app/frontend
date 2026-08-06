@@ -59,11 +59,9 @@ export function FollowUpsTableComponent({
           </TableRow>
         ) : (
           followUps.map((item) => {
-            const rec = item as unknown as Record<string, unknown>;
-            const studentData = (rec.student || (item.internship_placement as unknown as Record<string, unknown>)?.student) as Record<string, string> | undefined;
-            const studentName = item.student_name || studentData?.full_name || "Siswa PKL";
-            const studentNis = studentData?.student_number || "-";
-            const notesText = item.content || rec.notes || rec.description || "-";
+            const studentName = item.student_name || item.student?.full_name || item.internship_placement?.student?.full_name || "Siswa PKL";
+            const studentNis = item.student?.student_number || item.internship_placement?.student?.student_number || "-";
+            const notesText = item.content || item.notes || "-";
             const categoryText = categoryLabels[item.category || ""] || item.category || "Pembinaan";
             const statusVal = String(item.status || "Pending");
             const isResolved = statusVal === "Resolved" || statusVal === "Completed" || statusVal === "Selesai";
@@ -76,9 +74,9 @@ export function FollowUpsTableComponent({
                       <User size={16} />
                     </div>
                     <div>
-                      <span>{String(studentName)}</span>
+                      <span>{studentName}</span>
                       <span className="block text-xs font-mono font-normal text-zinc-500">
-                        NIS: {String(studentNis)}
+                        NIS: {studentNis}
                       </span>
                     </div>
                   </div>
@@ -87,7 +85,7 @@ export function FollowUpsTableComponent({
                   <span className="inline-block font-semibold text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded text-[11px] mb-1">
                     {categoryText}
                   </span>
-                  <p className="truncate text-zinc-600 font-normal">{String(notesText)}</p>
+                  <p className="truncate text-zinc-600 font-normal">{notesText}</p>
                 </TableCell>
                 <TableCell className="text-xs">
                   {isResolved ? (
@@ -128,7 +126,7 @@ export function FollowUpsTableComponent({
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        onClick={() => onDelete(item.id, String(studentName))}
+                        onClick={() => onDelete(item.id, studentName)}
                         title="Hapus Catatan"
                         className="text-red-600 hover:bg-red-50 cursor-pointer"
                       >

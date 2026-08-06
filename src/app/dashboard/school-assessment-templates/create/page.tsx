@@ -1,38 +1,45 @@
 "use client";
 
-import React, { useRef, useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { schoolAssessmentTemplateSchema, SchoolAssessmentTemplateInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-
+import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
-import Button from "@/components/ui/Button";
-import Badge from "@/components/ui/Badge";
-import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { academicService, assessmentService } from "@/services";
+import { toast } from "@/lib/toast";
+import { Plus, Trash2, BookOpen } from "lucide-react";
 import { Major } from "@/types";
-
-import { Save, Plus, Trash2, BookOpen, Layers } from "lucide-react";
+import { useCreateSchoolTemplateMutation } from "@/hooks/mutations/useSchoolAssessmentTemplateMutations";
+import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
 
 export default function CreateSchoolAssessmentTemplatePage() {
-  const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
-  const { setHeaderTitle } = useLayout();
+  const { hasPermission } = useAuth();
   const router = useRouter();
+  const { setHeaderTitle } = useLayout();
+  const createSchoolTemplateMutation = useCreateSchoolTemplateMutation();
+
+  useEffect(() => {
+    setHeaderTitle("Template Penilaian Sidang > Tambah");
+    return () => setHeaderTitle("");
+  }, [setHeaderTitle]);
 
   const canCreate = hasPermission("school-assessment-templates:create");
+
+  const { data: majorsQueryResult, isLoading: isMajorsLoading } = useMajorsQuery({ per_page: 100 }, canCreate);
+  const majorsList: Major[] = majorsQueryResult?.data || [];
 
   const {
     register,
     control,
     handleSubmit,
-    setValue,
     watch,
+    setValue,
     formState: { errors },
   } = useForm<SchoolAssessmentTemplateInput>({
     resolver: zodResolver(schoolAssessmentTemplateSchema),
@@ -40,9 +47,9 @@ export default function CreateSchoolAssessmentTemplatePage() {
       name: "",
       major_id: "",
       items: [
-        { component_name: "Kualitas Laporan & Dokumentasi", weight: 30 },
-        { component_name: "Presentasi & Penguasaan Materi", weight: 40 },
-        { component_name: "Tanya Jawab & Respon Ujian", weight: 30 },
+        { component_name: "Presentasi & Pemaparan Laporan", weight: 30 },
+        { component_name: "Penguasaan Materi & Tanya Jawab", weight: 40 },
+        { component_name: "Sikap & Kelengkapan Berkas", weight: 30 },
       ],
     },
   });
@@ -52,79 +59,29 @@ export default function CreateSchoolAssessmentTemplatePage() {
     name: "items",
   });
 
-  const watchItems = watch("items") || [];
-  const selectedMajorId = watch("major_id");
-  const totalWeight = watchItems.reduce((acc, curr) => acc + (Number(curr.weight) || 0), 0);
-
-  useEffect(() => {
-    setHeaderTitle("Template Penilaian Sidang > Tambah Template");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
-
-  const [majorsList, setMajorsList] = useState<Major[]>([]);
-
-  useEffect(() => {
-    if (authLoading) return;
-    let isMounted = true;
-    const fetchMajors = async () => {
-      try {
-        const res = await academicService.getMajors({ per_page: 20 });
-        if (isMounted) {
-          const list = res.data?.data || [];
-          setMajorsList(list);
-
-          if (hasRole("Kaprog/Kaprodi")) {
-            const userMajorName = (user?.profile as { major_name?: string })?.major_name;
-            const kaprogMajor = list.find(
-              (m: Major) => m.name.toLowerCase() === userMajorName?.toLowerCase()
-            );
-            if (kaprogMajor) {
-              setValue("major_id", kaprogMajor.id.toString());
-            }
-          }
-        }
-      } catch (err) {
-        console.error(err);
-      }
-    };
-    fetchMajors();
-    return () => {
-      isMounted = false;
-    };
-  }, [authLoading, user, hasRole, setValue]);
-
-  const isSavingRef = useRef(false);
-  const [isSaving, setIsSaving] = useState(false);
+  const watchedItems = watch("items") || [];
+  const totalWeight = watchedItems.reduce((acc: number, item: { weight: number }) => acc + (Number(item.weight) || 0), 0);
 
   const onSubmit = async (data: SchoolAssessmentTemplateInput) => {
-    if (isSavingRef.current) return;
-
     if (totalWeight !== 100) {
       toast.info(`Total bobot persentase harus tepat 100%. Total saat ini: ${totalWeight}%.`);
       return;
     }
 
-    isSavingRef.current = true;
-    setIsSaving(true);
-
     const payload = {
       name: data.name.trim(),
       major_id: Number(data.major_id),
-      items: data.items.map((i) => ({
+      items: data.items.map((i: { component_name: string; weight: number }) => ({
         component_name: i.component_name.trim(),
         weight: Number(i.weight),
       })),
     };
 
     try {
-      await assessmentService.createSchoolTemplate(payload);
-      sessionStorage.setItem("alert_message_success", `Template penilaian '${data.name}' berhasil dibuat.`);
+      await createSchoolTemplateMutation.mutateAsync(payload);
       router.push("/dashboard/school-assessment-templates");
     } catch (err: unknown) {
-      isSavingRef.current = false;
-      setIsSaving(false);
-      const axiosErr = err as { response?: { data?: { message?: string } } };
-      toast.error(axiosErr.response?.data?.message || "Terjadi kesalahan saat membuat template.");
+      console.error("Gagal membuat template penilaian:", err);
     }
   };
 
@@ -138,123 +95,153 @@ export default function CreateSchoolAssessmentTemplatePage() {
           icon={BookOpen}
         />
 
-        <form noValidate onSubmit={handleSubmit(onSubmit)} className="bg-white p-6 rounded-lg border border-zinc-200 shadow-xs space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <Input
-              label="Nama Template *"
-              {...register("name")}
-              error={errors.name?.message}
-              placeholder="Contoh: Format Nilai Sidang SIJA"
-              className="bg-white"
-            />
+        <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
+            <h3 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
+              Informasi Umum Template
+            </h3>
 
-            <div>
-              <Select
-                label="Program Keahlian (Jurusan) *"
-                {...register("major_id")}
-                error={errors.major_id?.message}
-                disabled={hasRole("Kaprog/Kaprodi")}
-                options={
-                  hasRole("Kaprog/Kaprodi") && selectedMajorId
-                    ? majorsList
-                        .filter((m: Major) => m.id.toString() === selectedMajorId)
-                        .map((m: Major) => ({ value: m.id.toString(), label: `${m.name} (${m.code})` }))
-                    : [
-                        { value: "", label: "-- Umum / Semua Jurusan --" },
-                        ...majorsList.map((m: Major) => ({ value: m.id.toString(), label: `${m.name} (${m.code})` })),
-                      ]
-                }
-              />
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label className="block text-sm font-semibold text-navy">
+                  Nama Template Penilaian <span className="text-red-500">*</span>
+                </label>
+                <Input
+                  placeholder="Misal: Rubrik Ujian Sidang PKL RPL 2026"
+                  {...register("name")}
+                  error={errors.name?.message}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-sm font-semibold text-navy">
+                  Khusus Untuk Jurusan <span className="text-red-500">*</span>
+                </label>
+                <Select
+                  value={watch("major_id")}
+                  onChange={(e) => setValue("major_id", e.target.value, { shouldValidate: true })}
+                  disabled={isMajorsLoading}
+                  options={[
+                    { value: "", label: "-- Pilih Jurusan Sekolah --" },
+                    ...majorsList.map((m) => ({
+                      value: String(m.id),
+                      label: m.code ? `${m.name} (${m.code})` : m.name,
+                    })),
+                  ]}
+                />
+                {errors.major_id && (
+                  <p className="text-xs text-red-500 mt-1 font-medium">{errors.major_id.message}</p>
+                )}
+              </div>
             </div>
           </div>
 
-          <div className="pt-4 border-t border-zinc-100 space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
-              <span className="text-xs font-bold text-zinc-900 uppercase tracking-wider flex items-center gap-2">
-                <Layers size={16} className="text-blue-600" />
-                Kriteria Aspek Penilaian & Bobot (%)
-              </span>
-              {totalWeight === 100 ? (
-                <Badge variant="success">Total Bobot: 100% ✓ OK</Badge>
-              ) : (
-                <Badge variant="danger">Total Bobot: {totalWeight}% (Wajib 100%)</Badge>
-              )}
+          <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-3">
+              <div>
+                <h3 className="text-sm font-bold text-navy uppercase tracking-wider">
+                  Kriteria & Aspek Penilaian
+                </h3>
+                <p className="text-xs text-text-muted mt-0.5">
+                  Tentukan komponen penilaian beserta bobot persentasenya. Total bobot WAJIB 100%.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div
+                  className={`text-xs font-bold px-3 py-1.5 rounded-full border ${
+                    totalWeight === 100
+                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                      : "bg-red-50 text-red-700 border-red-200 animate-pulse"
+                  }`}
+                >
+                  Total Bobot: {totalWeight}% / 100%
+                </div>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => append({ component_name: "", weight: 0 })}
+                  className="flex items-center gap-1.5 shrink-0"
+                >
+                  <Plus size={14} />
+                  Tambah Aspek
+                </Button>
+              </div>
             </div>
 
-            <div className="space-y-3">
-              {fields.map((field, idx) => (
-                <div key={field.id} className="flex items-center gap-3 bg-zinc-50/80 p-3 rounded-lg border border-zinc-200">
-                  <span className="text-xs font-bold text-zinc-400 w-6 text-center">{idx + 1}.</span>
-                  <div className="flex-1">
+            <div className="space-y-4">
+              {fields.map((field, index) => (
+                <div
+                  key={field.id}
+                  className="p-4 rounded-lg border border-zinc-200 bg-zinc-50/50 flex flex-col sm:flex-row items-start sm:items-center gap-4 relative group"
+                >
+                  <div className="flex-1 w-full">
+                    <label className="block text-xs font-semibold text-zinc-600 mb-1">
+                      Komponen / Aspek #{index + 1}
+                    </label>
                     <Input
-                      {...register(`items.${idx}.component_name`)}
-                      error={errors.items?.[idx]?.component_name?.message}
-                      placeholder="Nama Aspek (contoh: Kualitas Laporan & Dokumen)"
-                      className="bg-white text-xs font-medium"
+                      placeholder="Misal: Presentasi & Pemaparan Laporan"
+                      {...register(`items.${index}.component_name`)}
+                      error={errors.items?.[index]?.component_name?.message}
                     />
                   </div>
-                  <div className="w-28 flex items-center gap-1.5">
+
+                  <div className="w-full sm:w-36">
+                    <label className="block text-xs font-semibold text-zinc-600 mb-1">
+                      Bobot (%)
+                    </label>
                     <Input
                       type="number"
-                      min="1"
-                      max="100"
-                      {...register(`items.${idx}.weight`)}
-                      error={errors.items?.[idx]?.weight?.message}
                       placeholder="30"
-                      className="bg-white text-xs font-bold text-center"
+                      {...register(`items.${index}.weight`, { valueAsNumber: true })}
+                      error={errors.items?.[index]?.weight?.message}
                     />
-                    <span className="text-xs font-bold text-zinc-500">%</span>
                   </div>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => {
-                      if (fields.length <= 1) {
-                        toast.info("Minimal harus ada 1 item kriteria penilaian.");
-                        return;
-                      }
-                      remove(idx);
-                    }}
-                    title="Hapus Kriteria"
-                  >
-                    <Trash2 size={16} />
-                  </Button>
+
+                  <div className="sm:pt-5 self-end sm:self-auto">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        if (fields.length <= 1) {
+                          toast.info("Minimal harus ada 1 item kriteria penilaian.");
+                          return;
+                        }
+                        remove(index);
+                      }}
+                      className="text-red-500 hover:text-red-700 hover:bg-red-50 p-2"
+                      title="Hapus Aspek Ini"
+                    >
+                      <Trash2 size={16} />
+                    </Button>
+                  </div>
                 </div>
               ))}
+              {errors.items?.root && (
+                <p className="text-xs text-red-500 font-medium">{errors.items.root.message}</p>
+              )}
             </div>
-
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => append({ component_name: "", weight: 10 })}
-              className="w-full border-dashed border-zinc-300 text-zinc-600 hover:border-zinc-400 flex items-center justify-center gap-1.5 cursor-pointer py-2.5"
-            >
-              <Plus size={14} />
-              Tambah Item Kriteria Aspek
-            </Button>
           </div>
 
-          <div className="flex items-center justify-end pt-5 border-t border-zinc-100 gap-3">
+          <div className="flex items-center justify-end gap-3 pt-4">
             <Button
               type="button"
               variant="outline"
-              size="sm"
               onClick={() => router.push("/dashboard/school-assessment-templates")}
-              disabled={isSaving}
+              disabled={createSchoolTemplateMutation.isPending}
             >
               Batal
             </Button>
             <Button
               type="submit"
               variant="solid"
-              size="sm"
-              disabled={isSaving}
-              className="flex items-center gap-1.5 cursor-pointer"
+              isLoading={createSchoolTemplateMutation.isPending}
+              disabled={totalWeight !== 100}
             >
-              <Save size={14} />
-              {isSaving ? "Menyimpan..." : "Simpan Template Sidang"}
+              Simpan Template Penilaian
             </Button>
           </div>
         </form>

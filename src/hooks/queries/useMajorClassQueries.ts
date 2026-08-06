@@ -83,13 +83,14 @@ function extractClassesAndMeta(payload: unknown, params?: Record<string, unknown
   };
 }
 
-export function useMajorsQuery(params?: Record<string, unknown>) {
+export function useMajorsQuery(params?: Record<string, unknown>, enabled = true) {
   return useQuery({
     queryKey: queryKeys.majors(params),
     queryFn: async () => {
       const res = await academicService.getMajors(params);
       return extractMajorsAndMeta(res.data, params);
     },
+    enabled,
     placeholderData: (previousData) => previousData,
   });
 }

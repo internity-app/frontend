@@ -95,11 +95,15 @@ export interface FollowUp {
   internship_placement_id: number;
   internship_placement?: InternshipPlacement;
   student_name?: string;
+  student?: { full_name?: string; student_number?: string };
+  supervisor?: { full_name?: string; employee_number?: string };
   company_name?: string;
   class_name?: string;
   category: FollowUpCategory;
   content: string;
-  status: FollowUpStatusType;
+  notes?: string;
+  follow_up_plan?: string;
+  status: FollowUpStatusType | string;
   created_by: number;
   created_by_user?: User;
   created_at: string;

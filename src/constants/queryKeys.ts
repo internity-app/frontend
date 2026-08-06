@@ -52,9 +52,11 @@ export const queryKeys = {
   announcements: (params?: Record<string, unknown>) => ["announcements", params] as const,
   announcementDetail: (id: number | string) => ["announcements", id] as const,
   followUps: (params?: Record<string, unknown>) => ["follow-ups", params] as const,
+  followUpDetail: (id: number | string) => ["follow-ups", id] as const,
 
   // Templates & Questionnaires & Feedbacks
   schoolTemplates: (params?: Record<string, unknown>) => ["school-templates", params] as const,
+  schoolTemplateDetail: (id: number | string) => ["school-templates", id] as const,
   companyTemplates: (params?: Record<string, unknown>) => ["company-templates", params] as const,
   companyQuestionnaires: (params?: Record<string, unknown>) => ["company-questionnaires", params] as const,
   feedbacks: (params?: Record<string, unknown>) => ["feedbacks", params] as const,

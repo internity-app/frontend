@@ -165,10 +165,6 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
         payload,
       });
 
-      sessionStorage.setItem(
-        "alert_message_success",
-        `Siswa '${placement.student?.full_name}' berhasil dialokasikan dan status berpindah ke Aktif PKL.`
-      );
       router.push(isSchoolManagement ? `/dashboard/company/allocations?company_id=${companyId}` : "/dashboard/company/allocations");
     } catch (err: unknown) {
       console.error(err);

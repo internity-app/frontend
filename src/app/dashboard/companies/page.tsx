@@ -69,16 +69,6 @@ export default function CompaniesPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const msg = sessionStorage.getItem("alert_message_success");
-      if (msg) {
-        toast.success(msg);
-        sessionStorage.removeItem("alert_message_success");
-      }
-    }
-  }, []);
-
   // Reset to page 1 on search change
   useEffect(() => {
     setCurrentPage(1);

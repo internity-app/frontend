@@ -36,16 +36,6 @@ export default function AnnouncementsPage() {
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [announcementToDelete, setAnnouncementToDelete] = useState<number | string | null>(null);
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const msg = sessionStorage.getItem("alert_message_success");
-      if (msg) {
-        toast.success(msg, "Berhasil");
-        sessionStorage.removeItem("alert_message_success");
-      }
-    }
-  }, []);
-
   const canRead = hasPermission("announcements:read");
   const canCreate = hasPermission("announcements:create");
   const canUpdate = hasPermission("announcements:update");

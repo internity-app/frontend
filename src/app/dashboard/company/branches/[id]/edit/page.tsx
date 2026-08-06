@@ -104,7 +104,6 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
         payload,
       });
 
-      sessionStorage.setItem("alert_message_success", `Kantor cabang '${data.name.trim()}' berhasil diperbarui.`);
       router.push(isSchoolManagement ? `/dashboard/company/branches?company_id=${companyId}` : "/dashboard/company/branches");
     } catch (err: unknown) {
       console.error("Gagal memperbarui cabang:", err);

@@ -189,8 +189,6 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
       }
 
       await updateAnnouncementMutation.mutateAsync({ id: announcementId, payload: formData });
-
-      sessionStorage.setItem("alert_message_success", `Informasi '${data.title}' berhasil disimpan.`);
       router.push("/dashboard/announcements");
     } catch (err: unknown) {
       console.error(err);

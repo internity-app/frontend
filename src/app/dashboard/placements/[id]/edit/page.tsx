@@ -261,7 +261,6 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
       };
 
       await updatePlacementMutation.mutateAsync({ id, payload });
-      sessionStorage.setItem("alert_message_success", "Data penempatan PKL berhasil diperbarui.");
       router.push("/dashboard/placements");
     } catch (err: unknown) {
       console.error("Gagal memperbarui penempatan:", err);

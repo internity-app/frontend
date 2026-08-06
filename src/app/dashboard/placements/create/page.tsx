@@ -219,7 +219,6 @@ export default function CreatePlacementPage() {
       };
 
       await createPlacementMutation.mutateAsync(payload);
-      sessionStorage.setItem("alert_message_success", "Penempatan dan plotting siswa berhasil didaftarkan.");
       router.push("/dashboard/placements");
     } catch (err: unknown) {
       console.error("Gagal menyimpan penempatan:", err);

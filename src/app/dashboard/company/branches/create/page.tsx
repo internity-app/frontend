@@ -81,8 +81,6 @@ export default function CreateCompanyBranchPage() {
       };
 
       await createBranchMutation.mutateAsync(payload);
-
-      sessionStorage.setItem("alert_message_success", `Kantor cabang '${data.name}' berhasil ditambahkan.`);
       router.push(isSchoolManagement ? `/dashboard/company/branches?company_id=${companyId}` : "/dashboard/company/branches");
     } catch (err: unknown) {
       console.error("Gagal mendaftarkan cabang:", err);

@@ -118,10 +118,7 @@ export default function CreateShiftPage() {
         ...days,
       };
 
-      const newShift = await createShiftMutation.mutateAsync(payload);
-      const shiftData = (newShift?.data || newShift) as Record<string, unknown>;
-
-      sessionStorage.setItem("alert_message_success", `Pola shift kerja '${shiftData.name || data.name}' berhasil ditambahkan.`);
+      await createShiftMutation.mutateAsync(payload);
       router.push(isSchoolManagement ? `/dashboard/company/shifts?company_id=${companyId}` : "/dashboard/company/shifts");
     } catch (err: unknown) {
       console.error("Gagal mendaftarkan shift:", err);

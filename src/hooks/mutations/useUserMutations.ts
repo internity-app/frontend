@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { userService } from "@/services";
-import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useCreateUserMutation() {
   const queryClient = useQueryClient();
@@ -11,6 +11,9 @@ export function useCreateUserMutation() {
     onSuccess: () => {
       toast.success("Pengguna baru berhasil ditambahkan.");
       queryClient.invalidateQueries({ queryKey: ["users"] });
+    },
+    onError: (err: unknown) => {
+      toast.error(getErrorMessage(err));
     },
   });
 }
@@ -25,6 +28,9 @@ export function useUpdateUserMutation() {
       toast.success("Data pengguna berhasil diperbarui.");
       queryClient.invalidateQueries({ queryKey: ["users"] });
     },
+    onError: (err: unknown) => {
+      toast.error(getErrorMessage(err));
+    },
   });
 }
 
@@ -36,6 +42,9 @@ export function useDeleteUserMutation() {
     onSuccess: () => {
       toast.success("Pengguna berhasil dihapus.");
       queryClient.invalidateQueries({ queryKey: ["users"] });
+    },
+    onError: (err: unknown) => {
+      toast.error(getErrorMessage(err));
     },
   });
 }

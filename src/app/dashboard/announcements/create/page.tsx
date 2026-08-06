@@ -129,8 +129,6 @@ export default function CreateAnnouncementPage() {
       }
 
       await createAnnouncementMutation.mutateAsync(formData);
-
-      sessionStorage.setItem("alert_message_success", `Informasi '${data.title}' berhasil diterbitkan dan notifikasi terkirim.`);
       router.push("/dashboard/announcements");
     } catch (err: unknown) {
       console.error(err);

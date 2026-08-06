@@ -147,7 +147,6 @@ export default function EditShiftPage({ params }: { params: Promise<{ id: string
         payload,
       });
 
-      sessionStorage.setItem("alert_message_success", `Pola shift kerja '${data.name.trim()}' berhasil diperbarui.`);
       router.push(isSchoolManagement ? `/dashboard/company/shifts?company_id=${companyId}` : "/dashboard/company/shifts");
     } catch (err: unknown) {
       console.error("Gagal memperbarui shift:", err);

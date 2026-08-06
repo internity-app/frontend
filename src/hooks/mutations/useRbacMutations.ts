@@ -2,13 +2,13 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { userService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useCreateRoleMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (payload: Record<string, unknown>) => {
-      // Ensure both permission_ids and permissions are provided in payload for backend compatibility
       const permIds = (payload.permission_ids || payload.permissions || []) as number[];
       const fullPayload = {
         ...payload,
@@ -21,6 +21,9 @@ export function useCreateRoleMutation() {
       toast.success("Peran otorisasi baru berhasil dibuat.");
       queryClient.invalidateQueries({ queryKey: ["rbac"] });
       queryClient.invalidateQueries({ queryKey: ["users"] });
+    },
+    onError: (err: unknown) => {
+      toast.error(getErrorMessage(err));
     },
   });
 }
@@ -44,6 +47,9 @@ export function useUpdateRoleMutation() {
       queryClient.invalidateQueries({ queryKey: queryKeys.roleDetail(Number(variables.id)) });
       queryClient.invalidateQueries({ queryKey: ["users"] });
     },
+    onError: (err: unknown) => {
+      toast.error(getErrorMessage(err));
+    },
   });
 }
 
@@ -56,6 +62,9 @@ export function useDeleteRoleMutation() {
       toast.success("Peran otorisasi berhasil dihapus.");
       queryClient.invalidateQueries({ queryKey: ["rbac"] });
       queryClient.invalidateQueries({ queryKey: ["users"] });
+    },
+    onError: (err: unknown) => {
+      toast.error(getErrorMessage(err));
     },
   });
 }

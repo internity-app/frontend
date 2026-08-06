@@ -210,8 +210,6 @@ export default function CreateCompanyStaffPage() {
       };
 
       await createStaffMutation.mutateAsync(staffPayload);
-
-      sessionStorage.setItem("alert_message_success", "Staf pembimbing perusahaan berhasil ditambahkan.");
       router.push(`/dashboard/company/staffs${selectedCompanyId ? `?company_id=${selectedCompanyId}` : ""}`);
     } catch (err: unknown) {
       console.error("Gagal menambahkan staf pembimbing:", err);

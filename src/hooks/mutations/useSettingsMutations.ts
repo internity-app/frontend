@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { userService, systemService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useUpdateProfileMutation() {
   const queryClient = useQueryClient();
@@ -11,6 +12,9 @@ export function useUpdateProfileMutation() {
     onSuccess: () => {
       toast.success("Profil berhasil diperbarui.");
       queryClient.invalidateQueries({ queryKey: queryKeys.profile() });
+    },
+    onError: (err: unknown) => {
+      toast.error(getErrorMessage(err));
     },
   });
 }
@@ -24,6 +28,9 @@ export function useUploadSignatureMutation() {
       toast.success("Tanda tangan digital berhasil diunggah.");
       queryClient.invalidateQueries({ queryKey: queryKeys.signature() });
     },
+    onError: (err: unknown) => {
+      toast.error(getErrorMessage(err));
+    },
   });
 }
 
@@ -35,6 +42,9 @@ export function useDeleteSignatureMutation() {
     onSuccess: () => {
       toast.success("Tanda tangan digital berhasil dihapus.");
       queryClient.invalidateQueries({ queryKey: queryKeys.signature() });
+    },
+    onError: (err: unknown) => {
+      toast.error(getErrorMessage(err));
     },
   });
 }

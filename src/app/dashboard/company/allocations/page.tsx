@@ -44,16 +44,6 @@ export default function CompanyAllocationsPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const msg = sessionStorage.getItem("alert_message_success");
-      if (msg) {
-        toast.success(msg);
-        sessionStorage.removeItem("alert_message_success");
-      }
-    }
-  }, []);
-
   // Query params for allocations
   const allocationParams = useMemo(() => {
     const p: QueryParams = {

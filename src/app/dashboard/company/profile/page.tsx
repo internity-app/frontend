@@ -1,21 +1,20 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { companyService } from "@/services";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyProfileSchema, CompanyProfileInput } from "@/schemas";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import PageHeader from "@/components/ui/PageHeader";
-import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
-import { Building2, Mail, Globe, Users, Save, ShieldAlert } from "lucide-react";
+import { Building2, Mail, Globe, Users, Save, ShieldAlert, RefreshCw } from "lucide-react";
 import Badge from "@/components/ui/Badge";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { Company } from "@/types";
+import { toast } from "@/lib/toast";
+import { useCompanyDetailQuery } from "@/hooks/queries/useCompanyQueries";
+import { useUpdateCompanyMutation } from "@/hooks/mutations/useCompanyMutations";
 
 export default function CompanyProfilePage() {
   const { user, hasPermission, isLoading: authLoading } = useAuth();
@@ -28,13 +27,15 @@ export default function CompanyProfilePage() {
     (userRec?.company_supervisor as Record<string, unknown>)?.company_id ||
     (userRec?.companySupervisor as Record<string, unknown>)?.company_id;
 
-  const [company, setCompany] = useState<Company | null>(null);
-  const [isCompanyLoading, setIsCompanyLoading] = useState(true);
-  const [isSaving, setIsSaving] = useState(false);
-  const isSavingRef = useRef(false);
-
   const canRead = hasPermission("company-profile:read");
   const canUpdate = hasPermission("company-profile:update");
+
+  const { data: company, isLoading: isCompanyLoading } = useCompanyDetailQuery(
+    (companyId as number | string) || null,
+    !authLoading && Boolean(companyId)
+  );
+
+  const updateCompanyMutation = useUpdateCompanyMutation();
 
   const {
     register,
@@ -59,41 +60,18 @@ export default function CompanyProfilePage() {
   }, [setHeaderTitle]);
 
   useEffect(() => {
-    if (!companyId || authLoading) return;
-    let isMounted = true;
-
-    const fetchCompanyDetail = async () => {
-      try {
-        setIsCompanyLoading(true);
-        const res = await companyService.getSchoolCompanyById(companyId as string | number);
-        const comp = (res.data?.data || res.data || {}) as Company;
-        if (!isMounted) return;
-
-        setCompany(comp);
-        setValue("name", comp.name ?? "");
-        setValue("email", comp.email ?? "");
-        setValue("phone", comp.phone ?? "-");
-        setValue("address", comp.address ?? "-");
-        setValue("website", comp.website ?? "");
-        setValue("description", comp.description ?? "");
-      } catch (err) {
-        console.error("Gagal mengambil profil perusahaan:", err);
-        toast.error(getErrorMessage(err));
-      } finally {
-        if (isMounted) setIsCompanyLoading(false);
-      }
-    };
-
-    fetchCompanyDetail();
-    return () => {
-      isMounted = false;
-    };
-  }, [companyId, authLoading, setValue]);
+    if (company) {
+      setValue("name", company.name ?? "");
+      setValue("email", company.email ?? "");
+      setValue("phone", company.phone ?? "-");
+      setValue("address", company.address ?? "-");
+      setValue("website", company.website ?? "");
+      setValue("description", company.description ?? "");
+    }
+  }, [company, setValue]);
 
   const onSubmit = async (data: CompanyProfileInput) => {
-    if (isSavingRef.current) return;
-    isSavingRef.current = true;
-    setIsSaving(true);
+    if (!companyId) return;
 
     try {
       const payload = {
@@ -105,23 +83,20 @@ export default function CompanyProfilePage() {
         description: data.description ? data.description.trim() : undefined,
       };
 
-      await companyService.updateSchoolCompany(companyId as string | number, payload);
-
-      toast.success("Profil perusahaan berhasil diperbarui.");
-      setCompany((prev) => (prev ? { ...prev, ...payload } : null));
+      await updateCompanyMutation.mutateAsync({
+        id: companyId as number | string,
+        payload,
+      });
     } catch (err: unknown) {
-      console.error(err);
-      toast.error(getErrorMessage(err));
-    } finally {
-      isSavingRef.current = false;
-      setIsSaving(false);
+      console.error("Gagal memperbarui profil perusahaan:", err);
     }
   };
 
   if (isCompanyLoading && !authLoading) {
     return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+      <div className="flex h-[50vh] flex-col items-center justify-center text-zinc-500 gap-2">
+        <RefreshCw size={24} className="animate-spin text-zinc-400" />
+        <span className="text-xs font-medium">Memuat profil perusahaan...</span>
       </div>
     );
   }
@@ -153,17 +128,17 @@ export default function CompanyProfilePage() {
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="lg:col-span-4 space-y-6">
-            <div className="rounded-lg border border-zinc-200 bg-white overflow-hidden shadow-sm flex flex-col items-center">
-              <div className="w-full h-24 bg-linear-to-r from-primary to-zinc-950 relative"></div>
+            <div className="rounded-lg border border-border bg-white overflow-hidden shadow-sm flex flex-col items-center">
+              <div className="w-full h-24 bg-linear-to-r from-primary to-navy relative"></div>
 
               <div className="relative -mt-12 mb-4">
-                <div className="h-24 w-24 rounded-lg border-4 border-white bg-zinc-50 flex items-center justify-center shadow-md overflow-hidden">
+                <div className="h-24 w-24 rounded-lg border-4 border-white bg-bg flex items-center justify-center shadow-md overflow-hidden">
                   <Building2 size={40} className="text-primary" />
                 </div>
               </div>
 
               <div className="space-y-1.5 text-center px-6 pb-5 w-full">
-                <h2 className="text-lg font-bold text-zinc-950 tracking-tight line-clamp-2">
+                <h2 className="text-lg font-bold text-navy tracking-tight line-clamp-2">
                   {company?.name || "Nama Perusahaan"}
                 </h2>
                 <Badge variant="neutral">
@@ -171,31 +146,31 @@ export default function CompanyProfilePage() {
                 </Badge>
               </div>
 
-              <div className="w-full px-6 py-4 border-t border-zinc-100 bg-zinc-50/50 space-y-3 text-sm">
+              <div className="w-full px-6 py-4 border-t border-border bg-bg/50 space-y-3 text-sm">
                 <div className="flex justify-between items-center">
-                  <span className="text-zinc-500 font-semibold flex items-center gap-1.5">
-                    <Mail size={14} className="text-zinc-400" />
+                  <span className="text-text-muted font-semibold flex items-center gap-1.5">
+                    <Mail size={14} className="text-text-muted" />
                     Email Kantor:
                   </span>
-                  <span className="text-zinc-700 truncate max-w-45" title={company?.email || "-"}>
+                  <span className="text-navy truncate max-w-45" title={company?.email || "-"}>
                     {company?.email || "-"}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-zinc-500 font-semibold flex items-center gap-1.5">
-                    <Globe size={14} className="text-zinc-400" />
+                  <span className="text-text-muted font-semibold flex items-center gap-1.5">
+                    <Globe size={14} className="text-text-muted" />
                     Website:
                   </span>
-                  <span className="text-zinc-700 truncate max-w-45" title={company?.website || "-"}>
+                  <span className="text-navy truncate max-w-45" title={company?.website || "-"}>
                     {company?.website || "-"}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-zinc-500 font-semibold flex items-center gap-1.5">
-                    <Users size={14} className="text-zinc-400" />
+                  <span className="text-text-muted font-semibold flex items-center gap-1.5">
+                    <Users size={14} className="text-text-muted" />
                     Kuota PKL:
                   </span>
-                  <span className="font-bold text-zinc-800">
+                  <span className="font-bold text-navy">
                     {company?.student_quota || 0} Siswa
                   </span>
                 </div>
@@ -204,15 +179,27 @@ export default function CompanyProfilePage() {
           </div>
 
           <div className="lg:col-span-8 space-y-6">
-            <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm space-y-6">
-              <div className="border-b border-zinc-100 pb-3 flex items-center gap-2">
-                <Building2 size={18} className="text-zinc-700" />
-                <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wider">
+            <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
+              <div className="border-b border-border pb-3 flex items-center gap-2">
+                <Building2 size={18} className="text-navy" />
+                <h3 className="text-sm font-bold text-navy uppercase tracking-wider">
                   Informasi & Identitas Mitra
                 </h3>
               </div>
 
-              <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+              <form
+                noValidate
+                onSubmit={handleSubmit(onSubmit, (formErrors) => {
+                  const firstKey = Object.keys(formErrors)[0];
+                  const firstErr = formErrors[firstKey as keyof typeof formErrors];
+                  if (firstErr?.message) {
+                    toast.error(String(firstErr.message));
+                  } else {
+                    toast.error("Mohon periksa kembali kelengkapan form.");
+                  }
+                })}
+                className="space-y-6"
+              >
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="sm:col-span-2">
                     <Input
@@ -243,14 +230,13 @@ export default function CompanyProfilePage() {
                   />
                 </div>
 
-                <div className="flex justify-end pt-4 border-t border-zinc-100">
+                <div className="flex justify-end pt-4 border-t border-border">
                   <PermissionGate canAccess={canUpdate}>
                     <Button
                       type="submit"
                       variant="solid"
                       size="sm"
-                      disabled={isSaving}
-                      isLoading={isSaving}
+                      isLoading={updateCompanyMutation.isPending}
                       className="flex items-center gap-1.5 cursor-pointer shadow-sm"
                     >
                       <Save size={14} />

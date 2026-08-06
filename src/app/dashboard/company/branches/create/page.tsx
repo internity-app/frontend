@@ -1,13 +1,12 @@
 "use client";
 
-import React, { useRef, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyBranchSchema, CompanyBranchInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { companyService } from "@/services";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
@@ -16,8 +15,8 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Building2, Save, MapPin, ShieldAlert } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
 import { HOLIDAY_POLICY_OPTIONS } from "@/constants";
+import { useCreateCompanyBranchMutation } from "@/hooks/mutations/useCompanyMutations";
 
 export default function CreateCompanyBranchPage() {
   const { user, hasRole, hasRoleType, hasPermission, isLoading: authLoading } = useAuth();
@@ -27,21 +26,23 @@ export default function CreateCompanyBranchPage() {
   const queryCompanyId = searchParams.get("company_id");
   const isSchoolManagement = hasRole("Super Admin") || hasRoleType("school");
 
+  const userRec = user as unknown as Record<string, unknown> | null;
   const companyId =
     isSchoolManagement && queryCompanyId
       ? Number(queryCompanyId)
-      : (user?.profile?.company_id as number | undefined);
-
-  const isSavingRef = useRef(false);
-  const [isSaving, setIsSaving] = useState(false);
+      : Number(
+          userRec?.company_id ||
+            (userRec?.profile as Record<string, unknown>)?.company_id ||
+            (userRec?.company_supervisor as Record<string, unknown>)?.company_id ||
+            (userRec?.companySupervisor as Record<string, unknown>)?.company_id
+        ) || undefined;
 
   const canCreate = hasPermission("company-branches:create");
+  const createBranchMutation = useCreateCompanyBranchMutation();
 
   const {
     register,
     handleSubmit,
-    setValue,
-    watch,
     formState: { errors },
   } = useForm<CompanyBranchInput>({
     resolver: zodResolver(companyBranchSchema),
@@ -63,36 +64,28 @@ export default function CreateCompanyBranchPage() {
   }, [setHeaderTitle]);
 
   const onSubmit = async (data: CompanyBranchInput) => {
-    if (isSavingRef.current) return;
-
     if (!companyId) {
       toast.error("ID perusahaan tidak ditemukan.");
       return;
     }
-
-    isSavingRef.current = true;
-    setIsSaving(true);
 
     try {
       const payload: Record<string, unknown> = {
         company_id: companyId,
         name: data.name.trim(),
         address: data.address.trim(),
-        latitude: data.latitude,
-        longitude: data.longitude,
-        geofence_radius: data.radius_meters,
+        latitude: Number(data.latitude),
+        longitude: Number(data.longitude),
+        geofence_radius: Number(data.radius_meters),
         holiday_policy: holidayPolicy,
       };
 
-      await companyService.createBranch(payload);
+      await createBranchMutation.mutateAsync(payload);
 
       sessionStorage.setItem("alert_message_success", `Kantor cabang '${data.name}' berhasil ditambahkan.`);
       router.push(isSchoolManagement ? `/dashboard/company/branches?company_id=${companyId}` : "/dashboard/company/branches");
     } catch (err: unknown) {
-      console.error(err);
-      toast.error(getErrorMessage(err));
-      isSavingRef.current = false;
-      setIsSaving(false);
+      console.error("Gagal mendaftarkan cabang:", err);
     }
   };
 
@@ -127,8 +120,20 @@ export default function CreateCompanyBranchPage() {
           icon={Building2}
         />
 
-        <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm w-full">
-          <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <div className="rounded-lg border border-border bg-white p-6 shadow-sm w-full">
+          <form
+            noValidate
+            onSubmit={handleSubmit(onSubmit, (formErrors) => {
+              const firstKey = Object.keys(formErrors)[0];
+              const firstErr = formErrors[firstKey as keyof typeof formErrors];
+              if (firstErr?.message) {
+                toast.error(String(firstErr.message));
+              } else {
+                toast.error("Mohon periksa kembali kelengkapan form.");
+              }
+            })}
+            className="space-y-6"
+          >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <Input
@@ -192,9 +197,9 @@ export default function CreateCompanyBranchPage() {
               </div>
             </div>
 
-            <div className="border-t border-zinc-200 pt-4 flex items-center justify-between">
-              <p className="text-sm text-zinc-400 flex items-center gap-1.5">
-                <MapPin size={16} className="text-zinc-400" />
+            <div className="border-t border-border pt-4 flex items-center justify-between">
+              <p className="text-sm text-text-muted flex items-center gap-1.5">
+                <MapPin size={16} className="text-text-muted" />
                 Radius menentukan jangkauan absensi siswa di cabang tersebut.
               </p>
               <div className="flex gap-2">
@@ -208,15 +213,15 @@ export default function CreateCompanyBranchPage() {
                         : "/dashboard/company/branches"
                     )
                   }
+                  disabled={createBranchMutation.isPending}
                 >
                   Batal
                 </Button>
                 <Button
                   type="submit"
                   variant="solid"
-                  className="bg-primary hover:bg-primary-hover text-white flex items-center gap-1.5"
-                  disabled={isSaving}
-                  isLoading={isSaving}
+                  className="flex items-center gap-1.5 cursor-pointer"
+                  isLoading={createBranchMutation.isPending}
                 >
                   <Save size={14} />
                   Daftarkan Cabang

@@ -29,6 +29,7 @@ export const queryKeys = {
   companyDetail: (id: number | string) => ["companies", id] as const,
   companyProfile: () => ["company", "profile"] as const,
   branches: (params?: Record<string, unknown>) => ["company", "branches", params] as const,
+  branchDetail: (id: number | string) => ["company", "branches", id] as const,
   shifts: (params?: Record<string, unknown>) => ["company", "shifts", params] as const,
   staffs: (params?: Record<string, unknown>) => ["company", "staffs", params] as const,
   schedules: (params?: Record<string, unknown>) => ["company", "schedules", params] as const,

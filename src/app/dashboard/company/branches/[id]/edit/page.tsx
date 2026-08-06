@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useRef, useEffect, useState } from "react";
-import { useRouter, useParams, useSearchParams } from "next/navigation";
+import React, { useEffect, useState, use } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyBranchSchema, CompanyBranchInput } from "@/schemas";
@@ -12,34 +12,39 @@ import Textarea from "@/components/ui/Textarea";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { companyService } from "@/services";
-import { Save, Building2, MapPin, ShieldAlert } from "lucide-react";
+import { Save, Building2, MapPin, ShieldAlert, RefreshCw } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
 import { HOLIDAY_POLICY_OPTIONS } from "@/constants";
+import { useCompanyBranchDetailQuery } from "@/hooks/queries/useCompanyQueries";
+import { useUpdateCompanyBranchMutation } from "@/hooks/mutations/useCompanyMutations";
 
-export default function EditCompanyBranchPage() {
+export default function EditCompanyBranchPage({ params }: { params: Promise<{ id: string }> }) {
+  const resolvedParams = use(params);
+  const branchId = resolvedParams.id;
   const { hasPermission, hasRole, hasRoleType, user, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-  const params = useParams();
-  const branchId = params?.id ? Number(params.id) : null;
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
   const isSchoolManagement = hasRole("Super Admin") || hasRoleType("school");
 
+  const userRec = user as unknown as Record<string, unknown> | null;
   const companyId =
     isSchoolManagement && queryCompanyId
       ? Number(queryCompanyId)
-      : (user?.profile?.company_id as number | undefined);
+      : Number(
+          userRec?.company_id ||
+            (userRec?.profile as Record<string, unknown>)?.company_id ||
+            (userRec?.company_supervisor as Record<string, unknown>)?.company_id ||
+            (userRec?.companySupervisor as Record<string, unknown>)?.company_id
+        ) || undefined;
 
-  const [isLoading, setIsLoading] = useState(true);
-  const isSavingRef = useRef(false);
-  const [isSaving, setIsSaving] = useState(false);
   const [holidayPolicy, setHolidayPolicy] = useState("AllHolidays");
-
   const canUpdate = hasPermission("company-branches:update");
+
+  const { data: branchDetail, isLoading } = useCompanyBranchDetailQuery(branchId, !authLoading);
+  const updateBranchMutation = useUpdateCompanyBranchMutation();
 
   const {
     register,
@@ -64,61 +69,45 @@ export default function EditCompanyBranchPage() {
   }, [setHeaderTitle]);
 
   useEffect(() => {
-    if (!branchId || authLoading) return;
-    let isMounted = true;
-
-    const fetchBranchDetail = async () => {
-      try {
-        setIsLoading(true);
-        const res = await companyService.getBranchById(branchId);
-        const data = res.data?.data || res.data;
-        if (!isMounted) return;
-
-        setValue("name", data.name ?? "");
-        setValue("address", data.address ?? "");
-        setValue("latitude", data.latitude ? Number(data.latitude) : 0);
-        setValue("longitude", data.longitude ? Number(data.longitude) : 0);
-        setValue("radius_meters", data.geofence_radius !== null && data.geofence_radius !== undefined ? Number(data.geofence_radius) : 50);
-        setHolidayPolicy(data.holiday_policy ?? "AllHolidays");
-      } catch (err: unknown) {
-        console.error(err);
-        toast.error(getErrorMessage(err));
-      } finally {
-        if (isMounted) setIsLoading(false);
-      }
-    };
-
-    fetchBranchDetail();
-    return () => {
-      isMounted = false;
-    };
-  }, [branchId, authLoading, setValue]);
+    if (branchDetail) {
+      const data = branchDetail as unknown as Record<string, unknown>;
+      setValue("name", (data.name as string) ?? "");
+      setValue("address", (data.address as string) ?? "");
+      setValue("latitude", data.latitude ? Number(data.latitude) : 0);
+      setValue("longitude", data.longitude ? Number(data.longitude) : 0);
+      setValue(
+        "radius_meters",
+        data.geofence_radius !== null && data.geofence_radius !== undefined
+          ? Number(data.geofence_radius)
+          : 50
+      );
+      setHolidayPolicy((data.holiday_policy as string) ?? "AllHolidays");
+    }
+  }, [branchDetail, setValue]);
 
   const onSubmit = async (data: CompanyBranchInput) => {
-    if (isSavingRef.current || !branchId) return;
-    isSavingRef.current = true;
-    setIsSaving(true);
+    if (!branchId) return;
 
     try {
       const payload: Record<string, unknown> = {
         company_id: companyId,
         name: data.name.trim(),
         address: data.address.trim(),
-        latitude: data.latitude,
-        longitude: data.longitude,
-        geofence_radius: data.radius_meters,
+        latitude: Number(data.latitude),
+        longitude: Number(data.longitude),
+        geofence_radius: Number(data.radius_meters),
         holiday_policy: holidayPolicy,
       };
 
-      await companyService.updateBranch(branchId, payload);
+      await updateBranchMutation.mutateAsync({
+        id: branchId,
+        payload,
+      });
 
       sessionStorage.setItem("alert_message_success", `Kantor cabang '${data.name.trim()}' berhasil diperbarui.`);
       router.push(isSchoolManagement ? `/dashboard/company/branches?company_id=${companyId}` : "/dashboard/company/branches");
     } catch (err: unknown) {
-      console.error(err);
-      toast.error(getErrorMessage(err));
-      isSavingRef.current = false;
-      setIsSaving(false);
+      console.error("Gagal memperbarui cabang:", err);
     }
   };
 
@@ -145,9 +134,9 @@ export default function EditCompanyBranchPage() {
 
   if (isLoading) {
     return (
-      <div className="p-12 text-center text-text-muted">
-        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent"></div>
-        <p className="mt-2 text-xs font-semibold">Memuat data kantor cabang...</p>
+      <div className="flex flex-col items-center justify-center py-20 text-zinc-500 gap-2">
+        <RefreshCw size={24} className="animate-spin text-zinc-400" />
+        <span className="text-xs font-medium">Memuat data kantor cabang...</span>
       </div>
     );
   }
@@ -162,8 +151,20 @@ export default function EditCompanyBranchPage() {
           icon={Building2}
         />
 
-        <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm w-full">
-          <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <div className="rounded-lg border border-border bg-white p-6 shadow-sm w-full">
+          <form
+            noValidate
+            onSubmit={handleSubmit(onSubmit, (formErrors) => {
+              const firstKey = Object.keys(formErrors)[0];
+              const firstErr = formErrors[firstKey as keyof typeof formErrors];
+              if (firstErr?.message) {
+                toast.error(String(firstErr.message));
+              } else {
+                toast.error("Mohon periksa kembali kelengkapan form.");
+              }
+            })}
+            className="space-y-6"
+          >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <Input
@@ -227,9 +228,9 @@ export default function EditCompanyBranchPage() {
               </div>
             </div>
 
-            <div className="border-t border-zinc-200 pt-4 flex items-center justify-between">
-              <p className="text-sm text-zinc-400 flex items-center gap-1.5">
-                <MapPin size={16} className="text-zinc-400" />
+            <div className="border-t border-border pt-4 flex items-center justify-between">
+              <p className="text-sm text-text-muted flex items-center gap-1.5">
+                <MapPin size={16} className="text-text-muted" />
                 Radius menentukan jangkauan absensi siswa di cabang tersebut.
               </p>
               <div className="flex gap-2">
@@ -243,15 +244,15 @@ export default function EditCompanyBranchPage() {
                         : "/dashboard/company/branches"
                     )
                   }
+                  disabled={updateBranchMutation.isPending}
                 >
                   Batal
                 </Button>
                 <Button
                   type="submit"
                   variant="solid"
-                  className="bg-primary hover:bg-primary-hover text-white flex items-center gap-1.5"
-                  disabled={isSaving}
-                  isLoading={isSaving}
+                  className="flex items-center gap-1.5 cursor-pointer"
+                  isLoading={updateBranchMutation.isPending}
                 >
                   <Save size={14} />
                   Simpan Perubahan

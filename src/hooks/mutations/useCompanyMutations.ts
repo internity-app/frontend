@@ -3,7 +3,7 @@ import { companyService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
-import { Company, CompanyBranch } from "@/types";
+import { Company, CompanyBranch, WorkSchedule, CompanySupervisor } from "@/types";
 
 export function useCreateCompanyMutation() {
   const queryClient = useQueryClient();
@@ -108,6 +108,119 @@ export function useDeleteCompanyBranchMutation() {
     onSuccess: () => {
       toast.success("Kantor cabang berhasil dihapus");
       queryClient.invalidateQueries({ queryKey: ["company", "branches"] });
+    },
+    onError: (err: unknown) => {
+      toast.error(getErrorMessage(err));
+    },
+  });
+}
+
+export function useCreateCompanyShiftMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload: Partial<WorkSchedule> & Record<string, unknown>) => {
+      const res = await companyService.createShift(payload);
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success("Shift kerja berhasil ditambahkan");
+      queryClient.invalidateQueries({ queryKey: ["company", "shifts"] });
+    },
+    onError: (err: unknown) => {
+      toast.error(getErrorMessage(err));
+    },
+  });
+}
+
+export function useUpdateCompanyShiftMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, payload }: { id: number | string; payload: Partial<WorkSchedule> & Record<string, unknown> }) => {
+      const res = await companyService.updateShift(id, payload);
+      return res.data;
+    },
+    onSuccess: (_, variables) => {
+      toast.success("Data shift kerja berhasil diperbarui");
+      queryClient.invalidateQueries({ queryKey: ["company", "shifts"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.shiftDetail(variables.id) });
+    },
+    onError: (err: unknown) => {
+      toast.error(getErrorMessage(err));
+    },
+  });
+}
+
+export function useDeleteCompanyShiftMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: number | string) => {
+      const res = await companyService.deleteShift(id);
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success("Shift kerja berhasil dihapus");
+      queryClient.invalidateQueries({ queryKey: ["company", "shifts"] });
+    },
+    onError: (err: unknown) => {
+      toast.error(getErrorMessage(err));
+    },
+  });
+}
+
+export function useCreateCompanyStaffMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload: Partial<CompanySupervisor> & Record<string, unknown>) => {
+      const res = await companyService.createSupervisor(payload);
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success("Staf pembimbing berhasil ditambahkan");
+      queryClient.invalidateQueries({ queryKey: ["company", "staffs"] });
+      queryClient.invalidateQueries({ queryKey: ["supervisors"] });
+    },
+    onError: (err: unknown) => {
+      toast.error(getErrorMessage(err));
+    },
+  });
+}
+
+export function useUpdateCompanyStaffMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, payload }: { id: number | string; payload: Partial<CompanySupervisor> & Record<string, unknown> }) => {
+      const res = await companyService.updateSupervisor(id, payload);
+      return res.data;
+    },
+    onSuccess: (_, variables) => {
+      toast.success("Data staf pembimbing berhasil diperbarui");
+      queryClient.invalidateQueries({ queryKey: ["company", "staffs"] });
+      queryClient.invalidateQueries({ queryKey: ["supervisors"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.staffDetail(variables.id) });
+    },
+    onError: (err: unknown) => {
+      toast.error(getErrorMessage(err));
+    },
+  });
+}
+
+export function useDeleteCompanyStaffMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: number | string) => {
+      const res = await companyService.deleteSupervisor(id);
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success("Staf pembimbing berhasil dihapus");
+      queryClient.invalidateQueries({ queryKey: ["company", "staffs"] });
+      queryClient.invalidateQueries({ queryKey: ["supervisors"] });
     },
     onError: (err: unknown) => {
       toast.error(getErrorMessage(err));

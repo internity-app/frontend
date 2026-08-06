@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import React, { useEffect, useState, use } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyStaffSchema, CompanyStaffInput } from "@/schemas";
@@ -10,37 +10,40 @@ import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { Users, Save, X, Building2, ShieldAlert, UserCheck } from "lucide-react";
+import { Users, Save, X, Building2, ShieldAlert, UserCheck, RefreshCw } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
-import { companyService } from "@/services";
+import { useCompanyBranchesQuery, useCompanyStaffDetailQuery } from "@/hooks/queries/useCompanyQueries";
+import { useUpdateCompanyStaffMutation } from "@/hooks/mutations/useCompanyMutations";
 
-export default function EditStaffPage() {
+export default function EditStaffPage({ params }: { params: Promise<{ id: string }> }) {
+  const resolvedParams = use(params);
+  const staffId = resolvedParams.id;
+
   const { hasPermission, hasRole, hasRoleType, isLoading: authLoading } = useAuth();
   const isSchoolManagement = hasRole("Super Admin") || hasRoleType("school");
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
-  const params = useParams();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
-
-  const id = params?.id ? String(params.id) : "";
 
   const [companyId, setCompanyId] = useState<number | string>(queryCompanyId || "");
   const [companyName, setCompanyName] = useState("");
   const [staffName, setStaffName] = useState("");
   const [staffEmail, setStaffEmail] = useState("");
 
-  const [branches, setBranches] = useState<Record<string, unknown>[]>([]);
   const [selectedBranchIds, setSelectedBranchIds] = useState<number[]>([]);
-
-  const [isDetailLoading, setIsDetailLoading] = useState(true);
-  const [isError, setIsError] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const isSubmittingRef = useRef(false);
-
   const canUpdate = hasPermission("company-staffs:update");
+
+  const { data: staffDetail, isLoading: isDetailLoading } = useCompanyStaffDetailQuery(staffId, !authLoading);
+  const updateStaffMutation = useUpdateCompanyStaffMutation();
+
+  const { data: branchesQueryResult } = useCompanyBranchesQuery(
+    companyId ? { company_id: companyId } : undefined,
+    !authLoading && Boolean(companyId)
+  );
+
+  const branches = (branchesQueryResult?.data || []) as unknown as Record<string, unknown>[];
 
   const {
     register,
@@ -65,106 +68,61 @@ export default function EditStaffPage() {
   }, [setHeaderTitle]);
 
   useEffect(() => {
-    if (authLoading || !id) return;
-    let isMounted = true;
-    const fetchDetail = async () => {
-      try {
-        setIsDetailLoading(true);
-        setIsError(false);
+    if (staffDetail) {
+      const data = staffDetail as unknown as Record<string, unknown>;
+      const compObj = data.company as Record<string, unknown> | undefined;
+      const userObj = data.user as Record<string, unknown> | undefined;
+      const compIdToUse = (data.company_id as number) || (compObj?.id as number) || queryCompanyId || "";
 
-        const res = await companyService.getStaffById(id);
-        const resObj = res.data as Record<string, unknown>;
-        const data = (resObj?.data || resObj) as Record<string, unknown>;
+      setCompanyId(compIdToUse);
+      setCompanyName((compObj?.name as string) || "");
+      setValue("position", (data.position as string) || (userObj?.position as string) || "");
 
-        if (!isMounted) return;
+      setStaffName(
+        (data.full_name as string) ||
+          (data.name as string) ||
+          (userObj?.full_name as string) ||
+          (userObj?.name as string) ||
+          (data.username as string) ||
+          "-"
+      );
+      setStaffEmail((data.email as string) || (userObj?.email as string) || "-");
 
-        if (!data) {
-          throw new Error("Data staf tidak ditemukan.");
-        }
-
-        const compObj = data.company as Record<string, unknown> | undefined;
-        const userObj = data.user as Record<string, unknown> | undefined;
-        const compIdToUse = (data.company_id as number) || (compObj?.id as number) || queryCompanyId || "";
-
-        setCompanyId(compIdToUse);
-        setCompanyName((compObj?.name as string) || "");
-        setValue("position", (data.position as string) || (userObj?.position as string) || "");
-
-        setStaffName(
-          (data.full_name as string) ||
-            (data.name as string) ||
-            (userObj?.full_name as string) ||
-            (userObj?.name as string) ||
-            (data.username as string) ||
-            "-"
-        );
-        setStaffEmail((data.email as string) || (userObj?.email as string) || "-");
-
-        const existingBranches =
-          (data.company_branches as Record<string, unknown>[]) ||
-          (data.companyBranches as Record<string, unknown>[]) ||
-          [];
-        if (Array.isArray(existingBranches)) {
-          setSelectedBranchIds(existingBranches.map((b) => Number(b.id)));
-        }
-
-        if (compIdToUse) {
-          const branchRes = await companyService.getBranches({ company_id: compIdToUse });
-          const branchObj = branchRes.data as Record<string, unknown>;
-          const bList = Array.isArray(branchObj?.data)
-            ? branchObj.data
-            : Array.isArray(branchRes.data)
-            ? branchRes.data
-            : [];
-          if (isMounted) {
-            setBranches(bList as Record<string, unknown>[]);
-          }
-        }
-      } catch (err: unknown) {
-        console.error("Gagal mengambil detail staf:", err);
-        if (isMounted) setIsError(true);
-      } finally {
-        if (isMounted) setIsDetailLoading(false);
+      const existingBranches =
+        (data.company_branches as Record<string, unknown>[]) ||
+        (data.companyBranches as Record<string, unknown>[]) ||
+        [];
+      if (Array.isArray(existingBranches)) {
+        setSelectedBranchIds(existingBranches.map((b) => Number(b.id)));
       }
-    };
-
-    fetchDetail();
-    return () => {
-      isMounted = false;
-    };
-  }, [id, authLoading, queryCompanyId, setValue]);
+    }
+  }, [staffDetail, queryCompanyId, setValue]);
 
   const onSubmit = async (data: CompanyStaffInput) => {
-    if (isSubmittingRef.current || !id) return;
-    isSubmittingRef.current = true;
-    setIsSubmitting(true);
+    if (!staffId) return;
 
     try {
-      const updatePayload = {
+      const updatePayload: Record<string, unknown> = {
         position: data.position.trim(),
         company_branch_ids: selectedBranchIds,
       };
 
-      await companyService.updateStaff(id, updatePayload);
+      await updateStaffMutation.mutateAsync({
+        id: staffId,
+        payload: updatePayload,
+      });
 
-      toast.success("Data staf pembimbing berhasil diperbarui!");
       router.push(`/dashboard/company/staffs${companyId ? `?company_id=${companyId}` : ""}`);
     } catch (err: unknown) {
       console.error("Gagal memperbarui data staf:", err);
-      toast.error(getErrorMessage(err));
-      isSubmittingRef.current = false;
-      setIsSubmitting(false);
     }
   };
 
-  if (isError || (!isDetailLoading && !staffName)) {
+  if (isDetailLoading) {
     return (
-      <div className="p-8 text-center text-zinc-500">
-        <p className="font-semibold text-lg">Gagal Memuat Detail Staf</p>
-        <p className="text-sm mt-1">Data tidak ditemukan atau Anda tidak memiliki akses.</p>
-        <Button variant="solid" size="sm" onClick={() => router.push("/dashboard/company/staffs")} className="mt-4">
-          Kembali ke Daftar Staf
-        </Button>
+      <div className="flex flex-col items-center justify-center py-20 text-zinc-500 gap-2">
+        <RefreshCw size={24} className="animate-spin text-zinc-400" />
+        <span className="text-xs font-medium">Memuat data staf pembimbing...</span>
       </div>
     );
   }
@@ -200,103 +158,111 @@ export default function EditStaffPage() {
           icon={Users}
         />
 
-        <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
-          {isDetailLoading ? (
-            <div className="p-8 text-center text-zinc-500 text-sm">Memuat data staf...</div>
-          ) : (
-            <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-              <div className="p-4 rounded-xl border border-zinc-200 bg-zinc-50/60 flex flex-wrap gap-4 items-center justify-between">
-                <div>
-                  <p className="text-xs font-medium text-zinc-500 uppercase tracking-wider">Nama Staf & Email</p>
-                  <p className="text-sm font-bold text-zinc-900">{staffName}</p>
-                  <p className="text-xs text-zinc-600">{staffEmail}</p>
+        <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
+          <form
+            noValidate
+            onSubmit={handleSubmit(onSubmit, (formErrors) => {
+              const firstKey = Object.keys(formErrors)[0];
+              const firstErr = formErrors[firstKey as keyof typeof formErrors];
+              if (firstErr?.message) {
+                toast.error(String(firstErr.message));
+              } else {
+                toast.error("Mohon periksa kembali kelengkapan form.");
+              }
+            })}
+            className="space-y-6"
+          >
+            <div className="p-4 rounded-xl border border-border bg-bg flex flex-wrap gap-4 items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-text-muted uppercase tracking-wider">Nama Staf & Email</p>
+                <p className="text-sm font-bold text-navy">{staffName}</p>
+                <p className="text-xs text-text-muted">{staffEmail}</p>
+              </div>
+              {companyName && (
+                <div className="text-right">
+                  <p className="text-xs font-medium text-text-muted uppercase tracking-wider">Perusahaan Mitra</p>
+                  <p className="text-sm font-semibold text-navy flex items-center gap-1 justify-end">
+                    <Building2 size={14} className="text-text-muted" />
+                    {companyName}
+                  </p>
                 </div>
-                {companyName && (
-                  <div className="text-right">
-                    <p className="text-xs font-medium text-zinc-500 uppercase tracking-wider">Perusahaan Mitra</p>
-                    <p className="text-sm font-semibold text-zinc-800 flex items-center gap-1 justify-end">
-                      <Building2 size={14} className="text-zinc-500" />
-                      {companyName}
-                    </p>
+              )}
+            </div>
+
+            <div className="space-y-4 pt-2">
+              <h4 className="text-xs font-bold text-text-muted uppercase tracking-wider border-b border-border pb-2 flex items-center gap-2">
+                <UserCheck size={16} className="text-text-muted" />
+                Jabatan & Penugasan Cabang
+              </h4>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <Input
+                    label="Jabatan / Position *"
+                    type="text"
+                    {...register("position")}
+                    error={errors.position?.message}
+                    placeholder="cth. Pembimbing Lapangan / HRD Staff"
+                  />
+                </div>
+
+                {branches.length > 0 && (
+                  <div className="space-y-2 sm:col-span-2">
+                    <label className="text-sm font-bold text-navy">
+                      Penugasan Cabang (Opsional - Kosongkan jika berlaku di seluruh cabang)
+                    </label>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3.5 rounded-xl border border-border bg-bg">
+                      {branches.map((b) => {
+                        const bId = Number(b.id);
+                        const isChecked = selectedBranchIds.includes(bId);
+                        return (
+                          <label key={bId} className="flex items-center gap-2 text-xs font-medium text-navy cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setSelectedBranchIds([...selectedBranchIds, bId]);
+                                } else {
+                                  setSelectedBranchIds(selectedBranchIds.filter((idx) => idx !== bId));
+                                }
+                              }}
+                              className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+                            />
+                            <span>{(b.name as string) || `Cabang ${bId}`}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
               </div>
+            </div>
 
-              <div className="space-y-4 pt-2">
-                <h4 className="text-xs font-bold text-zinc-500 uppercase tracking-wider border-b border-zinc-100 pb-2 flex items-center gap-2">
-                  <UserCheck size={16} className="text-zinc-600" />
-                  Jabatan & Penugasan Cabang
-                </h4>
-
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="sm:col-span-2">
-                    <Input
-                      label="Jabatan / Position *"
-                      type="text"
-                      {...register("position")}
-                      error={errors.position?.message}
-                      placeholder="cth. Pembimbing Lapangan / HRD Staff"
-                    />
-                  </div>
-
-                  {branches.length > 0 && (
-                    <div className="space-y-2 sm:col-span-2">
-                      <label className="text-sm font-bold text-zinc-950">
-                        Penugasan Cabang (Opsional - Kosongkan jika berlaku di seluruh cabang)
-                      </label>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3.5 rounded-xl border border-zinc-200 bg-zinc-50/60">
-                        {branches.map((b) => {
-                          const bId = Number(b.id);
-                          const isChecked = selectedBranchIds.includes(bId);
-                          return (
-                            <label key={bId} className="flex items-center gap-2 text-xs font-medium text-zinc-700 cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={isChecked}
-                                onChange={(e) => {
-                                  if (e.target.checked) {
-                                    setSelectedBranchIds([...selectedBranchIds, bId]);
-                                  } else {
-                                    setSelectedBranchIds(selectedBranchIds.filter((idx) => idx !== bId));
-                                  }
-                                }}
-                                className="h-4 w-4 rounded border-zinc-300 text-primary focus:ring-primary"
-                              />
-                              <span>{(b.name as string) || `Cabang ${bId}`}</span>
-                            </label>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-6 border-t border-zinc-100">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => router.push(`/dashboard/company/staffs${companyId ? `?company_id=${companyId}` : ""}`)}
-                  disabled={isSubmitting}
-                  className="flex items-center gap-1.5 cursor-pointer"
-                >
-                  <X size={14} />
-                  Batal
-                </Button>
-                <Button
-                  type="submit"
-                  variant="solid"
-                  size="sm"
-                  disabled={isSubmitting}
-                  className="flex items-center gap-1.5 shadow-sm cursor-pointer"
-                >
-                  <Save size={14} />
-                  {isSubmitting ? "Menyimpan..." : "Simpan Perubahan"}
-                </Button>
-              </div>
-            </form>
-          )}
+            <div className="flex items-center justify-end gap-3 pt-6 border-t border-border">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => router.push(`/dashboard/company/staffs${companyId ? `?company_id=${companyId}` : ""}`)}
+                disabled={updateStaffMutation.isPending}
+                className="flex items-center gap-1.5 cursor-pointer"
+              >
+                <X size={14} />
+                Batal
+              </Button>
+              <Button
+                type="submit"
+                variant="solid"
+                size="sm"
+                isLoading={updateStaffMutation.isPending}
+                className="flex items-center gap-1.5 shadow-sm cursor-pointer"
+              >
+                <Save size={14} />
+                Simpan Perubahan
+              </Button>
+            </div>
+          </form>
         </div>
       </div>
     </PermissionGate>

@@ -1,41 +1,38 @@
 "use client";
 
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
 import PageHeader from "@/components/ui/PageHeader";
 import { Users, Plus, ShieldAlert, ArrowLeft } from "lucide-react";
 import Button from "@/components/ui/Button";
-import Input from "@/components/ui/Input";
+import SearchInput from "@/components/ui/SearchInput";
 import { TablePagination } from "@/components/ui/Table";
-import Modal from "@/components/ui/Modal";
+import AlertModal from "@/components/ui/AlertModal";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { companyService } from "@/services";
 import { StaffsTableComponent } from "./_components/StaffsTableComponent";
-import { usePagination } from "@/hooks/usePagination";
-import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { usePagination, useAlertModal } from "@/hooks";
+import { useDebounce } from "@/hooks/useDebounce";
+import { QueryParams, CompanySupervisor } from "@/types";
+import { useCompanyStaffsQuery } from "@/hooks/queries/useCompanyQueries";
+import { useDeleteCompanyStaffMutation } from "@/hooks/mutations/useCompanyMutations";
 
 export default function StaffListPage() {
-  const { user, hasPermission, hasRole, hasRoleType, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRoleType, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
 
-  const [staffs, setStaffs] = useState<Record<string, unknown>[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+  const debouncedSearch = useDebounce(searchTerm, 400);
 
-  // Delete modal state
-  const [deleteTargetId, setDeleteTargetId] = useState<number | string | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const isDeletingRef = useRef(false);
+  const { alertConfig, showAlert, closeAlert } = useAlertModal();
+  const [staffToDelete, setStaffToDelete] = useState<CompanySupervisor | number | string | null>(null);
 
   const isSchoolManagement = hasRoleType("school") || !!queryCompanyId;
-  // Resolution of company_id: Query string for School Management, omitted for Company Users
   const effectiveCompanyId = queryCompanyId ? String(queryCompanyId) : "";
 
   const {
@@ -46,7 +43,7 @@ export default function StaffListPage() {
     setPerPage,
     goToPage,
     setPaginationMeta,
-  } = usePagination();
+  } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
   const canRead = hasPermission("company-staffs:read");
   const canCreate = hasPermission("company-staffs:create");
@@ -59,74 +56,63 @@ export default function StaffListPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  // Debounce search input
+  // Reset page on search change
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(search);
-      goToPage(1);
-    }, 400);
-    return () => clearTimeout(timer);
-  }, [search, goToPage]);
+    goToPage(1);
+  }, [debouncedSearch, goToPage]);
 
-  // Fetch company supervisors from GET /api/v1/company/supervisors
-  const fetchStaffs = useCallback(async () => {
-    if (authLoading) return;
-    try {
-      setIsLoading(true);
-      const params: Record<string, unknown> = {
-        page: currentPage,
-        per_page: perPage,
-      };
+  // Query parameters for staff list
+  const staffParams = useMemo(() => {
+    const p: QueryParams = {
+      page: currentPage,
+      per_page: perPage,
+    };
+    if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
+    if (effectiveCompanyId) p.company_id = effectiveCompanyId;
+    return p;
+  }, [currentPage, perPage, debouncedSearch, effectiveCompanyId]);
 
-      if (debouncedSearch.trim()) {
-        params.search = debouncedSearch.trim();
-      }
+  const { data: staffsQueryResult, isLoading } = useCompanyStaffsQuery(
+    staffParams,
+    !authLoading && (!isSchoolManagement || Boolean(effectiveCompanyId))
+  );
 
-      if (effectiveCompanyId) {
-        params.company_id = effectiveCompanyId;
-      }
+  const deleteStaffMutation = useDeleteCompanyStaffMutation();
 
-      const res = await companyService.getStaffs(params);
-      const resObj = res.data as Record<string, unknown>;
-      const items = Array.isArray(resObj?.data) ? resObj.data : (Array.isArray(res.data) ? res.data : []);
-      setStaffs(items as Record<string, unknown>[]);
+  const staffs = (staffsQueryResult?.data || []) as unknown as Record<string, unknown>[];
 
-      if (resObj?.meta) {
-        setPaginationMeta(resObj.meta as Parameters<typeof setPaginationMeta>[0]);
-      }
-    } catch (err) {
-      console.error("Gagal mengambil data staf pembimbing:", err);
-      toast.error(getErrorMessage(err));
-    } finally {
-      setIsLoading(false);
+  useEffect(() => {
+    if (staffsQueryResult?.meta) {
+      setPaginationMeta(staffsQueryResult.meta);
     }
-  }, [authLoading, currentPage, perPage, debouncedSearch, effectiveCompanyId, setPaginationMeta]);
+  }, [staffsQueryResult, setPaginationMeta]);
 
-  useEffect(() => {
-    fetchStaffs();
-  }, [fetchStaffs]);
+  // Delete handler
+  const handleDeleteRequest = (staff: CompanySupervisor | number | string) => {
+    setStaffToDelete(staff);
+    showAlert({
+      title: "Konfirmasi Hapus Staf",
+      message: "Apakah Anda yakin ingin menghapus data staf pembimbing perusahaan ini? Tindakan ini tidak dapat dibatalkan.",
+      variant: "danger",
+      confirmText: "Hapus Staf",
+      showCancel: true,
+    });
+  };
 
-  // Delete handler calling DELETE /api/v1/company/supervisors/{id}
   const handleDeleteConfirm = async () => {
-    if (!deleteTargetId || isDeletingRef.current) return;
-    isDeletingRef.current = true;
-    setIsDeleting(true);
-
+    if (!staffToDelete) return;
+    const idToDel = typeof staffToDelete === "object" ? staffToDelete.id : staffToDelete;
     try {
-      await companyService.deleteStaff(deleteTargetId);
-      toast.success("Staf pembimbing perusahaan berhasil dihapus!");
-      setDeleteTargetId(null);
-      fetchStaffs();
+      await deleteStaffMutation.mutateAsync(idToDel);
     } catch (err: unknown) {
       console.error("Gagal menghapus staf:", err);
-      toast.error(getErrorMessage(err));
     } finally {
-      isDeletingRef.current = false;
-      setIsDeleting(false);
+      closeAlert();
+      setStaffToDelete(null);
     }
   };
 
-  if (isSchoolManagement && !effectiveCompanyId) {
+  if (isSchoolManagement && !effectiveCompanyId && !authLoading) {
     return (
       <PermissionGate canAccess={canRead} redirectTo="/dashboard">
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
@@ -168,6 +154,19 @@ export default function StaffListPage() {
           </div>
         )}
 
+        <AlertModal
+          isOpen={alertConfig.isOpen}
+          onClose={closeAlert}
+          title={alertConfig.title}
+          message={alertConfig.message}
+          type="error"
+          showCancel={alertConfig.showCancel}
+          confirmText={alertConfig.confirmText}
+          cancelText={alertConfig.cancelText}
+          onConfirm={handleDeleteConfirm}
+          isLoading={deleteStaffMutation.isPending}
+        />
+
         <PageHeader
           title="Staf Pembimbing"
           subtitle="Kelola data akun dan penugasan staf pembimbing perusahaan mitra."
@@ -193,26 +192,25 @@ export default function StaffListPage() {
         />
 
         {/* Search Input */}
-        <div className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
-          <Input
-            type="text"
+        <div className="rounded-lg border border-border bg-white p-4 shadow-sm">
+          <SearchInput
             placeholder="Cari nama, email, atau jabatan staf pembimbing..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            value={searchTerm}
+            onChange={setSearchTerm}
           />
         </div>
 
         {/* Table Section */}
-        <div className="rounded-lg border border-zinc-200 bg-white shadow-sm overflow-hidden">
+        <div className="rounded-lg border border-border bg-white shadow-sm overflow-hidden">
           {isLoading ? (
-            <div className="p-8 text-center text-zinc-500 text-sm">
+            <div className="p-8 text-center text-text-muted text-sm">
               Memuat daftar staf pembimbing...
             </div>
           ) : staffs.length === 0 ? (
-            <div className="p-12 text-center text-zinc-500">
+            <div className="p-12 text-center text-text-muted">
               <Users className="mx-auto h-12 w-12 text-zinc-300 mb-3" />
-              <p className="font-semibold text-base text-zinc-900">Belum Ada Staf Pembimbing</p>
-              <p className="text-sm text-zinc-500 mt-1">
+              <p className="font-semibold text-base text-navy">Belum Ada Staf Pembimbing</p>
+              <p className="text-sm text-text-muted mt-1">
                 {effectiveCompanyId
                   ? "Tidak ada data staf pembimbing terdaftar untuk perusahaan ini."
                   : "Belum ada data staf pembimbing perusahaan dalam sistem."}
@@ -229,7 +227,7 @@ export default function StaffListPage() {
                   const rec = staff as Record<string, unknown>;
                   router.push(`/dashboard/company/staffs/${rec.id}/edit${effectiveCompanyId ? `?company_id=${effectiveCompanyId}` : ""}`);
                 }}
-                onDelete={(id) => setDeleteTargetId(id)}
+                onDelete={(id) => handleDeleteRequest(id)}
               />
 
               {staffs.length > 0 && (
@@ -241,44 +239,12 @@ export default function StaffListPage() {
                   dataCount={staffs.length}
                   onPageChange={goToPage}
                   onPerPageChange={setPerPage}
+                  isLoading={isLoading}
                 />
               )}
             </>
           )}
         </div>
-
-        {/* Delete Confirmation Modal */}
-        <Modal
-          isOpen={deleteTargetId !== null}
-          onClose={() => setDeleteTargetId(null)}
-          title="Konfirmasi Hapus Staf"
-        >
-          <div className="space-y-4">
-            <p className="text-sm text-zinc-600">
-              Apakah Anda yakin ingin menghapus data staf pembimbing perusahaan ini? Tindakan ini tidak dapat dibatalkan.
-            </p>
-            <div className="flex justify-end gap-3 pt-4 border-t border-zinc-100">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setDeleteTargetId(null)}
-                disabled={isDeleting}
-              >
-                Batal
-              </Button>
-              <Button
-                type="button"
-                variant="danger"
-                size="sm"
-                onClick={handleDeleteConfirm}
-                disabled={isDeleting}
-              >
-                {isDeleting ? "Menghapus..." : "Hapus Staf"}
-              </Button>
-            </div>
-          </div>
-        </Modal>
       </div>
     </PermissionGate>
   );

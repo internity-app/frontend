@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useRef, useCallback } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -17,6 +17,7 @@ import { userService, companyService } from "@/services";
 import { toast } from "@/lib/toast";
 import { Company, Role } from "@/types";
 import { Users, Save, X, Building2, UserPlus, Link, UserCheck } from "lucide-react";
+import { useCreateCompanyStaffMutation } from "@/hooks/mutations/useCompanyMutations";
 
 export default function CreateCompanyStaffPage() {
   const { user, hasPermission, hasRole, isLoading: authLoading } = useAuth();
@@ -25,8 +26,11 @@ export default function CreateCompanyStaffPage() {
   const searchParams = useSearchParams();
 
   const queryCompanyId = searchParams.get("company_id");
-  const isSchoolManagement = hasRole("Super Admin") || user?.profile?.type === "Personel Sekolah";
-  const userProfileCompId = user?.profile?.company_id ? String(user.profile.company_id) : null;
+  const userRec = user as unknown as Record<string, unknown> | null;
+  const isSchoolManagement = hasRole("Super Admin") || (userRec?.profile as Record<string, unknown>)?.type === "Personel Sekolah";
+  const userProfileCompId = userRec?.company_id || (userRec?.profile as Record<string, unknown>)?.company_id
+    ? String(userRec?.company_id || (userRec?.profile as Record<string, unknown>)?.company_id)
+    : null;
 
   const [selectedCompanyId, setSelectedCompanyId] = useState<string>(
     queryCompanyId || userProfileCompId || ""
@@ -44,10 +48,8 @@ export default function CreateCompanyStaffPage() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const isSubmittingRef = useRef(false);
-
   const canCreate = hasPermission("company-staffs:create");
+  const createStaffMutation = useCreateCompanyStaffMutation();
 
   const {
     register,
@@ -119,7 +121,7 @@ export default function CreateCompanyStaffPage() {
   }, [selectedCompanyId]);
 
   const fetchCompanyOptions = useCallback(async (query: string) => {
-    const res = await companyService.getCompanies({ search: query, per_page: 10 });
+    const res = await companyService.getSchoolCompanies({ search: query, per_page: 10 });
     const list = res.data?.data || [];
     return list.map((c: Company) => ({
       value: String(c.id),
@@ -148,15 +150,10 @@ export default function CreateCompanyStaffPage() {
   };
 
   const onSubmit = async (data: CompanyStaffInput) => {
-    if (isSubmittingRef.current) return;
-
     if (!selectedCompanyId) {
       toast.error("Perusahaan mitra wajib dipilih.");
       return;
     }
-
-    isSubmittingRef.current = true;
-    setIsSubmitting(true);
 
     let finalUserId: number | null = null;
 
@@ -164,32 +161,22 @@ export default function CreateCompanyStaffPage() {
       if (formMode === "create_new") {
         if (!fullName.trim()) {
           toast.error("Nama lengkap wajib diisi.");
-          isSubmittingRef.current = false;
-          setIsSubmitting(false);
           return;
         }
         if (!username.trim()) {
           toast.error("Username wajib diisi.");
-          isSubmittingRef.current = false;
-          setIsSubmitting(false);
           return;
         }
         if (!email.trim()) {
           toast.error("Alamat email wajib diisi.");
-          isSubmittingRef.current = false;
-          setIsSubmitting(false);
           return;
         }
         if (!password) {
           toast.error("Password wajib diisi.");
-          isSubmittingRef.current = false;
-          setIsSubmitting(false);
           return;
         }
         if (!pembimbingRoleId) {
           toast.error("Role Pembimbing Perusahaan belum terkonfigurasi di sistem.");
-          isSubmittingRef.current = false;
-          setIsSubmitting(false);
           return;
         }
 
@@ -210,8 +197,6 @@ export default function CreateCompanyStaffPage() {
       } else {
         if (!data.user_id) {
           toast.error("Silakan pilih akun pengguna terlebih dahulu.");
-          isSubmittingRef.current = false;
-          setIsSubmitting(false);
           return;
         }
         finalUserId = Number(data.user_id);
@@ -224,20 +209,12 @@ export default function CreateCompanyStaffPage() {
         branch_ids: selectedBranchIds.length > 0 ? selectedBranchIds : undefined,
       };
 
-      await companyService.createStaff(staffPayload);
+      await createStaffMutation.mutateAsync(staffPayload);
 
       sessionStorage.setItem("alert_message_success", "Staf pembimbing perusahaan berhasil ditambahkan.");
       router.push(`/dashboard/company/staffs${selectedCompanyId ? `?company_id=${selectedCompanyId}` : ""}`);
     } catch (err: unknown) {
-      isSubmittingRef.current = false;
-      setIsSubmitting(false);
       console.error("Gagal menambahkan staf pembimbing:", err);
-      const axiosErr = err as { response?: { data?: { message?: string; errors?: Record<string, string[]> } } };
-      const valErrors = axiosErr.response?.data?.errors;
-      const errMsg = valErrors
-        ? Object.values(valErrors).flat().join("\n")
-        : axiosErr.response?.data?.message || "Terjadi kesalahan saat menambahkan staf pembimbing.";
-      toast.error(errMsg);
     }
   };
 
@@ -246,9 +223,9 @@ export default function CreateCompanyStaffPage() {
       <PermissionGate canAccess={canCreate} redirectTo="/dashboard/company/staffs">
         <div className="flex h-[50vh] items-center justify-center p-6 text-center">
           <div className="max-w-md space-y-3">
-            <Building2 size={40} className="mx-auto text-zinc-400" />
-            <h3 className="text-lg font-bold text-zinc-900">Perusahaan Belum Terhubung</h3>
-            <p className="text-sm text-zinc-500">
+            <Building2 size={40} className="mx-auto text-text-muted" />
+            <h3 className="text-lg font-bold text-navy">Perusahaan Belum Terhubung</h3>
+            <p className="text-sm text-text-muted">
               Akun Anda belum ditautkan ke perusahaan mitra manapun. Silakan hubungi Administrator Sekolah.
             </p>
             <div className="pt-2">
@@ -272,12 +249,12 @@ export default function CreateCompanyStaffPage() {
           icon={Users}
         />
 
-        <div className="flex rounded-lg border border-zinc-200 bg-zinc-100 p-1 max-w-lg">
+        <div className="flex rounded-lg border border-border bg-bg p-1 max-w-lg">
           <button
             type="button"
             onClick={() => setFormMode("create_new")}
             className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 text-xs font-bold rounded-md transition-all cursor-pointer ${
-              formMode === "create_new" ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500 hover:text-zinc-900"
+              formMode === "create_new" ? "bg-white text-navy shadow-xs" : "text-text-muted hover:text-navy"
             }`}
           >
             <UserPlus size={15} className={formMode === "create_new" ? "text-primary" : ""} />
@@ -287,7 +264,7 @@ export default function CreateCompanyStaffPage() {
             type="button"
             onClick={() => setFormMode("link_existing")}
             className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 text-xs font-bold rounded-md transition-all cursor-pointer ${
-              formMode === "link_existing" ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500 hover:text-zinc-900"
+              formMode === "link_existing" ? "bg-white text-navy shadow-xs" : "text-text-muted hover:text-navy"
             }`}
           >
             <Link size={15} className={formMode === "link_existing" ? "text-primary" : ""} />
@@ -295,11 +272,23 @@ export default function CreateCompanyStaffPage() {
           </button>
         </div>
 
-        <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
-          <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
+          <form
+            noValidate
+            onSubmit={handleSubmit(onSubmit, (formErrors) => {
+              const firstKey = Object.keys(formErrors)[0];
+              const firstErr = formErrors[firstKey as keyof typeof formErrors];
+              if (firstErr?.message) {
+                toast.error(String(firstErr.message));
+              } else {
+                toast.error("Mohon periksa kembali kelengkapan form.");
+              }
+            })}
+            className="space-y-6"
+          >
             <div className="space-y-3">
-              <h4 className="text-xs font-bold text-zinc-500 uppercase tracking-wider flex items-center gap-2">
-                <Building2 size={16} className="text-zinc-600" />
+              <h4 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
+                <Building2 size={16} className="text-text-muted" />
                 Instansi Perusahaan Mitra
               </h4>
 
@@ -316,10 +305,10 @@ export default function CreateCompanyStaffPage() {
                   fetchOptions={fetchCompanyOptions}
                 />
               ) : (
-                <div className="p-3.5 rounded-xl border border-zinc-200 bg-zinc-50 flex items-center justify-between">
+                <div className="p-3.5 rounded-xl border border-border bg-bg flex items-center justify-between">
                   <div>
-                    <span className="text-xs text-zinc-500 font-medium">Perusahaan Mitra:</span>
-                    <p className="text-sm font-bold text-zinc-900 flex items-center gap-2 mt-0.5">
+                    <span className="text-xs text-text-muted font-medium">Perusahaan Mitra:</span>
+                    <p className="text-sm font-bold text-navy flex items-center gap-2 mt-0.5">
                       <Building2 size={16} className="text-primary" />
                       {companyName || `Perusahaan ID #${selectedCompanyId}`}
                     </p>
@@ -329,13 +318,13 @@ export default function CreateCompanyStaffPage() {
             </div>
 
             {formMode === "create_new" ? (
-              <div className="space-y-4 pt-4 border-t border-zinc-100">
-                <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
-                  <h4 className="text-xs font-bold text-zinc-500 uppercase tracking-wider flex items-center gap-2">
+              <div className="space-y-4 pt-4 border-t border-border">
+                <div className="flex items-center justify-between border-b border-border pb-2">
+                  <h4 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
                     <UserPlus size={16} className="text-primary" />
                     Informasi Akun Pengguna Baru
                   </h4>
-                  <span className="text-xs font-semibold text-zinc-500 bg-zinc-100 px-2 py-0.5 rounded">
+                  <span className="text-xs font-semibold text-text-muted bg-bg px-2 py-0.5 rounded">
                     Akun &amp; Profil Terbuat Sekaligus
                   </span>
                 </div>
@@ -393,8 +382,8 @@ export default function CreateCompanyStaffPage() {
                 </div>
               </div>
             ) : (
-              <div className="space-y-4 pt-4 border-t border-zinc-100">
-                <h4 className="text-xs font-bold text-zinc-500 uppercase tracking-wider border-b border-zinc-100 pb-2 flex items-center gap-2">
+              <div className="space-y-4 pt-4 border-t border-border">
+                <h4 className="text-xs font-bold text-text-muted uppercase tracking-wider border-b border-border pb-2 flex items-center gap-2">
                   <Link size={16} className="text-primary" />
                   Pilih Akun User Ber-Role Perusahaan Yang Belum Ditautkan
                 </h4>
@@ -409,10 +398,10 @@ export default function CreateCompanyStaffPage() {
               </div>
             )}
 
-            <div className="space-y-4 pt-4 border-t border-zinc-100">
-              <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
-                <h4 className="text-xs font-bold text-zinc-500 uppercase tracking-wider flex items-center gap-2">
-                  <UserCheck size={16} className="text-zinc-600" />
+            <div className="space-y-4 pt-4 border-t border-border">
+              <div className="flex items-center justify-between border-b border-border pb-2">
+                <h4 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
+                  <UserCheck size={16} className="text-text-muted" />
                   Jabatan &amp; Penugasan Cabang Lapangan
                 </h4>
                 <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
@@ -433,10 +422,10 @@ export default function CreateCompanyStaffPage() {
 
                 {branches.length > 0 && (
                   <div className="space-y-2 md:col-span-2">
-                    <label className="text-sm font-bold text-zinc-950">
+                    <label className="text-sm font-bold text-navy">
                       Penugasan Cabang Perusahaan (Opsional - Kosongkan jika berlaku di seluruh cabang)
                     </label>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3.5 rounded-xl border border-zinc-200 bg-zinc-50/60">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3.5 rounded-xl border border-border bg-bg">
                       {branches.map((b) => {
                         const bId = Number(b.id);
                         const isChecked = selectedBranchIds.includes(bId);
@@ -447,7 +436,7 @@ export default function CreateCompanyStaffPage() {
                             className={`flex items-center gap-2.5 p-2.5 rounded-lg border text-xs font-semibold cursor-pointer transition ${
                               isChecked
                                 ? "border-primary bg-primary/5 text-primary"
-                                : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300"
+                                : "border-border bg-white text-navy hover:border-zinc-300"
                             }`}
                           >
                             <input
@@ -466,13 +455,13 @@ export default function CreateCompanyStaffPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-6 border-t border-zinc-100">
+            <div className="flex items-center justify-end gap-3 pt-6 border-t border-border">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={() => router.push(`/dashboard/company/staffs${selectedCompanyId ? `?company_id=${selectedCompanyId}` : ""}`)}
-                disabled={isSubmitting}
+                disabled={createStaffMutation.isPending}
                 className="flex items-center gap-1.5"
               >
                 <X size={14} />
@@ -482,11 +471,11 @@ export default function CreateCompanyStaffPage() {
                 type="submit"
                 variant="solid"
                 size="sm"
-                disabled={isSubmitting}
-                className="flex items-center gap-1.5 shadow-sm"
+                isLoading={createStaffMutation.isPending}
+                className="flex items-center gap-1.5 shadow-sm cursor-pointer"
               >
                 <Save size={14} />
-                {isSubmitting ? "Menyimpan..." : "Simpan Staf Pembimbing"}
+                Simpan Staf Pembimbing
               </Button>
             </div>
           </form>

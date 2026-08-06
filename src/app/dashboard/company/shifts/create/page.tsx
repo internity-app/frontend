@@ -1,13 +1,12 @@
 "use client";
 
-import React, { useRef, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyShiftSchema, CompanyShiftInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { companyService } from "@/services";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
@@ -15,8 +14,9 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Save, Clock, ShieldAlert } from "lucide-react";
 import { CompanyBranch } from "@/types";
 import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { useCompanyBranchesQuery } from "@/hooks/queries/useCompanyQueries";
+import { useCreateCompanyShiftMutation } from "@/hooks/mutations/useCompanyMutations";
 
 export default function CreateShiftPage() {
   const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
@@ -26,10 +26,16 @@ export default function CreateShiftPage() {
   const queryCompanyId = searchParams.get("company_id");
   const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
 
+  const userRec = user as unknown as Record<string, unknown> | null;
   const companyId =
     isSchoolManagement && queryCompanyId
       ? Number(queryCompanyId)
-      : (user?.profile?.company_id as number | undefined);
+      : Number(
+          userRec?.company_id ||
+            (userRec?.profile as Record<string, unknown>)?.company_id ||
+            (userRec?.company_supervisor as Record<string, unknown>)?.company_id ||
+            (userRec?.companySupervisor as Record<string, unknown>)?.company_id
+        ) || undefined;
 
   const [checkInStart, setCheckInStart] = useState("07:00");
   const [checkInEnd, setCheckInEnd] = useState("09:00");
@@ -47,11 +53,15 @@ export default function CreateShiftPage() {
     is_sunday: false,
   });
 
-  const [branches, setBranches] = useState<CompanyBranch[]>([]);
-  const isSavingRef = useRef(false);
-  const [isSaving, setIsSaving] = useState(false);
-
   const canCreate = hasPermission("work-schedules:create");
+  const createShiftMutation = useCreateCompanyShiftMutation();
+
+  const { data: branchesQueryResult } = useCompanyBranchesQuery(
+    companyId ? { company_id: companyId } : undefined,
+    !authLoading && Boolean(companyId)
+  );
+
+  const branches = branchesQueryResult?.data || [];
 
   const {
     register,
@@ -76,37 +86,16 @@ export default function CreateShiftPage() {
   }, [setHeaderTitle]);
 
   useEffect(() => {
-    if (authLoading || !companyId) return;
-    let isMounted = true;
-
-    const fetchBranches = async () => {
-      try {
-        const res = await companyService.getBranches({ company_id: companyId });
-        const list = res.data?.data || [];
-        if (isMounted) {
-          setBranches(list);
-          if (list.length > 0) {
-            setValue("branch_id", String(list[0].id));
-          }
-        }
-      } catch (err) {
-        console.error(err);
-      }
-    };
-
-    fetchBranches();
-    return () => {
-      isMounted = false;
-    };
-  }, [companyId, authLoading, setValue]);
+    if (branches.length > 0 && !watch("branch_id")) {
+      setValue("branch_id", String(branches[0].id));
+    }
+  }, [branches, setValue, watch]);
 
   const handleDayChange = (dayKey: string, checked: boolean) => {
     setDays((prev) => ({ ...prev, [dayKey]: checked }));
   };
 
   const onSubmit = async (data: CompanyShiftInput) => {
-    if (isSavingRef.current) return;
-
     if (checkInStart >= checkInEnd) {
       toast.error("Jam mulai check-in harus sebelum jam selesai check-in.");
       return;
@@ -116,11 +105,8 @@ export default function CreateShiftPage() {
       return;
     }
 
-    isSavingRef.current = true;
-    setIsSaving(true);
-
     try {
-      const payload = {
+      const payload: Record<string, unknown> = {
         company_branch_id: Number(data.branch_id),
         name: data.name.trim(),
         check_in_start: checkInStart,
@@ -132,28 +118,17 @@ export default function CreateShiftPage() {
         ...days,
       };
 
-      const res = await companyService.createShift(payload);
-      const newShift = res.data?.data || res.data;
+      const newShift = await createShiftMutation.mutateAsync(payload);
+      const shiftData = (newShift?.data || newShift) as Record<string, unknown>;
 
-      sessionStorage.setItem("alert_message_success", `Pola shift kerja '${newShift.name || data.name}' berhasil ditambahkan.`);
+      sessionStorage.setItem("alert_message_success", `Pola shift kerja '${shiftData.name || data.name}' berhasil ditambahkan.`);
       router.push(isSchoolManagement ? `/dashboard/company/shifts?company_id=${companyId}` : "/dashboard/company/shifts");
     } catch (err: unknown) {
-      console.error(err);
-      toast.error(getErrorMessage(err));
-      isSavingRef.current = false;
-      setIsSaving(false);
+      console.error("Gagal mendaftarkan shift:", err);
     }
   };
 
-  if (authLoading) {
-    return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-      </div>
-    );
-  }
-
-  if (isSchoolManagement && !companyId) {
+  if (isSchoolManagement && !companyId && !authLoading) {
     return (
       <PermissionGate canAccess={canCreate} redirectTo="/dashboard/company/shifts">
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
@@ -184,8 +159,20 @@ export default function CreateShiftPage() {
           icon={Clock}
         />
 
-        <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm w-full">
-          <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <div className="rounded-lg border border-border bg-white p-6 shadow-sm w-full">
+          <form
+            noValidate
+            onSubmit={handleSubmit(onSubmit, (formErrors) => {
+              const firstKey = Object.keys(formErrors)[0];
+              const firstErr = formErrors[firstKey as keyof typeof formErrors];
+              if (firstErr?.message) {
+                toast.error(String(firstErr.message));
+              } else {
+                toast.error("Mohon periksa kembali kelengkapan form.");
+              }
+            })}
+            className="space-y-6"
+          >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5 w-full">
                 <Select
@@ -255,15 +242,15 @@ export default function CreateShiftPage() {
                   type="checkbox"
                   checked={watch("is_active")}
                   onChange={(e) => setValue("is_active", e.target.checked)}
-                  className="h-4 w-4 rounded border-zinc-300 text-primary focus:ring-primary cursor-pointer"
+                  className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
                 />
-                <label htmlFor="isActive" className="text-sm font-semibold uppercase tracking-wider text-zinc-600 cursor-pointer">
+                <label htmlFor="isActive" className="text-sm font-semibold uppercase tracking-wider text-text-muted cursor-pointer">
                   Aktifkan Pola Shift Ini
                 </label>
               </div>
 
-              <div className="sm:col-span-2 border-t border-zinc-200 pt-5 space-y-3">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+              <div className="sm:col-span-2 border-t border-border pt-5 space-y-3">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted">
                   Pilih Hari Kerja Aktif
                 </label>
 
@@ -277,34 +264,34 @@ export default function CreateShiftPage() {
                     { label: "Sabtu", key: "is_saturday" },
                     { label: "Minggu", key: "is_sunday" },
                   ].map((item) => (
-                    <label key={item.key} className="flex items-center gap-2.5 p-2 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 transition cursor-pointer select-none">
+                    <label key={item.key} className="flex items-center gap-2.5 p-2 rounded-lg border border-border bg-bg hover:bg-zinc-100 transition cursor-pointer select-none">
                       <input
                         type="checkbox"
                         checked={days[item.key as keyof typeof days]}
                         onChange={(e) => handleDayChange(item.key, e.target.checked)}
-                        className="h-4 w-4 rounded border-zinc-300 text-primary focus:ring-primary cursor-pointer"
+                        className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
                       />
-                      <span className="text-sm text-zinc-800 font-medium">{item.label}</span>
+                      <span className="text-sm text-navy font-medium">{item.label}</span>
                     </label>
                   ))}
                 </div>
               </div>
             </div>
 
-            <div className="border-t border-zinc-200 pt-4 flex justify-end gap-2">
+            <div className="border-t border-border pt-4 flex justify-end gap-2">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => router.push(isSchoolManagement ? `/dashboard/company/shifts?company_id=${companyId}` : "/dashboard/company/shifts")}
+                disabled={createShiftMutation.isPending}
               >
                 Batal
               </Button>
               <Button
                 type="submit"
                 variant="solid"
-                className="bg-primary hover:bg-primary-hover text-white flex items-center gap-1.5 cursor-pointer"
-                disabled={isSaving}
-                isLoading={isSaving}
+                className="flex items-center gap-1.5 cursor-pointer"
+                isLoading={createShiftMutation.isPending}
               >
                 <Save size={14} />
                 Daftarkan Shift Kerja

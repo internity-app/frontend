@@ -63,7 +63,7 @@ export function AssessmentTemplatesTableComponent({
                 </div>
               </TableCell>
               <TableCell className="text-xs text-zinc-600">
-                <span className="font-semibold text-zinc-800">{((tpl.company as Record<string, unknown>)?.name as string) || "Umum"}</span>
+                <span className="font-semibold text-zinc-800">{(tpl.company as { name?: string })?.name || "Umum"}</span>
               </TableCell>
               <TableCell className="text-xs text-zinc-700 font-medium">
                 {tpl.items?.length || 0} Kriteria Aspek

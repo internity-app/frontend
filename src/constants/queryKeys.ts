@@ -58,7 +58,9 @@ export const queryKeys = {
   schoolTemplates: (params?: Record<string, unknown>) => ["school-templates", params] as const,
   schoolTemplateDetail: (id: number | string) => ["school-templates", id] as const,
   companyTemplates: (params?: Record<string, unknown>) => ["company-templates", params] as const,
+  companyTemplateDetail: (id: number | string) => ["company-templates", id] as const,
   companyQuestionnaires: (params?: Record<string, unknown>) => ["company-questionnaires", params] as const,
+  companyQuestionnaireDetail: (id: number | string) => ["company-questionnaires", id] as const,
   feedbacks: (params?: Record<string, unknown>) => ["feedbacks", params] as const,
 
   // Validations & Assessments

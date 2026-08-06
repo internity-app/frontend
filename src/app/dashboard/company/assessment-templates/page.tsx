@@ -1,158 +1,108 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { useState, useEffect, useMemo, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { assessmentService, companyService } from "@/services";
+import { companyService } from "@/services";
 
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
-
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 import { TablePagination } from "@/components/ui/Table";
 import AlertModal from "@/components/ui/AlertModal";
-import { toast } from "@/lib/toast";
-
 import { Plus, Layers, Building2, Briefcase } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { AssessmentTemplatesTableComponent } from "./_components/AssessmentTemplatesTableComponent";
-import { AssessmentTemplate, Company, PaginatedMeta } from "@/types";
+import { AssessmentTemplate, Company } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
-import { usePagination } from "@/hooks";
+import { usePagination, useDebounce, useAlertModal } from "@/hooks";
+import { useCompanyTemplatesQuery } from "@/hooks/queries/useCompanyAssessmentTemplateQueries";
+import { useDeleteCompanyTemplateMutation } from "@/hooks/mutations/useCompanyAssessmentTemplateMutations";
 
 export default function CompanyAssessmentTemplatesPage() {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const { isLoading: authLoading, hasPermission, hasRole } = useAuth();
+  const { hasPermission } = useAuth();
   const router = useRouter();
   const { setHeaderTitle } = useLayout();
+  const { alertConfig, showAlert, closeAlert } = useAlertModal();
+  const [templateToDelete, setTemplateToDelete] = useState<AssessmentTemplate | null>(null);
 
   useEffect(() => {
     setHeaderTitle("Template Penilaian Industri");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  // Filters & State using custom usePagination hook
-  const { currentPage: page, perPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination();
-  const [search, setSearch] = useState("");
-  const [selectedCompanyId, setSelectedCompanyId] = useState<string>("");
-  const [selectedCompanyLabel, setSelectedCompanyLabel] = useState<string>("");
-
-  const [alertConfig, setAlertConfig] = useState<{
-    isOpen: boolean;
-    title: string;
-    message: string;
-    type: "success" | "error" | "warning" | "info";
-    onConfirm?: () => void;
-  }>({
-    isOpen: false,
-    title: "",
-    message: "",
-    type: "info"
-  });
-
-  const showAlert = (title: string, message: string, type: "success" | "error" | "warning" | "info", onConfirm?: () => void) => {
-    setAlertConfig({ isOpen: true, title, message, type, onConfirm });
-  };
-
-  const closeAlert = () => {
-    setAlertConfig(prev => ({ ...prev, isOpen: false }));
-  };
-
   const canRead = hasPermission("company-assessment-templates:read");
   const canCreate = hasPermission("company-assessment-templates:create");
   const canUpdate = hasPermission("company-assessment-templates:update");
   const canDelete = hasPermission("company-assessment-templates:delete");
 
-  const [templatesRes, setTemplatesRes] = useState<{ data: AssessmentTemplate[]; pagination: PaginatedMeta }>({
-    data: [],
-    pagination: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE }
-  });
-  const [isLoading, setIsLoading] = useState(true);
+  // Filters & State using custom usePagination hook
+  const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 400);
+  const [selectedCompanyId, setSelectedCompanyId] = useState<string>("");
+  const [selectedCompanyLabel, setSelectedCompanyLabel] = useState<string>("");
+
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch, selectedCompanyId, setPage]);
+
+  const queryParams = useMemo(() => {
+    const p: Record<string, unknown> = { page, per_page: perPage };
+    if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
+    if (selectedCompanyId) p.company_id = selectedCompanyId;
+    return p;
+  }, [page, perPage, debouncedSearch, selectedCompanyId]);
+
+  const { data: templatesQueryResult, isLoading } = useCompanyTemplatesQuery(queryParams, canRead);
+  const deleteCompanyTemplateMutation = useDeleteCompanyTemplateMutation();
+
+  const templatesList: AssessmentTemplate[] = templatesQueryResult?.data || [];
+
+  useEffect(() => {
+    if (templatesQueryResult?.meta) {
+      setPaginationMeta(templatesQueryResult.meta);
+    }
+  }, [templatesQueryResult, setPaginationMeta]);
 
   const fetchCompanyOptions = useCallback(async (query: string) => {
     const res = await companyService.getCompanies({ search: query, per_page: 10 });
     const list = res.data?.data || [];
     return list.map((c: Company) => ({
       value: String(c.id),
-      label: c.name
+      label: c.name,
     }));
   }, []);
 
-  const fetchTemplates = async () => {
-    if (authLoading) return;
-    try {
-      setIsLoading(true);
+  const totalTemplatesCount = total || templatesList.length;
+  const avgAspectsCount = templatesList.length > 0
+    ? Math.round(templatesList.reduce((acc: number, t: AssessmentTemplate) => acc + (t.items?.length || 0), 0) / templatesList.length)
+    : 4;
 
-      const params: Record<string, unknown> = { page, per_page: perPage };
-      if (search.trim()) params.search = search.trim();
-      if (selectedCompanyId) params.company_id = selectedCompanyId;
-
-      const res = await assessmentService.getCompanyTemplates(params);
-      const resData = res.data as unknown as Record<string, unknown>;
-      const rawMeta = (resData?.meta || resData?.pagination || {}) as Record<string, unknown>;
-      const fetchedData = (resData?.data || res.data || []) as AssessmentTemplate[];
-
-      setTemplatesRes({
-        data: fetchedData,
-        pagination: {
-          current_page: Number(rawMeta.current_page || page),
-          last_page: Number(rawMeta.last_page || 1),
-          total: Number(rawMeta.total ?? fetchedData.length),
-          per_page: Number(rawMeta.per_page || perPage),
-        }
-      });
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setIsLoading(false);
-    }
+  const handleDeleteRequest = (item: AssessmentTemplate) => {
+    setTemplateToDelete(item);
+    showAlert({
+      title: "Hapus Template Penilaian DUDI",
+      message: `Apakah Anda yakin ingin menghapus template '${item.name}'? Tindakan ini tidak dapat dibatalkan.`,
+      variant: "danger",
+      confirmText: "Hapus Template",
+      showCancel: true,
+    });
   };
 
-  useEffect(() => {
-    fetchTemplates();
-  }, [page, perPage, search, selectedCompanyId, authLoading]);
-
-  const templatesList = templatesRes?.data || [];
-  const pagination = templatesRes?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE };
-
-  const totalTemplatesCount = pagination.total || templatesList.length;
-  const totalAspectsCount = templatesList.reduce((acc: number, t: AssessmentTemplate) => acc + (t.items?.length || 0), 0);
-  const avgCriteriaCount = templatesList.length > 0 
-    ? Math.round(totalAspectsCount / templatesList.length)
-    : 3;
-
-  const [isDeleting, setIsDeleting] = useState(false);
-  const isDeletingRef = useRef(false);
-
-  const handleDelete = (template: AssessmentTemplate) => {
-    showAlert(
-      "Konfirmasi Hapus",
-      `Apakah Anda yakin ingin menghapus template '${template.name}'?`,
-      "warning",
-      async () => {
-        if (isDeletingRef.current) return;
-        isDeletingRef.current = true;
-        setIsDeleting(true);
-
-        try {
-          await assessmentService.deleteCompanyTemplate(template.id);
-          toast.success("Template penilaian berhasil dihapus.");
-          fetchTemplates();
-        } catch (err: unknown) {
-          console.error(err);
-          const axiosErr = err as { response?: { data?: { message?: string } } };
-          toast.error(axiosErr.response?.data?.message || "Gagal menghapus template.");
-        } finally {
-          isDeletingRef.current = false;
-          setIsDeleting(false);
-          closeAlert();
-        }
-      }
-    );
+  const handleDeleteConfirm = async () => {
+    if (!templateToDelete) return;
+    try {
+      await deleteCompanyTemplateMutation.mutateAsync(templateToDelete.id);
+    } catch (err: unknown) {
+      console.error("Gagal menghapus template penilaian:", err);
+    } finally {
+      closeAlert();
+      setTemplateToDelete(null);
+    }
   };
 
   return (
@@ -162,92 +112,83 @@ export default function CompanyAssessmentTemplatesPage() {
           isOpen={alertConfig.isOpen}
           title={alertConfig.title}
           message={alertConfig.message}
-          type={alertConfig.type}
-          onConfirm={alertConfig.onConfirm}
+          type="error"
+          showCancel={alertConfig.showCancel}
+          confirmText={alertConfig.confirmText}
+          cancelText={alertConfig.cancelText}
+          onConfirm={handleDeleteConfirm}
           onClose={closeAlert}
-          showCancel={!!alertConfig.onConfirm}
+          isLoading={deleteCompanyTemplateMutation.isPending}
         />
 
+        {/* Page Header */}
         <PageHeader
           title="Template Penilaian Industri (DUDI)"
-          subtitle="Kelola instrumen & kriteria aspek penilaian performa magang siswa di perusahaan mitra."
-          icon={Building2}
+          subtitle="Atur kriteria & indikator penilaian kinerja harian, kedisiplinan, dan soft skills oleh instruktur industri."
+          icon={Layers}
           action={
-            canCreate ? (
+            <PermissionGate canAccess={canCreate}>
               <Button
                 variant="solid"
                 onClick={() => router.push("/dashboard/company/assessment-templates/create")}
-                className="flex items-center gap-2 shadow-sm"
+                className="flex items-center gap-1.5 shrink-0"
               >
                 <Plus size={16} />
-                Tambah Template
+                Buat Template Baru
               </Button>
-            ) : null
+            </PermissionGate>
           }
         />
 
-        {/* Metrik Statistik StatCard */}
+        {/* Stat Cards Grid */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <StatCard
-            title="Total Template Industri"
-            value={totalTemplatesCount}
-            icon={Building2}
-          />
-          <StatCard
-            title="Varian Posisi Magang"
-            value={totalTemplatesCount}
-            icon={Briefcase}
-          />
-          <StatCard
-            title="Rata-rata Kriteria Aspek"
-            value={`${avgCriteriaCount} Aspek`}
-            icon={Layers}
-          />
+          <StatCard title="Total Template DUDI" value={totalTemplatesCount} icon={Layers} />
+          <StatCard title="Target Evaluasi" value="Kinerja Siswa PKL" icon={Briefcase} />
+          <StatCard title="Rata-rata Indikator" value={`${avgAspectsCount} Aspek`} icon={Building2} />
         </div>
 
-        {/* Card Filter & Search */}
-        <div className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        {/* Filter Controls */}
+        <div className="bg-white border border-border p-4 rounded-lg shadow-sm">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <SearchInput
-              placeholder="Cari nama template posisi industri..."
+              placeholder="Cari nama template..."
               value={search}
-              onChange={(val) => { setSearch(val); setPage(1); }}
+              onChange={setSearch}
             />
 
-            <div>
-              <AsyncSelect
-                placeholder="-- Semua Perusahaan Mitra --"
-                value={selectedCompanyId}
-                initialLabel={selectedCompanyLabel}
-                onChange={(val, opt) => {
-                  setSelectedCompanyId(val);
-                  setSelectedCompanyLabel(opt?.label || "");
-                  setPage(1);
-                }}
-                fetchOptions={fetchCompanyOptions}
-              />
-            </div>
+            <AsyncSelect
+              placeholder="Filter Berdasarkan Perusahaan..."
+              value={selectedCompanyId}
+              initialLabel={selectedCompanyLabel}
+              onChange={(val, opt) => {
+                setSelectedCompanyId(val);
+                setSelectedCompanyLabel(opt?.label || "");
+              }}
+              fetchOptions={fetchCompanyOptions}
+            />
           </div>
         </div>
 
-        {/* Tabel Data Template */}
-        <div className="rounded-lg border border-zinc-200 bg-white shadow-sm overflow-hidden">
+        {/* Data Table */}
+        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <AssessmentTemplatesTableComponent
             templates={templatesList}
             isLoading={isLoading}
             canUpdate={canUpdate}
             canDelete={canDelete}
-            onEdit={(tpl) => router.push(`/dashboard/company/assessment-templates/${tpl.id}/edit`)}
-            onDelete={handleDelete}
+            onEdit={(item) => router.push(`/dashboard/company/assessment-templates/${item.id}/edit`)}
+            onDelete={(item) => handleDeleteRequest(item)}
           />
 
           <TablePagination
-            current_page={pagination.current_page}
-            last_page={pagination.last_page}
-            total={pagination.total}
-            per_page={pagination.per_page}
+            current_page={page}
+            last_page={lastPage}
+            total={total}
+            per_page={perPage}
             dataCount={templatesList.length}
             onPageChange={setPage}
+            onPerPageChange={setPerPage}
+            isLoading={isLoading}
           />
         </div>
       </div>

@@ -71,32 +71,50 @@ export function useRoleDetailQuery(id: number | string | null) {
     queryFn: async () => {
       if (!id) return null;
 
-      const res = await userService.getRoleById(id);
-      const roleData = (res.data?.data || res.data || null) as RoleAdmin | null;
-      if (!roleData) return null;
+      let targetRole: RoleAdmin | null = null;
+      try {
+        const rolesRes = await userService.getRoles();
+        const rawData = rolesRes.data?.data || rolesRes.data || [];
+        const rolesList: RoleAdmin[] = Array.isArray(rawData) ? (rawData as RoleAdmin[]) : [];
+        targetRole = rolesList.find((r) => String(r.id) === String(id)) || null;
+      } catch {
+        // fallback
+      }
 
-      let perms = roleData.permissions || [];
-      if (!perms || perms.length === 0) {
+      if (!targetRole) {
         try {
-          const permRes = await userService.getRolePermissions(id);
-          const permRaw = permRes.data?.data || permRes.data;
-          if (Array.isArray(permRaw)) {
-            perms = (permRaw as unknown[]).map((p) => {
-              if (typeof p === "number") return { id: p, code: "" };
-              if (typeof p === "string") return { id: Number(p) || 0, code: p };
-              const obj = p as Record<string, unknown>;
-              return { id: Number(obj.id || 0), code: String(obj.code || "") };
-            });
-          }
+          const res = await userService.getRoleById(id);
+          targetRole = (res.data?.data || res.data || null) as RoleAdmin | null;
         } catch {
-          // ignore error
+          return null;
         }
       }
 
-      return {
-        ...roleData,
-        permissions: perms,
-      } as RoleAdmin;
+      if (!targetRole) return null;
+
+      try {
+        const permRes = await userService.getRolePermissions(id);
+        const permRaw = permRes.data?.data || permRes.data || [];
+        if (Array.isArray(permRaw) && permRaw.length > 0) {
+          const permIds = permRaw
+            .map((p) => {
+              if (typeof p === "number") return p;
+              if (typeof p === "string") return Number(p) || 0;
+              const obj = p as Record<string, unknown>;
+              return Number(obj.id || 0);
+            })
+            .filter((val) => val > 0);
+
+          return {
+            ...targetRole,
+            permissions: permIds as unknown as { id: number; code: string }[],
+          };
+        }
+      } catch {
+        // Keep targetRole permissions if getRolePermissions fails
+      }
+
+      return targetRole;
     },
     enabled: Boolean(id),
   });

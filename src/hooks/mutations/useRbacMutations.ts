@@ -8,14 +8,27 @@ export function useCreateRoleMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: Record<string, unknown>) => {
+    mutationFn: async (payload: Record<string, unknown>) => {
       const permIds = (payload.permission_ids || payload.permissions || []) as number[];
-      const fullPayload = {
-        ...payload,
-        permission_ids: permIds,
-        permissions: permIds,
-      };
-      return userService.createRole(fullPayload);
+
+      // 1. Buat peran via POST /v1/system/roles
+      const createRes = await userService.createRole({
+        name: payload.name,
+        role_type: payload.role_type,
+        description: payload.description,
+      });
+
+      const newRoleData = createRes.data?.data || createRes.data;
+      const newRoleId = newRoleData?.id;
+
+      // 2. Jika ada wewenang tercentang, sync permissions via PUT /v1/system/roles/{id}/permissions
+      if (newRoleId && Array.isArray(permIds) && permIds.length > 0) {
+        await userService.updateRole(newRoleId, {
+          permission_ids: permIds,
+        });
+      }
+
+      return createRes;
     },
     onSuccess: () => {
       toast.success("Peran otorisasi baru berhasil dibuat.");
@@ -35,9 +48,7 @@ export function useUpdateRoleMutation() {
     mutationFn: ({ id, payload }: { id: number | string; payload: Record<string, unknown> }) => {
       const permIds = (payload.permission_ids || payload.permissions || []) as number[];
       const fullPayload = {
-        ...payload,
         permission_ids: permIds,
-        permissions: permIds,
       };
       return userService.updateRole(id, fullPayload);
     },

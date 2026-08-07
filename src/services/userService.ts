@@ -50,7 +50,7 @@ export const userService = {
   },
 
   updateRole: async (id: number | string, data: Record<string, unknown>) => {
-    return await api.post(`/v1/system/roles/${id}/permissions`, data);
+    return await api.put(`/v1/system/roles/${id}/permissions`, data);
   },
 
   deleteRole: async (id: number | string) => {

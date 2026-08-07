@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Edit2, Trash2, User } from "lucide-react";
+import { Edit2, Trash2, User as UserIcon } from "lucide-react";
 
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
@@ -44,8 +44,8 @@ export default function StudentTableComponent({
   if (isLoading) {
     return (
       <div className="p-8 text-center text-text-muted">
-        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent"></div>
-        <p className="mt-2 text-xs font-semibold">Memuat data siswa...</p>
+        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-teal border-t-transparent mb-2"></div>
+        <p className="text-xs font-semibold">Memuat data siswa...</p>
       </div>
     );
   }
@@ -81,40 +81,40 @@ export default function StudentTableComponent({
 
               return (
                 <TableRow key={student.id}>
-                  <TableCell className="text-center font-mono text-text-muted font-medium">{idx + 1}</TableCell>
-                  <TableCell className="font-mono font-bold text-navy">{student.student_number}</TableCell>
+                  <TableCell className="text-center font-mono text-xs text-text-muted font-medium">{idx + 1}</TableCell>
+                  <TableCell className="font-mono font-bold text-xs text-navy">{student.student_number}</TableCell>
                   <TableCell>
                     <div className="space-y-0.5">
-                      <div className="font-bold text-navy flex items-center gap-1.5">
-                        <User size={14} className="text-primary" />
+                      <div className="font-bold text-navy text-sm flex items-center gap-1.5">
+                        <UserIcon size={14} className="text-teal" />
                         {studentName}
                       </div>
-                      <div className="text-xs text-text-muted">{studentEmail}</div>
+                      <div className="text-xs font-mono text-text-muted">{studentEmail}</div>
                     </div>
                   </TableCell>
-                  <TableCell className="font-medium text-navy">
+                  <TableCell className="font-medium text-navy text-xs">
                     <div>{className}</div>
-                    {majorName && <div className="text-xs font-semibold text-primary">{majorName}</div>}
+                    {majorName && <div className="text-xs font-semibold text-teal">{majorName}</div>}
                   </TableCell>
-                  <TableCell className="text-sm text-text-muted">{guardianName}</TableCell>
+                  <TableCell className="text-xs text-text-muted">{guardianName}</TableCell>
                   <TableCell className="text-center">{getStatusBadge(student.status)}</TableCell>
                   <TableCell className="text-center">
                     <div className="flex items-center justify-center gap-1.5">
                       <PermissionGate canAccess={canEdit}>
                         <Link href={`/dashboard/students/${student.id}/edit`}>
-                          <Button variant="ghost" size="icon-sm" title="Edit Siswa">
-                            <Edit2 size={15} className="text-blue" />
+                          <Button variant="outline" size="icon-sm" title="Edit Siswa">
+                            <Edit2 size={13} className="text-amber" />
                           </Button>
                         </Link>
                       </PermissionGate>
                       <PermissionGate canAccess={canDelete}>
                         <Button
-                          variant="ghost"
+                          variant="danger"
                           size="icon-sm"
                           onClick={() => onDeleteClick(student)}
                           title="Hapus Siswa"
                         >
-                          <Trash2 size={15} className="text-danger" />
+                          <Trash2 size={13} />
                         </Button>
                       </PermissionGate>
                     </div>

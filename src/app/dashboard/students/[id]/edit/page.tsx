@@ -23,8 +23,6 @@ import { useStudentDetailQuery } from "@/hooks/queries/useStudentQueries";
 import { useUpdateStudentMutation } from "@/hooks/mutations/useStudentMutations";
 import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
 
-import { toast } from "@/lib/toast";
-
 export default function EditStudentPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
   const studentId = resolvedParams.id;
@@ -82,8 +80,7 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
         label: g.full_name || g.user?.full_name || "Wali Murid",
         sublabel: `Hubungan: ${g.relationship || "Wali"} | Telp: ${g.phone_number || g.user?.phone_number || "-"}`,
       }));
-    } catch (err) {
-      console.error("Gagal pencarian wali murid:", err);
+    } catch {
       return [];
     }
   }, []);
@@ -99,7 +96,6 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
       setValue("username", studentData.username || studentData.user?.username || "");
       setValue("email", studentData.email || studentData.user?.email || "");
       setValue("phone_number", studentData.phone_number || studentData.user?.phone_number || "");
-      setValue("gender", ((studentData as unknown as Record<string, unknown>).gender as "L" | "P") || "L");
       setValue("class_id", studentClassId ? String(studentClassId) : "");
       setValue("guardian_id", studentGuardianId ? String(studentGuardianId) : "");
       setValue("is_active", studentData.status !== "Graduated");
@@ -109,8 +105,7 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
         if (gName) setGuardianLabel(gName);
       }
 
-      const studentClassRec = studentData.class as unknown as Record<string, unknown> | undefined;
-      const mId = studentData.class?.major?.id || studentClassRec?.major_id || (studentData as unknown as Record<string, unknown>).major_id;
+      const mId = studentData.class?.major?.id || studentData.major?.id;
       if (mId) {
         setValue("major_id", String(mId));
       }
@@ -136,8 +131,8 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
       });
 
       router.push("/dashboard/students");
-    } catch (err: unknown) {
-      console.error("Gagal memperbarui data siswa:", err);
+    } catch {
+      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
@@ -170,7 +165,7 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
   if (isLoadingPage) {
     return (
       <div className="flex h-[50vh] flex-col items-center justify-center space-y-3">
-        <RefreshCw size={32} className="text-primary animate-spin" />
+        <RefreshCw size={32} className="text-teal animate-spin" />
         <span className="text-sm font-semibold text-text-muted">Memuat data siswa...</span>
       </div>
     );
@@ -178,7 +173,7 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
 
   return (
     <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/students">
-      <div className="space-y-6 animate-in fade-in duration-200">
+      <div className="w-full space-y-6 animate-in fade-in duration-200">
         <SubpageHeader
           title="Edit Data Siswa"
           subtitle="Perbarui profil, NISN, jurusan, kelas, dan data orang tua siswa."
@@ -186,18 +181,10 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
           icon={Users}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
+        <div className="bg-white border border-border rounded-lg p-6 shadow-2xs">
           <form
             noValidate
-            onSubmit={handleSubmit(onSubmit, (formErrors) => {
-              const firstKey = Object.keys(formErrors)[0];
-              const firstErr = formErrors[firstKey as keyof typeof formErrors];
-              if (firstErr?.message) {
-                toast.error(String(firstErr.message));
-              } else {
-                toast.error("Mohon periksa kembali kelengkapan form.");
-              }
-            })}
+            onSubmit={handleSubmit(onSubmit)}
             className="space-y-5"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -283,7 +270,7 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
               />
 
               <div>
-                <label className="block text-xs font-medium uppercase tracking-[0.03em] text-text-muted mb-1">
+                <label className="block text-xs font-medium uppercase tracking-wider text-text-muted mb-1">
                   Wali Murid / Orang Tua (Opsional)
                 </label>
                 <AsyncSelect

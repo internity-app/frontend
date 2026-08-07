@@ -8,7 +8,6 @@ import Button from "@/components/ui/Button";
 import { studentService, systemService } from "@/services";
 import { ImportBatchItem } from "@/types";
 import { useImportStudentsMutation } from "@/hooks/mutations/useStudentMutations";
-import { getErrorMessage } from "@/lib/utils";
 
 interface ImportStudentModalProps {
   isOpen: boolean;
@@ -61,8 +60,8 @@ export default function ImportStudentModal({
             }
           }
         }
-      } catch (err) {
-        console.error("Gagal polling status impor:", err);
+      } catch {
+        // Handled silently during polling
       }
     }, 2000);
 
@@ -85,8 +84,7 @@ export default function ImportStudentModal({
       a.click();
       a.remove();
       window.URL.revokeObjectURL(url);
-    } catch (err) {
-      console.error("Gagal mengunduh template:", err);
+    } catch {
       setErrorMsg("Gagal mengunduh template Excel. Silakan coba lagi.");
     } finally {
       setIsDownloadingTemplate(false);
@@ -121,9 +119,8 @@ export default function ImportStudentModal({
         onSuccess?.();
         onClose();
       }
-    } catch (err: unknown) {
-      console.error("Gagal impor siswa:", err);
-      setErrorMsg(getErrorMessage(err));
+    } catch {
+      // Handled by TanStack Query & Axios Interceptor
     } finally {
       setIsUploading(false);
     }
@@ -141,8 +138,8 @@ export default function ImportStudentModal({
         {/* Template Download Option */}
         <div className="rounded-md border border-border bg-bg p-4 flex items-center justify-between gap-4">
           <div className="space-y-0.5">
-            <h4 className="text-xs font-bold uppercase tracking-[0.03em] text-navy flex items-center gap-1.5">
-              <FileText size={16} className="text-primary" />
+            <h4 className="text-xs font-bold uppercase tracking-wider text-navy flex items-center gap-1.5">
+              <FileText size={16} className="text-teal" />
               Template Format Impor
             </h4>
             <p className="text-xs text-text-muted">
@@ -165,9 +162,9 @@ export default function ImportStudentModal({
         {activeBatch ? (
           <div className="space-y-4 rounded-md border border-border p-5 bg-white">
             <div className="flex items-center justify-between border-b border-border pb-3">
-              <span className="text-xs font-bold uppercase tracking-[0.03em] text-navy flex items-center gap-2">
-                {isPolling && <RefreshCw size={14} className="animate-spin text-primary" />}
-                Status Impor: <span className="font-mono text-primary">{activeBatch.status}</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-navy flex items-center gap-2">
+                {isPolling && <RefreshCw size={14} className="animate-spin text-teal" />}
+                Status Impor: <span className="font-mono text-teal">{activeBatch.status}</span>
               </span>
               <span className="text-xs text-text-muted font-mono">{activeBatch.filename}</span>
             </div>
@@ -175,11 +172,11 @@ export default function ImportStudentModal({
             <div className="space-y-2">
               <div className="flex justify-between text-xs font-semibold text-navy">
                 <span>Progress Pengolahan Data</span>
-                <span>{activeBatch.processed_rows} / {activeBatch.total_rows || "?"} Baris</span>
+                <span className="font-mono">{activeBatch.processed_rows} / {activeBatch.total_rows || "?"} Baris</span>
               </div>
               <div className="w-full bg-bg rounded-full h-2.5 overflow-hidden">
                 <div 
-                  className="bg-primary h-2.5 rounded-full transition-all duration-300"
+                  className="bg-teal h-2.5 rounded-full transition-all duration-300"
                   style={{
                     width: `${activeBatch.total_rows > 0 ? Math.round((activeBatch.processed_rows / activeBatch.total_rows) * 100) : 10}%`
                   }}
@@ -188,18 +185,18 @@ export default function ImportStudentModal({
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="rounded bg-[#E7F7EF] p-2.5 border border-[#1FA971]/20">
-                <span className="block font-medium text-[#1FA971]">Berhasil Diimpor</span>
-                <span className="text-lg font-bold font-mono text-[#1FA971]">{activeBatch.successful_rows} Siswa</span>
+              <div className="rounded bg-teal/10 p-2.5 border border-teal/20">
+                <span className="block font-medium text-teal">Berhasil Diimpor</span>
+                <span className="text-lg font-bold font-mono text-teal">{activeBatch.successful_rows} Siswa</span>
               </div>
-              <div className="rounded bg-[#FBEAEA] p-2.5 border border-danger/20">
+              <div className="rounded bg-danger/10 p-2.5 border border-danger/20">
                 <span className="block font-medium text-danger">Gagal / Error</span>
                 <span className="text-lg font-bold font-mono text-danger">{activeBatch.failed_rows} Baris</span>
               </div>
             </div>
 
             {activeBatch.status === "completed" && (
-              <div className="flex items-center gap-2 text-xs font-bold text-success pt-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-teal pt-2">
                 <CheckCircle2 size={16} />
                 Proses impor data siswa selesai sepenuhnya!
               </div>
@@ -208,10 +205,10 @@ export default function ImportStudentModal({
         ) : (
           /* File Selector */
           <div className="space-y-3">
-            <label className="block text-xs font-medium uppercase tracking-[0.03em] text-text-muted">
+            <label className="block text-xs font-medium uppercase tracking-wider text-text-muted">
               Pilih Berkas Excel / CSV (.xlsx, .xls, .csv)
             </label>
-            <div className="border-2 border-dashed border-border rounded-lg p-6 text-center hover:border-primary transition bg-white">
+            <div className="border-2 border-dashed border-border rounded-lg p-6 text-center hover:border-teal transition bg-white">
               <input
                 type="file"
                 accept=".xlsx,.xls,.csv"
@@ -220,7 +217,7 @@ export default function ImportStudentModal({
                 id="student-import-input"
               />
               <label htmlFor="student-import-input" className="cursor-pointer block space-y-2">
-                <UploadCloud size={32} className="mx-auto text-primary" />
+                <UploadCloud size={32} className="mx-auto text-teal" />
                 <span className="block text-sm font-bold text-navy">
                   {selectedFile ? selectedFile.name : "Klik untuk memilih file Excel data siswa"}
                 </span>
@@ -233,7 +230,7 @@ export default function ImportStudentModal({
         )}
 
         {errorMsg && (
-          <div className="rounded bg-[#FBEAEA] border border-danger/20 p-3 text-xs text-danger flex items-center gap-2">
+          <div className="rounded bg-danger/10 border border-danger/20 p-3 text-xs text-danger flex items-center gap-2">
             <AlertCircle size={16} className="shrink-0" />
             {errorMsg}
           </div>

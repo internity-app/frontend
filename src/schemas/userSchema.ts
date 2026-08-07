@@ -87,8 +87,7 @@ export const guardianProfileSchema = z.object({
   password: z.string().optional().refine((val) => !val || val.length === 0 || val.length >= 6, {
     message: "Password minimal 6 karakter",
   }),
-  nik: z.string().optional(),
-  occupation: z.string().optional(),
+  relationship: z.string().optional(),
   address: z.string().optional(),
   is_active: z.boolean().optional(),
 });

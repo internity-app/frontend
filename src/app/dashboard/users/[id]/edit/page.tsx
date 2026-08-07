@@ -248,7 +248,10 @@ export default function EditUserPage() {
   const showNisField = isSiswa;
   const showNipField = isSchoolStaff;
   const showClassField = isSiswa || selectedRoleNames.some((name: string) => name.toLowerCase().includes("wali kelas") || name.toLowerCase().includes("homeroom"));
-  const showMajorField = selectedRoleNames.some((name: string) => name.toLowerCase().includes("kaprog") || name.toLowerCase().includes("kaprodi") || name.toLowerCase().includes("head of major"));
+  const showMajorField = selectedRoleNames.some((name: string) => {
+    const n = name.toLowerCase();
+    return n.includes("kaprog") || n.includes("kaprodi") || n.includes("head of major") || n.includes("kepala program") || n.includes("ketua program");
+  });
   const showCompanyField = isCompanyStaff;
 
   const updateUserMutation = useUpdateUserMutation();

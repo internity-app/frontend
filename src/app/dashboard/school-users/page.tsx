@@ -16,7 +16,7 @@ import SchoolUserDetailModal from "./_components/SchoolUserDetailModal";
 import { SchoolUsersTableComponent } from "./_components/SchoolUsersTableComponent";
 import { User, Role, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
-import { usePagination, useAlertModal } from "@/hooks";
+import { usePagination, useAlertModal, useModalState } from "@/hooks";
 import { formatJoinedDate } from "@/lib/utils";
 import { TablePagination } from "@/components/ui/Table";
 import { Building2, UserPlus, ShieldCheck, Users } from "lucide-react";
@@ -35,8 +35,8 @@ export default function SchoolUsersPage() {
 
   const debouncedSearch = useDebounce(searchTerm, 400);
 
-  // Detail Modal State
-  const [selectedUserDetail, setSelectedUserDetail] = useState<User | null>(null);
+  // Detail Modal State via useModalState
+  const detailModal = useModalState<User>();
 
   // Alert Modal
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
@@ -93,19 +93,18 @@ export default function SchoolUsersPage() {
       variant: "danger",
       confirmText: "Hapus Staf",
       showCancel: true,
+      onConfirm: async () => {
+        if (!targetUser) return;
+        try {
+          await deleteSchoolUserMutation.mutateAsync(targetUser.id);
+        } catch {
+          // Handled by TanStack Query & Axios Interceptor
+        } finally {
+          closeAlert();
+          setUserToDelete(null);
+        }
+      },
     });
-  };
-
-  const handleDeleteConfirm = async () => {
-    if (!userToDelete) return;
-    try {
-      await deleteSchoolUserMutation.mutateAsync(userToDelete.id);
-    } catch (err: unknown) {
-      console.error("Failed to delete school user:", err);
-    } finally {
-      closeAlert();
-      setUserToDelete(null);
-    }
   };
 
   return (
@@ -119,7 +118,7 @@ export default function SchoolUsersPage() {
           showCancel={alertConfig.showCancel}
           confirmText={alertConfig.confirmText}
           cancelText={alertConfig.cancelText}
-          onConfirm={handleDeleteConfirm}
+          onConfirm={alertConfig.onConfirm}
           onClose={closeAlert}
           isLoading={deleteSchoolUserMutation.isPending}
         />
@@ -135,7 +134,7 @@ export default function SchoolUsersPage() {
                 variant="solid"
                 size="md"
                 onClick={() => router.push("/dashboard/school-users/create")}
-                className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
+                className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-2xs"
               >
                 <UserPlus size={14} />
                 Tambah Staf Sekolah
@@ -151,7 +150,7 @@ export default function SchoolUsersPage() {
         </div>
 
         {/* Panel Pencarian & Filter */}
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-white border border-border p-4 rounded-lg shadow-sm">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-white border border-border p-4 rounded-lg shadow-2xs">
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 flex-1">
             <SearchInput
               placeholder="Cari nama, NIP, email staf..."
@@ -176,7 +175,7 @@ export default function SchoolUsersPage() {
         </div>
 
         {/* Card Table */}
-        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-2xs relative">
           <SchoolUsersTableComponent
             users={usersList}
             isLoading={isUsersLoading}
@@ -186,7 +185,7 @@ export default function SchoolUsersPage() {
             perPage={perPage}
             onEdit={handleEditUser}
             onDelete={handleDeleteUser}
-            onDetail={setSelectedUserDetail}
+            onDetail={detailModal.openView}
             formatJoinedDate={formatJoinedDate}
           />
 
@@ -204,8 +203,8 @@ export default function SchoolUsersPage() {
 
         {/* User Detail Modal */}
         <SchoolUserDetailModal
-          user={selectedUserDetail}
-          onClose={() => setSelectedUserDetail(null)}
+          user={detailModal.selectedData}
+          onClose={detailModal.closeModal}
         />
       </div>
     </PermissionGate>

@@ -32,7 +32,7 @@ export default function GuardianManagementPage() {
   }, [setHeaderTitle]);
 
   const [searchQuery, setSearchQuery] = useState("");
-  const debouncedSearch = useDebounce(searchQuery, 300);
+  const debouncedSearch = useDebounce(searchQuery, 400);
 
   // Pagination hook
   const {
@@ -84,23 +84,22 @@ export default function GuardianManagementPage() {
     const name = guardian.full_name || guardian.user?.full_name || "Wali";
     showAlert({
       title: "Konfirmasi Hapus Data Wali Murid",
-      message: `Apakah Anda yakin ingin menghapus wali murid ${name}? Tindakan ini tidak dapat dibatalkan.`,
+      message: `Apakah Anda yakin ingin menghapus data wali murid '${name}'? Tindakan ini tidak dapat dibatalkan.`,
       variant: "danger",
       confirmText: "Hapus Wali",
       showCancel: true,
+      onConfirm: async () => {
+        if (!guardian) return;
+        try {
+          await deleteGuardianMutation.mutateAsync(guardian.id);
+        } catch {
+          // Handled by TanStack Query & Axios Interceptor
+        } finally {
+          closeAlert();
+          setGuardianToDelete(null);
+        }
+      },
     });
-  };
-
-  const handleDeleteConfirm = async () => {
-    if (!guardianToDelete) return;
-    try {
-      await deleteGuardianMutation.mutateAsync(guardianToDelete.id);
-    } catch (err: unknown) {
-      console.error("Gagal menghapus data wali:", err);
-    } finally {
-      closeAlert();
-      setGuardianToDelete(null);
-    }
   };
 
   return (
@@ -109,7 +108,7 @@ export default function GuardianManagementPage() {
         <AlertModal
           isOpen={alertConfig.isOpen}
           onClose={closeAlert}
-          onConfirm={handleDeleteConfirm}
+          onConfirm={alertConfig.onConfirm}
           title={alertConfig.title}
           message={alertConfig.message}
           type="error"
@@ -118,6 +117,7 @@ export default function GuardianManagementPage() {
           cancelText={alertConfig.cancelText}
           isLoading={deleteGuardianMutation.isPending}
         />
+
         <PageHeader
           title="Data Wali Murid & Orang Tua"
           subtitle="Kelola profil akun orang tua/wali siswa PKL dan relasi anak bimbingan."
@@ -125,7 +125,7 @@ export default function GuardianManagementPage() {
           action={
             <PermissionGate canAccess={canCreate}>
               <Link href="/dashboard/guardians/create">
-                <Button variant="solid" size="md" className="gap-2">
+                <Button variant="solid" size="md" className="gap-2 shadow-2xs">
                   <Plus size={16} />
                   Tambah Wali Murid
                 </Button>
@@ -135,7 +135,7 @@ export default function GuardianManagementPage() {
         />
 
         {/* Search Filter */}
-        <div className="bg-white border border-border rounded-lg p-4 shadow-sm w-full">
+        <div className="bg-white border border-border rounded-lg p-4 shadow-2xs w-full">
           <SearchInput
             placeholder="Cari nama wali, email, atau no HP..."
             value={searchQuery}
@@ -144,7 +144,7 @@ export default function GuardianManagementPage() {
         </div>
 
         {/* Table Container */}
-        <div className="bg-white border border-border rounded-lg shadow-sm overflow-hidden">
+        <div className="bg-white border border-border rounded-lg shadow-2xs overflow-hidden">
           <GuardianTableComponent
             guardians={guardians}
             isLoading={isLoading}
@@ -170,8 +170,6 @@ export default function GuardianManagementPage() {
           isOpen={isStudentsOpen}
           onClose={closeStudentsModal}
         />
-
-
       </div>
     </PermissionGate>
   );

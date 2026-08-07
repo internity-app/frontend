@@ -2,7 +2,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { studentService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
 import { CreateStudentPayload, UpdateStudentPayload } from "@/types";
 
 export function useCreateStudentMutation() {
@@ -14,12 +13,9 @@ export function useCreateStudentMutation() {
       return res.data;
     },
     onSuccess: () => {
-      toast.success("Data siswa berhasil ditambahkan");
+      toast.success("Data siswa berhasil ditambahkan.");
       queryClient.invalidateQueries({ queryKey: ["students"] });
       queryClient.invalidateQueries({ queryKey: ["classes"] });
-    },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
     },
   });
 }
@@ -33,13 +29,10 @@ export function useUpdateStudentMutation() {
       return res.data;
     },
     onSuccess: (_, variables) => {
-      toast.success("Data siswa berhasil diperbarui");
+      toast.success("Data siswa berhasil diperbarui.");
       queryClient.invalidateQueries({ queryKey: ["students"] });
       queryClient.invalidateQueries({ queryKey: ["classes"] });
       queryClient.invalidateQueries({ queryKey: queryKeys.studentDetail(variables.id) });
-    },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
     },
   });
 }
@@ -53,12 +46,9 @@ export function useDeleteStudentMutation() {
       return res.data;
     },
     onSuccess: () => {
-      toast.success("Data siswa berhasil dihapus");
+      toast.success("Data siswa berhasil dihapus.");
       queryClient.invalidateQueries({ queryKey: ["students"] });
       queryClient.invalidateQueries({ queryKey: ["classes"] });
-    },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
     },
   });
 }
@@ -72,12 +62,9 @@ export function useImportStudentsMutation() {
       return res.data;
     },
     onSuccess: () => {
-      toast.success("Impor data siswa berhasil diproses");
+      toast.success("Impor data siswa berhasil diproses.");
       queryClient.invalidateQueries({ queryKey: ["students"] });
       queryClient.invalidateQueries({ queryKey: ["classes"] });
-    },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
     },
   });
 }

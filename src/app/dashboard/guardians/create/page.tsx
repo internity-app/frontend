@@ -9,12 +9,20 @@ import { Users, Save } from "lucide-react";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Input from "@/components/ui/Input";
+import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useLayout } from "@/context/LayoutContext";
 import { useAuth } from "@/context/AuthContext";
 import { useCreateGuardianMutation } from "@/hooks/mutations/useGuardianMutations";
+
+const RELATIONSHIP_OPTIONS = [
+  { value: "Orang Tua / Wali", label: "Orang Tua / Wali" },
+  { value: "Ayah", label: "Ayah" },
+  { value: "Ibu", label: "Ibu" },
+  { value: "Wali", label: "Wali" },
+];
 
 export default function CreateGuardianPage() {
   const router = useRouter();
@@ -32,6 +40,8 @@ export default function CreateGuardianPage() {
   const {
     register,
     handleSubmit,
+    setValue,
+    watch,
     formState: { errors },
   } = useForm<GuardianProfileInput>({
     resolver: zodResolver(guardianProfileSchema),
@@ -41,8 +51,7 @@ export default function CreateGuardianPage() {
       email: "",
       phone_number: "",
       password: "",
-      nik: "",
-      occupation: "",
+      relationship: "Orang Tua / Wali",
       address: "",
       is_active: true,
     },
@@ -56,22 +65,20 @@ export default function CreateGuardianPage() {
         email: data.email.trim(),
         phone_number: data.phone_number ? data.phone_number.trim() : "",
         password: data.password || "",
-        relationship: "Orang Tua / Wali",
+        relationship: data.relationship || "Orang Tua / Wali",
         address: data.address ? data.address.trim() : "",
-        nik: data.nik ? data.nik.trim() : "",
-        occupation: data.occupation ? data.occupation.trim() : "",
         is_active: true,
       });
 
       router.push("/dashboard/guardians");
-    } catch (err: unknown) {
-      console.error("Gagal membuat data wali:", err);
+    } catch {
+      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
   return (
     <PermissionGate canAccess={canCreate} redirectTo="/dashboard/guardians">
-      <div className="space-y-6 animate-in fade-in duration-200">
+      <div className="w-full space-y-6 animate-in fade-in duration-200">
         <SubpageHeader
           title="Tambah Wali Murid Baru"
           subtitle="Buat akun wali murid baru untuk pemantauan presensi dan jurnal magang."
@@ -79,10 +86,10 @@ export default function CreateGuardianPage() {
           icon={Users}
         />
 
-        <div className="border border-border bg-white rounded-lg p-6 shadow-xs">
+        <div className="border border-border bg-white rounded-lg p-6 shadow-2xs">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-5">
-              <h2 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
+              <h2 className="text-xs font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
                 Informasi Akun Wali
               </h2>
 
@@ -123,38 +130,31 @@ export default function CreateGuardianPage() {
                 />
               </div>
 
-              <Input
-                type="password"
-                label="Kata Sandi *"
-                id="password"
-                {...register("password")}
-                error={errors.password?.message}
-                placeholder="Minimal 6 karakter"
-              />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Input
+                  type="password"
+                  label="Kata Sandi *"
+                  id="password"
+                  {...register("password")}
+                  error={errors.password?.message}
+                  placeholder="Minimal 6 karakter"
+                />
+
+                <Select
+                  label="Hubungan Keluarga *"
+                  id="relationship"
+                  value={watch("relationship") || "Orang Tua / Wali"}
+                  onChange={(e) => setValue("relationship", e.target.value)}
+                  options={RELATIONSHIP_OPTIONS}
+                  error={errors.relationship?.message}
+                />
+              </div>
             </div>
 
             <div className="space-y-5 pt-4 border-t border-border">
-              <h2 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
-                Informasi Profil Wali (Opsional)
+              <h2 className="text-xs font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
+                Informasi Profil Tambahan (Opsional)
               </h2>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Input
-                  label="NIK (Nomor Induk Kependudukan)"
-                  id="nik"
-                  {...register("nik")}
-                  error={errors.nik?.message}
-                  placeholder="16 digit NIK"
-                />
-
-                <Input
-                  label="Pekerjaan"
-                  id="occupation"
-                  {...register("occupation")}
-                  error={errors.occupation?.message}
-                  placeholder="Pegawai Swasta / PNS / Wiraswasta"
-                />
-              </div>
 
               <div>
                 <Input

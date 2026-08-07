@@ -76,8 +76,7 @@ export default function CreateStudentPage() {
         label: g.full_name || g.user?.full_name || "Wali Murid",
         sublabel: `Hubungan: ${g.relationship || "Wali"} | Telp: ${g.phone_number || g.user?.phone_number || "-"}`,
       }));
-    } catch (err) {
-      console.error("Gagal pencarian wali murid:", err);
+    } catch {
       return [];
     }
   }, []);
@@ -97,8 +96,8 @@ export default function CreateStudentPage() {
       });
 
       router.push("/dashboard/students");
-    } catch (err: unknown) {
-      console.error("Gagal membuat siswa:", err);
+    } catch {
+      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
@@ -128,7 +127,7 @@ export default function CreateStudentPage() {
 
   return (
     <PermissionGate canAccess={canCreate} redirectTo="/dashboard/students">
-      <div className="space-y-6 animate-in fade-in duration-200">
+      <div className="w-full space-y-6 animate-in fade-in duration-200">
         <SubpageHeader
           title="Tambah Siswa Baru"
           subtitle="Daftarkan siswa baru ke dalam sistem portal PKL sekolah."
@@ -136,7 +135,7 @@ export default function CreateStudentPage() {
           icon={Users}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
+        <div className="bg-white border border-border rounded-lg p-6 shadow-2xs">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <Input
@@ -221,7 +220,7 @@ export default function CreateStudentPage() {
               />
 
               <div>
-                <label className="block text-xs font-medium uppercase tracking-[0.03em] text-text-muted mb-1">
+                <label className="block text-xs font-medium uppercase tracking-wider text-text-muted mb-1">
                   Wali Murid / Orang Tua (Opsional)
                 </label>
                 <AsyncSelect

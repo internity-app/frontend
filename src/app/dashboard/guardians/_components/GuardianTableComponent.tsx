@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Edit2, Trash2, Users, Phone, MapPin } from "lucide-react";
+import { Edit2, Trash2, Users as UsersIcon, Phone, MapPin } from "lucide-react";
 
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Button from "@/components/ui/Button";
@@ -29,8 +29,8 @@ export default function GuardianTableComponent({
   if (isLoading) {
     return (
       <div className="p-8 text-center text-text-muted">
-        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent"></div>
-        <p className="mt-2 text-xs font-semibold">Memuat data wali murid...</p>
+        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-teal border-t-transparent mb-2"></div>
+        <p className="text-xs font-semibold">Memuat data wali murid...</p>
       </div>
     );
   }
@@ -66,18 +66,18 @@ export default function GuardianTableComponent({
 
               return (
                 <TableRow key={guardian.id}>
-                  <TableCell className="text-center font-mono text-text-muted font-medium">{idx + 1}</TableCell>
+                  <TableCell className="text-center font-mono text-xs text-text-muted font-medium">{idx + 1}</TableCell>
                   <TableCell>
                     <div className="space-y-0.5">
-                      <div className="font-bold text-navy">{guardianName}</div>
-                      <div className="text-xs text-text-muted">{guardianEmail}</div>
+                      <div className="font-bold text-navy text-sm">{guardianName}</div>
+                      <div className="text-xs font-mono text-text-muted">{guardianEmail}</div>
                     </div>
                   </TableCell>
                   <TableCell>
                     <div className="space-y-0.5 text-xs text-navy">
-                      <div className="font-semibold text-primary">{relationship}</div>
-                      <div className="flex items-center gap-1 text-text-muted">
-                        <Phone size={12} />
+                      <div className="font-semibold text-teal">{relationship}</div>
+                      <div className="flex items-center gap-1 font-mono text-text-muted">
+                        <Phone size={12} className="text-teal" />
                         {phone}
                       </div>
                     </div>
@@ -93,9 +93,9 @@ export default function GuardianTableComponent({
                       variant="secondary"
                       size="sm"
                       onClick={() => onViewStudents(guardian)}
-                      className="gap-1.5 font-mono"
+                      className="gap-1.5 font-mono cursor-pointer"
                     >
-                      <Users size={14} />
+                      <UsersIcon size={14} className="text-teal" />
                       {studentsCount} Siswa
                     </Button>
                   </TableCell>
@@ -103,19 +103,19 @@ export default function GuardianTableComponent({
                     <div className="flex items-center justify-center gap-1.5">
                       <PermissionGate canAccess={canEdit}>
                         <Link href={`/dashboard/guardians/${guardian.id}/edit`}>
-                          <Button variant="ghost" size="icon-sm" title="Edit Wali">
-                            <Edit2 size={15} className="text-blue" />
+                          <Button variant="outline" size="icon-sm" title="Edit Wali">
+                            <Edit2 size={13} className="text-amber" />
                           </Button>
                         </Link>
                       </PermissionGate>
                       <PermissionGate canAccess={canDelete}>
                         <Button
-                          variant="ghost"
+                          variant="danger"
                           size="icon-sm"
                           onClick={() => onDeleteClick(guardian)}
                           title="Hapus Wali"
                         >
-                          <Trash2 size={15} className="text-danger" />
+                          <Trash2 size={13} />
                         </Button>
                       </PermissionGate>
                     </div>

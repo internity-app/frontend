@@ -38,7 +38,7 @@ export default function StudentManagementPage() {
   const [selectedMajorId, setSelectedMajorId] = useState<string>("");
   const [selectedClassId, setSelectedClassId] = useState<string>("");
   const [selectedStatus, setSelectedStatus] = useState<string>("");
-  const debouncedSearch = useDebounce(searchQuery, 300);
+  const debouncedSearch = useDebounce(searchQuery, 400);
 
   // Pagination hook
   const {
@@ -52,11 +52,7 @@ export default function StudentManagementPage() {
   } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
   // Modals
-  const {
-    isOpen: isImportOpen,
-    openCreate: openImportModal,
-    closeModal: closeImportModal,
-  } = useModalState();
+  const importModal = useModalState();
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [studentToDelete, setStudentToDelete] = useState<Student | null>(null);
@@ -94,26 +90,25 @@ export default function StudentManagementPage() {
 
   const handleDeleteRequest = (student: Student) => {
     setStudentToDelete(student);
-    const name = student.user?.full_name || student.student_number;
+    const name = student.full_name || student.user?.full_name || student.student_number;
     showAlert({
       title: "Konfirmasi Hapus Data Siswa",
-      message: `Apakah Anda yakin ingin menghapus siswa ${name}? Tindakan ini tidak dapat dibatalkan.`,
+      message: `Apakah Anda yakin ingin menghapus data siswa '${name}'? Tindakan ini tidak dapat dibatalkan.`,
       variant: "danger",
       confirmText: "Hapus Siswa",
       showCancel: true,
+      onConfirm: async () => {
+        if (!student) return;
+        try {
+          await deleteStudentMutation.mutateAsync(student.id);
+        } catch {
+          // Handled by TanStack Query & Axios Interceptor
+        } finally {
+          closeAlert();
+          setStudentToDelete(null);
+        }
+      },
     });
-  };
-
-  const handleDeleteConfirm = async () => {
-    if (!studentToDelete) return;
-    try {
-      await deleteStudentMutation.mutateAsync(studentToDelete.id);
-    } catch (err: unknown) {
-      console.error("Gagal menghapus siswa:", err);
-    } finally {
-      closeAlert();
-      setStudentToDelete(null);
-    }
   };
 
   const handleMajorFilterChange = (val: string) => {
@@ -155,7 +150,7 @@ export default function StudentManagementPage() {
         <AlertModal
           isOpen={alertConfig.isOpen}
           onClose={closeAlert}
-          onConfirm={handleDeleteConfirm}
+          onConfirm={alertConfig.onConfirm}
           title={alertConfig.title}
           message={alertConfig.message}
           type="error"
@@ -164,6 +159,7 @@ export default function StudentManagementPage() {
           cancelText={alertConfig.cancelText}
           isLoading={deleteStudentMutation.isPending}
         />
+
         <PageHeader
           title="Manajemen Siswa PKL"
           subtitle="Kelola data siswa, NISN, jurusan, kelas, wali murid, serta impor massal dari berkas Excel."
@@ -171,14 +167,14 @@ export default function StudentManagementPage() {
           action={
             <div className="flex items-center gap-2.5">
               <PermissionGate canAccess={canImport}>
-                <Button variant="secondary" size="md" onClick={openImportModal} className="gap-2">
+                <Button variant="secondary" size="md" onClick={importModal.openCreate} className="gap-2 shadow-2xs">
                   <Upload size={16} />
                   Impor Excel
                 </Button>
               </PermissionGate>
               <PermissionGate canAccess={canCreate}>
                 <Link href="/dashboard/students/create">
-                  <Button variant="solid" size="md" className="gap-2">
+                  <Button variant="solid" size="md" className="gap-2 shadow-2xs">
                     <Plus size={16} />
                     Tambah Siswa
                   </Button>
@@ -189,7 +185,7 @@ export default function StudentManagementPage() {
         />
 
         {/* Filters */}
-        <div className="bg-white border border-border rounded-lg p-4 shadow-sm grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="bg-white border border-border rounded-lg p-4 shadow-2xs grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <SearchInput
             placeholder="Cari NIS, Nama Siswa, atau Email..."
             value={searchQuery}
@@ -213,7 +209,7 @@ export default function StudentManagementPage() {
         </div>
 
         {/* Table Container */}
-        <div className="bg-white border border-border rounded-lg shadow-sm overflow-hidden">
+        <div className="bg-white border border-border rounded-lg shadow-2xs overflow-hidden">
           <StudentTableComponent
             students={students}
             isLoading={isLoading}
@@ -234,11 +230,9 @@ export default function StudentManagementPage() {
 
         {/* Modal Impor Massal */}
         <ImportStudentModal
-          isOpen={isImportOpen}
-          onClose={closeImportModal}
+          isOpen={importModal.isOpen}
+          onClose={importModal.closeModal}
         />
-
-
       </div>
     </PermissionGate>
   );

@@ -11,16 +11,28 @@ import Select from "@/components/ui/Select";
 import Checkbox from "@/components/ui/Checkbox";
 import { UserPlus, ArrowLeft } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { Role, ClassModel, Major, User } from "@/types";
-const isSchoolRole = (r: Role) => {
-  const type = r.role_type?.toLowerCase() || "";
-  const name = r.name?.toLowerCase() || "";
-  return type === "school" || type === "admin" || name.includes("guru") || name.includes("wali") || name.includes("kepala") || name.includes("teacher") || name.includes("admin") || name.includes("kaprog");
-};
+import { Role, ClassModel, Major } from "@/types";
 import { useSchoolUserDetailQuery } from "@/hooks/queries/useSchoolUserQueries";
 import { useUpdateSchoolUserMutation } from "@/hooks/mutations/useSchoolUserMutations";
 import { useAssignableRolesQuery } from "@/hooks/queries/useRbacQueries";
 import { useClassesQuery, useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
+
+/**
+ * Filter murni berdasarkan atribut `role_type` resmi backend Laravel ('school')
+ */
+const isSchoolRole = (r: Role) => {
+  return r.role_type === "school";
+};
+
+const isKaprogRole = (roleName: string) => {
+  const n = roleName.toLowerCase();
+  return n.includes("kaprog") || n.includes("kaprodi") || n.includes("head of major") || n.includes("kepala program");
+};
+
+const isWaliKelasRole = (roleName: string) => {
+  const n = roleName.toLowerCase();
+  return n.includes("wali kelas") || n.includes("homeroom");
+};
 
 export default function EditSchoolUserPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -41,7 +53,7 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
   const { data: classesData, isLoading: isLoadingClasses } = useClassesQuery({ per_page: 100 });
   const { data: majorsData, isLoading: isLoadingMajors } = useMajorsQuery({ per_page: 100 });
 
-  const rolesList: Role[] = (rolesData || []) as unknown as Role[];
+  const rolesList: Role[] = rolesData || [];
   const classesList: ClassModel[] = classesData?.data || [];
   const majorsList: Major[] = majorsData?.data || [];
 
@@ -67,22 +79,23 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
   // Populate form state when user data is available
   useEffect(() => {
     if (userData) {
-      const u = (userData as unknown) as Record<string, unknown>;
-      const userRoles = (Array.isArray(u.roles) ? u.roles : []) as Record<string, unknown>[];
-      const roleIds = userRoles.map((r) => Number(r.id)).filter((id) => Boolean(id));
+      const roleIds = (userData.roles || [])
+        .map((r) => (typeof r === "string" ? 0 : r.id))
+        .filter((id) => Boolean(id));
 
-      const assignedClass = (u.class || u.homeroom_class) as Record<string, unknown> | undefined;
-      const assignedMajor = (u.major || u.head_of_major) as Record<string, unknown> | undefined;
+      const supervisor = userData.school_supervisor as Record<string, unknown> | null | undefined;
+      const homeroomClass = supervisor?.homeroom_class as { id?: number; name?: string } | undefined;
+      const nip = (supervisor?.employee_number as string) || (userData.profile?.nip as string) || userData.employee_number || "";
 
       setFormData({
-        name: (u.full_name as string) || (u.name as string) || "",
-        email: (u.email as string) || "",
-        phone_number: (u.phone_number as string) || "",
+        name: userData.full_name || "",
+        email: userData.email || "",
+        phone_number: userData.phone_number || "",
         password: "",
         password_confirmation: "",
-        nip: (u.nip as string) || ((u.staff_profile as Record<string, unknown>)?.nip as string) || "",
-        selected_class_id: assignedClass?.id ? String(assignedClass.id) : "",
-        selected_major_id: assignedMajor?.id ? String(assignedMajor.id) : "",
+        nip: nip,
+        selected_class_id: homeroomClass?.id ? String(homeroomClass.id) : "",
+        selected_major_id: "",
       });
 
       setSelectedRoleIds(roleIds);
@@ -93,17 +106,13 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
     return schoolRoles.filter((r: Role) => selectedRoleIds.includes(r.id));
   }, [schoolRoles, selectedRoleIds]);
 
-  const showNipField = selectedRoles.some((r) =>
-    ["Teacher", "Headmaster", "School Admin", "Academic Staff", "Guru Pembimbing", "Kepala Sekolah"].includes(r.name)
-  );
+  const showClassField = useMemo(() => {
+    return selectedRoles.some((r) => isWaliKelasRole(r.name));
+  }, [selectedRoles]);
 
-  const showClassField = selectedRoles.some((r) =>
-    ["Homeroom Teacher", "Wali Kelas"].includes(r.name)
-  );
-
-  const showMajorField = selectedRoles.some((r) =>
-    ["Department Head", "Head of Major", "Kaprog", "Kepala Program"].includes(r.name)
-  );
+  const showMajorField = useMemo(() => {
+    return selectedRoles.some((r) => isKaprogRole(r.name));
+  }, [selectedRoles]);
 
   const handleRoleToggle = (roleId: number) => {
     setSelectedRoleIds((prev) =>
@@ -134,21 +143,21 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
       payload.password_confirmation = formData.password_confirmation;
     }
 
-    if (showNipField && formData.nip) payload.nip = formData.nip;
+    if (formData.nip) payload.nip = formData.nip;
     if (showClassField && formData.selected_class_id) payload.class_id = Number(formData.selected_class_id);
     if (showMajorField && formData.selected_major_id) payload.major_id = Number(formData.selected_major_id);
 
     try {
       await updateSchoolUserMutation.mutateAsync({ id: userId, payload });
       router.push("/dashboard/school-users");
-    } catch (err) {
-      console.error("Failed to update school user:", err);
+    } catch {
+      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
   return (
     <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/school-users">
-      <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in duration-200">
+      <div className="w-full space-y-6 animate-in fade-in duration-200">
         <PageHeader
           title="Edit Staf Sekolah"
           subtitle="Perbarui profil, peranan/jabatan, serta penugasan staf sekolah."
@@ -164,10 +173,12 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
           }
         />
 
-        <form onSubmit={handleSubmit} className="bg-white border border-border p-6 rounded-lg shadow-sm space-y-6">
+        <form onSubmit={handleSubmit} className="bg-white border border-border p-6 rounded-lg shadow-2xs space-y-6">
           {/* Main Account Info */}
           <div className="space-y-4">
-            <h3 className="font-bold text-zinc-900 border-b border-border pb-2">Informasi Akun Staf</h3>
+            <h3 className="font-bold text-navy border-b border-border pb-2 uppercase text-xs tracking-wider">
+              Informasi Akun Staf
+            </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Input
@@ -175,7 +186,6 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
                 placeholder="Masukkan nama lengkap staf..."
                 value={formData.name}
                 onChange={(e) => handleInputChange("name", e.target.value)}
-                required
               />
 
               <Input
@@ -184,7 +194,6 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
                 placeholder="contoh: guru@sekolah.sch.id"
                 value={formData.email}
                 onChange={(e) => handleInputChange("email", e.target.value)}
-                required
               />
 
               <Input
@@ -194,14 +203,12 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
                 onChange={(e) => handleInputChange("phone_number", e.target.value)}
               />
 
-              {showNipField && (
-                <Input
-                  label="NIP / NUPTK"
-                  placeholder="Masukkan Nomor Induk Pegawai..."
-                  value={formData.nip}
-                  onChange={(e) => handleInputChange("nip", e.target.value)}
-                />
-              )}
+              <Input
+                label="NIP / NUPTK"
+                placeholder="Masukkan Nomor Induk Pegawai..."
+                value={formData.nip}
+                onChange={(e) => handleInputChange("nip", e.target.value)}
+              />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
@@ -225,11 +232,11 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
 
           {/* Role Selection */}
           <div className="space-y-4 pt-4 border-t border-border">
-            <h3 className="font-bold text-zinc-900">Peran / Jabatan Sekolah *</h3>
-            <p className="text-xs text-zinc-500">Pilih satu atau lebih peran yang diampu oleh staf ini.</p>
+            <h3 className="font-bold text-navy uppercase text-xs tracking-wider">Peran / Jabatan Sekolah *</h3>
+            <p className="text-xs text-text-muted">Pilih satu atau lebih peran yang diampu oleh staf ini.</p>
 
             {isMetadataLoading ? (
-              <p className="text-xs text-zinc-400">Memuat data staf sekolah...</p>
+              <p className="text-xs text-text-muted">Memuat data staf sekolah...</p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                 {schoolRoles.map((role) => (
@@ -237,8 +244,8 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
                     key={role.id}
                     className={`flex items-center gap-3 p-3 rounded-lg border text-xs cursor-pointer transition-colors ${
                       selectedRoleIds.includes(role.id)
-                        ? "bg-blue-50/60 border-blue-500 font-semibold text-blue-900"
-                        : "bg-white border-border hover:bg-zinc-50 text-zinc-700"
+                        ? "bg-teal/10 border-teal font-semibold text-teal"
+                        : "bg-white border-border hover:bg-bg text-navy"
                     }`}
                   >
                     <Checkbox
@@ -255,7 +262,7 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
           {/* Role-Specific Conditional Dropdowns */}
           {(showClassField || showMajorField) && (
             <div className="space-y-4 pt-4 border-t border-border">
-              <h3 className="font-bold text-zinc-900">Penugasan Khusus</h3>
+              <h3 className="font-bold text-navy uppercase text-xs tracking-wider">Penugasan Khusus</h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {showClassField && (

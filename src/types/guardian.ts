@@ -10,8 +10,6 @@ export interface Guardian {
   phone_number?: string;
   relationship?: string;
   address?: string;
-  nik?: string;
-  occupation?: string;
   is_active?: boolean;
   created_at?: string;
   updated_at?: string;
@@ -30,8 +28,6 @@ export interface CreateGuardianPayload {
   password?: string;
   relationship?: string;
   address?: string;
-  nik?: string;
-  occupation?: string;
   is_active?: boolean;
 }
 
@@ -43,7 +39,5 @@ export interface UpdateGuardianPayload {
   password?: string;
   relationship?: string;
   address?: string;
-  nik?: string;
-  occupation?: string;
   is_active?: boolean;
 }

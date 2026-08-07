@@ -8,7 +8,7 @@ export const systemService = {
   },
 
   getAnnouncementById: async (id: number | string) => {
-    return await api.get<{ data: Announcement }>(`/v1/school/announcements/${id}`);
+    return await api.get<Announcement>(`/v1/school/announcements/${id}`);
   },
 
   createAnnouncement: async (data: FormData) => {

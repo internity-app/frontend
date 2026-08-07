@@ -1,14 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { systemService } from "@/services";
-import { useDebounce } from "@/hooks/useDebounce";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { AuditLog, LoginHistory, PaginatedMeta } from "@/types";
-import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
+import { AuditLog, LoginHistory, QueryParams } from "@/types";
 import PageHeader from "@/components/ui/PageHeader";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
@@ -19,23 +15,25 @@ import AuditLogDetailModal from "./_components/AuditLogDetailModal";
 import LoginHistoryDetailModal from "./_components/LoginHistoryDetailModal";
 import AuditLogTable from "./_components/AuditLogTable";
 import LoginHistoryTable from "./_components/LoginHistoryTable";
-import { usePagination, useModalState } from "@/hooks";
+import { usePagination, useDebounce, useModalState } from "@/hooks";
+import { useAuditLogsQuery, useLoginHistoriesQuery } from "@/hooks/queries/useAuditLogQueries";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 export default function AuditLogsPage() {
-  const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
   const canRead = hasPermission("audit-logs:read");
 
   // Tab State: "audit" atau "login"
   const [activeTab, setActiveTab] = useState<"audit" | "login">("audit");
 
-  // Pagination States using custom usePagination hook
-  const { currentPage: auditPage, perPage, setPerPage, goToPage: setAuditPage, setPaginationMeta: setAuditPaginationMeta } = usePagination();
-  const { currentPage: loginPage, goToPage: setLoginPage, setPaginationMeta: setLoginPaginationMeta } = usePagination();
+  // Pagination Hooks
+  const auditPagination = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
+  const loginPagination = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
-  // Modal States using custom useModalState hook
-  const { isOpen: isAuditModalOpen, selectedData: selectedLog, setSelectedData: setSelectedLog, openView: openAuditModal, closeModal: closeAuditModal } = useModalState<AuditLog>();
-  const { isOpen: isLoginModalOpen, selectedData: selectedLoginHistory, setSelectedData: setSelectedLoginHistory, openView: openLoginModal, closeModal: closeLoginModal } = useModalState<LoginHistory>();
+  // Modal States
+  const auditModal = useModalState<AuditLog>();
+  const loginModal = useModalState<LoginHistory>();
 
   // Filter States
   const [searchValue, setSearchValue] = useState("");
@@ -48,105 +46,61 @@ export default function AuditLogsPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  // ==========================================
-  //  MANUAL FETCHING STATE
-  // ==========================================
-  const [auditQueryResult, setAuditQueryResult] = useState<{ data: AuditLog[]; pagination: PaginatedMeta }>({
-    data: [],
-    pagination: { current_page: 1, last_page: 1, total: 0, per_page: perPage, from: 0, to: 0 }
-  });
-  const [isAuditLoading, setIsAuditLoading] = useState(true);
-
-  const [loginQueryResult, setLoginQueryResult] = useState<{ data: LoginHistory[]; pagination: PaginatedMeta }>({
-    data: [],
-    pagination: { current_page: 1, last_page: 1, total: 0, per_page: perPage, from: 0, to: 0 }
-  });
-  const [isLoginLoading, setIsLoginLoading] = useState(true);
-
-  // 1. Fetch Audit Logs
-  const fetchAuditLogs = async () => {
-    if (authLoading || activeTab !== "audit") return;
-    try {
-      setIsAuditLoading(true);
-      const params: Record<string, unknown> = { page: auditPage, per_page: perPage };
-      if (debouncedSearch.trim()) {
-        const queryTerm = debouncedSearch.trim();
-        if (/^\d+$/.test(queryTerm)) {
-          params.user_id = queryTerm;
-        } else {
-          params.table_name = queryTerm;
-        }
+  // Query Params
+  const auditQueryParams = useMemo(() => {
+    const p: QueryParams = {
+      page: auditPagination.currentPage,
+      per_page: auditPagination.perPage,
+    };
+    if (debouncedSearch.trim()) {
+      const queryTerm = debouncedSearch.trim();
+      if (/^\d+$/.test(queryTerm)) {
+        p.user_id = queryTerm;
+      } else {
+        p.table_name = queryTerm;
       }
-      if (filterAction) {
-        params.action = filterAction;
-      }
-      const res = await systemService.getAuditLogs(params);
-      const fetchedData = res.data?.data || [];
-      const meta = res.data?.meta || { current_page: auditPage, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
-      setAuditQueryResult({ data: fetchedData, pagination: meta });
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setIsAuditLoading(false);
     }
-  };
+    if (filterAction) p.action = filterAction;
+    return p;
+  }, [auditPagination.currentPage, auditPagination.perPage, debouncedSearch, filterAction]);
+
+  const loginQueryParams = useMemo(() => {
+    const p: QueryParams = {
+      page: loginPagination.currentPage,
+      per_page: loginPagination.perPage,
+    };
+    if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
+    return p;
+  }, [loginPagination.currentPage, loginPagination.perPage, debouncedSearch]);
+
+  // TanStack React Query Hooks
+  const {
+    data: auditQueryResult,
+    isLoading: isAuditLoading,
+    refetch: refetchAudit,
+  } = useAuditLogsQuery(auditQueryParams, activeTab === "audit" && canRead);
+
+  const {
+    data: loginQueryResult,
+    isLoading: isLoginLoading,
+    refetch: refetchLogin,
+  } = useLoginHistoriesQuery(loginQueryParams, activeTab === "login" && canRead);
+
+  // Synchronize pagination metadata
+  useEffect(() => {
+    if (auditQueryResult?.meta) {
+      auditPagination.setPaginationMeta(auditQueryResult.meta);
+    }
+  }, [auditQueryResult, auditPagination.setPaginationMeta]);
 
   useEffect(() => {
-    fetchAuditLogs();
-  }, [auditPage, perPage, debouncedSearch, filterAction, activeTab, authLoading]);
-
-  // 2. Fetch Login Histories
-  const fetchLoginHistories = async () => {
-    if (authLoading || activeTab !== "login") return;
-    try {
-      setIsLoginLoading(true);
-      const params: Record<string, unknown> = { page: loginPage, per_page: perPage };
-      if (debouncedSearch.trim()) {
-        params.search = debouncedSearch.trim();
-      }
-      const res = await systemService.getLoginHistories(params);
-      setLoginQueryResult({
-        data: res.data.data || [],
-        pagination: {
-          current_page: res.data.meta?.current_page || res.data.current_page || 1,
-          last_page: res.data.meta?.last_page || res.data.last_page || 1,
-          total: res.data.meta?.total || res.data.total || 0,
-          per_page: res.data.meta?.per_page || res.data.per_page || perPage,
-          from: res.data.meta?.from || 0,
-          to: res.data.meta?.to || 0
-        }
-      });
-    } catch (err: unknown) {
-      console.error(err);
-      toast.error(getErrorMessage(err));
-    } finally {
-      setIsLoginLoading(false);
+    if (loginQueryResult?.meta) {
+      loginPagination.setPaginationMeta(loginQueryResult.meta);
     }
-  };
-
-  useEffect(() => {
-    fetchLoginHistories();
-  }, [loginPage, perPage, debouncedSearch, activeTab, authLoading]);
+  }, [loginQueryResult, loginPagination.setPaginationMeta]);
 
   const logs = auditQueryResult?.data || [];
-  const auditPagination = auditQueryResult?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: perPage, from: 0, to: 0 };
-
   const loginHistories = loginQueryResult?.data || [];
-  const loginPagination = loginQueryResult?.pagination || { current_page: 1, last_page: 1, total: 0, per_page: perPage, from: 0, to: 0 };
-
-  const getActionBadgeClass = (action: string) => {
-    const act = action.toLowerCase();
-    if (act === "create" || act === "login") {
-      return "bg-emerald-50 text-emerald-700 border border-emerald-200";
-    }
-    if (act === "delete" || act === "logout") {
-      return "bg-red-50 text-red-700 border border-red-200";
-    }
-    if (act === "update") {
-      return "bg-amber-50 text-amber-700 border border-amber-200";
-    }
-    return "bg-zinc-100 text-zinc-700 border border-zinc-200";
-  };
 
   const formatTimestamp = (dateStr?: string | null) => {
     if (!dateStr) return "-";
@@ -157,107 +111,115 @@ export default function AuditLogsPage() {
       year: "numeric",
       hour: "2-digit",
       minute: "2-digit",
-      second: "2-digit"
+      second: "2-digit",
     });
   };
 
   const isLoading = activeTab === "audit" ? isAuditLoading : isLoginLoading;
+  const currentTotal = activeTab === "audit" ? auditPagination.total : loginPagination.total;
 
   return (
-    <PermissionGate canAccess={canRead}>
-    <div className="space-y-6 animate-in fade-in duration-200 w-full">
-      {/* Header Halaman */}
-      <PageHeader
-        title="Pemantauan Jejak Sistem"
-        subtitle="Pantau log jejak audit peraktivitas serta rekam riwayat sesi login seluruh pengguna aplikasi secara real-time."
-        icon={ClipboardList}
-      />
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard">
+      <div className="space-y-6 animate-in fade-in duration-200 w-full">
+        {/* Header Halaman */}
+        <PageHeader
+          title="Pemantauan Jejak Sistem"
+          subtitle="Pantau log jejak audit peraktivitas serta rekam riwayat sesi login seluruh pengguna aplikasi secara real-time."
+          icon={ClipboardList}
+        />
 
-      {/* Stat Widgets */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard title="Total Jejak Log" value={`${activeTab === "audit" ? auditPagination.total : loginPagination.total} Rekaman`} icon={Activity} />
-        <StatCard title="Tipe Riwayat" value={activeTab === "audit" ? "Audit Database" : "Sesi Akun"} icon={History} />
-        <StatCard title="Proteksi Log" value="Enkripsi Aktif" icon={Shield} />
-      </div>
-
-      {/* Tab Switcher */}
-      <div className="flex border-b border-zinc-200 bg-white rounded-lg p-1.5 shadow-sm gap-1">
-        <Button
-          variant={activeTab === "audit" ? "solid" : "ghost"}
-          onClick={() => {
-            setActiveTab("audit");
-            setSearchValue("");
-          }}
-          className="px-4 py-2 font-bold text-sm md:text-base rounded-md transition flex items-center gap-2"
-        >
-          <Server size={16} />
-          Jejak Audit Database
-        </Button>
-        <Button
-          variant={activeTab === "login" ? "solid" : "ghost"}
-          onClick={() => {
-            setActiveTab("login");
-            setSearchValue("");
-          }}
-          className="px-4 py-2 font-bold text-sm md:text-base rounded-md transition flex items-center gap-2"
-        >
-          <UserCheck size={16} />
-          Riwayat Login Pengguna
-        </Button>
-      </div>
-
-      {/* Filter Bar Card */}
-      <div className="flex flex-col md:flex-row gap-3 items-center justify-between bg-white border border-zinc-200 p-4 rounded-xl shadow-xs">
-        <div className="w-full md:flex-1">
-          <SearchInput
-            placeholder={
-              activeTab === "audit"
-                ? "Cari User ID (Angka) atau Nama Tabel..."
-                : "Cari nama, email, username pengguna..."
-            }
-            value={searchValue}
-            onChange={setSearchValue}
-          />
+        {/* Stat Widgets */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <StatCard title="Total Jejak Log" value={`${currentTotal} Rekaman`} icon={Activity} />
+          <StatCard title="Tipe Riwayat" value={activeTab === "audit" ? "Audit Database" : "Sesi Akun"} icon={History} />
+          <StatCard title="Proteksi Log" value="Enkripsi Aktif" icon={Shield} />
         </div>
 
-        {activeTab === "audit" && (
-          <div className="w-full md:w-56">
-            <Select
-              value={filterAction}
-              onChange={(e) => setFilterAction(e.target.value)}
-              options={[
-                { value: "", label: "Semua Aktivitas" },
-                { value: "LOGIN", label: "Login" },
-                { value: "LOGOUT", label: "Logout" },
-                { value: "CREATE", label: "Create (Tambah)" },
-                { value: "UPDATE", label: "Update (Ubah)" },
-                { value: "DELETE", label: "Delete (Hapus)" }
-              ]}
+        {/* Tab Switcher */}
+        <div className="flex border-b border-border bg-white rounded-lg p-1.5 shadow-2xs gap-1">
+          <Button
+            variant={activeTab === "audit" ? "solid" : "ghost"}
+            onClick={() => {
+              setActiveTab("audit");
+              setSearchValue("");
+            }}
+            className="px-4 py-2 font-bold text-xs md:text-sm rounded-md transition flex items-center gap-2 cursor-pointer"
+          >
+            <Server size={16} />
+            Jejak Audit Database
+          </Button>
+          <Button
+            variant={activeTab === "login" ? "solid" : "ghost"}
+            onClick={() => {
+              setActiveTab("login");
+              setSearchValue("");
+            }}
+            className="px-4 py-2 font-bold text-xs md:text-sm rounded-md transition flex items-center gap-2 cursor-pointer"
+          >
+            <UserCheck size={16} />
+            Riwayat Login Pengguna
+          </Button>
+        </div>
+
+        {/* Filter Bar Card */}
+        <div className="flex flex-col md:flex-row gap-3 items-center justify-between bg-white border border-border p-4 rounded-lg shadow-2xs">
+          <div className="w-full md:flex-1">
+            <SearchInput
+              placeholder={
+                activeTab === "audit"
+                  ? "Cari User ID (Angka) atau Nama Tabel..."
+                  : "Cari nama, email, username pengguna..."
+              }
+              value={searchValue}
+              onChange={setSearchValue}
             />
           </div>
-        )}
 
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={() => activeTab === "audit" ? fetchAuditLogs() : fetchLoginHistories()}
-          title="Refresh Data"
-        >
-          <RefreshCw size={16} />
-        </Button>
-      </div>
+          {activeTab === "audit" && (
+            <div className="w-full md:w-56">
+              <Select
+                value={filterAction}
+                onChange={(e) => setFilterAction(e.target.value)}
+                options={[
+                  { value: "", label: "Semua Aktivitas" },
+                  { value: "LOGIN", label: "Login" },
+                  { value: "LOGOUT", label: "Logout" },
+                  { value: "CREATE", label: "Create (Tambah)" },
+                  { value: "UPDATE", label: "Update (Ubah)" },
+                  { value: "DELETE", label: "Delete (Hapus)" },
+                ]}
+              />
+            </div>
+          )}
+
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => (activeTab === "audit" ? refetchAudit() : refetchLogin())}
+            title="Refresh Data"
+            className="cursor-pointer"
+          >
+            <RefreshCw size={16} />
+          </Button>
+        </div>
 
         {/* Tab 1: Jejak Audit Table */}
         {activeTab === "audit" && (
           <AuditLogTable
             logs={logs}
-            auditPagination={auditPagination}
+            auditPagination={{
+              current_page: auditPagination.currentPage,
+              last_page: auditPagination.lastPage,
+              total: auditPagination.total,
+              per_page: auditPagination.perPage,
+              from: auditPagination.from,
+              to: auditPagination.to,
+            }}
             isLoading={isLoading}
-            setAuditPage={setAuditPage}
-            onPerPageChange={setPerPage}
+            setAuditPage={auditPagination.goToPage}
+            onPerPageChange={auditPagination.setPerPage}
             formatTimestamp={formatTimestamp}
-            getActionBadgeClass={getActionBadgeClass}
-            setSelectedLog={setSelectedLog}
+            setSelectedLog={auditModal.openView}
           />
         )}
 
@@ -265,31 +227,36 @@ export default function AuditLogsPage() {
         {activeTab === "login" && (
           <LoginHistoryTable
             loginHistories={loginHistories}
-            loginPagination={loginPagination}
+            loginPagination={{
+              current_page: loginPagination.currentPage,
+              last_page: loginPagination.lastPage,
+              total: loginPagination.total,
+              per_page: loginPagination.perPage,
+              from: loginPagination.from,
+              to: loginPagination.to,
+            }}
             isLoading={isLoading}
-            setLoginPage={setLoginPage}
-            onPerPageChange={setPerPage}
+            setLoginPage={loginPagination.goToPage}
+            onPerPageChange={loginPagination.setPerPage}
             formatTimestamp={formatTimestamp}
-            setSelectedLoginHistory={setSelectedLoginHistory}
+            setSelectedLoginHistory={loginModal.openView}
           />
         )}
 
-      {/* Modal Detail Jejak Audit */}
-      <AuditLogDetailModal
-        selectedLog={selectedLog}
-        setSelectedLog={setSelectedLog}
-        formatTimestamp={formatTimestamp}
-        getActionBadgeClass={getActionBadgeClass}
-      />
+        {/* Modal Detail Jejak Audit */}
+        <AuditLogDetailModal
+          selectedLog={auditModal.selectedData}
+          setSelectedLog={(log) => (log ? auditModal.openView(log) : auditModal.closeModal())}
+          formatTimestamp={formatTimestamp}
+        />
 
-      {/* Modal Detail Riwayat Login */}
-      <LoginHistoryDetailModal
-        selectedLoginHistory={selectedLoginHistory}
-        setSelectedLoginHistory={setSelectedLoginHistory}
-        formatTimestamp={formatTimestamp}
-      />
-
-    </div>
+        {/* Modal Detail Riwayat Login */}
+        <LoginHistoryDetailModal
+          selectedLoginHistory={loginModal.selectedData}
+          setSelectedLoginHistory={(history) => (history ? loginModal.openView(history) : loginModal.closeModal())}
+          formatTimestamp={formatTimestamp}
+        />
+      </div>
     </PermissionGate>
   );
 }

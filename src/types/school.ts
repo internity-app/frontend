@@ -10,7 +10,6 @@ export interface AcademicYear {
 
 export interface InternshipPeriod {
   id: number;
-  academic_year_id: number;
   academic_year?: AcademicYear;
   name: string;
   start_date: string;

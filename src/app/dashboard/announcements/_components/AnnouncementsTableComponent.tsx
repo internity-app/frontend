@@ -1,3 +1,4 @@
+"use client";
 
 import { Announcement } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
@@ -29,25 +30,34 @@ export function AnnouncementsTableComponent({
   onDelete,
   onDetail,
 }: AnnouncementsTableComponentProps) {
+  if (isLoading) {
+    return (
+      <div className="p-8 text-center text-text-muted">
+        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-teal border-t-transparent mb-2"></div>
+        <p className="text-xs font-semibold">Memuat data pengumuman...</p>
+      </div>
+    );
+  }
+
   return (
     <Table>
       <TableHeader>
         <TableRow>
           <TableHead className="text-center w-12">No</TableHead>
           <TableHead>Judul & Tipe</TableHead>
-          <TableHead>Penulis</TableHead>
+          <TableHead>Penulis / Creator</TableHead>
           <TableHead>Target Sasaran</TableHead>
           <TableHead>Tanggal Terbit</TableHead>
           <TableHead className="text-center">Lampiran</TableHead>
-          <TableHead className="text-right w-24">Aksi</TableHead>
+          <TableHead className="text-center w-28">Aksi</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {announcements.length === 0 && !isLoading ? (
+        {announcements.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={7} className="py-16 text-center text-zinc-400 italic">
+            <TableCell colSpan={7} className="py-16 text-center text-text-muted italic">
               <div className="flex flex-col items-center justify-center space-y-2">
-                <Info size={28} className="text-zinc-300" />
+                <Info size={28} className="text-text-muted/60" />
                 <span>Belum ada pengumuman yang diterbitkan.</span>
               </div>
             </TableCell>
@@ -55,13 +65,16 @@ export function AnnouncementsTableComponent({
         ) : (
           announcements.map((item, index) => {
             const rowNumber = index + 1 + (currentPage - 1) * perPage;
-            const rec = item as unknown as Record<string, unknown>;
-            const isVacancy =
-              item.title.toUpperCase().includes("[LOWONGAN]") ||
-              item.title.toUpperCase().includes("LOWONGAN") ||
-              item.content.toLowerCase().includes("lowongan");
+            const isVacancy = (item.type || "").toLowerCase() === "vacancy" || item.title.toUpperCase().includes("LOWONGAN");
+            const authorName = item.creator?.full_name || "Sekolah";
 
-            const targetText = item.target_major?.name || (rec.target_role as string) || (rec.target as string) || "Semua Jurusan";
+            let targetText = "Semua Jurusan";
+            if (item.majors && item.majors.length > 0) {
+              targetText = item.majors.map((m) => m.name).join(", ");
+            } else if (item.target_type === "specific_majors") {
+              targetText = "Jurusan Spesifik";
+            }
+
             const publishDate = item.published_at
               ? new Date(item.published_at).toLocaleDateString("id-ID", {
                   day: "numeric",
@@ -70,18 +83,20 @@ export function AnnouncementsTableComponent({
                 })
               : "Draf";
 
+            const hasAttachment = Boolean(item.attachment);
+
             return (
               <TableRow key={item.id}>
-                <TableCell className="text-center w-12 font-mono font-medium text-zinc-400">
+                <TableCell className="text-center w-12 font-mono text-xs text-text-muted font-medium">
                   {rowNumber}
                 </TableCell>
 
-                <TableCell className="font-bold text-zinc-950">
+                <TableCell className="font-bold text-navy">
                   <div className="flex items-center gap-2">
-                    <Megaphone className="w-4 h-4 text-blue-600 shrink-0" />
-                    <div>
-                      <span>{item.title}</span>
-                      <div className="mt-0.5">
+                    <Megaphone size={16} className="text-teal shrink-0" />
+                    <div className="space-y-0.5">
+                      <span className="text-xs text-navy font-bold">{item.title}</span>
+                      <div>
                         <Badge variant={isVacancy ? "success" : "neutral"}>
                           {isVacancy ? "Lowongan DUDI" : "Pengumuman"}
                         </Badge>
@@ -90,62 +105,62 @@ export function AnnouncementsTableComponent({
                   </div>
                 </TableCell>
 
-                <TableCell className="text-sm font-semibold text-zinc-700">
-                  {item.author?.full_name || "Sekolah"}
+                <TableCell className="text-xs font-semibold text-navy">
+                  {authorName}
                 </TableCell>
 
-                <TableCell className="text-xs font-semibold text-zinc-600">
-                  {targetText}
+                <TableCell className="text-xs text-text-muted max-w-xs truncate">
+                  <span className="truncate">{targetText}</span>
                 </TableCell>
 
-                <TableCell className="text-xs font-mono text-zinc-500">
+                <TableCell className="text-xs font-mono text-text-muted">
                   <span className="flex items-center gap-1">
-                    <Calendar size={13} className="text-zinc-400" />
+                    <Calendar size={13} className="text-text-muted" />
                     {publishDate}
                   </span>
                 </TableCell>
 
-                <TableCell className="text-center text-xs font-semibold text-zinc-500">
-                  {item.attachments && item.attachments.length > 0 ? (
-                    <span className="inline-flex items-center gap-1 text-blue-600 bg-blue-50 px-2 py-0.5 rounded">
+                <TableCell className="text-center text-xs font-semibold">
+                  {hasAttachment ? (
+                    <span className="inline-flex items-center gap-1 text-teal bg-teal/10 px-2 py-0.5 rounded font-mono">
                       <FileText size={13} />
-                      {item.attachments.length} Berkas
+                      Ada Lampiran
                     </span>
                   ) : (
-                    "-"
+                    <span className="text-text-muted">-</span>
                   )}
                 </TableCell>
 
-                <TableCell className="text-right">
-                  <div className="flex justify-end items-center gap-1">
+                <TableCell className="text-center">
+                  <div className="flex justify-center items-center gap-1.5">
                     <Button
                       variant="ghost"
                       size="icon-sm"
                       onClick={() => onDetail(item)}
                       title="Lihat Detail"
                     >
-                      <Eye size={15} className="text-zinc-500" />
+                      <Eye size={14} className="text-blue" />
                     </Button>
 
                     <PermissionGate canAccess={canUpdate}>
                       <Button
-                        variant="ghost"
+                        variant="outline"
                         size="icon-sm"
                         onClick={() => onEdit(item)}
                         title="Edit Pengumuman"
                       >
-                        <Edit2 size={15} className="text-blue-600" />
+                        <Edit2 size={13} className="text-amber" />
                       </Button>
                     </PermissionGate>
 
                     <PermissionGate canAccess={canDelete}>
                       <Button
-                        variant="ghost"
+                        variant="danger"
                         size="icon-sm"
                         onClick={() => onDelete(item.id)}
                         title="Hapus Pengumuman"
                       >
-                        <Trash2 size={15} className="text-red-500" />
+                        <Trash2 size={13} />
                       </Button>
                     </PermissionGate>
                   </div>

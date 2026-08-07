@@ -16,15 +16,13 @@ import RadioGroup from "@/components/ui/RadioGroup";
 import Checkbox from "@/components/ui/Checkbox";
 import Textarea from "@/components/ui/Textarea";
 import FileUpload from "@/components/ui/FileUpload";
-import { academicService } from "@/services";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { Major } from "@/types";
-import { toast } from "@/lib/toast";
 import { APP_CONFIG } from "@/config/appConfig";
 import { useCreateAnnouncementMutation } from "@/hooks/mutations/useAnnouncementMutations";
+import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
 
 export default function CreateAnnouncementPage() {
-  const { hasPermission, isLoading: authLoading } = useAuth();
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
@@ -35,8 +33,8 @@ export default function CreateAnnouncementPage() {
   const canCreate = hasPermission("announcements:create");
   const createAnnouncementMutation = useCreateAnnouncementMutation();
 
-  const [allMajors, setAllMajors] = useState<Major[]>([]);
-  const [isMajorsLoading, setIsMajorsLoading] = useState(true);
+  const { data: majorsQueryResult, isLoading: isMajorsLoading } = useMajorsQuery({ per_page: 50 }, canCreate);
+  const allMajors = majorsQueryResult?.data || [];
 
   const {
     register,
@@ -58,61 +56,16 @@ export default function CreateAnnouncementPage() {
   const contentType = watch("type");
 
   useEffect(() => {
-    setHeaderTitle("Kelola Pengumuman > Tambah Pengumuman");
+    setHeaderTitle("Tambah Pengumuman Baru");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  useEffect(() => {
-    if (authLoading) return;
-    let isMounted = true;
-    const fetchMajors = async () => {
-      try {
-        setIsMajorsLoading(true);
-        const res = await academicService.getMajors({ per_page: 20 });
-        if (isMounted) {
-          setAllMajors(res.data?.data || []);
-        }
-      } catch (err) {
-        console.error(err);
-      } finally {
-        if (isMounted) {
-          setIsMajorsLoading(false);
-        }
-      }
-    };
-    fetchMajors();
-    return () => {
-      isMounted = false;
-    };
-  }, [authLoading]);
-
   const onSubmit = async (data: AnnouncementInput) => {
-    if (targetType === "specific_majors" && selectedMajorIds.length === 0) {
-      toast.error("Silakan pilih minimal satu Jurusan Sasaran.", "Validasi Gagal");
-      return;
-    }
-
     try {
-      let finalTitle = data.title.trim();
-      if (data.type === "vacancy" && !finalTitle.toUpperCase().includes("[LOWONGAN]")) {
-        finalTitle = `[LOWONGAN] ${finalTitle}`;
-      }
-
-      let finalContent = data.content.trim();
-      if (targetType === "specific_majors" && selectedMajorIds.length > 0) {
-        const selectedNames = allMajors
-          .filter((m) => selectedMajorIds.includes(m.id))
-          .map((m) => m.name)
-          .join(", ");
-        finalContent = `${finalContent}\n\nTarget Jurusan: [${selectedNames}]`;
-      } else {
-        finalContent = `${finalContent}\n\nTarget Jurusan: [Semua Jurusan]`;
-      }
-
       const formData = new FormData();
-      formData.append("title", finalTitle);
-      formData.append("content", finalContent);
-      formData.append("type", data.type.toLowerCase());
+      formData.append("title", data.title.trim());
+      formData.append("content", data.content.trim());
+      formData.append("type", data.type);
       formData.append("target_type", targetType);
 
       if (targetType === "specific_majors") {
@@ -130,23 +83,22 @@ export default function CreateAnnouncementPage() {
 
       await createAnnouncementMutation.mutateAsync(formData);
       router.push("/dashboard/announcements");
-    } catch (err: unknown) {
-      console.error(err);
+    } catch {
+      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
-  const isLoading = authLoading || isMajorsLoading;
-
-  if (isLoading) {
+  if (isMajorsLoading) {
     return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <RefreshCw size={28} className="text-zinc-400 animate-spin" />
+      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-text-muted">
+        <RefreshCw size={24} className="text-teal animate-spin" />
+        <span className="text-xs font-medium">Memuat data jurusan...</span>
       </div>
     );
   }
 
   return (
-    <PermissionGate canAccess={canCreate}>
+    <PermissionGate canAccess={canCreate} redirectTo="/dashboard/announcements">
       <div className="space-y-6 w-full animate-in fade-in duration-200">
         <SubpageHeader
           title="Buat Informasi & Lowongan PKL"
@@ -155,18 +107,10 @@ export default function CreateAnnouncementPage() {
           icon={Megaphone}
         />
 
-        <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
+        <div className="rounded-lg border border-border bg-white p-6 shadow-2xs">
           <form
             noValidate
-            onSubmit={handleSubmit(onSubmit, (formErrors) => {
-              const firstKey = Object.keys(formErrors)[0];
-              const firstErr = formErrors[firstKey as keyof typeof formErrors];
-              if (firstErr?.message) {
-                toast.error(String(firstErr.message));
-              } else {
-                toast.error("Mohon periksa kembali kelengkapan form.");
-              }
-            })}
+            onSubmit={handleSubmit(onSubmit)}
             className="space-y-5"
           >
             <Select
@@ -221,7 +165,7 @@ export default function CreateAnnouncementPage() {
                       <div
                         key={m.id}
                         className={`flex items-center gap-2.5 rounded-md border p-2 text-xs font-semibold transition select-none ${
-                          isChecked ? "bg-primary text-white border-primary" : "bg-white border-border text-navy hover:bg-bg"
+                          isChecked ? "bg-teal text-white border-teal" : "bg-white border-border text-navy hover:bg-bg"
                         }`}
                       >
                         <Checkbox
@@ -264,16 +208,7 @@ export default function CreateAnnouncementPage() {
               <FileUpload
                 label={`Berkas Lampiran Pendukung (Maks ${APP_CONFIG.maxFileUploadSize / 1024 / 1024}MB)`}
                 accept=".jpg,.jpeg,.png,.pdf,.doc,.docx"
-                onFileChange={(file) => {
-                  if (file && file.size > APP_CONFIG.maxFileUploadSize) {
-                    toast.error(
-                      `Maksimal ukuran lampiran dokumen adalah ${APP_CONFIG.maxFileUploadSize / 1024 / 1024}MB.`,
-                      "Ukuran File Terlalu Besar"
-                    );
-                    return;
-                  }
-                  setAttachmentFile(file);
-                }}
+                onFileChange={(file) => setAttachmentFile(file)}
                 fileName={attachmentFile?.name}
               />
             </div>
@@ -281,7 +216,7 @@ export default function CreateAnnouncementPage() {
             <div className="flex gap-2 pt-4 border-t border-border justify-end">
               <Button
                 type="button"
-                variant="outline"
+                variant="ghost"
                 onClick={() => router.push("/dashboard/announcements")}
                 disabled={createAnnouncementMutation.isPending}
               >
@@ -295,7 +230,7 @@ export default function CreateAnnouncementPage() {
                   isLoading={createAnnouncementMutation.isPending}
                   className="flex justify-center items-center gap-1.5 cursor-pointer"
                 >
-                  <Save size={14} />
+                  <Save size={16} />
                   Terbitkan Pengumuman
                 </Button>
               </PermissionGate>

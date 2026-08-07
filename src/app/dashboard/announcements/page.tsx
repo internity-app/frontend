@@ -9,14 +9,12 @@ import { useDebounce } from "@/hooks/useDebounce";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import { TablePagination } from "@/components/ui/Table";
-
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { AnnouncementsTableComponent } from "./_components/AnnouncementsTableComponent";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useAlertModal } from "@/hooks";
-import { toast } from "@/lib/toast";
 import { QueryParams } from "@/types";
 import { useAnnouncementsQuery } from "@/hooks/queries/useAnnouncementQueries";
 import { useDeleteAnnouncementMutation } from "@/hooks/mutations/useAnnouncementMutations";
@@ -29,12 +27,11 @@ export default function AnnouncementsPage() {
   // Search & Filters State using custom usePagination hook
   const { currentPage: page, perPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [search, setSearch] = useState("");
-  const debouncedSearch = useDebounce(search, 300);
+  const debouncedSearch = useDebounce(search, 400);
   const [filterType, setFilterType] = useState<"" | "announcement" | "vacancy">("");
 
   // Alert Modal Hook
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
-  const [announcementToDelete, setAnnouncementToDelete] = useState<number | string | null>(null);
 
   const canRead = hasPermission("announcements:read");
   const canCreate = hasPermission("announcements:create");
@@ -58,7 +55,7 @@ export default function AnnouncementsPage() {
     return p;
   }, [page, perPage, filterType, debouncedSearch]);
 
-  const { data: announcementsQueryResult, isLoading: isQueryLoading } = useAnnouncementsQuery(announcementParams);
+  const { data: announcementsQueryResult, isLoading: isQueryLoading } = useAnnouncementsQuery(announcementParams, canRead);
   const deleteAnnouncementMutation = useDeleteAnnouncementMutation();
 
   const announcements = announcementsQueryResult?.data || [];
@@ -70,26 +67,23 @@ export default function AnnouncementsPage() {
   }, [announcementsQueryResult, setPaginationMeta]);
 
   const handleDeleteRequest = (id: number | string) => {
-    setAnnouncementToDelete(id);
     showAlert({
-      title: "Hapus Pengumuman",
+      title: "Konfirmasi Hapus Pengumuman",
       message: "Apakah Anda yakin ingin menghapus pengumuman ini? Tindakan ini tidak dapat dibatalkan.",
       variant: "danger",
       confirmText: "Hapus Pengumuman",
       showCancel: true,
+      onConfirm: async () => {
+        if (!id) return;
+        try {
+          await deleteAnnouncementMutation.mutateAsync(id);
+        } catch {
+          // Handled by TanStack Query & Axios Interceptor
+        } finally {
+          closeAlert();
+        }
+      },
     });
-  };
-
-  const handleDeleteConfirm = async () => {
-    if (!announcementToDelete) return;
-    try {
-      await deleteAnnouncementMutation.mutateAsync(announcementToDelete);
-    } catch (err: unknown) {
-      console.error("Gagal menghapus pengumuman:", err);
-    } finally {
-      closeAlert();
-      setAnnouncementToDelete(null);
-    }
   };
 
   return (
@@ -103,7 +97,7 @@ export default function AnnouncementsPage() {
           showCancel={alertConfig.showCancel}
           confirmText={alertConfig.confirmText}
           cancelText={alertConfig.cancelText}
-          onConfirm={handleDeleteConfirm}
+          onConfirm={alertConfig.onConfirm}
           onClose={closeAlert}
           isLoading={deleteAnnouncementMutation.isPending}
         />
@@ -117,9 +111,9 @@ export default function AnnouncementsPage() {
                 variant="solid"
                 size="md"
                 onClick={() => router.push("/dashboard/announcements/create")}
-                className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
+                className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-2xs cursor-pointer"
               >
-                <Plus size={14} />
+                <Plus size={16} />
                 Buat Informasi Baru
               </Button>
             </PermissionGate>
@@ -127,26 +121,29 @@ export default function AnnouncementsPage() {
         />
 
         {/* Filter and Search Bar */}
-        <div className="bg-white border border-border p-5 rounded-lg shadow-sm flex flex-col md:flex-row gap-4 items-center justify-between">
-          <div className="flex bg-bg p-1 rounded-lg border border-border w-full md:w-auto shadow-inner gap-1">
+        <div className="bg-white border border-border p-4 rounded-lg shadow-2xs flex flex-col md:flex-row gap-4 items-center justify-between">
+          <div className="flex bg-bg p-1 rounded-lg border border-border w-full md:w-auto gap-1">
             <Button
-              variant={filterType === "" ? "solid" : "outline"}
+              variant={filterType === "" ? "solid" : "ghost"}
               size="sm"
               onClick={() => { setFilterType(""); setPage(1); }}
+              className="cursor-pointer"
             >
               Semua
             </Button>
             <Button
-              variant={filterType === "announcement" ? "solid" : "outline"}
+              variant={filterType === "announcement" ? "solid" : "ghost"}
               size="sm"
               onClick={() => { setFilterType("announcement"); setPage(1); }}
+              className="cursor-pointer"
             >
               Pengumuman
             </Button>
             <Button
-              variant={filterType === "vacancy" ? "solid" : "outline"}
+              variant={filterType === "vacancy" ? "solid" : "ghost"}
               size="sm"
               onClick={() => { setFilterType("vacancy"); setPage(1); }}
+              className="cursor-pointer"
             >
               Lowongan DUDI
             </Button>
@@ -163,10 +160,10 @@ export default function AnnouncementsPage() {
 
         {/* Info Box */}
         <div className="bg-bg border border-border p-4 rounded-lg flex items-start gap-3">
-          <Info size={20} className="text-navy shrink-0 mt-0.5" />
+          <Info size={20} className="text-teal shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <h4 className="text-sm font-bold text-navy">Catatan Fitur & Sasaran</h4>
-            <p className="text-sm text-text-muted leading-relaxed">
+            <h4 className="text-xs font-bold text-navy uppercase tracking-wider">Catatan Fitur & Sasaran</h4>
+            <p className="text-xs text-text-muted leading-relaxed">
               Pengumuman atau lowongan yang diposting akan langsung terbit di dashboard siswa yang jurusannya ditargetkan. 
               Sistem juga otomatis mengirimkan push notification ke device siswa. 
               Staf Hubin dapat mengirimkan pengumuman lintas jurusan, sementara Kaprog dibatasi untuk jurusannya sendiri.
@@ -175,7 +172,7 @@ export default function AnnouncementsPage() {
         </div>
 
         {/* Table Data */}
-        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative w-full min-h-62.5">
+        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-2xs relative w-full">
           <AnnouncementsTableComponent
             announcements={announcements}
             isLoading={isQueryLoading}

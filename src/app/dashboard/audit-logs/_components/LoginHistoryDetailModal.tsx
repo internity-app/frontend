@@ -1,3 +1,5 @@
+"use client";
+
 import Modal from "@/components/ui/Modal";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -21,35 +23,35 @@ export default function LoginHistoryDetailModal({
     <Modal
       isOpen={!!selectedLoginHistory}
       onClose={() => setSelectedLoginHistory(null)}
-      title="Detail Riwayat Login"
+      title="Detail Riwayat Sesi Login"
       size="md"
     >
       <div className="space-y-4">
-        <div className="flex items-center gap-3 pb-3 border-b border-zinc-100">
-          <div className="p-2.5 rounded-full bg-blue-50 text-blue-600">
+        <div className="flex items-center gap-3 pb-3 border-b border-border">
+          <div className="p-2.5 rounded-full bg-teal/10 text-teal">
             <UserCheck size={20} />
           </div>
           <div>
-            <h3 className="font-bold text-zinc-900 text-lg">{selectedLoginHistory.user?.full_name || "-"}</h3>
-            <p className="text-xs text-zinc-500">Username: @{selectedLoginHistory.user?.username || "-"}</p>
+            <h3 className="font-bold text-navy text-base">{selectedLoginHistory.user?.full_name || "-"}</h3>
+            <p className="text-xs text-text-muted font-mono">Username: @{selectedLoginHistory.user?.username || "-"}</p>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 text-sm">
+        <div className="grid grid-cols-2 gap-4 text-xs">
           <div>
-            <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Aktivitas</span>
-            <span className="font-semibold text-zinc-800 block mt-1">LOGIN</span>
+            <span className="block font-bold text-navy uppercase tracking-wider text-[10px]">Aktivitas</span>
+            <span className="font-semibold text-navy block mt-1 font-mono">LOGIN</span>
           </div>
           <div>
-            <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Waktu Login</span>
-            <span className="font-semibold text-zinc-800 block mt-1">{formatTimestamp(selectedLoginHistory.login_at || selectedLoginHistory.created_at)}</span>
+            <span className="block font-bold text-navy uppercase tracking-wider text-[10px]">Waktu Login</span>
+            <span className="font-semibold text-navy block mt-1 font-mono">{formatTimestamp(selectedLoginHistory.login_at || selectedLoginHistory.created_at)}</span>
           </div>
           <div>
-            <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Alamat IP</span>
-            <span className="font-semibold text-zinc-800 block mt-1 font-mono">{selectedLoginHistory.ip_address || "-"}</span>
+            <span className="block font-bold text-navy uppercase tracking-wider text-[10px]">Alamat IP</span>
+            <span className="font-semibold text-navy block mt-1 font-mono">{selectedLoginHistory.ip_address || "-"}</span>
           </div>
           <div>
-            <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Status Sesi</span>
+            <span className="block font-bold text-navy uppercase tracking-wider text-[10px]">Status Sesi</span>
             <span className="mt-1 block">
               {selectedLoginHistory.logout_at ? (
                 <Badge variant="neutral">Sudah Logout</Badge>
@@ -60,20 +62,20 @@ export default function LoginHistoryDetailModal({
           </div>
           {selectedLoginHistory.logout_at && (
             <div className="col-span-2">
-              <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Waktu Logout</span>
-              <span className="font-semibold text-zinc-800 block mt-1">{formatTimestamp(selectedLoginHistory.logout_at)}</span>
+              <span className="block font-bold text-navy uppercase tracking-wider text-[10px]">Waktu Logout</span>
+              <span className="font-semibold text-navy block mt-1 font-mono">{formatTimestamp(selectedLoginHistory.logout_at)}</span>
             </div>
           )}
           <div className="col-span-2">
-            <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">User Agent</span>
-            <span className="text-zinc-600 block mt-1 text-xs font-mono bg-zinc-50 p-2 border border-zinc-100 rounded break-all">
+            <span className="block font-bold text-navy uppercase tracking-wider text-[10px]">User Agent</span>
+            <span className="text-navy block mt-1 text-xs font-mono bg-bg p-2.5 border border-border rounded break-all">
               {selectedLoginHistory.user_agent || "-"}
             </span>
           </div>
         </div>
       </div>
-      <div className="flex items-center justify-end pt-4 mt-6 border-t border-zinc-100">
-        <Button variant="outline" size="sm" onClick={() => setSelectedLoginHistory(null)} className="cursor-pointer">
+      <div className="flex items-center justify-end pt-4 mt-6 border-t border-border">
+        <Button variant="ghost" size="sm" onClick={() => setSelectedLoginHistory(null)}>
           Tutup
         </Button>
       </div>

@@ -13,19 +13,11 @@ function extractAcademicYearsAndMeta(payload: unknown, params?: Record<string, u
     const rec = payload as Record<string, unknown>;
     if (Array.isArray(rec.data)) {
       dataList = rec.data as AcademicYear[];
-      metaObj = (rec.meta && typeof rec.meta === "object") ? (rec.meta as Record<string, unknown>) : rec;
-    } else if (rec.data && typeof rec.data === "object") {
-      const innerRec = rec.data as Record<string, unknown>;
-      if (Array.isArray(innerRec.data)) {
-        dataList = innerRec.data as AcademicYear[];
-        metaObj = (innerRec.meta && typeof innerRec.meta === "object")
-          ? (innerRec.meta as Record<string, unknown>)
-          : innerRec;
-      }
     }
+    metaObj = rec;
   }
 
-  const perPageVal = Number(metaObj.per_page || params?.per_page || 10);
+  const perPageVal = Number(metaObj.per_page || params?.per_page || 15);
   const currentPageVal = Number(metaObj.current_page || params?.page || 1);
   const totalVal = Number(metaObj.total ?? dataList.length);
   const lastPageVal = Number(metaObj.last_page || Math.ceil(totalVal / (perPageVal || 1)) || 1);
@@ -53,19 +45,11 @@ function extractPeriodsAndMeta(payload: unknown, params?: Record<string, unknown
     const rec = payload as Record<string, unknown>;
     if (Array.isArray(rec.data)) {
       dataList = rec.data as InternshipPeriod[];
-      metaObj = (rec.meta && typeof rec.meta === "object") ? (rec.meta as Record<string, unknown>) : rec;
-    } else if (rec.data && typeof rec.data === "object") {
-      const innerRec = rec.data as Record<string, unknown>;
-      if (Array.isArray(innerRec.data)) {
-        dataList = innerRec.data as InternshipPeriod[];
-        metaObj = (innerRec.meta && typeof innerRec.meta === "object")
-          ? (innerRec.meta as Record<string, unknown>)
-          : innerRec;
-      }
     }
+    metaObj = rec;
   }
 
-  const perPageVal = Number(metaObj.per_page || params?.per_page || 10);
+  const perPageVal = Number(metaObj.per_page || params?.per_page || 15);
   const currentPageVal = Number(metaObj.current_page || params?.page || 1);
   const totalVal = Number(metaObj.total ?? dataList.length);
   const lastPageVal = Number(metaObj.last_page || Math.ceil(totalVal / (perPageVal || 1)) || 1);
@@ -84,7 +68,7 @@ function extractPeriodsAndMeta(payload: unknown, params?: Record<string, unknown
 }
 
 export function useAcademicYearsQuery(params?: Record<string, unknown>) {
-  return useQuery({
+  return useQuery<{ data: AcademicYear[]; meta: PaginatedMeta }>({
     queryKey: queryKeys.academicYears(params),
     queryFn: async () => {
       const res = await academicService.getAcademicYears(params);
@@ -95,19 +79,19 @@ export function useAcademicYearsQuery(params?: Record<string, unknown>) {
 }
 
 export function useAcademicYearDetailQuery(id: number | string | null) {
-  return useQuery({
+  return useQuery<AcademicYear | null>({
     queryKey: queryKeys.academicYearDetail(id || 0),
     queryFn: async () => {
       if (!id) return null;
       const res = await academicService.getAcademicYearById(id);
-      return (res.data?.data || res.data || null) as AcademicYear | null;
+      return (res.data || null) as AcademicYear | null;
     },
     enabled: Boolean(id),
   });
 }
 
 export function useInternshipPeriodsQuery(params?: Record<string, unknown>) {
-  return useQuery({
+  return useQuery<{ data: InternshipPeriod[]; meta: PaginatedMeta }>({
     queryKey: queryKeys.periods(params),
     queryFn: async () => {
       const res = await academicService.getInternshipPeriods(params);
@@ -118,12 +102,12 @@ export function useInternshipPeriodsQuery(params?: Record<string, unknown>) {
 }
 
 export function useInternshipPeriodDetailQuery(id: number | string | null) {
-  return useQuery({
+  return useQuery<InternshipPeriod | null>({
     queryKey: queryKeys.periodDetail(id || 0),
     queryFn: async () => {
       if (!id) return null;
       const res = await academicService.getInternshipPeriodById(id);
-      return (res.data?.data || res.data || null) as InternshipPeriod | null;
+      return (res.data || null) as InternshipPeriod | null;
     },
     enabled: Boolean(id),
   });

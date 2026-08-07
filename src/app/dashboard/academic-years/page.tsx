@@ -17,9 +17,10 @@ import { TablePagination } from "@/components/ui/Table";
 import { Calendar, CalendarCheck2, Clock, PlusCircle } from "lucide-react";
 import { AcademicYearTable, InternshipPeriodTable } from "./_components/AcademicYearsTables";
 import { AcademicYear, InternshipPeriod } from "@/types";
-import { usePagination } from "@/hooks";
+import { usePagination, useAlertModal, useModalState } from "@/hooks";
 import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
 import { useDeleteAcademicYearMutation, useDeleteInternshipPeriodMutation } from "@/hooks/mutations/useAcademicMutations";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 export default function AcademicYearPage() {
   const { hasPermission } = useAuth();
@@ -29,29 +30,12 @@ export default function AcademicYearPage() {
   // Tab State: "year" (Tahun Ajaran) atau "period" (Periode PKL)
   const [activeTab, setActiveTab] = useState<"year" | "period">("year");
 
-  // Detail Modal State
-  const [selectedDetail, setSelectedDetail] = useState<{ type: "year"; data: AcademicYear } | { type: "period"; data: InternshipPeriod } | null>(null);
+  // Detail Modal State using useModalState hook
+  const detailModal = useModalState<{ type: "year"; data: AcademicYear } | { type: "period"; data: InternshipPeriod }>();
 
   // Custom usePagination hooks
-  const {
-    currentPage: yearsPage,
-    perPage: yearsPerPage,
-    total: yearsTotal,
-    lastPage: yearsLastPage,
-    goToPage: setYearsPage,
-    setPerPage: setYearsPerPage,
-    setPaginationMeta: setYearsPaginationMeta,
-  } = usePagination();
-
-  const {
-    currentPage: periodsPage,
-    perPage: periodsPerPage,
-    total: periodsTotal,
-    lastPage: periodsLastPage,
-    goToPage: setPeriodsPage,
-    setPerPage: setPeriodsPerPage,
-    setPaginationMeta: setPeriodsPaginationMeta,
-  } = usePagination();
+  const yearsPagination = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
+  const periodsPagination = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
   const [yearsSearch, setYearsSearch] = useState("");
   const [periodsSearch, setPeriodsSearch] = useState("");
@@ -59,22 +43,17 @@ export default function AcademicYearPage() {
   const yearsDebouncedSearch = useDebounce(yearsSearch, 400);
   const periodsDebouncedSearch = useDebounce(periodsSearch, 400);
 
-  const [alertConfig, setAlertConfig] = useState({
-    isOpen: false,
-    title: "",
-    message: "",
-    showCancel: false,
-    onConfirm: () => {},
-  });
+  // Alert Modal Hook
+  const { alertConfig, showAlert, closeAlert } = useAlertModal();
 
   // Reset to page 1 on search change
   useEffect(() => {
-    setYearsPage(1);
-  }, [yearsDebouncedSearch, setYearsPage]);
+    yearsPagination.goToPage(1);
+  }, [yearsDebouncedSearch, yearsPagination.goToPage]);
 
   useEffect(() => {
-    setPeriodsPage(1);
-  }, [periodsDebouncedSearch, setPeriodsPage]);
+    periodsPagination.goToPage(1);
+  }, [periodsDebouncedSearch, periodsPagination.goToPage]);
 
   const canRead = hasPermission("academic-years:read");
   const canCreate = hasPermission("academic-years:create");
@@ -87,22 +66,18 @@ export default function AcademicYearPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const closeAlert = () => {
-    setAlertConfig((prev) => ({ ...prev, isOpen: false }));
-  };
-
   // Query Params
   const yearsQueryParams = useMemo(() => {
-    const p: Record<string, unknown> = { page: yearsPage, per_page: yearsPerPage };
+    const p: Record<string, unknown> = { page: yearsPagination.currentPage, per_page: yearsPagination.perPage };
     if (yearsDebouncedSearch.trim()) p.search = yearsDebouncedSearch.trim();
     return p;
-  }, [yearsPage, yearsPerPage, yearsDebouncedSearch]);
+  }, [yearsPagination.currentPage, yearsPagination.perPage, yearsDebouncedSearch]);
 
   const periodsQueryParams = useMemo(() => {
-    const p: Record<string, unknown> = { page: periodsPage, per_page: periodsPerPage };
+    const p: Record<string, unknown> = { page: periodsPagination.currentPage, per_page: periodsPagination.perPage };
     if (periodsDebouncedSearch.trim()) p.search = periodsDebouncedSearch.trim();
     return p;
-  }, [periodsPage, periodsPerPage, periodsDebouncedSearch]);
+  }, [periodsPagination.currentPage, periodsPagination.perPage, periodsDebouncedSearch]);
 
   // TanStack Queries & Mutations
   const { data: yearsQueryResult, isLoading: isYearsLoading } = useAcademicYearsQuery(yearsQueryParams);
@@ -116,15 +91,15 @@ export default function AcademicYearPage() {
 
   useEffect(() => {
     if (yearsQueryResult?.meta) {
-      setYearsPaginationMeta(yearsQueryResult.meta);
+      yearsPagination.setPaginationMeta(yearsQueryResult.meta);
     }
-  }, [yearsQueryResult, setYearsPaginationMeta]);
+  }, [yearsQueryResult, yearsPagination.setPaginationMeta]);
 
   useEffect(() => {
     if (periodsQueryResult?.meta) {
-      setPeriodsPaginationMeta(periodsQueryResult.meta);
+      periodsPagination.setPaginationMeta(periodsQueryResult.meta);
     }
-  }, [periodsQueryResult, setPeriodsPaginationMeta]);
+  }, [periodsQueryResult, periodsPagination.setPaginationMeta]);
 
   const handleOpenYearCreate = () => {
     router.push("/dashboard/academic-years/create");
@@ -135,16 +110,17 @@ export default function AcademicYearPage() {
   };
 
   const handleDeleteYearClick = (year: AcademicYear) => {
-    setAlertConfig({
-      isOpen: true,
-      title: "Hapus Tahun Ajaran",
-      message: `Apakah Anda yakin ingin menghapus tahun ajaran '${year.name}'? Menghapus periode ini dapat memengaruhi data penempatan, bimbingan, dan laporan jurnal PKL siswa yang terkait.`,
+    showAlert({
+      title: "Konfirmasi Hapus Tahun Ajaran",
+      message: `Apakah Anda yakin ingin menghapus tahun ajaran '${year.name}'? Menghapus periode ini dapat memengaruhi data penempatan dan laporan jurnal PKL siswa.`,
+      variant: "danger",
+      confirmText: "Hapus Tahun Ajaran",
       showCancel: true,
       onConfirm: async () => {
         try {
           await deleteAcademicYearMutation.mutateAsync(year.id);
-        } catch (err: unknown) {
-          console.error("Gagal menghapus tahun ajaran:", err);
+        } catch {
+          // Handled by TanStack Query & Axios Interceptor
         } finally {
           closeAlert();
         }
@@ -153,16 +129,17 @@ export default function AcademicYearPage() {
   };
 
   const handleDeletePeriodClick = (period: InternshipPeriod) => {
-    setAlertConfig({
-      isOpen: true,
-      title: "Hapus Periode PKL",
-      message: `Apakah Anda yakin ingin menghapus periode PKL '${period.name}'? Menghapus periode ini dapat memengaruhi penempatan dan laporan bimbingan PKL siswa yang aktif pada periode ini.`,
+    showAlert({
+      title: "Konfirmasi Hapus Periode PKL",
+      message: `Apakah Anda yakin ingin menghapus periode PKL '${period.name}'? Menghapus periode ini dapat memengaruhi penempatan dan laporan bimbingan PKL siswa.`,
+      variant: "danger",
+      confirmText: "Hapus Periode",
       showCancel: true,
       onConfirm: async () => {
         try {
           await deleteInternshipPeriodMutation.mutateAsync(period.id);
-        } catch (err: unknown) {
-          console.error("Gagal menghapus periode PKL:", err);
+        } catch {
+          // Handled by TanStack Query & Axios Interceptor
         } finally {
           closeAlert();
         }
@@ -175,15 +152,18 @@ export default function AcademicYearPage() {
 
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
-      <div className="space-y-6 animate-in fade-in duration-200">
+      <div className="space-y-6 animate-in fade-in duration-200 w-full">
         <AlertModal
           isOpen={alertConfig.isOpen}
           title={alertConfig.title}
           message={alertConfig.message}
-          type="warning"
+          type="error"
           showCancel={alertConfig.showCancel}
+          confirmText={alertConfig.confirmText}
+          cancelText={alertConfig.cancelText}
           onConfirm={alertConfig.onConfirm}
           onClose={closeAlert}
+          isLoading={deleteAcademicYearMutation.isPending || deleteInternshipPeriodMutation.isPending}
         />
         <PageHeader
           title="Setup Periode & Tahun Ajaran"
@@ -195,14 +175,14 @@ export default function AcademicYearPage() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <StatCard title="Tahun Ajaran Aktif" value={activeYearName} icon={CalendarCheck2} />
           <StatCard title="Periode PKL Aktif" value={activePeriodName} icon={Clock} />
-          <StatCard title="Total Tahun Ajaran" value={`${yearsTotal} Angkatan`} icon={Calendar} />
+          <StatCard title="Total Tahun Ajaran" value={`${yearsPagination.total} Angkatan`} icon={Calendar} />
         </div>
 
         {/* Tab Switcher */}
-        <div className="bg-zinc-100 p-1 rounded-lg border border-zinc-200 flex max-w-md w-full shadow-inner gap-1">
+        <div className="bg-white p-1 rounded-lg border border-border flex max-w-md w-full shadow-2xs gap-1">
           <Button
             variant={activeTab === "year" ? "solid" : "ghost"}
-            className="flex-1 py-2 text-sm md:text-base font-bold rounded-md flex items-center justify-center gap-2"
+            className="flex-1 py-2 text-xs md:text-sm font-bold rounded-md flex items-center justify-center gap-2 cursor-pointer"
             onClick={() => setActiveTab("year")}
           >
             <Calendar size={16} />
@@ -210,7 +190,7 @@ export default function AcademicYearPage() {
           </Button>
           <Button
             variant={activeTab === "period" ? "solid" : "ghost"}
-            className="flex-1 py-2 text-sm md:text-base font-bold rounded-md flex items-center justify-center gap-2"
+            className="flex-1 py-2 text-xs md:text-sm font-bold rounded-md flex items-center justify-center gap-2 cursor-pointer"
             onClick={() => setActiveTab("period")}
           >
             <Clock size={16} />
@@ -220,8 +200,8 @@ export default function AcademicYearPage() {
 
         {activeTab === "year" && (
           <>
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white border border-zinc-200 p-4 rounded-lg shadow-sm">
-              <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wider">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white border border-border p-4 rounded-lg shadow-2xs">
+              <h3 className="text-xs font-bold text-navy uppercase tracking-wider">
                 Daftar Tahun Ajaran
               </h3>
 
@@ -238,16 +218,16 @@ export default function AcademicYearPage() {
                   <Button
                     variant="solid"
                     onClick={handleOpenYearCreate}
-                    className="flex items-center justify-center gap-1.5 shrink-0"
+                    className="flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
                   >
-                    <PlusCircle size={14} />
+                    <PlusCircle size={16} />
                     Tambah Tahun Ajaran
                   </Button>
                 </PermissionGate>
               </div>
             </div>
 
-            <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
+            <div className="overflow-hidden border border-border rounded-lg bg-white shadow-2xs relative">
               <AcademicYearTable
                 years={academicYears}
                 isLoading={isYearsLoading}
@@ -255,17 +235,17 @@ export default function AcademicYearPage() {
                 canDelete={canDelete}
                 onEdit={handleOpenYearEdit}
                 onDelete={(year) => handleDeleteYearClick(year)}
-                onDetail={(year) => setSelectedDetail({ type: "year", data: year })}
+                onDetail={(year) => detailModal.openView({ type: "year", data: year })}
               />
 
               <TablePagination
-                current_page={yearsPage}
-                last_page={yearsLastPage}
-                total={yearsTotal}
-                per_page={yearsPerPage}
+                current_page={yearsPagination.currentPage}
+                last_page={yearsPagination.lastPage}
+                total={yearsPagination.total}
+                per_page={yearsPagination.perPage}
                 dataCount={academicYears.length}
-                onPageChange={(page) => setYearsPage(page)}
-                onPerPageChange={setYearsPerPage}
+                onPageChange={yearsPagination.goToPage}
+                onPerPageChange={yearsPagination.setPerPage}
                 isLoading={isYearsLoading}
               />
             </div>
@@ -274,8 +254,8 @@ export default function AcademicYearPage() {
 
         {activeTab === "period" && (
           <>
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white border border-zinc-200 p-4 rounded-lg shadow-sm">
-              <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wider">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white border border-border p-4 rounded-lg shadow-2xs">
+              <h3 className="text-xs font-bold text-navy uppercase tracking-wider">
                 Daftar Periode PKL
               </h3>
 
@@ -292,16 +272,16 @@ export default function AcademicYearPage() {
                   <Button
                     variant="solid"
                     onClick={() => router.push("/dashboard/academic-years/period/create")}
-                    className="flex items-center justify-center gap-1.5 shrink-0"
+                    className="flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
                   >
-                    <PlusCircle size={14} />
+                    <PlusCircle size={16} />
                     Tambah Periode PKL
                   </Button>
                 </PermissionGate>
               </div>
             </div>
 
-            <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
+            <div className="overflow-hidden border border-border rounded-lg bg-white shadow-2xs relative">
               <InternshipPeriodTable
                 periods={internshipPeriods}
                 isLoading={isPeriodsLoading}
@@ -309,16 +289,17 @@ export default function AcademicYearPage() {
                 canDelete={canDelete}
                 onEdit={(period) => router.push(`/dashboard/academic-years/period/${period.id}/edit`)}
                 onDelete={(period) => handleDeletePeriodClick(period)}
+                onDetail={(period) => detailModal.openView({ type: "period", data: period })}
               />
 
               <TablePagination
-                current_page={periodsPage}
-                last_page={periodsLastPage}
-                total={periodsTotal}
-                per_page={periodsPerPage}
+                current_page={periodsPagination.currentPage}
+                last_page={periodsPagination.lastPage}
+                total={periodsPagination.total}
+                per_page={periodsPagination.perPage}
                 dataCount={internshipPeriods.length}
-                onPageChange={(page) => setPeriodsPage(page)}
-                onPerPageChange={setPeriodsPerPage}
+                onPageChange={periodsPagination.goToPage}
+                onPerPageChange={periodsPagination.setPerPage}
                 isLoading={isPeriodsLoading}
               />
             </div>
@@ -326,8 +307,8 @@ export default function AcademicYearPage() {
         )}
 
         <AcademicDetailModal
-          selectedDetail={selectedDetail}
-          onClose={() => setSelectedDetail(null)}
+          selectedDetail={detailModal.selectedData}
+          onClose={detailModal.closeModal}
         />
       </div>
     </PermissionGate>

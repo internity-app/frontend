@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { academicService } from "@/services";
 import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
 
 export function useCreateAcademicYearMutation() {
   const queryClient = useQueryClient();
@@ -11,9 +10,6 @@ export function useCreateAcademicYearMutation() {
     onSuccess: () => {
       toast.success("Tahun ajaran baru berhasil ditambahkan.");
       queryClient.invalidateQueries({ queryKey: ["academic-years"] });
-    },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
     },
   });
 }
@@ -28,9 +24,6 @@ export function useUpdateAcademicYearMutation() {
       toast.success("Tahun ajaran berhasil diperbarui.");
       queryClient.invalidateQueries({ queryKey: ["academic-years"] });
     },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
-    },
   });
 }
 
@@ -42,9 +35,6 @@ export function useDeleteAcademicYearMutation() {
     onSuccess: () => {
       toast.success("Tahun ajaran berhasil dihapus.");
       queryClient.invalidateQueries({ queryKey: ["academic-years"] });
-    },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
     },
   });
 }
@@ -58,9 +48,6 @@ export function useCreateInternshipPeriodMutation() {
       toast.success("Periode PKL baru berhasil ditambahkan.");
       queryClient.invalidateQueries({ queryKey: ["internship-periods"] });
       queryClient.invalidateQueries({ queryKey: ["academic-years"] });
-    },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
     },
   });
 }
@@ -76,9 +63,6 @@ export function useUpdateInternshipPeriodMutation() {
       queryClient.invalidateQueries({ queryKey: ["internship-periods"] });
       queryClient.invalidateQueries({ queryKey: ["academic-years"] });
     },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
-    },
   });
 }
 
@@ -91,9 +75,6 @@ export function useDeleteInternshipPeriodMutation() {
       toast.success("Periode PKL berhasil dihapus.");
       queryClient.invalidateQueries({ queryKey: ["internship-periods"] });
       queryClient.invalidateQueries({ queryKey: ["academic-years"] });
-    },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
     },
   });
 }

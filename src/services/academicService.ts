@@ -9,7 +9,7 @@ export const academicService = {
   },
 
   getAcademicYearById: async (id: number | string) => {
-    return await api.get<{ data: AcademicYear }>(`/v1/school/academic-years/${id}`);
+    return await api.get<AcademicYear>(`/v1/school/academic-years/${id}`);
   },
 
   createAcademicYear: async (data: Partial<AcademicYear>) => {
@@ -30,7 +30,7 @@ export const academicService = {
   },
 
   getInternshipPeriodById: async (id: number | string) => {
-    return await api.get<{ data: InternshipPeriod }>(`/v1/school/internship-periods/${id}`);
+    return await api.get<InternshipPeriod>(`/v1/school/internship-periods/${id}`);
   },
 
   createInternshipPeriod: async (data: Partial<InternshipPeriod>) => {

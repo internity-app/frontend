@@ -41,11 +41,11 @@ export default function CreatePeriodPage() {
   });
 
   useEffect(() => {
-    setHeaderTitle("Periode & Tahun Ajaran > Tambah Periode");
+    setHeaderTitle("Tambah Periode PKL Baru");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const { data: yearsQueryResult } = useAcademicYearsQuery();
+  const { data: yearsQueryResult } = useAcademicYearsQuery({ per_page: 50 });
   const createInternshipPeriodMutation = useCreateInternshipPeriodMutation();
 
   const academicYears = yearsQueryResult?.data || [];
@@ -62,8 +62,8 @@ export default function CreatePeriodPage() {
 
       await createInternshipPeriodMutation.mutateAsync(payload);
       router.push("/dashboard/academic-years");
-    } catch (err: unknown) {
-      console.error("Gagal menyimpan periode PKL:", err);
+    } catch {
+      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
@@ -77,12 +77,13 @@ export default function CreatePeriodPage() {
           icon={Clock}
         />
 
-        <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+        <div className="rounded-lg border border-border bg-white p-6 shadow-2xs">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <Select
               label="Tahun Ajaran *"
               id="period_year"
-              {...register("academic_year_id")}
+              value={watch("academic_year_id") || ""}
+              onChange={(e) => setValue("academic_year_id", e.target.value)}
               error={errors.academic_year_id?.message}
               options={[
                 { value: "", label: "Pilih Tahun Ajaran" },
@@ -123,16 +124,17 @@ export default function CreatePeriodPage() {
                 checked={watch("is_active")}
                 onChange={(e) => setValue("is_active", e.target.checked)}
               />
-              <p className="text-xs text-zinc-400 font-semibold leading-relaxed">
+              <p className="text-xs text-text-muted font-medium leading-relaxed">
                 * Menyetel ini sebagai aktif akan otomatis menonaktifkan periode aktif lainnya saat ini di database.
               </p>
             </div>
 
-            <div className="flex gap-2 pt-4 border-t border-zinc-100 justify-end">
+            <div className="flex gap-2 pt-4 border-t border-border justify-end">
               <Button
                 type="button"
-                variant="outline"
+                variant="ghost"
                 onClick={() => router.push("/dashboard/academic-years")}
+                disabled={createInternshipPeriodMutation.isPending}
               >
                 Batal
               </Button>
@@ -141,11 +143,10 @@ export default function CreatePeriodPage() {
                 <Button
                   type="submit"
                   variant="solid"
-                  disabled={createInternshipPeriodMutation.isPending}
                   isLoading={createInternshipPeriodMutation.isPending}
-                  className="flex justify-center items-center gap-1.5"
+                  className="flex justify-center items-center gap-1.5 cursor-pointer"
                 >
-                  <Save size={14} />
+                  <Save size={16} />
                   Daftarkan Periode
                 </Button>
               </PermissionGate>

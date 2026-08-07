@@ -1,11 +1,9 @@
 "use client";
 
-import { Info, RefreshCw, Eye, CheckCircle, Clock } from "lucide-react";
+import { Info, Eye, CheckCircle, Clock } from "lucide-react";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
-
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-
 import { LoginHistory, PaginatedMeta } from "@/types";
 
 interface LoginHistoryTableProps {
@@ -27,15 +25,18 @@ export default function LoginHistoryTable({
   formatTimestamp,
   setSelectedLoginHistory,
 }: LoginHistoryTableProps) {
-  return (
-    <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative animate-in fade-in duration-200">
-      {isLoading && (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-sm transition-all">
-          <RefreshCw size={24} className="text-zinc-500 animate-spin" />
-        </div>
-      )}
+  if (isLoading) {
+    return (
+      <div className="p-8 text-center text-text-muted">
+        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-teal border-t-transparent mb-2"></div>
+        <p className="text-xs font-semibold">Memuat riwayat login pengguna...</p>
+      </div>
+    );
+  }
 
-      <div className={`overflow-x-auto transition duration-250 ${isLoading ? "blur-[1.5px]" : ""}`}>
+  return (
+    <div className="overflow-hidden border border-border rounded-lg bg-white shadow-2xs relative animate-in fade-in duration-200">
+      <div className="overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>
@@ -45,15 +46,15 @@ export default function LoginHistoryTable({
               <TableHead>IP Address</TableHead>
               <TableHead>Waktu Login</TableHead>
               <TableHead>Status Sesi</TableHead>
-              <TableHead className="text-right w-20">Detail</TableHead>
+              <TableHead className="text-center w-20">Aksi</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {loginHistories.length === 0 && !isLoading ? (
+            {loginHistories.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="py-16 text-center text-zinc-400 italic">
+                <TableCell colSpan={7} className="py-16 text-center text-text-muted italic">
                   <div className="flex flex-col items-center justify-center space-y-2">
-                    <Info size={28} className="text-zinc-300" />
+                    <Info size={28} className="text-text-muted/60" />
                     <span>Belum ada data riwayat login pengguna.</span>
                   </div>
                 </TableCell>
@@ -63,21 +64,22 @@ export default function LoginHistoryTable({
                 const rowNumber =
                   index + 1 + (loginPagination.current_page - 1) * loginPagination.per_page;
                 const isActive = !history.logout_at;
+
                 return (
                   <TableRow key={history.id}>
-                    <TableCell className="text-center w-12 font-mono font-medium text-zinc-400">
+                    <TableCell className="text-center w-12 font-mono text-xs text-text-muted font-medium">
                       {rowNumber}
                     </TableCell>
-                    <TableCell className="font-bold text-zinc-950">
+                    <TableCell className="font-bold text-navy text-xs">
                       {history.user?.full_name || "-"}
                     </TableCell>
-                    <TableCell className="font-mono text-zinc-600 text-sm">
+                    <TableCell className="font-mono text-text-muted text-xs">
                       {history.user?.email || "-"}
                     </TableCell>
-                    <TableCell className="font-mono text-zinc-500 text-xs">
+                    <TableCell className="font-mono text-text-muted text-xs">
                       {history.ip_address || "-"}
                     </TableCell>
-                    <TableCell className="text-zinc-500 font-mono text-xs">
+                    <TableCell className="text-text-muted font-mono text-xs">
                       {formatTimestamp(history.login_at || history.created_at)}
                     </TableCell>
                     <TableCell>
@@ -91,14 +93,14 @@ export default function LoginHistoryTable({
                         </Badge>
                       )}
                     </TableCell>
-                    <TableCell className="text-right w-20">
+                    <TableCell className="text-center w-20">
                       <Button
-                        variant="outline"
+                        variant="ghost"
                         size="icon-sm"
                         onClick={() => setSelectedLoginHistory(history)}
                         title="Tinjau Detail Sesi"
                       >
-                        <Eye size={13} />
+                        <Eye size={14} className="text-blue" />
                       </Button>
                     </TableCell>
                   </TableRow>

@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Calendar } from "lucide-react";
+import { Calendar, Save } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { academicYearSchema, AcademicYearInput } from "@/schemas";
@@ -10,6 +10,7 @@ import { academicYearSchema, AcademicYearInput } from "@/schemas";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
+import Checkbox from "@/components/ui/Checkbox";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuth } from "@/context/AuthContext";
@@ -33,6 +34,8 @@ export default function CreateAcademicYearPage() {
   const {
     register,
     handleSubmit,
+    setValue,
+    watch,
     formState: { errors },
   } = useForm<AcademicYearInput>({
     resolver: zodResolver(academicYearSchema),
@@ -49,8 +52,8 @@ export default function CreateAcademicYearPage() {
         is_active: data.is_active,
       });
       router.push("/dashboard/academic-years");
-    } catch (err: unknown) {
-      console.error("Gagal membuat tahun ajaran:", err);
+    } catch {
+      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
@@ -64,7 +67,7 @@ export default function CreateAcademicYearPage() {
           icon={Calendar}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
+        <div className="bg-white border border-border rounded-lg p-6 shadow-2xs">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <Input
               label="Nama Tahun Ajaran *"
@@ -73,16 +76,13 @@ export default function CreateAcademicYearPage() {
               error={errors.name?.message}
             />
 
-            <div className="flex items-center gap-3 pt-2">
-              <input
-                type="checkbox"
+            <div className="pt-2">
+              <Checkbox
                 id="is_active"
-                {...register("is_active")}
-                className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
+                label="Setel sebagai Tahun Ajaran Aktif"
+                checked={watch("is_active")}
+                onChange={(e) => setValue("is_active", e.target.checked)}
               />
-              <label htmlFor="is_active" className="text-sm font-medium text-navy cursor-pointer">
-                Set sebagai Tahun Ajaran Aktif
-              </label>
             </div>
 
             <div className="flex justify-end gap-3 pt-4 border-t border-border">
@@ -90,7 +90,8 @@ export default function CreateAcademicYearPage() {
                 Batal
               </Button>
               <PermissionGate canAccess={canCreate}>
-                <Button type="submit" variant="solid" isLoading={createAcademicYearMutation.isPending}>
+                <Button type="submit" variant="solid" isLoading={createAcademicYearMutation.isPending} className="gap-2 cursor-pointer">
+                  <Save size={16} />
                   Simpan Tahun Ajaran
                 </Button>
               </PermissionGate>

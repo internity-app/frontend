@@ -44,7 +44,7 @@ function extractGenericAndMeta<T>(payload: unknown, params?: QueryParams): { dat
 }
 
 export function useAnnouncementsQuery(params?: QueryParams, enabled: boolean = true) {
-  return useQuery({
+  return useQuery<{ data: Announcement[]; meta: PaginatedMeta }>({
     queryKey: queryKeys.announcements(params as Record<string, unknown>),
     queryFn: async () => {
       const res = await systemService.getAnnouncements(params);
@@ -56,12 +56,12 @@ export function useAnnouncementsQuery(params?: QueryParams, enabled: boolean = t
 }
 
 export function useAnnouncementDetailQuery(id: number | string | null, enabled: boolean = true) {
-  return useQuery({
+  return useQuery<Announcement | null>({
     queryKey: queryKeys.announcementDetail(id || 0),
     queryFn: async () => {
       if (!id) return null;
       const res = await systemService.getAnnouncementById(id);
-      return (res.data?.data || res.data || null) as Announcement | null;
+      return (res.data || null) as Announcement | null;
     },
     enabled: Boolean(id) && enabled,
   });

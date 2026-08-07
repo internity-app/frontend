@@ -17,13 +17,11 @@ import Checkbox from "@/components/ui/Checkbox";
 import Textarea from "@/components/ui/Textarea";
 import FileUpload from "@/components/ui/FileUpload";
 import { getStorageUrl } from "@/lib/utils";
-import { academicService } from "@/services";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { Major } from "@/types";
-import { toast } from "@/lib/toast";
 import { APP_CONFIG } from "@/config/appConfig";
 import { useAnnouncementDetailQuery } from "@/hooks/queries/useAnnouncementQueries";
 import { useUpdateAnnouncementMutation } from "@/hooks/mutations/useAnnouncementMutations";
+import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
 
 export default function EditAnnouncementPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -39,14 +37,14 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
   const [existingAttachmentPath, setExistingAttachmentPath] = useState<string | null>(null);
 
   useEffect(() => {
-    setHeaderTitle("Kelola Pengumuman > Edit Pengumuman");
+    setHeaderTitle("Edit Data Pengumuman");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [allMajors, setAllMajors] = useState<Major[]>([]);
-  const [isMajorsLoading, setIsMajorsLoading] = useState(true);
-
   const canUpdate = hasPermission("announcements:update");
+  const { data: majorsQueryResult, isLoading: isMajorsLoading } = useMajorsQuery({ per_page: 50 }, canUpdate);
+  const allMajors = majorsQueryResult?.data || [];
+
   const { data: targetAnnouncement, isLoading: isDetailLoading } = useAnnouncementDetailQuery(announcementId, !authLoading && Boolean(announcementId));
   const updateAnnouncementMutation = useUpdateAnnouncementMutation();
 
@@ -54,6 +52,7 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
     register,
     handleSubmit,
     setValue,
+    reset,
     watch,
     formState: { errors },
   } = useForm<AnnouncementInput>({
@@ -69,30 +68,6 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
 
   const contentType = watch("type");
 
-  useEffect(() => {
-    if (authLoading) return;
-    let isMounted = true;
-    const fetchMajors = async () => {
-      try {
-        setIsMajorsLoading(true);
-        const res = await academicService.getMajors({ per_page: 20 });
-        if (isMounted) {
-          setAllMajors(res.data?.data || []);
-        }
-      } catch (err) {
-        console.error(err);
-      } finally {
-        if (isMounted) {
-          setIsMajorsLoading(false);
-        }
-      }
-    };
-    fetchMajors();
-    return () => {
-      isMounted = false;
-    };
-  }, [authLoading]);
-
   const formatDateTimeLocal = (isoString?: string) => {
     if (!isoString) return "";
     const date = new Date(isoString);
@@ -103,76 +78,41 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
   };
 
   useEffect(() => {
-    if (targetAnnouncement && allMajors.length > 0) {
-      const rawTitle = targetAnnouncement.title ?? "";
-      setValue("title", rawTitle.replace(/^\[LOWONGAN\]\s*/i, ""));
-
-      const isVac =
-        targetAnnouncement.type === "vacancy" ||
-        rawTitle.toUpperCase().includes("[LOWONGAN]") ||
-        rawTitle.toUpperCase().includes("LOWONGAN") ||
-        (targetAnnouncement.content ?? "").toLowerCase().includes("lowongan");
-      setValue("type", isVac ? "vacancy" : "announcement");
-
-      const currentTargetType =
-        targetAnnouncement.target_type ||
-        (targetAnnouncement.majors && targetAnnouncement.majors.length > 0 ? "specific_majors" : "all_school");
-      const scopeVal = currentTargetType as "all_school" | "specific_majors";
+    if (targetAnnouncement) {
+      const scopeVal = (targetAnnouncement.target_type as "all_school" | "specific_majors") || "all_school";
       setTargetType(scopeVal);
-      setValue("target_type", scopeVal);
 
       if (targetAnnouncement.majors && targetAnnouncement.majors.length > 0) {
-        const ids = targetAnnouncement.majors.map((m) => (typeof m === "object" ? m.id : (m as number)));
+        const ids = targetAnnouncement.majors.map((m) => m.id);
         setSelectedMajorIds(ids);
       }
 
-      let rawContent = targetAnnouncement.content ?? "";
-      const targetRegex = /\n\nTarget Jurusan: \[(.*?)\]/;
-      const match = rawContent.match(targetRegex);
-      if (match) {
-        rawContent = rawContent.replace(targetRegex, "");
-      }
-      setValue("content", rawContent);
-
-      if (targetAnnouncement.published_at) {
-        setValue("published_at", formatDateTimeLocal(targetAnnouncement.published_at));
-      }
+      reset({
+        title: targetAnnouncement.title ?? "",
+        type: (targetAnnouncement.type as "announcement" | "vacancy") || "announcement",
+        target_type: scopeVal,
+        content: targetAnnouncement.content ?? "",
+        published_at: targetAnnouncement.published_at ? formatDateTimeLocal(targetAnnouncement.published_at) : "",
+      });
 
       if (targetAnnouncement.attachment) {
         const att = targetAnnouncement.attachment;
-        setExistingAttachmentPath(typeof att === "string" ? att : att.file_path);
+        if (typeof att === "string") {
+          setExistingAttachmentPath(att);
+        } else if (typeof att === "object" && att.file_path) {
+          setExistingAttachmentPath(att.file_path);
+        }
       }
     }
-  }, [targetAnnouncement, allMajors, setValue]);
+  }, [targetAnnouncement, reset]);
 
   const onSubmit = async (data: AnnouncementInput) => {
-    if (targetType === "specific_majors" && selectedMajorIds.length === 0) {
-      toast.error("Silakan pilih minimal satu Jurusan Sasaran.", "Validasi Gagal");
-      return;
-    }
-
     try {
-      let finalTitle = data.title.trim();
-      if (data.type === "vacancy" && !finalTitle.toUpperCase().includes("[LOWONGAN]")) {
-        finalTitle = `[LOWONGAN] ${finalTitle}`;
-      }
-
-      let finalContent = data.content.trim();
-      if (targetType === "specific_majors" && selectedMajorIds.length > 0) {
-        const selectedNames = allMajors
-          .filter((m) => selectedMajorIds.includes(m.id))
-          .map((m) => m.name)
-          .join(", ");
-        finalContent = `${finalContent}\n\nTarget Jurusan: [${selectedNames}]`;
-      } else {
-        finalContent = `${finalContent}\n\nTarget Jurusan: [Semua Jurusan]`;
-      }
-
       const formData = new FormData();
       formData.append("_method", "PUT");
-      formData.append("title", finalTitle);
-      formData.append("content", finalContent);
-      formData.append("type", data.type.toLowerCase());
+      formData.append("title", data.title.trim());
+      formData.append("content", data.content.trim());
+      formData.append("type", data.type);
       formData.append("target_type", targetType);
 
       if (targetType === "specific_majors") {
@@ -190,8 +130,8 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
 
       await updateAnnouncementMutation.mutateAsync({ id: announcementId, payload: formData });
       router.push("/dashboard/announcements");
-    } catch (err: unknown) {
-      console.error(err);
+    } catch {
+      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
@@ -199,8 +139,9 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
 
   if (isLoading) {
     return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <RefreshCw size={28} className="text-zinc-400 animate-spin" />
+      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-text-muted">
+        <RefreshCw size={24} className="text-teal animate-spin" />
+        <span className="text-xs font-medium">Memuat data pengumuman...</span>
       </div>
     );
   }
@@ -209,7 +150,7 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
     return (
       <div className="rounded-lg border border-danger/30 bg-danger/10 p-6 text-center text-danger animate-in fade-in max-w-2xl mx-auto">
         <h3 className="text-base font-bold">Data Pengumuman Tidak Ditemukan</h3>
-        <p className="text-sm mt-2 text-danger font-semibold leading-relaxed">
+        <p className="text-xs mt-2 text-danger font-medium leading-relaxed">
           Gagal mengambil data dari server atau pengumuman tidak terdaftar di database.
         </p>
         <Button variant="outline" className="mt-4" onClick={() => router.push("/dashboard/announcements")}>
@@ -220,7 +161,7 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
   }
 
   return (
-    <PermissionGate canAccess={canUpdate}>
+    <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/announcements">
       <div className="space-y-6 w-full animate-in fade-in duration-200">
         <SubpageHeader
           title={`Edit Informasi & Lowongan PKL #${announcementId}`}
@@ -229,18 +170,10 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
           icon={Megaphone}
         />
 
-        <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
+        <div className="rounded-lg border border-border bg-white p-6 shadow-2xs">
           <form
             noValidate
-            onSubmit={handleSubmit(onSubmit, (formErrors) => {
-              const firstKey = Object.keys(formErrors)[0];
-              const firstErr = formErrors[firstKey as keyof typeof formErrors];
-              if (firstErr?.message) {
-                toast.error(String(firstErr.message));
-              } else {
-                toast.error("Mohon periksa kembali kelengkapan form.");
-              }
-            })}
+            onSubmit={handleSubmit(onSubmit)}
             className="space-y-5"
           >
             <Select
@@ -295,7 +228,7 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
                       <div
                         key={m.id}
                         className={`flex items-center gap-2.5 rounded-md border p-2 text-xs font-semibold transition select-none ${
-                          isChecked ? "bg-primary text-white border-primary" : "bg-white border-border text-navy hover:bg-bg"
+                          isChecked ? "bg-teal text-white border-teal" : "bg-white border-border text-navy hover:bg-bg"
                         }`}
                       >
                         <Checkbox
@@ -339,28 +272,21 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
                 label={`Berkas Lampiran Pendukung (Maks ${APP_CONFIG.maxFileUploadSize / 1024 / 1024}MB)`}
                 accept=".jpg,.jpeg,.png,.pdf,.doc,.docx"
                 onFileChange={(file) => {
-                  if (file && file.size > APP_CONFIG.maxFileUploadSize) {
-                    toast.error(
-                      `Maksimal ukuran lampiran dokumen adalah ${APP_CONFIG.maxFileUploadSize / 1024 / 1024}MB.`,
-                      "Ukuran File Terlalu Besar"
-                    );
-                    return;
-                  }
                   setAttachmentFile(file);
                   if (file) setExistingAttachmentPath(null);
                 }}
                 fileName={attachmentFile?.name}
               />
               {existingAttachmentPath && !attachmentFile && (
-                <div className="flex items-center gap-1 mt-1 text-text-muted font-semibold text-sm">
-                  <FileText size={14} />
+                <div className="flex items-center gap-1 mt-1 text-text-muted font-semibold text-xs font-mono">
+                  <FileText size={14} className="text-teal" />
                   <a
                     href={getStorageUrl(existingAttachmentPath)}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-primary hover:underline"
+                    className="text-blue hover:underline"
                   >
-                    Unduh Dokumen Lama
+                    Unduh Dokumen Lampiran Lama
                   </a>
                 </div>
               )}
@@ -369,7 +295,7 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
             <div className="flex gap-2 pt-4 border-t border-border justify-end">
               <Button
                 type="button"
-                variant="outline"
+                variant="ghost"
                 onClick={() => router.push("/dashboard/announcements")}
                 disabled={updateAnnouncementMutation.isPending}
               >
@@ -383,7 +309,7 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
                   isLoading={updateAnnouncementMutation.isPending}
                   className="flex justify-center items-center gap-1.5 cursor-pointer"
                 >
-                  <Save size={14} />
+                  <Save size={16} />
                   Simpan Perubahan
                 </Button>
               </PermissionGate>

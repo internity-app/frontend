@@ -5,7 +5,6 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { Edit2, Eye, Trash2, Calendar, Clock } from "lucide-react";
-
 import PermissionGate from "@/components/auth/PermissionGate";
 
 interface AcademicYearTableProps {
@@ -27,37 +26,44 @@ export function AcademicYearTable({
   onDelete,
   onDetail,
 }: AcademicYearTableProps) {
+  if (isLoading) {
+    return (
+      <div className="p-8 text-center text-text-muted">
+        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-teal border-t-transparent mb-2"></div>
+        <p className="text-xs font-semibold">Memuat data tahun ajaran...</p>
+      </div>
+    );
+  }
+
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>TAHUN AJARAN</TableHead>
-          <TableHead>STATUS</TableHead>
-          <TableHead className="text-right">AKSI</TableHead>
+          <TableHead className="w-12 text-center">No</TableHead>
+          <TableHead>Tahun Ajaran</TableHead>
+          <TableHead>Status Keaktifan</TableHead>
+          <TableHead className="text-center w-28">Aksi</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {isLoading ? (
+        {years.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={3} className="text-center py-8 text-slate-400 text-xs">
-              Memuat data tahun ajaran...
-            </TableCell>
-          </TableRow>
-        ) : years.length === 0 ? (
-          <TableRow>
-            <TableCell colSpan={3} className="text-center py-8 text-slate-400 text-xs">
+            <TableCell colSpan={4} className="text-center py-8 text-text-muted italic text-xs">
               Belum ada tahun ajaran terdaftar.
             </TableCell>
           </TableRow>
         ) : (
-          years.map((year: AcademicYear) => (
+          years.map((year: AcademicYear, idx: number) => (
             <TableRow key={year.id}>
-              <TableCell className="font-bold text-slate-900">
+              <TableCell className="text-center w-12 font-mono text-xs text-text-muted font-medium">
+                {idx + 1}
+              </TableCell>
+              <TableCell className="font-bold text-navy">
                 <div className="flex items-center gap-2">
-                  <div className="p-1.5 rounded-full bg-blue-50 text-blue-600 shrink-0">
+                  <div className="p-1.5 rounded-full bg-teal/10 text-teal shrink-0">
                     <Calendar size={16} />
                   </div>
-                  <span>{year.name}</span>
+                  <span className="font-mono text-xs">{year.name}</span>
                 </div>
               </TableCell>
               <TableCell>
@@ -65,19 +71,19 @@ export function AcademicYearTable({
                   {year.is_active ? "Aktif" : "Tidak Aktif"}
                 </Badge>
               </TableCell>
-              <TableCell className="text-right">
-                <div className="flex justify-end gap-1.5">
-                  <Button variant="outline" size="icon-sm" onClick={() => onDetail(year)} title="Detail & Periode">
-                    <Eye size={14} />
+              <TableCell className="text-center">
+                <div className="flex justify-center gap-1.5">
+                  <Button variant="ghost" size="icon-sm" onClick={() => onDetail(year)} title="Detail & Periode">
+                    <Eye size={14} className="text-blue" />
                   </Button>
                   <PermissionGate canAccess={canUpdate}>
                     <Button variant="outline" size="icon-sm" onClick={() => onEdit(year)} title="Edit Tahun Ajaran">
-                      <Edit2 size={14} />
+                      <Edit2 size={13} className="text-amber" />
                     </Button>
                   </PermissionGate>
                   <PermissionGate canAccess={canDelete}>
-                    <Button variant="danger" size="icon-sm" onClick={() => onDelete(year)} title="Hapus">
-                      <Trash2 size={14} />
+                    <Button variant="danger" size="icon-sm" onClick={() => onDelete(year)} title="Hapus Tahun Ajaran">
+                      <Trash2 size={13} />
                     </Button>
                   </PermissionGate>
                 </div>
@@ -97,6 +103,7 @@ interface InternshipPeriodTableProps {
   canDelete: boolean;
   onEdit: (period: InternshipPeriod) => void;
   onDelete: (period: InternshipPeriod) => void;
+  onDetail?: (period: InternshipPeriod) => void;
 }
 
 export function InternshipPeriodTable({
@@ -106,66 +113,78 @@ export function InternshipPeriodTable({
   canDelete,
   onEdit,
   onDelete,
+  onDetail,
 }: InternshipPeriodTableProps) {
+  if (isLoading) {
+    return (
+      <div className="p-8 text-center text-text-muted">
+        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-teal border-t-transparent mb-2"></div>
+        <p className="text-xs font-semibold">Memuat periode magang...</p>
+      </div>
+    );
+  }
+
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>NAMA PERIODE</TableHead>
-          <TableHead>TAHUN AJARAN</TableHead>
-          <TableHead>DURASI PELAKSANAAN</TableHead>
-          <TableHead>STATUS</TableHead>
-          <TableHead className="text-right">AKSI</TableHead>
+          <TableHead className="w-12 text-center">No</TableHead>
+          <TableHead>Nama Periode PKL</TableHead>
+          <TableHead>Tahun Ajaran</TableHead>
+          <TableHead>Durasi Pelaksanaan</TableHead>
+          <TableHead>Status</TableHead>
+          <TableHead className="text-center w-28">Aksi</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {isLoading ? (
+        {periods.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={5} className="text-center py-8 text-slate-400 text-xs">
-              Memuat periode magang...
-            </TableCell>
-          </TableRow>
-        ) : periods.length === 0 ? (
-          <TableRow>
-            <TableCell colSpan={5} className="text-center py-8 text-slate-400 text-xs">
+            <TableCell colSpan={6} className="text-center py-8 text-text-muted italic text-xs">
               Belum ada periode magang terdaftar.
             </TableCell>
           </TableRow>
         ) : (
-          periods.map((period: InternshipPeriod) => {
-            const rec = (period as unknown) as Record<string, unknown>;
-            const titleStr = (rec.title as string) || period.name || "Periode Gelombang";
+          periods.map((period: InternshipPeriod, idx: number) => {
+            const titleStr = period.name || "Periode Gelombang";
             return (
               <TableRow key={period.id}>
-                <TableCell className="font-bold text-slate-900">
+                <TableCell className="text-center w-12 font-mono text-xs text-text-muted font-medium">
+                  {idx + 1}
+                </TableCell>
+                <TableCell className="font-bold text-navy">
                   <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-full bg-emerald-50 text-emerald-600 shrink-0">
+                    <div className="p-1.5 rounded-full bg-teal/10 text-teal shrink-0">
                       <Clock size={16} />
                     </div>
-                    <span>{titleStr}</span>
+                    <span className="text-xs">{titleStr}</span>
                   </div>
                 </TableCell>
-                <TableCell className="text-xs text-slate-600 font-medium">
+                <TableCell className="text-xs text-text-muted font-mono">
                   {period.academic_year?.name || "-"}
                 </TableCell>
-                <TableCell className="text-xs text-slate-700">
+                <TableCell className="text-xs text-text-muted font-mono">
                   {period.start_date || "-"} s/d {period.end_date || "-"}
                 </TableCell>
                 <TableCell>
                   <Badge variant={period.is_active ? "success" : "neutral"}>
-                    {period.is_active ? "Aktif" : "Selesai"}
+                    {period.is_active ? "Aktif" : "Tidak Aktif"}
                   </Badge>
                 </TableCell>
-                <TableCell className="text-right">
-                  <div className="flex justify-end gap-1.5">
+                <TableCell className="text-center">
+                  <div className="flex justify-center gap-1.5">
+                    {onDetail && (
+                      <Button variant="ghost" size="icon-sm" onClick={() => onDetail(period)} title="Detail Periode">
+                        <Eye size={14} className="text-blue" />
+                      </Button>
+                    )}
                     <PermissionGate canAccess={canUpdate}>
                       <Button variant="outline" size="icon-sm" onClick={() => onEdit(period)} title="Edit Periode">
-                        <Edit2 size={14} />
+                        <Edit2 size={13} className="text-amber" />
                       </Button>
                     </PermissionGate>
                     <PermissionGate canAccess={canDelete}>
                       <Button variant="danger" size="icon-sm" onClick={() => onDelete(period)} title="Hapus Periode">
-                        <Trash2 size={14} />
+                        <Trash2 size={13} />
                       </Button>
                     </PermissionGate>
                   </div>

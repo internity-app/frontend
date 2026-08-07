@@ -4,8 +4,9 @@ import { User, Role } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { Edit2, Trash2, Info } from "lucide-react";
+import { Edit2, Trash2, Info, Eye } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { getRoleCategory } from "@/lib/utils";
 
 interface UsersTableComponentProps {
   users: User[];
@@ -16,7 +17,29 @@ interface UsersTableComponentProps {
   perPage: number;
   onEdit: (user: User) => void;
   onDelete: (user: User) => void;
+  onDetail?: (user: User) => void;
   formatJoinedDate: (dateString?: string) => string;
+}
+
+type BadgeVariant = "danger" | "info" | "success" | "warning" | "neutral";
+
+function getRoleBadgeVariant(roleName: string): BadgeVariant {
+  const n = roleName.toLowerCase();
+  if (n.includes("super admin")) return "danger";
+
+  const category = getRoleCategory(roleName);
+  switch (category) {
+    case "sekolah":
+      return "info";
+    case "perusahaan":
+      return "success";
+    case "orang_tua":
+      return "warning";
+    case "siswa":
+      return "info";
+    default:
+      return "neutral";
+  }
 }
 
 function getInitials(name: string): string {
@@ -28,20 +51,6 @@ function getInitials(name: string): string {
   return name.slice(0, 2).toUpperCase();
 }
 
-function getRoleBadgeClasses(name: string): string {
-  const n = name.toLowerCase();
-  if (n.includes("super admin")) return "bg-red-50 text-red-700 border-red-200";
-  if (n.includes("perusahaan") || n.includes("lapangan") || n.includes("industri")) {
-    return "bg-emerald-50 text-emerald-700 border-emerald-200";
-  }
-  if (n.includes("siswa")) return "bg-violet-50 text-violet-700 border-violet-200";
-  if (n.includes("orang tua") || n.includes("wali")) return "bg-amber-50 text-amber-700 border-amber-200";
-  if (["kepala sekolah", "hubin", "kaprog", "wali kelas", "pembimbing"].some(s => n.includes(s))) {
-    return "bg-blue-50 text-blue-700 border-blue-200";
-  }
-  return "bg-zinc-50 text-zinc-700 border-zinc-200";
-}
-
 export function UsersTableComponent({
   users,
   isLoading,
@@ -51,6 +60,7 @@ export function UsersTableComponent({
   perPage,
   onEdit,
   onDelete,
+  onDetail,
   formatJoinedDate,
 }: UsersTableComponentProps) {
   return (
@@ -63,21 +73,21 @@ export function UsersTableComponent({
           <TableHead className="text-start w-40">Kategori Role</TableHead>
           <TableHead>Status</TableHead>
           <TableHead>Tgl Terdaftar</TableHead>
-          <TableHead className="text-right w-24">Aksi</TableHead>
+          <TableHead className="text-right w-28">Aksi</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={7} className="py-20 text-center text-zinc-400 italic">
+            <TableCell colSpan={7} className="py-20 text-center text-text-muted italic">
               Memuat data pengguna...
             </TableCell>
           </TableRow>
         ) : users.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={7} className="py-20 text-center text-zinc-400 italic">
+            <TableCell colSpan={7} className="py-20 text-center text-text-muted italic">
               <div className="flex flex-col items-center justify-center space-y-2">
-                <Info size={28} className="text-zinc-300" />
+                <Info size={28} className="text-text-muted/50" />
                 <span>Tidak ada pengguna ditemukan. Sesuaikan kriteria pencarian Anda.</span>
               </div>
             </TableCell>
@@ -87,14 +97,14 @@ export function UsersTableComponent({
             const rowNumber = index + 1 + (currentPage - 1) * perPage;
             return (
               <TableRow key={u.id}>
-                <TableCell className="text-center w-12 font-mono font-medium text-zinc-400">
+                <TableCell className="text-center w-12 font-mono font-medium text-text-muted">
                   {rowNumber}
                 </TableCell>
 
-                <TableCell className="font-semibold text-zinc-950">
-                  <div className="flex items-center gap-3">
+                <TableCell className="font-semibold text-navy">
+                  <div className="flex items-center gap-3 cursor-pointer" onClick={() => onDetail?.(u)}>
                     {u.avatar ? (
-                      <div className="h-9 w-9 rounded-full border border-zinc-200 overflow-hidden shadow-sm shrink-0">
+                      <div className="h-9 w-9 rounded-full border border-border overflow-hidden shadow-2xs shrink-0">
                         <img
                           src={u.avatar}
                           alt={u.full_name}
@@ -102,22 +112,22 @@ export function UsersTableComponent({
                         />
                       </div>
                     ) : (
-                      <div className="h-9 w-9 rounded-full bg-zinc-100 border border-zinc-200 text-zinc-700 flex items-center justify-center font-bold text-xs shadow-sm shrink-0 select-none">
+                      <div className="h-9 w-9 rounded-full bg-bg border border-border text-navy flex items-center justify-center font-bold text-xs shadow-2xs shrink-0 select-none">
                         {getInitials(u.full_name)}
                       </div>
                     )}
                     <div className="min-w-0">
-                      <span className="font-bold text-zinc-950 block truncate max-w-44" title={u.full_name}>
+                      <span className="font-bold text-navy block truncate max-w-44 hover:underline" title={u.full_name}>
                         {u.full_name}
                       </span>
-                      <span className="text-xs text-zinc-400 block font-mono">
+                      <span className="text-xs text-text-muted block font-mono">
                         @{u.username}
                       </span>
                     </div>
                   </div>
                 </TableCell>
 
-                <TableCell className="font-mono text-zinc-900 text-sm">
+                <TableCell className="font-mono text-navy text-sm">
                   {u.email}
                 </TableCell>
 
@@ -127,13 +137,13 @@ export function UsersTableComponent({
                       u.roles.map((r: Role | string) => {
                         const rName = typeof r === "string" ? r : r.name;
                         return (
-                          <span key={rName} className={`inline-flex items-center rounded border px-2 py-0.5 text-xs font-bold tracking-tight leading-none ${getRoleBadgeClasses(rName)}`}>
+                          <Badge key={rName} variant={getRoleBadgeVariant(rName)}>
                             {rName}
-                          </span>
+                          </Badge>
                         );
                       })
                     ) : (
-                      <span className="text-xs text-zinc-400 italic font-medium">No role</span>
+                      <span className="text-xs text-text-muted italic font-medium">No role</span>
                     )}
                   </div>
                 </TableCell>
@@ -146,12 +156,22 @@ export function UsersTableComponent({
                   )}
                 </TableCell>
 
-                <TableCell className="font-mono text-zinc-500 text-xs">
+                <TableCell className="font-mono text-text-muted text-xs">
                   {formatJoinedDate(u.created_at)}
                 </TableCell>
 
-                <TableCell className="text-right w-24">
-                  <div className="flex justify-end items-center gap-2">
+                <TableCell className="text-right w-28">
+                  <div className="flex justify-end items-center gap-1.5">
+                    {onDetail && (
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={() => onDetail(u)}
+                        title="Lihat Detail Pengguna"
+                      >
+                        <Eye size={14} className="text-blue" />
+                      </Button>
+                    )}
                     <PermissionGate canAccess={canUpdate}>
                       <Button
                         variant="outline"
@@ -159,7 +179,7 @@ export function UsersTableComponent({
                         onClick={() => onEdit(u)}
                         title="Sunting Pengguna"
                       >
-                        <Edit2 size={13} />
+                        <Edit2 size={13} className="text-amber" />
                       </Button>
                     </PermissionGate>
                     <PermissionGate canAccess={canDelete}>

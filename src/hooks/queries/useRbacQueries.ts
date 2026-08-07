@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { userService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
-import { RoleAdmin, PermissionItem, PaginatedMeta } from "@/types";
+import { RoleAdmin, Role, PermissionItem, PaginatedMeta } from "@/types";
 
 function extractRolesAndMeta(payload: unknown, params?: Record<string, unknown>): { data: RoleAdmin[]; meta: PaginatedMeta } {
   let dataList: RoleAdmin[] = [];
@@ -118,14 +118,14 @@ export function usePermissionsQuery() {
 }
 
 export function useAssignableRolesQuery(enabled = true) {
-  return useQuery({
+  return useQuery<Role[]>({
     queryKey: ["roles", "assignable"],
     queryFn: async () => {
       const res = await userService.getAssignableRoles();
       const raw = res.data;
-      if (Array.isArray(raw)) return raw;
+      if (Array.isArray(raw)) return raw as Role[];
       if (raw && typeof raw === "object" && Array.isArray((raw as Record<string, unknown>).data)) {
-        return (raw as Record<string, unknown>).data;
+        return (raw as Record<string, unknown>).data as Role[];
       }
       return [];
     },

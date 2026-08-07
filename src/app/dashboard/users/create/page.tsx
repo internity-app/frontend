@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,20 +10,18 @@ import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
+import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { companyService } from "@/services";
+import { companyService, guardianService } from "@/services";
 import { toast } from "@/lib/toast";
-import { Role, ClassModel, Major, Company, CompanyBranch } from "@/types";
+import { Role, ClassModel, Major, Company, CompanyBranch, Guardian } from "@/types";
 import { UserPlus, RefreshCw, Plus } from "lucide-react";
 import Checkbox from "@/components/ui/Checkbox";
 import Textarea from "@/components/ui/Textarea";
 import { useCreateUserMutation } from "@/hooks/mutations/useUserMutations";
 import { useAssignableRolesQuery } from "@/hooks/queries/useRbacQueries";
 import { useClassesQuery, useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
-import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
-import { useGuardiansQuery } from "@/hooks/queries/useGuardianQueries";
-import { Guardian } from "@/types";
 
 const getRoleCategory = (role: Role): string => {
   const type = role.role_type?.toLowerCase();
@@ -43,7 +41,7 @@ const getRoleCategory = (role: Role): string => {
 };
 
 export default function CreateUserPage() {
-  const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
+  const { hasPermission } = useAuth();
   const canCreate = hasPermission("users:create");
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
@@ -55,11 +53,13 @@ export default function CreateUserPage() {
   const [classId, setClassId] = useState("");
   const [majorId, setMajorId] = useState("");
   const [companyId, setCompanyId] = useState("");
+  const [companyLabel, setCompanyLabel] = useState("");
   const [position, setPosition] = useState("");
   const [companyBranchIds, setCompanyBranchIds] = useState<number[]>([]);
   const [companyBranchesList, setCompanyBranchesList] = useState<CompanyBranch[]>([]);
 
   const [studentGuardianId, setStudentGuardianId] = useState("");
+  const [guardianLabel, setGuardianLabel] = useState("");
   const [studentStatus, setStudentStatus] = useState("Active");
 
   const [guardianRelationship, setGuardianRelationship] = useState("Orang Tua/Wali");
@@ -87,19 +87,15 @@ export default function CreateUserPage() {
     },
   });
 
-  const { data: rolesData, isLoading: isLoadingRoles } = useAssignableRolesQuery(canCreate);
-  const { data: classesData, isLoading: isLoadingClasses } = useClassesQuery({ per_page: 100 });
-  const { data: companiesData, isLoading: isLoadingCompanies } = useCompaniesQuery({ per_page: 100 });
-  const { data: majorsData, isLoading: isLoadingMajors } = useMajorsQuery({ per_page: 100 });
-  const { data: guardiansData, isLoading: isLoadingGuardians } = useGuardiansQuery({ per_page: 100 });
+  // Query metadata dengan batasan per_page: classes (50), majors (20)
+  const { data: assignableRoles = [], isLoading: isLoadingRoles } = useAssignableRolesQuery(canCreate);
+  const { data: classesData, isLoading: isLoadingClasses } = useClassesQuery({ per_page: 50 });
+  const { data: majorsData, isLoading: isLoadingMajors } = useMajorsQuery({ per_page: 20 });
 
-  const assignableRoles: Role[] = (rolesData || []) as unknown as Role[];
   const classesList: ClassModel[] = classesData?.data || [];
-  const companies: Company[] = companiesData?.data || [];
   const majors: Major[] = majorsData?.data || [];
-  const guardians: Guardian[] = (guardiansData?.data || []) as unknown as Guardian[];
 
-  const isMetadataLoading = isLoadingRoles || isLoadingClasses || isLoadingCompanies || isLoadingMajors || isLoadingGuardians;
+  const isMetadataLoading = isLoadingRoles || isLoadingClasses || isLoadingMajors;
 
   const selectedRoles = assignableRoles.filter((r: Role) => selectedRoleIds.includes(r.id));
   const selectedRoleNames = selectedRoles.map((r: Role) => r.name);
@@ -117,6 +113,41 @@ export default function CreateUserPage() {
   const showClassField = isSiswa || selectedRoleNames.some((name: string) => name.toLowerCase().includes("wali kelas") || name.toLowerCase().includes("homeroom"));
   const showMajorField = selectedRoleNames.some((name: string) => name.toLowerCase().includes("kaprog") || name.toLowerCase().includes("kaprodi") || name.toLowerCase().includes("head of major"));
   const showCompanyField = isCompanyStaff;
+
+  // AsyncSelect Fetchers dengan per_page: 20
+  const fetchCompaniesOptions = useCallback(async (searchQuery: string): Promise<AsyncSelectOption[]> => {
+    try {
+      const res = await companyService.getCompanies({
+        search: searchQuery || undefined,
+        per_page: 20,
+      });
+      const list = res.data?.data || [];
+      return list.map((c: Company) => ({
+        value: String(c.id),
+        label: c.name,
+        sublabel: c.address || undefined,
+      }));
+    } catch {
+      return [];
+    }
+  }, []);
+
+  const fetchGuardiansOptions = useCallback(async (searchQuery: string): Promise<AsyncSelectOption[]> => {
+    try {
+      const res = await guardianService.getGuardians({
+        search: searchQuery || undefined,
+        per_page: 20,
+      });
+      const list = res.data?.data || [];
+      return list.map((g: Guardian) => ({
+        value: String(g.id),
+        label: g.full_name ? `${g.full_name} (${g.relationship || "Wali"})` : `Wali #${g.id}`,
+        sublabel: g.phone_number || undefined,
+      }));
+    } catch {
+      return [];
+    }
+  }, []);
 
   useEffect(() => {
     if (!companyId) {
@@ -190,7 +221,7 @@ export default function CreateUserPage() {
   if (isMetadataLoading) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
-        <RefreshCw size={28} className="text-zinc-400 animate-spin" />
+        <RefreshCw size={28} className="text-text-muted animate-spin" />
       </div>
     );
   }
@@ -205,7 +236,7 @@ export default function CreateUserPage() {
           icon={UserPlus}
         />
 
-        <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+        <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <Input
@@ -252,10 +283,10 @@ export default function CreateUserPage() {
               />
 
               <div className="space-y-2 col-span-1 sm:col-span-2">
-                <label className="block text-sm font-semibold uppercase tracking-wider text-zinc-600">
-                  Pilih Peran Pengguna (Dapat Lebih dari Satu) <span className="text-red-500">*</span>
+                <label className="block text-sm font-semibold uppercase tracking-wider text-navy">
+                  Pilih Peran Pengguna (Dapat Lebih dari Satu) <span className="text-danger">*</span>
                 </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-lg border border-zinc-200 bg-zinc-50 p-4 max-h-55 overflow-y-auto">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-lg border border-border bg-bg p-4 max-h-55 overflow-y-auto">
                   {assignableRoles.map((role: Role) => {
                     const isChecked = selectedRoleIds.includes(role.id);
                     return (
@@ -287,8 +318,8 @@ export default function CreateUserPage() {
               </div>
 
               {(showNisField || showNipField || showClassField || showMajorField || showCompanyField || isOrangTua) && (
-                <div className="col-span-1 sm:col-span-2 border-t border-zinc-200 pt-5 space-y-4">
-                  <h4 className="text-sm font-bold text-zinc-400 uppercase tracking-wider">
+                <div className="col-span-1 sm:col-span-2 border-t border-border pt-5 space-y-4">
+                  <h4 className="text-sm font-bold text-navy uppercase tracking-wider">
                     Informasi Relasi Tambahan Sesuai Peran Terpilih
                   </h4>
 
@@ -350,17 +381,16 @@ export default function CreateUserPage() {
                     {showCompanyField && (
                       <>
                         <div>
-                          <Select
+                          <AsyncSelect
                             label="Pilih Perusahaan *"
+                            placeholder="Cari & pilih perusahaan..."
                             value={companyId}
-                            onChange={(e) => setCompanyId(e.target.value)}
-                            options={[
-                              { value: "", label: "-- Pilih Perusahaan --" },
-                              ...companies.map((cp: Company) => ({
-                                value: String(cp.id),
-                                label: cp.name,
-                              })),
-                            ]}
+                            initialLabel={companyLabel}
+                            onChange={(val, opt) => {
+                              setCompanyId(val);
+                              if (opt) setCompanyLabel(opt.label);
+                            }}
+                            fetchOptions={fetchCompaniesOptions}
                           />
                         </div>
 
@@ -374,15 +404,15 @@ export default function CreateUserPage() {
 
                         {companyId && (
                           <div className="col-span-1 sm:col-span-2 space-y-2">
-                            <label className="block text-sm font-semibold uppercase tracking-wider text-zinc-600">
+                            <label className="block text-sm font-semibold uppercase tracking-wider text-navy">
                               Penugasan Cabang Kantor Perusahaan (Pilih Minimal Satu)
                             </label>
                             {companyBranchesList.length === 0 ? (
-                              <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-500">
+                              <div className="rounded-lg border border-border bg-bg p-3 text-sm text-text-muted">
                                 Belum ada cabang terdaftar untuk perusahaan ini.
                               </div>
                             ) : (
-                              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 max-h-40 overflow-y-auto border border-zinc-200 rounded-lg p-3 bg-zinc-50/50">
+                              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 max-h-40 overflow-y-auto border border-border rounded-lg p-3 bg-bg">
                                 {companyBranchesList.map((branch: CompanyBranch) => {
                                   const isChecked = companyBranchIds.includes(branch.id);
                                   return (
@@ -411,17 +441,16 @@ export default function CreateUserPage() {
                     {isSiswa && (
                       <>
                         <div>
-                          <Select
+                          <AsyncSelect
                             label="Pilih Orang Tua / Wali"
+                            placeholder="Cari nama wali murid..."
                             value={studentGuardianId}
-                            onChange={(e) => setStudentGuardianId(e.target.value)}
-                            options={[
-                              { value: "", label: "-- Tanpa Orang Tua/Wali --" },
-                              ...guardians.map((gd: Guardian) => ({
-                                value: String(gd.id),
-                                label: gd.full_name ? `${gd.full_name} (${gd.relationship || "Wali"})` : `Wali #${gd.id}`,
-                              })),
-                            ]}
+                            initialLabel={guardianLabel}
+                            onChange={(val, opt) => {
+                              setStudentGuardianId(val);
+                              if (opt) setGuardianLabel(opt.label);
+                            }}
+                            fetchOptions={fetchGuardiansOptions}
                           />
                         </div>
 
@@ -473,8 +502,8 @@ export default function CreateUserPage() {
               )}
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-zinc-200 pt-4 mt-6">
-              <Button type="button" variant="outline" onClick={() => router.push("/dashboard/users")}>
+            <div className="flex justify-end gap-2 border-t border-border pt-4 mt-6">
+              <Button type="button" variant="outline" onClick={() => router.push("/dashboard/users")} disabled={createUserMutation.isPending}>
                 Batal
               </Button>
               <PermissionGate canAccess={canCreate}>

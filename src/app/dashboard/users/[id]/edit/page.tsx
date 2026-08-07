@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,11 +10,12 @@ import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
+import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { companyService } from "@/services";
+import { companyService, guardianService } from "@/services";
 import { toast } from "@/lib/toast";
-import { User, Role, ClassModel, Major, Company, CompanyBranch } from "@/types";
+import { User, Role, ClassModel, Major, Company, CompanyBranch, Guardian } from "@/types";
 import { Edit, RefreshCw, Save } from "lucide-react";
 import Checkbox from "@/components/ui/Checkbox";
 import Textarea from "@/components/ui/Textarea";
@@ -22,9 +23,6 @@ import { useUpdateUserMutation } from "@/hooks/mutations/useUserMutations";
 import { useUserDetailQuery } from "@/hooks/queries/useUserQueries";
 import { useAssignableRolesQuery } from "@/hooks/queries/useRbacQueries";
 import { useClassesQuery, useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
-import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
-import { useGuardiansQuery } from "@/hooks/queries/useGuardianQueries";
-import { Guardian } from "@/types";
 
 const getRoleCategory = (role: Role): string => {
   const type = role.role_type?.toLowerCase();
@@ -44,7 +42,7 @@ const getRoleCategory = (role: Role): string => {
 };
 
 export default function EditUserPage() {
-  const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
+  const { hasPermission } = useAuth();
   const canUpdate = hasPermission("users:update");
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
@@ -58,11 +56,13 @@ export default function EditUserPage() {
   const [classId, setClassId] = useState("");
   const [majorId, setMajorId] = useState("");
   const [companyId, setCompanyId] = useState("");
+  const [companyLabel, setCompanyLabel] = useState("");
   const [position, setPosition] = useState("");
   const [companyBranchIds, setCompanyBranchIds] = useState<number[]>([]);
   const [companyBranchesList, setCompanyBranchesList] = useState<CompanyBranch[]>([]);
 
   const [studentGuardianId, setStudentGuardianId] = useState("");
+  const [guardianLabel, setGuardianLabel] = useState("");
   const [studentStatus, setStudentStatus] = useState("Active");
 
   const [guardianRelationship, setGuardianRelationship] = useState("Orang Tua/Wali");
@@ -91,20 +91,50 @@ export default function EditUserPage() {
   });
 
   const { data: userData, isLoading: isLoadingUser } = useUserDetailQuery(Number(userId));
-  const { data: rolesData, isLoading: isLoadingRoles } = useAssignableRolesQuery(canUpdate);
-  const { data: classesData, isLoading: isLoadingClasses } = useClassesQuery({ per_page: 100 });
-  const { data: companiesData, isLoading: isLoadingCompanies } = useCompaniesQuery({ per_page: 100 });
-  const { data: majorsData, isLoading: isLoadingMajors } = useMajorsQuery({ per_page: 100 });
-  const { data: guardiansData, isLoading: isLoadingGuardians } = useGuardiansQuery({ per_page: 100 });
+  const { data: assignableRoles = [], isLoading: isLoadingRoles } = useAssignableRolesQuery(canUpdate);
+  const { data: classesData, isLoading: isLoadingClasses } = useClassesQuery({ per_page: 50 });
+  const { data: majorsData, isLoading: isLoadingMajors } = useMajorsQuery({ per_page: 20 });
 
-  const targetUser: User | null = (userData as User) || null;
-  const assignableRoles: Role[] = (rolesData || []) as unknown as Role[];
+  const targetUser: User | null = userData || null;
   const classesList: ClassModel[] = classesData?.data || [];
-  const companies: Company[] = companiesData?.data || [];
   const majors: Major[] = majorsData?.data || [];
-  const guardians: Guardian[] = (guardiansData?.data || []) as unknown as Guardian[];
 
-  const isMetadataLoading = isLoadingUser || isLoadingRoles || isLoadingClasses || isLoadingCompanies || isLoadingMajors || isLoadingGuardians;
+  const isMetadataLoading = isLoadingUser || isLoadingRoles || isLoadingClasses || isLoadingMajors;
+
+  // AsyncSelect Fetchers dengan per_page: 20
+  const fetchCompaniesOptions = useCallback(async (searchQuery: string): Promise<AsyncSelectOption[]> => {
+    try {
+      const res = await companyService.getCompanies({
+        search: searchQuery || undefined,
+        per_page: 20,
+      });
+      const list = res.data?.data || [];
+      return list.map((c: Company) => ({
+        value: String(c.id),
+        label: c.name,
+        sublabel: c.address || undefined,
+      }));
+    } catch {
+      return [];
+    }
+  }, []);
+
+  const fetchGuardiansOptions = useCallback(async (searchQuery: string): Promise<AsyncSelectOption[]> => {
+    try {
+      const res = await guardianService.getGuardians({
+        search: searchQuery || undefined,
+        per_page: 20,
+      });
+      const list = res.data?.data || [];
+      return list.map((g: Guardian) => ({
+        value: String(g.id),
+        label: g.full_name ? `${g.full_name} (${g.relationship || "Wali"})` : `Wali #${g.id}`,
+        sublabel: g.phone_number || undefined,
+      }));
+    } catch {
+      return [];
+    }
+  }, []);
 
   useEffect(() => {
     if (targetUser) {
@@ -129,46 +159,55 @@ export default function EditUserPage() {
         setSelectedRoleIds(mappedIds);
       }
 
-      // Auto-populate additional relation/profile fields from backend response
-      const userObj = targetUser as unknown as Record<string, unknown>;
-      const profile = (userObj.profile as Record<string, unknown>) || {};
-      const student = (userObj.student as Record<string, unknown>) || {};
-      const schoolSup = (userObj.school_supervisor as Record<string, unknown>) || {};
-      const companySup = (userObj.company_supervisor as Record<string, unknown>) || {};
-      const guardian = (userObj.guardian as Record<string, unknown>) || {};
+      // Resolusi Data Relasi Sesuai Response BE Laravel
+      const profile = targetUser.profile || {};
+      const student = targetUser.student || {};
+      const schoolSup = targetUser.school_supervisor || {};
+      const companySup = targetUser.company_supervisor || {};
+      const guardian = targetUser.guardian || {};
+      const compObj = (companySup.company as Record<string, unknown> | undefined) || (profile.company as Record<string, unknown> | undefined) || {};
+      const guardObj = (student.guardian as Record<string, unknown> | undefined) || (profile.guardian as Record<string, unknown> | undefined) || {};
 
       // Siswa & Guru
-      const nisVal = profile.nis || student.student_number || userObj.nis;
+      const nisVal = profile.nis || student.student_number;
       if (nisVal) setNis(String(nisVal));
 
-      const classIdVal = profile.class_id || student.class_id || (schoolSup.homeroom_class_id as string | number) || userObj.class_id;
+      const classIdVal = profile.class_id || student.class_id || schoolSup.homeroom_class_id;
       if (classIdVal) setClassId(String(classIdVal));
 
-      const majorIdVal = profile.major_id || (student.class as Record<string, unknown>)?.major_id || userObj.major_id;
+      const majorIdVal = profile.major_id || (student.class as Record<string, unknown> | undefined)?.major_id;
       if (majorIdVal) setMajorId(String(majorIdVal));
 
-      const guardianIdVal = profile.guardian_id || student.guardian_id || (student.guardian as Record<string, unknown>)?.id || userObj.guardian_id;
-      if (guardianIdVal) setStudentGuardianId(String(guardianIdVal));
+      const guardianIdVal = profile.guardian_id || student.guardian_id || guardObj.id;
+      if (guardianIdVal) {
+        setStudentGuardianId(String(guardianIdVal));
+        const gName = String(guardObj.full_name || "");
+        if (gName) setGuardianLabel(gName);
+      }
 
-      const statusVal = profile.status || student.status || userObj.status;
+      const statusVal = profile.status || student.status;
       if (statusVal) setStudentStatus(String(statusVal));
 
       // Guru / Staf Sekolah
-      const nipVal = profile.nip || schoolSup.employee_number || userObj.nip;
+      const nipVal = profile.nip || schoolSup.employee_number;
       if (nipVal) setNip(String(nipVal));
 
       // Mitra Perusahaan
-      const compIdVal = profile.company_id || companySup.company_id || userObj.company_id;
-      if (compIdVal) setCompanyId(String(compIdVal));
+      const compIdVal = profile.company_id || companySup.company_id || targetUser.company_id;
+      if (compIdVal) {
+        setCompanyId(String(compIdVal));
+        const cName = String(compObj.name || "");
+        if (cName) setCompanyLabel(cName);
+      }
 
-      const posVal = profile.position || companySup.position || userObj.position;
+      const posVal = profile.position || companySup.position || targetUser.position;
       if (posVal) setPosition(String(posVal));
 
       // Orang Tua / Wali
-      const relVal = profile.relationship || guardian.relationship || userObj.relationship;
+      const relVal = profile.relationship || guardian.relationship;
       if (relVal) setGuardianRelationship(String(relVal));
 
-      const addrVal = profile.address || guardian.address || userObj.address;
+      const addrVal = profile.address || guardian.address;
       if (addrVal) setGuardianAddress(String(addrVal));
     }
   }, [targetUser, assignableRoles, setValue]);
@@ -227,6 +266,7 @@ export default function EditUserPage() {
         email: data.email.trim(),
         phone_number: data.phone_number ? data.phone_number.trim() : null,
         role_ids: selectedRoleIds,
+        is_active: isActive,
       };
 
       if (data.password && data.password.trim()) {
@@ -264,7 +304,7 @@ export default function EditUserPage() {
   if (isMetadataLoading) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
-        <RefreshCw size={28} className="text-zinc-400 animate-spin" />
+        <RefreshCw size={28} className="text-text-muted animate-spin" />
       </div>
     );
   }
@@ -279,7 +319,7 @@ export default function EditUserPage() {
           icon={Edit}
         />
 
-        <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+        <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <Input
@@ -295,7 +335,7 @@ export default function EditUserPage() {
                 disabled
                 id="username"
                 {...register("username")}
-                className="bg-zinc-50 cursor-not-allowed opacity-80 font-semibold"
+                className="bg-bg cursor-not-allowed opacity-80 font-semibold"
               />
 
               <Input
@@ -338,10 +378,10 @@ export default function EditUserPage() {
               </div>
 
               <div className="space-y-2 col-span-1 sm:col-span-2">
-                <label className="block text-sm font-semibold uppercase tracking-wider text-zinc-600">
-                  Pilih Peran Pengguna (Dapat Lebih dari Satu) <span className="text-red-500">*</span>
+                <label className="block text-sm font-semibold uppercase tracking-wider text-navy">
+                  Pilih Peran Pengguna (Dapat Lebih dari Satu) <span className="text-danger">*</span>
                 </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-lg border border-zinc-200 bg-zinc-50 p-4 max-h-55 overflow-y-auto">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-lg border border-border bg-bg p-4 max-h-55 overflow-y-auto">
                   {assignableRoles.map((role: Role) => {
                     const isChecked = selectedRoleIds.includes(role.id);
                     return (
@@ -373,8 +413,8 @@ export default function EditUserPage() {
               </div>
 
               {(showNisField || showNipField || showClassField || showMajorField || showCompanyField || isOrangTua) && (
-                <div className="col-span-1 sm:col-span-2 border-t border-zinc-200 pt-5 space-y-4">
-                  <h4 className="text-sm font-bold text-zinc-400 uppercase tracking-wider">
+                <div className="col-span-1 sm:col-span-2 border-t border-border pt-5 space-y-4">
+                  <h4 className="text-sm font-bold text-navy uppercase tracking-wider">
                     Informasi Relasi Tambahan Sesuai Peran Terpilih
                   </h4>
 
@@ -436,17 +476,16 @@ export default function EditUserPage() {
                     {showCompanyField && (
                       <>
                         <div>
-                          <Select
+                          <AsyncSelect
                             label="Pilih Perusahaan *"
+                            placeholder="Cari & pilih perusahaan..."
                             value={companyId}
-                            onChange={(e) => setCompanyId(e.target.value)}
-                            options={[
-                              { value: "", label: "-- Pilih Perusahaan --" },
-                              ...companies.map((cp: Company) => ({
-                                value: String(cp.id),
-                                label: cp.name,
-                              })),
-                            ]}
+                            initialLabel={companyLabel}
+                            onChange={(val, opt) => {
+                              setCompanyId(val);
+                              if (opt) setCompanyLabel(opt.label);
+                            }}
+                            fetchOptions={fetchCompaniesOptions}
                           />
                         </div>
 
@@ -460,15 +499,15 @@ export default function EditUserPage() {
 
                         {companyId && (
                           <div className="col-span-1 sm:col-span-2 space-y-2">
-                            <label className="block text-sm font-semibold uppercase tracking-wider text-zinc-600">
+                            <label className="block text-sm font-semibold uppercase tracking-wider text-navy">
                               Penugasan Cabang Kantor Perusahaan (Pilih Minimal Satu)
                             </label>
                             {companyBranchesList.length === 0 ? (
-                              <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-500">
+                              <div className="rounded-lg border border-border bg-bg p-3 text-sm text-text-muted">
                                 Belum ada cabang terdaftar untuk perusahaan ini.
                               </div>
                             ) : (
-                              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 max-h-40 overflow-y-auto border border-zinc-200 rounded-lg p-3 bg-zinc-50/50">
+                              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 max-h-40 overflow-y-auto border border-border rounded-lg p-3 bg-bg">
                                 {companyBranchesList.map((branch: CompanyBranch) => {
                                   const isChecked = companyBranchIds.includes(branch.id);
                                   return (
@@ -497,17 +536,16 @@ export default function EditUserPage() {
                     {isSiswa && (
                       <>
                         <div>
-                          <Select
+                          <AsyncSelect
                             label="Pilih Orang Tua / Wali"
+                            placeholder="Cari nama wali murid..."
                             value={studentGuardianId}
-                            onChange={(e) => setStudentGuardianId(e.target.value)}
-                            options={[
-                              { value: "", label: "-- Tanpa Orang Tua/Wali --" },
-                              ...guardians.map((gd: Guardian) => ({
-                                value: String(gd.id),
-                                label: gd.full_name ? `${gd.full_name} (${gd.relationship || "Wali"})` : `Wali #${gd.id}`,
-                              })),
-                            ]}
+                            initialLabel={guardianLabel}
+                            onChange={(val, opt) => {
+                              setStudentGuardianId(val);
+                              if (opt) setGuardianLabel(opt.label);
+                            }}
+                            fetchOptions={fetchGuardiansOptions}
                           />
                         </div>
 
@@ -559,8 +597,8 @@ export default function EditUserPage() {
               )}
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-zinc-200 pt-4 mt-6">
-              <Button type="button" variant="outline" onClick={() => router.push("/dashboard/users")}>
+            <div className="flex justify-end gap-2 border-t border-border pt-4 mt-6">
+              <Button type="button" variant="outline" onClick={() => router.push("/dashboard/users")} disabled={updateUserMutation.isPending}>
                 Batal
               </Button>
               <PermissionGate canAccess={canUpdate}>

@@ -5,7 +5,7 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useParams, useRouter } from "next/navigation";
 import { useLayout } from "@/context/LayoutContext";
-import { PermissionGroup, PermissionItem } from "@/types";
+import { PermissionGroup, PermissionItem, RoleAdmin } from "@/types";
 import { useAuth } from "@/context/AuthContext";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
@@ -13,6 +13,7 @@ import Badge from "@/components/ui/Badge";
 import { Key, Save, RefreshCw, Info } from "lucide-react";
 import { useRoleDetailQuery, usePermissionsQuery } from "@/hooks/queries/useRbacQueries";
 import { useUpdateRoleMutation } from "@/hooks/mutations/useRbacMutations";
+import { useDebounce } from "@/hooks";
 
 const MATRIX_ACTIONS = [
   { key: "C", label: "Create" },
@@ -30,16 +31,15 @@ function groupPermissions(flatPermissions: PermissionItem[]): PermissionGroup[] 
 
   flatPermissions.forEach((permItem) => {
     if (!permItem) return;
-    const perm = permItem as unknown as Record<string, unknown>;
-    const resource = (perm.resource || {}) as Record<string, unknown>;
+    const resource = (permItem.resource || {}) as Record<string, unknown>;
     const moduleObj = (resource.module || { code: "other", name: "Lainnya" }) as Record<string, unknown>;
 
-    const groupKey = (moduleObj.code as string) || (perm.module as string) || (perm.group as string) || "other";
+    const groupKey = (moduleObj.code as string) || (permItem.module as string) || (permItem.group as string) || "other";
     const groupLabel =
       (moduleObj.name as string) ||
-      (perm.module_name as string) ||
-      (perm.group_label as string) ||
-      (perm.code ? String(perm.code).split(":")[0] : "Lainnya");
+      (permItem.module_name as string) ||
+      (permItem.group_label as string) ||
+      (permItem.code ? String(permItem.code).split(":")[0] : "Lainnya");
 
     if (!groupsMap[groupKey]) {
       groupsMap[groupKey] = {
@@ -51,13 +51,13 @@ function groupPermissions(flatPermissions: PermissionItem[]): PermissionGroup[] 
 
     const moduleKey =
       (resource.code as string) ||
-      (perm.resource_code as string) ||
-      (perm.code ? String(perm.code).split(":")[0] : "other_resource");
+      (permItem.resource_code as string) ||
+      (permItem.code ? String(permItem.code).split(":")[0] : "other_resource");
     const moduleLabel =
       (resource.name as string) ||
-      (perm.resource_name as string) ||
-      (perm.name as string) ||
-      (perm.code ? String(perm.code).split(":")[0] : "Resource Lainnya");
+      (permItem.resource_name as string) ||
+      (permItem.name as string) ||
+      (permItem.code ? String(permItem.code).split(":")[0] : "Resource Lainnya");
 
     let existingModule = groupsMap[groupKey].modules.find((m) => m.resource === moduleKey);
     if (!existingModule) {
@@ -69,10 +69,10 @@ function groupPermissions(flatPermissions: PermissionItem[]): PermissionGroup[] 
       groupsMap[groupKey].modules.push(existingModule);
     }
 
-    const rawAction = perm.action ? String(perm.action) : perm.code ? String(perm.code).split(":")[1] : "read";
+    const rawAction = permItem.action ? String(permItem.action) : permItem.code ? String(permItem.code).split(":")[1] : "read";
     existingModule.actions.push({
-      id: Number(perm.id),
-      code: String(perm.code ?? ""),
+      id: Number(permItem.id),
+      code: String(permItem.code ?? ""),
       action: rawAction,
     });
   });
@@ -90,13 +90,16 @@ export default function RoleDetailPage() {
 
   const [rolePermissions, setRolePermissions] = useState<number[]>([]);
   const [moduleSearch, setModuleSearch] = useState("");
+  const debouncedSearch = useDebounce(moduleSearch, 400);
 
   const canRead = hasPermission("rbac:read");
   const canUpdate = hasPermission("rbac:update");
 
-  const { data: role, isLoading: isRoleLoading } = useRoleDetailQuery(roleId);
+  const { data: roleData, isLoading: isRoleLoading } = useRoleDetailQuery(roleId);
   const { data: rawPermissions = [], isLoading: isPermsLoading } = usePermissionsQuery();
   const updateRoleMutation = useUpdateRoleMutation();
+
+  const role: RoleAdmin | null = roleData || null;
 
   useEffect(() => {
     if (role) {
@@ -109,8 +112,7 @@ export default function RoleDetailPage() {
 
   useEffect(() => {
     if (role) {
-      const roleObj = role as unknown as Record<string, unknown>;
-      const perms = (roleObj.permissions || roleObj.permission_ids || []) as Array<number | string | { id: number; code?: string }>;
+      const perms = (role.permissions || []) as Array<number | string | { id: number; code?: string }>;
 
       const activeIds: number[] = [];
       perms.forEach((p) => {
@@ -200,16 +202,16 @@ export default function RoleDetailPage() {
       });
 
       router.push("/dashboard/rbac");
-    } catch (err: unknown) {
-      console.error("Failed to sync permissions:", err);
+    } catch {
+      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
   if (isRoleLoading) {
     return (
       <div className="flex h-[50vh] flex-col items-center justify-center space-y-2">
-        <RefreshCw size={28} className="text-zinc-400 animate-spin" />
-        <span className="text-sm font-bold text-zinc-500">Memuat detail peran pengguna...</span>
+        <RefreshCw size={28} className="text-text-muted animate-spin" />
+        <span className="text-sm font-bold text-text-muted">Memuat detail peran pengguna...</span>
       </div>
     );
   }
@@ -226,14 +228,14 @@ export default function RoleDetailPage() {
           icon={Key}
         />
 
-        <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm space-y-6">
-          <div className="border-b border-zinc-200 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="rounded-lg border border-border bg-white p-6 shadow-2xs space-y-6">
+          <div className="border-b border-border pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-zinc-950 flex items-center gap-2 tracking-wide uppercase">
-                <Key size={14} className="text-zinc-500" />
+              <h3 className="text-sm font-bold text-navy flex items-center gap-2 tracking-wider uppercase">
+                <Key size={14} className="text-text-muted" />
                 Matriks Otorisasi
               </h3>
-              <p className="text-sm md:text-base text-zinc-500 mt-1">
+              <p className="text-sm text-text-muted mt-1">
                 Centang fungsionalitas sistem yang diperbolehkan untuk peran ini.
               </p>
             </div>
@@ -243,11 +245,11 @@ export default function RoleDetailPage() {
           </div>
 
           {role?.name === "Super Admin" && (
-            <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm md:text-base font-semibold text-amber-800">
+            <div className="flex items-start gap-2.5 rounded-lg border border-warning/30 bg-amber-50 p-4 text-sm font-semibold text-warning">
               <Info className="shrink-0 mt-0.5" size={18} />
               <div className="space-y-1">
                 <span className="block font-bold">Hak Akses Super Admin Bersifat Mutlak</span>
-                <span className="block font-medium leading-relaxed">
+                <span className="block font-medium leading-relaxed text-text-muted">
                   Peran &apos;Super Admin&apos; memiliki hak akses penuh ke seluruh fungsionalitas sistem secara otomatis (bypassed). Hak akses ini tidak disimpan di tabel relasi database fungsional secara manual dan tidak dapat diubah.
                 </span>
               </div>
@@ -256,27 +258,27 @@ export default function RoleDetailPage() {
 
           {isPermsLoading ? (
             <div className="flex flex-col items-center justify-center py-20 space-y-2">
-              <RefreshCw size={28} className="text-zinc-400 animate-spin" />
-              <span className="text-sm md:text-base text-zinc-500">Memuat hak akses...</span>
+              <RefreshCw size={28} className="text-text-muted animate-spin" />
+              <span className="text-sm text-text-muted">Memuat hak akses...</span>
             </div>
           ) : (
             <div className="space-y-8">
               {permissionGroups.map((group: PermissionGroup) => {
                 const filteredModules = group.modules.filter(
                   (m) =>
-                    (m.label && m.label.toLowerCase().includes(moduleSearch.toLowerCase())) ||
-                    (m.resource && m.resource.toLowerCase().includes(moduleSearch.toLowerCase()))
+                    (m.label && m.label.toLowerCase().includes(debouncedSearch.toLowerCase())) ||
+                    (m.resource && m.resource.toLowerCase().includes(debouncedSearch.toLowerCase()))
                 );
 
                 if (filteredModules.length === 0) return null;
 
                 return (
                   <div key={group.group} className="space-y-3">
-                    <div className="bg-zinc-50 border-y border-zinc-200/80 px-4 py-2.5 text-sm md:text-base font-bold text-zinc-950 uppercase tracking-wider rounded-md">
+                    <div className="bg-bg border-y border-border px-4 py-2.5 text-sm font-bold text-navy uppercase tracking-wider rounded-md">
                       {group.label}
                     </div>
 
-                    <div className="hidden md:grid md:grid-cols-12 items-center px-4 py-2.5 text-sm md:text-base font-bold text-zinc-500 uppercase tracking-wider border-b border-zinc-200 bg-zinc-50/50">
+                    <div className="hidden md:grid md:grid-cols-12 items-center px-4 py-2.5 text-xs font-bold text-text-muted uppercase tracking-wider border-b border-border bg-bg/50">
                       <div className="col-span-5">Fungsionalitas / Modul</div>
                       <div className="col-span-7 grid grid-cols-6 text-center gap-2">
                         {MATRIX_ACTIONS.map((act) => (
@@ -295,18 +297,18 @@ export default function RoleDetailPage() {
                       </div>
                     </div>
 
-                    <div className="divide-y divide-zinc-200/60 border border-zinc-200 rounded-lg overflow-hidden bg-white">
+                    <div className="divide-y divide-border border border-border rounded-lg overflow-hidden bg-white">
                       {filteredModules.map((module) => {
                         const allChecked = module.actions.every((a) => rolePermissions.includes(a.id));
 
                         return (
                           <div
                             key={module.resource}
-                            className="flex flex-col md:grid md:grid-cols-12 items-start md:items-center gap-3 p-4 hover:bg-zinc-50/30 transition"
+                            className="flex flex-col md:grid md:grid-cols-12 items-start md:items-center gap-3 p-4 hover:bg-bg/50 transition"
                           >
                             <div className="col-span-12 md:col-span-5 flex justify-between items-start md:block">
                               <div>
-                                <span className="text-sm md:text-base font-bold text-zinc-950 block">{module.label}</span>
+                                <span className="text-sm font-bold text-navy block">{module.label}</span>
                                 <Badge variant="neutral">{module.resource}</Badge>
                               </div>
                               <Button
@@ -330,7 +332,7 @@ export default function RoleDetailPage() {
                                   return (
                                     <div
                                       key={act.key}
-                                      className="hidden md:flex h-8 items-center justify-center text-zinc-300 text-sm md:text-base font-medium"
+                                      className="hidden md:flex h-8 items-center justify-center text-text-muted/40 text-sm font-medium"
                                     >
                                       —
                                     </div>
@@ -342,20 +344,20 @@ export default function RoleDetailPage() {
                                 return (
                                   <label
                                     key={act.key}
-                                    className={`flex items-center justify-between md:justify-center gap-2 rounded border px-2.5 py-1.5 text-sm font-medium transition cursor-pointer select-none h-8 ${
+                                    className={`flex items-center justify-between md:justify-center gap-2 rounded border px-2.5 py-1.5 text-xs font-medium transition cursor-pointer select-none h-8 ${
                                       isChecked
-                                        ? "bg-zinc-950 border-zinc-950 text-white shadow-sm"
-                                        : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50 hover:border-zinc-300"
+                                        ? "bg-navy border-navy text-white shadow-2xs"
+                                        : "bg-white border-border text-navy hover:bg-bg"
                                     }`}
                                   >
-                                    <span className="md:hidden text-zinc-500 font-semibold">{act.label}</span>
+                                    <span className="md:hidden text-text-muted font-semibold">{act.label}</span>
 
                                     <input
                                       type="checkbox"
                                       checked={isChecked || role?.name === "Super Admin"}
                                       disabled={role?.name === "Super Admin"}
                                       onChange={() => handleCheckboxChange(matchedAction.id)}
-                                      className="h-3.5 w-3.5 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900 cursor-pointer accent-zinc-900 disabled:cursor-not-allowed"
+                                      className="h-3.5 w-3.5 rounded border-border text-navy focus:ring-navy cursor-pointer accent-navy disabled:cursor-not-allowed"
                                     />
                                   </label>
                                 );
@@ -371,7 +373,7 @@ export default function RoleDetailPage() {
             </div>
           )}
 
-          <div className="flex justify-end gap-2 border-t border-zinc-200 pt-4 mt-6">
+          <div className="flex justify-end gap-2 border-t border-border pt-4 mt-6">
             <Button type="button" variant="outline" onClick={() => router.push("/dashboard/rbac")}>
               Batal
             </Button>

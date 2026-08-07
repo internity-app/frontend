@@ -1,11 +1,10 @@
 "use client";
 
-import React from "react";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { User, FileText } from "lucide-react";
-import { CompanyAssessment, InternshipPlacement } from "@/types";
+import { CompanyAssessment } from "@/types";
 
 interface CompanyAssessmentsTableComponentProps {
   assessments: CompanyAssessment[];
@@ -44,14 +43,10 @@ export function CompanyAssessmentsTableComponent({
           </TableRow>
         ) : (
           assessments.map((item) => {
-            const placement = item.internship_placement as InternshipPlacement | undefined;
-            const studentData = placement?.student || (item as unknown as { student?: { full_name?: string; student_number?: string } }).student;
-            const studentName = studentData?.full_name || (item as unknown as Record<string, string>).student_name || "Siswa PKL";
-            const studentNis = studentData?.student_number || "-";
-            const templateName =
-              (item as unknown as { company_assessment_template?: { name?: string } }).company_assessment_template?.name ||
-              (item as unknown as Record<string, string>).template_name ||
-              "Rubrik Industri";
+            const studentData = item.internship_placement?.student || item.student;
+            const studentName = studentData?.full_name || item.student_name || "Siswa PKL";
+            const studentNis = studentData?.student_number || item.student_number || "-";
+            const templateName = item.company_assessment_template?.name || item.template_name || "Rubrik Industri";
             const formattedDate = item.created_at
               ? new Date(item.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })
               : "-";

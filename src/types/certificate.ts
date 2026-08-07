@@ -6,6 +6,8 @@ export interface Certificate {
   certificate_number?: string;
   internship_placement_id: number;
   internship_placement?: InternshipPlacement;
+  placement_detail?: InternshipPlacement;
+  student?: { full_name?: string; student_number?: string; class?: { name?: string; major?: { name?: string } } };
   issue_date?: string;
   status: "Draft" | "Signed" | "Issued" | "Revoked" | "Active" | string;
   pdf_path?: string;

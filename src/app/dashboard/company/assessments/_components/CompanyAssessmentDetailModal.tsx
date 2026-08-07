@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
-import { Loader2, Award, User } from "lucide-react";
-import { CompanyAssessment, InternshipPlacement } from "@/types";
+import { Loader2, User } from "lucide-react";
+import { CompanyAssessment } from "@/types";
 import { assessmentService } from "@/services";
 
 interface CompanyAssessmentDetailModalProps {
@@ -45,14 +45,10 @@ export function CompanyAssessmentDetailModal({
 
   if (!assessment) return null;
 
-  const placement = assessment.internship_placement as InternshipPlacement | undefined;
-  const studentData = placement?.student || (assessment as unknown as { student?: { full_name?: string; student_number?: string } }).student;
-  const studentName = studentData?.full_name || (assessment as unknown as Record<string, string>).student_name || "Siswa PKL";
-  const studentNis = studentData?.student_number || "-";
-  const templateName =
-    (assessment as unknown as { company_assessment_template?: { name?: string } }).company_assessment_template?.name ||
-    (assessment as unknown as Record<string, string>).template_name ||
-    "Rubrik Industri";
+  const studentData = assessment.internship_placement?.student || assessment.student;
+  const studentName = studentData?.full_name || assessment.student_name || "Siswa PKL";
+  const studentNis = studentData?.student_number || assessment.student_number || "-";
+  const templateName = assessment.company_assessment_template?.name || assessment.template_name || "Rubrik Industri";
 
   const scoresList = detailData?.scores || assessment.scores || [];
 
@@ -97,7 +93,7 @@ export function CompanyAssessmentDetailModal({
             </div>
             {scoresList.map((s, idx) => {
               const itemScore = Number(s.score || 0);
-              const templateItem = (s.template_item || (s as unknown as Record<string, unknown>).company_assessment_template_item) as Record<string, unknown> | undefined;
+              const templateItem = s.template_item || s.company_assessment_template_item;
               const aspectName = templateItem?.aspect || templateItem?.component_name || templateItem?.name || `Aspek #${idx + 1}`;
               const weight = templateItem?.weight;
 

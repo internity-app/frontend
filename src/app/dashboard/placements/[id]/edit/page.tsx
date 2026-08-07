@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, use, useCallback } from "react";
+import React, { useEffect, useState, use, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -21,6 +21,8 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { academicService, companyService, assessmentService, userService } from "@/services";
 import { usePlacementDetailQuery } from "@/hooks/queries/usePlacementQueries";
 import { useUpdatePlacementMutation } from "@/hooks/mutations/usePlacementMutations";
+import { useInternshipPeriodsQuery, useSupervisorsQuery } from "@/hooks/queries/useAcademicQueries";
+import { useUsersQuery } from "@/hooks/queries/useUserQueries";
 
 export default function EditPlacementPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -42,9 +44,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
   const [isAssigningRole, setIsAssigningRole] = useState(false);
   const [rolesList, setRolesList] = useState<Role[]>([]);
 
-  const [allPeriods, setAllPeriods] = useState<InternshipPeriod[]>([]);
-  const [allSupervisors, setAllSupervisors] = useState<Record<string, unknown>[]>([]);
-  const [isLoadingMetadata, setIsLoadingMetadata] = useState(true);
+
 
   const { data: placementDetail, isLoading: isDetailLoading } = usePlacementDetailQuery(id, !authLoading && Boolean(id));
   const updatePlacementMutation = useUpdatePlacementMutation();
@@ -82,48 +82,22 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  useEffect(() => {
-    if (authLoading || !id) return;
-    let isMounted = true;
-    const fetchMetadata = async () => {
-      try {
-        setIsLoadingMetadata(true);
+  const { data: periodsData, isLoading: isLoadingPeriods } = useInternshipPeriodsQuery({ per_page: 100 });
+  const { data: supervisorsData, isLoading: isLoadingSups } = useSupervisorsQuery({ per_page: 100 });
+  const { data: usersData, isLoading: isLoadingUsers } = useUsersQuery({ per_page: 100 });
 
-        const [periodsRes, supervisorsRes, usersRes] = await Promise.all([
-          academicService.getInternshipPeriods({ per_page: 20 }),
-          academicService.getSupervisors({ per_page: 20 }),
-          userService.getUsers({ per_page: 20 }),
-        ]);
+  const allPeriods: InternshipPeriod[] = periodsData?.data || [];
+  const rawSupervisors: Record<string, unknown>[] = (supervisorsData?.data || []) as unknown as Record<string, unknown>[];
+  const rawUsers: Record<string, unknown>[] = (usersData?.data || []) as unknown as Record<string, unknown>[];
 
-        if (!isMounted) return;
+  const allSupervisors: Record<string, unknown>[] = useMemo(() => {
+    return rawSupervisors.map((s) => {
+      const u = rawUsers.find((user) => user.id === s.user_id);
+      return { ...s, roles: u?.roles || s.roles || [] };
+    });
+  }, [rawSupervisors, rawUsers]);
 
-        setAllPeriods(periodsRes.data?.data || []);
-
-        const usersObj = usersRes.data as Record<string, unknown>;
-        const rawUsers = (Array.isArray(usersObj?.data) ? usersObj.data : Array.isArray(usersRes.data) ? usersRes.data : []) as Record<string, unknown>[];
-
-        const supsObj = supervisorsRes.data as Record<string, unknown>;
-        const rawSupervisors = (Array.isArray(supsObj?.data) ? supsObj.data : Array.isArray(supervisorsRes.data) ? supervisorsRes.data : []) as Record<string, unknown>[];
-
-        const mappedSupervisors = rawSupervisors.map((s: Record<string, unknown>) => {
-          const u = rawUsers.find((user: Record<string, unknown>) => user.id === s.user_id);
-          return { ...s, roles: u?.roles || s.roles || [] };
-        });
-        setAllSupervisors(mappedSupervisors);
-      } catch (err) {
-        console.error("Gagal memuat metadata penempatan:", err);
-      } finally {
-        if (isMounted) {
-          setIsLoadingMetadata(false);
-        }
-      }
-    };
-
-    fetchMetadata();
-    return () => {
-      isMounted = false;
-    };
-  }, [id, authLoading]);
+  const isLoadingMetadata = isLoadingPeriods || isLoadingSups || isLoadingUsers;
 
   const fetchStudentOptions = useCallback(async (query: string) => {
     const res = await academicService.getStudents({ search: query, per_page: 20 });
@@ -302,16 +276,6 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
       setIsAssignRoleModalOpen(false);
       setSelectedUserToAssign("");
 
-      userService.getUsers({ per_page: 20 }).then((usersRes) => {
-        const usersObj = usersRes.data as Record<string, unknown>;
-        const rawUsers = (Array.isArray(usersObj?.data) ? usersObj.data : Array.isArray(usersRes.data) ? usersRes.data : []) as Record<string, unknown>[];
-        setAllSupervisors((prev) =>
-          prev.map((s) => {
-            const u = rawUsers.find((user: Record<string, unknown>) => user.id === s.user_id);
-            return { ...s, roles: u?.roles || [] };
-          })
-        );
-      });
     } catch (err: unknown) {
       console.error(err);
       toast.error(getErrorMessage(err));

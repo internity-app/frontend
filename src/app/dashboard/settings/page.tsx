@@ -22,6 +22,7 @@ import {
   useUploadSignatureMutation,
   useDeleteSignatureMutation,
 } from "@/hooks/mutations/useSettingsMutations";
+import { useUpdateUserMutation } from "@/hooks/mutations/useUserMutations";
 import {
   User as UserIcon,
   Settings,
@@ -43,6 +44,7 @@ import SignaturePad from "@/components/ui/SignaturePad";
 
 export default function PengaturanPage() {
   const { user, refreshProfile } = useAuth();
+  const updateUserMutation = useUpdateUserMutation();
   const { setHeaderTitle } = useLayout();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -157,14 +159,14 @@ export default function PengaturanPage() {
       const reader = new FileReader();
       reader.onloadend = async () => {
         const base64Data = reader.result as string;
-        if (user?.id) {
-          await userService.updateUser(user.id, {
-            avatar: base64Data,
-          });
-        }
-        await refreshProfile();
-        toast.success("Foto profil Anda berhasil diperbarui.");
-        setIsUploadingAvatar(false);
+          if (user?.id) {
+            await updateUserMutation.mutateAsync({
+              id: user.id,
+              payload: { avatar: base64Data },
+            });
+          }
+          await refreshProfile();
+          setIsUploadingAvatar(false);
       };
       reader.onerror = () => {
         toast.error("Terjadi kesalahan saat membaca file gambar.");

@@ -12,13 +12,18 @@ import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { userService, academicService, companyService } from "@/services";
+import { companyService } from "@/services";
 import { toast } from "@/lib/toast";
 import { Role, ClassModel, Major, Company, CompanyBranch } from "@/types";
 import { UserPlus, RefreshCw, Plus } from "lucide-react";
 import Checkbox from "@/components/ui/Checkbox";
 import Textarea from "@/components/ui/Textarea";
 import { useCreateUserMutation } from "@/hooks/mutations/useUserMutations";
+import { useAssignableRolesQuery } from "@/hooks/queries/useRbacQueries";
+import { useClassesQuery, useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
+import { useGuardiansQuery } from "@/hooks/queries/useGuardianQueries";
+import { Guardian } from "@/types";
 
 const getRoleCategory = (role: Role): string => {
   const type = role.role_type?.toLowerCase();
@@ -50,9 +55,9 @@ export default function CreateUserPage() {
   const [classId, setClassId] = useState("");
   const [majorId, setMajorId] = useState("");
   const [companyId, setCompanyId] = useState("");
-  const [companyBranchId, setCompanyBranchId] = useState("");
-  const [companyBranches, setCompanyBranches] = useState<CompanyBranch[]>([]);
   const [position, setPosition] = useState("");
+  const [companyBranchIds, setCompanyBranchIds] = useState<number[]>([]);
+  const [companyBranchesList, setCompanyBranchesList] = useState<CompanyBranch[]>([]);
 
   const [studentGuardianId, setStudentGuardianId] = useState("");
   const [studentStatus, setStudentStatus] = useState("Active");
@@ -64,13 +69,6 @@ export default function CreateUserPage() {
     setHeaderTitle("Manajemen Users > Tambah User");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
-
-  const [assignableRoles, setAssignableRoles] = useState<Role[]>([]);
-  const [classesList, setClassesList] = useState<ClassModel[]>([]);
-  const [guardians, setGuardians] = useState<Record<string, unknown>[]>([]);
-  const [companies, setCompanies] = useState<Company[]>([]);
-  const [majors, setMajors] = useState<Major[]>([]);
-  const [isMetadataLoading, setIsMetadataLoading] = useState(true);
 
   const {
     register,
@@ -89,40 +87,19 @@ export default function CreateUserPage() {
     },
   });
 
-  useEffect(() => {
-    if (authLoading) return;
-    let isMounted = true;
-    const fetchMetadata = async () => {
-      try {
-        setIsMetadataLoading(true);
+  const { data: rolesData, isLoading: isLoadingRoles } = useAssignableRolesQuery(canCreate);
+  const { data: classesData, isLoading: isLoadingClasses } = useClassesQuery({ per_page: 100 });
+  const { data: companiesData, isLoading: isLoadingCompanies } = useCompaniesQuery({ per_page: 100 });
+  const { data: majorsData, isLoading: isLoadingMajors } = useMajorsQuery({ per_page: 100 });
+  const { data: guardiansData, isLoading: isLoadingGuardians } = useGuardiansQuery({ per_page: 100 });
 
-        const rolesRes = await userService.getAssignableRoles();
-        const rolesObj = rolesRes.data as Record<string, unknown>;
-        const rolesList = Array.isArray(rolesObj?.data) ? rolesObj.data : Array.isArray(rolesRes.data) ? rolesRes.data : [];
+  const assignableRoles: Role[] = (rolesData || []) as unknown as Role[];
+  const classesList: ClassModel[] = classesData?.data || [];
+  const companies: Company[] = companiesData?.data || [];
+  const majors: Major[] = majorsData?.data || [];
+  const guardians: Guardian[] = (guardiansData?.data || []) as unknown as Guardian[];
 
-        const [classesRes, companiesRes, majorsRes] = await Promise.all([
-          academicService.getClasses(),
-          companyService.getCompanies(),
-          academicService.getMajors({ per_page: 20 }),
-        ]);
-
-        if (!isMounted) return;
-
-        setAssignableRoles(Array.isArray(rolesList) ? (rolesList as Role[]) : []);
-        setClassesList(Array.isArray(classesRes.data?.data) ? classesRes.data.data : Array.isArray(classesRes.data) ? classesRes.data : []);
-        setCompanies(Array.isArray(companiesRes.data?.data) ? companiesRes.data.data : Array.isArray(companiesRes.data) ? companiesRes.data : []);
-        setMajors(Array.isArray(majorsRes.data?.data) ? majorsRes.data.data : Array.isArray(majorsRes.data) ? majorsRes.data : []);
-      } catch (err) {
-        console.error(err);
-      } finally {
-        if (isMounted) setIsMetadataLoading(false);
-      }
-    };
-    fetchMetadata();
-    return () => {
-      isMounted = false;
-    };
-  }, [authLoading]);
+  const isMetadataLoading = isLoadingRoles || isLoadingClasses || isLoadingCompanies || isLoadingMajors || isLoadingGuardians;
 
   const selectedRoles = assignableRoles.filter((r: Role) => selectedRoleIds.includes(r.id));
   const selectedRoleNames = selectedRoles.map((r: Role) => r.name);
@@ -137,14 +114,14 @@ export default function CreateUserPage() {
 
   const showNisField = isSiswa;
   const showNipField = isSchoolStaff;
-  const showClassField = isSiswa || selectedRoleNames.some((name: string) => name.toLowerCase().includes("wali kelas"));
-  const showMajorField = selectedRoleNames.some((name: string) => name.toLowerCase().includes("kaprog") || name.toLowerCase().includes("kaprodi"));
+  const showClassField = isSiswa || selectedRoleNames.some((name: string) => name.toLowerCase().includes("wali kelas") || name.toLowerCase().includes("homeroom"));
+  const showMajorField = selectedRoleNames.some((name: string) => name.toLowerCase().includes("kaprog") || name.toLowerCase().includes("kaprodi") || name.toLowerCase().includes("head of major"));
   const showCompanyField = isCompanyStaff;
 
   useEffect(() => {
     if (!companyId) {
-      setCompanyBranches([]);
-      setCompanyBranchId("");
+      setCompanyBranchesList([]);
+      setCompanyBranchIds([]);
       return;
     }
     let isMounted = true;
@@ -152,10 +129,10 @@ export default function CreateUserPage() {
       try {
         const res = await companyService.getBranches({ company_id: companyId });
         if (isMounted) {
-          setCompanyBranches(res.data?.data || []);
+          setCompanyBranchesList(res.data?.data || []);
         }
       } catch (err) {
-        console.error("Gagal mengambil cabang perusahaan:", err);
+        console.error("Gagal memuat cabang perusahaan:", err);
       }
     };
     fetchBranches();
@@ -172,96 +149,38 @@ export default function CreateUserPage() {
       return;
     }
 
-    const categories = new Set(selectedRoles.map((r: Role) => getRoleCategory(r)));
-    if (categories.size > 1) {
-      toast.info("Pengguna tidak boleh memiliki kombinasi peran lintas kategori (Siswa, Sekolah, Perusahaan, atau Orang Tua) secara bersamaan.");
-      return;
-    }
-
     try {
-      let createdUserId: number | null = null;
+      const payload: Record<string, unknown> = {
+        username: data.username.trim(),
+        full_name: data.full_name.trim(),
+        email: data.email.trim(),
+        phone_number: data.phone_number ? data.phone_number.trim() : null,
+        password: data.password,
+        role_ids: selectedRoleIds,
+      };
 
-      if (isSiswa) {
-        const payload = {
-          username: data.username.trim(),
-          full_name: data.full_name.trim(),
-          email: data.email.trim(),
-          phone_number: data.phone_number ? data.phone_number.trim() : null,
-          password: data.password,
-          class_id: classId ? parseInt(classId) : null,
-          guardian_id: studentGuardianId ? parseInt(studentGuardianId) : null,
-          student_number: nis,
-          status: studentStatus,
-        };
-        const res = await createUserMutation.mutateAsync(payload);
-        const resObj = res.data as Record<string, unknown>;
-        const innerData = (resObj?.data || resObj) as Record<string, unknown>;
-        createdUserId = Number(innerData?.user_id || innerData?.id) || null;
-      } else if (isOrangTua) {
-        const payload = {
-          username: data.username.trim(),
-          full_name: data.full_name.trim(),
-          email: data.email.trim(),
-          phone_number: data.phone_number ? data.phone_number.trim() : null,
-          password: data.password,
-          relationship: guardianRelationship,
-          address: guardianAddress || null,
-        };
-        const res = await createUserMutation.mutateAsync(payload);
-        const resObj = res.data as Record<string, unknown>;
-        const innerData = (resObj?.data || resObj) as Record<string, unknown>;
-        createdUserId = Number(innerData?.user_id || innerData?.id) || null;
-      } else {
-        const payload: Record<string, unknown> = {
-          username: data.username.trim(),
-          full_name: data.full_name.trim(),
-          email: data.email.trim(),
-          phone_number: data.phone_number ? data.phone_number.trim() : null,
-          password: data.password,
-          role_ids: selectedRoleIds,
-        };
+      if (showNisField && nis) payload.nis = nis.trim();
+      if (showNipField && nip) payload.nip = nip.trim();
+      if (showClassField && classId) payload.class_id = parseInt(classId);
+      if (showMajorField && majorId) payload.major_id = parseInt(majorId);
 
-        if (showNipField) payload.nip = nip || null;
-        if (showClassField) payload.class_id = classId ? parseInt(classId) : null;
-        if (showMajorField) payload.major_id = majorId ? parseInt(majorId) : null;
-        if (showCompanyField) {
-          payload.company_id = companyId ? parseInt(companyId) : null;
-          if (companyBranchId) {
-            payload.company_branch_id = parseInt(companyBranchId);
-          }
-          payload.position = position || null;
+      if (showCompanyField && companyId) {
+        payload.company_id = parseInt(companyId);
+        if (companyBranchIds && companyBranchIds.length > 0) {
+          payload.company_branch_ids = companyBranchIds;
         }
-
-        const res = await createUserMutation.mutateAsync(payload);
-        const resObj = res.data as Record<string, unknown>;
-        const innerData = (resObj?.data || resObj) as Record<string, unknown>;
-        createdUserId = Number(innerData?.id || innerData?.user_id) || null;
-
-        if (createdUserId && companyId) {
-          try {
-            const supRes = await companyService.createSupervisor({
-              company_id: parseInt(companyId),
-              user_id: Number(createdUserId),
-              position: position || "Admin Perusahaan",
-              company_branch_ids: companyBranchId ? [parseInt(companyBranchId)] : [],
-            });
-            const supResObj = supRes.data as Record<string, unknown>;
-            const supData = (supResObj?.data || supResObj) as Record<string, unknown>;
-            const createdSupervisorId = Number(supData?.id);
-
-            const isAdminPerusahaan = selectedRoleNames.some((name: string) => name.toLowerCase() === "admin perusahaan");
-
-            if (isAdminPerusahaan && createdSupervisorId) {
-              await companyService.updateSchoolCompany(parseInt(companyId), {
-                admin_supervisor_id: createdSupervisorId,
-              } as Parameters<typeof companyService.updateSchoolCompany>[1]);
-            }
-          } catch (supErr) {
-            console.warn("Auto-link admin_supervisor_id warning on user creation:", supErr);
-          }
-        }
+        if (position) payload.position = position.trim();
       }
 
+      if (isSiswa && studentGuardianId) payload.guardian_id = parseInt(studentGuardianId);
+      if (isSiswa && studentStatus) payload.status = studentStatus;
+
+      if (isOrangTua) {
+        if (guardianRelationship) payload.relationship = guardianRelationship;
+        if (guardianAddress) payload.address = guardianAddress;
+      }
+
+      await createUserMutation.mutateAsync(payload);
       router.push("/dashboard/users");
     } catch (err: unknown) {
       console.error("Gagal mendaftarkan pengguna:", err);
@@ -445,23 +364,6 @@ export default function CreateUserPage() {
                           />
                         </div>
 
-                        {companyId && (
-                          <div>
-                            <Select
-                              label="Pilih Cabang Perusahaan (Opsional)"
-                              value={companyBranchId}
-                              onChange={(e) => setCompanyBranchId(e.target.value)}
-                              options={[
-                                { value: "", label: "-- Kantor Pusat / Semua Cabang --" },
-                                ...companyBranches.map((cb: CompanyBranch) => ({
-                                  value: String(cb.id),
-                                  label: cb.name || cb.branch_name || cb.address || `Cabang #${cb.id}`,
-                                })),
-                              ]}
-                            />
-                          </div>
-                        )}
-
                         <Input
                           label="Jabatan"
                           id="position"
@@ -469,6 +371,40 @@ export default function CreateUserPage() {
                           onChange={(e) => setPosition(e.target.value)}
                           placeholder="Contoh: Pembimbing Lapangan"
                         />
+
+                        {companyId && (
+                          <div className="col-span-1 sm:col-span-2 space-y-2">
+                            <label className="block text-sm font-semibold uppercase tracking-wider text-zinc-600">
+                              Penugasan Cabang Kantor Perusahaan (Pilih Minimal Satu)
+                            </label>
+                            {companyBranchesList.length === 0 ? (
+                              <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-500">
+                                Belum ada cabang terdaftar untuk perusahaan ini.
+                              </div>
+                            ) : (
+                              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 max-h-40 overflow-y-auto border border-zinc-200 rounded-lg p-3 bg-zinc-50/50">
+                                {companyBranchesList.map((branch: CompanyBranch) => {
+                                  const isChecked = companyBranchIds.includes(branch.id);
+                                  return (
+                                    <Checkbox
+                                      key={branch.id}
+                                      id={`branch-${branch.id}`}
+                                      label={branch.name}
+                                      checked={isChecked}
+                                      onChange={() => {
+                                        if (isChecked) {
+                                          setCompanyBranchIds(companyBranchIds.filter((id) => id !== branch.id));
+                                        } else {
+                                          setCompanyBranchIds([...companyBranchIds, branch.id]);
+                                        }
+                                      }}
+                                    />
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </>
                     )}
 
@@ -481,9 +417,9 @@ export default function CreateUserPage() {
                             onChange={(e) => setStudentGuardianId(e.target.value)}
                             options={[
                               { value: "", label: "-- Tanpa Orang Tua/Wali --" },
-                              ...guardians.map((gd: Record<string, unknown>) => ({
+                              ...guardians.map((gd: Guardian) => ({
                                 value: String(gd.id),
-                                label: `${gd.full_name as string} (${(gd.relationship as string) || "Wali"})`,
+                                label: gd.full_name ? `${gd.full_name} (${gd.relationship || "Wali"})` : `Wali #${gd.id}`,
                               })),
                             ]}
                           />

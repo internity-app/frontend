@@ -72,7 +72,7 @@ export function useImportStudentsMutation() {
       return res.data;
     },
     onSuccess: () => {
-      toast.success("Import data siswa berhasil diproses");
+      toast.success("Impor data siswa berhasil diproses");
       queryClient.invalidateQueries({ queryKey: ["students"] });
       queryClient.invalidateQueries({ queryKey: ["classes"] });
     },

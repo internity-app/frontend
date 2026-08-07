@@ -15,6 +15,7 @@ export interface Attendance {
   attendance_location?: string;
   is_overtime: boolean;
   notes?: string;
+  student_name?: string;
 }
 
 export type AttendanceRecord = Attendance;
@@ -23,6 +24,8 @@ export interface DailyReport {
   id: number;
   internship_placement_id: number;
   internshipPlacement?: InternshipPlacement;
+  internship_placement?: InternshipPlacement;
+  student?: { full_name?: string; student_number?: string; user?: { full_name?: string; username?: string } };
   report_date: string;
   work_description: string;
   tools?: string;
@@ -30,7 +33,7 @@ export interface DailyReport {
   skills?: string;
   obstacles?: string;
   solutions?: string;
-  report_status: "Pending" | "Approved" | "Rejected";
+  report_status: "Pending" | "Approved" | "Rejected" | "Revision" | "Submitted" | string;
   status?: string;
   feedback?: string;
 }

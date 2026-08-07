@@ -5,22 +5,26 @@ import { Certificate } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { User, FileText, CheckCircle2, AlertCircle } from "lucide-react";
+import { User, FileText, CheckCircle2, AlertCircle, ShieldCheck } from "lucide-react";
 
 interface SchoolCertificatesTableComponentProps {
   certificates: Certificate[];
   isLoading: boolean;
-  selectedCert: Certificate | null;
-  onSelectCert: (cert: Certificate) => void;
-  getPlacementInfo: (cert: Certificate) => { studentName: string; studentNumber: string; companyName: string };
+  canDelete?: boolean;
+  onDelete?: (id: number) => void;
+  onDetail: (cert: Certificate) => void;
+  onSign?: (id: number) => void;
+  isSignPending?: boolean;
 }
 
 export function SchoolCertificatesTableComponent({
   certificates,
   isLoading,
-  selectedCert,
-  onSelectCert,
-  getPlacementInfo,
+  canDelete = false,
+  onDelete,
+  onDetail,
+  onSign,
+  isSignPending = false,
 }: SchoolCertificatesTableComponentProps) {
   return (
     <Table>
@@ -48,17 +52,16 @@ export function SchoolCertificatesTableComponent({
           </TableRow>
         ) : (
           certificates.map((cert: Certificate) => {
-            const info = getPlacementInfo(cert);
-            const isSelected = selectedCert?.id === cert.id;
+            const student = cert.student || cert.internship_placement?.student;
+            const studentName = student?.full_name || "Siswa PKL";
+            const studentNis = student?.student_number || "-";
             const isSigned = cert.status === "Active" || cert.status === "Signed" || Boolean(cert.signature_path || cert.signed_at);
 
             return (
               <TableRow
                 key={cert.id}
-                onClick={() => onSelectCert(cert)}
-                className={`hover:bg-zinc-50/80 transition-all duration-200 cursor-pointer ${
-                  isSelected ? "bg-blue-50/30" : ""
-                }`}
+                onClick={() => onDetail(cert)}
+                className="hover:bg-zinc-50/80 transition-all duration-200 cursor-pointer"
               >
                 <TableCell className="font-bold text-zinc-900">
                   <div className="flex items-center gap-2">
@@ -66,16 +69,18 @@ export function SchoolCertificatesTableComponent({
                       <User size={16} />
                     </div>
                     <div>
-                      <span>{info.studentName}</span>
+                      <span>{studentName}</span>
                       <span className="block text-xs font-mono font-normal text-zinc-500">
-                        NIS: {info.studentNumber || "-"}
+                        NIS: {studentNis}
                       </span>
                     </div>
                   </div>
                 </TableCell>
                 <TableCell className="text-xs text-zinc-700">
                   <p className="font-mono font-bold text-zinc-900">{cert.certificate_number || "Draf Belum Terbit"}</p>
-                  <p className="text-xs text-zinc-500">{cert.issue_date || cert.created_at ? new Date(cert.created_at || "").toLocaleDateString("id-ID") : "-"}</p>
+                  <p className="text-xs text-zinc-500">
+                    {cert.issue_date || (cert.created_at ? new Date(cert.created_at).toLocaleDateString("id-ID") : "-")}
+                  </p>
                 </TableCell>
                 <TableCell className="text-xs">
                   <p className="font-bold text-zinc-900">
@@ -95,18 +100,32 @@ export function SchoolCertificatesTableComponent({
                   )}
                 </TableCell>
                 <TableCell className="text-xs">
-                  <div className="flex justify-end">
+                  <div className="flex justify-end gap-1.5">
+                    {!isSigned && onSign && (
+                      <Button
+                        variant="solid"
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onSign(cert.id);
+                        }}
+                        disabled={isSignPending}
+                        isLoading={isSignPending}
+                        className="flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <ShieldCheck size={14} /> TTD
+                      </Button>
+                    )}
                     <Button
-                      variant={isSigned ? "outline" : "solid"}
+                      variant="outline"
                       size="sm"
                       onClick={(e) => {
                         e.stopPropagation();
-                        onSelectCert(cert);
+                        onDetail(cert);
                       }}
                       className="flex items-center gap-1.5 cursor-pointer"
                     >
-                      <FileText size={14} />
-                      {isSigned ? "Lihat Detail" : "Tanda Tangan & Validasi"}
+                      <FileText size={14} /> Detail
                     </Button>
                   </div>
                 </TableCell>

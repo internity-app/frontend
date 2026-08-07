@@ -65,9 +65,9 @@ export function ValidateJournalTableComponent({
         ) : (
           journals.map((journal: DailyReport, index: number) => {
             const rowNumber = index + 1 + (currentPage - 1) * perPage;
-            const studentUser = journal.internshipPlacement?.student?.user;
-            const studentName = studentUser?.full_name || journal.internshipPlacement?.student?.full_name || "Siswa";
-            const studentUsername = studentUser?.username || "siswa";
+            const student = journal.student || journal.internship_placement?.student || journal.internshipPlacement?.student;
+            const studentName = student?.user?.full_name || student?.full_name || "Siswa";
+            const studentUsername = student?.user?.username || "siswa";
 
             return (
               <TableRow key={journal.id}>

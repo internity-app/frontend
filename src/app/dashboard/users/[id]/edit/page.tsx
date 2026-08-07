@@ -12,13 +12,19 @@ import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { userService, academicService, companyService } from "@/services";
+import { companyService } from "@/services";
 import { toast } from "@/lib/toast";
-import { User, Role, ClassModel, Major, Company, CompanyBranch, Student } from "@/types";
+import { User, Role, ClassModel, Major, Company, CompanyBranch } from "@/types";
 import { Edit, RefreshCw, Save } from "lucide-react";
 import Checkbox from "@/components/ui/Checkbox";
 import Textarea from "@/components/ui/Textarea";
 import { useUpdateUserMutation } from "@/hooks/mutations/useUserMutations";
+import { useUserDetailQuery } from "@/hooks/queries/useUserQueries";
+import { useAssignableRolesQuery } from "@/hooks/queries/useRbacQueries";
+import { useClassesQuery, useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
+import { useGuardiansQuery } from "@/hooks/queries/useGuardianQueries";
+import { Guardian } from "@/types";
 
 const getRoleCategory = (role: Role): string => {
   const type = role.role_type?.toLowerCase();
@@ -62,18 +68,10 @@ export default function EditUserPage() {
   const [guardianRelationship, setGuardianRelationship] = useState("Orang Tua/Wali");
   const [guardianAddress, setGuardianAddress] = useState("");
 
-
   useEffect(() => {
     setHeaderTitle("Manajemen Users > Edit User");
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
-
-  const [assignableRoles, setAssignableRoles] = useState<Role[]>([]);
-  const [targetUser, setTargetUser] = useState<User | null>(null);
-  const [classesList, setClassesList] = useState<ClassModel[]>([]);
-  const [guardians, setGuardians] = useState<Record<string, unknown>[]>([]);
-  const [companies, setCompanies] = useState<Company[]>([]);
-  const [majors, setMajors] = useState<Major[]>([]);
 
   const {
     register,
@@ -92,101 +90,88 @@ export default function EditUserPage() {
     },
   });
 
-  const [isMetadataLoading, setIsMetadataLoading] = useState(true);
+  const { data: userData, isLoading: isLoadingUser } = useUserDetailQuery(Number(userId));
+  const { data: rolesData, isLoading: isLoadingRoles } = useAssignableRolesQuery(canUpdate);
+  const { data: classesData, isLoading: isLoadingClasses } = useClassesQuery({ per_page: 100 });
+  const { data: companiesData, isLoading: isLoadingCompanies } = useCompaniesQuery({ per_page: 100 });
+  const { data: majorsData, isLoading: isLoadingMajors } = useMajorsQuery({ per_page: 100 });
+  const { data: guardiansData, isLoading: isLoadingGuardians } = useGuardiansQuery({ per_page: 100 });
+
+  const targetUser: User | null = (userData as User) || null;
+  const assignableRoles: Role[] = (rolesData || []) as unknown as Role[];
+  const classesList: ClassModel[] = classesData?.data || [];
+  const companies: Company[] = companiesData?.data || [];
+  const majors: Major[] = majorsData?.data || [];
+  const guardians: Guardian[] = (guardiansData?.data || []) as unknown as Guardian[];
+
+  const isMetadataLoading = isLoadingUser || isLoadingRoles || isLoadingClasses || isLoadingCompanies || isLoadingMajors || isLoadingGuardians;
 
   useEffect(() => {
-    if (authLoading || !userId) return;
-    let isMounted = true;
-    const fetchUserDataAndMetadata = async () => {
-      try {
-        setIsMetadataLoading(true);
+    if (targetUser) {
+      setValue("full_name", targetUser.full_name ?? "");
+      setValue("username", targetUser.username ?? "");
+      setValue("email", targetUser.email ?? "");
+      setValue("phone_number", targetUser.phone_number ?? "");
+      setIsActive(!!targetUser.is_active);
 
-        const rolesRes = await userService.getAssignableRoles();
-        const rolesObj = rolesRes.data as Record<string, unknown>;
-        const rolesList = Array.isArray(rolesObj?.data) ? rolesObj.data : Array.isArray(rolesRes.data) ? rolesRes.data : [];
-
-        const [userRes, classesRes, companiesRes, majorsRes] = await Promise.all([
-          userService.getUserById(userId),
-          academicService.getClasses(),
-          companyService.getCompanies(),
-          academicService.getMajors({ per_page: 20 }),
-        ]);
-
-        if (!isMounted) return;
-
-        const resolvedUser = (userRes.data?.data || userRes.data) as User | null;
-        setTargetUser(resolvedUser);
-        const roleList = (Array.isArray(rolesList) ? rolesList : []) as Role[];
-        setAssignableRoles(roleList);
-        setClassesList(Array.isArray(classesRes.data?.data) ? classesRes.data.data : Array.isArray(classesRes.data) ? classesRes.data : []);
-        setCompanies(Array.isArray(companiesRes.data?.data) ? companiesRes.data.data : Array.isArray(companiesRes.data) ? companiesRes.data : []);
-        setMajors(Array.isArray(majorsRes.data?.data) ? majorsRes.data.data : Array.isArray(majorsRes.data) ? majorsRes.data : []);
-
-        if (resolvedUser) {
-          setValue("full_name", resolvedUser.full_name ?? "");
-          setValue("username", resolvedUser.username ?? "");
-          setValue("email", resolvedUser.email ?? "");
-          setValue("phone_number", resolvedUser.phone_number ?? "");
-          setIsActive(!!resolvedUser.is_active);
-
-          if (resolvedUser.roles && roleList.length > 0) {
-            const mappedIds = (resolvedUser.roles as Array<Role | string>)
-              .map((roleVal) => {
-                if (typeof roleVal === "string") {
-                  const found = roleList.find((r: Role) => r.name.toLowerCase() === roleVal.toLowerCase());
-                  return found ? found.id : null;
-                } else if (roleVal && typeof roleVal === "object") {
-                  return roleVal.id;
-                }
-                return null;
-              })
-              .filter((id: number | null): id is number => id !== null);
-            setSelectedRoleIds(mappedIds);
-          }
-
-          const userObj = resolvedUser as unknown as Record<string, unknown>;
-          const profile = (userObj.profile as Record<string, unknown>) || {};
-          if (profile.type === "Siswa") {
-            setNis(String(profile.nis ?? ""));
-            setClassId(String(profile.class_id ?? ""));
-            setStudentStatus(String(profile.status || "Active"));
-          } else if (profile.type === "Guru") {
-            setNip(String(profile.nip ?? ""));
-          } else if (profile.type === "Mitra Perusahaan") {
-            setCompanyId(profile.company_id ? String(profile.company_id) : "");
-            setPosition(String(profile.position ?? ""));
-          } else if (profile.type === "Orang Tua/Wali") {
-            setGuardianRelationship(String(profile.relationship || "Orang Tua/Wali"));
-            setGuardianAddress(String(profile.address ?? ""));
-          }
-
-          const [studentSearchRes, guardianSearchRes] = await Promise.all([
-            academicService.getStudents({ search: resolvedUser.username, per_page: 20 }),
-            academicService.getGuardians({ search: resolvedUser.username, per_page: 20 }),
-          ]);
-
-          if (isMounted) {
-            const studentSearchList = studentSearchRes.data?.data || [];
-            const foundStudent = (studentSearchList as Student[]).find((s) => s.user_id === resolvedUser.id);
-            if (foundStudent) {
-              setStudentGuardianId(foundStudent.guardian?.id ? String(foundStudent.guardian.id) : "");
+      if (targetUser.roles && assignableRoles.length > 0) {
+        const mappedIds = (targetUser.roles as Array<Role | string>)
+          .map((roleVal) => {
+            if (typeof roleVal === "string") {
+              const found = assignableRoles.find((r: Role) => r.name.toLowerCase() === roleVal.toLowerCase());
+              return found ? found.id : null;
+            } else if (roleVal && typeof roleVal === "object") {
+              return (roleVal as Role).id;
             }
-
-            const guardianSearchList = guardianSearchRes.data?.data || [];
-            setGuardians(Array.isArray(guardianSearchList) ? guardianSearchList : []);
-          }
-        }
-      } catch (err) {
-        console.error("Gagal memuat detail pengguna:", err);
-      } finally {
-        if (isMounted) {
-          setIsMetadataLoading(false);
-        }
+            return null;
+          })
+          .filter((id: number | null): id is number => id !== null);
+        setSelectedRoleIds(mappedIds);
       }
-    };
 
-    fetchUserDataAndMetadata();
-  }, [userId, authLoading, setValue]);
+      // Auto-populate additional relation/profile fields from backend response
+      const userObj = targetUser as unknown as Record<string, unknown>;
+      const profile = (userObj.profile as Record<string, unknown>) || {};
+      const student = (userObj.student as Record<string, unknown>) || {};
+      const schoolSup = (userObj.school_supervisor as Record<string, unknown>) || {};
+      const companySup = (userObj.company_supervisor as Record<string, unknown>) || {};
+      const guardian = (userObj.guardian as Record<string, unknown>) || {};
+
+      // Siswa & Guru
+      const nisVal = profile.nis || student.student_number || userObj.nis;
+      if (nisVal) setNis(String(nisVal));
+
+      const classIdVal = profile.class_id || student.class_id || (schoolSup.homeroom_class_id as string | number) || userObj.class_id;
+      if (classIdVal) setClassId(String(classIdVal));
+
+      const majorIdVal = profile.major_id || (student.class as Record<string, unknown>)?.major_id || userObj.major_id;
+      if (majorIdVal) setMajorId(String(majorIdVal));
+
+      const guardianIdVal = profile.guardian_id || student.guardian_id || (student.guardian as Record<string, unknown>)?.id || userObj.guardian_id;
+      if (guardianIdVal) setStudentGuardianId(String(guardianIdVal));
+
+      const statusVal = profile.status || student.status || userObj.status;
+      if (statusVal) setStudentStatus(String(statusVal));
+
+      // Guru / Staf Sekolah
+      const nipVal = profile.nip || schoolSup.employee_number || userObj.nip;
+      if (nipVal) setNip(String(nipVal));
+
+      // Mitra Perusahaan
+      const compIdVal = profile.company_id || companySup.company_id || userObj.company_id;
+      if (compIdVal) setCompanyId(String(compIdVal));
+
+      const posVal = profile.position || companySup.position || userObj.position;
+      if (posVal) setPosition(String(posVal));
+
+      // Orang Tua / Wali
+      const relVal = profile.relationship || guardian.relationship || userObj.relationship;
+      if (relVal) setGuardianRelationship(String(relVal));
+
+      const addrVal = profile.address || guardian.address || userObj.address;
+      if (addrVal) setGuardianAddress(String(addrVal));
+    }
+  }, [targetUser, assignableRoles, setValue]);
 
   useEffect(() => {
     if (!companyId) {
@@ -198,7 +183,7 @@ export default function EditUserPage() {
       try {
         const res = await companyService.getBranches({ company_id: companyId });
         if (isMounted) {
-          setCompanyBranchesList(res.data?.data || res.data || []);
+          setCompanyBranchesList(res.data?.data || []);
         }
       } catch (err) {
         console.error("Gagal memuat cabang perusahaan:", err);
@@ -223,8 +208,8 @@ export default function EditUserPage() {
 
   const showNisField = isSiswa;
   const showNipField = isSchoolStaff;
-  const showClassField = isSiswa || selectedRoleNames.some((name: string) => name.toLowerCase().includes("wali kelas"));
-  const showMajorField = selectedRoleNames.some((name: string) => name.toLowerCase().includes("kaprog") || name.toLowerCase().includes("kaprodi"));
+  const showClassField = isSiswa || selectedRoleNames.some((name: string) => name.toLowerCase().includes("wali kelas") || name.toLowerCase().includes("homeroom"));
+  const showMajorField = selectedRoleNames.some((name: string) => name.toLowerCase().includes("kaprog") || name.toLowerCase().includes("kaprodi") || name.toLowerCase().includes("head of major"));
   const showCompanyField = isCompanyStaff;
 
   const updateUserMutation = useUpdateUserMutation();
@@ -235,104 +220,44 @@ export default function EditUserPage() {
       return;
     }
 
-    const categories = new Set(selectedRoles.map((r: Role) => getRoleCategory(r)));
-    if (categories.size > 1) {
-      toast.info("Pengguna tidak boleh memiliki kombinasi peran lintas kategori (Siswa, Sekolah, Perusahaan, atau Orang Tua) secara bersamaan.");
-      return;
-    }
-
     try {
-      const targetObj = targetUser as unknown as Record<string, unknown>;
-      const targetStudentObj = (targetObj?.student || {}) as Record<string, unknown>;
-      const targetProfileObj = (targetObj?.profile || {}) as Record<string, unknown>;
-      const studentProfileId = targetStudentObj?.id || targetProfileObj?.student_id;
+      const payload: Record<string, unknown> = {
+        username: data.username.trim(),
+        full_name: data.full_name.trim(),
+        email: data.email.trim(),
+        phone_number: data.phone_number ? data.phone_number.trim() : null,
+        role_ids: selectedRoleIds,
+      };
 
-      const targetGuardianObj = (targetObj?.guardian || {}) as Record<string, unknown>;
-      const guardianProfileId = targetGuardianObj?.id || targetProfileObj?.guardian_id;
-
-      if (isSiswa && studentProfileId) {
-        const payload: Record<string, unknown> = {
-          full_name: data.full_name.trim(),
-          email: data.email.trim(),
-          phone_number: data.phone_number ? data.phone_number.trim() : null,
-          class_id: classId ? parseInt(classId) : null,
-          guardian_id: studentGuardianId ? parseInt(studentGuardianId) : null,
-          student_number: nis,
-          status: studentStatus,
-        };
-        if (data.password) payload.password = data.password;
-        await academicService.updateStudent(studentProfileId as number | string, payload);
-      } else if (isOrangTua && guardianProfileId) {
-        const payload: Record<string, unknown> = {
-          full_name: data.full_name.trim(),
-          email: data.email.trim(),
-          phone_number: data.phone_number ? data.phone_number.trim() : null,
-          relationship: guardianRelationship,
-          address: guardianAddress || null,
-        };
-        if (data.password) payload.password = data.password;
-        await academicService.updateGuardian(guardianProfileId as number | string, payload);
-      } else {
-        const payload: Record<string, unknown> = {
-          username: data.username.trim(),
-          full_name: data.full_name.trim(),
-          email: data.email.trim(),
-          phone_number: data.phone_number ? data.phone_number.trim() : null,
-          role_ids: selectedRoleIds,
-        };
-
-        if (data.password) payload.password = data.password;
-        if (showNipField) payload.nip = nip || null;
-        if (showNisField) {
-          payload.nis = nis || null;
-          payload.student_status = studentStatus || "Active";
-        }
-        if (showClassField) payload.class_id = classId ? parseInt(classId) : null;
-        if (showMajorField) payload.major_id = majorId ? parseInt(majorId) : null;
-        if (showCompanyField) {
-          payload.company_id = companyId ? parseInt(companyId) : null;
-          payload.position = position || null;
-        }
-
-        await updateUserMutation.mutateAsync({ id: Number(userId), payload });
-
-        if (companyId) {
-          try {
-            const supervisorsRes = await companyService.getSupervisors({ company_id: parseInt(companyId) });
-            const resObj = supervisorsRes.data as Record<string, unknown>;
-            const supList = Array.isArray(resObj?.data) ? resObj.data : Array.isArray(supervisorsRes.data) ? supervisorsRes.data : [];
-            const existingSup = (supList as Record<string, unknown>[]).find((s) => Number(s.user_id) === Number(userId));
-
-            let supervisorId = existingSup ? Number(existingSup.id) : null;
-
-            if (!supervisorId) {
-              const supRes = await companyService.createSupervisor({
-                company_id: parseInt(companyId),
-                user_id: Number(userId),
-                position: position || "Admin Perusahaan",
-                company_branch_ids: companyBranchIds,
-              });
-              const supResObj = supRes.data as Record<string, unknown>;
-              const supData = (supResObj?.data || supResObj) as Record<string, unknown>;
-              supervisorId = Number(supData?.id);
-            }
-
-            const isAdminPerusahaan = selectedRoleNames.some((name: string) => name.toLowerCase() === "admin perusahaan");
-
-            if (isAdminPerusahaan && supervisorId) {
-              await companyService.updateSchoolCompany(parseInt(companyId), {
-                admin_supervisor_id: supervisorId,
-              } as Parameters<typeof companyService.updateSchoolCompany>[1]);
-            }
-          } catch (supErr) {
-            console.warn("Auto-link admin_supervisor_id warning on user edit:", supErr);
-          }
-        }
+      if (data.password && data.password.trim()) {
+        payload.password = data.password.trim();
       }
 
+      if (showNisField && nis) payload.nis = nis.trim();
+      if (showNipField && nip) payload.nip = nip.trim();
+      if (showClassField && classId) payload.class_id = parseInt(classId);
+      if (showMajorField && majorId) payload.major_id = parseInt(majorId);
+
+      if (showCompanyField && companyId) {
+        payload.company_id = parseInt(companyId);
+        if (companyBranchIds && companyBranchIds.length > 0) {
+          payload.company_branch_ids = companyBranchIds;
+        }
+        if (position) payload.position = position.trim();
+      }
+
+      if (isSiswa && studentGuardianId) payload.guardian_id = parseInt(studentGuardianId);
+      if (isSiswa && studentStatus) payload.status = studentStatus;
+
+      if (isOrangTua) {
+        if (guardianRelationship) payload.relationship = guardianRelationship;
+        if (guardianAddress) payload.address = guardianAddress;
+      }
+
+      await updateUserMutation.mutateAsync({ id: Number(userId), payload });
       router.push("/dashboard/users");
     } catch (err: unknown) {
-      console.error("Failed to update user:", err);
+      console.error("Gagal memperbarui pengguna:", err);
     }
   };
 
@@ -578,9 +503,9 @@ export default function EditUserPage() {
                             onChange={(e) => setStudentGuardianId(e.target.value)}
                             options={[
                               { value: "", label: "-- Tanpa Orang Tua/Wali --" },
-                              ...guardians.map((gd: Record<string, unknown>) => ({
+                              ...guardians.map((gd: Guardian) => ({
                                 value: String(gd.id),
-                                label: `${gd.full_name as string} (${(gd.relationship as string) || "Wali"})`,
+                                label: gd.full_name ? `${gd.full_name} (${gd.relationship || "Wali"})` : `Wali #${gd.id}`,
                               })),
                             ]}
                           />

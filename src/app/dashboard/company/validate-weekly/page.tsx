@@ -11,21 +11,23 @@ import { WeeklyVerifyModal } from "./_components/WeeklyVerifyModal";
 import Badge from "@/components/ui/Badge";
 import Select from "@/components/ui/Select";
 import SearchInput from "@/components/ui/SearchInput";
-import { PaginatedMeta, Major, ClassModel, InternshipPlacement, WeeklyApproval } from "@/types";
+import { Major, ClassModel, InternshipPlacement, WeeklyApproval } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { TablePagination } from "@/components/ui/Table";
 
-// Import Lucide Icons
-import { ClipboardCheck, Clock, CheckCircle2, RefreshCw } from "lucide-react";
+import { ClipboardCheck, CheckCircle2, Clock } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { ValidateWeeklyTableComponent } from "./_components/ValidateWeeklyTableComponent";
-import { journalService, academicService } from "@/services";
+import { academicService } from "@/services";
 import { usePagination, useModalState } from "@/hooks";
+import { useValidateWeeklyQuery } from "@/hooks/queries/useValidateJournalQueries";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function ValidateWeeklyPage() {
-  const { hasPermission, isLoading: authLoading } = useAuth();
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
+  const queryClient = useQueryClient();
 
   // Filters State using custom usePagination hook
   const [searchQuery, setSearchQuery] = useState("");
@@ -34,7 +36,8 @@ export default function ValidateWeeklyPage() {
   const [selectedClassId, setSelectedClassId] = useState("");
   const [schoolStatus, setSchoolStatus] = useState("");
   const [companyStatus, setCompanyStatus] = useState("");
-  const { currentPage, perPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination();
+
+  const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
   // Modal States using custom useModalState hook
   const { isOpen: isDetailModalOpen, setIsOpen: setIsDetailModalOpen, selectedData: selectedApproval, setSelectedData: setSelectedApproval } = useModalState<WeeklyApproval>();
@@ -50,83 +53,53 @@ export default function ValidateWeeklyPage() {
   const canRead = hasPermission("weekly-approvals:read");
   const canValidate = hasPermission("weekly-approvals:update");
 
-  // ==========================================
-  //  METADATA & APPROVALS FETCHING
-  // ==========================================
+  useEffect(() => {
+    setPage(1);
+  }, [selectedClassId, selectedMajorId, schoolStatus, companyStatus, debouncedSearch, setPage]);
+
+  // Fetch metadata options
   const [allMajors, setAllMajors] = useState<Major[]>([]);
   const [allClasses, setAllClasses] = useState<ClassModel[]>([]);
-  const [isMetadataLoading, setIsMetadataLoading] = useState(true);
 
-  const [approvalsData, setApprovalsData] = useState<{ data: WeeklyApproval[], meta: PaginatedMeta }>({
-    data: [],
-    meta: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE, from: 0, to: 0 }
-  });
-  const [isApprovalsLoading, setIsApprovalsLoading] = useState(true);
-
-  // Fetch metadata on mount
   useEffect(() => {
-    if (authLoading) return;
-    let isMounted = true;
-
     const fetchMetadata = async () => {
       try {
-        setIsMetadataLoading(true);
         const [majorsRes, classesRes] = await Promise.all([
-          academicService.getMajors({ per_page: DEFAULT_PAGE_SIZE }),
-          academicService.getClasses({ per_page: DEFAULT_PAGE_SIZE }),
+          academicService.getMajors({ per_page: 100 }),
+          academicService.getClasses({ per_page: 100 }),
         ]);
-
-        if (!isMounted) return;
         setAllMajors(majorsRes.data?.data || []);
         setAllClasses(classesRes.data?.data || []);
       } catch (err) {
         console.error(err);
-      } finally {
-        if (isMounted) {
-          setIsMetadataLoading(false);
-        }
       }
     };
-
     fetchMetadata();
-    return () => { isMounted = false; };
-  }, [authLoading]);
+  }, []);
 
-  // Fetch weekly approvals when filters or pagination changes
-  const fetchWeeklyApprovals = async () => {
-    if (authLoading) return;
-    try {
-      setIsApprovalsLoading(true);
-      const params: Record<string, unknown> = {
-        page: currentPage,
-        per_page: perPage,
-        search: debouncedSearch.trim() || undefined
-      };
-      if (selectedClassId) params.class_id = selectedClassId;
-      if (selectedMajorId) params.major_id = selectedMajorId;
-      if (schoolStatus) params.school_status = schoolStatus;
-      if (companyStatus) params.company_status = companyStatus;
+  const queryParams = useMemo(() => {
+    const p: Record<string, unknown> = {
+      page,
+      per_page: perPage,
+    };
+    if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
+    if (selectedClassId) p.class_id = selectedClassId;
+    if (selectedMajorId) p.major_id = selectedMajorId;
+    if (schoolStatus) p.school_status = schoolStatus;
+    if (companyStatus) p.company_status = companyStatus;
+    return p;
+  }, [page, perPage, debouncedSearch, selectedClassId, selectedMajorId, schoolStatus, companyStatus]);
 
-      const res = await journalService.getWeeklyValidationList(params);
-      const fetchedData = res.data?.data || [];
-      const meta = res.data?.meta || { current_page: currentPage, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
-      
-      setApprovalsData({ data: fetchedData, meta });
-      setPaginationMeta(meta);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setIsApprovalsLoading(false);
+  // TanStack Query
+  const { data: queryResult, isLoading: isApprovalsLoading } = useValidateWeeklyQuery(queryParams, canRead);
+
+  const approvalsList: WeeklyApproval[] = queryResult?.data || [];
+
+  useEffect(() => {
+    if (queryResult?.meta) {
+      setPaginationMeta(queryResult.meta);
     }
-  };
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [selectedClassId, selectedMajorId, schoolStatus, companyStatus, debouncedSearch]);
-
-  useEffect(() => {
-    fetchWeeklyApprovals();
-  }, [currentPage, perPage, selectedClassId, selectedMajorId, schoolStatus, companyStatus, debouncedSearch, authLoading]);
+  }, [queryResult, setPaginationMeta]);
 
   // Filter classes based on selected major
   const filteredClassesList = useMemo(() => {
@@ -134,18 +107,13 @@ export default function ValidateWeeklyPage() {
     return allClasses.filter((c: ClassModel) => String(c.major?.id) === selectedMajorId);
   }, [allClasses, selectedMajorId]);
 
-  const pagination = approvalsData.meta;
-
-  // Calculate week date ranges
+  // Calculate week date ranges helper
   const getWeekDateRange = (placement: InternshipPlacement | undefined, weekNumber: number) => {
     const startDate = placement?.start_date ?? "";
     if (!placement || !startDate) return { text: "-", start: "", end: "" };
     
     const start = new Date(startDate);
-    
-    // start date of the week: start_date + (weekNumber - 1) * 7 days
     const weekStart = new Date(start.getTime() + (weekNumber - 1) * 7 * 24 * 60 * 60 * 1000);
-    // end date of the week: weekStart + 6 days
     const weekEnd = new Date(weekStart.getTime() + 6 * 24 * 60 * 60 * 1000);
     
     const formatDate = (d: Date) => d.toISOString().split("T")[0];
@@ -164,6 +132,16 @@ export default function ValidateWeeklyPage() {
     };
   };
 
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case "Approved":
+      case "approved":
+        return <Badge variant="success"><CheckCircle2 size={12} /> Disetujui</Badge>;
+      default:
+        return <Badge variant="neutral"><Clock size={12} /> Pending</Badge>;
+    }
+  };
+
   const handleOpenDetail = (app: WeeklyApproval) => {
     setSelectedApproval(app);
     setIsDetailModalOpen(true);
@@ -174,26 +152,16 @@ export default function ValidateWeeklyPage() {
     setIsVerifyModalOpen(true);
   };
 
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case "Approved":
-      case "approved":
-        return (
-          <Badge variant="success"><CheckCircle2 size={12} /> Disetujui</Badge>
-        );
-      default:
-        return (
-          <Badge variant="neutral"><Clock size={12} /> Pending</Badge>
-        );
-    }
+  const handleVerifySuccess = () => {
+    queryClient.invalidateQueries({ queryKey: ["validate"] });
+    queryClient.invalidateQueries({ queryKey: ["weekly-approvals"] });
+    setIsVerifyModalOpen(false);
+    setSelectedApproval(null);
   };
 
-  const showLoading = isApprovalsLoading || isMetadataLoading;
-
   return (
-    <PermissionGate canAccess={canRead}>
-      <div className="space-y-6 w-full animate-in fade-in duration-200">
-        
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard">
+      <div className="space-y-6 animate-in fade-in duration-200">
         <PageHeader
           title="Persetujuan Jurnal Mingguan Siswa"
           subtitle="Evaluasi dan berikan persetujuan ganda (sekolah & industri) beserta paraf digital terhadap laporan mingguan prakerin siswa."
@@ -201,8 +169,7 @@ export default function ValidateWeeklyPage() {
         />
 
         {/* Filters Panel */}
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-4 bg-white border border-zinc-200 p-4 rounded-lg shadow-sm">
-          
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-4 bg-white border border-border p-4 rounded-lg shadow-sm">
           {/* Search Student */}
           <div className="md:col-span-1 space-y-1.5">
             <label className="text-sm font-semibold text-zinc-700 block">Cari Siswa</label>
@@ -249,9 +216,9 @@ export default function ValidateWeeklyPage() {
               value={schoolStatus}
               onChange={(e) => setSchoolStatus(e.target.value)}
               options={[
-                { value: "", label: "Semua" },
-                { value: "pending", label: "Pending" },
-                { value: "approved", label: "Disetujui" }
+                { value: "", label: "Semua Status" },
+                { value: "Approved", label: "Disetujui Guru" },
+                { value: "Pending", label: "Belum Disetujui" },
               ]}
             />
           </div>
@@ -263,66 +230,62 @@ export default function ValidateWeeklyPage() {
               value={companyStatus}
               onChange={(e) => setCompanyStatus(e.target.value)}
               options={[
-                { value: "", label: "Semua" },
-                { value: "pending", label: "Pending" },
-                { value: "approved", label: "Disetujui" }
+                { value: "", label: "Semua Status" },
+                { value: "Approved", label: "Disetujui Pembimbing DUDI" },
+                { value: "Pending", label: "Belum Disetujui" },
               ]}
             />
           </div>
-
         </div>
 
-        {/* Approvals Table */}
-        <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
-          {showLoading && (
-            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-sm transition-all">
-              <RefreshCw size={24} className="text-zinc-500 animate-spin" />
-            </div>
-          )}
-
-          <div className="overflow-x-auto">
-            <ValidateWeeklyTableComponent
-              approvals={approvalsData.data}
-              isLoading={showLoading}
-              canValidate={canValidate}
-              currentPage={currentPage}
-              perPage={perPage}
-              getWeekDateRange={getWeekDateRange}
-              onVerify={handleOpenVerify}
-              onDetail={handleOpenDetail}
-            />
-          </div>
+        {/* Data Table */}
+        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+          <ValidateWeeklyTableComponent
+            approvals={approvalsList}
+            isLoading={isApprovalsLoading}
+            canValidate={canValidate}
+            currentPage={page}
+            perPage={perPage}
+            getWeekDateRange={getWeekDateRange}
+            onVerify={handleOpenVerify}
+            onDetail={handleOpenDetail}
+          />
 
           <TablePagination
-            current_page={pagination.current_page}
-            last_page={pagination.last_page}
-            total={pagination.total}
-            per_page={pagination.per_page}
-            dataCount={approvalsData.data.length}
-            onPageChange={setCurrentPage}
+            current_page={page}
+            last_page={lastPage}
+            total={total}
+            per_page={perPage}
+            dataCount={approvalsList.length}
+            onPageChange={setPage}
             onPerPageChange={setPerPage}
-            isLoading={showLoading}
+            isLoading={isApprovalsLoading}
           />
         </div>
 
-        <WeeklyDetailModal
-          isOpen={isDetailModalOpen}
-          onClose={() => setIsDetailModalOpen(false)}
-          selectedApproval={selectedApproval}
-          getWeekDateRange={getWeekDateRange}
-          getStatusBadge={getStatusBadge}
-          canValidate={canValidate}
-          handleOpenVerify={handleOpenVerify}
-        />
-        
-        <WeeklyVerifyModal
-          isOpen={isVerifyModalOpen}
-          onClose={() => setIsVerifyModalOpen(false)}
-          selectedApproval={selectedApproval}
-          getWeekDateRange={getWeekDateRange}
-          onSuccess={fetchWeeklyApprovals}
-        />
+        {/* Detail Modal */}
+        {selectedApproval && (
+          <WeeklyDetailModal
+            isOpen={isDetailModalOpen}
+            onClose={() => setIsDetailModalOpen(false)}
+            selectedApproval={selectedApproval}
+            getWeekDateRange={getWeekDateRange}
+            getStatusBadge={getStatusBadge}
+            canValidate={canValidate}
+            handleOpenVerify={handleOpenVerify}
+          />
+        )}
 
+        {/* Verify Modal */}
+        {selectedApproval && (
+          <WeeklyVerifyModal
+            isOpen={isVerifyModalOpen}
+            onClose={() => setIsVerifyModalOpen(false)}
+            selectedApproval={selectedApproval}
+            getWeekDateRange={getWeekDateRange}
+            onSuccess={handleVerifySuccess}
+          />
+        )}
       </div>
     </PermissionGate>
   );

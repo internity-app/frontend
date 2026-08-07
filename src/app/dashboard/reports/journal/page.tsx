@@ -3,9 +3,9 @@
 import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { FileText, RefreshCw, Info, Download, Loader2 } from "lucide-react";
+import { FileText, Download, Loader2 } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
-import { Major, ClassModel, Company, PaginatedMeta } from "@/types";
+import { ClassModel } from "@/types";
 import { useDebounce } from "@/hooks/useDebounce";
 import { usePagination } from "@/hooks";
 
@@ -17,11 +17,14 @@ import SearchInput from "@/components/ui/SearchInput";
 import Badge from "@/components/ui/Badge";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { journalService, academicService, companyService } from "@/services";
+import { journalService } from "@/services";
 import { handleAsyncExport } from "@/lib/export";
+import { useJournalReportQuery } from "@/hooks/queries/useReportQueries";
+import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
 
 export default function JournalReportPage() {
-  const { hasPermission, isLoading: authLoading } = useAuth();
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
 
   // Filter States
@@ -32,10 +35,10 @@ export default function JournalReportPage() {
   const [selectedCompanyId, setSelectedCompanyId] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("");
   const [search, setSearch] = useState("");
-  const debouncedSearch = useDebounce(search, 300);
-  
+  const debouncedSearch = useDebounce(search, 400);
+
   // Pagination State using custom usePagination hook
-  const { currentPage: page, perPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination();
+  const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
   const canRead = hasPermission("rekap-daily-reports:read");
   const canExport = hasPermission("rekap-daily-reports:export");
@@ -45,80 +48,48 @@ export default function JournalReportPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [allMajors, setAllMajors] = useState<Major[]>([]);
-  const [allClasses, setAllClasses] = useState<ClassModel[]>([]);
-  const [allCompanies, setAllCompanies] = useState<Company[]>([]);
-
-  const [reportResult, setReportResult] = useState<{ data: Record<string, unknown>[]; meta: PaginatedMeta }>({ 
-    data: [], 
-    meta: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE, from: 0, to: 0 } 
-  });
-  const [isReportLoading, setIsReportLoading] = useState(true);
-  const [isExporting, setIsExporting] = useState(false);
-
-  // 1. Fetch static dropdown dependencies
   useEffect(() => {
-    if (authLoading) return;
-    let isMounted = true;
+    setPage(1);
+  }, [startDate, endDate, selectedClassId, selectedMajorId, selectedCompanyId, selectedStatus, debouncedSearch, setPage]);
 
-    const fetchDependencies = async () => {
-      try {
-        const [majorsRes, classesRes, companiesRes] = await Promise.all([
-          academicService.getMajors({ per_page: DEFAULT_PAGE_SIZE }).catch(() => ({ data: { data: [] } })),
-          academicService.getClasses({ per_page: DEFAULT_PAGE_SIZE }).catch(() => ({ data: { data: [] } })),
-          companyService.getCompanies({ per_page: DEFAULT_PAGE_SIZE }).catch(() => ({ data: { data: [] } }))
-        ]);
+  // TanStack Queries for Dropdowns
+  const { data: majorsData } = useMajorsQuery({ per_page: 100 });
+  const { data: classesData } = useClassesQuery({ per_page: 100 });
+  const { data: companiesData } = useCompaniesQuery({ per_page: 100 });
 
-        if (isMounted) {
-          setAllMajors(majorsRes.data?.data || []);
-          setAllClasses(classesRes.data?.data || []);
-          setAllCompanies(companiesRes.data?.data || []);
-        }
-      } catch (err) {
-        console.error("Gagal memuat dependen filter:", err);
-      }
-    };
+  const allMajors = majorsData?.data || [];
+  const allClasses = classesData?.data || [];
+  const allCompanies = companiesData?.data || [];
 
-    fetchDependencies();
-    return () => { isMounted = false; };
-  }, [authLoading]);
+  const [isExporting, setIsExporting] = useState(false);
 
   const filteredClassesList = useMemo(() => {
     if (!selectedMajorId) return allClasses;
     return allClasses.filter((c: ClassModel) => String(c.major?.id) === selectedMajorId);
   }, [allClasses, selectedMajorId]);
 
-  const fetchJournalReport = async () => {
-    if (authLoading || !canRead) return;
-    try {
-      setIsReportLoading(true);
-      const params: Record<string, unknown> = {
-        page,
-        per_page: perPage
-      };
-      if (startDate) params.start_date = startDate;
-      if (endDate) params.end_date = endDate;
-      if (selectedClassId) params.class_id = selectedClassId;
-      if (selectedMajorId) params.major_id = selectedMajorId;
-      if (selectedCompanyId) params.company_id = selectedCompanyId;
-      if (selectedStatus) params.report_status = selectedStatus;
-      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
+  const queryParams = useMemo(() => {
+    const p: Record<string, unknown> = { page, per_page: perPage };
+    if (startDate) p.start_date = startDate;
+    if (endDate) p.end_date = endDate;
+    if (selectedClassId) p.class_id = selectedClassId;
+    if (selectedMajorId) p.major_id = selectedMajorId;
+    if (selectedCompanyId) p.company_id = selectedCompanyId;
+    if (selectedStatus) p.report_status = selectedStatus;
+    if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
+    return p;
+  }, [page, perPage, startDate, endDate, selectedClassId, selectedMajorId, selectedCompanyId, selectedStatus, debouncedSearch]);
 
-      const res = await journalService.getJournalReport(params);
-      const fetchedData = res.data?.data || [];
-      const meta = res.data?.meta || { current_page: page, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
-      setReportResult({ data: fetchedData as unknown as Record<string, unknown>[], meta });
-      setPaginationMeta(meta);
-    } catch (err: unknown) {
-      console.error("Gagal mengambil laporan jurnal:", err);
-    } finally {
-      setIsReportLoading(false);
-    }
-  };
+  // TanStack Query for Journal Report
+  const { data: queryResult, isLoading: isReportLoading } = useJournalReportQuery(queryParams, canRead);
+
+  const reports: Record<string, unknown>[] = (queryResult?.data || []) as unknown as Record<string, unknown>[];
 
   useEffect(() => {
-    fetchJournalReport();
-  }, [startDate, endDate, selectedClassId, selectedMajorId, selectedCompanyId, selectedStatus, debouncedSearch, page, perPage, authLoading, canRead]);
+    if (queryResult?.meta) {
+      setPaginationMeta(queryResult.meta);
+    }
+  }, [queryResult, setPaginationMeta]);
 
   const handleExport = async (format: "excel" | "pdf") => {
     if (isExporting || !canExport) return;
@@ -134,7 +105,7 @@ export default function JournalReportPage() {
 
       await handleAsyncExport({
         triggerExport: () => journalService.exportJournalReport(params),
-        successMessage: `Berkas rekapitulasi jurnal (${format.toUpperCase()}) berhasil diunduh.`
+        successMessage: `Berkas rekapitulasi jurnal (${format.toUpperCase()}) berhasil diunduh.`,
       });
     } catch (err: unknown) {
       console.error("Export Gagal:", err);
@@ -143,20 +114,24 @@ export default function JournalReportPage() {
     }
   };
 
-  const reports = reportResult.data;
-  const pagination = reportResult.meta;
-
-  if (authLoading) {
-    return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-      </div>
-    );
-  }
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case "Approved":
+        return <Badge variant="success">Disetujui</Badge>;
+      case "Revision":
+        return <Badge variant="warning">Butuh Revisi</Badge>;
+      case "Rejected":
+        return <Badge variant="danger">Ditolak</Badge>;
+      case "Submitted":
+        return <Badge variant="neutral">Menunggu Validasi</Badge>;
+      default:
+        return <Badge variant="neutral">{status}</Badge>;
+    }
+  };
 
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
-      <div className="space-y-6 animate-in fade-in duration-200 w-full pb-12">
+      <div className="space-y-6 animate-in fade-in duration-200 w-full">
         <PageHeader
           title="Rekap Jurnal Harian Siswa PKL"
           subtitle="Ringkasan rekapitulasi pengisian jurnal harian dan verifikasi kegiatan PKL siswa."
@@ -186,7 +161,7 @@ export default function JournalReportPage() {
         />
 
         {/* Filter Card */}
-        <div className="bg-white border border-zinc-200 p-5 rounded-lg shadow-xs space-y-4">
+        <div className="bg-white border border-border p-5 rounded-lg shadow-sm space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <SearchInput
               placeholder="Cari NIS / Nama siswa..."
@@ -198,7 +173,7 @@ export default function JournalReportPage() {
               value={selectedMajorId}
               onChange={(e) => {
                 setSelectedMajorId(e.target.value);
-                setSelectedClassId(""); // reset class
+                setSelectedClassId("");
               }}
               options={[
                 { value: "", label: "Semua Jurusan" },
@@ -225,7 +200,7 @@ export default function JournalReportPage() {
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-2 border-t border-zinc-100">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-2 border-t border-border">
             <Select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
@@ -256,7 +231,7 @@ export default function JournalReportPage() {
             <div className="flex items-end">
               <Button
                 variant="ghost"
-                className="w-full text-zinc-600"
+                className="w-full text-zinc-600 cursor-pointer"
                 onClick={() => {
                   setStartDate("");
                   setEndDate("");
@@ -265,97 +240,63 @@ export default function JournalReportPage() {
                   setSelectedCompanyId("");
                   setSelectedStatus("");
                   setSearch("");
-                  setPage(1);
                 }}
               >
-                <RefreshCw className="h-4 w-4 mr-2" />
                 Reset Filter
               </Button>
             </div>
           </div>
         </div>
 
-        {/* Report Table */}
-        <div className="bg-white border border-zinc-200 rounded-lg shadow-xs overflow-hidden">
+        {/* Table & Pagination */}
+        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead className="w-12 text-center">No</TableHead>
-                <TableHead>Siswa</TableHead>
-                <TableHead>Kelas & Jurusan</TableHead>
-                <TableHead>Perusahaan / Industri</TableHead>
-                <TableHead className="text-center">Total Jurnal</TableHead>
-                <TableHead className="text-center">Disetujui</TableHead>
-                <TableHead className="text-center">Menunggu</TableHead>
-                <TableHead className="text-center">Ditolak</TableHead>
-                <TableHead className="text-center">Status Rekap</TableHead>
+                <TableHead>SISWA & NIS</TableHead>
+                <TableHead>TANGGAL</TableHead>
+                <TableHead>DESKRIPSI PEKERJAAN</TableHead>
+                <TableHead>ALAT / TOOLS</TableHead>
+                <TableHead>STATUS JURNAL</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isReportLoading ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center py-12">
-                    <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary mb-2" />
-                    <p className="text-sm text-zinc-500">Memuat rekapitulasi jurnal...</p>
+                  <TableCell colSpan={6} className="text-center py-8 text-zinc-400 text-xs">
+                    Memuat data rekapitulasi jurnal...
                   </TableCell>
                 </TableRow>
               ) : reports.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center py-12">
-                    <Info className="h-8 w-8 mx-auto text-zinc-400 mb-2" />
-                    <p className="font-semibold text-zinc-700">Tidak ada data rekapitulasi jurnal</p>
-                    <p className="text-xs text-zinc-500">Coba ubah kriteria pencarian atau filter tanggal Anda.</p>
+                  <TableCell colSpan={6} className="text-center py-8 text-zinc-400 text-xs">
+                    Belum ada data rekapitulasi jurnal harian.
                   </TableCell>
                 </TableRow>
               ) : (
-                reports.map((row: Record<string, unknown>, idx: number) => {
-                  const student = row.student as Record<string, unknown> | undefined;
-                  const company = row.company as Record<string, unknown> | undefined;
-                  const major = row.major as Record<string, unknown> | undefined;
-                  const studentClass = row.class as Record<string, unknown> | undefined;
-
-                  const approvedCount = Number(row.approved_count || row.disetujui || 0);
-                  const pendingCount = Number(row.pending_count || row.menunggu || 0);
-                  const rejectedCount = Number(row.rejected_count || row.ditolak || 0);
-                  const totalReports = Number(row.total_reports || (approvedCount + pendingCount + rejectedCount));
+                reports.map((row, idx) => {
+                  const student = row.student as { full_name?: string; student_number?: string } | undefined;
+                  const studentName = student?.full_name || "Siswa PKL";
+                  const studentNis = student?.student_number || "-";
+                  const reportDate = (row.report_date as string) || "-";
+                  const workDesc = (row.work_description as string) || "-";
+                  const tools = (row.tools as string) || "-";
+                  const status = (row.report_status as string) || "Submitted";
 
                   return (
-                    <TableRow key={String(row.id || idx)}>
-                      <TableCell className="text-center font-medium text-zinc-500">
-                        {(page - 1) * perPage + idx + 1}
-                      </TableCell>
-                      <TableCell>
+                    <TableRow key={(row.id as number) || idx}>
+                      <TableCell className="text-center font-mono text-xs">{idx + 1 + (page - 1) * perPage}</TableCell>
+                      <TableCell className="font-bold text-zinc-900">
                         <div>
-                          <p className="font-medium text-zinc-900">{String(student?.full_name || row.student_name || "Siswa")}</p>
-                          <p className="text-xs text-zinc-500">NIS: {String(student?.student_number || row.nis || "-")}</p>
+                          <span>{studentName}</span>
+                          <span className="block text-xs font-mono font-normal text-zinc-500">NIS: {studentNis}</span>
                         </div>
                       </TableCell>
-                      <TableCell>
-                        <div>
-                          <p className="text-sm text-zinc-800 font-medium">{String(studentClass?.name || row.class_name || "-")}</p>
-                          <p className="text-xs text-zinc-500">{String(major?.name || row.major_name || "-")}</p>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <p className="text-sm text-zinc-800">{String(company?.name || row.company_name || "-")}</p>
-                      </TableCell>
-                      <TableCell className="text-center font-semibold text-zinc-900">
-                        {totalReports}
-                      </TableCell>
-                      <TableCell className="text-center font-semibold text-emerald-600">
-                        {approvedCount}
-                      </TableCell>
-                      <TableCell className="text-center font-semibold text-amber-600">
-                        {pendingCount}
-                      </TableCell>
-                      <TableCell className="text-center font-semibold text-red-600">
-                        {rejectedCount}
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <Badge variant={approvedCount > 0 ? "success" : pendingCount > 0 ? "warning" : "neutral"}>
-                          {approvedCount > 0 ? "Aktif Mengisi" : "Belum Mengisi"}
-                        </Badge>
-                      </TableCell>
+                      <TableCell className="text-xs text-zinc-700">{reportDate}</TableCell>
+                      <TableCell className="text-xs text-zinc-700 max-w-xs truncate">{workDesc}</TableCell>
+                      <TableCell className="text-xs text-zinc-500 font-mono max-w-xs truncate">{tools}</TableCell>
+                      <TableCell className="text-xs">{getStatusBadge(status)}</TableCell>
                     </TableRow>
                   );
                 })
@@ -363,18 +304,16 @@ export default function JournalReportPage() {
             </TableBody>
           </Table>
 
-          {/* Table Pagination */}
-          {reports.length > 0 && (
-            <TablePagination
-              current_page={page}
-              last_page={pagination.last_page || 1}
-              per_page={perPage}
-              total={pagination.total || reports.length}
-              dataCount={reports.length}
-              onPageChange={setPage}
-              onPerPageChange={setPerPage}
-            />
-          )}
+          <TablePagination
+            current_page={page}
+            last_page={lastPage}
+            total={total}
+            per_page={perPage}
+            dataCount={reports.length}
+            onPageChange={setPage}
+            onPerPageChange={setPerPage}
+            isLoading={isReportLoading}
+          />
         </div>
       </div>
     </PermissionGate>

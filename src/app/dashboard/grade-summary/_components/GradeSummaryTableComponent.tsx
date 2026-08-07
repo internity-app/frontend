@@ -1,4 +1,3 @@
-
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 
@@ -20,10 +19,12 @@ export interface GradeSummaryItem {
 
 interface GradeSummaryTableComponentProps {
   grades: GradeSummaryItem[];
+  isLoading?: boolean;
 }
 
 export function GradeSummaryTableComponent({
   grades,
+  isLoading = false,
 }: GradeSummaryTableComponentProps) {
   return (
     <Table>
@@ -40,54 +41,52 @@ export function GradeSummaryTableComponent({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {grades.length === 0 ? (
+        {isLoading ? (
           <TableRow>
-            <TableCell colSpan={8} className="text-center py-10 text-zinc-400">
+            <TableCell colSpan={8} className="text-center py-10 text-zinc-400 text-xs">
+              Memuat data rekapitulasi nilai akhir...
+            </TableCell>
+          </TableRow>
+        ) : grades.length === 0 ? (
+          <TableRow>
+            <TableCell colSpan={8} className="text-center py-10 text-zinc-400 text-xs">
               Tidak ada data rekap nilai yang sesuai filter.
             </TableCell>
           </TableRow>
         ) : (
           grades.map((item, idx) => (
             <TableRow key={item.id || idx}>
-              <TableCell className="font-semibold text-zinc-400 text-center">{idx + 1}</TableCell>
+              <TableCell className="font-semibold text-zinc-400 text-center text-xs">{idx + 1}</TableCell>
               <TableCell>
-                <p className="font-bold text-zinc-950">{item.studentName}</p>
-                <p className="text-xs text-zinc-500">{item.studentNumber}</p>
+                <p className="font-bold text-zinc-950 text-xs">{item.studentName}</p>
+                <p className="text-xs text-zinc-500 font-mono">NIS: {item.studentNumber}</p>
               </TableCell>
-              <TableCell>
+              <TableCell className="text-xs">
                 <p className="font-medium text-zinc-900">{item.className}</p>
                 <p className="text-xs text-zinc-500">{item.majorName}</p>
               </TableCell>
-              <TableCell className="text-zinc-900 font-medium">
-                {item.companyName}
+              <TableCell className="text-xs text-zinc-700">{item.companyName}</TableCell>
+              <TableCell className="text-center font-bold text-blue-600 text-xs">
+                {item.companyScore !== null ? Number(item.companyScore).toFixed(2) : "-"}
               </TableCell>
-              <TableCell className="text-center font-bold text-blue-600">
-                {item.companyScore !== null ? item.companyScore.toFixed(2) : "-"}
+              <TableCell className="text-center font-bold text-emerald-600 text-xs">
+                {item.schoolScore !== null ? Number(item.schoolScore).toFixed(2) : "-"}
               </TableCell>
-              <TableCell className="text-center font-bold text-emerald-600">
-                {item.schoolScore !== null ? item.schoolScore.toFixed(2) : "-"}
+              <TableCell className="text-center font-bold text-zinc-900 text-xs">
+                {item.finalScore !== null ? Number(item.finalScore).toFixed(2) : "-"}
               </TableCell>
-              <TableCell className="text-center font-extrabold text-zinc-950">
-                {item.finalScore !== null ? (
-                  <span className="bg-zinc-100 px-2.5 py-1 rounded-lg border border-zinc-200">
-                    {item.finalScore.toFixed(2)}
-                  </span>
-                ) : (
-                  "-"
-                )}
-              </TableCell>
-              <TableCell className="text-center">
-                {item.finalScore !== null ? (
-                  item.predicate.includes("Sangat Baik") ? (
-                    <Badge variant="success">{item.predicate}</Badge>
-                  ) : item.predicate.includes("Baik") ? (
-                    <Badge variant="neutral">{item.predicate}</Badge>
-                  ) : (
-                    <Badge variant="warning">{item.predicate}</Badge>
-                  )
-                ) : (
-                  <Badge variant="neutral">Belum Dinilai</Badge>
-                )}
+              <TableCell className="text-center text-xs">
+                <Badge
+                  variant={
+                    item.predicate.includes("A") || item.predicate.includes("Baik")
+                      ? "success"
+                      : item.predicate.includes("Cukup")
+                      ? "warning"
+                      : "neutral"
+                  }
+                >
+                  {item.predicate}
+                </Badge>
               </TableCell>
             </TableRow>
           ))

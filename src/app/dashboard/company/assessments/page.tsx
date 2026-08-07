@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
@@ -12,18 +12,16 @@ import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { CheckCircle2, Award, Plus, Layers } from "lucide-react";
-import { assessmentService } from "@/services";
-import { AssessmentTemplate, CompanyAssessment, PaginatedMeta } from "@/types";
+import { AssessmentTemplate, CompanyAssessment } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
-import { getErrorMessage } from "@/lib/utils";
-import { toast } from "@/lib/toast";
+import { useCompanyAssessmentsQuery, useCompanyTemplatesQuery } from "@/hooks/queries/useCompanyAssessmentQueries";
 
 import { CompanyAssessmentsTableComponent } from "./_components/CompanyAssessmentsTableComponent";
 import { CompanyAssessmentDetailModal } from "./_components/CompanyAssessmentDetailModal";
 
 export default function CompanyAssessmentsPage() {
-  const { isLoading: authLoading, hasPermission } = useAuth();
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
 
   useEffect(() => {
@@ -35,92 +33,45 @@ export default function CompanyAssessmentsPage() {
   const canCreate = hasPermission("industry-assessments:create");
 
   // Search & Pagination Hook
+  const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [search, setSearch] = useState("");
-  const debouncedSearch = useDebounce(search, 300);
-  const { currentPage, perPage, setPerPage, setPaginationMeta, goToPage } = usePagination();
+  const debouncedSearch = useDebounce(search, 400);
 
-  // States
-  const [assessmentsList, setAssessmentsList] = useState<CompanyAssessment[]>([]);
-  const [paginationMeta, setPaginationMetaState] = useState<PaginatedMeta>({
-    current_page: 1,
-    last_page: 1,
-    total: 0,
-    per_page: DEFAULT_PAGE_SIZE,
-    from: 0,
-    to: 0,
-  });
-  const [isLoadingAssessments, setIsLoadingAssessments] = useState(true);
-
-  const [templatesList, setTemplatesList] = useState<AssessmentTemplate[]>([]);
-  const [isLoadingTemplates, setIsLoadingTemplates] = useState(true);
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch, setPage]);
 
   // Selected assessment for score detail modal
   const [selectedAssessment, setSelectedAssessment] = useState<CompanyAssessment | null>(null);
 
-  // 1. Fetch Company Assessments List (GET /v1/company/assessments)
-  const fetchAssessments = useCallback(async () => {
-    if (authLoading || !canRead) return;
-    try {
-      setIsLoadingAssessments(true);
-      const params: Record<string, unknown> = {
-        page: currentPage,
-        per_page: perPage,
-      };
-      if (debouncedSearch.trim()) {
-        params.search = debouncedSearch.trim();
-      }
-      const res = await assessmentService.getCompanyAssessments(params);
-      const fetchedData = (res.data?.data || []) as unknown as CompanyAssessment[];
-      const meta = res.data?.meta || {
-        current_page: currentPage,
-        last_page: 1,
-        total: fetchedData.length,
-        per_page: perPage,
-        from: 1,
-        to: fetchedData.length,
-      };
-      setAssessmentsList(fetchedData);
-      setPaginationMetaState(meta);
-      setPaginationMeta(meta);
-    } catch (err) {
-      console.error(err);
-      toast.error(getErrorMessage(err));
-    } finally {
-      setIsLoadingAssessments(false);
-    }
-  }, [authLoading, canRead, currentPage, perPage, debouncedSearch, setPaginationMeta]);
+  const queryParams = useMemo(() => {
+    const p: Record<string, unknown> = { page, per_page: perPage };
+    if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
+    return p;
+  }, [page, perPage, debouncedSearch]);
+
+  // TanStack Queries
+  const { data: queryResult, isLoading: isLoadingAssessments } = useCompanyAssessmentsQuery(queryParams, canRead);
+  const { data: templatesQueryResult, isLoading: isLoadingTemplates } = useCompanyTemplatesQuery({ page: 1, per_page: 50 }, canRead);
+
+  const assessmentsList: CompanyAssessment[] = queryResult?.data || [];
+  const templatesList: AssessmentTemplate[] = templatesQueryResult?.data || [];
 
   useEffect(() => {
-    fetchAssessments();
-  }, [fetchAssessments]);
-
-  // 2. Fetch Templates
-  const fetchTemplates = useCallback(async () => {
-    if (authLoading || !canRead) return;
-    try {
-      setIsLoadingTemplates(true);
-      const res = await assessmentService.getCompanyTemplates({ page: 1, per_page: 50 });
-      setTemplatesList(res.data?.data || []);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setIsLoadingTemplates(false);
+    if (queryResult?.meta) {
+      setPaginationMeta(queryResult.meta);
     }
-  }, [authLoading, canRead]);
-
-  useEffect(() => {
-    fetchTemplates();
-  }, [fetchTemplates]);
+  }, [queryResult, setPaginationMeta]);
 
   // Compute stats
-  const totalAssessments = paginationMeta.total || assessmentsList.length;
+  const totalAssessments = total || assessmentsList.length;
   const avgScore = assessmentsList.length > 0
     ? (assessmentsList.reduce((acc, curr) => acc + (Number(curr.total_score) || 0), 0) / assessmentsList.length).toFixed(1)
     : "0";
 
   return (
-    <PermissionGate canAccess={canRead}>
-      <div className="space-y-6 w-full animate-in fade-in duration-200">
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard">
+      <div className="space-y-6 animate-in fade-in duration-200">
         {/* Header Halaman */}
         <PageHeader
           title="Penilaian Siswa PKL (Industri)"
@@ -129,7 +80,7 @@ export default function CompanyAssessmentsPage() {
           action={
             <PermissionGate canAccess={canCreate}>
               <Link href="/dashboard/company/assessments/create">
-                <Button variant="solid" className="flex items-center gap-2 cursor-pointer">
+                <Button variant="solid" className="flex items-center gap-1.5 shrink-0">
                   <Plus size={16} /> Beri Nilai Siswa Baru
                 </Button>
               </Link>
@@ -173,7 +124,7 @@ export default function CompanyAssessmentsPage() {
         )}
 
         {/* Card Filter & Search */}
-        <div className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
+        <div className="bg-white border border-border p-4 rounded-lg shadow-sm">
           <div className="w-full md:w-80">
             <SearchInput
               value={search}
@@ -183,8 +134,8 @@ export default function CompanyAssessmentsPage() {
           </div>
         </div>
 
-        {/* Modular Table & Pagination */}
-        <div className="bg-white rounded-lg border border-zinc-200 overflow-hidden shadow-xs">
+        {/* Data Table & Pagination */}
+        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <CompanyAssessmentsTableComponent
             assessments={assessmentsList}
             isLoading={isLoadingAssessments}
@@ -192,22 +143,24 @@ export default function CompanyAssessmentsPage() {
           />
 
           <TablePagination
-            current_page={paginationMeta.current_page}
-            last_page={paginationMeta.last_page}
-            total={paginationMeta.total}
-            per_page={paginationMeta.per_page}
+            current_page={page}
+            last_page={lastPage}
+            total={total}
+            per_page={perPage}
             dataCount={assessmentsList.length}
-            onPageChange={(page) => goToPage(page)}
+            onPageChange={setPage}
             onPerPageChange={setPerPage}
             isLoading={isLoadingAssessments}
           />
         </div>
 
         {/* Rincian Skor Detail Modal */}
-        <CompanyAssessmentDetailModal
-          assessment={selectedAssessment}
-          onClose={() => setSelectedAssessment(null)}
-        />
+        {selectedAssessment && (
+          <CompanyAssessmentDetailModal
+            assessment={selectedAssessment}
+            onClose={() => setSelectedAssessment(null)}
+          />
+        )}
       </div>
     </PermissionGate>
   );

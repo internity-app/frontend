@@ -7,6 +7,8 @@ import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import { studentService, systemService } from "@/services";
 import { ImportBatchItem } from "@/types";
+import { useImportStudentsMutation } from "@/hooks/mutations/useStudentMutations";
+import { getErrorMessage } from "@/lib/utils";
 
 interface ImportStudentModalProps {
   isOpen: boolean;
@@ -99,6 +101,8 @@ export default function ImportStudentModal({
     }
   };
 
+  const importStudentsMutation = useImportStudentsMutation();
+
   const handleUploadSubmit = async () => {
     if (!selectedFile) {
       setErrorMsg("Pilih berkas Excel (.xlsx / .csv) terlebih dahulu.");
@@ -108,10 +112,10 @@ export default function ImportStudentModal({
     try {
       setIsUploading(true);
       setErrorMsg("");
-      const res = await studentService.importStudents(selectedFile);
-      const batchData = res.data?.data || res.data;
-      if (batchData && batchData.id) {
-        setActiveBatch(batchData);
+      const res = await importStudentsMutation.mutateAsync(selectedFile);
+      const batchData = res?.data || res;
+      if (batchData && (batchData as ImportBatchItem).id) {
+        setActiveBatch(batchData as ImportBatchItem);
         setIsPolling(true);
       } else {
         onSuccess?.();
@@ -119,8 +123,7 @@ export default function ImportStudentModal({
       }
     } catch (err: unknown) {
       console.error("Gagal impor siswa:", err);
-      const axiosErr = err as { response?: { data?: { message?: string } } };
-      setErrorMsg(axiosErr.response?.data?.message || "Gagal mengunggah berkas impor siswa.");
+      setErrorMsg(getErrorMessage(err));
     } finally {
       setIsUploading(false);
     }

@@ -79,3 +79,15 @@ export function useSchoolRolesQuery() {
     },
   });
 }
+
+export function useSchoolUserDetailQuery(id: number | string | null, enabled = true) {
+  return useQuery({
+    queryKey: ["school-users", "detail", id],
+    queryFn: async () => {
+      if (!id) return null;
+      const res = await userService.getUserById(id);
+      return (res.data?.data || res.data || null) as User | null;
+    },
+    enabled: Boolean(id) && enabled,
+  });
+}

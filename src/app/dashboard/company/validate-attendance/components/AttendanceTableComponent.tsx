@@ -83,11 +83,10 @@ export function AttendanceTableComponent({
         ) : (
           items.map((att, index) => {
             const rowNumber = index + 1 + (currentPage - 1) * itemsPerPage;
-            const placement = att.internship_placement || att.internshipPlacement;
-            const student = att.student || placement?.student;
-            const studentName = student?.user?.full_name || student?.full_name || placement?.student?.user?.full_name || placement?.student?.full_name || "Siswa";
-            const studentNis = student?.student_number || student?.nis || placement?.student?.student_number || placement?.student?.nis || "-";
-            const majorClassName = student?.class?.name || placement?.student?.class?.name || (student as any)?.class_name || "-";
+            const student = att.student || att.internship_placement?.student;
+            const studentName = student?.user?.full_name || student?.full_name || "Siswa";
+            const studentNis = student?.student_number || "-";
+            const majorClassName = student?.class?.name || "-";
             const attRecord = att as unknown as Record<string, unknown>;
 
             const checkInTime = att.check_in_at || (attRecord.check_in_time as string);

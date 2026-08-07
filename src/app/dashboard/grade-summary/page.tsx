@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import PageHeader from "@/components/ui/PageHeader";
@@ -10,18 +10,19 @@ import AsyncSelect from "@/components/ui/AsyncSelect";
 import SearchInput from "@/components/ui/SearchInput";
 import { TablePagination } from "@/components/ui/Table";
 import { toast } from "@/lib/toast";
-import { Loader2, ClipboardList, Download, RefreshCw } from "lucide-react";
+import { Loader2, ClipboardList, Download } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { academicService, assessmentService } from "@/services";
 import { GradeSummaryTableComponent, GradeSummaryItem } from "./_components/GradeSummaryTableComponent";
-import { Major, ClassModel, InternshipPlacement, PaginatedMeta } from "@/types";
+import { Major, ClassModel, InternshipPlacement } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
 import { handleAsyncExport } from "@/lib/export";
 import { getErrorMessage } from "@/lib/utils";
+import { useGradeSummaryQuery } from "@/hooks/queries/useGradeSummaryQueries";
 
 export default function RekapNilaiPage() {
-  const { hasPermission, isLoading: authLoading } = useAuth();
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
 
   useEffect(() => {
@@ -38,6 +39,13 @@ export default function RekapNilaiPage() {
   const [selectedClassLabel, setSelectedClassLabel] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearch = useDebounce(searchTerm, 400);
+
+  // Pagination hook
+  const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
+
+  useEffect(() => {
+    setPage(1);
+  }, [selectedMajorId, selectedClassId, debouncedSearch, setPage]);
 
   // Async option fetchers for Filter Bar
   const fetchMajorOptions = useCallback(async (query: string) => {
@@ -60,119 +68,76 @@ export default function RekapNilaiPage() {
     }));
   }, [selectedMajorId]);
 
-  // Custom hook usePagination
-  const { currentPage, perPage, setPerPage, setPaginationMeta, goToPage } = usePagination();
+  const queryParams = useMemo(() => {
+    const p: Record<string, unknown> = { page, per_page: perPage };
+    if (selectedMajorId) p.major_id = selectedMajorId;
+    if (selectedClassId) p.class_id = selectedClassId;
+    if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
+    return p;
+  }, [page, perPage, selectedMajorId, selectedClassId, debouncedSearch]);
 
-  const [compiledRecapState, setCompiledRecapState] = useState<GradeSummaryItem[]>([]);
-  const [paginationMetaState, setPaginationMetaState] = useState<PaginatedMeta>({
-    current_page: 1,
-    last_page: 1,
-    total: 0,
-    per_page: DEFAULT_PAGE_SIZE,
-    from: 0,
-    to: 0,
-  });
-  const [isCompiling, setIsCompiling] = useState(true);
+  // TanStack Query
+  const { data: queryResult, isLoading: isCompiling } = useGradeSummaryQuery(queryParams, canRead);
 
-  // Reset to page 1 on filter change
+  const rawList = useMemo(() => (queryResult?.data || queryResult || []) as InternshipPlacement[], [queryResult]);
+
   useEffect(() => {
-    goToPage(1);
-  }, [selectedMajorId, selectedClassId, debouncedSearch, goToPage]);
+    if (queryResult?.meta) {
+      setPaginationMeta(queryResult.meta);
+    }
+  }, [queryResult, setPaginationMeta]);
 
-  // Fetch summary data with pagination
-  useEffect(() => {
-    if (authLoading || !canRead) return;
-    let isMounted = true;
+  const compiledRecapState: GradeSummaryItem[] = useMemo(() => {
+    const list = Array.isArray(rawList) ? rawList : [];
+    return list.map((item) => {
+      const p = item as InternshipPlacement & {
+        school_score?: number;
+        company_score?: number;
+        final_score?: number;
+        predicate?: string;
+      };
 
-    const fetchSummary = async () => {
-      try {
-        setIsCompiling(true);
-        const params: Record<string, unknown> = {
-          page: currentPage,
-          per_page: perPage,
-        };
-        if (selectedMajorId) params.major_id = selectedMajorId;
-        if (selectedClassId) params.class_id = selectedClassId;
-        if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
+      const schoolScore = p.school_score ?? p.school_assessments?.[0]?.total_score ?? null;
+      const companyScore = p.company_score ?? p.company_assessments?.[0]?.total_score ?? null;
 
-        const res = await assessmentService.getGradeSummary(params);
-        if (!isMounted) return;
-
-        const list = res.data?.data || res.data || [];
-        const rawList = Array.isArray(list) ? list : [];
-        const meta = res.data?.meta || {
-          current_page: currentPage,
-          last_page: 1,
-          total: rawList.length,
-          per_page: perPage,
-          from: 1,
-          to: rawList.length,
-        };
-
-        const mappedList: GradeSummaryItem[] = (rawList as InternshipPlacement[]).map((item) => {
-          const p = item as InternshipPlacement & {
-            school_score?: number;
-            company_score?: number;
-            final_score?: number;
-            predicate?: string;
-          };
-
-          const schoolScore = p.school_score ?? p.school_assessments?.[0]?.total_score ?? null;
-          const companyScore = p.company_score ?? p.company_assessments?.[0]?.total_score ?? null;
-
-          let finalScore: number | null = p.final_score ?? null;
-          if (finalScore === null) {
-            if (schoolScore !== null && companyScore !== null) {
-              finalScore = Number(((schoolScore + companyScore) / 2).toFixed(2));
-            } else if (schoolScore !== null) {
-              finalScore = schoolScore;
-            } else if (companyScore !== null) {
-              finalScore = companyScore;
-            }
-          }
-
-          let predicate = p.predicate || "Belum Dinilai";
-          if (!p.predicate && finalScore !== null) {
-            if (finalScore >= 90) predicate = "Sangat Baik (A)";
-            else if (finalScore >= 80) predicate = "Baik (B)";
-            else if (finalScore >= 70) predicate = "Cukup (C)";
-            else predicate = "Kurang (D)";
-          }
-
-          return {
-            id: p.id,
-            studentName: p.student?.full_name || (p as unknown as { student?: { user?: { full_name?: string } } })?.student?.user?.full_name || `Siswa #${p.student_id}`,
-            studentNumber: p.student?.student_number || "-",
-            className: p.student?.class?.name || "-",
-            majorName: p.student?.class?.major?.name || "-",
-            majorId: String(p.student?.class?.major?.id || ""),
-            classId: String(p.student?.class?.id || ""),
-            companyName: p.company?.name || "-",
-            schoolScore,
-            companyScore,
-            finalScore,
-            predicate,
-            status: p.status,
-          };
-        });
-
-        setCompiledRecapState(mappedList);
-        setPaginationMetaState(meta);
-        setPaginationMeta(meta);
-      } catch (err) {
-        console.error("Gagal memuat rekap nilai:", err);
-        toast.error(getErrorMessage(err));
-      } finally {
-        if (isMounted) setIsCompiling(false);
+      let finalScore: number | null = p.final_score ?? null;
+      if (finalScore === null) {
+        if (schoolScore !== null && companyScore !== null) {
+          finalScore = Number(((schoolScore + companyScore) / 2).toFixed(2));
+        } else if (schoolScore !== null) {
+          finalScore = schoolScore;
+        } else if (companyScore !== null) {
+          finalScore = companyScore;
+        }
       }
-    };
 
-    fetchSummary();
+      let predicate = p.predicate || "Belum Dinilai";
+      if (!p.predicate && finalScore !== null) {
+        if (finalScore >= 90) predicate = "Sangat Baik (A)";
+        else if (finalScore >= 80) predicate = "Baik (B)";
+        else if (finalScore >= 70) predicate = "Cukup (C)";
+        else predicate = "Kurang (D)";
+      }
 
-    return () => {
-      isMounted = false;
-    };
-  }, [currentPage, perPage, selectedMajorId, selectedClassId, debouncedSearch, authLoading, canRead, setPaginationMeta]);
+      const studentName = p.student?.full_name || "Siswa PKL";
+
+      return {
+        id: p.id,
+        studentName,
+        studentNumber: p.student?.student_number || "-",
+        className: p.student?.class?.name || "-",
+        majorName: p.student?.class?.major?.name || "-",
+        majorId: String(p.student?.class?.major?.id || ""),
+        classId: String(p.student?.class?.id || ""),
+        companyName: p.company?.name || "-",
+        schoolScore,
+        companyScore,
+        finalScore,
+        predicate,
+        status: p.status,
+      };
+    });
+  }, [rawList]);
 
   const [isExportingFormat, setIsExportingFormat] = useState<string | null>(null);
 
@@ -199,7 +164,7 @@ export default function RekapNilaiPage() {
   };
 
   return (
-    <PermissionGate canAccess={canRead}>
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="w-full space-y-6 animate-in fade-in duration-200">
         <PageHeader
           title="Rekapitulasi Nilai Akhir PKL"
@@ -233,7 +198,7 @@ export default function RekapNilaiPage() {
           }
         />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 bg-white border border-zinc-200 rounded-2xl p-4 shadow-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 bg-white border border-border rounded-lg p-4 shadow-sm">
           <div>
             <SearchInput
               placeholder="Cari siswa, NIS, perusahaan..."
@@ -267,28 +232,37 @@ export default function RekapNilaiPage() {
               fetchOptions={fetchClassOptions}
             />
           </div>
-          <div className="flex items-center justify-end px-2 text-sm text-zinc-500 font-medium">
-            Total: <strong className="text-zinc-900 ml-1">{paginationMetaState.total} Siswa</strong>
+          <div>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setSearchTerm("");
+                setSelectedMajorId("");
+                setSelectedMajorLabel("");
+                setSelectedClassId("");
+                setSelectedClassLabel("");
+              }}
+              className="w-full text-zinc-600 h-[42px] cursor-pointer"
+            >
+              Reset Filter
+            </Button>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border border-zinc-200 shadow-sm overflow-hidden relative">
-          {isCompiling && (
-            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-sm transition-all">
-              <RefreshCw size={24} className="text-zinc-500 animate-spin" />
-            </div>
-          )}
-          <div className="overflow-x-auto">
-            <GradeSummaryTableComponent grades={compiledRecapState} />
-          </div>
+        {/* Table & Pagination */}
+        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+          <GradeSummaryTableComponent
+            grades={compiledRecapState}
+            isLoading={isCompiling}
+          />
 
           <TablePagination
-            current_page={currentPage}
-            last_page={paginationMetaState.last_page}
-            total={paginationMetaState.total}
+            current_page={page}
+            last_page={lastPage}
+            total={total}
             per_page={perPage}
             dataCount={compiledRecapState.length}
-            onPageChange={goToPage}
+            onPageChange={setPage}
             onPerPageChange={setPerPage}
             isLoading={isCompiling}
           />

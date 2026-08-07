@@ -15,7 +15,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { toast } from "@/lib/toast";
 import { placementService, assessmentService } from "@/services";
 import { AssessmentTemplate, InternshipPlacement } from "@/types";
-import { getErrorMessage } from "@/lib/utils";
+import { useCreateCompanyAssessmentMutation } from "@/hooks/mutations/useCompanyAssessmentMutations";
 
 export default function CreateCompanyAssessmentPage() {
   const router = useRouter();
@@ -40,7 +40,7 @@ export default function CreateCompanyAssessmentPage() {
 
   // Scores State: itemId -> score
   const [scoresMap, setScoresMap] = useState<Record<number, number>>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
+
 
   // Fetch Placements Options
   const fetchPlacementOptions = useCallback(async (query: string) => {
@@ -101,6 +101,8 @@ export default function CreateCompanyAssessmentPage() {
     setScoresMap((prev) => ({ ...prev, [itemId]: num }));
   };
 
+  const createAssessmentMutation = useCreateCompanyAssessmentMutation();
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!placementId) {
@@ -118,18 +120,14 @@ export default function CreateCompanyAssessmentPage() {
     }));
 
     try {
-      setIsSubmitting(true);
-      await assessmentService.createCompanyAssessment({
+      await createAssessmentMutation.mutateAsync({
         internship_placement_id: Number(placementId),
         company_assessment_template_id: Number(templateId),
         scores: scoresArray,
       });
-      toast.success("Penilaian industri berhasil disimpan.");
       router.push("/dashboard/company/assessments");
     } catch (err: unknown) {
-      toast.error(getErrorMessage(err));
-    } finally {
-      setIsSubmitting(false);
+      console.error(err);
     }
   };
 
@@ -237,7 +235,7 @@ export default function CreateCompanyAssessmentPage() {
                 type="button"
                 variant="ghost"
                 onClick={() => router.push("/dashboard/company/assessments")}
-                disabled={isSubmitting}
+                disabled={createAssessmentMutation.isPending}
               >
                 Batal
               </Button>
@@ -245,8 +243,8 @@ export default function CreateCompanyAssessmentPage() {
                 <Button
                   type="submit"
                   variant="solid"
-                  disabled={isSubmitting || !placementId || !templateId}
-                  isLoading={isSubmitting}
+                  disabled={createAssessmentMutation.isPending || !placementId || !templateId}
+                  isLoading={createAssessmentMutation.isPending}
                 >
                   Simpan Penilaian
                 </Button>

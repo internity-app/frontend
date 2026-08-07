@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { placementSchema, PlacementInput } from "@/schemas";
@@ -20,6 +20,8 @@ import { getErrorMessage } from "@/lib/utils";
 import { Student, InternshipPeriod, Company, Role, AssessmentTemplate, User } from "@/types";
 import { MapPin, Save, X, Info, PlusCircle, CheckCircle2, RefreshCw } from "lucide-react";
 import { useCreatePlacementMutation } from "@/hooks/mutations/usePlacementMutations";
+import { useInternshipPeriodsQuery, useSupervisorsQuery } from "@/hooks/queries/useAcademicQueries";
+import { useUsersQuery } from "@/hooks/queries/useUserQueries";
 
 export default function CreatePlacementPage() {
   const { hasPermission, isLoading: authLoading } = useAuth();
@@ -39,9 +41,7 @@ export default function CreatePlacementPage() {
   const [isAssigningRole, setIsAssigningRole] = useState(false);
   const [rolesList, setRolesList] = useState<Role[]>([]);
 
-  const [allPeriods, setAllPeriods] = useState<InternshipPeriod[]>([]);
-  const [allSupervisors, setAllSupervisors] = useState<Record<string, unknown>[]>([]);
-  const [isLoadingMetadata, setIsLoadingMetadata] = useState(true);
+
 
   const {
     register,
@@ -76,38 +76,22 @@ export default function CreatePlacementPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const fetchMetadata = async () => {
-    try {
-      setIsLoadingMetadata(true);
-      const [periodsRes, supervisorsRes, usersRes] = await Promise.all([
-        academicService.getInternshipPeriods({ per_page: 20 }),
-        academicService.getSupervisors({ per_page: 20 }),
-        userService.getUsers({ per_page: 20 }),
-      ]);
+  const { data: periodsData, isLoading: isLoadingPeriods } = useInternshipPeriodsQuery({ per_page: 100 });
+  const { data: supervisorsData, isLoading: isLoadingSups } = useSupervisorsQuery({ per_page: 100 });
+  const { data: usersData, isLoading: isLoadingUsers } = useUsersQuery({ per_page: 100 });
 
-      setAllPeriods(periodsRes.data?.data || []);
+  const allPeriods: InternshipPeriod[] = periodsData?.data || [];
+  const rawSupervisors: Record<string, unknown>[] = (supervisorsData?.data || []) as unknown as Record<string, unknown>[];
+  const rawUsers: Record<string, unknown>[] = (usersData?.data || []) as unknown as Record<string, unknown>[];
 
-      const usersObj = usersRes.data as Record<string, unknown>;
-      const rawUsers = (Array.isArray(usersObj?.data) ? usersObj.data : Array.isArray(usersRes.data) ? usersRes.data : []) as Record<string, unknown>[];
+  const allSupervisors: Record<string, unknown>[] = useMemo(() => {
+    return rawSupervisors.map((s) => {
+      const u = rawUsers.find((user) => user.id === s.user_id);
+      return { ...s, roles: u?.roles || s.roles || [] };
+    });
+  }, [rawSupervisors, rawUsers]);
 
-      const supsObj = supervisorsRes.data as Record<string, unknown>;
-      const rawSupervisors = (Array.isArray(supsObj?.data) ? supsObj.data : Array.isArray(supervisorsRes.data) ? supervisorsRes.data : []) as Record<string, unknown>[];
-
-      const mappedSupervisors = rawSupervisors.map((s: Record<string, unknown>) => {
-        const u = rawUsers.find((user: Record<string, unknown>) => user.id === s.user_id);
-        return { ...s, roles: u?.roles || s.roles || [] };
-      });
-      setAllSupervisors(mappedSupervisors);
-    } catch (err) {
-      console.error("Gagal memuat metadata:", err);
-    } finally {
-      setIsLoadingMetadata(false);
-    }
-  };
-
-  useEffect(() => {
-    if (!authLoading) fetchMetadata();
-  }, [authLoading]);
+  const isLoadingMetadata = isLoadingPeriods || isLoadingSups || isLoadingUsers;
 
   const ineligibleSupervisors = allSupervisors.filter((s: Record<string, unknown>) => {
     const roles = (s.roles as string[]) || [];
@@ -260,7 +244,6 @@ export default function CreatePlacementPage() {
       setIsAssignRoleModalOpen(false);
       setSelectedUserToAssign("");
 
-      fetchMetadata();
     } catch (err: unknown) {
       console.error(err);
       toast.error(getErrorMessage(err));

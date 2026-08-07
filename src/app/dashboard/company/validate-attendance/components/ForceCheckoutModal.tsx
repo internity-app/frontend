@@ -74,7 +74,7 @@ export default function ForceCheckoutModal({
         <form noValidate onSubmit={handleSubmit(onSubmit)}>
           <div className="p-6 space-y-4">
             <div className="bg-red-50/50 border border-red-200 rounded-lg p-3 text-red-800 text-sm">
-              Siswa <strong>{selectedAttendance.internshipPlacement?.student?.user?.full_name}</strong> terdeteksi belum melakukan absen keluar kemarin.
+              Siswa <strong>{selectedAttendance.student?.user?.full_name || selectedAttendance.student?.full_name || selectedAttendance.internship_placement?.student?.user?.full_name || "Siswa"}</strong> terdeteksi belum melakukan absen keluar kemarin.
             </div>
 
             <div className="space-y-1.5">

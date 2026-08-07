@@ -3,7 +3,7 @@ import { User, Role, RoleAdmin, PaginatedMeta } from "@/types";
 
 export const userService = {
   // System Users (admin-side)
-  getUsers: async (params?: Record<string, any>) => {
+  getUsers: async (params?: Record<string, unknown>) => {
     return await api.get<{ data: User[]; meta?: PaginatedMeta }>("/v1/system/users", { params });
   },
 
@@ -11,11 +11,11 @@ export const userService = {
     return await api.get<{ data: User }>(`/v1/system/users/${id}`);
   },
 
-  createUser: async (data: Record<string, any>) => {
+  createUser: async (data: Record<string, unknown>) => {
     return await api.post("/v1/system/users", data);
   },
 
-  updateUser: async (id: number | string, data: Record<string, any>) => {
+  updateUser: async (id: number | string, data: Record<string, unknown>) => {
     return await api.put(`/v1/system/users/${id}`, data);
   },
 
@@ -33,7 +33,7 @@ export const userService = {
   },
 
   // RBAC Roles & Permissions
-  getRoles: async (params?: Record<string, any>) => {
+  getRoles: async (params?: Record<string, unknown>) => {
     return await api.get<{ data: Role[]; meta?: PaginatedMeta }>("/v1/system/roles", { params });
   },
 
@@ -45,11 +45,11 @@ export const userService = {
     return await api.get("/v1/system/assignable-roles");
   },
 
-  createRole: async (data: Record<string, any>) => {
+  createRole: async (data: Record<string, unknown>) => {
     return await api.post("/v1/system/roles", data);
   },
 
-  updateRole: async (id: number | string, data: Record<string, any>) => {
+  updateRole: async (id: number | string, data: Record<string, unknown>) => {
     return await api.post(`/v1/system/roles/${id}/permissions`, data);
   },
 
@@ -58,7 +58,7 @@ export const userService = {
   },
 
   getPermissions: async () => {
-    return await api.get<{ data: any[] }>("/v1/system/permissions");
+    return await api.get<{ data: unknown[] }>("/v1/system/permissions");
   },
 
   getRolePermissions: async (id: number | string) => {

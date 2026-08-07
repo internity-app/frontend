@@ -1,36 +1,35 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useDebounce } from "@/hooks/useDebounce";
-import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Badge from "@/components/ui/Badge";
-import { toast } from "@/lib/toast";
 import { ValidateJournalTableComponent } from "./_components/ValidateJournalTableComponent";
 import { JournalVerifyModal } from "./_components/JournalVerifyModal";
-import { journalService } from "@/services";
-import { PaginatedMeta, DailyReport } from "@/types";
+import { DailyReport } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState } from "@/hooks";
 import SearchInput from "@/components/ui/SearchInput";
 import { TablePagination } from "@/components/ui/Table";
-import { ClipboardCheck, RefreshCw } from "lucide-react";
+import { ClipboardCheck } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Modal from "@/components/ui/Modal";
-import { getErrorMessage } from "@/lib/utils";
+import { useValidateJournalQuery } from "@/hooks/queries/useValidateJournalQueries";
+import { useValidateDailyReportMutation } from "@/hooks/mutations/useValidateJournalMutations";
 
 export default function ValidateJournalPage() {
-  const { hasRole, hasPermission, isLoading: authLoading } = useAuth();
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
 
   // Filters State using custom usePagination hook
   const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().split("T")[0]);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const debouncedSearch = useDebounce(searchQuery, 400);
-  const { currentPage, perPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination();
+
+  const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
   // States using custom useModalState hook
   const { isOpen: isDetailModalOpen, setIsOpen: setIsDetailModalOpen, selectedData: selectedJournal, setSelectedData: setSelectedJournal } = useModalState<DailyReport>();
@@ -44,52 +43,36 @@ export default function ValidateJournalPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  // Roles & Permissions check
+  // Permissions check
   const canRead = hasPermission("validate-daily-reports:read");
   const canValidate = hasPermission("validate-daily-reports:update");
 
-  // ==========================================
-  //  MANUAL FETCHING STATE
-  // ==========================================
-  const [reportData, setReportData] = useState<{ data: DailyReport[], meta: PaginatedMeta }>({
-    data: [],
-    meta: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE, from: 0, to: 0 }
-  });
-  const [isReportLoading, setIsReportLoading] = useState(true);
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch, selectedDate, setPage]);
 
-  const fetchDailyReports = async () => {
-    if (authLoading) return;
-    try {
-      setIsReportLoading(true);
-      const params: Record<string, unknown> = {
-        start_date: selectedDate,
-        end_date: selectedDate,
-        page: currentPage,
-        per_page: DEFAULT_PAGE_SIZE
-      };
+  const queryParams = useMemo(() => {
+    const p: Record<string, unknown> = {
+      page,
+      per_page: perPage,
+      start_date: selectedDate,
+      end_date: selectedDate,
+    };
+    if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
+    return p;
+  }, [page, perPage, selectedDate, debouncedSearch]);
 
-      if (debouncedSearch.trim()) {
-        params.search = debouncedSearch.trim();
-      }
+  // TanStack Query & Mutations
+  const { data: queryResult, isLoading: isReportLoading } = useValidateJournalQuery(queryParams, canRead);
+  const validateDailyReportMutation = useValidateDailyReportMutation();
 
-      const res = await journalService.getJournalValidationList(params);
-      const fetchedData = res.data?.data || [];
-      const meta = res.data?.meta || { current_page: currentPage, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
-      setReportData({ data: fetchedData, meta });
-      setPaginationMeta(meta);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setIsReportLoading(false);
-    }
-  };
+  const journals: DailyReport[] = queryResult?.data || [];
 
   useEffect(() => {
-    fetchDailyReports();
-  }, [selectedDate, debouncedSearch, currentPage, authLoading]);
-
-  const journals = reportData.data;
-  const pagination = reportData.meta;
+    if (queryResult?.meta) {
+      setPaginationMeta(queryResult.meta);
+    }
+  }, [queryResult, setPaginationMeta]);
 
   const handleOpenVerify = (journal: DailyReport) => {
     setSelectedJournal(journal);
@@ -103,213 +86,150 @@ export default function ValidateJournalPage() {
     setIsDetailModalOpen(true);
   };
 
-  const [isSubmitPending, setIsSubmitPending] = useState(false);
-  const isSubmitPendingRef = useRef(false);
-
   const handleVerifySubmit = async (data: { report_status: string; feedback?: string }) => {
-    if (isSubmitPendingRef.current || !selectedJournal) return;
-    isSubmitPendingRef.current = true;
-    setIsSubmitPending(true);
-
+    if (!selectedJournal) return;
     try {
-      await journalService.validateDailyReport(selectedJournal.id, {
-        report_status: data.report_status,
-        feedback: data.feedback?.trim() || undefined
+      await validateDailyReportMutation.mutateAsync({
+        id: selectedJournal.id,
+        data: {
+          report_status: data.report_status,
+          feedback: data.feedback?.trim() || undefined,
+        },
       });
 
-      toast.success("Status jurnal harian berhasil diperbarui.");
       setIsVerifyModalOpen(false);
       setSelectedJournal(null);
-      fetchDailyReports();
     } catch (err: unknown) {
       console.error(err);
-      toast.error(getErrorMessage(err));
-    } finally {
-      isSubmitPendingRef.current = false;
-      setIsSubmitPending(false);
     }
   };
 
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "Approved":
-        return (
-        <Badge variant="success">Disetujui</Badge>
-        );
+        return <Badge variant="success">Disetujui</Badge>;
       case "Revision":
-        return (
-        <Badge variant="warning">Butuh Revisi</Badge>
-        );
+        return <Badge variant="warning">Butuh Revisi</Badge>;
       case "Rejected":
-        return (
-        <Badge variant="danger">Ditolak</Badge>
-        );
+        return <Badge variant="danger">Ditolak</Badge>;
       case "Submitted":
-        return (
-        <Badge variant="neutral">Menunggu Validasi</Badge>
-        );
+        return <Badge variant="neutral">Menunggu Validasi</Badge>;
       default:
-        return (
-        <Badge variant="neutral">{status}</Badge>
-        );
+        return <Badge variant="neutral">{status}</Badge>;
     }
   };
 
   return (
-    <PermissionGate canAccess={canRead}>
-    <div className="space-y-6 w-full animate-in fade-in duration-200">
-      <PageHeader
-        title="Validasi Jurnal Harian Siswa"
-        subtitle="Tinjau laporan aktivitas siswa, minta revisi jika kurang sesuai, dan berikan persetujuan berparaf digital."
-        icon={ClipboardCheck}
-      />
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard">
+      <div className="space-y-6 animate-in fade-in duration-200">
+        <PageHeader
+          title="Validasi Jurnal Harian Siswa"
+          subtitle="Tinjau laporan aktivitas siswa, minta revisi jika kurang sesuai, dan berikan persetujuan berparaf digital."
+          icon={ClipboardCheck}
+        />
 
-      {/* Filter panel */}
-      <div className="flex flex-col md:flex-row gap-4 bg-white border border-zinc-200 p-4 rounded-lg shadow-sm">
-        <div className="w-full md:w-48">
-          <Input
-            type="date"
-            label="Tanggal Jurnal"
-            id="date_picker"
-            value={selectedDate}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-              setSelectedDate(e.target.value);
-              setCurrentPage(1);
-            }}
-          />
-        </div>
-
-        <div className="flex-1 space-y-1.5">
-          <label htmlFor="search_input" className="text-sm font-semibold text-zinc-700 block">Cari Siswa</label>
-          <SearchInput
-            placeholder="Ketik nama siswa..."
-            value={searchQuery}
-            onChange={setSearchQuery}
-          />
-        </div>
-      </div>
-
-      {/* Journal Table */}
-      <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
-        {isReportLoading && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-sm transition-all">
-            <RefreshCw size={24} className="text-zinc-500 animate-spin" />
+        {/* Filter panel */}
+        <div className="flex flex-col md:flex-row gap-4 bg-white border border-border p-4 rounded-lg shadow-sm">
+          <div className="w-full md:w-48">
+            <Input
+              type="date"
+              label="Tanggal Jurnal"
+              id="date_picker"
+              value={selectedDate}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                setSelectedDate(e.target.value);
+              }}
+            />
           </div>
-        )}
 
-        <div className={`overflow-x-auto transition duration-250 ${isReportLoading ? "blur-[1.5px]" : ""}`}>
+          <div className="flex-1 space-y-1.5">
+            <label htmlFor="search_input" className="text-sm font-semibold text-zinc-700 block">Cari Siswa</label>
+            <SearchInput
+              placeholder="Ketik nama siswa..."
+              value={searchQuery}
+              onChange={setSearchQuery}
+            />
+          </div>
+        </div>
+
+        {/* Journal Table */}
+        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <ValidateJournalTableComponent
             journals={journals}
             isLoading={isReportLoading}
             canValidate={canValidate}
-            currentPage={currentPage}
+            currentPage={page}
             perPage={perPage}
             selectedDate={selectedDate}
             onVerify={handleOpenVerify}
             onDetail={handleOpenDetail}
           />
+
+          <TablePagination
+            current_page={page}
+            last_page={lastPage}
+            total={total}
+            per_page={perPage}
+            dataCount={journals.length}
+            onPageChange={setPage}
+            onPerPageChange={setPerPage}
+            isLoading={isReportLoading}
+          />
         </div>
 
-        <TablePagination
-          current_page={pagination.current_page}
-          last_page={pagination.last_page}
-          total={pagination.total}
-          per_page={pagination.per_page}
-          dataCount={journals.length}
-          onPageChange={setCurrentPage}
-          onPerPageChange={setPerPage}
-          isLoading={isReportLoading}
-        />
+        {isDetailModalOpen && selectedJournal && (
+          <Modal
+            isOpen={isDetailModalOpen}
+            onClose={() => setIsDetailModalOpen(false)}
+            title="Detail Jurnal Laporan Harian"
+            size="lg"
+          >
+            <div className="space-y-4">
+              <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-3 grid grid-cols-2 gap-2 text-sm">
+                <div>
+                  <span className="text-zinc-400 font-semibold uppercase block">Siswa</span>
+                  <span className="font-bold text-zinc-950 block">
+                    {selectedJournal.student?.user?.full_name || selectedJournal.student?.full_name || selectedJournal.internship_placement?.student?.user?.full_name || "Siswa"}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-zinc-400 font-semibold uppercase block">Status Jurnal</span>
+                  <span>{getStatusBadge(selectedJournal.report_status || "Submitted")}</span>
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <span className="text-sm font-semibold text-zinc-400 uppercase block">Deskripsi Pekerjaan</span>
+                <p className="text-base text-zinc-800 bg-zinc-50 border border-zinc-200 p-3 rounded-lg leading-relaxed select-all">
+                  {selectedJournal.work_description}
+                </p>
+              </div>
+
+              {selectedJournal.feedback && (
+                <div className="space-y-1">
+                  <span className="text-sm font-semibold text-zinc-400 uppercase block">Catatan Pembimbing / Revisi</span>
+                  <p className="text-sm text-amber-900 bg-amber-50 border border-amber-200 p-3 rounded-lg leading-relaxed">
+                    {selectedJournal.feedback}
+                  </p>
+                </div>
+              )}
+            </div>
+          </Modal>
+        )}
+
+        {/* Verification Modal */}
+        {selectedJournal && (
+          <JournalVerifyModal
+            isOpen={isVerifyModalOpen}
+            onClose={() => setIsVerifyModalOpen(false)}
+            onSubmit={handleVerifySubmit}
+            selectedJournal={selectedJournal}
+            reportStatus={reportStatus}
+            feedback={feedback}
+            isPending={validateDailyReportMutation.isPending}
+          />
+        )}
       </div>
-
-      {isDetailModalOpen && selectedJournal && (
-        <Modal
-          isOpen={isDetailModalOpen}
-          onClose={() => setIsDetailModalOpen(false)}
-          title="Detail Jurnal Laporan Harian"
-          size="lg"
-        >
-          <div className="space-y-4">
-            <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-3 grid grid-cols-2 gap-2 text-sm">
-              <div>
-                <span className="text-zinc-400 font-semibold uppercase block">Siswa</span>
-                <span className="font-bold text-zinc-950">{selectedJournal.internshipPlacement?.student?.user?.full_name}</span>
-              </div>
-              <div>
-                <span className="text-zinc-400 font-semibold uppercase block">Status Jurnal</span>
-                <span>{getStatusBadge(selectedJournal.report_status)}</span>
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <span className="text-sm font-semibold text-zinc-400 uppercase block">Deskripsi Pekerjaan</span>
-              <p className="text-base text-zinc-800 bg-zinc-50 border border-zinc-200 p-3 rounded-lg leading-relaxed select-all">
-                {selectedJournal.work_description}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1">
-                <span className="text-sm font-semibold text-zinc-400 uppercase block">Alat / Tools</span>
-                <p className="text-base text-zinc-800 bg-zinc-50 border border-zinc-200 p-2.5 rounded-lg font-mono">
-                  {selectedJournal.tools || "-"}
-                </p>
-              </div>
-              <div className="space-y-1">
-                <span className="text-sm font-semibold text-zinc-400 uppercase block">Keahlian / Skills</span>
-                <p className="text-base text-zinc-800 bg-zinc-50 border border-zinc-200 p-2.5 rounded-lg">
-                  {selectedJournal.skills || "-"}
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 border-t border-zinc-100 pt-3">
-              <div className="space-y-1">
-                <span className="text-sm font-semibold text-zinc-400 uppercase block">Kendala</span>
-                <p className="text-base text-red-700 bg-red-50/30 border border-red-100 p-2.5 rounded-lg">
-                  {selectedJournal.obstacles || "Tidak ada kendala"}
-                </p>
-              </div>
-              <div className="space-y-1">
-                <span className="text-sm font-semibold text-zinc-400 uppercase block">Solusi</span>
-                <p className="text-base text-emerald-800 bg-emerald-50/30 border border-emerald-100 p-2.5 rounded-lg">
-                  {selectedJournal.solutions || "Tidak ada solusi"}
-                </p>
-              </div>
-            </div>
-
-            {selectedJournal.feedback && (
-              <div className="space-y-1 border-t border-zinc-100 pt-3">
-                <span className="text-sm font-semibold text-zinc-500 uppercase block">Feedback / Catatan Evaluasi PM</span>
-                <p className="text-base text-zinc-800 bg-zinc-100 border border-zinc-200 p-3 rounded-lg leading-relaxed italic">
-                  "{selectedJournal.feedback}"
-                </p>
-              </div>
-            )}
-          </div>
-
-          <div className="pt-4 border-t border-zinc-100 flex justify-end">
-            <Button
-              type="button"
-              variant="solid"
-              onClick={() => setIsDetailModalOpen(false)}
-            >
-              Tutup Detail
-            </Button>
-          </div>
-        </Modal>
-      )}
-
-      <JournalVerifyModal
-        isOpen={isVerifyModalOpen}
-        onClose={() => setIsVerifyModalOpen(false)}
-        onSubmit={handleVerifySubmit}
-        selectedJournal={selectedJournal}
-        reportStatus={reportStatus}
-        feedback={feedback}
-        isPending={isSubmitPending}
-      />
-    </div>
     </PermissionGate>
   );
 }

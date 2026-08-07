@@ -3,9 +3,9 @@
 import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { ClipboardList, RefreshCw, Info, Download, Loader2 } from "lucide-react";
+import { ClipboardList, Download, Loader2 } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
-import { Major, ClassModel, Company, PaginatedMeta } from "@/types";
+import { ClassModel } from "@/types";
 import { useDebounce } from "@/hooks/useDebounce";
 import { usePagination } from "@/hooks";
 
@@ -17,11 +17,14 @@ import SearchInput from "@/components/ui/SearchInput";
 import Badge from "@/components/ui/Badge";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { attendanceService, academicService, companyService } from "@/services";
+import { attendanceService } from "@/services";
 import { handleAsyncExport } from "@/lib/export";
+import { useAttendanceReportQuery } from "@/hooks/queries/useReportQueries";
+import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
 
 export default function AttendanceReportPage() {
-  const { hasPermission, isLoading: authLoading } = useAuth();
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
 
   // Filter States
@@ -31,11 +34,11 @@ export default function AttendanceReportPage() {
   const [selectedClassId, setSelectedClassId] = useState("");
   const [selectedCompanyId, setSelectedCompanyId] = useState("");
   const [search, setSearch] = useState("");
-  const debouncedSearch = useDebounce(search, 300);
-  
+  const debouncedSearch = useDebounce(search, 400);
+
   // Pagination State using custom usePagination hook
-  const { currentPage: page, perPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination();
-  
+  const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
+
   const canRead = hasPermission("rekap-attendances:read");
   const canExport = hasPermission("rekap-attendances:export");
 
@@ -44,79 +47,47 @@ export default function AttendanceReportPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [allMajors, setAllMajors] = useState<Major[]>([]);
-  const [allClasses, setAllClasses] = useState<ClassModel[]>([]);
-  const [allCompanies, setAllCompanies] = useState<Company[]>([]);
-
-  const [reportResult, setReportResult] = useState<{ data: Record<string, unknown>[]; meta: PaginatedMeta }>({ 
-    data: [], 
-    meta: { current_page: 1, last_page: 1, total: 0, per_page: DEFAULT_PAGE_SIZE, from: 0, to: 0 } 
-  });
-  const [isReportLoading, setIsReportLoading] = useState(true);
-  const [isExporting, setIsExporting] = useState(false);
-
-  // 1. Fetch static dropdown dependencies
   useEffect(() => {
-    if (authLoading) return;
-    let isMounted = true;
+    setPage(1);
+  }, [startDate, endDate, selectedClassId, selectedMajorId, selectedCompanyId, debouncedSearch, setPage]);
 
-    const fetchDependencies = async () => {
-      try {
-        const [majorsRes, classesRes, companiesRes] = await Promise.all([
-          academicService.getMajors({ per_page: DEFAULT_PAGE_SIZE }).catch(() => ({ data: { data: [] } })),
-          academicService.getClasses({ per_page: DEFAULT_PAGE_SIZE }).catch(() => ({ data: { data: [] } })),
-          companyService.getCompanies({ per_page: DEFAULT_PAGE_SIZE }).catch(() => ({ data: { data: [] } }))
-        ]);
+  // TanStack Queries for Dropdowns
+  const { data: majorsData } = useMajorsQuery({ per_page: 100 });
+  const { data: classesData } = useClassesQuery({ per_page: 100 });
+  const { data: companiesData } = useCompaniesQuery({ per_page: 100 });
 
-        if (isMounted) {
-          setAllMajors(majorsRes.data?.data || []);
-          setAllClasses(classesRes.data?.data || []);
-          setAllCompanies(companiesRes.data?.data || []);
-        }
-      } catch (err) {
-        console.error("Gagal memuat dependen filter:", err);
-      }
-    };
+  const allMajors = majorsData?.data || [];
+  const allClasses = classesData?.data || [];
+  const allCompanies = companiesData?.data || [];
 
-    fetchDependencies();
-    return () => { isMounted = false; };
-  }, [authLoading]);
+  const [isExporting, setIsExporting] = useState(false);
 
   const filteredClassesList = useMemo(() => {
     if (!selectedMajorId) return allClasses;
     return allClasses.filter((c: ClassModel) => String(c.major?.id) === selectedMajorId);
   }, [allClasses, selectedMajorId]);
 
-  const fetchAttendanceReport = async () => {
-    if (authLoading || !canRead) return;
-    try {
-      setIsReportLoading(true);
-      const params: Record<string, unknown> = {
-        page,
-        per_page: perPage
-      };
-      if (startDate) params.start_date = startDate;
-      if (endDate) params.end_date = endDate;
-      if (selectedClassId) params.class_id = selectedClassId;
-      if (selectedMajorId) params.major_id = selectedMajorId;
-      if (selectedCompanyId) params.company_id = selectedCompanyId;
-      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
+  const queryParams = useMemo(() => {
+    const p: Record<string, unknown> = { page, per_page: perPage };
+    if (startDate) p.start_date = startDate;
+    if (endDate) p.end_date = endDate;
+    if (selectedClassId) p.class_id = selectedClassId;
+    if (selectedMajorId) p.major_id = selectedMajorId;
+    if (selectedCompanyId) p.company_id = selectedCompanyId;
+    if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
+    return p;
+  }, [page, perPage, startDate, endDate, selectedClassId, selectedMajorId, selectedCompanyId, debouncedSearch]);
 
-      const res = await attendanceService.getAttendanceReport(params);
-      const fetchedData = res.data?.data || [];
-      const meta = res.data?.meta || { current_page: page, last_page: 1, total: fetchedData.length, per_page: perPage, from: 1, to: fetchedData.length };
-      setReportResult({ data: fetchedData, meta });
-      setPaginationMeta(meta);
-    } catch (err: unknown) {
-      console.error("Gagal mengambil laporan kehadiran:", err);
-    } finally {
-      setIsReportLoading(false);
-    }
-  };
+  // TanStack Query for Attendance Report
+  const { data: queryResult, isLoading: isReportLoading } = useAttendanceReportQuery(queryParams, canRead);
+
+  const reports: Record<string, unknown>[] = (queryResult?.data || []) as unknown as Record<string, unknown>[];
 
   useEffect(() => {
-    fetchAttendanceReport();
-  }, [startDate, endDate, selectedClassId, selectedMajorId, selectedCompanyId, debouncedSearch, page, perPage, authLoading, canRead]);
+    if (queryResult?.meta) {
+      setPaginationMeta(queryResult.meta);
+    }
+  }, [queryResult, setPaginationMeta]);
 
   const handleExport = async (format: "excel" | "pdf") => {
     if (isExporting || !canExport) return;
@@ -131,7 +102,7 @@ export default function AttendanceReportPage() {
 
       await handleAsyncExport({
         triggerExport: () => attendanceService.exportAttendanceReport(params),
-        successMessage: `Berkas rekapitulasi kehadiran (${format.toUpperCase()}) berhasil diunduh.`
+        successMessage: `Berkas rekapitulasi kehadiran (${format.toUpperCase()}) berhasil diunduh.`,
       });
     } catch (err: unknown) {
       console.error("Export Gagal:", err);
@@ -140,20 +111,9 @@ export default function AttendanceReportPage() {
     }
   };
 
-  const reports = reportResult.data;
-  const pagination = reportResult.meta;
-
-  if (authLoading) {
-    return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-      </div>
-    );
-  }
-
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
-      <div className="space-y-6 animate-in fade-in duration-200 w-full pb-12">
+      <div className="space-y-6 animate-in fade-in duration-200 w-full">
         <PageHeader
           title="Rekap Kehadiran Siswa PKL"
           subtitle="Ringkasan rekapitulasi data kehadiran, izin, sakit, dan alfa siswa PKL secara terpusat."
@@ -183,7 +143,7 @@ export default function AttendanceReportPage() {
         />
 
         {/* Filter Card */}
-        <div className="bg-white border border-zinc-200 p-5 rounded-lg shadow-xs space-y-4">
+        <div className="bg-white border border-border p-5 rounded-lg shadow-sm space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <SearchInput
               placeholder="Cari NIS / Nama siswa..."
@@ -195,7 +155,7 @@ export default function AttendanceReportPage() {
               value={selectedMajorId}
               onChange={(e) => {
                 setSelectedMajorId(e.target.value);
-                setSelectedClassId(""); // reset class
+                setSelectedClassId("");
               }}
               options={[
                 { value: "", label: "Semua Jurusan" },
@@ -222,7 +182,7 @@ export default function AttendanceReportPage() {
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-zinc-100">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-border">
             <div>
               <label className="block text-xs font-semibold text-zinc-500 mb-1">Tanggal Mulai</label>
               <Input
@@ -244,7 +204,7 @@ export default function AttendanceReportPage() {
             <div className="flex items-end">
               <Button
                 variant="ghost"
-                className="w-full text-zinc-600"
+                className="w-full text-zinc-600 cursor-pointer"
                 onClick={() => {
                   setStartDate("");
                   setEndDate("");
@@ -252,97 +212,75 @@ export default function AttendanceReportPage() {
                   setSelectedClassId("");
                   setSelectedCompanyId("");
                   setSearch("");
-                  setPage(1);
                 }}
               >
-                <RefreshCw className="h-4 w-4 mr-2" />
                 Reset Filter
               </Button>
             </div>
           </div>
         </div>
 
-        {/* Report Table */}
-        <div className="bg-white border border-zinc-200 rounded-lg shadow-xs overflow-hidden">
+        {/* Table & Pagination */}
+        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead className="w-12 text-center">No</TableHead>
-                <TableHead>Siswa</TableHead>
-                <TableHead>Kelas & Jurusan</TableHead>
-                <TableHead>Perusahaan / Industri</TableHead>
-                <TableHead className="text-center">Hadir</TableHead>
-                <TableHead className="text-center">Izin</TableHead>
-                <TableHead className="text-center">Sakit</TableHead>
-                <TableHead className="text-center">Alpha</TableHead>
-                <TableHead className="text-center">Persentase</TableHead>
+                <TableHead>SISWA & NIS</TableHead>
+                <TableHead>KELAS / JURUSAN</TableHead>
+                <TableHead>PERUSAHAAN DUDI</TableHead>
+                <TableHead className="text-center">HADIR</TableHead>
+                <TableHead className="text-center">TERLAMBAT</TableHead>
+                <TableHead className="text-center">IZIN / SAKIT</TableHead>
+                <TableHead className="text-center">ALPA</TableHead>
+                <TableHead className="text-center">PERSENTASE</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isReportLoading ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center py-12">
-                    <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary mb-2" />
-                    <p className="text-sm text-zinc-500">Memuat rekapitulasi kehadiran...</p>
+                  <TableCell colSpan={9} className="text-center py-8 text-zinc-400 text-xs">
+                    Memuat data rekapitulasi presensi...
                   </TableCell>
                 </TableRow>
               ) : reports.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center py-12">
-                    <Info className="h-8 w-8 mx-auto text-zinc-400 mb-2" />
-                    <p className="font-semibold text-zinc-700">Tidak ada data rekapitulasi</p>
-                    <p className="text-xs text-zinc-500">Coba ubah kriteria pencarian atau filter tanggal Anda.</p>
+                  <TableCell colSpan={9} className="text-center py-8 text-zinc-400 text-xs">
+                    Belum ada data rekapitulasi kehadiran.
                   </TableCell>
                 </TableRow>
               ) : (
-                reports.map((row: Record<string, unknown>, idx: number) => {
-                  const student = row.student as Record<string, unknown> | undefined;
-                  const company = row.company as Record<string, unknown> | undefined;
-                  const major = row.major as Record<string, unknown> | undefined;
-                  const studentClass = row.class as Record<string, unknown> | undefined;
+                reports.map((row, idx) => {
+                  const student = row.student as { full_name?: string; student_number?: string; class?: { name?: string } } | undefined;
+                  const company = row.company as { name?: string } | undefined;
+                  const studentName = student?.full_name || "Siswa PKL";
+                  const studentNis = student?.student_number || "-";
+                  const className = student?.class?.name || "-";
+                  const companyName = company?.name || "-";
 
-                  const presentCount = Number(row.hadir || row.present_count || 0);
-                  const permitCount = Number(row.izin || row.permit_count || 0);
-                  const sickCount = Number(row.sakit || row.sick_count || 0);
-                  const alphaCount = Number(row.alfa || row.alpha_count || 0);
-
-                  const totalDays = presentCount + permitCount + sickCount + alphaCount;
-                  const percentage = totalDays > 0 ? Math.round((presentCount / totalDays) * 100) : 0;
+                  const present = Number(row.present_count ?? 0);
+                  const late = Number(row.late_count ?? 0);
+                  const leave = Number(row.leave_count ?? 0);
+                  const absent = Number(row.absent_count ?? 0);
+                  const percentage = Number(row.attendance_percentage ?? 0).toFixed(1);
 
                   return (
-                    <TableRow key={String(row.id || idx)}>
-                      <TableCell className="text-center font-medium text-zinc-500">
-                        {(page - 1) * perPage + idx + 1}
-                      </TableCell>
-                      <TableCell>
+                    <TableRow key={(row.id as number) || idx}>
+                      <TableCell className="text-center font-mono text-xs">{idx + 1 + (page - 1) * perPage}</TableCell>
+                      <TableCell className="font-bold text-zinc-900">
                         <div>
-                          <p className="font-medium text-zinc-900">{String(student?.full_name || row.student_name || "Siswa")}</p>
-                          <p className="text-xs text-zinc-500">NIS: {String(student?.student_number || row.nis || "-")}</p>
+                          <span>{studentName}</span>
+                          <span className="block text-xs font-mono font-normal text-zinc-500">NIS: {studentNis}</span>
                         </div>
                       </TableCell>
-                      <TableCell>
-                        <div>
-                          <p className="text-sm text-zinc-800 font-medium">{String(studentClass?.name || row.class_name || "-")}</p>
-                          <p className="text-xs text-zinc-500">{String(major?.name || row.major_name || "-")}</p>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <p className="text-sm text-zinc-800">{String(company?.name || row.company_name || "-")}</p>
-                      </TableCell>
-                      <TableCell className="text-center font-semibold text-emerald-600">
-                        {presentCount}
-                      </TableCell>
-                      <TableCell className="text-center font-semibold text-blue-600">
-                        {permitCount}
-                      </TableCell>
-                      <TableCell className="text-center font-semibold text-amber-600">
-                        {sickCount}
-                      </TableCell>
-                      <TableCell className="text-center font-semibold text-red-600">
-                        {alphaCount}
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <Badge variant={percentage >= 80 ? "success" : percentage >= 60 ? "warning" : "danger"}>
+                      <TableCell className="text-xs text-zinc-700">{className}</TableCell>
+                      <TableCell className="text-xs text-zinc-700">{companyName}</TableCell>
+                      <TableCell className="text-center font-bold text-emerald-700 text-xs">{present}</TableCell>
+                      <TableCell className="text-center font-bold text-amber-700 text-xs">{late}</TableCell>
+                      <TableCell className="text-center font-bold text-blue-700 text-xs">{leave}</TableCell>
+                      <TableCell className="text-center font-bold text-red-700 text-xs">{absent}</TableCell>
+                      <TableCell className="text-center text-xs">
+                        <Badge variant={Number(percentage) >= 80 ? "success" : "warning"}>
                           {percentage}%
                         </Badge>
                       </TableCell>
@@ -353,18 +291,16 @@ export default function AttendanceReportPage() {
             </TableBody>
           </Table>
 
-          {/* Table Pagination */}
-          {reports.length > 0 && (
-            <TablePagination
-              current_page={page}
-              last_page={pagination.last_page || 1}
-              per_page={perPage}
-              total={pagination.total || reports.length}
-              dataCount={reports.length}
-              onPageChange={setPage}
-              onPerPageChange={setPerPage}
-            />
-          )}
+          <TablePagination
+            current_page={page}
+            last_page={lastPage}
+            total={total}
+            per_page={perPage}
+            dataCount={reports.length}
+            onPageChange={setPage}
+            onPerPageChange={setPerPage}
+            isLoading={isReportLoading}
+          />
         </div>
       </div>
     </PermissionGate>

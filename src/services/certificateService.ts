@@ -3,7 +3,7 @@ import { Certificate, PaginatedMeta } from "@/types";
 
 export const certificateService = {
   // Company Certificates
-  getCompanyCertificates: async (params?: Record<string, any>) => {
+  getCompanyCertificates: async (params?: Record<string, unknown>) => {
     return await api.get<{ data: Certificate[]; meta?: PaginatedMeta }>("/v1/company/certificates", { params });
   },
 

@@ -116,3 +116,19 @@ export function usePermissionsQuery() {
     },
   });
 }
+
+export function useAssignableRolesQuery(enabled = true) {
+  return useQuery({
+    queryKey: ["roles", "assignable"],
+    queryFn: async () => {
+      const res = await userService.getAssignableRoles();
+      const raw = res.data;
+      if (Array.isArray(raw)) return raw;
+      if (raw && typeof raw === "object" && Array.isArray((raw as Record<string, unknown>).data)) {
+        return (raw as Record<string, unknown>).data;
+      }
+      return [];
+    },
+    enabled,
+  });
+}

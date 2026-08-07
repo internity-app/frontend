@@ -1,4 +1,5 @@
 import { Major } from "./school";
+import { InternshipPlacement } from "./placement";
 
 export interface AssessmentTemplateItem {
   id: number;
@@ -45,6 +46,8 @@ export interface CompanyAssessmentScore {
   company_assessment_id: number;
   company_assessment_template_item_id: number;
   score: number;
+  template_item?: { aspect?: string; component_name?: string; name?: string; weight?: number };
+  company_assessment_template_item?: { aspect?: string; component_name?: string; name?: string; weight?: number };
   [key: string]: unknown;
 }
 
@@ -53,6 +56,12 @@ export interface CompanyAssessment {
   internship_placement_id: number;
   company_assessment_template_id: number;
   total_score: number;
+  student_name?: string;
+  student_number?: string;
+  template_name?: string;
+  internship_placement?: InternshipPlacement;
+  company_assessment_template?: AssessmentTemplate;
+  student?: { full_name?: string; student_number?: string };
   scores?: CompanyAssessmentScore[];
   created_at?: string;
   [key: string]: unknown;

@@ -128,3 +128,20 @@ export function useInternshipPeriodDetailQuery(id: number | string | null) {
     enabled: Boolean(id),
   });
 }
+
+export function useSupervisorsQuery(params?: Record<string, unknown>, enabled = true) {
+  return useQuery({
+    queryKey: ["supervisors", params],
+    queryFn: async () => {
+      const res = await academicService.getSupervisors(params);
+      const raw = res.data;
+      if (Array.isArray(raw)) return { data: raw };
+      if (raw && typeof raw === "object") {
+        const rec = raw as Record<string, unknown>;
+        if (Array.isArray(rec.data)) return { data: rec.data };
+      }
+      return { data: [] };
+    },
+    enabled,
+  });
+}

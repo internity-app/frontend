@@ -66,7 +66,7 @@ export default function AttendanceVerifyModal({
           <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-3 space-y-1">
             <div className="text-sm font-semibold text-zinc-500 uppercase tracking-wide">Nama Siswa</div>
             <div className="text-base font-bold text-zinc-900">
-              {selectedAttendance.internshipPlacement?.student?.user?.full_name}
+              {selectedAttendance.student?.user?.full_name || selectedAttendance.student?.full_name || selectedAttendance.internship_placement?.student?.user?.full_name || "Siswa"}
             </div>
             <div className="text-sm font-mono text-zinc-500">
               Lokasi Presensi: {selectedAttendance.attendance_location}

@@ -1,7 +1,6 @@
 "use client";
 
-import React from "react";
-import { Certificate, InternshipPlacement } from "@/types";
+import { Certificate } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -49,16 +48,13 @@ export function CompanyCertificatesTableComponent({
           </TableRow>
         ) : (
           certificates.map((cert) => {
-            const placement = cert.internship_placement as unknown as InternshipPlacement | undefined;
-            const certRecord = cert as unknown as Record<string, unknown>;
-            const placementDetail = certRecord.placement_detail as InternshipPlacement | undefined;
-
-            const student = placement?.student || placementDetail?.student || (certRecord.student as Record<string, string>);
-            const studentName = student?.full_name || certRecord.student_name || "Siswa PKL";
+            const placement = cert.internship_placement || cert.placement_detail;
+            const student = placement?.student || cert.student;
+            const studentName = student?.full_name || cert.student_name || "Siswa PKL";
             const studentNis = student?.student_number || "-";
-            const studentClass = student?.class as unknown as { name?: string; major?: { name?: string } } | undefined;
+            const studentClass = student?.class;
             const majorName = studentClass?.major?.name || studentClass?.name || "-";
-            const fileUrl = cert.pdf_path || (cert.file as unknown as { url?: string })?.url;
+            const fileUrl = cert.pdf_path || (typeof cert.file === "object" && cert.file ? cert.file.url : undefined);
 
             return (
               <TableRow key={cert.id}>

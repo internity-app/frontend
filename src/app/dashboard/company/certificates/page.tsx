@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyCertificateSchema, CompanyCertificateInput } from "@/schemas";
-import { placementService, certificateService } from "@/services";
+import { placementService } from "@/services";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SearchInput from "@/components/ui/SearchInput";
@@ -20,13 +20,17 @@ import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { Award, Plus, FileText, Upload, CheckCircle2, Building2, Trash2 } from "lucide-react";
-import { Certificate, InternshipPlacement, PaginatedMeta } from "@/types";
+import { Certificate, InternshipPlacement } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
-import { getErrorMessage } from "@/lib/utils";
 import { toast } from "@/lib/toast";
 
 import { CompanyCertificatesTableComponent } from "./_components/CompanyCertificatesTableComponent";
+import { useCompanyCertificatesQuery } from "@/hooks/queries/useCompanyCertificateQueries";
+import {
+  useCreateCompanyCertificateMutation,
+  useDeleteCompanyCertificateMutation,
+} from "@/hooks/mutations/useCompanyCertificateMutations";
 
 export default function CompanyCertificatesPage() {
   const { hasPermission } = useAuth();
@@ -42,34 +46,24 @@ export default function CompanyCertificatesPage() {
   const canDelete = hasPermission("industry-certificates:delete");
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
-  const deleteTargetRef = useRef<number | null>(null);
+  const [certToDelete, setCertToDelete] = useState<Certificate | null>(null);
 
   // Search & Pagination Hook
+  const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [search, setSearch] = useState("");
-  const debouncedSearch = useDebounce(search, 300);
-  const { currentPage, perPage, setPerPage, setPaginationMeta, goToPage } = usePagination();
+  const debouncedSearch = useDebounce(search, 400);
+
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch, setPage]);
 
   // Modal & Upload States
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [placementId, setPlacementId] = useState("");
   const [placementLabel, setPlacementLabel] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
 
   const [selectedCert, setSelectedCert] = useState<Certificate | null>(null);
-
-  // States
-  const [certsList, setCertsList] = useState<Certificate[]>([]);
-  const [paginationMeta, setPaginationMetaState] = useState<PaginatedMeta>({
-    current_page: 1,
-    last_page: 1,
-    total: 0,
-    per_page: DEFAULT_PAGE_SIZE,
-    from: 0,
-    to: 0,
-  });
-  const [isLoadingCerts, setIsLoadingCerts] = useState(true);
-
   const [placementsList, setPlacementsList] = useState<InternshipPlacement[]>([]);
 
   const {
@@ -87,6 +81,26 @@ export default function CompanyCertificatesPage() {
     },
   });
 
+  // Query parameters
+  const queryParams = useMemo(() => {
+    const p: Record<string, unknown> = { page, per_page: perPage };
+    if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
+    return p;
+  }, [page, perPage, debouncedSearch]);
+
+  // TanStack Queries & Mutations
+  const { data: certsQueryResult, isLoading: isLoadingCerts } = useCompanyCertificatesQuery(queryParams, canRead);
+  const createCertificateMutation = useCreateCompanyCertificateMutation();
+  const deleteCertificateMutation = useDeleteCompanyCertificateMutation();
+
+  const certsList: Certificate[] = certsQueryResult?.data || [];
+
+  useEffect(() => {
+    if (certsQueryResult?.meta) {
+      setPaginationMeta(certsQueryResult.meta);
+    }
+  }, [certsQueryResult, setPaginationMeta]);
+
   // Fetch Placements Options (Siswa Magang Aktif)
   const fetchPlacementOptions = useCallback(async (query: string) => {
     const res = await placementService.getPlacements({ status: "Active", search: query, per_page: 10 });
@@ -96,43 +110,6 @@ export default function CompanyCertificatesPage() {
       label: `${p.student?.full_name ?? "Siswa"} (NIS: ${p.student?.student_number ?? "-"}) — ${p.company?.name ?? "Perusahaan"}`,
     }));
   }, []);
-
-  // Fetch Company Certificates List (GET /v1/company/certificates)
-  const fetchCertificates = useCallback(async () => {
-    if (!canRead) return;
-    try {
-      setIsLoadingCerts(true);
-      const params: Record<string, unknown> = {
-        page: currentPage,
-        per_page: perPage,
-      };
-      if (debouncedSearch.trim()) {
-        params.search = debouncedSearch.trim();
-      }
-      const res = await certificateService.getCompanyCertificates(params);
-      const fetchedData = (res.data?.data || []) as unknown as Certificate[];
-      const meta = res.data?.meta || {
-        current_page: currentPage,
-        last_page: 1,
-        total: fetchedData.length,
-        per_page: perPage,
-        from: 1,
-        to: fetchedData.length,
-      };
-      setCertsList(fetchedData);
-      setPaginationMetaState(meta);
-      setPaginationMeta(meta);
-    } catch (err) {
-      console.error(err);
-      toast.error(getErrorMessage(err));
-    } finally {
-      setIsLoadingCerts(false);
-    }
-  }, [canRead, currentPage, perPage, debouncedSearch, setPaginationMeta]);
-
-  useEffect(() => {
-    fetchCertificates();
-  }, [fetchCertificates]);
 
   const fetchPlacements = useCallback(async () => {
     try {
@@ -155,52 +132,47 @@ export default function CompanyCertificatesPage() {
     }
 
     try {
-      setIsUploading(true);
       const formData = new FormData();
       formData.append("internship_placement_id", data.internship_placement_id || placementId);
       if (data.certificate_number) formData.append("certificate_number", data.certificate_number);
       if (data.issue_date) formData.append("issue_date", data.issue_date);
       formData.append("file", selectedFile);
 
-      await certificateService.createCompanyCertificate(formData);
-      toast.success("Sertifikat perusahaan berhasil diunggah.");
+      await createCertificateMutation.mutateAsync(formData);
       setIsUploadModalOpen(false);
       setPlacementId("");
       setPlacementLabel("");
       setSelectedFile(null);
       reset();
-      fetchCertificates();
     } catch (err: unknown) {
-      toast.error(getErrorMessage(err));
-    } finally {
-      setIsUploading(false);
+      console.error(err);
     }
   };
 
   // Handle Certificate Deletion
-  const handleDeleteClick = (id: number) => {
-    deleteTargetRef.current = id;
+  const handleDeleteClick = (cert: Certificate | number) => {
+    const targetCert = typeof cert === "number" ? certsList.find((c) => c.id === cert) || null : cert;
+    setCertToDelete(targetCert);
     showAlert({
       title: "Konfirmasi Hapus Sertifikat",
       message: "Apakah Anda yakin ingin menghapus sertifikat perusahaan ini? Tindakan ini tidak dapat dibatalkan.",
       variant: "danger",
+      confirmText: "Hapus Sertifikat",
       showCancel: true,
-      onConfirm: async () => {
-        const targetId = deleteTargetRef.current;
-        if (!targetId) return;
-        try {
-          await certificateService.deleteCompanyCertificate(targetId);
-          toast.success("Sertifikat berhasil dihapus.");
-          if (selectedCert?.id === targetId) setSelectedCert(null);
-          fetchCertificates();
-        } catch (err: unknown) {
-          toast.error(getErrorMessage(err));
-        } finally {
-          deleteTargetRef.current = null;
-          closeAlert();
-        }
-      },
     });
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!certToDelete) return;
+    try {
+      await deleteCertificateMutation.mutateAsync(certToDelete.id);
+      if (selectedCert?.id === certToDelete.id) setSelectedCert(null);
+    } catch (err: unknown) {
+      console.error("Failed to delete certificate:", err);
+    } finally {
+      closeAlert();
+      setCertToDelete(null);
+    }
   };
 
   // Compute metrics
@@ -210,16 +182,19 @@ export default function CompanyCertificatesPage() {
   );
 
   return (
-    <PermissionGate canAccess={canRead}>
-      <div className="space-y-6 w-full animate-in fade-in duration-200">
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard">
+      <div className="space-y-6 animate-in fade-in duration-200">
         <AlertModal
           isOpen={alertConfig.isOpen}
-          onClose={closeAlert}
-          onConfirm={alertConfig.onConfirm}
           title={alertConfig.title}
           message={alertConfig.message}
-          type={alertConfig.variant === "danger" ? "error" : "info"}
+          type="error"
           showCancel={alertConfig.showCancel}
+          confirmText={alertConfig.confirmText}
+          cancelText={alertConfig.cancelText}
+          onConfirm={handleDeleteConfirm}
+          onClose={closeAlert}
+          isLoading={deleteCertificateMutation.isPending}
         />
 
         {/* Header Halaman */}
@@ -244,7 +219,7 @@ export default function CompanyCertificatesPage() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <StatCard
             title="Total Sertifikat Diterbitkan"
-            value={paginationMeta.total}
+            value={total}
             icon={Award}
           />
           <StatCard
@@ -260,7 +235,7 @@ export default function CompanyCertificatesPage() {
         </div>
 
         {/* Card Filter & Search */}
-        <div className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
+        <div className="bg-white border border-border p-4 rounded-lg shadow-sm">
           <div className="w-full md:w-80">
             <SearchInput
               value={search}
@@ -271,22 +246,25 @@ export default function CompanyCertificatesPage() {
         </div>
 
         {/* Modular Table & Pagination */}
-        <div className="bg-white rounded-lg border border-zinc-200 overflow-hidden shadow-xs">
+        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <CompanyCertificatesTableComponent
             certificates={certsList}
             isLoading={isLoadingCerts}
             canDelete={canDelete}
-            onDelete={handleDeleteClick}
+            onDelete={(id) => {
+              const target = certsList.find((c) => c.id === id);
+              if (target) handleDeleteClick(target);
+            }}
             onDetail={(cert) => setSelectedCert(cert)}
           />
 
           <TablePagination
-            current_page={paginationMeta.current_page}
-            last_page={paginationMeta.last_page}
-            total={paginationMeta.total}
-            per_page={paginationMeta.per_page}
+            current_page={page}
+            last_page={lastPage}
+            total={total}
+            per_page={perPage}
             dataCount={certsList.length}
-            onPageChange={(p) => goToPage(p)}
+            onPageChange={setPage}
             onPerPageChange={setPerPage}
             isLoading={isLoadingCerts}
           />
@@ -365,8 +343,8 @@ export default function CompanyCertificatesPage() {
                 <Button
                   type="submit"
                   variant="solid"
-                  disabled={!placementId || !selectedFile || isUploading}
-                  isLoading={isUploading}
+                  disabled={!placementId || !selectedFile || createCertificateMutation.isPending}
+                  isLoading={createCertificateMutation.isPending}
                   className="flex items-center gap-2 cursor-pointer"
                 >
                   <Plus size={16} /> Unggah Sertifikat
@@ -388,7 +366,7 @@ export default function CompanyCertificatesPage() {
               <div className="p-4 rounded-lg bg-emerald-50/60 border border-emerald-100 flex items-center justify-between">
                 <div>
                   <h4 className="text-base font-bold text-zinc-900">
-                    {((selectedCert as unknown as Record<string, unknown>).placement_detail as unknown as { student?: { full_name?: string } })?.student?.full_name || selectedCert.student_name || "Siswa PKL"}
+                    {selectedCert.internship_placement?.student?.full_name || selectedCert.placement_detail?.student?.full_name || selectedCert.student?.full_name || selectedCert.student_name || "Siswa PKL"}
                   </h4>
                   <p className="text-xs text-zinc-500 font-mono">
                     Nomor: {selectedCert.certificate_number || "Nomor Belum Diatur"}
@@ -411,15 +389,15 @@ export default function CompanyCertificatesPage() {
                 <div className="p-3 bg-zinc-50 rounded-lg border border-zinc-200">
                   <span className="text-zinc-500 block">Status File:</span>
                   <span className="font-bold text-emerald-700">
-                    {selectedCert.pdf_path || (selectedCert.file as unknown as { url?: string })?.url ? "File PDF Terunggah" : "Draf"}
+                    {selectedCert.pdf_path || (typeof selectedCert.file === "object" && selectedCert.file ? selectedCert.file.url : undefined) ? "File PDF Terunggah" : "Draf"}
                   </span>
                 </div>
               </div>
 
-              {(selectedCert.pdf_path || (selectedCert.file as unknown as { url?: string })?.url) && (
+              {(selectedCert.pdf_path || (typeof selectedCert.file === "object" && selectedCert.file ? selectedCert.file.url : undefined)) && (
                 <div className="pt-2">
                   <a
-                    href={String(selectedCert.pdf_path || (selectedCert.file as unknown as { url?: string })?.url)}
+                    href={String(selectedCert.pdf_path || (typeof selectedCert.file === "object" && selectedCert.file ? selectedCert.file.url : ""))}
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -435,7 +413,7 @@ export default function CompanyCertificatesPage() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => handleDeleteClick(selectedCert.id)}
+                    onClick={() => handleDeleteClick(selectedCert)}
                     className="text-red-600 hover:bg-red-50 flex items-center gap-1.5 cursor-pointer"
                   >
                     <Trash2 size={14} /> Hapus Sertifikat

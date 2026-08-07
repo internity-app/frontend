@@ -2,13 +2,14 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Tag } from "lucide-react";
+import { Tag, Save, X } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { categoryFormSchema, CategoryFormInput } from "@/schemas";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Input from "@/components/ui/Input";
+import Textarea from "@/components/ui/Textarea";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
@@ -49,8 +50,8 @@ export default function CreateCategoryPage() {
         description: data.description ? data.description.trim() : undefined,
       });
       router.push("/dashboard/categories");
-    } catch (err: unknown) {
-      console.error("Gagal membuat kategori:", err);
+    } catch {
+      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
@@ -64,7 +65,7 @@ export default function CreateCategoryPage() {
           icon={Tag}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
+        <div className="bg-white border border-border rounded-lg p-6 shadow-2xs">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <Input
               label="Nama Kategori Sektor *"
@@ -73,19 +74,22 @@ export default function CreateCategoryPage() {
               error={errors.name?.message}
             />
 
-            <Input
+            <Textarea
               label="Deskripsi Kategori (Opsional)"
               {...register("description")}
-              placeholder="Penjelasan ringkas bidang sektor industri"
+              placeholder="Penjelasan ringkas bidang sektor industri..."
               error={errors.description?.message}
+              rows={3}
             />
 
             <div className="flex justify-end gap-3 pt-4 border-t border-border">
               <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/categories")} disabled={createCategoryMutation.isPending}>
+                <X size={14} />
                 Batal
               </Button>
               <PermissionGate canAccess={canCreate}>
-                <Button type="submit" variant="solid" isLoading={createCategoryMutation.isPending}>
+                <Button type="submit" variant="solid" isLoading={createCategoryMutation.isPending} className="flex items-center gap-1.5 cursor-pointer">
+                  <Save size={14} />
                   Simpan Kategori Baru
                 </Button>
               </PermissionGate>

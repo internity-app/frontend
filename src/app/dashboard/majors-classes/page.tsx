@@ -15,7 +15,7 @@ import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 import { MajorsTable, ClassesTable } from "./_components/MajorsClassesTables";
 import { Major, ClassModel } from "@/types";
-import { usePagination, useModalState } from "@/hooks";
+import { usePagination, useModalState, useAlertModal } from "@/hooks";
 import { TablePagination } from "@/components/ui/Table";
 import { BookOpen, Layers, GraduationCap, PlusCircle } from "lucide-react";
 import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
@@ -29,7 +29,7 @@ export default function MajorClassPage() {
   // Selection State: ID Jurusan yang sedang diklik/dipilih
   const [selectedMajorId, setSelectedMajorId] = useState<number | null>(null);
 
-  // States using custom hooks
+  // States using custom usePagination hooks
   const {
     currentPage: majorsPage,
     perPage: majorsPerPage,
@@ -59,17 +59,12 @@ export default function MajorClassPage() {
   const {
     isOpen: isDetailModalOpen,
     selectedData: detailMajor,
-    setSelectedData: setDetailMajor,
-    setIsOpen: setIsDetailModalOpen,
+    openView: handleOpenMajorDetail,
+    closeModal: handleCloseMajorDetail,
   } = useModalState<Major>();
 
-  const [alertConfig, setAlertConfig] = useState({
-    isOpen: false,
-    title: "",
-    message: "",
-    showCancel: false,
-    onConfirm: () => {},
-  });
+  // Alert Modal Hook
+  const { alertConfig, showAlert, closeAlert } = useAlertModal();
 
   // Reset to page 1 on search change
   useEffect(() => {
@@ -91,10 +86,6 @@ export default function MajorClassPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const closeAlert = () => {
-    setAlertConfig((prev) => ({ ...prev, isOpen: false }));
-  };
-
   // TanStack Queries & Mutations
   const majorsQueryParams = useMemo(() => {
     const p: Record<string, unknown> = { page: majorsPage, per_page: majorsPerPage };
@@ -109,7 +100,7 @@ export default function MajorClassPage() {
     return p;
   }, [classesPage, classesPerPage, classesDebouncedSearch, selectedMajorId]);
 
-  const { data: majorsQueryResult, isLoading: isMajorsLoading } = useMajorsQuery(majorsQueryParams);
+  const { data: majorsQueryResult, isLoading: isMajorsLoading } = useMajorsQuery(majorsQueryParams, canRead);
   const { data: classesQueryResult, isLoading: isClassesLoading } = useClassesQuery(classesQueryParams);
 
   const deleteMajorMutation = useDeleteMajorMutation();
@@ -150,16 +141,12 @@ export default function MajorClassPage() {
     router.push(`/dashboard/majors-classes/${major.id}/edit`);
   };
 
-  const handleOpenMajorDetail = (major: Major) => {
-    setDetailMajor(major);
-    setIsDetailModalOpen(true);
-  };
-
   const handleDeleteMajorClick = (major: Major) => {
-    setAlertConfig({
-      isOpen: true,
+    showAlert({
       title: "Hapus Jurusan",
       message: `Apakah Anda yakin ingin menghapus jurusan '${major.name}'? Seluruh data kelas, siswa, dan penempatan PKL yang bernaung di bawah jurusan ini akan terdampak.`,
+      variant: "danger",
+      confirmText: "Hapus Jurusan",
       showCancel: true,
       onConfirm: async () => {
         try {
@@ -167,8 +154,8 @@ export default function MajorClassPage() {
           if (selectedMajorId === major.id) {
             setSelectedMajorId(null);
           }
-        } catch (err: unknown) {
-          console.error("Gagal menghapus jurusan:", err);
+        } catch {
+          // Handled by TanStack Query & Axios Interceptor
         } finally {
           closeAlert();
         }
@@ -177,16 +164,17 @@ export default function MajorClassPage() {
   };
 
   const handleDeleteClassClick = (targetClass: ClassModel) => {
-    setAlertConfig({
-      isOpen: true,
+    showAlert({
       title: "Hapus Kelas",
       message: `Apakah Anda yakin ingin menghapus kelas '${targetClass.name}'? Tindakan ini dapat memengaruhi data keanggotaan dan jurnal harian siswa aktif di kelas tersebut.`,
+      variant: "danger",
+      confirmText: "Hapus Kelas",
       showCancel: true,
       onConfirm: async () => {
         try {
           await deleteClassMutation.mutateAsync(targetClass.id);
-        } catch (err: unknown) {
-          console.error("Gagal menghapus kelas:", err);
+        } catch {
+          // Handled by TanStack Query & Axios Interceptor
         } finally {
           closeAlert();
         }
@@ -198,15 +186,18 @@ export default function MajorClassPage() {
 
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
-      <div className="space-y-6 animate-in fade-in duration-200">
+      <div className="space-y-6 animate-in fade-in duration-200 w-full">
         <AlertModal
           isOpen={alertConfig.isOpen}
           title={alertConfig.title}
           message={alertConfig.message}
           type="error"
           showCancel={alertConfig.showCancel}
+          confirmText={alertConfig.confirmText}
+          cancelText={alertConfig.cancelText}
           onConfirm={alertConfig.onConfirm}
           onClose={closeAlert}
+          isLoading={deleteMajorMutation.isPending || deleteClassMutation.isPending}
         />
 
         {/* Header Halaman */}
@@ -226,10 +217,10 @@ export default function MajorClassPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* PANEL KIRI: DAFTAR JURUSAN */}
           <div className="lg:col-span-6 space-y-4">
-            <div className="flex flex-col gap-4 bg-white border border-zinc-200 p-4 rounded-lg shadow-sm">
+            <div className="flex flex-col gap-4 bg-white border border-border p-4 rounded-lg shadow-2xs">
               <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-                <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wider flex items-center gap-1.5">
-                  <Layers size={16} className="text-zinc-500" />
+                <h3 className="text-sm font-bold text-navy uppercase tracking-wider flex items-center gap-1.5">
+                  <Layers size={16} className="text-text-muted" />
                   1. Jurusan
                 </h3>
                 <PermissionGate canAccess={canCreate}>
@@ -237,7 +228,7 @@ export default function MajorClassPage() {
                     variant="solid"
                     size="md"
                     onClick={handleOpenMajorCreate}
-                    className="flex items-center gap-1.5 shrink-0"
+                    className="flex items-center gap-1.5 shrink-0 cursor-pointer"
                   >
                     <PlusCircle size={13} />
                     Tambah Jurusan
@@ -252,7 +243,7 @@ export default function MajorClassPage() {
               />
             </div>
 
-            <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
+            <div className="overflow-hidden border border-border rounded-lg bg-white shadow-2xs relative">
               <MajorsTable
                 majors={filteredMajors}
                 allClassesList={filteredClasses}
@@ -281,10 +272,10 @@ export default function MajorClassPage() {
 
           {/* PANEL KANAN: DAFTAR KELAS DI JURUSAN TERPILIH */}
           <div className="lg:col-span-6 space-y-4">
-            <div className="flex flex-col gap-4 bg-white border border-zinc-200 p-4 rounded-lg shadow-sm">
+            <div className="flex flex-col gap-4 bg-white border border-border p-4 rounded-lg shadow-2xs">
               <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-                <h3 className="text-sm font-bold text-zinc-950 uppercase tracking-wider flex items-center gap-1.5 min-w-0">
-                  <GraduationCap size={16} className="text-zinc-500 shrink-0" />
+                <h3 className="text-sm font-bold text-navy uppercase tracking-wider flex items-center gap-1.5 min-w-0">
+                  <GraduationCap size={16} className="text-text-muted shrink-0" />
                   <span className="truncate">
                     2. Kelas: {selectedMajor ? `${selectedMajor.name} (${selectedMajor.code})` : "-"}
                   </span>
@@ -295,7 +286,7 @@ export default function MajorClassPage() {
                     size="md"
                     disabled={selectedMajorId === null}
                     onClick={() => router.push("/dashboard/majors-classes/class/create")}
-                    className="flex items-center gap-1.5 shrink-0"
+                    className="flex items-center gap-1.5 shrink-0 cursor-pointer"
                   >
                     <PlusCircle size={13} />
                     Tambah Kelas
@@ -311,7 +302,7 @@ export default function MajorClassPage() {
               />
             </div>
 
-            <div className="overflow-hidden border border-zinc-200 rounded-lg bg-white shadow-sm relative">
+            <div className="overflow-hidden border border-border rounded-lg bg-white shadow-2xs relative">
               <ClassesTable
                 classesList={filteredClasses}
                 isLoading={isClassesLoading}
@@ -338,7 +329,7 @@ export default function MajorClassPage() {
 
         <MajorDetailModal
           isOpen={isDetailModalOpen}
-          onClose={() => setIsDetailModalOpen(false)}
+          onClose={handleCloseMajorDetail}
           detailMajor={detailMajor}
         />
       </div>

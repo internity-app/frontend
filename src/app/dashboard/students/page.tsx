@@ -51,6 +51,11 @@ export default function StudentManagementPage() {
     setPaginationMeta,
   } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
+  // Reset to page 1 on search or filter change
+  useEffect(() => {
+    goToPage(1);
+  }, [debouncedSearch, selectedMajorId, selectedClassId, selectedStatus, goToPage]);
+
   // Modals
   const importModal = useModalState();
 

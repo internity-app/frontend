@@ -6,10 +6,6 @@ export const categoryService = {
     return await api.get<{ data: Category[]; meta?: PaginatedMeta }>("/v1/school/categories", { params });
   },
 
-  getCategoryById: async (id: number | string) => {
-    return await api.get<{ data: Category }>(`/v1/school/categories/${id}`);
-  },
-
   createCategory: async (data: CreateCategoryPayload) => {
     return await api.post<{ data: Category }>("/v1/school/categories", data);
   },

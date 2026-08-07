@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { GitFork, Tag, Check, BookOpen, Save, X } from "lucide-react";
+import { GitFork, Tag, Check, BookOpen, Save, X, RefreshCw } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { mapMajorCategorySchema, MapMajorCategoryInput } from "@/schemas";
@@ -64,8 +64,7 @@ export default function MapMajorCategoryPage() {
         label: `${m.code ? `[${m.code}] ` : ""}${m.name}`,
         sublabel: m.name,
       }));
-    } catch (err) {
-      console.error("Gagal memuat opsi jurusan:", err);
+    } catch {
       return [];
     }
   }, []);
@@ -97,8 +96,8 @@ export default function MapMajorCategoryPage() {
         payload: { category_ids: data.category_ids },
       });
       router.push("/dashboard/categories");
-    } catch (err: unknown) {
-      console.error("Gagal menyimpan pemetaan jurusan:", err);
+    } catch {
+      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
@@ -112,11 +111,11 @@ export default function MapMajorCategoryPage() {
           icon={GitFork}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm space-y-6">
+        <div className="bg-white border border-border rounded-lg p-6 shadow-2xs space-y-6">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-2 w-full">
-              <label className="text-sm font-bold text-navy flex items-center gap-2">
-                <BookOpen size={16} className="text-primary" />
+              <label className="text-xs font-bold uppercase tracking-wider text-navy flex items-center gap-2">
+                <BookOpen size={16} className="text-teal" />
                 Pilih Jurusan Sekolah *
               </label>
               <AsyncSelect
@@ -140,15 +139,15 @@ export default function MapMajorCategoryPage() {
 
             <div className="space-y-3 pt-2 border-t border-border">
               <div className="flex items-center justify-between">
-                <label className="text-sm font-bold text-navy flex items-center gap-2">
-                  <Tag size={16} className="text-primary" />
+                <label className="text-xs font-bold uppercase tracking-wider text-navy flex items-center gap-2">
+                  <Tag size={16} className="text-teal" />
                   Kategori Keahlian Sektor Terhubung ({selectedCategoryIds.length} terpilih)
                 </label>
                 {selectedCategoryIds.length > 0 && (
                   <button
                     type="button"
                     onClick={() => setValue("category_ids", [])}
-                    className="text-xs font-semibold text-danger hover:underline"
+                    className="text-xs font-semibold text-danger hover:underline cursor-pointer"
                   >
                     Reset Pilihan
                   </button>
@@ -156,9 +155,9 @@ export default function MapMajorCategoryPage() {
               </div>
 
               {isLoadingCategories ? (
-                <div className="p-12 text-center text-text-muted border border-border rounded-lg">
-                  <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent"></div>
-                  <p className="mt-2 text-xs font-semibold">Memuat data master kategori...</p>
+                <div className="flex h-32 flex-col items-center justify-center gap-2 text-text-muted border border-border rounded-lg">
+                  <RefreshCw size={20} className="text-teal animate-spin" />
+                  <span className="text-xs font-medium">Memuat data master kategori...</span>
                 </div>
               ) : !selectedMajorId ? (
                 <div className="p-8 text-center text-text-muted text-xs border border-dashed border-border rounded-lg bg-bg/50">
@@ -179,24 +178,24 @@ export default function MapMajorCategoryPage() {
                         onClick={() => handleToggleCategory(cat.id)}
                         className={`cursor-pointer rounded-lg border p-4 flex flex-col justify-between transition-all duration-200 select-none ${
                           isChecked
-                            ? "border-primary bg-primary/5 shadow-xs ring-1 ring-primary/30"
-                            : "border-border bg-white hover:border-border/80 hover:bg-bg/50"
+                            ? "border-teal bg-teal/10 shadow-2xs ring-1 ring-teal/30"
+                            : "border-border bg-white hover:border-border/80 hover:bg-bg"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex items-center gap-2.5">
-                            <div className={`p-2 rounded-md ${isChecked ? "bg-primary text-white" : "bg-bg text-text-muted"}`}>
+                            <div className={`p-2 rounded-md ${isChecked ? "bg-teal text-white" : "bg-bg text-text-muted"}`}>
                               <Tag size={16} />
                             </div>
                             <div>
                               <div className="text-xs font-bold text-navy">{cat.name}</div>
                               {cat.slug && (
-                                <div className="text-xs font-mono text-primary font-semibold">{cat.slug}</div>
+                                <div className="text-xs font-mono text-teal font-semibold">{cat.slug}</div>
                               )}
                             </div>
                           </div>
                           {isChecked && (
-                            <div className="rounded-full bg-primary p-1 text-white shrink-0">
+                            <div className="rounded-full bg-teal p-1 text-white shrink-0">
                               <Check size={12} />
                             </div>
                           )}
@@ -230,7 +229,7 @@ export default function MapMajorCategoryPage() {
                   variant="solid"
                   isLoading={mapMajorMutation.isPending}
                   disabled={!selectedMajorId || mapMajorMutation.isPending}
-                  className="gap-1.5"
+                  className="gap-1.5 cursor-pointer"
                 >
                   <Save size={14} />
                   Simpan Pemetaan Jurusan

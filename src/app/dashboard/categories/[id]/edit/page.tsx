@@ -2,13 +2,14 @@
 
 import { useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { Tag } from "lucide-react";
+import { Tag, Save, X, RefreshCw } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { categoryFormSchema, CategoryFormInput } from "@/schemas";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Input from "@/components/ui/Input";
+import Textarea from "@/components/ui/Textarea";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
@@ -64,16 +65,16 @@ export default function EditCategoryPage() {
         },
       });
       router.push("/dashboard/categories");
-    } catch (err: unknown) {
-      console.error("Gagal memperbarui kategori:", err);
+    } catch {
+      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
   if (isLoading) {
     return (
-      <div className="p-12 text-center text-text-muted">
-        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent"></div>
-        <p className="mt-2 text-xs font-semibold">Memuat data kategori...</p>
+      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-text-muted">
+        <RefreshCw size={24} className="text-teal animate-spin" />
+        <span className="text-xs font-medium">Memuat data kategori...</span>
       </div>
     );
   }
@@ -88,7 +89,7 @@ export default function EditCategoryPage() {
           icon={Tag}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
+        <div className="bg-white border border-border rounded-lg p-6 shadow-2xs">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <Input
               label="Nama Kategori Sektor *"
@@ -97,19 +98,22 @@ export default function EditCategoryPage() {
               error={errors.name?.message}
             />
 
-            <Input
+            <Textarea
               label="Deskripsi Kategori (Opsional)"
               {...register("description")}
-              placeholder="Penjelasan ringkas bidang sektor industri"
+              placeholder="Penjelasan ringkas bidang sektor industri..."
               error={errors.description?.message}
+              rows={3}
             />
 
             <div className="flex justify-end gap-3 pt-4 border-t border-border">
               <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/categories")} disabled={updateCategoryMutation.isPending}>
+                <X size={14} />
                 Batal
               </Button>
               <PermissionGate canAccess={canUpdate}>
-                <Button type="submit" variant="solid" isLoading={updateCategoryMutation.isPending}>
+                <Button type="submit" variant="solid" isLoading={updateCategoryMutation.isPending} className="flex items-center gap-1.5 cursor-pointer">
+                  <Save size={14} />
                   Perbarui Kategori
                 </Button>
               </PermissionGate>

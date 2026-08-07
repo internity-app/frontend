@@ -40,6 +40,20 @@ export type UserAccountInput = z.infer<typeof userAccountSchema>;
 // ---------------------------------------------------------------------------
 // 3. School User Account Schema (School Admin Users)
 // ---------------------------------------------------------------------------
+export const schoolUserFormSchema = z.object({
+  name: z.string().min(1, "Nama lengkap wajib diisi"),
+  email: z.string().email("Format email tidak valid"),
+  phone_number: z.string().optional(),
+  password: z.string().optional(),
+  password_confirmation: z.string().optional(),
+  nip: z.string().optional(),
+  selected_class_id: z.string().optional(),
+  selected_major_id: z.string().optional(),
+  role_ids: z.array(z.number()).min(1, "Pilih minimal 1 peran/jabatan sekolah"),
+});
+
+export type SchoolUserFormInput = z.infer<typeof schoolUserFormSchema>;
+
 export const schoolUserAccountSchema = z.object({
   username: z.string().min(3, "Username minimal 3 karakter"),
   email: z.string().email("Format email tidak valid"),

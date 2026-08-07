@@ -3,15 +3,12 @@ import { systemService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 
 export function useMasterSignatureQuery() {
-  return useQuery({
+  return useQuery<string | null>({
     queryKey: queryKeys.signature(),
     queryFn: async () => {
       const res = await systemService.getSignature();
-      const sig = res?.data !== undefined ? res.data : res;
-      if (sig && typeof sig === "object" && (sig as Record<string, unknown>).file_path) {
-        return (sig as Record<string, unknown>).file_path as string;
-      }
-      return null;
+      const resData = res.data as unknown as { file_path?: string } | null;
+      return resData?.file_path || null;
     },
   });
 }

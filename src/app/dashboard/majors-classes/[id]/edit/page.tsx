@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { BookOpen, Save, PlusCircle, CheckCircle2 } from "lucide-react";
+import { BookOpen, Save, PlusCircle, CheckCircle2, RefreshCw } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { majorFormSchema, MajorFormInput } from "@/schemas";
@@ -88,8 +88,8 @@ export default function EditMajorPage() {
         return { ...s, roles: rolesListMapped };
       });
       setSupervisors(mapped);
-    } catch (err) {
-      console.error("Gagal memuat data pembimbing:", err);
+    } catch {
+      // Handled by TanStack Query & Axios Interceptor
     }
   }, []);
 
@@ -101,7 +101,7 @@ export default function EditMajorPage() {
         const rolesData = res.data?.data || res.data || [];
         setRolesList(Array.isArray(rolesData) ? (rolesData as Role[]) : []);
       })
-      .catch((err) => console.error(err));
+      .catch(() => {});
   }, [fetchSupervisors]);
 
   useEffect(() => {
@@ -114,8 +114,7 @@ export default function EditMajorPage() {
       setHeadOfMajorId(headIdStr);
       setValue("head_of_major_id", headIdStr);
 
-      const headOfMajorObj = (majorData as unknown as Record<string, unknown>).head_of_major as Record<string, unknown> | undefined;
-      setHeadOfMajorLabel(headOfMajorObj ? (headOfMajorObj.full_name as string) || "" : "");
+      setHeadOfMajorLabel(majorData.head_of_major?.full_name || "");
     }
   }, [majorData, setValue]);
 
@@ -147,8 +146,7 @@ export default function EditMajorPage() {
             };
           })
           .filter(Boolean) as { value: string; label: string; sublabel: string }[];
-      } catch (err) {
-        console.error("Gagal memuat opsi Kaprog:", err);
+      } catch {
         return [];
       }
     },
@@ -168,8 +166,8 @@ export default function EditMajorPage() {
       });
 
       router.push("/dashboard/majors-classes");
-    } catch (err: unknown) {
-      console.error("Gagal memperbarui jurusan:", err);
+    } catch {
+      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
@@ -225,9 +223,8 @@ export default function EditMajorPage() {
       setHeadOfMajorLabel((targetSupervisor.full_name as string) || "Guru");
       setIsAssignRoleModalOpen(false);
       setSelectedUserToAssign("");
-    } catch (err: unknown) {
-      console.error(err);
-      toast.error("Terjadi kesalahan saat menugaskan role.");
+    } catch {
+      // Handled by TanStack Query & Axios Interceptor
     } finally {
       setIsAssigningRole(false);
     }
@@ -240,9 +237,9 @@ export default function EditMajorPage() {
 
   if (isMajorLoading) {
     return (
-      <div className="p-12 text-center text-zinc-400">
-        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-zinc-900 border-t-transparent"></div>
-        <p className="mt-2 text-xs font-semibold">Memuat data jurusan...</p>
+      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-text-muted">
+        <RefreshCw size={24} className="text-teal animate-spin" />
+        <span className="text-xs font-medium">Memuat data jurusan...</span>
       </div>
     );
   }
@@ -257,7 +254,7 @@ export default function EditMajorPage() {
           icon={BookOpen}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
+        <div className="bg-white border border-border rounded-lg p-6 shadow-2xs">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <Input
               label="Kode Jurusan *"
@@ -275,13 +272,13 @@ export default function EditMajorPage() {
 
             <div>
               <div className="flex justify-between items-center mb-1">
-                <label className="block text-xs font-medium uppercase tracking-[0.03em] text-text-muted">
+                <label className="block text-xs font-bold uppercase tracking-wider text-navy">
                   Ketua Program Keahlian (Kaprog)
                 </label>
                 <button
                   type="button"
                   onClick={() => setIsAssignRoleModalOpen(true)}
-                  className="text-xs text-primary font-medium flex items-center gap-1 hover:underline cursor-pointer"
+                  className="text-xs text-blue font-semibold flex items-center gap-1 hover:underline cursor-pointer"
                 >
                   <PlusCircle size={12} />
                   Tugaskan Role
@@ -314,7 +311,7 @@ export default function EditMajorPage() {
                 Batal
               </Button>
               <PermissionGate canAccess={canUpdate}>
-                <Button type="submit" variant="solid" isLoading={updateMajorMutation.isPending} className="flex items-center gap-1.5">
+                <Button type="submit" variant="solid" isLoading={updateMajorMutation.isPending} className="flex items-center gap-1.5 cursor-pointer">
                   <Save size={14} />
                   Simpan Perubahan
                 </Button>
@@ -332,7 +329,7 @@ export default function EditMajorPage() {
         isSubmitting={isAssigningRole}
       >
         <div className="space-y-4">
-          <p className="text-sm text-text-muted">
+          <p className="text-xs text-text-muted">
             Pilih staf pembimbing yang <strong>belum memiliki role Kaprog / Kaprodi</strong> untuk diberikan akses role tersebut di sistem.
           </p>
 
@@ -350,7 +347,7 @@ export default function EditMajorPage() {
           />
 
           {ineligibleSupervisors.length === 0 && (
-            <p className="text-xs text-warning mt-1">Semua guru sudah memiliki role Kaprog.</p>
+            <p className="text-xs text-amber mt-1">Semua guru sudah memiliki role Kaprog.</p>
           )}
 
           <div className="flex items-center justify-end pt-4 border-t border-border gap-2">
@@ -363,7 +360,7 @@ export default function EditMajorPage() {
               size="sm"
               onClick={handleAssignRole}
               disabled={isAssigningRole || !selectedUserToAssign}
-              className="flex items-center gap-1.5"
+              className="flex items-center gap-1.5 cursor-pointer"
             >
               <CheckCircle2 size={14} />
               {isAssigningRole ? "Menugaskan..." : "Tugaskan Role"}

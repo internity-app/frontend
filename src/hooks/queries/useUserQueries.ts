@@ -1,27 +1,36 @@
 import { useQuery } from "@tanstack/react-query";
 import { userService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
-import { User, Role, PaginatedMeta } from "@/types";
+import { User, Role, PaginatedMeta, QueryParams } from "@/types";
 
-interface UsersQueryResponse {
-  data: User[];
-  meta: PaginatedMeta;
-}
-
-export function useUsersQuery(params: Record<string, unknown>) {
-  return useQuery<UsersQueryResponse>({
-    queryKey: queryKeys.users(params),
+export function useUsersQuery(params?: QueryParams) {
+  return useQuery<{ data: User[]; meta: PaginatedMeta }>({
+    queryKey: queryKeys.users((params || {}) as Record<string, unknown>),
     queryFn: async () => {
       const res = await userService.getUsers(params);
-      const payload = res.data as unknown as Record<string, unknown>;
-      const dataList = (Array.isArray(payload?.data) ? payload.data : Array.isArray(payload) ? payload : []) as User[];
+      const resData = res.data as unknown as {
+        data: User[];
+        current_page?: number;
+        last_page?: number;
+        total?: number;
+        per_page?: number;
+      };
+
+      const usersList = resData.data || [];
+      const currentPage = Number(resData.current_page || params?.page || 1);
+      const perPage = Number(resData.per_page || params?.per_page || 10);
+      const total = Number(resData.total ?? usersList.length);
+      const lastPage = Number(resData.last_page || Math.max(1, Math.ceil(total / perPage)));
+
       return {
-        data: dataList,
+        data: usersList,
         meta: {
-          current_page: Number(payload?.current_page || params.page || 1),
-          last_page: Number(payload?.last_page || 1),
-          total: Number(payload?.total ?? dataList.length),
-          per_page: Number(payload?.per_page || params.per_page || 10),
+          current_page: currentPage,
+          last_page: lastPage,
+          total,
+          per_page: perPage,
+          from: (currentPage - 1) * perPage + 1,
+          to: Math.min(currentPage * perPage, total),
         },
       };
     },
@@ -29,16 +38,20 @@ export function useUsersQuery(params: Record<string, unknown>) {
   });
 }
 
-export function useUserDetailQuery(id: number | null) {
+export function useUserDetailQuery(id: number | string | null) {
+  const targetId = id ? Number(id) : 0;
   return useQuery<User | null>({
-    queryKey: queryKeys.userDetail(id || 0),
+    queryKey: queryKeys.userDetail(targetId),
     queryFn: async () => {
-      if (!id) return null;
-      const res = await userService.getUserById(id);
-      const payload = res.data as unknown as Record<string, unknown>;
-      return (payload?.data || payload || null) as User | null;
+      if (!targetId) return null;
+      const res = await userService.getUserById(targetId);
+      const resData = res.data as unknown as { data: User } | User;
+      if (resData && typeof resData === "object" && "data" in resData) {
+        return (resData as { data: User }).data;
+      }
+      return (resData as User) || null;
     },
-    enabled: Boolean(id),
+    enabled: Boolean(targetId),
   });
 }
 
@@ -47,12 +60,9 @@ export function useAssignableRolesQuery() {
     queryKey: queryKeys.assignableRoles(),
     queryFn: async () => {
       const res = await userService.getAssignableRoles();
-      const payload = res.data as unknown as Record<string, unknown> | Role[];
-      if (Array.isArray(payload)) return payload as Role[];
-      if (payload && typeof payload === "object" && Array.isArray((payload as Record<string, unknown>).data)) {
-        return (payload as Record<string, unknown>).data as Role[];
-      }
-      return [];
+      const resData = res.data as unknown as { data: Role[] } | Role[];
+      if (Array.isArray(resData)) return resData;
+      return resData.data || [];
     },
   });
 }

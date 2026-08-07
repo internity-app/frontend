@@ -46,6 +46,12 @@ export default function AuditLogsPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
+  // Reset page to 1 when search or filter action changes
+  useEffect(() => {
+    auditPagination.goToPage(1);
+    loginPagination.goToPage(1);
+  }, [debouncedSearch, filterAction]);
+
   // Query Params
   const auditQueryParams = useMemo(() => {
     const p: QueryParams = {

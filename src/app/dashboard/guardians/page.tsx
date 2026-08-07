@@ -45,6 +45,11 @@ export default function GuardianManagementPage() {
     setPaginationMeta,
   } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
+  // Reset to page 1 on search change
+  useEffect(() => {
+    goToPage(1);
+  }, [debouncedSearch, goToPage]);
+
   // Modals
   const {
     isOpen: isStudentsOpen,

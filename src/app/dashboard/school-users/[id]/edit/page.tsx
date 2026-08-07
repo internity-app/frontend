@@ -1,15 +1,18 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, use } from "react";
+import React, { useEffect, useMemo, use } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import PageHeader from "@/components/ui/PageHeader";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { schoolUserFormSchema, SchoolUserFormInput } from "@/schemas";
+import SubpageHeader from "@/components/ui/SubpageHeader";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Checkbox from "@/components/ui/Checkbox";
-import { UserPlus, ArrowLeft } from "lucide-react";
+import { UserPlus, Save, RefreshCw } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { Role, ClassModel, Major } from "@/types";
 import { useSchoolUserDetailQuery } from "@/hooks/queries/useSchoolUserQueries";
@@ -17,9 +20,6 @@ import { useUpdateSchoolUserMutation } from "@/hooks/mutations/useSchoolUserMuta
 import { useAssignableRolesQuery } from "@/hooks/queries/useRbacQueries";
 import { useClassesQuery, useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
 
-/**
- * Filter murni berdasarkan atribut `role_type` resmi backend Laravel ('school')
- */
 const isSchoolRole = (r: Role) => {
   return r.role_type === "school";
 };
@@ -63,44 +63,68 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
 
   const isMetadataLoading = isLoadingUser || isLoadingRoles || isLoadingClasses || isLoadingMajors;
 
-  // Form State
-  const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([]);
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone_number: "",
-    password: "",
-    password_confirmation: "",
-    nip: "",
-    selected_class_id: "",
-    selected_major_id: "",
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    reset,
+    watch,
+    formState: { errors },
+  } = useForm<SchoolUserFormInput>({
+    resolver: zodResolver(schoolUserFormSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      phone_number: "",
+      password: "",
+      password_confirmation: "",
+      nip: "",
+      selected_class_id: "",
+      selected_major_id: "",
+      role_ids: [],
+    },
   });
 
-  // Populate form state when user data is available
+  const selectedRoleIds = watch("role_ids") || [];
+
+  // Populate form state when user data & roles are available
   useEffect(() => {
-    if (userData) {
-      const roleIds = (userData.roles || [])
-        .map((r) => (typeof r === "string" ? 0 : r.id))
-        .filter((id) => Boolean(id));
+    if (userData && schoolRoles.length > 0) {
+      const userRolesRaw = userData.roles || [];
+      const matchedRoleIds = userRolesRaw
+        .map((rItem: unknown) => {
+          if (typeof rItem === "string") {
+            const found = schoolRoles.find((r) => r.name.toLowerCase() === rItem.toLowerCase());
+            return found ? found.id : 0;
+          }
+          if (rItem && typeof rItem === "object" && "id" in rItem) {
+            return Number((rItem as { id: number }).id) || 0;
+          }
+          return 0;
+        })
+        .filter((id) => id > 0);
 
       const supervisor = userData.school_supervisor as Record<string, unknown> | null | undefined;
       const homeroomClass = supervisor?.homeroom_class as { id?: number; name?: string } | undefined;
-      const nip = (supervisor?.employee_number as string) || (userData.profile?.nip as string) || userData.employee_number || "";
+      const profile = userData.profile;
 
-      setFormData({
+      const nip = (supervisor?.employee_number as string) || (profile?.nip as string) || userData.employee_number || "";
+      const classId = profile?.class_id || homeroomClass?.id || "";
+      const majorId = profile?.major_id || "";
+
+      reset({
         name: userData.full_name || "",
         email: userData.email || "",
         phone_number: userData.phone_number || "",
         password: "",
         password_confirmation: "",
-        nip: nip,
-        selected_class_id: homeroomClass?.id ? String(homeroomClass.id) : "",
-        selected_major_id: "",
+        nip: String(nip),
+        selected_class_id: classId ? String(classId) : "",
+        selected_major_id: majorId ? String(majorId) : "",
+        role_ids: matchedRoleIds,
       });
-
-      setSelectedRoleIds(roleIds);
     }
-  }, [userData]);
+  }, [userData, schoolRoles, reset]);
 
   const selectedRoles = useMemo(() => {
     return schoolRoles.filter((r: Role) => selectedRoleIds.includes(r.id));
@@ -115,37 +139,34 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
   }, [selectedRoles]);
 
   const handleRoleToggle = (roleId: number) => {
-    setSelectedRoleIds((prev) =>
-      prev.includes(roleId) ? prev.filter((id) => id !== roleId) : [...prev, roleId]
-    );
-  };
-
-  const handleInputChange = (field: string, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    const current = selectedRoleIds;
+    const next = current.includes(roleId)
+      ? current.filter((id) => id !== roleId)
+      : [...current, roleId];
+    setValue("role_ids", next, { shouldValidate: true });
   };
 
   // TanStack Mutation for Update School User
   const updateSchoolUserMutation = useUpdateSchoolUserMutation();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (selectedRoleIds.length === 0) return;
+  const onSubmit = async (data: SchoolUserFormInput) => {
+    if (data.role_ids.length === 0) return;
 
     const payload: Record<string, unknown> = {
-      name: formData.name,
-      email: formData.email,
-      phone_number: formData.phone_number,
-      role_ids: selectedRoleIds,
+      name: data.name.trim(),
+      email: data.email.trim(),
+      phone_number: data.phone_number?.trim() || undefined,
+      role_ids: data.role_ids,
     };
 
-    if (formData.password) {
-      payload.password = formData.password;
-      payload.password_confirmation = formData.password_confirmation;
+    if (data.password) {
+      payload.password = data.password;
+      payload.password_confirmation = data.password_confirmation;
     }
 
-    if (formData.nip) payload.nip = formData.nip;
-    if (showClassField && formData.selected_class_id) payload.class_id = Number(formData.selected_class_id);
-    if (showMajorField && formData.selected_major_id) payload.major_id = Number(formData.selected_major_id);
+    if (data.nip) payload.nip = data.nip.trim();
+    if (showClassField && data.selected_class_id) payload.class_id = Number(data.selected_class_id);
+    if (showMajorField && data.selected_major_id) payload.major_id = Number(data.selected_major_id);
 
     try {
       await updateSchoolUserMutation.mutateAsync({ id: userId, payload });
@@ -155,89 +176,91 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
     }
   };
 
+  if (isMetadataLoading) {
+    return (
+      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-text-muted">
+        <RefreshCw size={24} className="text-teal animate-spin" />
+        <span className="text-xs font-medium">Memuat data staf sekolah...</span>
+      </div>
+    );
+  }
+
   return (
     <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/school-users">
       <div className="w-full space-y-6 animate-in fade-in duration-200">
-        <PageHeader
+        <SubpageHeader
           title="Edit Staf Sekolah"
           subtitle="Perbarui profil, peranan/jabatan, serta penugasan staf sekolah."
+          backUrl="/dashboard/school-users"
           icon={UserPlus}
-          action={
-            <Button
-              variant="outline"
-              onClick={() => router.push("/dashboard/school-users")}
-              className="flex items-center gap-2 cursor-pointer"
-            >
-              <ArrowLeft size={16} /> Kembali
-            </Button>
-          }
         />
 
-        <form onSubmit={handleSubmit} className="bg-white border border-border p-6 rounded-lg shadow-2xs space-y-6">
-          {/* Main Account Info */}
-          <div className="space-y-4">
-            <h3 className="font-bold text-navy border-b border-border pb-2 uppercase text-xs tracking-wider">
-              Informasi Akun Staf
-            </h3>
+        <div className="bg-white border border-border p-6 rounded-lg shadow-2xs">
+          <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+            {/* Main Account Info */}
+            <div className="space-y-4">
+              <h3 className="font-bold text-navy border-b border-border pb-2 uppercase text-xs tracking-wider">
+                Informasi Akun Staf
+              </h3>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Input
-                label="Nama Lengkap *"
-                placeholder="Masukkan nama lengkap staf..."
-                value={formData.name}
-                onChange={(e) => handleInputChange("name", e.target.value)}
-              />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Input
+                  label="Nama Lengkap *"
+                  placeholder="Masukkan nama lengkap staf..."
+                  {...register("name")}
+                  error={errors.name?.message}
+                />
 
-              <Input
-                label="Email Resmi *"
-                type="email"
-                placeholder="contoh: guru@sekolah.sch.id"
-                value={formData.email}
-                onChange={(e) => handleInputChange("email", e.target.value)}
-              />
+                <Input
+                  label="Email Resmi *"
+                  type="email"
+                  placeholder="contoh: guru@sekolah.sch.id"
+                  {...register("email")}
+                  error={errors.email?.message}
+                />
 
-              <Input
-                label="Nomor Telepon / WhatsApp"
-                placeholder="contoh: 08123456789"
-                value={formData.phone_number}
-                onChange={(e) => handleInputChange("phone_number", e.target.value)}
-              />
+                <Input
+                  label="Nomor Telepon / WhatsApp"
+                  placeholder="contoh: 08123456789"
+                  {...register("phone_number")}
+                  error={errors.phone_number?.message}
+                />
 
-              <Input
-                label="NIP / NUPTK"
-                placeholder="Masukkan Nomor Induk Pegawai..."
-                value={formData.nip}
-                onChange={(e) => handleInputChange("nip", e.target.value)}
-              />
+                <Input
+                  label="NIP / NUPTK"
+                  placeholder="Masukkan Nomor Induk Pegawai..."
+                  {...register("nip")}
+                  error={errors.nip?.message}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                <Input
+                  label="Kata Sandi Baru (Opsional)"
+                  type="password"
+                  placeholder="Biarkan kosong jika tidak diubah..."
+                  {...register("password")}
+                  error={errors.password?.message}
+                />
+
+                <Input
+                  label="Konfirmasi Kata Sandi Baru"
+                  type="password"
+                  placeholder="Ulangi kata sandi baru di atas..."
+                  {...register("password_confirmation")}
+                  error={errors.password_confirmation?.message}
+                />
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-              <Input
-                label="Kata Sandi Baru (Opsional)"
-                type="password"
-                placeholder="Biarkan kosong jika tidak diubah..."
-                value={formData.password}
-                onChange={(e) => handleInputChange("password", e.target.value)}
-              />
+            {/* Role Selection */}
+            <div className="space-y-4 pt-4 border-t border-border">
+              <h3 className="font-bold text-navy uppercase text-xs tracking-wider">Peran / Jabatan Sekolah *</h3>
+              <p className="text-xs text-text-muted">Pilih satu atau lebih peran yang diampu oleh staf ini.</p>
+              {errors.role_ids && (
+                <p className="text-xs font-semibold text-danger">{errors.role_ids.message}</p>
+              )}
 
-              <Input
-                label="Konfirmasi Kata Sandi Baru"
-                type="password"
-                placeholder="Ulangi kata sandi baru di atas..."
-                value={formData.password_confirmation}
-                onChange={(e) => handleInputChange("password_confirmation", e.target.value)}
-              />
-            </div>
-          </div>
-
-          {/* Role Selection */}
-          <div className="space-y-4 pt-4 border-t border-border">
-            <h3 className="font-bold text-navy uppercase text-xs tracking-wider">Peran / Jabatan Sekolah *</h3>
-            <p className="text-xs text-text-muted">Pilih satu atau lebih peran yang diampu oleh staf ini.</p>
-
-            {isMetadataLoading ? (
-              <p className="text-xs text-text-muted">Memuat data staf sekolah...</p>
-            ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                 {schoolRoles.map((role) => (
                   <label
@@ -256,62 +279,66 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
                   </label>
                 ))}
               </div>
-            )}
-          </div>
-
-          {/* Role-Specific Conditional Dropdowns */}
-          {(showClassField || showMajorField) && (
-            <div className="space-y-4 pt-4 border-t border-border">
-              <h3 className="font-bold text-navy uppercase text-xs tracking-wider">Penugasan Khusus</h3>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {showClassField && (
-                  <Select
-                    label="Pilih Rombel Kelas Wali *"
-                    value={formData.selected_class_id}
-                    onChange={(e) => handleInputChange("selected_class_id", e.target.value)}
-                    options={[
-                      { value: "", label: "-- Pilih Kelas Wali --" },
-                      ...classesList.map((c) => ({ value: String(c.id), label: c.name })),
-                    ]}
-                  />
-                )}
-
-                {showMajorField && (
-                  <Select
-                    label="Pilih Jurusan Kaprog *"
-                    value={formData.selected_major_id}
-                    onChange={(e) => handleInputChange("selected_major_id", e.target.value)}
-                    options={[
-                      { value: "", label: "-- Pilih Jurusan Kaprog --" },
-                      ...majorsList.map((m) => ({ value: String(m.id), label: m.name })),
-                    ]}
-                  />
-                )}
-              </div>
             </div>
-          )}
 
-          {/* Form Actions */}
-          <div className="flex justify-end gap-3 pt-6 border-t border-border">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => router.push("/dashboard/school-users")}
-            >
-              Batal
-            </Button>
-            <Button
-              type="submit"
-              variant="solid"
-              disabled={selectedRoleIds.length === 0 || updateSchoolUserMutation.isPending}
-              isLoading={updateSchoolUserMutation.isPending}
-              className="cursor-pointer"
-            >
-              Simpan Perubahan Staf
-            </Button>
-          </div>
-        </form>
+            {/* Role-Specific Conditional Dropdowns */}
+            {(showClassField || showMajorField) && (
+              <div className="space-y-4 pt-4 border-t border-border">
+                <h3 className="font-bold text-navy uppercase text-xs tracking-wider">Penugasan Khusus</h3>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {showClassField && (
+                    <Select
+                      label="Pilih Rombel Kelas Wali *"
+                      value={watch("selected_class_id") || ""}
+                      onChange={(e) => setValue("selected_class_id", e.target.value)}
+                      error={errors.selected_class_id?.message}
+                      options={[
+                        { value: "", label: "-- Pilih Kelas Wali --" },
+                        ...classesList.map((c) => ({ value: String(c.id), label: c.name })),
+                      ]}
+                    />
+                  )}
+
+                  {showMajorField && (
+                    <Select
+                      label="Pilih Jurusan Kaprog *"
+                      value={watch("selected_major_id") || ""}
+                      onChange={(e) => setValue("selected_major_id", e.target.value)}
+                      error={errors.selected_major_id?.message}
+                      options={[
+                        { value: "", label: "-- Pilih Jurusan Kaprog --" },
+                        ...majorsList.map((m) => ({ value: String(m.id), label: m.name })),
+                      ]}
+                    />
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Form Actions */}
+            <div className="flex justify-end gap-3 pt-6 border-t border-border">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => router.push("/dashboard/school-users")}
+                disabled={updateSchoolUserMutation.isPending}
+              >
+                Batal
+              </Button>
+              <Button
+                type="submit"
+                variant="solid"
+                disabled={selectedRoleIds.length === 0 || updateSchoolUserMutation.isPending}
+                isLoading={updateSchoolUserMutation.isPending}
+                className="flex items-center gap-1.5 cursor-pointer"
+              >
+                <Save size={14} />
+                Simpan Perubahan
+              </Button>
+            </div>
+          </form>
+        </div>
       </div>
     </PermissionGate>
   );

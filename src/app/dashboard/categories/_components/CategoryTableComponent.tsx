@@ -25,98 +25,95 @@ export default function CategoryTableComponent({
   const canEdit = hasPermission("categories:update");
   const canDelete = hasPermission("categories:delete");
 
-  if (isLoading) {
-    return (
-      <div className="p-8 text-center text-text-muted">
-        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent"></div>
-        <p className="mt-2 text-xs font-semibold">Memuat data kategori master...</p>
-      </div>
-    );
-  }
-
   return (
-    <div className="overflow-x-auto">
-      <Table>
-        <TableHeader>
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead className="w-12 text-center">NO</TableHead>
+          <TableHead>SLUG KATEGORI</TableHead>
+          <TableHead>NAMA KATEGORI SEKTOR & DESKRIPSI</TableHead>
+          <TableHead className="text-center">JURUSAN TERHUBUNG</TableHead>
+          <TableHead className="text-center">PERUSAHAAN MITRA</TableHead>
+          <TableHead className="w-28 text-right">AKSI</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {isLoading ? (
           <TableRow>
-            <TableHead className="w-12 text-center">No</TableHead>
-            <TableHead>Slug Kategori</TableHead>
-            <TableHead>Nama Kategori Sektor & Deskripsi</TableHead>
-            <TableHead>Jurusan Terhubung</TableHead>
-            <TableHead className="text-center">Perusahaan Mitra</TableHead>
-            <TableHead className="w-28 text-center">Aksi</TableHead>
+            <TableCell colSpan={6} className="py-8 text-center text-text-muted text-xs font-semibold">
+              Memuat data kategori master...
+            </TableCell>
           </TableRow>
-        </TableHeader>
-        <TableBody>
-          {categories.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={6} className="py-8 text-center text-text-muted italic text-sm">
-                Belum ada master kategori terdaftar.
-              </TableCell>
-            </TableRow>
-          ) : (
-            categories.map((cat, idx) => {
-              const majors = cat.majors || [];
-              const companiesCount = cat.companies_count || cat.companies?.length || 0;
+        ) : categories.length === 0 ? (
+          <TableRow>
+            <TableCell colSpan={6} className="py-8 text-center text-text-muted italic text-xs">
+              Belum ada master kategori terdaftar.
+            </TableCell>
+          </TableRow>
+        ) : (
+          categories.map((cat, idx) => {
+            const majors = cat.majors || [];
+            const companiesCount = cat.companies_count || cat.companies?.length || 0;
 
-              return (
-                <TableRow key={cat.id}>
-                  <TableCell className="text-center font-mono text-text-muted font-medium">{idx + 1}</TableCell>
-                  <TableCell className="font-mono text-xs font-semibold text-primary">{cat.slug || `-`}</TableCell>
-                  <TableCell>
-                    <div className="space-y-0.5">
-                      <div className="font-bold text-navy flex items-center gap-1.5">
-                        <Tag size={14} className="text-primary" />
-                        {cat.name}
-                      </div>
-                      {cat.description && (
-                        <div className="text-xs text-text-muted">{cat.description}</div>
-                      )}
+            return (
+              <TableRow key={cat.id}>
+                <TableCell className="text-center font-mono text-text-muted font-medium text-xs">
+                  {idx + 1}
+                </TableCell>
+                <TableCell className="font-mono text-xs font-semibold text-teal">
+                  {cat.slug || `-`}
+                </TableCell>
+                <TableCell>
+                  <div className="space-y-0.5">
+                    <div className="font-bold text-navy text-xs flex items-center gap-1.5">
+                      <Tag size={14} className="text-teal" />
+                      {cat.name}
                     </div>
-                  </TableCell>
-                  <TableCell className="text-center">
-                    <Badge variant="info" className="gap-1 font-mono bg-primary/5 text-primary border-primary/20">
-                      <BookOpen size={13} />
+                    {cat.description && (
+                      <div className="text-xs text-text-muted">{cat.description}</div>
+                    )}
+                  </div>
+                </TableCell>
+                <TableCell className="text-center">
+                  <Badge variant="neutral">
+                    <span className="font-mono text-xs font-semibold flex items-center justify-center gap-1">
+                      <BookOpen size={13} className="text-teal" />
                       {majors.length} Jurusan
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-center">
-                    <div className="inline-flex items-center gap-1 text-xs font-semibold text-text-muted">
-                      <Building2 size={13} className="text-zinc-500" />
-                      {companiesCount} Mitra
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-center">
-                    <div className="flex items-center justify-center gap-1.5">
-                      <PermissionGate canAccess={canEdit}>
-                        <Link href={`/dashboard/categories/${cat.id}/edit`}>
-                          <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            title="Edit Kategori"
-                          >
-                            <Edit2 size={15} className="text-blue" />
-                          </Button>
-                        </Link>
-                      </PermissionGate>
-                      <PermissionGate canAccess={canDelete}>
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          onClick={() => onDeleteClick(cat)}
-                          title="Hapus Kategori"
-                        >
-                          <Trash2 size={15} className="text-danger" />
+                    </span>
+                  </Badge>
+                </TableCell>
+                <TableCell className="text-center">
+                  <div className="inline-flex items-center gap-1 text-xs font-semibold text-text-muted font-mono">
+                    <Building2 size={13} className="text-text-muted" />
+                    {companiesCount} Mitra
+                  </div>
+                </TableCell>
+                <TableCell className="text-right">
+                  <div className="flex items-center justify-end gap-1.5">
+                    <PermissionGate canAccess={canEdit}>
+                      <Link href={`/dashboard/categories/${cat.id}/edit`}>
+                        <Button variant="outline" size="icon-sm" title="Edit Kategori">
+                          <Edit2 size={13} className="text-amber" />
                         </Button>
-                      </PermissionGate>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              );
-            })
-          )}
-        </TableBody>
-      </Table>
-    </div>
+                      </Link>
+                    </PermissionGate>
+                    <PermissionGate canAccess={canDelete}>
+                      <Button
+                        variant="danger"
+                        size="icon-sm"
+                        onClick={() => onDeleteClick(cat)}
+                        title="Hapus Kategori"
+                      >
+                        <Trash2 size={13} />
+                      </Button>
+                    </PermissionGate>
+                  </div>
+                </TableCell>
+              </TableRow>
+            );
+          })
+        )}
+      </TableBody>
+    </Table>
   );
 }

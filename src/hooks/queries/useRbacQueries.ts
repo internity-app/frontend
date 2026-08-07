@@ -3,134 +3,96 @@ import { userService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { RoleAdmin, Role, PermissionItem, PaginatedMeta } from "@/types";
 
-function extractRolesAndMeta(payload: unknown, params?: Record<string, unknown>): { data: RoleAdmin[]; meta: PaginatedMeta } {
-  let dataList: RoleAdmin[] = [];
-  let metaObj: Record<string, unknown> = {};
-
-  if (Array.isArray(payload)) {
-    dataList = payload as RoleAdmin[];
-  } else if (payload && typeof payload === "object") {
-    const rec = payload as Record<string, unknown>;
-    if (Array.isArray(rec.data)) {
-      dataList = rec.data as RoleAdmin[];
-      metaObj = (rec.meta && typeof rec.meta === "object") ? (rec.meta as Record<string, unknown>) : rec;
-    } else if (rec.data && typeof rec.data === "object") {
-      const innerRec = rec.data as Record<string, unknown>;
-      if (Array.isArray(innerRec.data)) {
-        dataList = innerRec.data as RoleAdmin[];
-        metaObj = (innerRec.meta && typeof innerRec.meta === "object")
-          ? (innerRec.meta as Record<string, unknown>)
-          : innerRec;
-      }
-    }
-  }
-
-  const perPageVal = Number(params?.per_page || metaObj.per_page || 10);
-  const currentPageVal = Number(params?.page || metaObj.current_page || 1);
-  const totalVal = Number(metaObj.total ?? dataList.length);
-
-  // If backend returns a plain unpaginated list (no meta.per_page or meta.current_page from backend), slice client-side!
-  const isBackendPaginated = Boolean(metaObj.current_page && metaObj.per_page && Number(metaObj.per_page) > 0);
-  let paginatedData = dataList;
-  if (!isBackendPaginated && dataList.length > perPageVal) {
-    const start = (currentPageVal - 1) * perPageVal;
-    paginatedData = dataList.slice(start, start + perPageVal);
-  }
-
-  const lastPageVal = Number(
-    metaObj.last_page || Math.max(1, Math.ceil(totalVal / (perPageVal || 1)))
-  );
-
-  return {
-    data: paginatedData,
-    meta: {
-      current_page: currentPageVal,
-      last_page: lastPageVal,
-      total: totalVal,
-      per_page: perPageVal,
-      from: Number(metaObj.from || (currentPageVal - 1) * perPageVal + 1),
-      to: Number(metaObj.to || Math.min(currentPageVal * perPageVal, totalVal)),
-    },
-  };
-}
-
 export function useRolesQuery(params?: Record<string, unknown>) {
-  return useQuery({
+  return useQuery<{ data: RoleAdmin[]; meta: PaginatedMeta }>({
     queryKey: queryKeys.roles(params),
     queryFn: async () => {
       const res = await userService.getRoles(params);
-      return extractRolesAndMeta(res.data, params);
+      const resData = res.data as unknown as {
+        data: RoleAdmin[];
+        current_page?: number;
+        last_page?: number;
+        total?: number;
+        per_page?: number;
+      } | RoleAdmin[];
+
+      const rolesList: RoleAdmin[] = Array.isArray(resData) ? resData : resData?.data || [];
+      const currentPage = Number((!Array.isArray(resData) && resData?.current_page) || params?.page || 1);
+      const perPage = Number((!Array.isArray(resData) && resData?.per_page) || params?.per_page || 10);
+      const total = Number((!Array.isArray(resData) && resData?.total) ?? rolesList.length);
+      const lastPage = Number((!Array.isArray(resData) && resData?.last_page) || Math.max(1, Math.ceil(total / perPage)));
+
+      // Client-side pagination if backend returns unpaginated array
+      const isPaginatedByBackend = !Array.isArray(resData) && Boolean(resData?.current_page);
+      let paginatedData = rolesList;
+      if (!isPaginatedByBackend && rolesList.length > perPage) {
+        const start = (currentPage - 1) * perPage;
+        paginatedData = rolesList.slice(start, start + perPage);
+      }
+
+      return {
+        data: paginatedData,
+        meta: {
+          current_page: currentPage,
+          last_page: lastPage,
+          total,
+          per_page: perPage,
+          from: (currentPage - 1) * perPage + 1,
+          to: Math.min(currentPage * perPage, total),
+        },
+      };
     },
     placeholderData: (previousData) => previousData,
   });
 }
 
 export function useRoleDetailQuery(id: number | string | null) {
-  return useQuery({
-    queryKey: queryKeys.roleDetail(Number(id || 0)),
+  const roleId = id ? Number(id) : 0;
+  return useQuery<RoleAdmin | null>({
+    queryKey: queryKeys.roleDetail(roleId),
     queryFn: async () => {
-      if (!id) return null;
+      if (!roleId) return null;
 
-      let targetRole: RoleAdmin | null = null;
-      try {
-        const rolesRes = await userService.getRoles();
-        const rawData = rolesRes.data?.data || rolesRes.data || [];
-        const rolesList: RoleAdmin[] = Array.isArray(rawData) ? (rawData as RoleAdmin[]) : [];
-        targetRole = rolesList.find((r) => String(r.id) === String(id)) || null;
-      } catch {
-        // fallback
-      }
-
-      if (!targetRole) {
-        try {
-          const res = await userService.getRoleById(id);
-          targetRole = (res.data?.data || res.data || null) as RoleAdmin | null;
-        } catch {
-          return null;
-        }
-      }
+      // 1. Fetch roles list to get role info (name, role_type, description)
+      const rolesRes = await userService.getRoles();
+      const rolesRaw = rolesRes.data as unknown as { data: RoleAdmin[] } | RoleAdmin[];
+      const rolesList: RoleAdmin[] = Array.isArray(rolesRaw) ? rolesRaw : rolesRaw?.data || [];
+      const targetRole = rolesList.find((r) => Number(r.id) === roleId) || null;
 
       if (!targetRole) return null;
 
+      // 2. Fetch assigned permission IDs for this role
       try {
-        const permRes = await userService.getRolePermissions(id);
-        const permRaw = permRes.data?.data || permRes.data || [];
-        if (Array.isArray(permRaw) && permRaw.length > 0) {
-          const permIds = permRaw
-            .map((p) => {
-              if (typeof p === "number") return p;
-              if (typeof p === "string") return Number(p) || 0;
-              const obj = p as Record<string, unknown>;
-              return Number(obj.id || 0);
-            })
-            .filter((val) => val > 0);
+        const permRes = await userService.getRolePermissions(roleId);
+        const permRaw = permRes.data as unknown as { data: (number | { id: number; code: string })[] } | (number | { id: number; code: string })[];
+        const permList = Array.isArray(permRaw) ? permRaw : permRaw?.data || [];
+        
+        const permissionIds = permList.map((p) => {
+          if (typeof p === "number") return p;
+          if (typeof p === "string") return Number(p) || 0;
+          return Number(p.id) || 0;
+        }).filter((val) => val > 0);
 
-          return {
-            ...targetRole,
-            permissions: permIds as unknown as { id: number; code: string }[],
-          };
-        }
+        return {
+          ...targetRole,
+          permissions: permissionIds as unknown as { id: number; code: string }[],
+        };
       } catch {
-        // Keep targetRole permissions if getRolePermissions fails
+        return targetRole;
       }
-
-      return targetRole;
     },
-    enabled: Boolean(id),
+    enabled: Boolean(roleId),
   });
 }
 
 export function usePermissionsQuery() {
-  return useQuery({
+  return useQuery<PermissionItem[]>({
     queryKey: queryKeys.permissions(),
     queryFn: async () => {
       const res = await userService.getPermissions();
-      const raw = res.data;
-      if (Array.isArray(raw)) return raw as PermissionItem[];
-      if (raw && typeof raw === "object" && Array.isArray((raw as Record<string, unknown>).data)) {
-        return (raw as Record<string, unknown>).data as PermissionItem[];
-      }
-      return [] as PermissionItem[];
+      const resData = res.data as unknown as { data: PermissionItem[] } | PermissionItem[];
+      if (Array.isArray(resData)) return resData;
+      return resData?.data || [];
     },
   });
 }
@@ -140,12 +102,9 @@ export function useAssignableRolesQuery(enabled = true) {
     queryKey: ["roles", "assignable"],
     queryFn: async () => {
       const res = await userService.getAssignableRoles();
-      const raw = res.data;
-      if (Array.isArray(raw)) return raw as Role[];
-      if (raw && typeof raw === "object" && Array.isArray((raw as Record<string, unknown>).data)) {
-        return (raw as Record<string, unknown>).data as Role[];
-      }
-      return [];
+      const resData = res.data as unknown as { data: Role[] } | Role[];
+      if (Array.isArray(resData)) return resData;
+      return resData?.data || [];
     },
     enabled,
   });

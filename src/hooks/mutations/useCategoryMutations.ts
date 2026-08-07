@@ -2,7 +2,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { categoryService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
 import { CreateCategoryPayload, UpdateCategoryPayload, MapMajorCategoryPayload, MapCompanyCategoryPayload } from "@/types";
 
 export function useCreateCategoryMutation() {
@@ -16,9 +15,6 @@ export function useCreateCategoryMutation() {
     onSuccess: () => {
       toast.success("Kategori berhasil ditambahkan");
       queryClient.invalidateQueries({ queryKey: ["categories"] });
-    },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
     },
   });
 }
@@ -36,9 +32,6 @@ export function useUpdateCategoryMutation() {
       queryClient.invalidateQueries({ queryKey: ["categories"] });
       queryClient.invalidateQueries({ queryKey: queryKeys.categoryDetail(variables.id) });
     },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
-    },
   });
 }
 
@@ -53,9 +46,6 @@ export function useDeleteCategoryMutation() {
     onSuccess: () => {
       toast.success("Kategori berhasil dihapus");
       queryClient.invalidateQueries({ queryKey: ["categories"] });
-    },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
     },
   });
 }
@@ -73,9 +63,6 @@ export function useMapMajorCategoriesMutation() {
       queryClient.invalidateQueries({ queryKey: ["categories"] });
       queryClient.invalidateQueries({ queryKey: ["majors"] });
     },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
-    },
   });
 }
 
@@ -91,9 +78,6 @@ export function useMapCompanyCategoriesMutation() {
       toast.success("Pemetaan kategori industri berhasil disimpan");
       queryClient.invalidateQueries({ queryKey: ["categories"] });
       queryClient.invalidateQueries({ queryKey: ["companies"] });
-    },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
     },
   });
 }

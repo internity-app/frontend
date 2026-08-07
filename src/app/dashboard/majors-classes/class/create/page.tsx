@@ -86,8 +86,8 @@ export default function CreateClassPage() {
         return { ...s, roles: rolesListMapped };
       });
       setSupervisors(mapped);
-    } catch (err) {
-      console.error("Gagal memuat data pembimbing:", err);
+    } catch {
+      // Handled by TanStack Query & Axios Interceptor
     }
   }, []);
 
@@ -99,7 +99,7 @@ export default function CreateClassPage() {
         const rolesData = res.data?.data || res.data || [];
         setRolesList(Array.isArray(rolesData) ? (rolesData as Role[]) : []);
       })
-      .catch((err) => console.error(err));
+      .catch(() => {});
   }, [fetchSupervisors]);
 
   const fetchTeacherOptions = useCallback(
@@ -128,8 +128,7 @@ export default function CreateClassPage() {
             };
           })
           .filter(Boolean) as { value: string; label: string; sublabel: string }[];
-      } catch (err) {
-        console.error("Gagal memuat opsi Wali Kelas:", err);
+      } catch {
         return [];
       }
     },
@@ -146,8 +145,8 @@ export default function CreateClassPage() {
       });
 
       router.push("/dashboard/majors-classes");
-    } catch (err: unknown) {
-      console.error("Gagal menyimpan kelas baru:", err);
+    } catch {
+      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
@@ -203,9 +202,8 @@ export default function CreateClassPage() {
       setHomeroomTeacherLabel((targetSupervisor.full_name as string) || "Guru");
       setIsAssignRoleModalOpen(false);
       setSelectedUserToAssign("");
-    } catch (err: unknown) {
-      console.error(err);
-      toast.error("Terjadi kesalahan saat menugaskan role.");
+    } catch {
+      // Handled by TanStack Query & Axios Interceptor
     } finally {
       setIsAssigningRole(false);
     }
@@ -218,8 +216,9 @@ export default function CreateClassPage() {
 
   if (isMajorsLoading) {
     return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <RefreshCw size={24} className="text-zinc-400 animate-spin" />
+      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-text-muted">
+        <RefreshCw size={24} className="text-teal animate-spin" />
+        <span className="text-xs font-medium">Memuat data jurusan...</span>
       </div>
     );
   }
@@ -234,7 +233,7 @@ export default function CreateClassPage() {
           icon={GraduationCap}
         />
 
-        <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+        <div className="rounded-lg border border-border bg-white p-6 shadow-2xs">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <Select
               label="Tingkat Kelas *"
@@ -243,8 +242,10 @@ export default function CreateClassPage() {
               error={errors.level?.message}
               options={[
                 { value: "", label: "-- Pilih Tingkat --" },
+                { value: "10", label: "Kelas 10 (Sepuluh)" },
+                { value: "11", label: "Kelas 11 (Sebelas)" },
                 { value: "12", label: "Kelas 12 (Dua Belas)" },
-                { value: "13", label: "Kelas 13 (Tiga Belas - 4 Tahun)" },
+                { value: "13", label: "Kelas 13 (Tiga Belas - Program 4 Tahun)" },
               ]}
             />
 
@@ -272,11 +273,11 @@ export default function CreateClassPage() {
 
             <div>
               <div className="flex justify-between items-center mb-1">
-                <label className="block text-sm font-medium text-zinc-700">Wali Kelas / Guru Pembimbing</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-navy">Wali Kelas / Guru Pembimbing</label>
                 <button
                   type="button"
                   onClick={() => setIsAssignRoleModalOpen(true)}
-                  className="text-xs text-primary font-medium flex items-center gap-1 hover:underline cursor-pointer"
+                  className="text-xs text-blue font-semibold flex items-center gap-1 hover:underline cursor-pointer"
                 >
                   <PlusCircle size={12} />
                   Tugaskan Role
@@ -296,14 +297,12 @@ export default function CreateClassPage() {
               />
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-6 border-t border-zinc-100">
+            <div className="flex items-center justify-end gap-3 pt-6 border-t border-border">
               <Button
                 type="button"
-                variant="outline"
-                size="sm"
+                variant="ghost"
                 onClick={() => router.push("/dashboard/majors-classes")}
                 disabled={createClassMutation.isPending}
-                className="flex items-center gap-1.5 cursor-pointer"
               >
                 <X size={14} />
                 Batal
@@ -312,10 +311,9 @@ export default function CreateClassPage() {
                 <Button
                   type="submit"
                   variant="solid"
-                  size="sm"
                   disabled={createClassMutation.isPending}
                   isLoading={createClassMutation.isPending}
-                  className="flex items-center gap-1.5 shadow-sm cursor-pointer"
+                  className="flex items-center gap-1.5 cursor-pointer"
                 >
                   <Save size={14} />
                   Simpan Kelas
@@ -333,7 +331,7 @@ export default function CreateClassPage() {
           isSubmitting={isAssigningRole}
         >
           <div className="space-y-4">
-            <p className="text-sm text-zinc-600">
+            <p className="text-xs text-text-muted">
               Pilih staf pembimbing yang <strong>belum memiliki role Wali Kelas</strong> untuk diberikan akses role tersebut di sistem.
             </p>
 
@@ -351,11 +349,11 @@ export default function CreateClassPage() {
             />
 
             {ineligibleSupervisors.length === 0 && (
-              <p className="text-xs text-amber-600 mt-1">Semua guru sudah memiliki role Wali Kelas.</p>
+              <p className="text-xs text-amber mt-1">Semua guru sudah memiliki role Wali Kelas.</p>
             )}
 
-            <div className="flex items-center justify-end mt-6 pt-4 border-t border-zinc-100 gap-2">
-              <Button type="button" variant="outline" size="sm" onClick={() => setIsAssignRoleModalOpen(false)} disabled={isAssigningRole}>
+            <div className="flex items-center justify-end mt-6 pt-4 border-t border-border gap-2">
+              <Button type="button" variant="ghost" size="sm" onClick={() => setIsAssignRoleModalOpen(false)} disabled={isAssigningRole}>
                 Batal
               </Button>
               <Button
@@ -364,7 +362,7 @@ export default function CreateClassPage() {
                 size="sm"
                 onClick={handleAssignRole}
                 disabled={isAssigningRole || !selectedUserToAssign}
-                className="flex items-center gap-1.5"
+                className="flex items-center gap-1.5 cursor-pointer"
               >
                 <CheckCircle2 size={14} />
                 {isAssigningRole ? "Menugaskan..." : "Tugaskan Role"}

@@ -2,7 +2,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { academicService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
 import { Major, ClassModel } from "@/types";
 
 export function useCreateMajorMutation() {
@@ -16,9 +15,6 @@ export function useCreateMajorMutation() {
     onSuccess: () => {
       toast.success("Jurusan sekolah berhasil ditambahkan");
       queryClient.invalidateQueries({ queryKey: ["majors"] });
-    },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
     },
   });
 }
@@ -36,9 +32,6 @@ export function useUpdateMajorMutation() {
       queryClient.invalidateQueries({ queryKey: ["majors"] });
       queryClient.invalidateQueries({ queryKey: queryKeys.majorDetail(variables.id) });
     },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
-    },
   });
 }
 
@@ -54,9 +47,6 @@ export function useDeleteMajorMutation() {
       toast.success("Jurusan sekolah berhasil dihapus");
       queryClient.invalidateQueries({ queryKey: ["majors"] });
     },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
-    },
   });
 }
 
@@ -71,9 +61,6 @@ export function useCreateClassMutation() {
     onSuccess: () => {
       toast.success("Kelas sekolah berhasil ditambahkan");
       queryClient.invalidateQueries({ queryKey: ["classes"] });
-    },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
     },
   });
 }
@@ -91,9 +78,6 @@ export function useUpdateClassMutation() {
       queryClient.invalidateQueries({ queryKey: ["classes"] });
       queryClient.invalidateQueries({ queryKey: queryKeys.classDetail(variables.id) });
     },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
-    },
   });
 }
 
@@ -108,9 +92,6 @@ export function useDeleteClassMutation() {
     onSuccess: () => {
       toast.success("Kelas sekolah berhasil dihapus");
       queryClient.invalidateQueries({ queryKey: ["classes"] });
-    },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
     },
   });
 }

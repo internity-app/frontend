@@ -84,8 +84,8 @@ export default function CreateMajorPage() {
         return { ...s, roles: rolesListMapped };
       });
       setSupervisors(mapped);
-    } catch (err) {
-      console.error("Gagal memuat data pembimbing:", err);
+    } catch {
+      // Handled by TanStack Query & Axios Interceptor
     }
   }, []);
 
@@ -97,7 +97,7 @@ export default function CreateMajorPage() {
         const rolesData = res.data?.data || res.data || [];
         setRolesList(Array.isArray(rolesData) ? (rolesData as Role[]) : []);
       })
-      .catch((err) => console.error(err));
+      .catch(() => {});
   }, [fetchSupervisors]);
 
   const fetchKaprogOptions = useCallback(
@@ -128,8 +128,7 @@ export default function CreateMajorPage() {
             };
           })
           .filter(Boolean) as { value: string; label: string; sublabel: string }[];
-      } catch (err) {
-        console.error("Gagal memuat opsi Kaprog:", err);
+      } catch {
         return [];
       }
     },
@@ -146,8 +145,8 @@ export default function CreateMajorPage() {
       });
 
       router.push("/dashboard/majors-classes");
-    } catch (err: unknown) {
-      console.error("Gagal menyimpan jurusan baru:", err);
+    } catch {
+      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
@@ -203,9 +202,8 @@ export default function CreateMajorPage() {
       setHeadOfMajorLabel((targetSupervisor.full_name as string) || "Guru");
       setIsAssignRoleModalOpen(false);
       setSelectedUserToAssign("");
-    } catch (err: unknown) {
-      console.error(err);
-      toast.error("Terjadi kesalahan saat menugaskan role.");
+    } catch {
+      // Handled by TanStack Query & Axios Interceptor
     } finally {
       setIsAssigningRole(false);
     }
@@ -226,7 +224,7 @@ export default function CreateMajorPage() {
           icon={BookOpen}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
+        <div className="bg-white border border-border rounded-lg p-6 shadow-2xs">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <Input
               label="Kode Jurusan *"
@@ -244,13 +242,13 @@ export default function CreateMajorPage() {
 
             <div>
               <div className="flex justify-between items-center mb-1">
-                <label className="block text-xs font-medium uppercase tracking-[0.03em] text-text-muted">
+                <label className="block text-xs font-bold uppercase tracking-wider text-navy">
                   Ketua Program Keahlian (Kaprog)
                 </label>
                 <button
                   type="button"
                   onClick={() => setIsAssignRoleModalOpen(true)}
-                  className="text-xs text-primary font-medium flex items-center gap-1 hover:underline cursor-pointer"
+                  className="text-xs text-blue font-semibold flex items-center gap-1 hover:underline cursor-pointer"
                 >
                   <PlusCircle size={12} />
                   Tugaskan Role
@@ -283,7 +281,7 @@ export default function CreateMajorPage() {
                 Batal
               </Button>
               <PermissionGate canAccess={canCreate}>
-                <Button type="submit" variant="solid" isLoading={createMajorMutation.isPending} className="flex items-center gap-1.5">
+                <Button type="submit" variant="solid" isLoading={createMajorMutation.isPending} className="flex items-center gap-1.5 cursor-pointer">
                   <Save size={14} />
                   Simpan Jurusan
                 </Button>
@@ -301,7 +299,7 @@ export default function CreateMajorPage() {
         isSubmitting={isAssigningRole}
       >
         <div className="space-y-4">
-          <p className="text-sm text-text-muted">
+          <p className="text-xs text-text-muted">
             Pilih staf pembimbing yang <strong>belum memiliki role Kaprog / Kaprodi</strong> untuk diberikan akses role tersebut di sistem.
           </p>
 
@@ -319,7 +317,7 @@ export default function CreateMajorPage() {
           />
 
           {ineligibleSupervisors.length === 0 && (
-            <p className="text-xs text-warning mt-1">Semua guru sudah memiliki role Kaprog.</p>
+            <p className="text-xs text-amber mt-1">Semua guru sudah memiliki role Kaprog.</p>
           )}
 
           <div className="flex items-center justify-end pt-4 border-t border-border gap-2">
@@ -332,7 +330,7 @@ export default function CreateMajorPage() {
               size="sm"
               onClick={handleAssignRole}
               disabled={isAssigningRole || !selectedUserToAssign}
-              className="flex items-center gap-1.5"
+              className="flex items-center gap-1.5 cursor-pointer"
             >
               <CheckCircle2 size={14} />
               {isAssigningRole ? "Menugaskan..." : "Tugaskan Role"}

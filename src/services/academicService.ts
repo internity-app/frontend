@@ -3,7 +3,7 @@ import { AcademicYear, InternshipPeriod, Major, ClassModel, PaginatedMeta, Query
 
 export const academicService = {
   // Academic Years
-  getAcademicYears: async (params?: Record<string, any>) => {
+  getAcademicYears: async (params?: QueryParams) => {
     const res = await api.get<{ data: AcademicYear[]; meta?: PaginatedMeta }>("/v1/school/academic-years", { params });
     return res;
   },
@@ -25,7 +25,7 @@ export const academicService = {
   },
 
   // Internship Periods
-  getInternshipPeriods: async (params?: Record<string, any>) => {
+  getInternshipPeriods: async (params?: QueryParams) => {
     return await api.get<{ data: InternshipPeriod[]; meta?: PaginatedMeta }>("/v1/school/internship-periods", { params });
   },
 
@@ -46,12 +46,12 @@ export const academicService = {
   },
 
   // Majors
-  getMajors: async (params?: Record<string, any>) => {
+  getMajors: async (params?: QueryParams) => {
     return await api.get<{ data: Major[]; meta?: PaginatedMeta }>("/v1/school/majors", { params });
   },
 
   getMajorById: async (id: number | string) => {
-    return await api.get<{ data: Major }>(`/v1/school/majors/${id}`);
+    return await api.get<Major>(`/v1/school/majors/${id}`);
   },
 
   createMajor: async (data: Partial<Major>) => {
@@ -67,12 +67,12 @@ export const academicService = {
   },
 
   // Classes
-  getClasses: async (params?: Record<string, any>) => {
+  getClasses: async (params?: QueryParams) => {
     return await api.get<{ data: ClassModel[]; meta?: PaginatedMeta }>("/v1/school/classes", { params });
   },
 
   getClassById: async (id: number | string) => {
-    return await api.get<{ data: ClassModel }>(`/v1/school/classes/${id}`);
+    return await api.get<ClassModel>(`/v1/school/classes/${id}`);
   },
 
   createClass: async (data: Partial<ClassModel>) => {

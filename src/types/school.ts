@@ -20,13 +20,25 @@ export interface InternshipPeriod {
   updated_at?: string;
 }
 
+export interface HeadOfMajor {
+  id: number;
+  full_name?: string;
+  employee_number?: string;
+}
+
+export interface HomeroomTeacher {
+  id: number;
+  full_name?: string;
+  employee_number?: string;
+}
+
 export interface Major {
   id: number;
   name: string;
   code?: string;
   description?: string;
   head_of_major_id?: number | null;
-  head_of_major?: User | Record<string, unknown> | null;
+  head_of_major?: HeadOfMajor | User | null;
   created_at?: string;
 }
 
@@ -37,7 +49,8 @@ export interface ClassModel {
   major?: Major;
   level?: string | number;
   homeroom_teacher_id?: number | null;
-  homeroom_teacher?: User | Record<string, unknown> | null;
+  homeroom_teacher?: HomeroomTeacher | User | null;
+  created_at?: string;
 }
 
 export type ClassItem = ClassModel;

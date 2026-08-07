@@ -33,7 +33,7 @@ export default function CategoryManagementPage() {
   }, [setHeaderTitle]);
 
   const [searchQuery, setSearchQuery] = useState("");
-  const debouncedSearch = useDebounce(searchQuery, 300);
+  const debouncedSearch = useDebounce(searchQuery, 400);
 
   const {
     currentPage,
@@ -45,8 +45,12 @@ export default function CategoryManagementPage() {
     setPaginationMeta,
   } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
+  // Reset to page 1 on search change
+  useEffect(() => {
+    goToPage(1);
+  }, [debouncedSearch, goToPage]);
+
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
-  const [categoryToDelete, setCategoryToDelete] = useState<Category | null>(null);
 
   const canRead = hasPermission("categories:read");
   const canCreate = hasPermission("categories:create");
@@ -73,35 +77,31 @@ export default function CategoryManagementPage() {
   const totalCategories = total || categories.length;
 
   const handleDeleteRequest = (cat: Category) => {
-    setCategoryToDelete(cat);
     showAlert({
       title: "Konfirmasi Hapus Kategori Master",
-      message: `Apakah Anda yakin ingin menghapus kategori master ${cat.name}? Tindakan ini tidak dapat dibatalkan.`,
+      message: `Apakah Anda yakin ingin menghapus kategori master '${cat.name}'? Tindakan ini tidak dapat dibatalkan.`,
       variant: "danger",
       confirmText: "Hapus Kategori",
       showCancel: true,
+      onConfirm: async () => {
+        try {
+          await deleteCategoryMutation.mutateAsync(cat.id);
+        } catch {
+          // Handled by TanStack Query & Axios Interceptor
+        } finally {
+          closeAlert();
+        }
+      },
     });
-  };
-
-  const handleDeleteConfirm = async () => {
-    if (!categoryToDelete) return;
-    try {
-      await deleteCategoryMutation.mutateAsync(categoryToDelete.id);
-    } catch (err: unknown) {
-      console.error("Gagal menghapus kategori:", err);
-    } finally {
-      closeAlert();
-      setCategoryToDelete(null);
-    }
   };
 
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
-      <div className="space-y-6 animate-in fade-in duration-200">
+      <div className="space-y-6 animate-in fade-in duration-200 w-full">
         <AlertModal
           isOpen={alertConfig.isOpen}
           onClose={closeAlert}
-          onConfirm={handleDeleteConfirm}
+          onConfirm={alertConfig.onConfirm}
           title={alertConfig.title}
           message={alertConfig.message}
           type="error"
@@ -117,14 +117,14 @@ export default function CategoryManagementPage() {
           action={
             <div className="flex flex-wrap items-center gap-2.5">
               <Link href="/dashboard/categories/map-majors">
-                <Button variant="outline" size="md" className="gap-2 bg-white">
-                  <GitFork size={16} className="text-primary" />
+                <Button variant="outline" size="md" className="gap-2 border-border text-navy bg-white">
+                  <GitFork size={16} className="text-teal" />
                   Pemetaan Jurusan
                 </Button>
               </Link>
               <Link href="/dashboard/categories/map-companies">
-                <Button variant="outline" size="md" className="gap-2 bg-white">
-                  <Building2 size={16} className="text-primary" />
+                <Button variant="outline" size="md" className="gap-2 border-border text-navy bg-white">
+                  <Building2 size={16} className="text-teal" />
                   Pemetaan Perusahaan
                 </Button>
               </Link>
@@ -144,20 +144,18 @@ export default function CategoryManagementPage() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <StatCard
             title="Total Kategori Sektor"
-            value={totalCategories}
-            scopeNote="Kategori keahlian master"
+            value={`${totalCategories} Kategori`}
             icon={Tag}
           />
           <StatCard
             title="Total Jurusan"
-            value={totalMajors}
-            scopeNote="Jurusan sekolah terdaftar"
+            value={`${totalMajors} Jurusan`}
             icon={BookOpen}
           />
         </div>
 
         {/* Search Filter */}
-        <div className="bg-white border border-border rounded-lg p-4 shadow-sm w-full">
+        <div className="bg-white border border-border rounded-lg p-4 shadow-2xs w-full">
           <SearchInput
             placeholder="Cari kode atau nama kategori..."
             value={searchQuery}
@@ -166,7 +164,7 @@ export default function CategoryManagementPage() {
         </div>
 
         {/* Table Container */}
-        <div className="bg-white border border-border rounded-lg shadow-sm overflow-hidden">
+        <div className="bg-white border border-border rounded-lg shadow-2xs overflow-hidden relative">
           <CategoryTableComponent
             categories={categories}
             isLoading={isLoading}
@@ -185,8 +183,6 @@ export default function CategoryManagementPage() {
             isLoading={isLoading}
           />
         </div>
-
-
       </div>
     </PermissionGate>
   );

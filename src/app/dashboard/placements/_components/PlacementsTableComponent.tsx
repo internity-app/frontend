@@ -105,7 +105,7 @@ export function PlacementsTableComponent({
                 </TableCell>
 
                 <TableCell className="font-semibold text-navy">
-                  {((p.school_supervisor as Record<string, unknown> | null)?.full_name as string) ?? ((p.school_supervisor as Record<string, unknown> | null)?.employee_number as string) ?? "-"}
+                  {p.school_supervisor?.full_name ?? p.school_supervisor?.employee_number ?? "-"}
                 </TableCell>
 
                 <TableCell className="font-semibold text-navy text-sm">

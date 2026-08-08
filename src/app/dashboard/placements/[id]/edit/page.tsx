@@ -15,7 +15,7 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import Modal from "@/components/ui/Modal";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
-import { Student, InternshipPeriod, Company, Role, AssessmentTemplate, User, AssignRolePayload } from "@/types";
+import { Student, InternshipPeriod, Company, Role, AssessmentTemplate, User, AssignRolePayload, SchoolSupervisor } from "@/types";
 import { MapPin, Save, X, Info, RefreshCw, PlusCircle, CheckCircle2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { academicService, companyService, assessmentService, userService } from "@/services";
@@ -68,7 +68,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
       school_assessment_template_id: "",
       start_date: "",
       end_date: "",
-      status: "Pending",
+      status: "",
       notes: "",
     },
   });
@@ -89,7 +89,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
   const { data: usersData, isLoading: isLoadingUsers } = useUsersQuery({ per_page: 100 });
 
   const allPeriods: InternshipPeriod[] = periodsData?.data || [];
-  const rawSupervisors: any[] = supervisorsData?.data || [];
+  const rawSupervisors: SchoolSupervisor[] = supervisorsData?.data || [];
   const rawUsers: User[] = usersData?.data || [];
 
   const allSupervisors = useMemo(() => {
@@ -108,7 +108,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
       value: String(s.id),
       label: s.full_name || "Siswa",
       sublabel: `NIS: ${s.nis || s.student_number || "-"}`,
-      raw: { major_id: (s as any).major_id || (s.class as any)?.major_id || (s.class as any)?.major?.id },
+      raw: { major_id: (s as unknown as { major_id?: number; class?: { major_id?: number; major?: { id: number } } }).major_id || (s as unknown as { major_id?: number; class?: { major_id?: number; major?: { id: number } } }).class?.major_id || (s as unknown as { major_id?: number; class?: { major_id?: number; major?: { id: number } } }).class?.major?.id },
     }));
   }, []);
 
@@ -129,7 +129,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
         ]);
 
         const usersList: User[] = usersRes.data?.data || [];
-        const supervisorsList: any[] = supervisorsRes.data?.data || [];
+        const supervisorsList: SchoolSupervisor[] = supervisorsRes.data?.data || [];
 
         return usersList
           .map((u: User) => {
@@ -180,9 +180,9 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
     }
   }, [isAssignRoleModalOpen, rolesList.length]);
 
-  const ineligibleSupervisors = allSupervisors.filter((s: any) => {
-    const roles = (s.roles as string[]) || [];
-    return !roles.includes("Pembimbing Sekolah");
+  const ineligibleSupervisors = allSupervisors.filter((s) => {
+    const roles = s.roles || [];
+    return !roles.some(r => typeof r === "string" ? r === "Pembimbing Sekolah" : (r as Role).name === "Pembimbing Sekolah");
   });
 
   useEffect(() => {
@@ -207,7 +207,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
       setAssessmentTemplateLabel(placementDetail.school_assessment_template?.name || "");
       setValue("start_date", placementDetail.start_date || "");
       setValue("end_date", placementDetail.end_date || "");
-      setValue("status", placementDetail.status || "Pending");
+      setValue("status", placementDetail.status || "");
       setValue("notes", placementDetail.notes || "");
     }
   }, [placementDetail, setValue]);
@@ -463,16 +463,25 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
               </div>
 
               <div>
-                <Select
-                  label="Status Penempatan *"
-                  id="status"
-                  {...register("status")}
-                  error={errors.status?.message}
-                  options={[
-                    { value: "Draft", label: "Draft" },
-                    { value: "Pending", label: "Menunggu Persetujuan (Pending)" },
-                  ]}
-                />
+                <label className="block text-xs font-medium uppercase tracking-[0.03em] text-text-muted mb-1.5">
+                  Status Penempatan
+                </label>
+                <div className="h-10 rounded border border-border bg-zinc-50 px-3.5 py-2 text-sm text-navy font-semibold flex items-center cursor-not-allowed select-none">
+                  {(() => {
+                    const statusVal = watch("status");
+                    switch (statusVal) {
+                      case "Draft": return "Draft";
+                      case "Pending": return "Menunggu Persetujuan (Pending)";
+                      case "Active": return "Aktif";
+                      case "Completed": return "Selesai";
+                      case "Cancelled": return "Dibatalkan";
+                      case "Dropped": return "Dropped";
+                      default: return statusVal || "-";
+                    }
+                  })()}
+                </div>
+                {/* Hidden input to keep form value intact when submitting */}
+                <input type="hidden" {...register("status")} />
               </div>
 
               <div className="space-y-1.5 md:col-span-2">
@@ -534,7 +543,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
               onChange={(e) => setSelectedUserToAssign(e.target.value)}
               options={[
                 { value: "", label: "-- Pilih Guru --" },
-                ...ineligibleSupervisors.map((s: any) => ({
+                ...ineligibleSupervisors.map((s) => ({
                   value: String(s.id),
                   label: `${s.full_name || s.user?.full_name || "Guru"} ${
                     s.employee_number ? `(${s.employee_number})` : ""

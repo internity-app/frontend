@@ -1,6 +1,7 @@
 import { Student } from "./student";
-import { Company, CompanyBranch } from "./company";
+import { Company, CompanyBranch, CompanySupervisor } from "./company";
 import { AssessmentTemplate } from "./assessment";
+import { SchoolSupervisor } from "./school";
 
 export interface InternshipPlacement {
   id: number;
@@ -11,9 +12,9 @@ export interface InternshipPlacement {
   company_branch_id?: number | null;
   company_branch?: CompanyBranch | null;
   school_supervisor_id?: number | null;
-  school_supervisor?: Record<string, unknown> | null;
+  school_supervisor?: SchoolSupervisor | null;
   company_supervisor_id?: number | null;
-  company_supervisor?: Record<string, unknown> | null;
+  company_supervisor?: CompanySupervisor | null;
   default_work_schedule_id?: number | null;
   default_work_schedule?: Record<string, unknown> | null;
   internship_period_id?: number;

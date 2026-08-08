@@ -16,7 +16,7 @@ import StatCard from "@/components/ui/StatCard";
 
 import PlacementDetailModal from "./_components/PlacementDetailModal";
 import { PlacementsTableComponent } from "./_components/PlacementsTableComponent";
-import { InternshipPlacement, Company, InternshipPeriod, QueryParams } from "@/types";
+import { InternshipPlacement, Company, InternshipPeriod, QueryParams, SchoolSupervisor } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState, useAlertModal } from "@/hooks";
 import { handleAsyncExport } from "@/lib/export";
@@ -110,10 +110,10 @@ export default function PlacementsPage() {
   const fetchSupervisorOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
     const res = await academicService.getSupervisors({ search: query, per_page });
     const list = res.data?.data || [];
-    return list.map((s: any) => ({
+    return list.map((s: SchoolSupervisor) => ({
       value: String(s.id),
-      label: (s.full_name as string) || ((s.user as Record<string, unknown>)?.full_name as string) || "Guru",
-      sublabel: `NIP: ${(s.employee_number as string) || "-"}`,
+      label: s.full_name || s.user?.full_name || "Guru",
+      sublabel: `NIP: ${s.employee_number || "-"}`,
     }));
   }, []);
 

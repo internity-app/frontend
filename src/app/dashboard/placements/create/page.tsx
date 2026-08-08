@@ -17,7 +17,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { academicService, companyService, assessmentService, userService } from "@/services";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
-import { Student, InternshipPeriod, Company, Role, AssessmentTemplate, User, AssignRolePayload } from "@/types";
+import { Student, InternshipPeriod, Company, Role, AssessmentTemplate, User, AssignRolePayload, SchoolSupervisor } from "@/types";
 import { MapPin, Save, X, Info, PlusCircle, CheckCircle2, RefreshCw } from "lucide-react";
 import { useCreatePlacementMutation } from "@/hooks/mutations/usePlacementMutations";
 import { useInternshipPeriodsQuery, useSupervisorsQuery } from "@/hooks/queries/useAcademicQueries";
@@ -81,7 +81,7 @@ export default function CreatePlacementPage() {
   const { data: usersData, isLoading: isLoadingUsers } = useUsersQuery({ per_page: 100 });
 
   const allPeriods: InternshipPeriod[] = periodsData?.data || [];
-  const rawSupervisors: any[] = supervisorsData?.data || [];
+  const rawSupervisors: SchoolSupervisor[] = supervisorsData?.data || [];
   const rawUsers: User[] = usersData?.data || [];
 
   const allSupervisors = useMemo(() => {
@@ -93,9 +93,9 @@ export default function CreatePlacementPage() {
 
   const isLoadingMetadata = isLoadingPeriods || isLoadingSups || isLoadingUsers;
 
-  const ineligibleSupervisors = allSupervisors.filter((s: Record<string, unknown>) => {
-    const roles = (s.roles as string[]) || [];
-    return !roles.includes("Pembimbing Sekolah");
+  const ineligibleSupervisors = allSupervisors.filter((s) => {
+    const roles = s.roles || [];
+    return !roles.some(r => typeof r === "string" ? r === "Pembimbing Sekolah" : (r as Role).name === "Pembimbing Sekolah");
   });
 
   useEffect(() => {
@@ -116,7 +116,7 @@ export default function CreatePlacementPage() {
       value: String(s.id),
       label: s.full_name || "Siswa",
       sublabel: `NIS: ${s.nis || s.student_number || "-"}`,
-      raw: { major_id: (s as any).major_id || (s.class as any)?.major_id || (s.class as any)?.major?.id },
+      raw: { major_id: (s as unknown as { major_id?: number; class?: { major_id?: number; major?: { id: number } } }).major_id || (s as unknown as { major_id?: number; class?: { major_id?: number; major?: { id: number } } }).class?.major_id || (s as unknown as { major_id?: number; class?: { major_id?: number; major?: { id: number } } }).class?.major?.id },
     }));
   }, []);
 
@@ -148,7 +148,7 @@ export default function CreatePlacementPage() {
         ]);
 
         const usersList: User[] = usersRes.data?.data || [];
-        const supervisorsList: any[] = supervisorsRes.data?.data || [];
+        const supervisorsList: SchoolSupervisor[] = supervisorsRes.data?.data || [];
 
         return usersList
           .map((u: User) => {
@@ -486,7 +486,7 @@ export default function CreatePlacementPage() {
               onChange={(e) => setSelectedUserToAssign(e.target.value)}
               options={[
                 { value: "", label: "-- Pilih Guru --" },
-                ...ineligibleSupervisors.map((s: any) => ({
+                ...ineligibleSupervisors.map((s) => ({
                   value: String(s.id),
                   label: `${s.full_name || s.user?.full_name || "Guru"} ${
                     s.employee_number ? `(${s.employee_number})` : ""

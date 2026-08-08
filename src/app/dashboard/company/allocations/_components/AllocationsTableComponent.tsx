@@ -73,7 +73,7 @@ export function AllocationsTableComponent({
                 {alloc.company_supervisor ? (
                   <span className="inline-flex items-center gap-1">
                     <User size={13} className="text-text-muted shrink-0" />
-                    {((alloc.company_supervisor as Record<string, unknown> | null)?.full_name as string) ?? "Pembimbing"}
+                    {alloc.company_supervisor?.full_name ?? "Pembimbing"}
                   </span>
                 ) : (
                   <span className="text-amber font-medium">Belum ditunjuk</span>

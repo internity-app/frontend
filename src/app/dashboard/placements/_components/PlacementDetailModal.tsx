@@ -100,11 +100,11 @@ export default function PlacementDetailModal({ placement, onClose }: PlacementDe
           <div className="col-span-2 border-t border-border pt-3 grid grid-cols-2 gap-3">
             <div>
               <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Guru Pembimbing</span>
-              <span className="font-semibold text-navy">{((placement.school_supervisor as Record<string, unknown> | null)?.full_name as string) ?? "-"}</span>
+              <span className="font-semibold text-navy">{placement.school_supervisor?.full_name ?? placement.school_supervisor?.employee_number ?? "-"}</span>
             </div>
             <div>
               <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Pembimbing Lapangan (DUDI)</span>
-              <span className="font-semibold text-navy">{((placement.company_supervisor as Record<string, unknown> | null)?.full_name as string) ?? "-"}</span>
+              <span className="font-semibold text-navy">{placement.company_supervisor?.full_name ?? placement.company_supervisor?.phone_number ?? "-"}</span>
             </div>
           </div>
 

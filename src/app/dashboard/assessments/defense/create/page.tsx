@@ -65,7 +65,7 @@ export default function CreateDefenseAssessmentPage() {
       const templateId = rawPlacement.school_assessment_template_id || tpl?.id;
       if (templateId) {
         const res = await assessmentService.getSchoolTemplateById(templateId);
-        tpl = res.data?.data || res.data;
+        tpl = res.data;
       }
 
       if (!tpl) {
@@ -74,7 +74,7 @@ export default function CreateDefenseAssessmentPage() {
         tpl = pDetail?.school_assessment_template || null;
         if (!tpl && pDetail?.school_assessment_template_id) {
           const tRes = await assessmentService.getSchoolTemplateById(pDetail.school_assessment_template_id);
-          tpl = tRes.data?.data || tRes.data;
+          tpl = tRes.data;
         }
       }
 

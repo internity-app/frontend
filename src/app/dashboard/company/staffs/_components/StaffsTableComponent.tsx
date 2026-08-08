@@ -44,8 +44,7 @@ export function StaffsTableComponent({
           const name = staff.full_name || staff.username || "-";
           const email = staff.email || "-";
           const position = staff.position || "-";
-          const companyObj = staff.company;
-          const companyName = typeof companyObj === 'object' && companyObj !== null && 'name' in companyObj ? (companyObj.name as string) : "-";
+          const companyName = staff.company?.name || "-";
 
           const roleName = staff.role?.name || "Pembimbing Perusahaan";
 

@@ -38,39 +38,39 @@ export function SchoolTemplatesTableComponent({
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={5} className="text-center py-8 text-zinc-400 text-xs">
+            <TableCell colSpan={5} className="text-center py-8 text-text-muted text-xs">
               Memuat data template...
             </TableCell>
           </TableRow>
         ) : templates.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={5} className="text-center py-8 text-zinc-400 text-xs">
+            <TableCell colSpan={5} className="text-center py-8 text-text-muted text-xs">
               Belum ada template penilaian sidang yang terdaftar.
             </TableCell>
           </TableRow>
         ) : (
           templates.map((tpl: AssessmentTemplate) => (
             <TableRow key={tpl.id}>
-              <TableCell className="font-bold text-zinc-900">
+              <TableCell className="font-bold text-navy">
                 <div className="flex items-center gap-2">
-                  <div className="p-1.5 rounded-full bg-blue-50 text-blue-600 shrink-0">
+                  <div className="p-1.5 rounded-full bg-bg text-blue shrink-0">
                     <Layers size={16} />
                   </div>
                   <span>{tpl.name}</span>
                 </div>
               </TableCell>
-              <TableCell className="text-xs text-zinc-600">
+              <TableCell className="text-xs text-text-muted">
                 {tpl.major?.name ? (
-                  <span className="font-semibold text-zinc-800">{tpl.major.name}</span>
+                  <span className="font-semibold text-navy">{tpl.major.name}</span>
                 ) : (
-                  <span className="text-zinc-400 italic">Umum / Semua Jurusan</span>
+                  <span className="text-text-muted italic">Umum / Semua Jurusan</span>
                 )}
               </TableCell>
-              <TableCell className="text-xs text-zinc-700 font-medium">
+              <TableCell className="text-xs text-navy font-medium">
                 {tpl.items?.length || 0} Kriteria Aspek
               </TableCell>
-              <TableCell className="text-xs font-bold text-emerald-700">
-                <span className="inline-flex items-center gap-1 rounded bg-emerald-50 px-2 py-0.5 border border-emerald-200">
+              <TableCell className="text-xs font-bold text-teal">
+                <span className="inline-flex items-center gap-1 rounded bg-teal/10 px-2 py-0.5 border border-teal/20">
                   <Percent size={12} /> 100%
                 </span>
               </TableCell>
@@ -83,7 +83,7 @@ export function SchoolTemplatesTableComponent({
                       onClick={() => onEdit(tpl)}
                       title="Sunting Template"
                     >
-                      <Edit2 size={14} />
+                      <Edit2 size={13} className="text-amber" />
                     </Button>
                   </PermissionGate>
                   <PermissionGate canAccess={canDelete}>

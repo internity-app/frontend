@@ -30,7 +30,7 @@ export function CompanyAssessmentDetailModal({
       try {
         setIsLoading(true);
         const res = await assessmentService.getCompanyAssessmentById(assessment.id);
-        const fetched = res.data?.data || (res.data as unknown as CompanyAssessment);
+        const fetched = res.data;
         setDetailData(fetched);
       } catch (err) {
         console.error(err);

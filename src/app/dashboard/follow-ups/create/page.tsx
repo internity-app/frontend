@@ -55,8 +55,7 @@ export default function CreateFollowUpPage() {
 
   const fetchPlacementOptions = useCallback(async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
     const res = await placementService.getPlacements({ status: "Active", search: query, per_page });
-    const raw = res.data?.data || res.data || [];
-    const list = Array.isArray(raw) ? raw : [];
+    const list = res.data?.data || [];
     return list.map((p: InternshipPlacement) => ({
       value: String(p.id),
       label: `${p.student?.full_name || `Siswa #${p.student_id}`} — ${p.company?.name || "Perusahaan"}`,

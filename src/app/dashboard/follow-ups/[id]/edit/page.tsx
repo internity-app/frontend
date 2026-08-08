@@ -60,11 +60,11 @@ export default function EditFollowUpPage() {
     if (followUpDetail) {
       const data = followUpDetail as FollowUp;
       setValue("internship_placement_id", String(data.internship_placement_id || "1"));
-      setValue("category", (data.category as "Recommendation" | "Coaching" | "Note" | "Evaluation") ?? "Coaching");
-      setValue("content", data.content || data.notes || "");
-      setValue("status", (data.status as "Pending" | "Completed") ?? "Pending");
+      setValue("category", data.category);
+      setValue("content", data.content);
+      setValue("status", data.status as "Pending" | "Completed");
 
-      const studentName = data.student_name || data.student?.full_name || "";
+      const studentName = data.student_name || data.internship_placement?.student?.full_name || data.student?.full_name || "";
       const className = data.class_name || "";
       const companyName = data.company_name || data.internship_placement?.company?.name || "";
       setStudentInfo([studentName, className, companyName].filter(Boolean).join(" — "));

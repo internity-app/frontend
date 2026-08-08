@@ -8,7 +8,7 @@ export const assessmentService = {
   },
 
   getCompanyTemplateById: async (id: number | string) => {
-    return await api.get<{ data: AssessmentTemplate }>(`/v1/company/assessment-templates/${id}`);
+    return await api.get<AssessmentTemplate>(`/v1/company/assessment-templates/${id}`);
   },
 
   createCompanyTemplate: async (data: Partial<AssessmentTemplate>) => {
@@ -29,7 +29,7 @@ export const assessmentService = {
   },
 
   getSchoolTemplateById: async (id: number | string) => {
-    return await api.get<{ data: AssessmentTemplate }>(`/v1/school/assessment-templates/${id}`);
+    return await api.get<AssessmentTemplate>(`/v1/school/assessment-templates/${id}`);
   },
 
   createSchoolTemplate: async (data: Record<string, unknown>) => {
@@ -50,7 +50,7 @@ export const assessmentService = {
   },
 
   getSchoolAssessmentById: async (id: number | string) => {
-    return await api.get<{ data: SchoolAssessment }>(`/v1/school/assessments/${id}`);
+    return await api.get<SchoolAssessment>(`/v1/school/assessments/${id}`);
   },
 
   createSchoolAssessment: async (data: Record<string, unknown>) => {
@@ -63,7 +63,7 @@ export const assessmentService = {
   },
 
   getCompanyAssessmentById: async (id: number | string) => {
-    return await api.get<{ data: CompanyAssessment }>(`/v1/company/assessments/${id}`);
+    return await api.get<CompanyAssessment>(`/v1/company/assessments/${id}`);
   },
 
   createCompanyAssessment: async (data: Record<string, unknown>) => {

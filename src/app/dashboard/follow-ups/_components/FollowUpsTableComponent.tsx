@@ -59,11 +59,11 @@ export function FollowUpsTableComponent({
           </TableRow>
         ) : (
           followUps.map((item) => {
-            const studentName = item.student_name || item.student?.full_name || item.internship_placement?.student?.full_name || "Siswa PKL";
-            const notesText = item.content || item.notes || "-";
-            const categoryText = categoryLabels[item.category || ""] || item.category || "Pembinaan";
-            const statusVal = String(item.status || "Pending");
-            const isResolved = statusVal === "Resolved" || statusVal === "Completed" || statusVal === "Selesai";
+            const studentName = item.student_name || item.internship_placement?.student?.full_name || item.student?.full_name || "Siswa PKL";
+            const notesText = item.content || "-";
+            const categoryText = categoryLabels[item.category] || item.category;
+            const statusVal = item.status;
+            const isResolved = statusVal === "Completed";
 
             return (
               <TableRow key={item.id}>
@@ -73,7 +73,7 @@ export function FollowUpsTableComponent({
                       <User size={16} />
                     </div>
                     <div>
-                      <span>{studentName}</span>
+                      <span>{studentName} - {item.class_name}</span>
                     </div>
                   </div>
                 </TableCell>

@@ -18,7 +18,7 @@ export function useFollowUpDetailQuery(id: number | string | null, enabled = tru
     queryFn: async () => {
       if (!id) return null;
       const res = await followUpService.getSchoolFollowUpById(id);
-      return res.data?.data || res.data;
+      return res.data;
     },
     enabled: enabled && Boolean(id),
   });

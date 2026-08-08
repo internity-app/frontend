@@ -18,7 +18,7 @@ export function useCompanyDetailQuery(id: number | string | null, enabled: boole
     queryFn: async () => {
       if (!id) return null;
       const res = await companyService.getSchoolCompanyById(id);
-      return (res.data?.data || res.data || null) as Company | null;
+      return res.data || null;
     },
     enabled: Boolean(id) && enabled,
   });
@@ -38,7 +38,7 @@ export function useCompanyBranchDetailQuery(id: number | string | null, enabled:
     queryFn: async () => {
       if (!id) return null;
       const res = await companyService.getBranchById(id);
-      return (res.data?.data || res.data || null) as CompanyBranch | null;
+      return res.data || null;
     },
     enabled: Boolean(id) && enabled,
   });
@@ -58,7 +58,7 @@ export function useCompanyShiftDetailQuery(id: number | string | null, enabled: 
     queryFn: async () => {
       if (!id) return null;
       const res = await companyService.getWorkScheduleById(id);
-      return (res.data?.data || res.data || null) as WorkSchedule | null;
+      return res.data || null;
     },
     enabled: Boolean(id) && enabled,
   });
@@ -78,7 +78,7 @@ export function useCompanyStaffDetailQuery(id: number | string | null, enabled: 
     queryFn: async () => {
       if (!id) return null;
       const res = await companyService.getStaffById(id);
-      return (res.data?.data || res.data || null) as unknown as CompanySupervisor | null;
+      return res.data || null;
     },
     enabled: Boolean(id) && enabled,
   });
@@ -97,8 +97,7 @@ export function useCompanyBranchOverridesQuery(params?: QueryParams, enabled: bo
     queryKey: queryKeys.schedules(params as Record<string, unknown>),
     queryFn: async () => {
       const res = await companyService.getBranchCalendarOverrides(params);
-      const items = res.data?.data || res.data || [];
-      return Array.isArray(items) ? (items as BranchOverride[]) : [];
+      return res.data?.data || [];
     },
     enabled,
   });
@@ -111,8 +110,7 @@ export function useNationalHolidaysQuery(year: number, enabled: boolean = true) 
     queryKey: ["system", "holidays", year],
     queryFn: async () => {
       const res = await systemService.getCalendarInfo({ year });
-      const items = res.data?.data?.holidays || res.data?.holidays || [];
-      return Array.isArray(items) ? (items as NationalHoliday[]) : [];
+      return res.data?.data?.holidays || [];
     },
     enabled,
   });

@@ -19,7 +19,7 @@ export function useCompanyTemplateDetailQuery(id: number | string | null, enable
     queryFn: async () => {
       if (!id) return null;
       const res = await assessmentService.getCompanyTemplateById(id);
-      return res.data?.data || res.data;
+      return res.data;
     },
     enabled: enabled && Boolean(id),
   });

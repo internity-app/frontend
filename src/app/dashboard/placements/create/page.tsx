@@ -116,7 +116,7 @@ export default function CreatePlacementPage() {
       value: String(s.id),
       label: s.full_name || "Siswa",
       sublabel: `NIS: ${s.nis || s.student_number || "-"}`,
-      raw: { major_id: (s as unknown as { major_id?: number; class?: { major_id?: number; major?: { id: number } } }).major_id || (s as unknown as { major_id?: number; class?: { major_id?: number; major?: { id: number } } }).class?.major_id || (s as unknown as { major_id?: number; class?: { major_id?: number; major?: { id: number } } }).class?.major?.id },
+      raw: { major_id: s.major_id || s.class?.major_id || s.class?.major?.id },
     }));
   }, []);
 

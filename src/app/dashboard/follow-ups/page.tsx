@@ -53,7 +53,7 @@ export default function FollowUpsPage() {
   // Filters & State using custom usePagination hook
   const { currentPage: page, perPage, total, lastPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [search, setSearch] = useState("");
-  const debouncedSearch = useDebounce(search, 300);
+  const debouncedSearch = useDebounce(search, 400);
   const [categoryFilter, setCategoryFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
 
@@ -84,11 +84,11 @@ export default function FollowUpsPage() {
 
   // Compute metrics
   const resolvedCount = useMemo(
-    () => followUps.filter((f: FollowUp) => f.status === "Completed" || String(f.status) === "Resolved").length,
+    () => followUps.filter((f: FollowUp) => f.status === "Completed").length,
     [followUps]
   );
   const pendingCount = useMemo(
-    () => followUps.filter((f: FollowUp) => f.status === "Pending" || !f.status).length,
+    () => followUps.filter((f: FollowUp) => f.status === "Pending").length,
     [followUps]
   );
 
@@ -216,9 +216,9 @@ export default function FollowUpsPage() {
             <div className="space-y-4 text-sm text-navy">
               <div className="border-b border-border pb-3">
                 <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Nama Siswa / Pembimbing</span>
-                <h3 className="text-base font-bold text-navy mt-0.5">{selectedFollowUp.student?.full_name || "Siswa PKL"}</h3>
+                <h3 className="text-base font-bold text-navy mt-0.5">{selectedFollowUp.student_name || selectedFollowUp.internship_placement?.student?.full_name || "Siswa PKL"}</h3>
                 <span className="text-xs text-text-muted font-mono">
-                  Oleh: {selectedFollowUp.supervisor?.full_name || "Guru Pembimbing"}
+                  Oleh: {selectedFollowUp.creator_name || selectedFollowUp.supervisor?.full_name || "Guru Pembimbing"}
                 </span>
               </div>
 
@@ -249,7 +249,7 @@ export default function FollowUpsPage() {
               <div className="border-t border-border pt-3">
                 <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Catatan Kasus / Evaluasi</span>
                 <p className="mt-1 p-3 bg-bg rounded border border-border text-sm whitespace-pre-line leading-relaxed text-navy">
-                  {selectedFollowUp.content || selectedFollowUp.notes || "Tidak ada catatan terlampir."}
+                  {selectedFollowUp.content || "Tidak ada catatan terlampir."}
                 </p>
               </div>
 

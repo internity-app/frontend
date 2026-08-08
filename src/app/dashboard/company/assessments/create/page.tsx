@@ -75,13 +75,13 @@ export default function CreateCompanyAssessmentPage() {
       try {
         setIsLoadingTemplateDetail(true);
         const res = await assessmentService.getCompanyTemplateById(templateId);
-        const tpl = res.data?.data || (res.data as unknown as AssessmentTemplate);
+        const tpl = res.data;
         setSelectedTemplate(tpl);
         
         // Initialize scoresMap with 0 for each template item
         const initialMap: Record<number, number> = {};
         if (tpl?.items) {
-          tpl.items.forEach((item) => {
+          tpl.items.forEach((item: { id: number }) => {
             initialMap[item.id] = 0;
           });
         }

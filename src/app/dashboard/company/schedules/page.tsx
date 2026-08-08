@@ -675,22 +675,22 @@ export default function CompanySchedulesPage() {
           </div>
 
           {/* Selected Date Details Right View */}
-          <div className="bg-white border border-zinc-200 rounded-lg p-5 shadow-xs space-y-4">
-            <div className="border-b border-zinc-100 pb-3 flex items-center justify-between">
-              <h3 className="text-base font-bold text-zinc-950 flex items-center gap-2">
-                <FileText size={18} className="text-zinc-500" />
+          <div className="bg-white border border-border rounded-lg p-5 shadow-xs space-y-4">
+            <div className="border-b border-border pb-3 flex items-center justify-between">
+              <h3 className="text-base font-bold text-navy flex items-center gap-2">
+                <FileText size={18} className="text-text-muted" />
                 Detail Hari Terpilih
               </h3>
-              <span className="text-xs text-zinc-400 font-mono font-bold uppercase">
+              <span className="text-xs text-text-muted font-mono font-bold uppercase">
                 {selectedDateStr}
               </span>
             </div>
 
             {selectedDateDetails ? (
               <div className="space-y-4">
-                <div className="rounded-lg bg-zinc-50 border border-zinc-200 p-4 space-y-2 leading-relaxed">
-                  <div className="text-xs font-bold text-zinc-400 uppercase tracking-wide">Hari & Status</div>
-                  <div className="text-base font-bold text-zinc-900">
+                <div className="rounded-lg bg-bg border border-border p-4 space-y-2 leading-relaxed">
+                  <div className="text-xs font-bold text-text-muted uppercase tracking-wide">Hari & Status</div>
+                  <div className="text-base font-bold text-navy">
                     {selectedDateDetails.dayName}
                   </div>
                   <div className="flex items-center gap-2">
@@ -701,16 +701,16 @@ export default function CompanySchedulesPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider block">Keterangan Status</span>
-                  <p className="text-sm font-semibold text-zinc-800 leading-normal bg-zinc-50/50 p-3 rounded-lg border border-zinc-200">
+                  <span className="text-xs font-bold text-text-muted uppercase tracking-wider block">Keterangan Status</span>
+                  <p className="text-sm font-semibold text-navy leading-normal bg-bg/50 p-3 rounded-lg border border-border">
                     {selectedDateDetails.statusLabel}
                   </p>
                 </div>
 
                 {selectedDateDetails.branchOvr && (
-                  <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-xs text-red-900 space-y-1">
+                  <div className="rounded-lg bg-danger/10 border border-danger/30 p-3 text-xs text-danger space-y-1">
                     <div className="font-bold flex items-center gap-1">
-                      <AlertTriangle size={14} className="text-red-600" />
+                      <AlertTriangle size={14} className="text-danger" />
                       Pengecualian Cabang Berlaku
                     </div>
                     <div>Tipe: <span className="font-bold">{selectedDateDetails.branchOvr.override_type}</span></div>
@@ -719,9 +719,9 @@ export default function CompanySchedulesPage() {
                 )}
 
                 {selectedDateDetails.studentOvr && (
-                  <div className="rounded-lg bg-sky-50 border border-sky-200 p-3 text-xs text-sky-900 space-y-1">
+                  <div className="rounded-lg bg-blue/10 border border-blue/30 p-3 text-xs text-blue space-y-1">
                     <div className="font-bold flex items-center gap-1">
-                      <CheckCircle2 size={14} className="text-sky-600" />
+                      <CheckCircle2 size={14} className="text-blue" />
                       Override Shift Siswa
                     </div>
                     <div>Shift: {selectedDateDetails.studentOvr.schedule_name}</div>
@@ -730,7 +730,7 @@ export default function CompanySchedulesPage() {
                 )}
               </div>
             ) : (
-              <div className="text-center py-10 text-sm text-zinc-400 italic font-semibold">
+              <div className="text-center py-10 text-sm text-text-muted italic font-semibold">
                 Klik salah satu tanggal pada kalender.
               </div>
             )}

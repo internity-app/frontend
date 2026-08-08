@@ -105,11 +105,11 @@ export function PlacementsTableComponent({
                 </TableCell>
 
                 <TableCell className="font-semibold text-navy">
-                  {p.school_supervisor?.full_name ?? p.school_supervisor?.employee_number ?? "-"}
+                  {p.school_supervisor?.full_name ?? "-"}
                 </TableCell>
 
                 <TableCell className="font-semibold text-navy text-sm">
-                  {p.school_assessment_template?.name || p.assessment_template?.name || "-"}
+                  {p.school_assessment_template?.name || "-"}
                 </TableCell>
 
                 <TableCell className="text-sm font-mono text-text-muted">

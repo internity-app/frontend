@@ -29,15 +29,12 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
   const queryCompanyId = searchParams.get("company_id");
   const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
 
-  const userRec = user as unknown as Record<string, unknown> | null;
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
-    : Number(
-        userRec?.company_id ||
-          (userRec?.profile as Record<string, unknown>)?.company_id ||
-          (userRec?.company_supervisor as Record<string, unknown>)?.company_id ||
-          (userRec?.companySupervisor as Record<string, unknown>)?.company_id
-      ) || undefined;
+    : user?.company_id ||
+      user?.profile?.company_id ||
+      user?.company_supervisor?.company_id ||
+      undefined;
 
   const canUpdate = hasPermission("mentor-allocations:update");
   const updateAllocationMutation = useUpdateCompanyAllocationMutation();
@@ -230,13 +227,12 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
                   ...supervisors
                     .filter((s: CompanySupervisor) => {
                       if (!branchId) return true;
-                      const sRec = s as unknown as Record<string, unknown>;
-                      const bList = (sRec.company_branches as Record<string, unknown>[]) || [];
+                      const bList = s.company_branches || [];
                       return bList.length === 0 || bList.some((b) => String(b.id) === String(branchId));
                     })
                     .map((s: CompanySupervisor) => ({
                       value: String(s.id),
-                      label: `${(s as unknown as Record<string, unknown>).full_name || (s as unknown as Record<string, unknown>).username || "Staf"} (${(s as unknown as Record<string, unknown>).position || "Pembimbing"})`,
+                      label: `${s.full_name || s.username || "Staf"} (${s.position || "Pembimbing"})`,
                     })),
                 ]}
                 disabled={!branchId}

@@ -19,7 +19,7 @@ export function useDefenseAssessmentDetailQuery(id: number | string | null, enab
     queryFn: async () => {
       if (!id) return null;
       const res = await assessmentService.getSchoolAssessmentById(id);
-      return res.data?.data || res.data;
+      return res.data;
     },
     enabled: enabled && Boolean(id),
   });

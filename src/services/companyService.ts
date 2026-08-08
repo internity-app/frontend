@@ -1,6 +1,5 @@
 import { api } from "@/lib/api";
-import { Company, CompanyBranch, WorkSchedule, User, PaginatedMeta, CompanyQuestionnaire, QueryParams } from "@/types";
-
+import { Company, CompanyBranch, WorkSchedule, User, PaginatedMeta, CompanyQuestionnaire, QueryParams, CompanySupervisor } from "@/types";
 export const companyService = {
   // School Companies (school-side management)
   getCompanies: async (params?: QueryParams) => {
@@ -12,7 +11,7 @@ export const companyService = {
   },
 
   getSchoolCompanyById: async (id: number | string) => {
-    return await api.get<{ data: Company }>(`/v1/school/companies/${id}`);
+    return await api.get<Company>(`/v1/school/companies/${id}`);
   },
 
   createSchoolCompany: async (data: Partial<Company>) => {
@@ -33,7 +32,7 @@ export const companyService = {
   },
 
   getBranchById: async (id: number | string) => {
-    return await api.get<{ data: CompanyBranch }>(`/v1/company/branches/${id}`);
+    return await api.get<CompanyBranch>(`/v1/company/branches/${id}`);
   },
 
   createBranch: async (data: Partial<CompanyBranch>) => {
@@ -79,7 +78,7 @@ export const companyService = {
   },
 
   getStaffById: async (id: number | string) => {
-    return await api.get<{ data: User }>(`/v1/company/supervisors/${id}`);
+    return await api.get<CompanySupervisor>(`/v1/company/supervisors/${id}`);
   },
 
   deleteStaff: async (id: number | string) => {
@@ -109,7 +108,7 @@ export const companyService = {
   },
 
   getWorkScheduleById: async (id: number | string) => {
-    return await api.get<{ data: WorkSchedule }>(`/v1/company/work-schedules/${id}`);
+    return await api.get<WorkSchedule>(`/v1/company/work-schedules/${id}`);
   },
 
   // Branch Calendar Overrides
@@ -135,7 +134,7 @@ export const companyService = {
   },
 
   getQuestionnaireById: async (id: number | string) => {
-    return await api.get<{ data: CompanyQuestionnaire }>(`/v1/company/questionnaires/${id}`);
+    return await api.get<CompanyQuestionnaire>(`/v1/company/questionnaires/${id}`);
   },
 
   createQuestionnaire: async (data: Record<string, unknown>) => {
@@ -152,7 +151,7 @@ export const companyService = {
 
   // Profile
   getProfile: async () => {
-    return await api.get<{ data: Company }>("/v1/company/profile");
+    return await api.get<Company>("/v1/company/profile");
   },
 
   updateProfile: async (data: Partial<Company>) => {

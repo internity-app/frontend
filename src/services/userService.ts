@@ -12,7 +12,7 @@ export const userService = {
   },
 
   createUser: async (data: Record<string, unknown>) => {
-    return await api.post("/v1/system/users", data);
+    return await api.post<{ data: User }>("/v1/system/users", data);
   },
 
   updateUser: async (id: number | string, data: Record<string, unknown>) => {

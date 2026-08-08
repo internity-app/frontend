@@ -1,5 +1,6 @@
 import { Major } from "./school";
 import { InternshipPlacement } from "./placement";
+import { Company } from "./company";
 
 export interface AssessmentTemplateItem {
   id: number;
@@ -17,7 +18,7 @@ export interface AssessmentTemplate {
   major_id?: number | null;
   major?: Major | null;
   company_id?: number | null;
-  company?: Record<string, unknown> | null;
+  company?: Company | null;
   items?: AssessmentTemplateItem[];
   created_at?: string;
   updated_at?: string;
@@ -28,17 +29,18 @@ export interface SchoolAssessmentScore {
   school_assessment_id: number;
   school_assessment_template_item_id: number;
   score: number;
-  [key: string]: unknown;
+  template_item?: { aspect?: string; component_name?: string; name?: string; weight?: number };
 }
 
 export interface SchoolAssessment {
   id: number;
   internship_placement_id: number;
+  internship_placement?: InternshipPlacement;
   school_assessment_template_id: number;
   total_score: number;
+  final_score?: number;
   scores?: SchoolAssessmentScore[];
   created_at?: string;
-  [key: string]: unknown;
 }
 
 export interface CompanyAssessmentScore {
@@ -48,7 +50,6 @@ export interface CompanyAssessmentScore {
   score: number;
   template_item?: { aspect?: string; component_name?: string; name?: string; weight?: number };
   company_assessment_template_item?: { aspect?: string; component_name?: string; name?: string; weight?: number };
-  [key: string]: unknown;
 }
 
 export interface CompanyAssessment {
@@ -64,7 +65,6 @@ export interface CompanyAssessment {
   student?: { full_name?: string; student_number?: string };
   scores?: CompanyAssessmentScore[];
   created_at?: string;
-  [key: string]: unknown;
 }
 
 export interface GradeRule {

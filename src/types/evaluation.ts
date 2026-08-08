@@ -105,6 +105,7 @@ export interface FollowUp {
   follow_up_plan?: string;
   status: FollowUpStatusType | string;
   created_by: number;
+  creator_name?: string;
   created_by_user?: User;
   created_at: string;
   updated_at: string;

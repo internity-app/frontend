@@ -27,11 +27,12 @@ export interface Student {
   full_name?: string;
   email?: string;
   phone_number?: string;
+  major_id?: number;
   major?: Major;
 
   // Relations
   user?: User;
-  class?: ClassItem | { id: number; name: string; major?: Major };
+  class?: ClassItem;
   guardian?: StudentGuardian;
 }
 

@@ -108,7 +108,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
       value: String(s.id),
       label: s.full_name || "Siswa",
       sublabel: `NIS: ${s.nis || s.student_number || "-"}`,
-      raw: { major_id: (s as unknown as { major_id?: number; class?: { major_id?: number; major?: { id: number } } }).major_id || (s as unknown as { major_id?: number; class?: { major_id?: number; major?: { id: number } } }).class?.major_id || (s as unknown as { major_id?: number; class?: { major_id?: number; major?: { id: number } } }).class?.major?.id },
+      raw: { major_id: s.major_id || s.class?.major_id || s.class?.major?.id },
     }));
   }, []);
 
@@ -187,12 +187,11 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
 
   useEffect(() => {
     if (placementDetail) {
-      const pDetailObj = placementDetail as unknown as Record<string, unknown>;
-      const studentVal = placementDetail.student?.id || pDetailObj.student_id;
-      const periodVal = placementDetail.internship_period?.id || pDetailObj.internship_period_id;
-      const companyVal = placementDetail.company?.id || pDetailObj.company_id;
-      const supervisorVal = placementDetail.school_supervisor?.id || pDetailObj.school_supervisor_id;
-      const templateVal = placementDetail.school_assessment_template?.id || pDetailObj.school_assessment_template_id;
+      const studentVal = placementDetail.student?.id || placementDetail.student_id;
+      const periodVal = placementDetail.internship_period?.id || placementDetail.internship_period_id;
+      const companyVal = placementDetail.company?.id || placementDetail.company_id;
+      const supervisorVal = placementDetail.school_supervisor?.id || placementDetail.school_supervisor_id;
+      const templateVal = placementDetail.school_assessment_template?.id || placementDetail.school_assessment_template_id;
 
       setValue("student_id", studentVal ? String(studentVal) : "");
       setStudentLabel(placementDetail.student?.full_name || "");
@@ -355,7 +354,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
                   options={[
                     { value: "", label: "Pilih Periode" },
                     ...allPeriods
-                      .filter(p => p.is_active || String(p.id) === String(placementDetail?.internship_period?.id || (placementDetail as unknown as Record<string, unknown>).internship_period_id))
+                      .filter(p => p.is_active || String(p.id) === String(placementDetail?.internship_period?.id || placementDetail?.internship_period_id))
                       .map((p: InternshipPeriod) => ({
                         value: String(p.id),
                         label: p.name,

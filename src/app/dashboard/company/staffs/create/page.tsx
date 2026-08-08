@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -15,7 +15,7 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { userService, companyService } from "@/services";
 import { toast } from "@/lib/toast";
-import { Company, Role } from "@/types";
+import { Company, CompanyBranch } from "@/types";
 import { Users, Save, X, Building2, UserPlus, Link, UserCheck } from "lucide-react";
 import { useCreateCompanyStaffMutation } from "@/hooks/mutations/useCompanyMutations";
 
@@ -36,7 +36,7 @@ export default function CreateCompanyStaffPage() {
   const [companyName, setCompanyName] = useState("");
 
   const [formMode, setFormMode] = useState<"create_new" | "link_existing">("create_new");
-  const [branches, setBranches] = useState<Record<string, unknown>[]>([]);
+  const [branches, setBranches] = useState<CompanyBranch[]>([]);
   const [selectedBranchIds, setSelectedBranchIds] = useState<number[]>([]);
   const [pembimbingRoleId, setPembimbingRoleId] = useState<number | null>(null);
 
@@ -78,8 +78,7 @@ export default function CreateCompanyStaffPage() {
     const fetchRoles = async () => {
       try {
         const res = await userService.getAssignableRoles();
-        const resObj = res.data as Record<string, unknown>;
-        const roles = Array.isArray(resObj?.data) ? (resObj.data as Role[]) : Array.isArray(res.data) ? (res.data as Role[]) : [];
+        const roles = res.data?.data || [];
         if (isMounted && Array.isArray(roles)) {
           const target = roles.find((r) => r.name === "Pembimbing Perusahaan") || roles.find((r) => r.role_type === "company");
           if (target) setPembimbingRoleId(target.id);
@@ -103,10 +102,9 @@ export default function CreateCompanyStaffPage() {
     const fetchBranches = async () => {
       try {
         const res = await companyService.getBranches({ company_id: selectedCompanyId });
-        const resObj = res.data as Record<string, unknown>;
-        const list = Array.isArray(resObj?.data) ? resObj.data : Array.isArray(res.data) ? res.data : [];
+        const list = res.data?.data || [];
         if (isMounted) {
-          setBranches(list as Record<string, unknown>[]);
+          setBranches(list);
         }
       } catch (err) {
         console.error("Gagal mengambil daftar cabang:", err);
@@ -129,14 +127,16 @@ export default function CreateCompanyStaffPage() {
 
   const fetchUserOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
     const res = await userService.getUsers({ search: query, per_page });
-    const list = (res.data?.data || res.data || []) as unknown as Record<string, unknown>[];
+    const list = res.data?.data || [];
     return list.map((u) => {
-      const roles = (u.roles as Record<string, unknown>[]) || [];
-      const roleName = roles.length > 0 ? (roles[0].name as string) : "User";
+      const roles = u.roles || [];
+      const roleName = roles.length > 0 
+        ? (typeof roles[0] === 'string' ? roles[0] : roles[0].name)
+        : "User";
       return {
         value: String(u.id),
-        label: `${(u.full_name as string) || (u.username as string)} [${roleName}]`,
-        sublabel: (u.email as string) || "-",
+        label: `${u.full_name || u.username} [${roleName}]`,
+        sublabel: u.email || "-",
       };
     });
   }, []);
@@ -189,9 +189,12 @@ export default function CreateCompanyStaffPage() {
         };
 
         const createRes = await userService.createUser(userPayload);
-        const createdObj = createRes.data as Record<string, unknown>;
-        const createdUser = (createdObj?.data || createRes.data) as Record<string, unknown>;
-        finalUserId = Number(createdUser.id);
+        const createdUser = createRes.data?.data;
+        if (createdUser && createdUser.id) {
+          finalUserId = Number(createdUser.id);
+        } else {
+          throw new Error("Failed to retrieve created user ID");
+        }
       } else {
         if (!data.user_id) {
           toast.error("Silakan pilih akun pengguna terlebih dahulu.");
@@ -254,7 +257,7 @@ export default function CreateCompanyStaffPage() {
             }`}
           >
             <UserPlus size={15} className={formMode === "create_new" ? "text-primary" : ""} />
-            ✨ Buat Akun &amp; Profil Baru (1-Klik)
+            Buat Akun &amp; Profil Baru (1-Klik)
           </button>
           <button
             type="button"
@@ -264,7 +267,7 @@ export default function CreateCompanyStaffPage() {
             }`}
           >
             <Link size={15} className={formMode === "link_existing" ? "text-primary" : ""} />
-            🔗 Pilih Akun User Yang Sudah Ada
+            Pilih Akun User Yang Sudah Ada
           </button>
         </div>
 

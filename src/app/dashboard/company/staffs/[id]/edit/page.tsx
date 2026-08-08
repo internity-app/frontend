@@ -44,7 +44,7 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
     !authLoading && Boolean(companyId)
   );
 
-  const branches = (branchesQueryResult?.data || []) as CompanyBranch[];
+  const branches = branchesQueryResult?.data || [];
 
   const {
     register,
@@ -224,7 +224,7 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
                               }}
                               className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
                             />
-                            <span>{(b.name as string) || `Cabang ${bId}`}</span>
+                            <span>{b.name || `Cabang ${bId}`}</span>
                           </label>
                         );
                       })}

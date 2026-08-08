@@ -40,46 +40,46 @@ export function AllocationsTableComponent({
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={7} className="text-center py-10 text-zinc-400 italic">
+            <TableCell colSpan={7} className="text-center py-10 text-text-muted italic">
               Memuat data alokasi siswa...
             </TableCell>
           </TableRow>
         ) : allocations.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={7} className="text-center py-10 text-zinc-400 italic">
+            <TableCell colSpan={7} className="text-center py-10 text-text-muted italic">
               Belum ada data penempatan siswa untuk kriteria ini.
             </TableCell>
           </TableRow>
         ) : (
           allocations.map((alloc: InternshipPlacement) => (
             <TableRow key={alloc.id}>
-              <TableCell className="font-bold text-zinc-950">
+              <TableCell className="font-bold text-navy">
                 {alloc.student?.full_name || "-"}
               </TableCell>
-              <TableCell className="font-mono text-zinc-600 text-xs">
+              <TableCell className="font-mono text-text-muted text-xs">
                 {alloc.student?.student_number || "-"}
               </TableCell>
-              <TableCell className="text-zinc-700 text-xs">
+              <TableCell className="text-text-muted text-xs">
                 {alloc.company_branch ? (
                   <span className="inline-flex items-center gap-1">
-                    <MapPin size={13} className="text-zinc-400 shrink-0" />
+                    <MapPin size={13} className="text-text-muted shrink-0" />
                     {alloc.company_branch.name}
                   </span>
                 ) : (
-                  <span className="text-amber-600 font-medium">Belum dialokasikan</span>
+                  <span className="text-amber font-medium">Belum dialokasikan</span>
                 )}
               </TableCell>
-              <TableCell className="text-zinc-700 text-xs">
+              <TableCell className="text-text-muted text-xs">
                 {alloc.company_supervisor ? (
                   <span className="inline-flex items-center gap-1">
-                    <User size={13} className="text-zinc-400 shrink-0" />
+                    <User size={13} className="text-text-muted shrink-0" />
                     {((alloc.company_supervisor as Record<string, unknown> | null)?.full_name as string) ?? "Pembimbing"}
                   </span>
                 ) : (
-                  <span className="text-amber-600 font-medium">Belum ditunjuk</span>
+                  <span className="text-amber font-medium">Belum ditunjuk</span>
                 )}
               </TableCell>
-              <TableCell className="text-zinc-600 text-xs">
+              <TableCell className="text-text-muted text-xs">
                 {alloc.start_date} s/d {alloc.end_date}
               </TableCell>
               <TableCell>

@@ -58,13 +58,13 @@ export default function BranchOverrideModal({
     >
       <form noValidate onSubmit={onSubmit} className="space-y-4 pt-2">
         {selectedBranchId ? (
-          <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-3 space-y-1">
-            <div className="text-xs font-bold text-zinc-400 uppercase">Cabang Terpilih</div>
-            <div className="text-sm font-bold text-zinc-800 font-mono">
+          <div className="bg-bg border border-border rounded-lg p-3 space-y-1">
+            <div className="text-xs font-bold text-text-muted uppercase">Cabang Terpilih</div>
+            <div className="text-sm font-bold text-navy font-mono">
               {targetBranch?.name || "Kantor Cabang"}
             </div>
             {targetBranch?.holiday_policy && (
-              <div className="text-xs text-zinc-500 font-medium">
+              <div className="text-xs text-text-muted font-medium">
                 Kebijakan: {targetBranch?.holiday_policy}
               </div>
             )}
@@ -117,7 +117,7 @@ export default function BranchOverrideModal({
           rows={3}
         />
 
-        <div className="flex justify-end gap-2 pt-4 border-t border-zinc-100">
+        <div className="flex justify-end gap-2 pt-4 border-t border-border">
           <Button
             type="button"
             variant="outline"

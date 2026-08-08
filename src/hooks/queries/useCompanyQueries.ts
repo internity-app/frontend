@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { companyService, placementService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
-import { Company, CompanyBranch, WorkSchedule, CompanySupervisor, InternshipPlacement, QueryParams } from "@/types";
+import { Company, CompanyBranch, WorkSchedule, CompanySupervisor, InternshipPlacement, QueryParams, BranchOverride, NationalHoliday } from "@/types";
 
 export function useCompaniesQuery(params?: QueryParams) {
   return usePaginatedQuery<Company>(
@@ -90,4 +90,30 @@ export function useCompanyAllocationsQuery(params?: QueryParams, enabled: boolea
     () => placementService.getAllocations(params),
     { enabled, placeholderData: (previousData) => previousData }
   );
+}
+
+export function useCompanyBranchOverridesQuery(params?: QueryParams, enabled: boolean = true) {
+  return useQuery({
+    queryKey: queryKeys.schedules(params as Record<string, unknown>),
+    queryFn: async () => {
+      const res = await companyService.getBranchCalendarOverrides(params);
+      const items = res.data?.data || res.data || [];
+      return Array.isArray(items) ? (items as BranchOverride[]) : [];
+    },
+    enabled,
+  });
+}
+
+import { systemService } from "@/services";
+
+export function useNationalHolidaysQuery(year: number, enabled: boolean = true) {
+  return useQuery({
+    queryKey: ["system", "holidays", year],
+    queryFn: async () => {
+      const res = await systemService.getCalendarInfo({ year });
+      const items = res.data?.data?.holidays || res.data?.holidays || [];
+      return Array.isArray(items) ? (items as NationalHoliday[]) : [];
+    },
+    enabled,
+  });
 }

@@ -14,6 +14,8 @@ export interface InternshipPlacement {
   school_supervisor?: Record<string, unknown> | null;
   company_supervisor_id?: number | null;
   company_supervisor?: Record<string, unknown> | null;
+  default_work_schedule_id?: number | null;
+  default_work_schedule?: Record<string, unknown> | null;
   internship_period_id?: number;
   internship_period?: { id?: number; name?: string; [key: string]: unknown } | null;
   placement_type?: string;

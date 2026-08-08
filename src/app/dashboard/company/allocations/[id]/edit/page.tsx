@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, use } from "react";
+import React, { useEffect, use } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -11,11 +11,12 @@ import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { placementService, companyService } from "@/services";
 import { Save, UserCheck, Calendar, ShieldAlert, User, AlertCircle, RefreshCw } from "lucide-react";
-import { CompanyBranch, InternshipPlacement, WorkSchedule, User as UserType } from "@/types";
+import { CompanyBranch, WorkSchedule, CompanySupervisor } from "@/types";
 import { toast } from "@/lib/toast";
 import { useUpdateCompanyAllocationMutation } from "@/hooks/mutations/useCompanyMutations";
+import { useCompanyBranchesQuery, useCompanyStaffsQuery, useCompanyShiftsQuery } from "@/hooks/queries/useCompanyQueries";
+import { usePlacementDetailQuery } from "@/hooks/queries/usePlacementQueries";
 
 export default function EditAllocationPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -38,9 +39,6 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
           (userRec?.companySupervisor as Record<string, unknown>)?.company_id
       ) || undefined;
 
-  const [placement, setPlacement] = useState<InternshipPlacement | null>(null);
-  const [isDataLoading, setIsDataLoading] = useState(true);
-
   const canUpdate = hasPermission("mentor-allocations:update");
   const updateAllocationMutation = useUpdateCompanyAllocationMutation();
 
@@ -49,9 +47,12 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const [branches, setBranches] = useState<CompanyBranch[]>([]);
-  const [supervisors, setSupervisors] = useState<UserType[]>([]);
-  const [schedules, setSchedules] = useState<WorkSchedule[]>([]);
+  const { data: placement, isLoading: placementLoading } = usePlacementDetailQuery(placementId, !authLoading && Boolean(companyId));
+  const { data: branchesData, isLoading: branchesLoading } = useCompanyBranchesQuery({ company_id: companyId }, !authLoading && Boolean(companyId));
+  const { data: supervisorsData, isLoading: supervisorsLoading } = useCompanyStaffsQuery({ company_id: companyId }, !authLoading && Boolean(companyId));
+
+  const branches = branchesData?.data || [];
+  const supervisors = supervisorsData?.data || [];
 
   const {
     register,
@@ -72,81 +73,23 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
   const branchId = watch("branch_id");
 
   useEffect(() => {
-    const fetchPlacementDetail = async () => {
-      if (!placementId) return;
-      try {
-        const res = await placementService.getPlacementById(placementId);
-        const data = res.data?.data || res.data;
-        setPlacement(data);
-        setValue("placement_id", String(placementId));
+    if (placement) {
+      setValue("placement_id", String(placementId));
 
-        const resolvedBranchId = data.company_branch_id ?? data.company_branch?.id;
-        const resolvedSupervisorId = data.company_supervisor_id ?? data.company_supervisor?.id;
-        const resolvedScheduleId = (data as unknown as Record<string, unknown>).default_work_schedule_id ?? ((data as unknown as Record<string, unknown>).default_work_schedule as Record<string, unknown> | undefined)?.id;
+      const resolvedBranchId = placement.company_branch_id ?? placement.company_branch?.id;
+      const resolvedSupervisorId = placement.company_supervisor_id ?? placement.company_supervisor?.id;
+      const resolvedScheduleId = placement.default_work_schedule_id ?? placement.default_work_schedule?.id;
 
-        setValue("branch_id", resolvedBranchId ? String(resolvedBranchId) : "");
-        setValue("company_supervisor_id", resolvedSupervisorId ? String(resolvedSupervisorId) : "");
-        setValue("work_schedule_id", resolvedScheduleId ? String(resolvedScheduleId) : "");
-      } catch (err: unknown) {
-        console.error(err);
-      } finally {
-        setIsDataLoading(false);
-      }
-    };
-
-    if (!authLoading && companyId) {
-      fetchPlacementDetail();
+      setValue("branch_id", resolvedBranchId ? String(resolvedBranchId) : "");
+      setValue("company_supervisor_id", resolvedSupervisorId ? String(resolvedSupervisorId) : "");
+      setValue("work_schedule_id", resolvedScheduleId ? String(resolvedScheduleId) : "");
     }
-  }, [placementId, authLoading, companyId, setValue]);
+  }, [placement, placementId, setValue]);
 
-  useEffect(() => {
-    if (authLoading || !companyId) return;
-    let isMounted = true;
-    const fetchMetadata = async () => {
-      try {
-        const [branchesRes, supervisorsRes] = await Promise.all([
-          companyService.getBranches({ company_id: companyId }),
-          companyService.getSupervisors({ company_id: companyId }),
-        ]);
+  const { data: schedulesData, isLoading: schedulesLoading } = useCompanyShiftsQuery({ per_page: 10, company_branch_id: Number(branchId) }, Boolean(branchId));
+  const schedules = schedulesData?.data || [];
 
-        if (!isMounted) return;
-
-        setBranches(branchesRes.data?.data || []);
-        setSupervisors(supervisorsRes.data?.data || []);
-      } catch (err: unknown) {
-        console.error(err);
-      }
-    };
-    fetchMetadata();
-    return () => {
-      isMounted = false;
-    };
-  }, [companyId, authLoading]);
-
-  useEffect(() => {
-    if (!branchId) {
-      setSchedules([]);
-      return;
-    }
-    let isMounted = true;
-    const fetchSchedules = async () => {
-      try {
-        const res = await companyService.getWorkSchedules({
-          per_page: 10,
-          company_branch_id: Number(branchId),
-        });
-        if (isMounted) {
-          setSchedules(res.data?.data || res.data || []);
-        }
-      } catch (err: unknown) {
-        console.error(err);
-      }
-    };
-    fetchSchedules();
-    return () => {
-      isMounted = false;
-    };
-  }, [branchId]);
+  const isDataLoading = placementLoading || branchesLoading || supervisorsLoading || schedulesLoading;
 
   const onSubmit = async (data: CompanyAllocationInput) => {
     if (!companyId || !placementId || !placement) return;
@@ -185,11 +128,11 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
   if (isSchoolManagement && !companyId) {
     return (
       <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/company/allocations">
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
-          <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+        <div className="rounded-lg border border-warning/20 bg-warning/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-warning shrink-0 mt-0.5" />
           <div className="space-y-1 flex-1">
-            <h3 className="text-base font-bold text-amber-800">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
-            <p className="text-sm text-amber-700 leading-relaxed">
+            <h3 className="text-base font-bold text-navy">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
+            <p className="text-sm text-text-muted leading-relaxed">
               Halaman ini membutuhkan konteks Mitra Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
             </p>
             <div className="pt-2">
@@ -285,15 +228,15 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
                 options={[
                   { value: "", label: !branchId ? "-- Pilih kantor cabang terlebih dahulu --" : "-- Pilih Pembimbing Lapangan --" },
                   ...supervisors
-                    .filter((s: UserType) => {
+                    .filter((s: CompanySupervisor) => {
                       if (!branchId) return true;
                       const sRec = s as unknown as Record<string, unknown>;
                       const bList = (sRec.company_branches as Record<string, unknown>[]) || [];
                       return bList.length === 0 || bList.some((b) => String(b.id) === String(branchId));
                     })
-                    .map((s: UserType) => ({
+                    .map((s: CompanySupervisor) => ({
                       value: String(s.id),
-                      label: `${s.full_name || s.username || "Staf"} (${(s as unknown as Record<string, unknown>).position || "Pembimbing"})`,
+                      label: `${(s as unknown as Record<string, unknown>).full_name || (s as unknown as Record<string, unknown>).username || "Staf"} (${(s as unknown as Record<string, unknown>).position || "Pembimbing"})`,
                     })),
                 ]}
                 disabled={!branchId}

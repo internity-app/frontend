@@ -287,3 +287,49 @@ export function useCreateCompanyWithAdminMutation() {
     },
   });
 }
+
+export function useCreateCompanyBranchOverrideMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, Record<string, unknown>>({
+    mutationFn: async (payload: Record<string, unknown>) => {
+      const res = await companyService.createBranchCalendarOverride(payload);
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success("Pengecualian kalender cabang berhasil ditambahkan.");
+      queryClient.invalidateQueries({ queryKey: ["company", "schedules"] });
+    },
+  });
+}
+
+export function useUpdateCompanyBranchOverrideMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, { id: number | string; payload: Record<string, unknown> }>({
+    mutationFn: async ({ id, payload }) => {
+      const res = await companyService.updateBranchCalendarOverride(id, payload);
+      return res.data;
+    },
+    onSuccess: (_, variables) => {
+      toast.success("Pengecualian kalender cabang berhasil diperbarui.");
+      queryClient.invalidateQueries({ queryKey: ["company", "schedules"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.scheduleDetail(variables.id) });
+    },
+  });
+}
+
+export function useDeleteCompanyBranchOverrideMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, number | string>({
+    mutationFn: async (id: number | string) => {
+      const res = await companyService.deleteBranchCalendarOverride(id);
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success("Pengecualian kalender cabang berhasil dihapus.");
+      queryClient.invalidateQueries({ queryKey: ["company", "schedules"] });
+    },
+  });
+}

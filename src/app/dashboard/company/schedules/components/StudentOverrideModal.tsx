@@ -54,12 +54,12 @@ export default function StudentOverrideModal({
     >
       <form noValidate onSubmit={onSubmit} className="space-y-4 pt-2">
         {selectedPlacementId ? (
-          <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-3 space-y-1">
-            <div className="text-xs font-bold text-zinc-400 uppercase">Siswa Terpilih</div>
-            <div className="text-sm font-bold text-zinc-800">
+          <div className="bg-bg border border-border rounded-lg p-3 space-y-1">
+            <div className="text-xs font-bold text-text-muted uppercase">Siswa Terpilih</div>
+            <div className="text-sm font-bold text-navy">
               {selectedPlacement?.student?.full_name || "Nama Siswa"}
             </div>
-            <div className="text-xs text-zinc-500 font-medium">
+            <div className="text-xs text-text-muted font-medium">
               Cabang: {selectedPlacement?.company_branch?.name || "Cabang Utama"}
             </div>
           </div>
@@ -106,7 +106,7 @@ export default function StudentOverrideModal({
           rows={3}
         />
 
-        <div className="flex justify-end gap-2 pt-4 border-t border-zinc-100">
+        <div className="flex justify-end gap-2 pt-4 border-t border-border">
           <Button
             type="button"
             variant="outline"

@@ -26,15 +26,13 @@ export default function CreateCompanyBranchPage() {
   const queryCompanyId = searchParams.get("company_id");
   const isSchoolManagement = hasRole("Super Admin") || hasRoleType("school");
 
-  const userRec = user as unknown as Record<string, unknown> | null;
   const companyId =
     isSchoolManagement && queryCompanyId
       ? Number(queryCompanyId)
       : Number(
-          userRec?.company_id ||
-            (userRec?.profile as Record<string, unknown>)?.company_id ||
-            (userRec?.company_supervisor as Record<string, unknown>)?.company_id ||
-            (userRec?.companySupervisor as Record<string, unknown>)?.company_id
+          user?.company_id ||
+            user?.profile?.company_id ||
+            user?.company_supervisor?.company_id
         ) || undefined;
 
   const canCreate = hasPermission("company-branches:create");
@@ -90,11 +88,11 @@ export default function CreateCompanyBranchPage() {
   if (isSchoolManagement && !companyId && !authLoading) {
     return (
       <PermissionGate canAccess={canCreate} redirectTo="/dashboard/company/branches">
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
-          <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+        <div className="rounded-lg border border-warning/30 bg-warning/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-warning shrink-0 mt-0.5" />
           <div className="space-y-1 flex-1">
-            <h3 className="text-base font-bold text-amber-800">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
-            <p className="text-sm text-amber-700 leading-relaxed">
+            <h3 className="text-base font-bold text-navy">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
+            <p className="text-sm text-text-muted leading-relaxed">
               Halaman ini membutuhkan konteks Mitra Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
             </p>
             <div className="pt-2">

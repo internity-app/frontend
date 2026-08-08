@@ -43,50 +43,50 @@ export function BranchesTableComponent({
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={6} className="text-center py-10 text-zinc-400 italic">
+            <TableCell colSpan={6} className="text-center py-10 text-text-muted italic">
               Memuat data kantor cabang...
             </TableCell>
           </TableRow>
         ) : branches.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={6} className="text-center py-10 text-zinc-400 italic">
+            <TableCell colSpan={6} className="text-center py-10 text-text-muted italic">
               Belum ada data kantor cabang terdaftar.
             </TableCell>
           </TableRow>
         ) : (
           branches.map((branch: CompanyBranch) => (
             <TableRow key={branch.id}>
-              <TableCell className="font-bold text-zinc-950">
+              <TableCell className="font-bold text-navy">
                 <div className="flex items-center gap-2">
-                  <div className="p-1 rounded bg-emerald-50 text-emerald-600 shrink-0">
+                  <div className="p-1 rounded bg-teal/10 text-teal shrink-0">
                     <MapPin size={16} />
                   </div>
                   <span>{branch.name}</span>
                 </div>
               </TableCell>
-              <TableCell className="text-zinc-700 max-w-xs truncate" title={branch.address}>
+              <TableCell className="text-text-muted max-w-xs truncate" title={branch.address}>
                 {branch.address || "-"}
               </TableCell>
-              <TableCell className="font-mono text-xs text-zinc-600">
+              <TableCell className="font-mono text-xs text-text-muted">
                 {branch.latitude && branch.longitude 
                   ? `${Number(branch.latitude).toFixed(6)}, ${Number(branch.longitude).toFixed(6)}` 
                   : "-"}
               </TableCell>
-              <TableCell className="text-zinc-700 text-xs font-semibold">
+              <TableCell className="text-text-muted text-xs font-semibold">
                 {branch.geofence_radius ? `${branch.geofence_radius} meter` : "-"}
               </TableCell>
-              <TableCell className="text-zinc-700 text-xs">
+              <TableCell className="text-text-muted text-xs">
                 {getHolidayPolicyLabel(branch.holiday_policy)}
               </TableCell>
               <TableCell>
                 <div className="flex items-center justify-center gap-1.5">
                   <Button
-                    variant="outline"
+                    variant="ghost"
                     size="icon-sm"
                     onClick={() => onDetail(branch)}
                     title="Detail Kantor & Geofence"
                   >
-                    <Eye size={13} />
+                    <Eye size={13} className="text-blue" />
                   </Button>
                   <PermissionGate canAccess={canUpdate}>
                     <Button
@@ -95,7 +95,7 @@ export function BranchesTableComponent({
                       onClick={() => onEdit(branch.id)}
                       title="Edit Kantor Cabang"
                     >
-                      <Edit2 size={13} />
+                      <Edit2 size={13} className="text-amber" />
                     </Button>
                   </PermissionGate>
                   <PermissionGate canAccess={canDelete}>

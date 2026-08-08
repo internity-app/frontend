@@ -29,15 +29,13 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
   const queryCompanyId = searchParams.get("company_id");
   const isSchoolManagement = hasRole("Super Admin") || hasRoleType("school");
 
-  const userRec = user as unknown as Record<string, unknown> | null;
   const companyId =
     isSchoolManagement && queryCompanyId
       ? Number(queryCompanyId)
       : Number(
-          userRec?.company_id ||
-            (userRec?.profile as Record<string, unknown>)?.company_id ||
-            (userRec?.company_supervisor as Record<string, unknown>)?.company_id ||
-            (userRec?.companySupervisor as Record<string, unknown>)?.company_id
+          user?.company_id ||
+            user?.profile?.company_id ||
+            user?.company_supervisor?.company_id
         ) || undefined;
 
   const [holidayPolicy, setHolidayPolicy] = useState("AllHolidays");
@@ -70,18 +68,17 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
 
   useEffect(() => {
     if (branchDetail) {
-      const data = branchDetail as unknown as Record<string, unknown>;
-      setValue("name", (data.name as string) ?? "");
-      setValue("address", (data.address as string) ?? "");
-      setValue("latitude", data.latitude ? Number(data.latitude) : 0);
-      setValue("longitude", data.longitude ? Number(data.longitude) : 0);
+      setValue("name", branchDetail.name ?? "");
+      setValue("address", branchDetail.address ?? "");
+      setValue("latitude", branchDetail.latitude ? Number(branchDetail.latitude) : 0);
+      setValue("longitude", branchDetail.longitude ? Number(branchDetail.longitude) : 0);
       setValue(
         "radius_meters",
-        data.geofence_radius !== null && data.geofence_radius !== undefined
-          ? Number(data.geofence_radius)
+        branchDetail.geofence_radius !== null && branchDetail.geofence_radius !== undefined
+          ? Number(branchDetail.geofence_radius)
           : 50
       );
-      setHolidayPolicy((data.holiday_policy as string) ?? "AllHolidays");
+      setHolidayPolicy(branchDetail.holiday_policy ?? "AllHolidays");
     }
   }, [branchDetail, setValue]);
 
@@ -113,11 +110,11 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
   if (isSchoolManagement && !companyId && !authLoading) {
     return (
       <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/company/branches">
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
-          <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+        <div className="rounded-lg border border-warning/30 bg-warning/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-warning shrink-0 mt-0.5" />
           <div className="space-y-1 flex-1">
-            <h3 className="text-base font-bold text-amber-800">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
-            <p className="text-sm text-amber-700 leading-relaxed">
+            <h3 className="text-base font-bold text-navy">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
+            <p className="text-sm text-text-muted leading-relaxed">
               Halaman ini membutuhkan konteks Mitra Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
             </p>
             <div className="pt-2">
@@ -133,8 +130,8 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-zinc-500 gap-2">
-        <RefreshCw size={24} className="animate-spin text-zinc-400" />
+      <div className="flex flex-col items-center justify-center py-20 text-text-muted gap-2">
+        <RefreshCw size={24} className="animate-spin text-text-muted/70" />
         <span className="text-xs font-medium">Memuat data kantor cabang...</span>
       </div>
     );

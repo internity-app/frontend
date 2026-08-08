@@ -22,9 +22,9 @@ export interface User {
   company_branches?: CompanyBranch[];
   company_id?: number | null;
   company?: Record<string, unknown> | null;
-  profile?: Record<string, unknown>;
+  profile?: { company_id?: number | null; [key: string]: unknown };
   signature?: Record<string, unknown>;
-  company_supervisor?: Record<string, unknown> | null;
+  company_supervisor?: { company_id?: number | null; [key: string]: unknown } | null;
   company_supervisor_id?: number | null;
   school_supervisor?: Record<string, unknown> | null;
   signature_file_id?: number | null;

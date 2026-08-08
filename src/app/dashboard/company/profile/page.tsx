@@ -20,12 +20,7 @@ export default function CompanyProfilePage() {
   const { user, hasPermission, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
 
-  const userRec = user as unknown as Record<string, unknown> | null;
-  const companyId =
-    userRec?.company_id ||
-    (userRec?.profile as Record<string, unknown>)?.company_id ||
-    (userRec?.company_supervisor as Record<string, unknown>)?.company_id ||
-    (userRec?.companySupervisor as Record<string, unknown>)?.company_id;
+  const companyId = user?.company_id || user?.profile?.company_id || user?.company_supervisor?.company_id;
 
   const canRead = hasPermission("company-profile:read");
   const canUpdate = hasPermission("company-profile:update");
@@ -50,7 +45,6 @@ export default function CompanyProfilePage() {
       phone: "-",
       address: "-",
       website: "",
-      description: "",
     },
   });
 
@@ -63,10 +57,9 @@ export default function CompanyProfilePage() {
     if (company) {
       setValue("name", company.name ?? "");
       setValue("email", company.email ?? "");
-      setValue("phone", company.phone ?? "-");
-      setValue("address", company.address ?? "-");
+      setValue("phone", company.phone ?? "");
+      setValue("address", company.address ?? "");
       setValue("website", company.website ?? "");
-      setValue("description", company.description ?? "");
     }
   }, [company, setValue]);
 
@@ -80,7 +73,6 @@ export default function CompanyProfilePage() {
         phone: data.phone.trim(),
         address: data.address.trim(),
         website: data.website ? data.website.trim() : undefined,
-        description: data.description ? data.description.trim() : undefined,
       };
 
       await updateCompanyMutation.mutateAsync({
@@ -94,8 +86,8 @@ export default function CompanyProfilePage() {
 
   if (isCompanyLoading && !authLoading) {
     return (
-      <div className="flex h-[50vh] flex-col items-center justify-center text-zinc-500 gap-2">
-        <RefreshCw size={24} className="animate-spin text-zinc-400" />
+      <div className="flex h-[50vh] flex-col items-center justify-center text-text-muted gap-2">
+        <RefreshCw size={24} className="animate-spin text-text-muted/70" />
         <span className="text-xs font-medium">Memuat profil perusahaan...</span>
       </div>
     );
@@ -104,11 +96,11 @@ export default function CompanyProfilePage() {
   if (!companyId && !authLoading) {
     return (
       <PermissionGate canAccess={canRead} redirectTo="/dashboard">
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
-          <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+        <div className="rounded-lg border border-warning/30 bg-warning/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-warning shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <h3 className="text-base font-bold text-amber-800">Profil Perusahaan Belum Terhubung</h3>
-            <p className="text-sm text-amber-700 leading-relaxed">
+            <h3 className="text-base font-bold text-navy">Profil Perusahaan Belum Terhubung</h3>
+            <p className="text-sm text-text-muted leading-relaxed">
               Akun Anda belum terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi Admin Sekolah untuk menautkan akun Anda ke instansi perusahaan.
             </p>
           </div>
@@ -221,6 +213,15 @@ export default function CompanyProfilePage() {
                   />
 
                   <Input
+                    label="Nomor Telepon *"
+                    type="text"
+                    id="phone"
+                    {...register("phone")}
+                    error={errors.phone?.message}
+                    placeholder="e.g. 021-12345678"
+                  />
+
+                  <Input
                     label="Website Perusahaan (Opsional)"
                     type="text"
                     id="website"
@@ -228,6 +229,16 @@ export default function CompanyProfilePage() {
                     error={errors.website?.message}
                     placeholder="e.g. https://company.com"
                   />
+
+                  <div className="sm:col-span-2">
+                    <Input
+                      label="Alamat Lengkap *"
+                      id="address"
+                      {...register("address")}
+                      error={errors.address?.message}
+                      placeholder="Masukkan alamat lengkap perusahaan"
+                    />
+                  </div>
                 </div>
 
                 <div className="flex justify-end pt-4 border-t border-border">

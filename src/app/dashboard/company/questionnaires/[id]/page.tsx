@@ -11,7 +11,7 @@ import Badge from "@/components/ui/Badge";
 import StatCard from "@/components/ui/StatCard";
 
 import { HelpCircle, FileText, Building2, CheckCircle2 } from "lucide-react";
-import { CompanyQuestionnaire } from "@/types";
+import { CompanyQuestionnaire, CompanyQuestionnaireQuestion } from "@/types";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function QuestionnaireDetailPage() {
@@ -38,7 +38,7 @@ export default function QuestionnaireDetailPage() {
       try {
         setIsDetailLoading(true);
         const qRes = await questionnaireService.getQuestionnaireById(id);
-        const qData = qRes.data?.data || qRes.data;
+        const qData = qRes.data;
         if (isMounted) {
           setQuestionnaire(qData);
         }
@@ -64,10 +64,10 @@ export default function QuestionnaireDetailPage() {
 
   if (!questionnaire) {
     return (
-      <div className="flex min-h-80 flex-col items-center justify-center p-8 text-center bg-white rounded-2xl border border-zinc-200">
-        <HelpCircle size={48} className="text-zinc-400 mb-3" />
-        <h3 className="text-lg font-bold text-zinc-900">Kuesioner Tidak Ditemukan</h3>
-        <p className="text-sm text-zinc-500 max-w-sm mt-1">
+      <div className="flex min-h-80 flex-col items-center justify-center p-8 text-center bg-white rounded-2xl border border-border">
+        <HelpCircle size={48} className="text-text-muted mb-3" />
+        <h3 className="text-lg font-bold text-navy">Kuesioner Tidak Ditemukan</h3>
+        <p className="text-sm text-text-muted max-w-sm mt-1">
           Kuesioner yang Anda cari tidak ditemukan atau Anda tidak memiliki akses.
         </p>
       </div>
@@ -88,7 +88,7 @@ export default function QuestionnaireDetailPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <StatCard
             title="Perusahaan Mitra"
-            value={questionnaire.company?.name || (questionnaire as unknown as Record<string, unknown>).company_name as string || `ID #${questionnaire.company_id}`}
+            value={questionnaire.company?.name || "Perusahaan Mitra"}
             icon={Building2}
           />
           <StatCard
@@ -104,20 +104,19 @@ export default function QuestionnaireDetailPage() {
         </div>
 
         {/* Questions List */}
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs space-y-4">
-          <h2 className="text-base font-bold text-zinc-950 border-b border-zinc-100 pb-3 flex items-center gap-2">
-            <FileText size={18} className="text-zinc-700" />
+        <div className="rounded-2xl border border-border bg-white p-6 shadow-xs space-y-4">
+          <h2 className="text-base font-bold text-navy border-b border-border pb-3 flex items-center gap-2">
+            <FileText size={18} className="text-text-muted" />
             Daftar Pertanyaan Kuesioner
           </h2>
 
           {(() => {
-            const qRec = (questionnaire as unknown) as Record<string, unknown>;
-            const rawQuestions = questionnaire.questions || qRec.items || qRec.question_list || [];
+            const rawQuestions = questionnaire.questions || [];
             const questionList = Array.isArray(rawQuestions) ? rawQuestions : [];
 
             if (questionList.length === 0) {
               return (
-                <div className="py-8 text-center text-xs text-zinc-400 italic">
+                <div className="py-8 text-center text-xs text-text-muted italic">
                   Belum ada butir pertanyaan pada kuesioner ini.
                 </div>
               );
@@ -125,11 +124,10 @@ export default function QuestionnaireDetailPage() {
 
             return (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {questionList.map((qItem: unknown, idx: number) => {
-                  const q = (qItem as unknown) as Record<string, unknown>;
-                  const qText = (q.question_text as string) || (q.question as string) || (q.text as string) || (q.title as string) || "-";
+                {questionList.map((q: CompanyQuestionnaireQuestion, idx: number) => {
+                  const qText = q.question_text || q.question || "-";
                   
-                  const rawType = (q.type || q.question_type || "Essay").toString();
+                  const rawType = (q.question_type || q.type || "Essay").toString();
                   const lowerType = rawType.toLowerCase();
                   let typeLabel = "Essay";
                   let isOptions = false;
@@ -153,22 +151,22 @@ export default function QuestionnaireDetailPage() {
                   }
 
                   return (
-                    <div key={String(q.id || idx)} className="p-4 rounded-xl border border-zinc-200 bg-zinc-50/60 space-y-2">
+                    <div key={String(q.id || idx)} className="p-4 rounded-xl border border-border bg-bg space-y-2">
                       <div className="flex items-start justify-between gap-2">
-                        <span className="text-xs font-bold font-mono text-zinc-600 bg-zinc-200 px-2 py-0.5 rounded">
+                        <span className="text-xs font-bold font-mono text-text-muted bg-white border border-border px-2 py-0.5 rounded">
                           #{idx + 1}
                         </span>
                         <Badge variant="neutral">
                           {typeLabel}
                         </Badge>
                       </div>
-                      <p className="text-sm font-bold text-zinc-900 leading-snug">
+                      <p className="text-sm font-bold text-navy leading-snug">
                         {qText}
                       </p>
                       {isOptions && qOptions.length > 0 && (
-                        <div className="text-xs text-zinc-500 pt-1 flex flex-wrap gap-1">
+                        <div className="text-xs text-text-muted pt-1 flex flex-wrap gap-1">
                           {qOptions.map((opt: string, oIdx: number) => (
-                            <span key={oIdx} className="bg-white px-2 py-0.5 rounded border border-zinc-200 font-medium">
+                            <span key={oIdx} className="bg-white px-2 py-0.5 rounded border border-border font-medium">
                               • {opt}
                             </span>
                           ))}

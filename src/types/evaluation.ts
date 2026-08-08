@@ -27,6 +27,7 @@ export interface CompanyQuestionnaireQuestion {
   question_text: string;
   question?: string;
   type: "Options" | "Essay" | "Scale";
+  question_type?: "Options" | "Essay" | "Scale";
   options?: string[];
   is_required?: boolean;
   display_order?: number;

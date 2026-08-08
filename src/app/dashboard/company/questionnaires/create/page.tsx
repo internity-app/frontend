@@ -104,11 +104,12 @@ export default function CreateCompanyQuestionnairePage() {
       company_id: Number(data.company_id),
       title: data.title.trim(),
       is_active: data.is_active,
-      questions: data.questions.map((q) => ({
-        question_text: q.question_text.trim(),
-        type: q.type,
-        options: q.type === "Options" ? (q.options || []).filter((o) => o.trim().length > 0) : [],
+      questions: data.questions.map((q, index) => ({
+        question: q.question_text.trim(),
+        question_type: q.type,
+        options: q.type === "Options" ? (q.options || []).filter((o) => o.trim().length > 0) : null,
         is_required: Boolean(q.is_required),
+        display_order: index + 1,
       })),
     };
 
@@ -139,7 +140,7 @@ export default function CreateCompanyQuestionnairePage() {
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <label className="block text-sm font-semibold text-navy">
-                  Perusahaan Mitra (DUDI) <span className="text-red-500">*</span>
+                  Perusahaan Mitra (DUDI) <span className="text-danger">*</span>
                 </label>
                 <AsyncSelect
                   placeholder="Cari & pilih perusahaan..."
@@ -152,13 +153,13 @@ export default function CreateCompanyQuestionnairePage() {
                   fetchOptions={fetchCompanyOptions}
                 />
                 {errors.company_id && (
-                  <p className="text-xs text-red-500 font-medium mt-1">{errors.company_id.message}</p>
+                  <p className="text-xs text-danger font-medium mt-1">{errors.company_id.message}</p>
                 )}
               </div>
 
               <div className="space-y-1.5">
                 <label className="block text-sm font-semibold text-navy">
-                  Judul Kuesioner / Survei <span className="text-red-500">*</span>
+                  Judul Kuesioner / Survei <span className="text-danger">*</span>
                 </label>
                 <Input
                   placeholder="Misal: Evaluasi Kepuasan Bimbingan Industri Q1 2026"
@@ -210,8 +211,8 @@ export default function CreateCompanyQuestionnairePage() {
                 const currentOptions = watchQuestions[qIndex]?.options || [""];
 
                 return (
-                  <div key={field.id} className="p-5 rounded-lg border border-zinc-200 bg-zinc-50/50 space-y-4 relative group">
-                    <div className="flex items-center justify-between border-b border-zinc-200 pb-2">
+                  <div key={field.id} className="p-5 rounded-lg border border-border bg-bg space-y-4 relative group">
+                    <div className="flex items-center justify-between border-b border-border pb-2">
                       <span className="text-xs font-bold text-navy uppercase tracking-wider flex items-center gap-1.5">
                         <HelpCircle size={14} /> Pertanyaan #{qIndex + 1}
                       </span>
@@ -226,7 +227,7 @@ export default function CreateCompanyQuestionnairePage() {
                           }
                           remove(qIndex);
                         }}
-                        className="text-red-500 hover:text-red-700 hover:bg-red-50 p-1.5"
+                        className="text-danger hover:text-danger hover:bg-danger/10 p-1.5"
                         title="Hapus Pertanyaan"
                       >
                         <Trash2 size={16} />
@@ -235,8 +236,8 @@ export default function CreateCompanyQuestionnairePage() {
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                       <div className="sm:col-span-2 space-y-1.5">
-                        <label className="block text-xs font-semibold text-zinc-700">
-                          Teks Pertanyaan <span className="text-red-500">*</span>
+                        <label className="block text-xs font-semibold text-text-muted">
+                          Teks Pertanyaan <span className="text-danger">*</span>
                         </label>
                         <Input
                           placeholder="Tuliskan butir pertanyaan..."
@@ -246,8 +247,8 @@ export default function CreateCompanyQuestionnairePage() {
                       </div>
 
                       <div className="space-y-1.5">
-                        <label className="block text-xs font-semibold text-zinc-700">
-                          Tipe Jawaban <span className="text-red-500">*</span>
+                        <label className="block text-xs font-semibold text-text-muted">
+                          Tipe Jawaban <span className="text-danger">*</span>
                         </label>
                         <Select
                           value={currentType}
@@ -278,7 +279,7 @@ export default function CreateCompanyQuestionnairePage() {
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => handleRemoveOption(qIndex, optIdx)}
-                                className="text-red-500 hover:bg-red-50 p-1.5"
+                                className="text-danger hover:bg-danger/10 p-1.5"
                               >
                                 <Trash2 size={14} />
                               </Button>
@@ -304,7 +305,7 @@ export default function CreateCompanyQuestionnairePage() {
                         className="w-4 h-4 rounded border-border text-navy focus:ring-navy cursor-pointer"
                         {...register(`questions.${qIndex}.is_required`)}
                       />
-                      <label htmlFor={`required_${qIndex}`} className="text-xs font-semibold text-zinc-700 cursor-pointer select-none">
+                      <label htmlFor={`required_${qIndex}`} className="text-xs font-semibold text-text-muted cursor-pointer select-none">
                         Wajib Diisi oleh responden
                       </label>
                     </div>

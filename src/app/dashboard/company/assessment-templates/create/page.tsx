@@ -120,7 +120,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <label className="block text-sm font-semibold text-navy">
-                  Nama Template Penilaian <span className="text-red-500">*</span>
+                  Nama Template Penilaian <span className="text-danger">*</span>
                 </label>
                 <Input
                   placeholder="Misal: Rubrik Evaluasi Kinerja Industri PT Telekomunikasi"
@@ -131,7 +131,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
 
               <div className="space-y-1.5">
                 <label className="block text-sm font-semibold text-navy">
-                  Perusahaan Mitra (DUDI) <span className="text-red-500">*</span>
+                  Perusahaan Mitra (DUDI) <span className="text-danger">*</span>
                 </label>
                 <AsyncSelect
                   placeholder="Cari & pilih perusahaan..."
@@ -144,7 +144,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
                   fetchOptions={fetchCompanyOptions}
                 />
                 {errors.company_id && (
-                  <p className="text-xs text-red-500 mt-1 font-medium">{errors.company_id.message}</p>
+                  <p className="text-xs text-danger mt-1 font-medium">{errors.company_id.message}</p>
                 )}
               </div>
             </div>
@@ -166,7 +166,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
                   className={`text-xs font-bold px-3 py-1.5 rounded-full border ${
                     totalWeight === 100
                       ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                      : "bg-red-50 text-red-700 border-red-200 animate-pulse"
+                      : "bg-danger/10 text-danger border-danger/20 animate-pulse"
                   }`}
                 >
                   Total Bobot: {totalWeight}% / 100%
@@ -189,10 +189,10 @@ export default function CreateCompanyAssessmentTemplatePage() {
               {fields.map((field, index) => (
                 <div
                   key={field.id}
-                  className="p-4 rounded-lg border border-zinc-200 bg-zinc-50/50 flex flex-col sm:flex-row items-start sm:items-center gap-4 relative group"
+                  className="p-4 rounded-lg border border-border bg-bg flex flex-col sm:flex-row items-start sm:items-center gap-4 relative group"
                 >
                   <div className="flex-1 w-full">
-                    <label className="block text-xs font-semibold text-zinc-600 mb-1">
+                    <label className="block text-xs font-semibold text-text-muted mb-1">
                       Komponen / Indikator Kinerja #{index + 1}
                     </label>
                     <Input
@@ -203,7 +203,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
                   </div>
 
                   <div className="w-full sm:w-36">
-                    <label className="block text-xs font-semibold text-zinc-600 mb-1">
+                    <label className="block text-xs font-semibold text-text-muted mb-1">
                       Bobot (%)
                     </label>
                     <Input
@@ -226,7 +226,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
                         }
                         remove(index);
                       }}
-                      className="text-red-500 hover:text-red-700 hover:bg-red-50 p-2"
+                      className="text-danger hover:text-danger hover:bg-danger/10 p-2"
                       title="Hapus Aspek Ini"
                     >
                       <Trash2 size={16} />
@@ -235,7 +235,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
                 </div>
               ))}
               {errors.items?.root && (
-                <p className="text-xs text-red-500 font-medium">{errors.items.root.message}</p>
+                <p className="text-xs text-danger font-medium">{errors.items.root.message}</p>
               )}
             </div>
           </div>

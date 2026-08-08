@@ -68,7 +68,7 @@ export default function EditCompanyAssessmentTemplatePage() {
     if (templateDetail) {
       const template = templateDetail as AssessmentTemplate;
       setValue("name", template.name || "");
-      const cId = template.company_id ? String(template.company_id) : template.company?.id ? String(template.company.id) : "";
+      const cId = template.company?.id ? String(template.company.id) : "";
       setValue("company_id", cId);
       if (template.company && typeof template.company === "object" && "name" in template.company) {
         setSelectedCompanyLabel(String(template.company.name));
@@ -77,7 +77,7 @@ export default function EditCompanyAssessmentTemplatePage() {
       const rawComponents = template.items || [];
       if (rawComponents.length > 0) {
         const mapped = rawComponents.map((c) => ({
-          component_name: c.component_name || c.aspect || c.name || "",
+          component_name: c.component_name || "",
           weight: Number(c.weight) || 0,
         }));
         setValue("items", mapped);
@@ -125,8 +125,8 @@ export default function EditCompanyAssessmentTemplatePage() {
 
   if (isTemplateLoading || authLoading) {
     return (
-      <div className="flex h-[50vh] flex-col items-center justify-center text-zinc-500 gap-2">
-        <Loader2 size={24} className="animate-spin text-zinc-400" />
+      <div className="flex h-[50vh] flex-col items-center justify-center text-text-muted gap-2">
+        <Loader2 size={24} className="animate-spin text-text-muted" />
         <span className="text-xs font-medium">Memuat data template penilaian industri...</span>
       </div>
     );
@@ -151,7 +151,7 @@ export default function EditCompanyAssessmentTemplatePage() {
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <label className="block text-sm font-semibold text-navy">
-                  Nama Template Penilaian <span className="text-red-500">*</span>
+                  Nama Template Penilaian <span className="text-danger">*</span>
                 </label>
                 <Input
                   placeholder="Misal: Rubrik Evaluasi Kinerja Industri PT Telekomunikasi"
@@ -162,7 +162,7 @@ export default function EditCompanyAssessmentTemplatePage() {
 
               <div className="space-y-1.5">
                 <label className="block text-sm font-semibold text-navy">
-                  Perusahaan Mitra (DUDI) <span className="text-red-500">*</span>
+                  Perusahaan Mitra (DUDI) <span className="text-danger">*</span>
                 </label>
                 <AsyncSelect
                   placeholder="Cari & pilih perusahaan..."
@@ -175,7 +175,7 @@ export default function EditCompanyAssessmentTemplatePage() {
                   fetchOptions={fetchCompanyOptions}
                 />
                 {errors.company_id && (
-                  <p className="text-xs text-red-500 mt-1 font-medium">{errors.company_id.message}</p>
+                  <p className="text-xs text-danger mt-1 font-medium">{errors.company_id.message}</p>
                 )}
               </div>
             </div>
@@ -197,7 +197,7 @@ export default function EditCompanyAssessmentTemplatePage() {
                   className={`text-xs font-bold px-3 py-1.5 rounded-full border ${
                     totalWeight === 100
                       ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                      : "bg-red-50 text-red-700 border-red-200 animate-pulse"
+                      : "bg-danger/10 text-danger border-danger/20 animate-pulse"
                   }`}
                 >
                   Total Bobot: {totalWeight}% / 100%
@@ -220,10 +220,10 @@ export default function EditCompanyAssessmentTemplatePage() {
               {fields.map((field, index) => (
                 <div
                   key={field.id}
-                  className="p-4 rounded-lg border border-zinc-200 bg-zinc-50/50 flex flex-col sm:flex-row items-start sm:items-center gap-4 relative group"
+                  className="p-4 rounded-lg border border-border bg-bg flex flex-col sm:flex-row items-start sm:items-center gap-4 relative group"
                 >
                   <div className="flex-1 w-full">
-                    <label className="block text-xs font-semibold text-zinc-600 mb-1">
+                    <label className="block text-xs font-semibold text-text-muted mb-1">
                       Komponen / Indikator Kinerja #{index + 1}
                     </label>
                     <Input
@@ -234,7 +234,7 @@ export default function EditCompanyAssessmentTemplatePage() {
                   </div>
 
                   <div className="w-full sm:w-36">
-                    <label className="block text-xs font-semibold text-zinc-600 mb-1">
+                    <label className="block text-xs font-semibold text-text-muted mb-1">
                       Bobot (%)
                     </label>
                     <Input
@@ -257,7 +257,7 @@ export default function EditCompanyAssessmentTemplatePage() {
                         }
                         remove(index);
                       }}
-                      className="text-red-500 hover:text-red-700 hover:bg-red-50 p-2"
+                      className="text-danger hover:text-danger hover:bg-danger/10 p-2"
                       title="Hapus Aspek Ini"
                     >
                       <Trash2 size={16} />
@@ -266,7 +266,7 @@ export default function EditCompanyAssessmentTemplatePage() {
                 </div>
               ))}
               {errors.items?.root && (
-                <p className="text-xs text-red-500 font-medium">{errors.items.root.message}</p>
+                <p className="text-xs text-danger font-medium">{errors.items.root.message}</p>
               )}
             </div>
           </div>

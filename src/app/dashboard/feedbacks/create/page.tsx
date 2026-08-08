@@ -93,11 +93,12 @@ export default function CreateSchoolFeedbackPage() {
       title: data.title.trim(),
       target_role: data.target_role,
       is_active: Boolean(data.is_active),
-      questions: data.questions.map((q) => ({
-        question_text: q.question_text.trim(),
-        type: q.type,
-        options: q.type === "Options" ? (q.options || []).filter((o) => o.trim() !== "") : [],
+      questions: data.questions.map((q, idx) => ({
+        question: q.question_text.trim(),
+        question_type: q.type,
+        options: q.type === "Options" ? (q.options || []).filter((o) => o.trim() !== "") : null,
         is_required: Boolean(q.is_required),
+        display_order: idx + 1,
       })),
     };
 
@@ -194,7 +195,7 @@ export default function CreateSchoolFeedbackPage() {
                 const currentOptions = watchQuestions[qIndex]?.options || [""];
 
                 return (
-                  <div key={field.id} className="p-5 rounded-lg border border-border bg-bg/50 space-y-4 relative group">
+                  <div key={field.id} className="p-5 rounded-lg border border-border bg-bg space-y-4 relative group">
                     <div className="flex items-center justify-between border-b border-border pb-2">
                       <span className="text-xs font-bold text-navy uppercase tracking-wider flex items-center gap-1.5">
                         <HelpCircle size={14} /> Pertanyaan #{qIndex + 1}

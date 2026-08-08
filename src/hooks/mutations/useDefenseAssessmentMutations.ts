@@ -21,3 +21,21 @@ export function useCreateDefenseAssessmentMutation() {
     },
   });
 }
+
+export function useUpdateDefenseAssessmentMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, payload }: { id: number; payload: Record<string, unknown> }) => {
+      const res = await assessmentService.updateSchoolAssessment(id, payload);
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success("Penilaian sidang berhasil diperbarui");
+      queryClient.invalidateQueries({ queryKey: ["assessments", "defense"] });
+    },
+    onError: (err: unknown) => {
+      toast.error(getErrorMessage(err));
+    },
+  });
+}

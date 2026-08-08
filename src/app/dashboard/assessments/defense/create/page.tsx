@@ -38,6 +38,10 @@ export default function CreateDefenseAssessmentPage() {
 
   // Scores State: itemId -> score
   const [scoresMap, setScoresMap] = useState<Record<number, number>>({});
+  // Notes State: itemId -> notes
+  const [itemNotesMap, setItemNotesMap] = useState<Record<number, string>>({});
+  // General Notes State
+  const [generalNotes, setGeneralNotes] = useState("");
 
   // Fetch Placements Options (Siswa Magang Aktif)
   const fetchPlacementOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
@@ -46,7 +50,7 @@ export default function CreateDefenseAssessmentPage() {
     return list.map((p: InternshipPlacement) => ({
       value: String(p.id),
       label: `${p.student?.full_name || "Siswa"} (NIS: ${p.student?.student_number || "-"}) — ${p.student?.class?.name || "Sekolah"}`,
-      raw: p as unknown as Record<string, unknown>
+      raw: p
     }));
   }, []);
 
@@ -55,6 +59,8 @@ export default function CreateDefenseAssessmentPage() {
     setPlacementId(val);
     setSelectedTemplate(null);
     setScoresMap({});
+    setItemNotesMap({});
+    setGeneralNotes("");
 
     if (!val || !rawPlacement) return;
 
@@ -80,13 +86,16 @@ export default function CreateDefenseAssessmentPage() {
 
       if (tpl) {
         setSelectedTemplate(tpl);
-        const initialMap: Record<number, number> = {};
+        const initialScoreMap: Record<number, number> = {};
+        const initialNotesMap: Record<number, string> = {};
         if (tpl.items) {
           tpl.items.forEach((item) => {
-            initialMap[item.id] = 0;
+            initialScoreMap[item.id] = 0;
+            initialNotesMap[item.id] = "";
           });
         }
-        setScoresMap(initialMap);
+        setScoresMap(initialScoreMap);
+        setItemNotesMap(initialNotesMap);
       } else {
         toast.info("Siswa ini belum memiliki Template Rubrik Sidang yang ditentukan pada data penempatan.");
       }
@@ -101,6 +110,10 @@ export default function CreateDefenseAssessmentPage() {
   const handleScoreChange = (itemId: number, value: number) => {
     const validVal = Math.min(100, Math.max(0, value));
     setScoresMap((prev) => ({ ...prev, [itemId]: validVal }));
+  };
+
+  const handleItemNoteChange = (itemId: number, value: string) => {
+    setItemNotesMap((prev) => ({ ...prev, [itemId]: value }));
   };
 
   // Calculate weighted final score preview
@@ -124,14 +137,16 @@ export default function CreateDefenseAssessmentPage() {
     }
 
     const detailsPayload = Object.entries(scoresMap).map(([itemId, score]) => ({
-      school_assessment_template_item_id: Number(itemId),
+      template_item_id: Number(itemId),
       score: Number(score),
+      notes: itemNotesMap[Number(itemId)] || null,
     }));
 
     const payload = {
       internship_placement_id: Number(placementId),
       school_assessment_template_id: selectedTemplate.id,
-      details: detailsPayload,
+      scores: detailsPayload,
+      notes: generalNotes || null,
     };
 
     try {
@@ -160,7 +175,7 @@ export default function CreateDefenseAssessmentPage() {
 
             <div className="space-y-1.5 max-w-xl">
               <label className="block text-sm font-semibold text-navy">
-                Pilih Siswa PKL <span className="text-red-500">*</span>
+                Pilih Siswa PKL <span className="text-danger">*</span>
               </label>
               <AsyncSelect
                 placeholder="Cari nama siswa atau NIS..."
@@ -168,7 +183,7 @@ export default function CreateDefenseAssessmentPage() {
                 initialLabel={placementLabel}
                 onChange={(val, opt) => {
                   setPlacementLabel(opt?.label || "");
-                  handlePlacementSelect(val, opt?.raw as unknown as InternshipPlacement);
+                  handlePlacementSelect(val, opt?.raw);
                 }}
                 fetchOptions={fetchPlacementOptions}
               />
@@ -177,7 +192,7 @@ export default function CreateDefenseAssessmentPage() {
 
           {/* Template Criteria & Score Inputs */}
           {isLoadingTemplate ? (
-            <div className="rounded-lg border border-border bg-white p-12 text-center text-zinc-500 flex flex-col items-center justify-center gap-2">
+            <div className="rounded-lg border border-border bg-white p-12 text-center text-text-muted flex flex-col items-center justify-center gap-2">
               <Loader2 size={24} className="animate-spin text-navy" />
               <span className="text-xs font-medium">Memuat rubrik penilaian sidang untuk siswa ini...</span>
             </div>
@@ -193,7 +208,7 @@ export default function CreateDefenseAssessmentPage() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-800 rounded-lg border border-emerald-200">
+                <div className="flex items-center gap-2 px-4 py-2 bg-teal/10 text-teal rounded-lg border border-teal/20">
                   <span className="text-xs font-semibold">Estimasi Nilai Akhir:</span>
                   <span className="text-base font-bold">{calculatedFinalScore.toFixed(2)}</span>
                 </div>
@@ -201,43 +216,67 @@ export default function CreateDefenseAssessmentPage() {
 
               <div className="space-y-4">
                 {selectedTemplate.items?.map((item, index) => (
-                  <div
-                    key={item.id}
-                    className="p-4 rounded-lg border border-zinc-200 bg-zinc-50/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
-                  >
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-navy bg-navy/10 px-2 py-0.5 rounded">
-                          Aspek #{index + 1}
-                        </span>
-                        <span className="text-xs font-bold text-zinc-600">Bobot: {item.weight}%</span>
+                  <div key={item.id} className="p-4 rounded-lg border border-border bg-bg">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold text-navy bg-navy/10 px-2 py-0.5 rounded">
+                            Aspek #{index + 1}
+                          </span>
+                          <span className="text-xs font-bold text-text-muted">Bobot: {item.weight}%</span>
+                        </div>
+                        <h4 className="text-sm font-bold text-navy mt-1">{item.component_name}</h4>
                       </div>
-                      <h4 className="text-sm font-bold text-zinc-800 mt-1">{item.component_name}</h4>
-                    </div>
 
-                    <div className="w-full sm:w-36">
-                      <label className="block text-xs font-semibold text-zinc-600 mb-1">
-                        Nilai (0 - 100) <span className="text-red-500">*</span>
-                      </label>
-                      <Input
-                        type="number"
-                        min={0}
-                        max={100}
-                        placeholder="0"
-                        value={scoresMap[item.id] ?? 0}
-                        onChange={(e) => handleScoreChange(item.id, Number(e.target.value))}
-                      />
+                      <div className="w-full sm:w-36 shrink-0">
+                        <label className="block text-xs font-semibold text-text-muted mb-1">
+                          Nilai (0 - 100) <span className="text-danger">*</span>
+                        </label>
+                        <Input
+                          type="number"
+                          min={0}
+                          max={100}
+                          placeholder="0"
+                          value={scoresMap[item.id] ?? 0}
+                          onChange={(e) => handleScoreChange(item.id, Number(e.target.value))}
+                        />
+                      </div>
                     </div>
+                    <div className="mt-3 pt-3 border-t border-border/50">
+                      <label className="block text-xs font-semibold text-text-muted mb-1">
+                        Catatan Aspek (Opsional)
+                      </label>
+                    <textarea
+                      rows={2}
+                      className="w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-navy placeholder:text-text-muted focus:border-navy focus:outline-none focus:ring-1 focus:ring-navy transition-colors"
+                      placeholder="Catatan tambahan untuk aspek ini..."
+                      value={itemNotesMap[item.id] ?? ""}
+                      onChange={(e) => handleItemNoteChange(item.id, e.target.value)}
+                    />
                   </div>
-                ))}
+                </div>
+              ))}
+              </div>
+              
+              <div className="pt-4 border-t border-border mt-6">
+                <label className="block text-sm font-semibold text-navy mb-2">
+                  Catatan Umum / Kesimpulan (Opsional)
+                </label>
+                <textarea
+                  rows={4}
+                  className="w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-navy placeholder:text-text-muted focus:border-navy focus:outline-none focus:ring-1 focus:ring-navy transition-colors"
+                  placeholder="Berikan catatan keseluruhan atau kesimpulan penilaian..."
+                  value={generalNotes}
+                  onChange={(e) => setGeneralNotes(e.target.value)}
+                />
               </div>
             </div>
           ) : placementId ? (
-            <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-6 text-yellow-800 flex items-start gap-3">
-              <AlertCircle size={20} className="shrink-0 mt-0.5 text-yellow-600" />
+            <div className="rounded-lg border border-amber/20 bg-amber/10 p-6 text-amber flex items-start gap-3">
+              <AlertCircle size={20} className="shrink-0 mt-0.5 text-amber" />
               <div>
                 <h4 className="text-sm font-bold">Rubrik Penilaian Sidang Belum Ditentukan</h4>
-                <p className="text-xs mt-1 text-yellow-700">
+                <p className="text-xs mt-1 text-amber">
                   Siswa yang Anda pilih belum di-assign Template Rubrik Sidang pada data Plotting Penempatan PKL.
                   Silakan atur template penilaian di menu Plotting Penempatan terlebih dahulu.
                 </p>

@@ -45,14 +45,10 @@ export function DefenseAssessmentDetailModal({
 
   if (!assessment) return null;
 
-  const placement = assessment.internship_placement as InternshipPlacement | undefined;
-  const studentData = placement?.student || (assessment as unknown as { student?: { full_name?: string; student_number?: string } }).student;
-  const studentName = studentData?.full_name || (assessment as unknown as Record<string, string>).student_name || "Siswa PKL";
+  const studentData = assessment.internship_placement?.student;
+  const studentName = studentData?.full_name || studentData?.user?.full_name || "Siswa PKL";
   const studentNis = studentData?.student_number || "-";
-  const templateName =
-    (assessment as unknown as { school_assessment_template?: { name?: string } }).school_assessment_template?.name ||
-    (assessment as unknown as Record<string, string>).template_name ||
-    "Rubrik Sidang Sekolah";
+  const templateName = assessment.school_assessment_template?.name || "Rubrik Sidang Sekolah";
 
   const scoresList = detailData?.scores || assessment.scores || [];
 
@@ -65,13 +61,13 @@ export function DefenseAssessmentDetailModal({
     >
       <div className="space-y-5 pt-1">
         {/* Profile Info Header */}
-        <div className="p-4 rounded-lg bg-emerald-50/60 border border-emerald-100 flex items-center gap-3">
-          <div className="p-2 bg-emerald-600 text-white rounded-full shrink-0">
+        <div className="p-4 rounded-lg bg-teal/10 border border-teal/20 flex items-center gap-3">
+          <div className="p-2 bg-teal text-white rounded-full shrink-0">
             <User size={20} />
           </div>
           <div>
-            <h4 className="text-sm font-bold text-zinc-900">{studentName}</h4>
-            <p className="text-xs text-zinc-500 font-mono">NIS: {studentNis} | Rubrik: {templateName}</p>
+            <h4 className="text-sm font-bold text-navy">{studentName}</h4>
+            <p className="text-xs text-text-muted font-mono">NIS: {studentNis} | Rubrik: {templateName}</p>
           </div>
           <div className="ml-auto">
             <Badge variant="success">
@@ -82,39 +78,44 @@ export function DefenseAssessmentDetailModal({
 
         {/* Scores List */}
         {isLoading ? (
-          <div className="flex items-center justify-center py-8 text-zinc-400 text-xs">
+          <div className="flex items-center justify-center py-8 text-text-muted text-xs">
             <Loader2 className="animate-spin mr-2 h-5 w-5" /> Memuat rincian skor aspek...
           </div>
         ) : scoresList.length === 0 ? (
-          <div className="text-center py-6 text-zinc-400 text-xs">
+          <div className="text-center py-6 text-text-muted text-xs">
             Rincian skor aspek belum tersedia.
           </div>
         ) : (
           <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
-            <div className="flex items-center justify-between pb-2 border-b border-zinc-100 text-xs font-bold text-zinc-900 uppercase tracking-wider">
+            <div className="flex items-center justify-between pb-2 border-b border-border text-xs font-bold text-navy uppercase tracking-wider">
               <span>Aspek Penilaian</span>
               <span>Skor / 100</span>
             </div>
             {scoresList.map((s, idx) => {
               const itemScore = Number(s.score || 0);
-              const templateItem = (s.template_item || (s as unknown as Record<string, unknown>).school_assessment_template_item) as Record<string, unknown> | undefined;
-              const aspectName = templateItem?.aspect || templateItem?.component_name || templateItem?.name || `Aspek #${idx + 1}`;
-              const weight = templateItem?.weight;
+              const aspectName = s.component_name || s.template_item?.name || `Aspek #${idx + 1}`;
+              const weight = s.weight;
 
               return (
                 <div
                   key={s.id || idx}
-                  className="p-3 bg-zinc-50 rounded-lg border border-zinc-200 flex items-center justify-between gap-3 text-xs"
+                  className="p-3 bg-bg rounded-lg border border-border flex items-center justify-between gap-3 text-xs"
                 >
                   <div>
-                    <span className="font-semibold text-zinc-900">
+                    <span className="font-semibold text-navy">
                       {idx + 1}. {String(aspectName)}
                     </span>
                     {weight !== undefined && (
-                      <span className="block text-[11px] text-zinc-500">Bobot: {String(weight)}%</span>
+                      <span className="block text-[11px] text-text-muted">Bobot: {String(weight)}%</span>
+                    )}
+                    {s.notes && (
+                      <div className="mt-1.5 p-2 bg-white rounded border border-border/50 text-text-muted">
+                        <span className="font-semibold block text-[10px] uppercase tracking-wider mb-0.5">Catatan Penguji:</span>
+                        <p className="leading-relaxed">{s.notes}</p>
+                      </div>
                     )}
                   </div>
-                  <span className="font-mono font-bold text-sm text-zinc-900">
+                  <span className="font-mono font-bold text-sm text-navy self-start pt-1">
                     {itemScore}
                   </span>
                 </div>
@@ -123,7 +124,14 @@ export function DefenseAssessmentDetailModal({
           </div>
         )}
 
-        <div className="flex items-center justify-end pt-4 border-t border-zinc-100">
+        {(detailData?.notes || assessment.notes) && (
+          <div className="p-3 bg-amber/10 border border-amber/20 rounded-lg text-xs mt-4">
+            <span className="font-bold text-amber block mb-1">Catatan Kesimpulan:</span>
+            <p className="text-amber/90 leading-relaxed">{detailData?.notes || assessment.notes}</p>
+          </div>
+        )}
+
+        <div className="flex items-center justify-end pt-4 border-t border-border mt-2">
           <Button variant="outline" size="sm" onClick={onClose}>
             Tutup
           </Button>

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
@@ -21,6 +22,7 @@ import { DefenseAssessmentsTableComponent } from "./_components/DefenseAssessmen
 import { DefenseAssessmentDetailModal } from "./_components/DefenseAssessmentDetailModal";
 
 export default function SchoolSidangAssessmentsPage() {
+  const router = useRouter();
   const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
 
@@ -31,6 +33,7 @@ export default function SchoolSidangAssessmentsPage() {
 
   const canRead = hasPermission("sidang-assessments:read");
   const canCreate = hasPermission("sidang-assessments:create");
+  const canUpdate = hasPermission("sidang-assessments:update");
 
   // Search & Pagination Hook
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
@@ -64,7 +67,7 @@ export default function SchoolSidangAssessmentsPage() {
 
   const totalAssessmentsCount = total || assessmentsList.length;
   const avgScore = assessmentsList.length > 0
-    ? (assessmentsList.reduce((acc, a) => acc + (Number(a.final_score) || 0), 0) / assessmentsList.length).toFixed(1)
+    ? (assessmentsList.reduce((acc, a) => acc + (Number(a.total_score) || 0), 0) / assessmentsList.length).toFixed(1)
     : "0.0";
 
   return (
@@ -110,7 +113,9 @@ export default function SchoolSidangAssessmentsPage() {
           <DefenseAssessmentsTableComponent
             assessments={assessmentsList}
             isLoading={isLoadingAssessments}
+            canUpdate={canUpdate}
             onDetail={(item) => setSelectedAssessment(item)}
+            onEdit={(item) => router.push(`/dashboard/assessments/defense/${item.id}/edit`)}
           />
 
           <TablePagination

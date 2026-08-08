@@ -18,9 +18,20 @@ export function useFeedbackDetailQuery(id: number | string | null, enabled = tru
     queryFn: async () => {
       if (!id) return null;
       const res = await feedbackService.getSchoolFeedbackById(id);
-      return res.data?.data || res.data;
+      return res.data;
     },
     enabled: enabled && Boolean(id),
+  });
+}
+
+export function useFeedbackReportsQuery(params?: Record<string, unknown>, enabled = true) {
+  return useQuery({
+    queryKey: ["feedbackReports", params],
+    queryFn: async () => {
+      const res = await feedbackService.getFeedbackReports(params);
+      return res.data;
+    },
+    enabled,
   });
 }
 
@@ -32,10 +43,10 @@ export function useCompanyFeedbackDetailFallbackQuery(id: number | string | null
       if (!id) return null;
       try {
         const res = await feedbackService.getCompanyFeedbackResponseById(id);
-        return res.data?.data?.id ? res.data.data : res.data;
+        return res.data;
       } catch {
         const resFallback = await feedbackService.getSchoolFeedbackById(id);
-        return resFallback.data?.data?.id ? resFallback.data.data : resFallback.data;
+        return resFallback.data;
       }
     },
     enabled: enabled && Boolean(id),
@@ -49,10 +60,10 @@ export function useSchoolFeedbackResponseDetailFallbackQuery(id: number | string
       if (!id) return null;
       try {
         const res = await feedbackService.getSchoolFeedbackResponseById(id);
-        return res.data?.data?.id ? res.data.data : res.data;
+        return res.data;
       } catch {
         const resFallback = await feedbackService.getSchoolFeedbackById(id);
-        return resFallback.data?.data?.id ? resFallback.data.data : resFallback.data;
+        return resFallback.data;
       }
     },
     enabled: enabled && Boolean(id),

@@ -3,26 +3,26 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { Search, Loader2, ChevronDown, X, Check } from "lucide-react";
 
-export interface AsyncSelectOption {
+export interface AsyncSelectOption<T = unknown> {
   value: string | number;
   label: string;
   sublabel?: string;
-  raw?: Record<string, unknown>;
+  raw?: T;
 }
 
-interface AsyncSelectProps {
+interface AsyncSelectProps<T = unknown> {
   label?: string;
   placeholder?: string;
   value: string | number;
-  onChange: (value: string, selectedOption?: AsyncSelectOption) => void;
-  fetchOptions: (params: { search: string; per_page?: number }) => Promise<AsyncSelectOption[]>;
+  onChange: (value: string, selectedOption?: AsyncSelectOption<T>) => void;
+  fetchOptions: (params: { search: string; per_page?: number }) => Promise<AsyncSelectOption<T>[]>;
   disabled?: boolean;
   error?: string;
   initialLabel?: string;
   className?: string;
 }
 
-export default function AsyncSelect({
+export default function AsyncSelect<T = unknown>({
   label,
   placeholder = "Ketik untuk mencari...",
   value,
@@ -32,10 +32,10 @@ export default function AsyncSelect({
   error,
   initialLabel,
   className = ""
-}: AsyncSelectProps) {
+}: AsyncSelectProps<T>) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [options, setOptions] = useState<AsyncSelectOption[]>([]);
+  const [options, setOptions] = useState<AsyncSelectOption<T>[]>([]);
   const [selectedLabel, setSelectedLabel] = useState<string>(initialLabel ?? "");
   const [isLoading, setIsLoading] = useState(false);
   const [dropUp, setDropUp] = useState(false);
@@ -126,7 +126,7 @@ export default function AsyncSelect({
     });
   }, [options, searchQuery]);
 
-  const handleSelect = (opt: AsyncSelectOption) => {
+  const handleSelect = (opt: AsyncSelectOption<T>) => {
     setSelectedLabel(opt.label);
     onChange(String(opt.value), opt);
     setIsOpen(false);

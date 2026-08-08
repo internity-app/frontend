@@ -33,7 +33,6 @@ export function FeedbacksTableComponent({
         <TableRow>
           <TableHead>JUDUL / SASARAN</TableHead>
           <TableHead>KATEGORI / PEMBIMBING</TableHead>
-          <TableHead>PERTANYAAN</TableHead>
           <TableHead>STATUS</TableHead>
           <TableHead className="text-right">AKSI</TableHead>
         </TableRow>
@@ -53,9 +52,7 @@ export function FeedbacksTableComponent({
           </TableRow>
         ) : (
           feedbacks.map((fb: Feedback) => {
-            const rec = (fb as unknown) as Record<string, unknown>;
-            const targetRole = (rec.target_role as string) || (rec.role_target as string) || "Siswa";
-            const questionsCount = ((rec.questions as unknown[])?.length || (rec.items as unknown[])?.length || 0);
+            const targetRole = fb.target_role || "Siswa";
 
             return (
               <TableRow key={fb.id}>
@@ -64,16 +61,13 @@ export function FeedbacksTableComponent({
                     <div className="p-1.5 rounded-full bg-teal/10 text-teal shrink-0">
                       <MessageSquare size={16} />
                     </div>
-                    <span>{fb.title || (rec.name as string) || "Feedback PKL"}</span>
+                    <span>{fb.title || "Feedback PKL"}</span>
                   </div>
                 </TableCell>
                 <TableCell className="text-xs">
                   <Badge variant="neutral">
                     {targetRole}
                   </Badge>
-                </TableCell>
-                <TableCell className="text-xs text-text-muted font-medium">
-                  {questionsCount} Pertanyaan
                 </TableCell>
                 <TableCell className="text-xs">
                   <Badge variant={fb.is_active ? "success" : "neutral"}>

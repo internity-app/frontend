@@ -12,9 +12,9 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { Feedback, FeedbackQuestion } from "@/types";
-import { feedbackService } from "@/services";
+import { useFeedbackDetailQuery, useFeedbackReportsQuery } from "@/hooks/queries/useFeedbackQueries";
 
-import { FileText, HelpCircle, BarChart3, Users, CheckCircle2, Edit3 } from "lucide-react";
+import { FileText, HelpCircle, BarChart3, Users, CheckCircle2, Edit3, Loader2 } from "lucide-react";
 
 export default function SchoolFeedbackDetailPage() {
   const { isLoading: authLoading, hasPermission, hasRole } = useAuth();
@@ -26,54 +26,27 @@ export default function SchoolFeedbackDetailPage() {
   const canRead = hasPermission("feedbacks:read");
   const canUpdate = hasPermission("feedbacks:create");
 
-  const [feedback, setFeedback] = useState<Feedback | null>(null);
-  const [reportData, setReportData] = useState<Record<string, unknown> | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data: feedbackData, isLoading: isLoadingDetail } = useFeedbackDetailQuery(id, !authLoading && canRead);
+  const { data: reportData, isLoading: isLoadingReport } = useFeedbackReportsQuery({ school_feedback_id: id }, !authLoading && canRead);
+
+  const feedback = feedbackData as Feedback | undefined;
+  const isLoading = isLoadingDetail || isLoadingReport;
+
+  const questions: FeedbackQuestion[] = feedback?.questions || [];
+  const targetRole = feedback?.target_role || "Responden";
 
   useEffect(() => {
     setHeaderTitle(feedback ? `Feedback > ${feedback.title}` : "Feedback Evaluasi");
     return () => setHeaderTitle("");
   }, [feedback, setHeaderTitle]);
 
-  useEffect(() => {
-    if (authLoading || !canRead || !id) return;
-
-    let isMounted = true;
-    const fetchFeedbackDetails = async () => {
-      try {
-        setIsLoading(true);
-        const [detailRes, reportRes] = await Promise.allSettled([
-          feedbackService.getSchoolFeedbackById(id),
-          feedbackService.getFeedbackReports({ school_feedback_id: id })
-        ]);
-
-        if (!isMounted) return;
-
-        if (detailRes.status === "fulfilled") {
-          setFeedback(detailRes.value.data?.data || detailRes.value.data);
-        }
-
-        if (reportRes.status === "fulfilled") {
-          setReportData(reportRes.value.data?.data || reportRes.value.data);
-        }
-      } catch (err) {
-        console.error("Gagal memuat detail feedback:", err);
-      } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
-      }
-    };
-
-    fetchFeedbackDetails();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [id, canRead, authLoading]);
-
-  const questions: FeedbackQuestion[] = feedback?.questions || [];
-  const targetRole = feedback?.target_role || "Responden";
+  if (isLoading || authLoading) {
+    return (
+      <div className="flex items-center justify-center py-24">
+        <Loader2 size={28} className="animate-spin text-text-muted" />
+      </div>
+    );
+  }
 
   return (
     <PermissionGate canAccess={canRead}>
@@ -124,9 +97,7 @@ export default function SchoolFeedbackDetailPage() {
 
         <div className="overflow-x-auto">
           {(() => {
-            const fbRec = feedback as Record<string, unknown> | null;
-            const rawQuestions = feedback?.questions || fbRec?.items || [];
-            const questionList = Array.isArray(rawQuestions) ? rawQuestions : [];
+            const questionList = feedback?.questions || [];
 
             return (
               <Table>
@@ -142,40 +113,34 @@ export default function SchoolFeedbackDetailPage() {
                 <TableBody>
                   {questionList.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={5} className="py-6 text-center text-zinc-400 italic">
+                      <TableCell colSpan={5} className="py-6 text-center text-text-muted italic">
                         Belum ada butir pertanyaan pada formulir ini.
                       </TableCell>
                     </TableRow>
                   ) : (
-                    questionList.map((item: unknown, idx: number) => {
-                      const q = item as Record<string, unknown>;
-                      const qText = (q.question_text as string) || (q.question as string) || (q.text as string) || "-";
-                      const qType = (q.type as string) || (q.question_type as string) || "Essay";
+                    questionList.map((q: FeedbackQuestion, idx: number) => {
+                      const qText = q.question || "-";
+                      const qType = q.type || q.question_type || "Essay";
                       const qIsRequired = q.is_required !== false;
-                      let qOptions: string[] = [];
-                      if (Array.isArray(q.options)) {
-                        qOptions = q.options;
-                      } else if (typeof q.options === "string") {
-                        try { qOptions = JSON.parse(q.options); } catch { qOptions = []; }
-                      }
-
-                      const qId = (q.id as number | string) ?? idx;
+                      const qOptions = q.options || [];
+                      
+                      const qId = q.id ?? idx;
                       return (
                         <TableRow key={qId}>
-                          <TableCell className="text-center font-mono font-medium text-zinc-400">{idx + 1}</TableCell>
-                          <TableCell className="font-bold text-zinc-900">{qText}</TableCell>
-                          <TableCell className="text-center font-mono text-xs font-bold text-zinc-600">
-                            {qType === "Options" || qType === "options" ? "Pilihan Ganda" : (qType === "Scale" || qType === "scale" ? "Skala 1-5" : "Essay")}
+                          <TableCell className="text-center font-mono font-medium text-text-muted">{idx + 1}</TableCell>
+                          <TableCell className="font-bold text-navy">{qText}</TableCell>
+                          <TableCell className="text-center font-mono text-xs font-bold text-text-muted">
+                            {qType === "Options" ? "Pilihan Ganda" : (qType === "Scale" ? "Skala 1-5" : "Essay")}
                           </TableCell>
                           <TableCell className="text-center">
                             <Badge variant={qIsRequired ? "danger" : "neutral"}>
                               {qIsRequired ? "Wajib" : "Opsional"}
                             </Badge>
                           </TableCell>
-                          <TableCell className="text-xs text-zinc-600">
-                            {(qType === "Options" || qType === "options") && qOptions.length > 0
+                          <TableCell className="text-xs text-text-muted">
+                            {qType === "Options" && qOptions.length > 0
                               ? qOptions.join(", ")
-                              : (qType === "Scale" || qType === "scale")
+                              : qType === "Scale"
                               ? "Skala Penilaian (1 - 5)"
                               : "Teks Bebas / Esai"}
                           </TableCell>

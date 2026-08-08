@@ -12,6 +12,7 @@ import { placementService } from "@/services";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
+import AsyncSelect from "@/components/ui/AsyncSelect";
 import Textarea from "@/components/ui/Textarea";
 import Badge from "@/components/ui/Badge";
 import { toast } from "@/lib/toast";
@@ -39,9 +40,7 @@ export default function FillSupervisorFeedbackDetailPage() {
     !authLoading && canAccess && Boolean(feedbackId)
   );
 
-  const [placements, setPlacements] = useState<InternshipPlacement[]>([]);
-  const [isLoadingPlacements, setIsLoadingPlacements] = useState(false);
-
+  const [placementLabel, setPlacementLabel] = useState<string>("");
   const createMutation = useCreateSchoolFeedbackResponseMutation();
 
   const {
@@ -63,27 +62,17 @@ export default function FillSupervisorFeedbackDetailPage() {
 
   useEffect(() => {
     if (authLoading || !canAccess || !feedbackId) return;
-    fetchPlacements();
   }, [authLoading, canAccess, feedbackId]);
 
-
-
-  const fetchPlacements = async () => {
-    try {
-      setIsLoadingPlacements(true);
-      const res = await placementService.getPlacements({ status: "Active", per_page: 100 });
-      setPlacements(res.data?.data || []);
-    } catch {
-      setPlacements([]);
-    } finally {
-      setIsLoadingPlacements(false);
-    }
+  const fetchPlacementsOptions = async (params: { search: string; per_page?: number }) => {
+    const res = await placementService.getPlacements({ status: "Active", ...params });
+    const list = res.data?.data || res.data || [];
+    return list.map((p: InternshipPlacement) => ({
+      value: String(p.id),
+      label: `${p.student?.full_name || `Siswa #${p.student_id}`} — ${p.company?.name || "Perusahaan"}`,
+      raw: p
+    }));
   };
-
-  const selectedPlacement = useMemo(() => {
-    if (!selectedPlacementId) return null;
-    return placements.find((p) => p.id === Number(selectedPlacementId)) || null;
-  }, [placements, selectedPlacementId]);
 
   const handleAnswerChange = (questionId: number, value: string) => {
     setValue("answers", { ...watchAnswers, [questionId]: value });
@@ -150,36 +139,26 @@ export default function FillSupervisorFeedbackDetailPage() {
               <UserIcon size={16} />
               Pilih Siswa PKL Binaan
             </h2>
-            {isLoadingPlacements ? (
-              <div className="flex items-center gap-2 text-sm text-text-muted py-2">
-                <Loader2 size={16} className="animate-spin" />
-                Memuat data siswa...
-              </div>
-            ) : placements.length === 0 ? (
-              <p className="text-sm text-amber flex items-center gap-1">
-                <AlertCircle size={14} />
-                Tidak ada penempatan siswa aktif.
-              </p>
-            ) : (
-              <Select
-                {...register("internship_placement_id")}
-                error={errors.internship_placement_id?.message}
-                options={[
-                  { value: "", label: "-- Pilih Siswa --" },
-                  ...placements.map((p) => ({
-                    value: String(p.id),
-                    label: `${p.student?.full_name || `Siswa #${p.student_id}`} — ${p.company?.name || "Perusahaan"}`,
-                  })),
-                ]}
-              />
+            <AsyncSelect
+              placeholder="Cari dan pilih siswa magang..."
+              value={watch("internship_placement_id")}
+              initialLabel={placementLabel}
+              onChange={(val, opt) => {
+                setValue("internship_placement_id", val, { shouldValidate: true });
+                setPlacementLabel(opt?.label || "");
+              }}
+              fetchOptions={fetchPlacementsOptions}
+            />
+            {errors.internship_placement_id && (
+              <p className="text-xs text-danger font-medium">{errors.internship_placement_id.message}</p>
             )}
-            {selectedPlacement && (
+            {watch("internship_placement_id") && (
               <div className="flex items-center gap-2 text-sm text-text-muted">
-                <Badge variant="success">{selectedPlacement.status}</Badge>
-                <span>{selectedPlacement.student?.full_name}</span>
+                <Badge variant="success">Aktif</Badge>
+                <span>{placementLabel.split(" — ")[0]}</span>
                 <span>—</span>
                 <Building2 size={14} />
-                <span>{selectedPlacement.company?.name}</span>
+                <span>{placementLabel.split(" — ")[1] || "Perusahaan"}</span>
               </div>
             )}
           </div>

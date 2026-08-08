@@ -57,6 +57,10 @@ export const assessmentService = {
     return await api.post("/v1/school/assessments", data);
   },
 
+  updateSchoolAssessment: async (id: number | string, data: Record<string, unknown>) => {
+    return await api.put(`/v1/school/assessments/${id}`, data);
+  },
+
   // Company Assessments
   getCompanyAssessments: async (params?: Record<string, unknown>) => {
     return await api.get<{ data: CompanyAssessment[]; meta?: PaginatedMeta }>("/v1/company/assessments", { params });

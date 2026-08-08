@@ -49,7 +49,7 @@ export default function CreateCompanyAssessmentPage() {
     return list.map((p: InternshipPlacement) => ({
       value: String(p.id),
       label: `${p.student?.full_name || "Siswa"} (NIS: ${p.student?.student_number || "-"}) — ${p.student?.class?.name || "Sekolah"}`,
-      raw: p as unknown as Record<string, unknown>
+      raw: p
     }));
   }, []);
 
@@ -60,7 +60,7 @@ export default function CreateCompanyAssessmentPage() {
     return list.map((t: AssessmentTemplate) => ({
       value: String(t.id),
       label: `${t.name} (${t.items?.length || 0} Kriteria)`,
-      raw: t as unknown as Record<string, unknown>
+      raw: t
     }));
   }, []);
 

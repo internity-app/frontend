@@ -79,7 +79,7 @@ export default function StaffListPage() {
 
   const deleteStaffMutation = useDeleteCompanyStaffMutation();
 
-  const staffs = (staffsQueryResult?.data || []) as unknown as Record<string, unknown>[];
+  const staffs = (staffsQueryResult?.data || []) as CompanySupervisor[];
 
   useEffect(() => {
     if (staffsQueryResult?.meta) {
@@ -115,11 +115,11 @@ export default function StaffListPage() {
   if (isSchoolManagement && !effectiveCompanyId && !authLoading) {
     return (
       <PermissionGate canAccess={canRead} redirectTo="/dashboard">
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
-          <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+        <div className="rounded-lg border border-warning/30 bg-warning/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-warning shrink-0 mt-0.5" />
           <div className="space-y-1 flex-1">
-            <h3 className="text-base font-bold text-amber-800">Pilih Perusahaan Mitra Terlebih Dahulu</h3>
-            <p className="text-sm text-amber-700 leading-relaxed">
+            <h3 className="text-base font-bold text-navy">Pilih Perusahaan Mitra Terlebih Dahulu</h3>
+            <p className="text-sm text-text-muted leading-relaxed">
               Silakan pilih perusahaan mitra yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
             </p>
             <div className="pt-2">
@@ -208,7 +208,7 @@ export default function StaffListPage() {
             </div>
           ) : staffs.length === 0 ? (
             <div className="p-12 text-center text-text-muted">
-              <Users className="mx-auto h-12 w-12 text-zinc-300 mb-3" />
+              <Users className="mx-auto h-12 w-12 text-border mb-3" />
               <p className="font-semibold text-base text-navy">Belum Ada Staf Pembimbing</p>
               <p className="text-sm text-text-muted mt-1">
                 {effectiveCompanyId
@@ -224,8 +224,7 @@ export default function StaffListPage() {
                 canDelete={canDelete}
                 showCompanyColumn={isSchoolManagement && !effectiveCompanyId}
                 onEdit={(staff) => {
-                  const rec = staff as Record<string, unknown>;
-                  router.push(`/dashboard/company/staffs/${rec.id}/edit${effectiveCompanyId ? `?company_id=${effectiveCompanyId}` : ""}`);
+                  router.push(`/dashboard/company/staffs/${staff.id}/edit${effectiveCompanyId ? `?company_id=${effectiveCompanyId}` : ""}`);
                 }}
                 onDelete={(id) => handleDeleteRequest(id)}
               />

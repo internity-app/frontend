@@ -13,7 +13,7 @@ import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Clock, Save, ShieldAlert, RefreshCw } from "lucide-react";
-import { CompanyBranch } from "@/types";
+import { CompanyBranch, WorkSchedule } from "@/types";
 import { toast } from "@/lib/toast";
 import { useCompanyBranchesQuery, useCompanyShiftDetailQuery } from "@/hooks/queries/useCompanyQueries";
 import { useUpdateCompanyShiftMutation } from "@/hooks/mutations/useCompanyMutations";
@@ -28,15 +28,13 @@ export default function EditShiftPage({ params }: { params: Promise<{ id: string
   const queryCompanyId = searchParams.get("company_id");
   const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
 
-  const userRec = user as unknown as Record<string, unknown> | null;
   const companyId =
     isSchoolManagement && queryCompanyId
       ? Number(queryCompanyId)
       : Number(
-          userRec?.company_id ||
-            (userRec?.profile as Record<string, unknown>)?.company_id ||
-            (userRec?.company_supervisor as Record<string, unknown>)?.company_id ||
-            (userRec?.companySupervisor as Record<string, unknown>)?.company_id
+          user?.company_id ||
+            user?.profile?.company_id ||
+            user?.company_supervisor?.company_id
         ) || undefined;
 
   const [checkInStart, setCheckInStart] = useState("");
@@ -91,9 +89,9 @@ export default function EditShiftPage({ params }: { params: Promise<{ id: string
 
   useEffect(() => {
     if (shiftDetail) {
-      const data = shiftDetail as unknown as Record<string, unknown>;
+      const data = shiftDetail as WorkSchedule;
       setValue("branch_id", data.company_branch_id ? String(data.company_branch_id) : "");
-      setValue("name", (data.name as string) ?? "");
+      setValue("name", data.name ?? "");
       setValue("is_active", Boolean(data.is_active));
 
       setCheckInStart(data.check_in_start ? String(data.check_in_start).substring(0, 5) : "");
@@ -155,8 +153,8 @@ export default function EditShiftPage({ params }: { params: Promise<{ id: string
 
   if (authLoading || isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-zinc-500 gap-2">
-        <RefreshCw size={24} className="animate-spin text-zinc-400" />
+      <div className="flex flex-col items-center justify-center py-20 text-text-muted gap-2">
+        <RefreshCw size={24} className="animate-spin text-text-muted/70" />
         <span className="text-xs font-medium">Memuat data shift kerja...</span>
       </div>
     );
@@ -165,11 +163,11 @@ export default function EditShiftPage({ params }: { params: Promise<{ id: string
   if (isSchoolManagement && !companyId) {
     return (
       <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/company/shifts">
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
-          <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+        <div className="rounded-lg border border-warning/30 bg-warning/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-warning shrink-0 mt-0.5" />
           <div className="space-y-1 flex-1">
-            <h3 className="text-base font-bold text-amber-800">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
-            <p className="text-sm text-amber-700 leading-relaxed">
+            <h3 className="text-base font-bold text-navy">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
+            <p className="text-sm text-text-muted leading-relaxed">
               Halaman ini membutuhkan konteks Mitra Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
             </p>
             <div className="pt-2">

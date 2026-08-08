@@ -38,13 +38,24 @@ export interface Company {
 export interface CompanySupervisor {
   id: number;
   user_id: number;
-  user: User;
+  full_name?: string;
+  email?: string;
+  username?: string;
+  phone_number?: string | null;
+  is_active?: boolean;
+  user?: User;
   company_id: number;
   company?: Company;
+  company_branches?: { id: number; name: string }[];
   company_branch_id?: number | null;
   company_branch?: CompanyBranch | null;
   position?: string;
+  role?: {
+    id: number;
+    name: string;
+  };
   created_at?: string;
+  updated_at?: string;
 }
 
 export interface WorkSchedule {

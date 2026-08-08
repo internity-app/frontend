@@ -5,12 +5,14 @@ import Button from "@/components/ui/Button";
 import { Edit2, Trash2, UserCheck, Building2, MapPin } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 
+import { CompanySupervisor, Role, CompanyBranch } from "@/types";
+
 interface StaffsTableComponentProps {
-  staffs: unknown[];
+  staffs: CompanySupervisor[];
   canUpdate: boolean;
   canDelete: boolean;
   showCompanyColumn?: boolean;
-  onEdit: (staff: unknown) => void;
+  onEdit: (staff: CompanySupervisor) => void;
   onDelete: (id: number | string) => void;
 }
 
@@ -37,32 +39,30 @@ export function StaffsTableComponent({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {staffs.map((item, idx) => {
-          const rec = (item as unknown) as Record<string, unknown>;
-          const id = (rec.id as number | string) || idx;
-          const userObj = (rec.user as Record<string, unknown>) || rec;
-          const name = (rec.full_name as string) || (userObj.full_name as string) || (userObj.name as string) || (rec.username as string) || (userObj.username as string) || "-";
-          const email = (rec.email as string) || (userObj.email as string) || "-";
-          const position = (rec.position as string) || (userObj.position as string) || "-";
-          const companyObj = (rec.company as Record<string, unknown>) || (userObj.company as Record<string, unknown>);
-          const companyName = (companyObj?.name as string) || "-";
+        {staffs.map((staff, idx) => {
+          const id = staff.id || idx;
+          const name = staff.full_name || staff.username || "-";
+          const email = staff.email || "-";
+          const position = staff.position || "-";
+          const companyObj = staff.company;
+          const companyName = typeof companyObj === 'object' && companyObj !== null && 'name' in companyObj ? (companyObj.name as string) : "-";
 
-          const roleObj = (rec.role as Record<string, unknown>) || (userObj.role as Record<string, unknown>);
-          const rolesArray = (userObj.roles as Record<string, unknown>[]) || (rec.roles as Record<string, unknown>[]);
-          const roleName = (roleObj?.name as string) || (rolesArray && rolesArray.length > 0 ? (rolesArray[0].name as string) : "Pembimbing Perusahaan");
+          const roleName = staff.role?.name || "Pembimbing Perusahaan";
 
-          const branches = (rec.company_branches as Record<string, unknown>[]) || (rec.companyBranches as Record<string, unknown>[]) || [];
-          const branchNames = branches.length > 0 ? branches.map(b => b.name).join(", ") : (rec.company_branch ? ((rec.company_branch as Record<string, unknown>).name as string) : "Semua Cabang");
-          const isActive = rec.is_active !== false && userObj.is_active !== false;
+          const branches = staff.company_branches || [];
+          const branchNames = branches.length > 0 
+            ? branches.map(b => b.name).join(", ") 
+            : "Semua Cabang";
+          const isActive = staff.is_active !== false;
 
           return (
             <TableRow key={id}>
-              <TableCell className="font-semibold text-slate-900">
+              <TableCell className="font-semibold text-navy">
                 <div className="flex items-center gap-2">
-                  <div className="p-1.5 rounded-lg bg-blue-50 text-blue-600 shrink-0">
+                  <div className="p-1.5 rounded-lg bg-teal/10 text-teal shrink-0">
                     <UserCheck className="w-4 h-4" />
                   </div>
-                  <span className="font-bold text-zinc-900">{name}</span>
+                  <span className="font-bold text-navy">{name}</span>
                 </div>
               </TableCell>
               <TableCell>
@@ -72,17 +72,17 @@ export function StaffsTableComponent({
               </TableCell>
               {showCompanyColumn && (
                 <TableCell>
-                  <div className="flex items-center gap-1 text-zinc-700">
-                    <Building2 className="w-3.5 h-3.5 text-zinc-400" />
+                  <div className="flex items-center gap-1 text-text-muted">
+                    <Building2 className="w-3.5 h-3.5 text-text-muted/70" />
                     <span>{companyName}</span>
                   </div>
                 </TableCell>
               )}
-              <TableCell className="font-medium text-zinc-700">{position}</TableCell>
-              <TableCell className="text-zinc-600">{email}</TableCell>
+              <TableCell className="font-medium text-text-muted">{position}</TableCell>
+              <TableCell className="text-text-muted">{email}</TableCell>
               <TableCell>
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-700">
-                  <MapPin className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-text-muted">
+                  <MapPin className="w-3.5 h-3.5 text-text-muted/70 shrink-0" />
                   <span>{branchNames}</span>
                 </div>
               </TableCell>
@@ -94,13 +94,13 @@ export function StaffsTableComponent({
               <TableCell className="text-right">
                 <div className="flex justify-end gap-1">
                   <PermissionGate canAccess={canUpdate}>
-                    <Button variant="ghost" size="sm" onClick={() => onEdit(item)}>
-                      <Edit2 className="w-4 h-4 text-blue-600" />
+                    <Button variant="outline" size="icon-sm" onClick={() => onEdit(staff)} title="Edit Staf">
+                      <Edit2 size={13} className="text-amber" />
                     </Button>
                   </PermissionGate>
                   <PermissionGate canAccess={canDelete}>
-                    <Button variant="ghost" size="sm" onClick={() => onDelete(id)}>
-                      <Trash2 className="w-4 h-4 text-red-600" />
+                    <Button variant="danger" size="icon-sm" onClick={() => onDelete(id)} title="Hapus Staf">
+                      <Trash2 size={13} />
                     </Button>
                   </PermissionGate>
                 </div>

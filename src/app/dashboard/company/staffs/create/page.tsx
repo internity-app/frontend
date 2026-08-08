@@ -26,11 +26,9 @@ export default function CreateCompanyStaffPage() {
   const searchParams = useSearchParams();
 
   const queryCompanyId = searchParams.get("company_id");
-  const userRec = user as unknown as Record<string, unknown> | null;
-  const isSchoolManagement = hasRole("Super Admin") || (userRec?.profile as Record<string, unknown>)?.type === "Personel Sekolah";
-  const userProfileCompId = userRec?.company_id || (userRec?.profile as Record<string, unknown>)?.company_id
-    ? String(userRec?.company_id || (userRec?.profile as Record<string, unknown>)?.company_id)
-    : null;
+  const companyId = user?.company_id || user?.profile?.company_id;
+  const isSchoolManagement = hasRole("Super Admin") || user?.profile?.type === "Personel Sekolah";
+  const userProfileCompId = companyId ? String(companyId) : null;
 
   const [selectedCompanyId, setSelectedCompanyId] = useState<string>(
     queryCompanyId || userProfileCompId || ""
@@ -402,7 +400,7 @@ export default function CreateCompanyStaffPage() {
                   <UserCheck size={16} className="text-text-muted" />
                   Jabatan &amp; Penugasan Cabang Lapangan
                 </h4>
-                <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+                <span className="text-xs font-bold text-teal bg-teal/10 px-2.5 py-1 rounded-full border border-teal/20">
                   Role: Pembimbing Perusahaan (Otomatis)
                 </span>
               </div>
@@ -434,7 +432,7 @@ export default function CreateCompanyStaffPage() {
                             className={`flex items-center gap-2.5 p-2.5 rounded-lg border text-xs font-semibold cursor-pointer transition ${
                               isChecked
                                 ? "border-primary bg-primary/5 text-primary"
-                                : "border-border bg-white text-navy hover:border-zinc-300"
+                                : "border-border bg-white text-navy hover:border-text-muted/30"
                             }`}
                           >
                             <input

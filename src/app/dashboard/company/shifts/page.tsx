@@ -166,11 +166,11 @@ export default function CompanyShiftsPage() {
   if (isSchoolManagement && !companyId && !authLoading) {
     return (
       <PermissionGate canAccess={canRead} redirectTo="/dashboard">
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
-          <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+        <div className="rounded-lg border border-warning/30 bg-warning/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-warning shrink-0 mt-0.5" />
           <div className="space-y-1 flex-1">
-            <h3 className="text-base font-bold text-amber-800">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
-            <p className="text-sm text-amber-700 leading-relaxed">
+            <h3 className="text-base font-bold text-navy">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
+            <p className="text-sm text-text-muted leading-relaxed">
               Halaman ini membutuhkan konteks Mitra Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
             </p>
             <div className="pt-2">
@@ -206,7 +206,7 @@ export default function CompanyShiftsPage() {
         )}
 
         {branches.length === 0 && !isBranchesLoading && (
-          <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-800 text-sm font-semibold">
+          <div className="rounded-lg border border-warning/30 bg-warning/10 p-4 text-warning text-sm font-semibold">
             Belum ada kantor cabang terdaftar untuk perusahaan ini. Anda harus mendaftarkan kantor cabang terlebih dahulu sebelum dapat mengkonfigurasi shift kerja.
           </div>
         )}
@@ -336,7 +336,7 @@ export default function CompanyShiftsPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Mulai Dianggap Terlambat</span>
-                  <span className="text-amber-700 font-bold font-mono block">{formatTime(selectedShiftDetail?.late_after)}</span>
+                  <span className="text-warning font-bold font-mono block">{formatTime(selectedShiftDetail?.late_after)}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Status Keaktifan</span>
@@ -355,7 +355,7 @@ export default function CompanyShiftsPage() {
                         key={day}
                         className={`rounded py-1 text-sm border ${
                           isActive
-                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                            ? "bg-teal/10 text-teal border-teal/20"
                             : "bg-bg text-text-muted border-border"
                         }`}
                       >

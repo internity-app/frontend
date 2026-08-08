@@ -12,6 +12,7 @@ import Input from "@/components/ui/Input";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Users, Save, X, Building2, ShieldAlert, UserCheck, RefreshCw } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { CompanyBranch, CompanySupervisor } from "@/types";
 import { toast } from "@/lib/toast";
 import { useCompanyBranchesQuery, useCompanyStaffDetailQuery } from "@/hooks/queries/useCompanyQueries";
 import { useUpdateCompanyStaffMutation } from "@/hooks/mutations/useCompanyMutations";
@@ -43,7 +44,7 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
     !authLoading && Boolean(companyId)
   );
 
-  const branches = (branchesQueryResult?.data || []) as unknown as Record<string, unknown>[];
+  const branches = (branchesQueryResult?.data || []) as CompanyBranch[];
 
   const {
     register,
@@ -69,29 +70,23 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
 
   useEffect(() => {
     if (staffDetail) {
-      const data = staffDetail as unknown as Record<string, unknown>;
-      const compObj = data.company as Record<string, unknown> | undefined;
-      const userObj = data.user as Record<string, unknown> | undefined;
-      const compIdToUse = (data.company_id as number) || (compObj?.id as number) || queryCompanyId || "";
+      const data = staffDetail as CompanySupervisor;
+      const compObj = data.company;
+      const userObj = data.user;
+      const compIdToUse = data.company_id || compObj?.id || queryCompanyId || "";
 
       setCompanyId(compIdToUse);
-      setCompanyName((compObj?.name as string) || "");
-      setValue("position", (data.position as string) || (userObj?.position as string) || "");
+      setCompanyName(compObj?.name || "");
+      setValue("position", data.position || "");
 
       setStaffName(
-        (data.full_name as string) ||
-          (data.name as string) ||
-          (userObj?.full_name as string) ||
-          (userObj?.name as string) ||
-          (data.username as string) ||
+        data.full_name ||
+          data.username ||
           "-"
       );
-      setStaffEmail((data.email as string) || (userObj?.email as string) || "-");
+      setStaffEmail(data.email || "-");
 
-      const existingBranches =
-        (data.company_branches as Record<string, unknown>[]) ||
-        (data.companyBranches as Record<string, unknown>[]) ||
-        [];
+      const existingBranches = data.company_branches || [];
       if (Array.isArray(existingBranches)) {
         setSelectedBranchIds(existingBranches.map((b) => Number(b.id)));
       }
@@ -120,8 +115,8 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
 
   if (isDetailLoading) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-zinc-500 gap-2">
-        <RefreshCw size={24} className="animate-spin text-zinc-400" />
+      <div className="flex flex-col items-center justify-center py-20 text-text-muted gap-2">
+        <RefreshCw size={24} className="animate-spin text-text-muted/70" />
         <span className="text-xs font-medium">Memuat data staf pembimbing...</span>
       </div>
     );
@@ -130,11 +125,11 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
   if (isSchoolManagement && !companyId && !authLoading) {
     return (
       <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/company/staffs">
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 flex items-start gap-4 flex-col sm:flex-row">
-          <ShieldAlert size={24} className="text-amber-600 shrink-0 mt-0.5" />
+        <div className="rounded-lg border border-warning/30 bg-warning/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-warning shrink-0 mt-0.5" />
           <div className="space-y-1 flex-1">
-            <h3 className="text-base font-bold text-amber-800">Pilih Perusahaan Mitra Terlebih Dahulu</h3>
-            <p className="text-sm text-amber-700 leading-relaxed">
+            <h3 className="text-base font-bold text-navy">Pilih Perusahaan Mitra Terlebih Dahulu</h3>
+            <p className="text-sm text-text-muted leading-relaxed">
               Silakan pilih perusahaan mitra yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
             </p>
             <div className="pt-2">

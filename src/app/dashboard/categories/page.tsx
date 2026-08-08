@@ -155,7 +155,7 @@ export default function CategoryManagementPage() {
         </div>
 
         {/* Search Filter */}
-        <div className="bg-white border border-border rounded-lg p-4 shadow-2xs w-full">
+        <div className="bg-white border border-border rounded-lg p-4 shadow-sm w-full">
           <SearchInput
             placeholder="Cari kode atau nama kategori..."
             value={searchQuery}
@@ -164,7 +164,7 @@ export default function CategoryManagementPage() {
         </div>
 
         {/* Table Container */}
-        <div className="bg-white border border-border rounded-lg shadow-2xs overflow-hidden relative">
+        <div className="bg-white border border-border rounded-lg shadow-sm overflow-hidden relative">
           <CategoryTableComponent
             categories={categories}
             isLoading={isLoading}

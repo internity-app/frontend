@@ -2,9 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { academicService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
-import { Major, ClassModel, User, SchoolSupervisor } from "@/types";
+import { Major, ClassModel, User, SchoolSupervisor, QueryParams } from "@/types";
 
-export function useMajorsQuery(params?: Record<string, unknown>, enabled = true) {
+export function useMajorsQuery(params?: QueryParams, enabled = true) {
   return usePaginatedQuery<Major>(
     queryKeys.majors(params),
     () => academicService.getMajors(params),
@@ -24,7 +24,7 @@ export function useMajorDetailQuery(id: number | string | null) {
   });
 }
 
-export function useClassesQuery(params?: Record<string, unknown>) {
+export function useClassesQuery(params?: QueryParams) {
   return usePaginatedQuery<ClassModel>(
     queryKeys.classes(params),
     () => academicService.getClasses(params),

@@ -115,7 +115,6 @@ export default function CreateRolePage() {
 
   useEffect(() => {
     setHeaderTitle("Akses Kontrol (RBAC) > Tambah Peran");
-    return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
   const { data: rawPermissions = [], isLoading } = usePermissionsQuery();

@@ -32,8 +32,9 @@ export function useCreateRoleMutation() {
     },
     onSuccess: async () => {
       toast.success("Peran otorisasi baru berhasil dibuat.");
-      await queryClient.invalidateQueries({ queryKey: ["rbac", "roles"] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.roles() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.users() });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.permissions() });
     },
   });
 }
@@ -51,9 +52,10 @@ export function useUpdateRoleMutation() {
     },
     onSuccess: async (_, variables) => {
       toast.success("Peran otorisasi berhasil diperbarui.");
-      await queryClient.invalidateQueries({ queryKey: ["rbac", "roles"] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.roles() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.roleDetail(Number(variables.id)) });
       await queryClient.invalidateQueries({ queryKey: queryKeys.users() });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.permissions() });
     },
   });
 }
@@ -65,8 +67,9 @@ export function useDeleteRoleMutation() {
     mutationFn: (id) => userService.deleteRole(id),
     onSuccess: async () => {
       toast.success("Peran otorisasi berhasil dihapus.");
-      await queryClient.invalidateQueries({ queryKey: ["rbac", "roles"] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.roles() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.users() });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.permissions() });
     },
   });
 }

@@ -258,7 +258,7 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
           icon={GraduationCap}
         />
 
-        <div className="rounded-lg border border-border bg-white p-6 shadow-2xs">
+        <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <Select
               label="Tingkat Kelas *"

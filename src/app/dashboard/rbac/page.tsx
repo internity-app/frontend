@@ -11,7 +11,7 @@ import AlertModal from "@/components/ui/AlertModal";
 import { toast } from "@/lib/toast";
 import { Shield, Users, Plus, KeyRound } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { RbacCardComponent } from "./_components/RbacCardComponent";
+import { RbacTableComponent } from "./_components/RbacTableComponent";
 import { RoleAdmin } from "@/types";
 import { usePagination, useAlertModal } from "@/hooks";
 import { TablePagination } from "@/components/ui/Table";
@@ -35,7 +35,6 @@ export default function RbacPage() {
 
   useEffect(() => {
     setHeaderTitle("Akses Kontrol (RBAC)");
-    return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
   const queryParams = useMemo(() => ({ page, per_page: perPage }), [page, perPage]);
@@ -117,26 +116,27 @@ export default function RbacPage() {
           <StatCard title="Proteksi Sesi" value="Aktif (RBAC)" icon={Users} />
         </div>
 
-        <div className="space-y-4">
-          <RbacCardComponent
+        <div className="bg-white border border-border rounded-lg shadow-sm overflow-hidden relative">
+          <RbacTableComponent
             roles={roles}
+            isLoading={isLoadingRoles}
             canUpdate={canUpdate}
             canDelete={canDelete}
+            currentPage={page}
+            perPage={perPage}
             onEdit={(role) => router.push(`/dashboard/rbac/${role.id}`)}
             onDelete={handleDeleteRole}
           />
-          <div className="bg-white border border-border rounded-lg shadow-sm">
-            <TablePagination
-              current_page={page}
-              last_page={lastPage}
-              total={total || roles.length}
-              per_page={perPage}
-              dataCount={roles.length}
-              onPageChange={goToPage}
-              onPerPageChange={setPerPage}
-              isLoading={isLoadingRoles}
-            />
-          </div>
+          <TablePagination
+            current_page={page}
+            last_page={lastPage}
+            total={total || roles.length}
+            per_page={perPage}
+            dataCount={roles.length}
+            onPageChange={goToPage}
+            onPerPageChange={setPerPage}
+            isLoading={isLoadingRoles}
+          />
         </div>
       </div>
     </PermissionGate>

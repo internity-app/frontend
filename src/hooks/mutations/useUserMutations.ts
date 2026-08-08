@@ -12,6 +12,9 @@ export function useCreateUserMutation() {
     onSuccess: () => {
       toast.success("Pengguna baru berhasil ditambahkan.");
       queryClient.invalidateQueries({ queryKey: queryKeys.users() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.roles() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.supervisors() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.students() });
     },
   });
 }
@@ -25,6 +28,9 @@ export function useUpdateUserMutation() {
     onSuccess: () => {
       toast.success("Data pengguna berhasil diperbarui.");
       queryClient.invalidateQueries({ queryKey: queryKeys.users() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.roles() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.supervisors() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.students() });
     },
   });
 }
@@ -37,6 +43,9 @@ export function useDeleteUserMutation() {
     onSuccess: () => {
       toast.success("Pengguna berhasil dihapus.");
       queryClient.invalidateQueries({ queryKey: queryKeys.users() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.roles() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.supervisors() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.students() });
     },
   });
 }

@@ -246,7 +246,7 @@ export default function EditMajorPage({ params }: { params: Promise<{ id: string
           icon={BookOpen}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-2xs">
+        <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <Input
               label="Kode Jurusan *"

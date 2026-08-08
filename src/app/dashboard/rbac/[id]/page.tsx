@@ -102,13 +102,12 @@ export default function RoleDetailPage() {
   const role: RoleAdmin | null = roleData || null;
 
   useEffect(() => {
-    if (role) {
-      setHeaderTitle(`Akses Kontrol (RBAC) > Hak Akses: ${role.name}`);
+    if (roleData) {
+      setHeaderTitle(`Akses Kontrol (RBAC) > Kelola Peran: ${roleData.name}`);
     } else {
       setHeaderTitle("Akses Kontrol (RBAC) > Hak Akses");
     }
-    return () => setHeaderTitle("");
-  }, [role, setHeaderTitle]);
+  }, [setHeaderTitle, roleData]);
 
   useEffect(() => {
     if (role) {

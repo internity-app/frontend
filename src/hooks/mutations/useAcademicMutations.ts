@@ -12,6 +12,7 @@ export function useCreateAcademicYearMutation() {
     onSuccess: () => {
       toast.success("Tahun ajaran baru berhasil ditambahkan.");
       queryClient.invalidateQueries({ queryKey: queryKeys.academicYears() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.periods() });
     },
   });
 }
@@ -25,6 +26,7 @@ export function useUpdateAcademicYearMutation() {
     onSuccess: () => {
       toast.success("Tahun ajaran berhasil diperbarui.");
       queryClient.invalidateQueries({ queryKey: queryKeys.academicYears() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.periods() });
     },
   });
 }
@@ -37,6 +39,7 @@ export function useDeleteAcademicYearMutation() {
     onSuccess: () => {
       toast.success("Tahun ajaran berhasil dihapus.");
       queryClient.invalidateQueries({ queryKey: queryKeys.academicYears() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.periods() });
     },
   });
 }

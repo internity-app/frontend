@@ -84,3 +84,31 @@ export interface InternshipPeriodPayload {
   is_active: boolean;
   description?: string;
 }
+
+export interface CreateMajorPayload {
+  code: string;
+  name: string;
+  description?: string;
+  head_of_major_id?: number | null;
+}
+
+export interface UpdateMajorPayload {
+  code: string;
+  name: string;
+  description?: string;
+  head_of_major_id?: number | null;
+}
+
+export interface CreateClassPayload {
+  level: string | number;
+  name: string;
+  major_id: number;
+  homeroom_teacher_id?: number | null;
+}
+
+export interface UpdateClassPayload {
+  level: string | number;
+  name: string;
+  major_id: number;
+  homeroom_teacher_id?: number | null;
+}

@@ -129,7 +129,7 @@ export default function MapCompanyCategoryPage() {
           icon={Building2}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-2xs space-y-6">
+        <div className="bg-white border border-border rounded-lg p-6 shadow-sm space-y-6">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-2 w-full">
               <label className="text-xs font-bold uppercase tracking-wider text-navy flex items-center gap-2">
@@ -198,7 +198,7 @@ export default function MapCompanyCategoryPage() {
                         onClick={() => handleToggleCategory(cat.id)}
                         className={`cursor-pointer rounded-lg border p-4 flex flex-col justify-between transition-all duration-200 select-none ${
                           isChecked
-                            ? "border-teal bg-teal/10 shadow-2xs ring-1 ring-teal/30"
+                            ? "border-teal bg-teal/10 shadow-sm ring-1 ring-teal/30"
                             : "border-border bg-white hover:border-border/80 hover:bg-bg"
                         }`}
                       >

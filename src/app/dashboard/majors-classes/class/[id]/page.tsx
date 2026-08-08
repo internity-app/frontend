@@ -97,7 +97,7 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
         />
 
         {/* Info Ringkas Rombel Kelas */}
-        <div className="bg-white border border-border rounded-lg p-6 shadow-2xs grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="bg-white border border-border rounded-lg p-6 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-6">
           <div>
             <span className="text-xs font-bold text-text-muted uppercase tracking-wider block">Tingkat & Kelompok Kelas</span>
             <div className="flex items-center gap-2 mt-1">
@@ -122,7 +122,7 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
         </div>
 
         {/* Tabel Daftar Siswa di Kelas Ini */}
-        <div className="bg-white border border-border rounded-lg shadow-2xs overflow-hidden space-y-4 p-4">
+        <div className="bg-white border border-border rounded-lg shadow-sm overflow-hidden space-y-4 p-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
             <h3 className="text-sm font-bold text-navy uppercase tracking-wider flex items-center gap-2">
               <User size={16} className="text-teal" />

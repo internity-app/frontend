@@ -14,7 +14,7 @@ import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 import { MajorsTable, ClassesTable } from "./_components/MajorsClassesTables";
-import { Major, ClassModel } from "@/types";
+import { Major, ClassModel, QueryParams } from "@/types";
 import { usePagination, useModalState, useAlertModal } from "@/hooks";
 import { TablePagination } from "@/components/ui/Table";
 import { BookOpen, Layers, GraduationCap, PlusCircle } from "lucide-react";
@@ -88,13 +88,13 @@ export default function MajorClassPage() {
 
   // TanStack Queries & Mutations
   const majorsQueryParams = useMemo(() => {
-    const p: Record<string, unknown> = { page: majorsPage, per_page: majorsPerPage };
+    const p: QueryParams = { page: majorsPage, per_page: majorsPerPage };
     if (majorsDebouncedSearch.trim()) p.search = majorsDebouncedSearch.trim();
     return p;
   }, [majorsPage, majorsPerPage, majorsDebouncedSearch]);
 
   const classesQueryParams = useMemo(() => {
-    const p: Record<string, unknown> = { page: classesPage, per_page: classesPerPage };
+    const p: QueryParams = { page: classesPage, per_page: classesPerPage };
     if (classesDebouncedSearch.trim()) p.search = classesDebouncedSearch.trim();
     if (selectedMajorId) p.major_id = selectedMajorId;
     return p;
@@ -217,7 +217,7 @@ export default function MajorClassPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* PANEL KIRI: DAFTAR JURUSAN */}
           <div className="lg:col-span-6 space-y-4">
-            <div className="flex flex-col gap-4 bg-white border border-border p-4 rounded-lg shadow-2xs">
+            <div className="flex flex-col gap-4 bg-white border border-border p-4 rounded-lg shadow-sm">
               <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                 <h3 className="text-sm font-bold text-navy uppercase tracking-wider flex items-center gap-1.5">
                   <Layers size={16} className="text-text-muted" />
@@ -243,7 +243,7 @@ export default function MajorClassPage() {
               />
             </div>
 
-            <div className="overflow-hidden border border-border rounded-lg bg-white shadow-2xs relative">
+            <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
               <MajorsTable
                 majors={filteredMajors}
                 allClassesList={filteredClasses}
@@ -272,7 +272,7 @@ export default function MajorClassPage() {
 
           {/* PANEL KANAN: DAFTAR KELAS DI JURUSAN TERPILIH */}
           <div className="lg:col-span-6 space-y-4">
-            <div className="flex flex-col gap-4 bg-white border border-border p-4 rounded-lg shadow-2xs">
+            <div className="flex flex-col gap-4 bg-white border border-border p-4 rounded-lg shadow-sm">
               <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                 <h3 className="text-sm font-bold text-navy uppercase tracking-wider flex items-center gap-1.5 min-w-0">
                   <GraduationCap size={16} className="text-text-muted shrink-0" />
@@ -302,7 +302,7 @@ export default function MajorClassPage() {
               />
             </div>
 
-            <div className="overflow-hidden border border-border rounded-lg bg-white shadow-2xs relative">
+            <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
               <ClassesTable
                 classesList={filteredClasses}
                 isLoading={isClassesLoading}

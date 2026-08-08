@@ -27,7 +27,6 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
 
   // Company Form Fields
   const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState("");
   const [studentQuota, setStudentQuota] = useState(0);
@@ -72,7 +71,6 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
   useEffect(() => {
     if (companyDetail) {
       setName(companyDetail.name || "");
-      setDescription(companyDetail.description ?? "");
       setEmail(companyDetail.email ?? "");
       setWebsite(companyDetail.website ?? "");
       setStudentQuota(companyDetail.student_quota ?? 0);
@@ -100,7 +98,6 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
         id: companyId,
         payload: {
           name: name.trim(),
-          description: description.trim() || undefined,
           email: email.trim() || undefined,
           website: website.trim() || undefined,
           student_quota: studentQuota,
@@ -152,17 +149,6 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
                     required
                   />
                 </div>
-
-                <div className="sm:col-span-2">
-                  <Textarea
-                    label="Deskripsi Perusahaan (Opsional)"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Deskripsi singkat mengenai profil instansi / bidang industri..."
-                    rows={3}
-                  />
-                </div>
-
                 <div>
                   <Input
                     label="Email Kantor Pusat (Opsional)"

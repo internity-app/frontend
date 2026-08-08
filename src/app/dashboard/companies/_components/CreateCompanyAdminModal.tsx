@@ -1,13 +1,18 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { AxiosError } from "axios";
+
 import Modal from "@/components/ui/Modal";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import { userService } from "@/services";
 import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
-import { Role } from "@/types";
+import { Role, ApiErrorResponse } from "@/types";
 
 interface CreateCompanyAdminModalProps {
   isOpen: boolean;
@@ -16,39 +21,61 @@ interface CreateCompanyAdminModalProps {
   onSuccess: (newSupervisorId: number, newSupervisorName: string) => void;
 }
 
+const adminSchema = z.object({
+  fullName: z.string().min(1, "Nama lengkap wajib diisi"),
+  username: z.string().min(3, "Username minimal 3 karakter"),
+  email: z.string().email("Email tidak valid"),
+  phone: z.string().optional(),
+  position: z.string().optional(),
+  password: z.string().min(6, "Password minimal 6 karakter"),
+});
+
+type AdminFormInput = z.infer<typeof adminSchema>;
+
 export default function CreateCompanyAdminModal({
   isOpen,
   onClose,
   companyId,
   onSuccess,
 }: CreateCompanyAdminModalProps) {
-  const [fullName, setFullName] = useState("");
-  const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [password, setPassword] = useState("");
-  const [position, setPosition] = useState("Admin Perusahaan");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMsg, setErrorMsg] = useState("");
+  const queryClient = useQueryClient();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!fullName.trim() || !username.trim() || !email.trim() || !password.trim()) {
-      setErrorMsg("Harap isi semua bidang wajib (*).");
-      return;
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<AdminFormInput>({
+    resolver: zodResolver(adminSchema),
+    defaultValues: {
+      fullName: "",
+      username: "",
+      email: "",
+      phone: "",
+      position: "Admin Perusahaan",
+      password: "",
+    },
+  });
+
+  useEffect(() => {
+    if (isOpen) {
+      reset();
     }
+  }, [isOpen, reset]);
 
-    try {
-      setIsSubmitting(true);
-      setErrorMsg("");
-
-      // 1. Get Company Roles to find Admin Perusahaan role ID (strictly role_type === "company")
+  const createAdminMutation = useMutation<
+    { id: number; name: string },
+    AxiosError<ApiErrorResponse>,
+    AdminFormInput
+  >({
+    mutationFn: async (data) => {
+      // 1. Get Company Roles to find Admin Perusahaan role ID
       const rolesRes = await userService.getRoles();
-      const rolesObj = rolesRes.data as Record<string, unknown>;
-      const rolesData = (rolesObj?.data || rolesRes.data || []) as Role[];
-      const adminRole = rolesData.find(
+      const rolesList = (rolesRes.data as unknown as { data?: { id: number; name: string; role_type: string }[] })?.data || (rolesRes.data as unknown as { id: number; name: string; role_type: string }[]) || [];
+      
+      const adminRole = rolesList.find(
         (r) => r.role_type === "company" && r.name === "Admin Perusahaan"
-      ) || rolesData.find(
+      ) || rolesList.find(
         (r) => r.role_type === "company" && r.name.toLowerCase().includes("admin")
       );
 
@@ -56,43 +83,35 @@ export default function CreateCompanyAdminModal({
         throw new Error("Peran Admin Perusahaan belum terkonfigurasi di sistem.");
       }
 
-      // 2. Create User Account (Backend automatically creates m_company_supervisors record when company_id is provided)
+      // 2. Create User Account
       const userRes = await userService.createUser({
-        full_name: fullName.trim(),
-        username: username.trim(),
-        email: email.trim(),
-        phone_number: phone.trim() || undefined,
-        password: password.trim(),
+        full_name: data.fullName.trim(),
+        username: data.username.trim(),
+        email: data.email.trim(),
+        phone_number: data.phone?.trim() || undefined,
+        password: data.password.trim(),
         role_ids: [adminRole.id],
         company_id: companyId,
-        position: position.trim() || "Admin Perusahaan",
+        position: data.position?.trim() || "Admin Perusahaan",
         is_active: true,
       });
 
-      const userObj = userRes.data as Record<string, unknown>;
-      const createdUser = (userObj?.data || userRes.data) as Record<string, unknown>;
-      const companySupervisorObj = createdUser?.company_supervisor as Record<string, unknown> | undefined;
-      const newSupId = Number(companySupervisorObj?.id || createdUser.id);
+      const createdUser = (userRes.data as { data?: { id?: number, user_id?: number, company_supervisor?: { id: number } } })?.data || (userRes.data as { id?: number, user_id?: number, company_supervisor?: { id: number } });
+      const newSupId = Number(createdUser?.company_supervisor?.id || createdUser?.id || createdUser?.user_id);
+      const newSupName = `${data.fullName} (${data.position?.trim() || "Admin Perusahaan"})`;
 
-      toast.success(`Akun Admin Perusahaan '${fullName}' berhasil dibuat & dipilih!`);
-      onSuccess(newSupId, `${fullName} (${position.trim() || "Admin Perusahaan"})`);
-
-      // Reset form
-      setFullName("");
-      setUsername("");
-      setEmail("");
-      setPhone("");
-      setPassword("");
-      setPosition("Admin Perusahaan");
+      return { id: newSupId, name: newSupName };
+    },
+    onSuccess: (data, variables) => {
+      toast.success(`Akun Admin Perusahaan '${variables.fullName}' berhasil dibuat & dipilih!`);
+      queryClient.invalidateQueries({ queryKey: ["supervisors"] });
+      onSuccess(data.id, data.name);
       onClose();
-    } catch (err) {
-      console.error("Gagal membuat akun Admin Perusahaan:", err);
-      const msg = getErrorMessage(err);
-      setErrorMsg(msg);
-      toast.error(msg);
-    } finally {
-      setIsSubmitting(false);
-    }
+    },
+  });
+
+  const onSubmit = (data: AdminFormInput) => {
+    createAdminMutation.mutate(data);
   };
 
   return (
@@ -101,41 +120,38 @@ export default function CreateCompanyAdminModal({
       onClose={onClose}
       title="Buat Akun Admin Perusahaan Baru"
       size="md"
-      isSubmitting={isSubmitting}
+      isSubmitting={createAdminMutation.isPending}
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {errorMsg && (
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        {createAdminMutation.isError && (
           <div className="p-3 bg-[#FBEAEA] border border-danger/20 text-danger text-xs rounded-md font-semibold">
-            {errorMsg}
+            {createAdminMutation.error?.response?.data?.message || createAdminMutation.error?.message || "Gagal membuat akun Admin Perusahaan"}
           </div>
         )}
 
         <Input
           label="Nama Lengkap Penanggung Jawab *"
           type="text"
-          value={fullName}
-          onChange={(e) => setFullName(e.target.value)}
+          {...register("fullName")}
+          error={errors.fullName?.message}
           placeholder="cth. Budi Santoso, S.T."
-          required
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Input
             label="Username Login *"
             type="text"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
+            {...register("username")}
+            error={errors.username?.message}
             placeholder="cth. admin_ptsolusi"
-            required
           />
 
           <Input
             label="Email *"
             type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            {...register("email")}
+            error={errors.email?.message}
             placeholder="cth. admin@perusahaan.com"
-            required
           />
         </div>
 
@@ -143,16 +159,16 @@ export default function CreateCompanyAdminModal({
           <Input
             label="No. Telepon / HP (Opsional)"
             type="text"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
+            {...register("phone")}
+            error={errors.phone?.message}
             placeholder="cth. 081234567890"
           />
 
           <Input
             label="Jabatan / Posisi (Opsional)"
             type="text"
-            value={position}
-            onChange={(e) => setPosition(e.target.value)}
+            {...register("position")}
+            error={errors.position?.message}
             placeholder="cth. HRD Manager / Admin Utama"
           />
         </div>
@@ -160,10 +176,9 @@ export default function CreateCompanyAdminModal({
         <Input
           label="Password *"
           type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          {...register("password")}
+          error={errors.password?.message}
           placeholder="Minimal 6 karakter"
-          required
         />
 
         <p className="text-xs text-text-muted">
@@ -171,10 +186,10 @@ export default function CreateCompanyAdminModal({
         </p>
 
         <div className="flex justify-end gap-3 pt-3 border-t border-border">
-          <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
+          <Button type="button" variant="ghost" onClick={onClose} disabled={createAdminMutation.isPending}>
             Batal
           </Button>
-          <Button type="submit" variant="solid" isLoading={isSubmitting}>
+          <Button type="submit" variant="solid" isLoading={createAdminMutation.isPending}>
             Buat Akun & Pilih
           </Button>
         </div>

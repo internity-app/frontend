@@ -57,12 +57,12 @@ export default function GuardianTableComponent({
             </TableRow>
           ) : (
             guardians.map((guardian, idx) => {
-              const guardianName = guardian.full_name || guardian.user?.full_name || "Wali #" + guardian.id;
-              const guardianEmail = guardian.email || guardian.user?.email || "-";
-              const phone = guardian.phone_number || guardian.user?.phone_number || "-";
+              const guardianName = guardian.full_name || "-";
+              const guardianEmail = guardian.email || "-";
+              const phone = guardian.phone_number || "-";
               const relationship = guardian.relationship || "Orang Tua / Wali";
               const address = guardian.address || "-";
-              const studentsCount = guardian.students_count || guardian.students?.length || 0;
+              const studentsCount = guardian.students_count || 0;
 
               return (
                 <TableRow key={guardian.id}>

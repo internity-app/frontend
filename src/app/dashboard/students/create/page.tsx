@@ -69,12 +69,12 @@ export default function CreateStudentPage() {
   const fetchGuardianOptions = useCallback(async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
     try {
       const res = await guardianService.getGuardians({ search: query, per_page });
-      const raw = res.data?.data || res.data || [];
+      const raw = res.data?.data;
       const list = Array.isArray(raw) ? (raw as Guardian[]) : [];
       return list.map((g) => ({
         value: String(g.id),
-        label: g.full_name || g.user?.full_name || "Wali Murid",
-        sublabel: `Hubungan: ${g.relationship || "Wali"} | Telp: ${g.phone_number || g.user?.phone_number || "-"}`,
+        label: g.user?.full_name || "-",
+        sublabel: `Hubungan: ${g.relationship || "Wali"} | Telp: ${g.user?.phone_number || "-"}`,
       }));
     } catch {
       return [];

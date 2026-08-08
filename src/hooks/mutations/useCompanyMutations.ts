@@ -1,14 +1,15 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { companyService, placementService } from "@/services";
+import { AxiosError } from "axios";
+import { companyService, placementService, userService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
-import { Company, CompanyBranch, WorkSchedule, CompanySupervisor } from "@/types";
+import { Company, CompanyBranch, WorkSchedule, CompanySupervisor, ApiErrorResponse } from "@/types";
 
 export function useCreateCompanyMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, Partial<Company>>({
     mutationFn: async (payload: Partial<Company>) => {
       const res = await companyService.createSchoolCompany(payload);
       return res.data;
@@ -17,16 +18,13 @@ export function useCreateCompanyMutation() {
       toast.success("Perusahaan mitra berhasil ditambahkan");
       queryClient.invalidateQueries({ queryKey: ["companies"] });
     },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
-    },
   });
 }
 
 export function useUpdateCompanyMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<Company> }>({
     mutationFn: async ({ id, payload }: { id: number | string; payload: Partial<Company> }) => {
       const res = await companyService.updateSchoolCompany(id, payload);
       return res.data;
@@ -36,16 +34,13 @@ export function useUpdateCompanyMutation() {
       queryClient.invalidateQueries({ queryKey: ["companies"] });
       queryClient.invalidateQueries({ queryKey: queryKeys.companyDetail(variables.id) });
     },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
-    },
   });
 }
 
 export function useDeleteCompanyMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id: number | string) => {
       const res = await companyService.deleteSchoolCompany(id);
       return res.data;
@@ -54,17 +49,14 @@ export function useDeleteCompanyMutation() {
       toast.success("Data perusahaan mitra berhasil dihapus");
       queryClient.invalidateQueries({ queryKey: ["companies"] });
     },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
-    },
   });
 }
 
 export function useCreateCompanyBranchMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: async (payload: Partial<CompanyBranch> & Record<string, unknown>) => {
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, Partial<CompanyBranch>>({
+    mutationFn: async (payload: Partial<CompanyBranch>) => {
       const res = await companyService.createBranch(payload);
       return res.data;
     },
@@ -72,17 +64,14 @@ export function useCreateCompanyBranchMutation() {
       toast.success("Kantor cabang berhasil ditambahkan");
       queryClient.invalidateQueries({ queryKey: ["company", "branches"] });
     },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
-    },
   });
 }
 
 export function useUpdateCompanyBranchMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: async ({ id, payload }: { id: number | string; payload: Partial<CompanyBranch> & Record<string, unknown> }) => {
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<CompanyBranch> }>({
+    mutationFn: async ({ id, payload }: { id: number | string; payload: Partial<CompanyBranch> }) => {
       const res = await companyService.updateBranch(id, payload);
       return res.data;
     },
@@ -91,16 +80,13 @@ export function useUpdateCompanyBranchMutation() {
       queryClient.invalidateQueries({ queryKey: ["company", "branches"] });
       queryClient.invalidateQueries({ queryKey: queryKeys.branchDetail(variables.id) });
     },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
-    },
   });
 }
 
 export function useDeleteCompanyBranchMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id: number | string) => {
       const res = await companyService.deleteBranch(id);
       return res.data;
@@ -109,17 +95,14 @@ export function useDeleteCompanyBranchMutation() {
       toast.success("Kantor cabang berhasil dihapus");
       queryClient.invalidateQueries({ queryKey: ["company", "branches"] });
     },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
-    },
   });
 }
 
 export function useCreateCompanyShiftMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: async (payload: Partial<WorkSchedule> & Record<string, unknown>) => {
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, Partial<WorkSchedule>>({
+    mutationFn: async (payload: Partial<WorkSchedule>) => {
       const res = await companyService.createShift(payload);
       return res.data;
     },
@@ -127,17 +110,14 @@ export function useCreateCompanyShiftMutation() {
       toast.success("Shift kerja berhasil ditambahkan");
       queryClient.invalidateQueries({ queryKey: ["company", "shifts"] });
     },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
-    },
   });
 }
 
 export function useUpdateCompanyShiftMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: async ({ id, payload }: { id: number | string; payload: Partial<WorkSchedule> & Record<string, unknown> }) => {
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<WorkSchedule> }>({
+    mutationFn: async ({ id, payload }: { id: number | string; payload: Partial<WorkSchedule> }) => {
       const res = await companyService.updateShift(id, payload);
       return res.data;
     },
@@ -146,16 +126,13 @@ export function useUpdateCompanyShiftMutation() {
       queryClient.invalidateQueries({ queryKey: ["company", "shifts"] });
       queryClient.invalidateQueries({ queryKey: queryKeys.shiftDetail(variables.id) });
     },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
-    },
   });
 }
 
 export function useDeleteCompanyShiftMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id: number | string) => {
       const res = await companyService.deleteShift(id);
       return res.data;
@@ -164,17 +141,14 @@ export function useDeleteCompanyShiftMutation() {
       toast.success("Shift kerja berhasil dihapus");
       queryClient.invalidateQueries({ queryKey: ["company", "shifts"] });
     },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
-    },
   });
 }
 
 export function useCreateCompanyStaffMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: async (payload: Partial<CompanySupervisor> & Record<string, unknown>) => {
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, Partial<CompanySupervisor>>({
+    mutationFn: async (payload: Partial<CompanySupervisor>) => {
       const res = await companyService.createSupervisor(payload);
       return res.data;
     },
@@ -183,17 +157,14 @@ export function useCreateCompanyStaffMutation() {
       queryClient.invalidateQueries({ queryKey: ["company", "staffs"] });
       queryClient.invalidateQueries({ queryKey: ["supervisors"] });
     },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
-    },
   });
 }
 
 export function useUpdateCompanyStaffMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: async ({ id, payload }: { id: number | string; payload: Partial<CompanySupervisor> & Record<string, unknown> }) => {
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<CompanySupervisor> }>({
+    mutationFn: async ({ id, payload }: { id: number | string; payload: Partial<CompanySupervisor> }) => {
       const res = await companyService.updateSupervisor(id, payload);
       return res.data;
     },
@@ -203,16 +174,13 @@ export function useUpdateCompanyStaffMutation() {
       queryClient.invalidateQueries({ queryKey: ["supervisors"] });
       queryClient.invalidateQueries({ queryKey: queryKeys.staffDetail(variables.id) });
     },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
-    },
   });
 }
 
 export function useDeleteCompanyStaffMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id: number | string) => {
       const res = await companyService.deleteSupervisor(id);
       return res.data;
@@ -222,16 +190,13 @@ export function useDeleteCompanyStaffMutation() {
       queryClient.invalidateQueries({ queryKey: ["company", "staffs"] });
       queryClient.invalidateQueries({ queryKey: ["supervisors"] });
     },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
-    },
   });
 }
 
 export function useUpdateCompanyAllocationMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, { id: number | string; payload: Record<string, unknown> }>({
     mutationFn: async ({ id, payload }: { id: number | string; payload: Record<string, unknown> }) => {
       const res = await placementService.updateAllocation(id, payload);
       return res.data;
@@ -241,8 +206,84 @@ export function useUpdateCompanyAllocationMutation() {
       queryClient.invalidateQueries({ queryKey: ["company", "allocations"] });
       queryClient.invalidateQueries({ queryKey: queryKeys.allocationDetail(variables.id) });
     },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
+  });
+}
+
+export interface CreateCompanyWithAdminPayload {
+  companyData: {
+    name: string;
+    email?: string;
+    website?: string;
+    student_quota: number;
+    partnership_status: string;
+  };
+  adminData?: {
+    full_name: string;
+    username: string;
+    email: string;
+    password?: string;
+  };
+}
+
+export function useCreateCompanyWithAdminMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, CreateCompanyWithAdminPayload>({
+    mutationFn: async ({ companyData, adminData }) => {
+      // 1. Create Company
+      const compRes = await companyService.createSchoolCompany(companyData);
+      const createdCompany = compRes.data as { id?: number };
+      const createdCompanyId = Number(createdCompany?.id);
+
+      if (!createdCompanyId) {
+        throw new Error("Gagal mendapatkan ID perusahaan yang baru dibuat.");
+      }
+
+      // 2. Create Admin (if provided)
+      if (adminData) {
+        // Fetch Admin Role
+        const rolesRes = await userService.getRoles();
+        const rolesList = (rolesRes.data as unknown as { data?: { id: number; name: string; role_type: string }[] })?.data || (rolesRes.data as unknown as { id: number; name: string; role_type: string }[]) || [];
+        
+        let adminRoleId = rolesList.find((r) => r.name === "Admin Perusahaan" && r.role_type === "company")?.id;
+        if (!adminRoleId) {
+          adminRoleId = rolesList.find((r) => r.name.toLowerCase().includes("admin") && r.role_type === "company")?.id;
+        }
+
+        if (!adminRoleId) {
+          throw new Error("Role Admin Perusahaan tidak ditemukan di sistem.");
+        }
+
+        // Create User
+        const userRes = await userService.createUser({
+          ...adminData,
+          company_id: createdCompanyId,
+          role_ids: [adminRoleId],
+          position: "Admin Perusahaan",
+        });
+
+        const createdUser = (userRes.data as { data?: { id?: number, user_id?: number } })?.data || (userRes.data as { id?: number, user_id?: number });
+        const createdUserId = Number(createdUser?.id || createdUser?.user_id);
+
+        if (createdUserId) {
+          // Link Supervisor ID to Company
+          const supervisorsRes = await companyService.getSupervisors({ company_id: createdCompanyId });
+          const supList = (supervisorsRes.data as { data?: { id: number; user_id: number }[] })?.data || (supervisorsRes.data as { id: number; user_id: number }[]) || [];
+          
+          const autoCreatedSup = supList.find((s) => Number(s.user_id) === Number(createdUserId));
+          if (autoCreatedSup?.id) {
+            await companyService.updateSchoolCompany(createdCompanyId, {
+              admin_supervisor_id: autoCreatedSup.id,
+            } as unknown as Partial<Company>);
+          }
+        }
+      }
+
+      return compRes.data;
+    },
+    onSuccess: () => {
+      toast.success("Perusahaan mitra berhasil didaftarkan");
+      queryClient.invalidateQueries({ queryKey: ["companies"] });
     },
   });
 }

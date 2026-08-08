@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
@@ -15,17 +15,16 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Building2, Save, X, UserPlus, ShieldCheck } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { toast } from "@/lib/toast";
-import { companyService, userService } from "@/services";
-import { useCreateCompanyMutation } from "@/hooks/mutations/useCompanyMutations";
+import { useCreateCompanyMutation, useCreateCompanyWithAdminMutation } from "@/hooks/mutations/useCompanyMutations";
 
 export default function CreateCompanyPage() {
-  const { hasPermission, isLoading: authLoading } = useAuth();
+  const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
-  const [adminRoleId, setAdminRoleId] = useState<number | null>(null);
   const canCreate = hasPermission("companies:create");
   const createCompanyMutation = useCreateCompanyMutation();
+  const createCompanyWithAdminMutation = useCreateCompanyWithAdminMutation();
 
   const {
     register,
@@ -37,7 +36,6 @@ export default function CreateCompanyPage() {
     resolver: zodResolver(schoolCompanySchema),
     defaultValues: {
       name: "",
-      description: "",
       email: "",
       website: "",
       student_quota: 0,
@@ -53,34 +51,7 @@ export default function CreateCompanyPage() {
 
   useEffect(() => {
     setHeaderTitle("Kelola Perusahaan > Tambah Perusahaan");
-    return () => setHeaderTitle("");
   }, [setHeaderTitle]);
-
-  useEffect(() => {
-    if (authLoading) return;
-    let isMounted = true;
-    const fetchAdminRole = async () => {
-      try {
-        const res = await userService.getAssignableRoles();
-        const resObj = res.data as Record<string, unknown>;
-        const roles = Array.isArray(resObj?.data) ? resObj.data : Array.isArray(res.data) ? res.data : [];
-        if (isMounted && Array.isArray(roles)) {
-          const found = (roles as Record<string, unknown>[]).find(
-            (r) => r.name === "Admin Perusahaan" || r.role_type === "company"
-          );
-          if (found?.id) {
-            setAdminRoleId(Number(found.id));
-          }
-        }
-      } catch (err) {
-        console.error("Gagal mengambil role Admin Perusahaan:", err);
-      }
-    };
-    fetchAdminRole();
-    return () => {
-      isMounted = false;
-    };
-  }, [authLoading]);
 
   const onSubmit = async (data: SchoolCompanyInput) => {
     if (createAdminAccount) {
@@ -101,76 +72,33 @@ export default function CreateCompanyPage() {
     try {
       const companyPayload = {
         name: data.name.trim(),
-        description: data.description?.trim() || null,
-        email: data.email?.trim() || null,
-        website: data.website?.trim() || null,
+        email: data.email?.trim() || undefined,
+        website: data.website?.trim() || undefined,
         student_quota: Number(data.student_quota),
         partnership_status: data.is_active ? "Active" : "Suspended",
       };
 
-      const compRes = await createCompanyMutation.mutateAsync(companyPayload as unknown as Parameters<typeof companyService.createSchoolCompany>[0]);
-      const compResObj = compRes as Record<string, unknown>;
-      const compData = (compResObj?.data || compResObj) as Record<string, unknown>;
-      const createdCompanyId = Number(compData?.id);
-
-      if (createAdminAccount && createdCompanyId) {
-        try {
-          let roleIdToUse = adminRoleId;
-          if (!roleIdToUse) {
-            const rolesRes = await userService.getRoles();
-            const rolesResObj = rolesRes.data as Record<string, unknown>;
-            const rolesList = Array.isArray(rolesResObj?.data) ? rolesResObj.data : Array.isArray(rolesRes.data) ? rolesRes.data : [];
-            const found = (rolesList as Record<string, unknown>[]).find(
-              (r) => r.name === "Admin Perusahaan" || r.role_type === "company"
-            );
-            if (found?.id) roleIdToUse = Number(found.id);
-          }
-
-          if (!roleIdToUse) {
-            toast.error("Role Admin Perusahaan tidak ditemukan dalam sistem.");
-            return;
-          }
-
-          const userPayload = {
-            username: data.admin_email?.split("@")[0] || data.admin_name?.toLowerCase().replace(/\s+/g, "_") || "",
-            full_name: data.admin_name?.trim() || "",
-            email: data.admin_email?.trim() || "",
-            password: data.admin_password || "",
-            company_id: createdCompanyId,
-            role_ids: [roleIdToUse],
-            position: "Admin Perusahaan",
-          };
-
-          const userRes = await userService.createUser(userPayload);
-          const userResObj = userRes.data as Record<string, unknown>;
-          const userData = (userResObj?.data || userResObj) as Record<string, unknown>;
-          const createdUserId = Number(userData?.id || userData?.user_id);
-
-          if (createdUserId) {
-            const supervisorsRes = await companyService.getSupervisors({ company_id: createdCompanyId });
-            const resObj = supervisorsRes.data as Record<string, unknown>;
-            const supList = Array.isArray(resObj?.data) ? resObj.data : Array.isArray(supervisorsRes.data) ? supervisorsRes.data : [];
-            const autoCreatedSup = (supList as Record<string, unknown>[]).find(
-              (s) => Number(s.user_id) === Number(createdUserId)
-            );
-
-            const createdSupervisorId = autoCreatedSup ? Number(autoCreatedSup.id) : null;
-            if (createdSupervisorId) {
-              await companyService.updateSchoolCompany(createdCompanyId, {
-                admin_supervisor_id: createdSupervisorId,
-              } as unknown as Parameters<typeof companyService.updateSchoolCompany>[1]);
-            }
-          }
-        } catch (adminErr) {
-          console.warn("Gagal menautkan admin_supervisor_id pada perusahaan:", adminErr);
-        }
+      if (createAdminAccount) {
+        await createCompanyWithAdminMutation.mutateAsync({
+          companyData: companyPayload,
+          adminData: {
+            full_name: data.admin_name!.trim(),
+            username: data.admin_email!.split("@")[0] || data.admin_name!.toLowerCase().replace(/\s+/g, "_"),
+            email: data.admin_email!.trim(),
+            password: data.admin_password!,
+          },
+        });
+      } else {
+        await createCompanyMutation.mutateAsync(companyPayload);
       }
 
       router.push("/dashboard/companies");
-    } catch (err: unknown) {
-      console.error("Gagal mendaftarkan perusahaan:", err);
+    } catch {
+      // Handled by global error interceptor
     }
   };
+
+  const isSubmitting = createCompanyMutation.isPending || createCompanyWithAdminMutation.isPending;
 
   return (
     <PermissionGate canAccess={canCreate} redirectTo="/dashboard/companies">
@@ -198,16 +126,6 @@ export default function CreateCompanyPage() {
                     {...register("name")}
                     error={errors.name?.message}
                     placeholder="cth. PT. Solusi Teknologi Nusantara"
-                  />
-                </div>
-
-                <div className="sm:col-span-2">
-                  <Textarea
-                    label="Deskripsi Perusahaan (Opsional)"
-                    {...register("description")}
-                    error={errors.description?.message}
-                    placeholder="Deskripsi singkat mengenai profil instansi / bidang industri..."
-                    rows={3}
                   />
                 </div>
 
@@ -318,7 +236,7 @@ export default function CreateCompanyPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => router.push("/dashboard/companies")}
-                disabled={createCompanyMutation.isPending}
+                disabled={isSubmitting}
                 className="flex items-center gap-1.5 cursor-pointer"
               >
                 <X size={14} />
@@ -329,7 +247,7 @@ export default function CreateCompanyPage() {
                   type="submit"
                   variant="solid"
                   size="sm"
-                  isLoading={createCompanyMutation.isPending}
+                  isLoading={isSubmitting}
                   className="flex items-center gap-1.5 shadow-sm cursor-pointer"
                 >
                   <Save size={14} />

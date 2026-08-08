@@ -64,10 +64,10 @@ export default function EditGuardianPage({ params }: { params: Promise<{ id: str
   useEffect(() => {
     if (guardianData) {
       reset({
-        username: guardianData.username || guardianData.user?.username || "",
-        full_name: guardianData.full_name || guardianData.user?.full_name || "",
-        email: guardianData.email || guardianData.user?.email || "",
-        phone_number: guardianData.phone_number || guardianData.user?.phone_number || "",
+        username: guardianData.username || "",
+        full_name: guardianData.full_name || "",
+        email: guardianData.email || "",
+        phone_number: guardianData.phone_number || "",
         password: "",
         relationship: guardianData.relationship || "Orang Tua / Wali",
         address: guardianData.address || "",

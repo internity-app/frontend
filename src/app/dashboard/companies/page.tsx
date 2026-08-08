@@ -22,7 +22,6 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { Company, CompanyBranch, User, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState, useAlertModal } from "@/hooks";
-import { toast } from "@/lib/toast";
 import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
 import { useDeleteCompanyMutation, useUpdateCompanyMutation } from "@/hooks/mutations/useCompanyMutations";
 
@@ -65,8 +64,7 @@ export default function CompaniesPage() {
 
   // Sync title
   useEffect(() => {
-    setHeaderTitle("Kelola Perusahaan");
-    return () => setHeaderTitle("");
+    setHeaderTitle("Perusahaan Mitra");
   }, [setHeaderTitle]);
 
   // Reset to page 1 on search change
@@ -179,8 +177,8 @@ export default function CompaniesPage() {
           title="Update Kuota Penerimaan"
           size="md"
         >
-          <div className="space-y-1.5 pb-2 text-sm text-zinc-500">
-            Atur kapasitas kuota penempatan siswa PKL untuk <span className="font-semibold text-zinc-800">{quotaModal.company?.name}</span>.
+          <div className="space-y-1.5 pb-2 text-sm text-text-muted">
+            Atur kapasitas kuota penempatan siswa PKL untuk <span className="font-semibold text-navy">{quotaModal.company?.name}</span>.
           </div>
           <form onSubmit={handleSaveQuota} className="space-y-4">
             <Input
@@ -206,7 +204,7 @@ export default function CompaniesPage() {
               ))}
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-100">
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
               <Button
                 type="button"
                 variant="outline"
@@ -340,20 +338,20 @@ export default function CompaniesPage() {
         >
           {selectedCompanyDetail && (
             <div className="space-y-4 max-h-[70vh] overflow-y-auto">
-              <div className="border-b border-zinc-100 pb-3">
-                <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Nama Perusahaan</span>
-                <h3 className="text-lg font-bold text-zinc-950">{selectedCompanyDetail.name}</h3>
+              <div className="border-b border-border pb-3">
+                <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Nama Perusahaan</span>
+                <h3 className="text-lg font-bold text-navy">{selectedCompanyDetail.name}</h3>
               </div>
 
               <div className="grid grid-cols-2 gap-y-3.5 gap-x-4 text-sm">
                 <div>
-                  <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Email Kantor Pusat</span>
-                  <span className="font-semibold text-zinc-800 font-mono truncate block" title={selectedCompanyDetail.email}>
+                  <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Email Kantor Pusat</span>
+                  <span className="font-semibold text-navy font-mono truncate block" title={selectedCompanyDetail.email}>
                     {selectedCompanyDetail.email || "-"}
                   </span>
                 </div>
                 <div>
-                  <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Situs Web Resmi</span>
+                  <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Situs Web Resmi</span>
                   {selectedCompanyDetail.website ? (
                     <a
                       href={selectedCompanyDetail.website.startsWith("http") ? selectedCompanyDetail.website : `https://${selectedCompanyDetail.website}`}
@@ -361,22 +359,22 @@ export default function CompaniesPage() {
                       rel="noopener noreferrer"
                       className="font-semibold text-zinc-800 hover:underline flex items-center gap-1 mt-0.5"
                     >
-                      <Globe size={13} className="text-zinc-400" />
+                      <Globe size={13} className="text-text-muted" />
                       {selectedCompanyDetail.website}
                     </a>
                   ) : (
-                    <span className="text-zinc-400 italic mt-0.5 block">-</span>
+                    <span className="text-text-muted italic mt-0.5 block">-</span>
                   )}
                 </div>
 
                 <div>
-                  <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Kuota Penerimaan</span>
-                  <span className="font-bold text-zinc-800 text-sm block mt-0.5">
+                  <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Kuota Penerimaan</span>
+                  <span className="font-bold text-navy text-sm block mt-0.5">
                     {selectedCompanyDetail.student_quota} Siswa ({selectedCompanyDetail.quota_remaining ?? selectedCompanyDetail.student_quota} Tersisa)
                   </span>
                 </div>
                 <div>
-                  <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Status Kemitraan</span>
+                  <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Status Kemitraan</span>
                   <div className="mt-1">
                     <Badge variant={selectedCompanyDetail.partnership_status === "Active" ? "success" : selectedCompanyDetail.partnership_status === "Pending" ? "warning" : "neutral"}>
                       {getStatusLabel(selectedCompanyDetail.partnership_status)}
@@ -385,13 +383,13 @@ export default function CompaniesPage() {
                 </div>
 
                 {selectedCompanyDetail.branches && selectedCompanyDetail.branches.length > 0 && (
-                  <div className="col-span-2 border-t border-zinc-100 pt-3">
-                    <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Cabang Perusahaan ({selectedCompanyDetail.branches.length})</span>
+                  <div className="col-span-2 border-t border-border pt-3">
+                    <span className="block text-xs font-bold text-text-muted uppercase tracking-wider mb-1.5">Cabang Perusahaan ({selectedCompanyDetail.branches.length})</span>
                     <div className="space-y-1.5 max-h-32 overflow-y-auto pr-1">
                       {selectedCompanyDetail.branches.map((b: CompanyBranch) => (
-                        <div key={b.id} className="p-2 bg-zinc-50 border border-zinc-200 rounded flex justify-between items-center text-xs">
-                          <span className="font-bold text-zinc-800">{b.name}</span>
-                          <span className="text-zinc-500 font-mono">{b.address || "Tidak ada detail alamat"}</span>
+                        <div key={b.id} className="p-2 bg-bg border border-border rounded flex justify-between items-center text-xs">
+                          <span className="font-bold text-navy">{b.name}</span>
+                          <span className="text-text-muted font-mono">{b.address || "Tidak ada detail alamat"}</span>
                         </div>
                       ))}
                     </div>
@@ -399,13 +397,13 @@ export default function CompaniesPage() {
                 )}
 
                 {selectedCompanyDetail.supervisors && selectedCompanyDetail.supervisors.length > 0 && (
-                  <div className="col-span-2 border-t border-zinc-100 pt-3">
-                    <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Pembimbing Lapangan (DUDI) ({selectedCompanyDetail.supervisors.length})</span>
+                  <div className="col-span-2 border-t border-border pt-3">
+                    <span className="block text-xs font-bold text-text-muted uppercase tracking-wider mb-1.5">Pembimbing Lapangan (DUDI) ({selectedCompanyDetail.supervisors.length})</span>
                     <div className="space-y-1.5 max-h-32 overflow-y-auto pr-1">
                       {selectedCompanyDetail.supervisors.map((s: User) => (
-                        <div key={s.id} className="p-2 bg-zinc-50 border border-zinc-200 rounded flex justify-between items-center text-xs">
-                          <span className="font-bold text-zinc-800">{s.full_name || s.user?.full_name || "Pembimbing"}</span>
-                          <span className="text-zinc-500 font-mono">{s.position || "Staff"}</span>
+                        <div key={s.id} className="p-2 bg-bg border border-border rounded flex justify-between items-center text-xs">
+                          <span className="font-bold text-navy">{s.full_name || "Pembimbing"}</span>
+                          <span className="text-text-muted font-mono">{s.position || "Staff"}</span>
                         </div>
                       ))}
                     </div>
@@ -413,7 +411,7 @@ export default function CompaniesPage() {
                 )}
               </div>
 
-              <div className="flex items-center justify-end pt-4 border-t border-zinc-100">
+              <div className="flex items-center justify-end pt-4 border-t border-border">
                 <Button
                   variant="outline"
                   size="sm"

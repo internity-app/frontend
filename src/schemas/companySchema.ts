@@ -9,7 +9,6 @@ export const schoolCompanySchema = z.object({
   phone: z.string().optional(),
   address: z.string().optional(),
   website: z.string().optional(),
-  description: z.string().optional(),
   student_quota: z.coerce.number().min(0, "Kuota siswa tidak boleh negatif"),
   sector: z.string().optional(),
   is_active: z.boolean(),
@@ -31,7 +30,6 @@ export const companyProfileSchema = z.object({
   phone: z.string().min(1, "Nomor telepon perusahaan wajib diisi"),
   address: z.string().min(1, "Alamat perusahaan wajib diisi"),
   website: z.string().optional(),
-  description: z.string().optional(),
 });
 
 export type CompanyProfileInput = z.infer<typeof companyProfileSchema>;

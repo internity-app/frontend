@@ -44,7 +44,6 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
 
   useEffect(() => {
     setHeaderTitle("Edit Staf Sekolah");
-    return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
   // TanStack Queries for Detail & Dropdowns
@@ -105,13 +104,8 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
         })
         .filter((id: number) => id > 0);
 
-      const supervisor = userData.school_supervisor as Record<string, unknown> | null | undefined;
-      const homeroomClass = supervisor?.homeroom_class as { id?: number; name?: string } | undefined;
-      const profile = userData.profile;
-
-      const nip = (supervisor?.employee_number as string) || (profile?.nip as string) || userData.employee_number || "";
-      const classId = profile?.class_id || homeroomClass?.id || "";
-      const majorId = profile?.major_id || "";
+      const classId = userData.profile?.class_id || "";
+      const majorId = userData.profile?.major_id || "";
 
       reset({
         username: userData.username || "",
@@ -120,7 +114,7 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
         phone_number: userData.phone_number || "",
         password: "",
         password_confirmation: "",
-        nip: String(nip),
+        nip: String(userData.profile?.nip || ""),
         selected_class_id: classId ? String(classId) : "",
         selected_major_id: majorId ? String(majorId) : "",
         role_ids: matchedRoleIds,

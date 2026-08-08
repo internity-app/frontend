@@ -1,12 +1,14 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { AxiosError } from "axios";
 import { userService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
+import { ApiErrorResponse } from "@/types";
 
 export function useCreateSchoolUserMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, Record<string, unknown>>({
     mutationFn: async (payload: Record<string, unknown>) => {
       const res = await userService.createUser(payload);
       return res.data;
@@ -22,7 +24,7 @@ export function useCreateSchoolUserMutation() {
 export function useUpdateSchoolUserMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, { id: number | string; payload: Record<string, unknown> }>({
     mutationFn: async ({ id, payload }: { id: number | string; payload: Record<string, unknown> }) => {
       const res = await userService.updateUser(id, payload);
       return res.data;
@@ -39,7 +41,7 @@ export function useUpdateSchoolUserMutation() {
 export function useDeleteSchoolUserMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id: number | string) => {
       const res = await userService.deleteUser(id);
       return res.data;

@@ -55,7 +55,6 @@ export default function SchoolUsersPage() {
   // Sync title
   useEffect(() => {
     setHeaderTitle("Manajemen Sekolah");
-    return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
   const queryParams = useMemo(() => {

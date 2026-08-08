@@ -16,9 +16,7 @@ export default function SchoolUserDetailModal({ user, onClose }: SchoolUserDetai
   if (!user) return null;
 
   const roles = user.roles || [];
-  const supervisor = user.school_supervisor as Record<string, unknown> | null | undefined;
-  const profile = user.profile;
-  const nip = (supervisor?.employee_number as string) || (profile?.nip as string) || user.employee_number || "";
+  const nip = (user.profile?.nip as string) || "";
 
   return (
     <Modal

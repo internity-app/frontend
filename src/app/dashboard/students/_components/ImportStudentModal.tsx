@@ -111,9 +111,9 @@ export default function ImportStudentModal({
     try {
       setIsUploading(true);
       const res = await importStudentsMutation.mutateAsync(selectedFile);
-      const batchData = res?.data || res;
-      if (batchData && (batchData as ImportBatchItem).id) {
-        setActiveBatch(batchData as ImportBatchItem);
+      const actualBatch = res?.data;
+      if (actualBatch && actualBatch.id) {
+        setActiveBatch(actualBatch);
         setIsPolling(true);
       } else {
         onSuccess?.();

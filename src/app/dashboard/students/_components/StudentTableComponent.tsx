@@ -73,11 +73,11 @@ export default function StudentTableComponent({
             </TableRow>
           ) : (
             students.map((student, idx) => {
-              const studentName = student.full_name || student.user?.full_name || "Siswa #" + student.id;
-              const studentEmail = student.email || student.user?.email || "-";
-              const className = student.class?.name || (student.class_id ? `Kelas #${student.class_id}` : "-");
-              const majorName = student.class?.major?.name || student.class?.major?.code || student.major?.name || student.major?.code || "";
-              const guardianName = student.guardian?.full_name || student.guardian?.user?.full_name || "-";
+              const studentName = student.full_name || "-";
+              const studentEmail = student.email || "-";
+              const className = student.class?.name || "-";
+              const majorName = student.class?.major?.name || "-";
+              const guardianName = student.guardian?.full_name || "-";
 
               return (
                 <TableRow key={student.id}>

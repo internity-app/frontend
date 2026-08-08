@@ -2,12 +2,13 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { studentService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
-import { CreateStudentPayload, UpdateStudentPayload } from "@/types";
+import { CreateStudentPayload, UpdateStudentPayload, ApiErrorResponse, ImportBatchItem } from "@/types";
+import { AxiosError } from "axios";
 
 export function useCreateStudentMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, CreateStudentPayload>({
     mutationFn: async (payload: CreateStudentPayload) => {
       const res = await studentService.createStudent(payload);
       return res.data;
@@ -23,7 +24,7 @@ export function useCreateStudentMutation() {
 export function useUpdateStudentMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, { id: number | string; payload: UpdateStudentPayload }>({
     mutationFn: async ({ id, payload }: { id: number | string; payload: UpdateStudentPayload }) => {
       const res = await studentService.updateStudent(id, payload);
       return res.data;
@@ -40,7 +41,7 @@ export function useUpdateStudentMutation() {
 export function useDeleteStudentMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id: number | string) => {
       const res = await studentService.deleteStudent(id);
       return res.data;
@@ -56,7 +57,7 @@ export function useDeleteStudentMutation() {
 export function useImportStudentsMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<{ data: ImportBatchItem }, AxiosError<ApiErrorResponse>, File>({
     mutationFn: async (file: File) => {
       const res = await studentService.importStudents(file);
       return res.data;

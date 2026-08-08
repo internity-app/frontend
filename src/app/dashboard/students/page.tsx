@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { Users, Plus, Upload } from "lucide-react";
+import { queryKeys } from "@/constants/queryKeys";
 
 import PageHeader from "@/components/ui/PageHeader";
 import SearchInput from "@/components/ui/SearchInput";
@@ -31,7 +32,6 @@ export default function StudentManagementPage() {
 
   useEffect(() => {
     setHeaderTitle("Manajemen Siswa PKL");
-    return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
   // Filters
@@ -240,8 +240,8 @@ export default function StudentManagementPage() {
           isOpen={importModal.isOpen}
           onClose={importModal.closeModal}
           onSuccess={() => {
-            queryClient.invalidateQueries({ queryKey: ["students"] });
-            queryClient.invalidateQueries({ queryKey: ["classes"] });
+            queryClient.invalidateQueries({ queryKey: queryKeys.students() });
+            queryClient.invalidateQueries({ queryKey: queryKeys.classes() });
             importModal.closeModal();
           }}
         />

@@ -2,8 +2,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { followUpService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
-
 export function useCreateFollowUpMutation() {
   const queryClient = useQueryClient();
 
@@ -12,12 +10,9 @@ export function useCreateFollowUpMutation() {
       const res = await followUpService.createSchoolFollowUp(payload);
       return res.data;
     },
-    onSuccess: () => {
+    onSuccess: async () => {
       toast.success("Catatan pembinaan berhasil ditambahkan");
-      queryClient.invalidateQueries({ queryKey: ["follow-ups"] });
-    },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
+      await queryClient.invalidateQueries({ queryKey: ["follow-ups"] });
     },
   });
 }
@@ -30,13 +25,10 @@ export function useUpdateFollowUpMutation() {
       const res = await followUpService.updateSchoolFollowUp(id, payload);
       return res.data;
     },
-    onSuccess: (_, variables) => {
+    onSuccess: async (_, variables) => {
       toast.success("Catatan pembinaan berhasil diperbarui");
-      queryClient.invalidateQueries({ queryKey: ["follow-ups"] });
-      queryClient.invalidateQueries({ queryKey: queryKeys.followUpDetail(variables.id) });
-    },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
+      await queryClient.invalidateQueries({ queryKey: ["follow-ups"] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.followUpDetail(variables.id) });
     },
   });
 }
@@ -49,12 +41,9 @@ export function useDeleteFollowUpMutation() {
       const res = await followUpService.deleteSchoolFollowUp(id);
       return res.data;
     },
-    onSuccess: () => {
+    onSuccess: async () => {
       toast.success("Catatan pembinaan berhasil dihapus");
-      queryClient.invalidateQueries({ queryKey: ["follow-ups"] });
-    },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
+      await queryClient.invalidateQueries({ queryKey: ["follow-ups"] });
     },
   });
 }

@@ -55,12 +55,11 @@ export default function MapCompanyCategoryPage() {
   const selectedCompanyId = watch("company_id");
   const selectedCategoryIds = watch("category_ids") || [];
 
-  const fetchCompanyOptions = useCallback(async (searchQuery: string): Promise<AsyncSelectOption[]> => {
+  const fetchCompanyOptions = useCallback(async ({ search: searchQuery, per_page = 10 }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
     try {
-      const res = await companyService.getSchoolCompanies({ per_page: 10, search: searchQuery });
-      const compResObj = res.data as Record<string, unknown>;
-      const companies = Array.isArray(compResObj?.data) ? compResObj.data : (Array.isArray(res.data) ? res.data : []);
-      const companyList = (companies as Company[]) || [];
+      const res = await companyService.getSchoolCompanies({ per_page, search: searchQuery });
+      const resData = res.data as { data?: Company[] } | Company[];
+      const companyList: Company[] = Array.isArray(resData) ? resData : (resData?.data || []);
 
       setAllCompanies((prev) => {
         const merged = [...prev];
@@ -163,13 +162,15 @@ export default function MapCompanyCategoryPage() {
                   Kategori Keahlian Sektor Terhubung ({selectedCategoryIds.length} terpilih)
                 </label>
                 {selectedCategoryIds.length > 0 && (
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => setValue("category_ids", [])}
-                    className="text-xs font-semibold text-danger hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-danger hover:underline cursor-pointer h-auto px-2 py-1"
                   >
                     Reset Pilihan
-                  </button>
+                  </Button>
                 )}
               </div>
 

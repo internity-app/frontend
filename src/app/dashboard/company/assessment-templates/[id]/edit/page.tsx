@@ -85,9 +85,9 @@ export default function EditCompanyAssessmentTemplatePage() {
     }
   }, [templateDetail, setValue]);
 
-  const fetchCompanyOptions = useCallback(async (query: string): Promise<AsyncSelectOption[]> => {
+  const fetchCompanyOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
     try {
-      const res = await companyService.getCompanies({ per_page: 10, search: query });
+      const res = await companyService.getCompanies({ per_page, search: query });
       const list = res.data?.data || [];
       return list.map((c: Company) => ({
         value: String(c.id),

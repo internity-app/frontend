@@ -14,8 +14,8 @@ export function useCreateStudentMutation() {
     },
     onSuccess: () => {
       toast.success("Data siswa berhasil ditambahkan.");
-      queryClient.invalidateQueries({ queryKey: ["students"] });
-      queryClient.invalidateQueries({ queryKey: ["classes"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.students() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.classes() });
     },
   });
 }
@@ -30,8 +30,8 @@ export function useUpdateStudentMutation() {
     },
     onSuccess: (_, variables) => {
       toast.success("Data siswa berhasil diperbarui.");
-      queryClient.invalidateQueries({ queryKey: ["students"] });
-      queryClient.invalidateQueries({ queryKey: ["classes"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.students() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.classes() });
       queryClient.invalidateQueries({ queryKey: queryKeys.studentDetail(variables.id) });
     },
   });
@@ -47,8 +47,8 @@ export function useDeleteStudentMutation() {
     },
     onSuccess: () => {
       toast.success("Data siswa berhasil dihapus.");
-      queryClient.invalidateQueries({ queryKey: ["students"] });
-      queryClient.invalidateQueries({ queryKey: ["classes"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.students() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.classes() });
     },
   });
 }
@@ -62,9 +62,7 @@ export function useImportStudentsMutation() {
       return res.data;
     },
     onSuccess: () => {
-      toast.success("Impor data siswa berhasil diproses.");
-      queryClient.invalidateQueries({ queryKey: ["students"] });
-      queryClient.invalidateQueries({ queryKey: ["classes"] });
+      // toast hanya sukses/gagal setelah polling job selesai di ImportStudentModal.tsx
     },
   });
 }

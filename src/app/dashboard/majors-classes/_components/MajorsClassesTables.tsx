@@ -38,7 +38,7 @@ export function MajorsTable({
         <TableRow>
           <TableHead>NAMA JURUSAN / PROGRAM KEAHLIAN</TableHead>
           <TableHead>SINGKATAN / KODE</TableHead>
-          <TableHead>JUMLAH KELAS</TableHead>
+          <TableHead>KEPALA JURUSAN</TableHead>
           <TableHead className="text-right">AKSI</TableHead>
         </TableRow>
       </TableHeader>
@@ -59,8 +59,8 @@ export function MajorsTable({
           majors.map((major: Major) => {
             const codeStr = major.code || major.name.substring(0, 4).toUpperCase();
             
-            // Hitung jumlah kelas secara presisi dari allClassesList
-            const classesCount = allClassesList.filter(c => Number(c.major_id || c.major?.id) === Number(major.id)).length;
+            // Kepala jurusan dari relasi
+            const headName = (major.head_of_major as { full_name?: string })?.full_name || "-";
             const isSelected = selectedMajorId === major.id;
 
             return (
@@ -88,8 +88,8 @@ export function MajorsTable({
                   </Badge>
                 </TableCell>
 
-                <TableCell className="text-xs text-navy font-semibold font-mono">
-                  {classesCount} Kelas
+                <TableCell className="text-xs text-text-muted font-medium">
+                  {headName}
                 </TableCell>
 
                 <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>

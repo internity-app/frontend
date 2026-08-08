@@ -62,4 +62,25 @@ export interface SchoolSupervisor {
   employee_number?: string;
   position?: string;
   created_at?: string;
+  roles?: string[];
+  full_name?: string;
+}
+
+export interface CreateAcademicYearPayload {
+  name: string;
+  is_active: boolean;
+}
+
+export interface UpdateAcademicYearPayload {
+  name: string;
+  is_active: boolean;
+}
+
+export interface InternshipPeriodPayload {
+  academic_year_id: number;
+  name: string;
+  start_date: string;
+  end_date: string;
+  is_active: boolean;
+  description?: string;
 }

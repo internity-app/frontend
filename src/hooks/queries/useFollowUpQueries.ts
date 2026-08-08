@@ -1,16 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
+import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { followUpService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
+import { FollowUp } from "@/types";
 
 export function useFollowUpsQuery(params?: Record<string, unknown>, enabled = true) {
-  return useQuery({
-    queryKey: queryKeys.followUps(params),
-    queryFn: async () => {
-      const res = await followUpService.getSchoolFollowUps(params);
-      return res.data;
-    },
-    enabled,
-  });
+  return usePaginatedQuery<FollowUp>(
+    queryKeys.followUps(params),
+    () => followUpService.getSchoolFollowUps(params),
+    { enabled, placeholderData: (previousData) => previousData }
+  );
 }
 
 export function useFollowUpDetailQuery(id: number | string | null, enabled = true) {

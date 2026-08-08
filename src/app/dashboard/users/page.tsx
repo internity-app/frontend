@@ -96,8 +96,8 @@ export default function UsersPage() {
       onConfirm: async () => {
         try {
           await deleteUserMutation.mutateAsync(targetUser.id);
-        } catch (err: unknown) {
-          console.error("Gagal menghapus pengguna:", err);
+        } catch {
+          // Handled by TanStack Query & Axios Interceptor
         }
       },
     });

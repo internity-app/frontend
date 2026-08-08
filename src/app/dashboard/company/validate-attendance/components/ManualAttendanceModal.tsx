@@ -26,7 +26,7 @@ export default function ManualAttendanceModal({
 
   if (!isOpen) return null;
 
-  const fetchStudentOptions = async (search: string): Promise<AsyncSelectOption[]> => {
+  const fetchStudentOptions = async ({ search, per_page = 20 }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
     try {
       const res = await placementService.getPlacements({
         status: "Active",

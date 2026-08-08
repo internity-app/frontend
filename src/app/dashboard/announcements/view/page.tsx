@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
+import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { Megaphone, Calendar, FileText, Eye } from "lucide-react";
@@ -19,6 +20,8 @@ import { getStorageUrl } from "@/lib/utils";
 
 export default function ViewAnnouncementsPage() {
   const { setHeaderTitle } = useLayout();
+  const { hasPermission } = useAuth();
+  const canRead = hasPermission("announcements:read");
 
   // Search & Filters State using custom usePagination hook
   const { currentPage: page, perPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
@@ -63,7 +66,7 @@ export default function ViewAnnouncementsPage() {
   }, [announcementsQueryResult, setPaginationMeta]);
 
   return (
-    <PermissionGate canAccess={true}>
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200 w-full">
         <PageHeader
           title="Daftar Informasi & Lowongan PKL"

@@ -43,8 +43,8 @@ export default function CreateCompanyAssessmentPage() {
 
 
   // Fetch Placements Options
-  const fetchPlacementOptions = useCallback(async (query: string) => {
-    const res = await placementService.getPlacements({ status: "Active", search: query, per_page: 10 });
+  const fetchPlacementOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
+    const res = await placementService.getPlacements({ status: "Active", search: query, per_page });
     const list = res.data?.data || [];
     return list.map((p: InternshipPlacement) => ({
       value: String(p.id),
@@ -54,8 +54,8 @@ export default function CreateCompanyAssessmentPage() {
   }, []);
 
   // Fetch Template Options
-  const fetchTemplateOptions = useCallback(async (query: string) => {
-    const res = await assessmentService.getCompanyTemplates({ search: query, per_page: 10 });
+  const fetchTemplateOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
+    const res = await assessmentService.getCompanyTemplates({ search: query, per_page });
     const list = res.data?.data || [];
     return list.map((t: AssessmentTemplate) => ({
       value: String(t.id),

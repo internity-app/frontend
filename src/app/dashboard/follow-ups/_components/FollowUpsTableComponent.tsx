@@ -47,20 +47,19 @@ export function FollowUpsTableComponent({
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={4} className="text-center py-8 text-zinc-400 text-xs">
+            <TableCell colSpan={4} className="text-center py-8 text-text-muted text-xs">
               Memuat daftar catatan pembinaan...
             </TableCell>
           </TableRow>
         ) : followUps.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={4} className="text-center py-8 text-zinc-400 text-xs">
+            <TableCell colSpan={4} className="text-center py-8 text-text-muted text-xs">
               Belum ada catatan pembinaan atau tindak lanjut yang dicatat.
             </TableCell>
           </TableRow>
         ) : (
           followUps.map((item) => {
             const studentName = item.student_name || item.student?.full_name || item.internship_placement?.student?.full_name || "Siswa PKL";
-            const studentNis = item.student?.student_number || item.internship_placement?.student?.student_number || "-";
             const notesText = item.content || item.notes || "-";
             const categoryText = categoryLabels[item.category || ""] || item.category || "Pembinaan";
             const statusVal = String(item.status || "Pending");
@@ -68,24 +67,21 @@ export function FollowUpsTableComponent({
 
             return (
               <TableRow key={item.id}>
-                <TableCell className="font-bold text-zinc-900">
+                <TableCell className="font-bold text-navy">
                   <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-full bg-blue-50 text-blue-600 shrink-0">
+                    <div className="p-1.5 rounded-full bg-bg text-teal shrink-0">
                       <User size={16} />
                     </div>
                     <div>
                       <span>{studentName}</span>
-                      <span className="block text-xs font-mono font-normal text-zinc-500">
-                        NIS: {studentNis}
-                      </span>
                     </div>
                   </div>
                 </TableCell>
-                <TableCell className="text-xs text-zinc-700 max-w-xs">
-                  <span className="inline-block font-semibold text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded text-[11px] mb-1">
+                <TableCell className="text-xs text-navy max-w-xs">
+                  <span className="inline-block font-semibold text-navy bg-bg px-2 py-0.5 rounded text-[11px] mb-1">
                     {categoryText}
                   </span>
-                  <p className="truncate text-zinc-600 font-normal">{notesText}</p>
+                  <p className="truncate text-text-muted font-normal">{notesText}</p>
                 </TableCell>
                 <TableCell className="text-xs">
                   {isResolved ? (
@@ -107,30 +103,30 @@ export function FollowUpsTableComponent({
                       title="Lihat Detail"
                       className="cursor-pointer"
                     >
-                      <Eye size={16} className="text-zinc-600" />
+                      <Eye size={14} className="text-blue" />
                     </Button>
 
                     <PermissionGate canAccess={canUpdate}>
                       <Button
-                        variant="ghost"
+                        variant="outline"
                         size="icon-sm"
                         onClick={() => onEdit(item)}
                         title="Edit Catatan"
-                        className="text-blue-600 cursor-pointer"
+                        className="cursor-pointer"
                       >
-                        <Edit3 size={16} />
+                        <Edit3 size={13} className="text-amber" />
                       </Button>
                     </PermissionGate>
 
                     <PermissionGate canAccess={canDelete}>
                       <Button
-                        variant="ghost"
+                        variant="danger"
                         size="icon-sm"
                         onClick={() => onDelete(item.id, studentName)}
                         title="Hapus Catatan"
-                        className="text-red-600 hover:bg-red-50 cursor-pointer"
+                        className="cursor-pointer"
                       >
-                        <Trash2 size={16} />
+                        <Trash2 size={13} />
                       </Button>
                     </PermissionGate>
                   </div>

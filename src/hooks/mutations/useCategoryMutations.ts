@@ -14,7 +14,7 @@ export function useCreateCategoryMutation() {
     },
     onSuccess: () => {
       toast.success("Kategori berhasil ditambahkan");
-      queryClient.invalidateQueries({ queryKey: ["categories"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.categories() });
     },
   });
 }
@@ -29,7 +29,7 @@ export function useUpdateCategoryMutation() {
     },
     onSuccess: (_, variables) => {
       toast.success("Kategori berhasil diperbarui");
-      queryClient.invalidateQueries({ queryKey: ["categories"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.categories() });
       queryClient.invalidateQueries({ queryKey: queryKeys.categoryDetail(variables.id) });
     },
   });
@@ -45,7 +45,7 @@ export function useDeleteCategoryMutation() {
     },
     onSuccess: () => {
       toast.success("Kategori berhasil dihapus");
-      queryClient.invalidateQueries({ queryKey: ["categories"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.categories() });
     },
   });
 }
@@ -60,8 +60,8 @@ export function useMapMajorCategoriesMutation() {
     },
     onSuccess: () => {
       toast.success("Pemetaan kategori jurusan berhasil disimpan");
-      queryClient.invalidateQueries({ queryKey: ["categories"] });
-      queryClient.invalidateQueries({ queryKey: ["majors"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.categories() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.majors() });
     },
   });
 }
@@ -76,8 +76,8 @@ export function useMapCompanyCategoriesMutation() {
     },
     onSuccess: () => {
       toast.success("Pemetaan kategori industri berhasil disimpan");
-      queryClient.invalidateQueries({ queryKey: ["categories"] });
-      queryClient.invalidateQueries({ queryKey: ["companies"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.categories() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.companies() });
     },
   });
 }

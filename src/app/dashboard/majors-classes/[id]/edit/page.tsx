@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { useRouter, useParams } from "next/navigation";
+import { useState, useEffect, useCallback, use } from "react";
+import { useRouter } from "next/navigation";
 import { BookOpen, Save, PlusCircle, CheckCircle2, RefreshCw } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -20,23 +20,18 @@ import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
 import { academicService, userService } from "@/services";
 import { toast } from "@/lib/toast";
-import { Role, User } from "@/types";
+import { Role, User, SchoolSupervisor, AssignRolePayload } from "@/types";
 import { useMajorDetailQuery } from "@/hooks/queries/useMajorClassQueries";
 import { useUpdateMajorMutation } from "@/hooks/mutations/useMajorClassMutations";
+import { useAssignRoleMutation } from "@/hooks/mutations/useUserMutations";
 
-interface Supervisor {
-  id: number;
-  user_id: number;
-  full_name?: string;
-  employee_number?: string;
-  roles?: string[];
-  user?: User;
-}
 
-export default function EditMajorPage() {
+
+export default function EditMajorPage({ params }: { params: Promise<{ id: string }> }) {
+  const resolvedParams = use(params);
+  const majorId = Number(resolvedParams.id || 0);
+
   const router = useRouter();
-  const params = useParams();
-  const majorId = Number(params.id);
   const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
 
@@ -49,21 +44,21 @@ export default function EditMajorPage() {
 
   const { data: majorData, isLoading: isMajorLoading } = useMajorDetailQuery(majorId);
   const updateMajorMutation = useUpdateMajorMutation();
+  const assignRoleMutation = useAssignRoleMutation();
 
-  const [headOfMajorId, setHeadOfMajorId] = useState("");
   const [headOfMajorLabel, setHeadOfMajorLabel] = useState("");
 
   // Quick Assign Role Modal state
   const [isAssignRoleModalOpen, setIsAssignRoleModalOpen] = useState(false);
   const [selectedUserToAssign, setSelectedUserToAssign] = useState("");
-  const [isAssigningRole, setIsAssigningRole] = useState(false);
   const [rolesList, setRolesList] = useState<Role[]>([]);
-  const [supervisors, setSupervisors] = useState<Supervisor[]>([]);
+  const [supervisors, setSupervisors] = useState<SchoolSupervisor[]>([]);
 
   const {
     register,
     handleSubmit,
     setValue,
+    watch,
     formState: { errors },
   } = useForm<MajorFormInput>({
     resolver: zodResolver(majorFormSchema),
@@ -82,7 +77,7 @@ export default function EditMajorPage() {
         userService.getUsers(),
       ]);
       const usersData = (usersRes.data?.data || []) as User[];
-      const mapped: Supervisor[] = (supervisorsRes.data?.data || []).map((s: Supervisor) => {
+      const mapped: SchoolSupervisor[] = (supervisorsRes.data?.data || []).map((s: SchoolSupervisor) => {
         const u = usersData.find((user) => user.id === s.user_id);
         const rolesListMapped = (u?.roles || []).map((r: string | Role) => (typeof r === "string" ? r : r.name));
         return { ...s, roles: rolesListMapped };
@@ -111,7 +106,6 @@ export default function EditMajorPage() {
       setValue("description", majorData.description ?? "");
       const headId = majorData.head_of_major_id;
       const headIdStr = headId ? String(headId) : "";
-      setHeadOfMajorId(headIdStr);
       setValue("head_of_major_id", headIdStr);
 
       setHeadOfMajorLabel(majorData.head_of_major?.full_name || "");
@@ -119,7 +113,7 @@ export default function EditMajorPage() {
   }, [majorData, setValue]);
 
   const fetchKaprogOptions = useCallback(
-    async (query: string) => {
+    async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
       try {
         const rList = rolesList.length > 0 ? rolesList : (((await userService.getRoles()).data?.data || []) as Role[]);
         const targetRole = rList.find(
@@ -128,12 +122,12 @@ export default function EditMajorPage() {
         if (!targetRole?.id) return [];
 
         const [usersRes, supervisorsRes] = await Promise.all([
-          userService.getUsers({ role_id: targetRole.id, search: query, per_page: 20 }),
+          userService.getUsers({ role_id: targetRole.id, search: query, per_page }),
           academicService.getSupervisors(),
         ]);
 
         const usersList = (usersRes.data?.data || usersRes.data || []) as User[];
-        const supervisorsList = (supervisorsRes.data?.data || supervisorsRes.data || []) as Record<string, unknown>[];
+        const supervisorsList = (supervisorsRes.data?.data || supervisorsRes.data || []) as unknown as Record<string, unknown>[];
 
         return usersList
           .map((u: User) => {
@@ -161,7 +155,7 @@ export default function EditMajorPage() {
           code: data.code.trim().toUpperCase(),
           name: data.name.trim(),
           description: data.description ? data.description.trim() : "",
-          head_of_major_id: headOfMajorId ? parseInt(headOfMajorId) : null,
+          head_of_major_id: data.head_of_major_id ? parseInt(data.head_of_major_id) : null,
         },
       });
 
@@ -186,10 +180,9 @@ export default function EditMajorPage() {
       return;
     }
 
-    setIsAssigningRole(true);
     try {
       const userRes = await userService.getUserById(targetSupervisor.user_id);
-      const userData = (userRes.data?.data || userRes.data) as User;
+      const userData = userRes.data;
 
       const currentRoleNames: string[] = (userData.roles || [])
         .map((r: string | Role) => {
@@ -205,7 +198,7 @@ export default function EditMajorPage() {
         roleIds.push(kaprogRole.id);
       }
 
-      const payload: Record<string, unknown> = {
+      const payload: AssignRolePayload = {
         role_ids: roleIds,
       };
 
@@ -213,24 +206,23 @@ export default function EditMajorPage() {
         payload.nip = targetSupervisor.employee_number;
       }
 
-      await userService.updateUser(targetSupervisor.user_id, payload);
-      toast.success("Role Kaprog berhasil ditambahkan kepada pengguna.");
+      await assignRoleMutation.mutateAsync({
+        id: targetSupervisor.user_id,
+        payload,
+      });
 
       await fetchSupervisors();
 
-      setHeadOfMajorId(String(targetSupervisor.id));
       setValue("head_of_major_id", String(targetSupervisor.id));
       setHeadOfMajorLabel((targetSupervisor.full_name as string) || "Guru");
       setIsAssignRoleModalOpen(false);
       setSelectedUserToAssign("");
     } catch {
       // Handled by TanStack Query & Axios Interceptor
-    } finally {
-      setIsAssigningRole(false);
     }
   };
 
-  const ineligibleSupervisors = supervisors.filter((s: Supervisor) => {
+  const ineligibleSupervisors = supervisors.filter((s: SchoolSupervisor) => {
     const roles = s.roles || [];
     return !roles.includes("Kaprog") && !roles.includes("Kaprog/Kaprodi");
   });
@@ -287,10 +279,9 @@ export default function EditMajorPage() {
 
               <AsyncSelect
                 placeholder="Ketik nama Kaprog..."
-                value={headOfMajorId}
+                value={watch("head_of_major_id") || ""}
                 initialLabel={headOfMajorLabel}
                 onChange={(val, opt) => {
-                  setHeadOfMajorId(val);
                   setValue("head_of_major_id", val);
                   setHeadOfMajorLabel(opt?.label || "");
                 }}
@@ -326,7 +317,7 @@ export default function EditMajorPage() {
         onClose={() => setIsAssignRoleModalOpen(false)}
         title="Tugaskan Role Kaprog ke Staf Pembimbing"
         size="md"
-        isSubmitting={isAssigningRole}
+        isSubmitting={assignRoleMutation.isPending}
       >
         <div className="space-y-4">
           <p className="text-xs text-text-muted">
@@ -339,7 +330,7 @@ export default function EditMajorPage() {
             onChange={(e) => setSelectedUserToAssign(e.target.value)}
             options={[
               { value: "", label: "-- Pilih Staf Pembimbing --" },
-              ...ineligibleSupervisors.map((s: Supervisor) => ({
+              ...ineligibleSupervisors.map((s: SchoolSupervisor) => ({
                 value: String(s.id),
                 label: `${s.full_name || s.user?.full_name || "Guru"} ${s.employee_number ? `(${s.employee_number})` : ""}`,
               })),
@@ -351,7 +342,7 @@ export default function EditMajorPage() {
           )}
 
           <div className="flex items-center justify-end pt-4 border-t border-border gap-2">
-            <Button type="button" variant="ghost" size="sm" onClick={() => setIsAssignRoleModalOpen(false)} disabled={isAssigningRole}>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setIsAssignRoleModalOpen(false)} disabled={assignRoleMutation.isPending}>
               Batal
             </Button>
             <Button
@@ -359,11 +350,11 @@ export default function EditMajorPage() {
               variant="solid"
               size="sm"
               onClick={handleAssignRole}
-              disabled={isAssigningRole || !selectedUserToAssign}
+              disabled={assignRoleMutation.isPending || !selectedUserToAssign}
               className="flex items-center gap-1.5 cursor-pointer"
             >
               <CheckCircle2 size={14} />
-              {isAssigningRole ? "Menugaskan..." : "Tugaskan Role"}
+              {assignRoleMutation.isPending ? "Menugaskan..." : "Tugaskan Role"}
             </Button>
           </div>
         </div>

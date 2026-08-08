@@ -15,7 +15,7 @@ interface AsyncSelectProps {
   placeholder?: string;
   value: string | number;
   onChange: (value: string, selectedOption?: AsyncSelectOption) => void;
-  fetchOptions: (search: string) => Promise<AsyncSelectOption[]>;
+  fetchOptions: (params: { search: string; per_page?: number }) => Promise<AsyncSelectOption[]>;
   disabled?: boolean;
   error?: string;
   initialLabel?: string;
@@ -84,7 +84,7 @@ export default function AsyncSelect({
     const timer = setTimeout(async () => {
       try {
         setIsLoading(true);
-        const res = await fetchOptions(searchQuery.trim());
+        const res = await fetchOptions({ search: searchQuery.trim(), per_page: 20 });
         if (isMounted) {
           setOptions(res || []);
         }

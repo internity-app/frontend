@@ -82,15 +82,13 @@ export default function EditFollowUpPage() {
         },
       });
       router.push("/dashboard/follow-ups");
-    } catch (err: unknown) {
-      console.error("Gagal memperbarui catatan pembinaan:", err);
-    }
+    } finally {}
   };
 
   if (isDetailLoading || authLoading) {
     return (
-      <div className="flex h-[50vh] flex-col items-center justify-center text-zinc-500 gap-2">
-        <Loader2 size={24} className="animate-spin text-zinc-400" />
+      <div className="flex h-[50vh] flex-col items-center justify-center text-text-muted gap-2">
+        <Loader2 size={24} className="animate-spin text-text-muted" />
         <span className="text-xs font-medium">Memuat data catatan pembinaan...</span>
       </div>
     );
@@ -107,25 +105,26 @@ export default function EditFollowUpPage() {
         />
 
         <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          <div className="bg-white border border-zinc-200 rounded-xl p-6 shadow-xs space-y-5">
-            <h2 className="text-sm font-bold text-zinc-900 uppercase tracking-wider border-b border-zinc-100 pb-3">
+          <div className="bg-white border border-border rounded-xl p-6 shadow-xs space-y-5">
+            <h2 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
               Informasi Penempatan & Pembinaan
             </h2>
 
             {studentInfo && (
-              <div className="p-3 bg-zinc-50 border border-zinc-200 rounded-lg text-xs font-semibold text-zinc-700">
+              <div className="p-3 bg-bg border border-border rounded-lg text-xs font-semibold text-navy">
                 Data Penempatan: {studentInfo}
               </div>
             )}
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-zinc-700">
-                  Kategori Pembinaan <span className="text-red-500">*</span>
+                <label className="block text-sm font-semibold text-navy">
+                  Kategori Pembinaan <span className="text-danger">*</span>
                 </label>
                 <Select
                   value={category}
                   onChange={(e) => setValue("category", e.target.value as FollowUpInput["category"], { shouldValidate: true })}
+                  error={errors.category?.message}
                   options={[
                     { value: "Coaching", label: "Pembinaan / Konseling" },
                     { value: "Recommendation", label: "Rekomendasi Solusi" },
@@ -133,42 +132,35 @@ export default function EditFollowUpPage() {
                     { value: "Note", label: "Catatan Biasa" },
                   ]}
                 />
-                {errors.category && (
-                  <p className="text-xs text-red-500 font-medium mt-1">{errors.category.message}</p>
-                )}
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-zinc-700">
-                  Status Pembinaan <span className="text-red-500">*</span>
+                <label className="block text-sm font-semibold text-navy">
+                  Status Pembinaan <span className="text-danger">*</span>
                 </label>
                 <Select
                   value={status}
                   onChange={(e) => setValue("status", e.target.value as FollowUpInput["status"], { shouldValidate: true })}
+                  error={errors.status?.message}
                   options={[
                     { value: "Pending", label: "Menunggu Follow-up" },
                     { value: "In_Progress", label: "Dalam Proses" },
                     { value: "Completed", label: "Selesai / Tuntas" },
                   ]}
                 />
-                {errors.status && (
-                  <p className="text-xs text-red-500 font-medium mt-1">{errors.status.message}</p>
-                )}
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-zinc-700">
-                Rincian Catatan / Evaluasi <span className="text-red-500">*</span>
+              <label className="block text-sm font-semibold text-navy">
+                Rincian Catatan / Evaluasi <span className="text-danger">*</span>
               </label>
               <Textarea
                 rows={5}
                 placeholder="Tuliskan detail temuan kasus, hasil konseling, atau catatan tindak lanjut..."
                 {...register("content")}
+                error={errors.content?.message}
               />
-              {errors.content && (
-                <p className="text-xs text-red-500 font-medium mt-1">{errors.content.message}</p>
-              )}
             </div>
           </div>
 

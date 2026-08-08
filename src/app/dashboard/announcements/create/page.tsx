@@ -27,7 +27,7 @@ export default function CreateAnnouncementPage() {
   const router = useRouter();
 
   const [attachmentFile, setAttachmentFile] = useState<File | null>(null);
-  const [targetType, setTargetType] = useState<"all_school" | "specific_majors">("all_school");
+
   const [selectedMajorIds, setSelectedMajorIds] = useState<number[]>([]);
 
   const canCreate = hasPermission("announcements:create");
@@ -54,6 +54,7 @@ export default function CreateAnnouncementPage() {
   });
 
   const contentType = watch("type");
+  const watchTargetType = watch("target_type");
 
   useEffect(() => {
     setHeaderTitle("Tambah Pengumuman Baru");
@@ -66,9 +67,9 @@ export default function CreateAnnouncementPage() {
       formData.append("title", data.title.trim());
       formData.append("content", data.content.trim());
       formData.append("type", data.type);
-      formData.append("target_type", targetType);
+      formData.append("target_type", data.target_type);
 
-      if (targetType === "specific_majors") {
+      if (data.target_type === "specific_majors") {
         selectedMajorIds.forEach((id) => {
           formData.append("major_ids[]", String(id));
         });
@@ -141,10 +142,9 @@ export default function CreateAnnouncementPage() {
                 { value: "all_school", label: "Semua Jurusan (Lintas Sekolah)" },
                 { value: "specific_majors", label: "Jurusan Spesifik" },
               ]}
-              value={targetType}
+              value={watchTargetType}
               onChange={(val) => {
                 const typeVal = val as "all_school" | "specific_majors";
-                setTargetType(typeVal);
                 setValue("target_type", typeVal);
                 if (typeVal === "all_school") {
                   setSelectedMajorIds([]);
@@ -153,7 +153,7 @@ export default function CreateAnnouncementPage() {
               label="Target Sasaran Penerima"
             />
 
-            {targetType === "specific_majors" && (
+            {watchTargetType === "specific_majors" && (
               <div className="space-y-2 pt-1">
                 <label className="text-xs font-bold uppercase tracking-wider text-navy block">
                   Pilih Jurusan Sasaran <span className="text-danger">*</span>

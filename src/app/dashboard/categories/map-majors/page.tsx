@@ -54,9 +54,9 @@ export default function MapMajorCategoryPage() {
   const selectedMajorId = watch("major_id");
   const selectedCategoryIds = watch("category_ids") || [];
 
-  const fetchMajorOptions = useCallback(async (searchQuery: string): Promise<AsyncSelectOption[]> => {
+  const fetchMajorOptions = useCallback(async ({ search: searchQuery, per_page = 10 }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
     try {
-      const res = await academicService.getMajors({ per_page: 10, search: searchQuery });
+      const res = await academicService.getMajors({ per_page, search: searchQuery });
       const data = res.data?.data || res.data || [];
       const majors = Array.isArray(data) ? data : [];
       return majors.map((m: Major) => ({
@@ -144,13 +144,15 @@ export default function MapMajorCategoryPage() {
                   Kategori Keahlian Sektor Terhubung ({selectedCategoryIds.length} terpilih)
                 </label>
                 {selectedCategoryIds.length > 0 && (
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => setValue("category_ids", [])}
-                    className="text-xs font-semibold text-danger hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-danger hover:underline cursor-pointer h-auto px-2 py-1"
                   >
                     Reset Pilihan
-                  </button>
+                  </Button>
                 )}
               </div>
 

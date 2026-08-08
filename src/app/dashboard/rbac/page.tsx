@@ -101,7 +101,7 @@ export default function RbacPage() {
                 variant="solid"
                 size="md"
                 onClick={() => router.push("/dashboard/rbac/create")}
-                className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-2xs"
+                className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
               >
                 <Plus size={14} />
                 Tambah Peran Baru
@@ -125,7 +125,7 @@ export default function RbacPage() {
             onEdit={(role) => router.push(`/dashboard/rbac/${role.id}`)}
             onDelete={handleDeleteRole}
           />
-          <div className="bg-white border border-border rounded-lg shadow-2xs">
+          <div className="bg-white border border-border rounded-lg shadow-sm">
             <TablePagination
               current_page={page}
               last_page={lastPage}

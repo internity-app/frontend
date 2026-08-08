@@ -48,8 +48,8 @@ export default function RekapNilaiPage() {
   }, [selectedMajorId, selectedClassId, debouncedSearch, setPage]);
 
   // Async option fetchers for Filter Bar
-  const fetchMajorOptions = useCallback(async (query: string) => {
-    const res = await academicService.getMajors({ search: query, per_page: 10 });
+  const fetchMajorOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
+    const res = await academicService.getMajors({ search: query, per_page });
     const list = res.data?.data || [];
     return list.map((m: Major) => ({
       value: String(m.id),
@@ -57,8 +57,8 @@ export default function RekapNilaiPage() {
     }));
   }, []);
 
-  const fetchClassOptions = useCallback(async (query: string) => {
-    const params: Record<string, unknown> = { search: query, per_page: 10 };
+  const fetchClassOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
+    const params: Record<string, unknown> = { search: query, per_page };
     if (selectedMajorId) params.major_id = selectedMajorId;
     const res = await academicService.getClasses(params);
     const list = res.data?.data || [];

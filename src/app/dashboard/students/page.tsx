@@ -22,6 +22,7 @@ import StudentTableComponent from "./_components/StudentTableComponent";
 import ImportStudentModal from "./_components/ImportStudentModal";
 import { useStudentsQuery } from "@/hooks/queries/useStudentQueries";
 import { useDeleteStudentMutation } from "@/hooks/mutations/useStudentMutations";
+import { useQueryClient } from "@tanstack/react-query";
 import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
 
 export default function StudentManagementPage() {
@@ -82,6 +83,7 @@ export default function StudentManagementPage() {
   const { data: majorsQueryResult } = useMajorsQuery({ per_page: 50 });
   const { data: classesQueryResult } = useClassesQuery({ per_page: 50 });
   const deleteStudentMutation = useDeleteStudentMutation();
+  const queryClient = useQueryClient();
 
   const students = studentsQueryResult?.data || [];
   const majorList: Major[] = majorsQueryResult?.data || [];
@@ -237,6 +239,11 @@ export default function StudentManagementPage() {
         <ImportStudentModal
           isOpen={importModal.isOpen}
           onClose={importModal.closeModal}
+          onSuccess={() => {
+            queryClient.invalidateQueries({ queryKey: ["students"] });
+            queryClient.invalidateQueries({ queryKey: ["classes"] });
+            importModal.closeModal();
+          }}
         />
       </div>
     </PermissionGate>

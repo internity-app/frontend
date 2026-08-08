@@ -12,9 +12,9 @@ export function useCreateMajorMutation() {
       const res = await academicService.createMajor(payload);
       return res.data;
     },
-    onSuccess: () => {
+    onSuccess: async () => {
       toast.success("Jurusan sekolah berhasil ditambahkan");
-      queryClient.invalidateQueries({ queryKey: ["majors"] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.majors() });
     },
   });
 }
@@ -27,10 +27,10 @@ export function useUpdateMajorMutation() {
       const res = await academicService.updateMajor(id, payload);
       return res.data;
     },
-    onSuccess: (_, variables) => {
+    onSuccess: async (_, variables) => {
       toast.success("Jurusan sekolah berhasil diperbarui");
-      queryClient.invalidateQueries({ queryKey: ["majors"] });
-      queryClient.invalidateQueries({ queryKey: queryKeys.majorDetail(variables.id) });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.majors() });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.majorDetail(variables.id) });
     },
   });
 }
@@ -43,9 +43,9 @@ export function useDeleteMajorMutation() {
       const res = await academicService.deleteMajor(id);
       return res.data;
     },
-    onSuccess: () => {
+    onSuccess: async () => {
       toast.success("Jurusan sekolah berhasil dihapus");
-      queryClient.invalidateQueries({ queryKey: ["majors"] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.majors() });
     },
   });
 }
@@ -58,9 +58,9 @@ export function useCreateClassMutation() {
       const res = await academicService.createClass(payload);
       return res.data;
     },
-    onSuccess: () => {
+    onSuccess: async () => {
       toast.success("Kelas sekolah berhasil ditambahkan");
-      queryClient.invalidateQueries({ queryKey: ["classes"] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.classes() });
     },
   });
 }
@@ -73,10 +73,10 @@ export function useUpdateClassMutation() {
       const res = await academicService.updateClass(id, payload);
       return res.data;
     },
-    onSuccess: (_, variables) => {
+    onSuccess: async (_, variables) => {
       toast.success("Kelas sekolah berhasil diperbarui");
-      queryClient.invalidateQueries({ queryKey: ["classes"] });
-      queryClient.invalidateQueries({ queryKey: queryKeys.classDetail(variables.id) });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.classes() });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.classDetail(variables.id) });
     },
   });
 }
@@ -89,9 +89,9 @@ export function useDeleteClassMutation() {
       const res = await academicService.deleteClass(id);
       return res.data;
     },
-    onSuccess: () => {
+    onSuccess: async () => {
       toast.success("Kelas sekolah berhasil dihapus");
-      queryClient.invalidateQueries({ queryKey: ["classes"] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.classes() });
     },
   });
 }

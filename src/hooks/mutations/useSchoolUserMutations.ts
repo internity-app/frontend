@@ -13,8 +13,8 @@ export function useCreateSchoolUserMutation() {
     },
     onSuccess: () => {
       toast.success("Staf sekolah berhasil ditambahkan.");
-      queryClient.invalidateQueries({ queryKey: ["school-users"] });
-      queryClient.invalidateQueries({ queryKey: ["users"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.schoolUsers() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.users() });
     },
   });
 }
@@ -29,9 +29,9 @@ export function useUpdateSchoolUserMutation() {
     },
     onSuccess: (_, variables) => {
       toast.success("Data staf sekolah berhasil diperbarui.");
-      queryClient.invalidateQueries({ queryKey: ["school-users"] });
-      queryClient.invalidateQueries({ queryKey: ["users"] });
-      queryClient.invalidateQueries({ queryKey: queryKeys.userDetail(Number(variables.id)) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.schoolUsers() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.users() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.schoolUserDetail(Number(variables.id)) });
     },
   });
 }
@@ -46,8 +46,8 @@ export function useDeleteSchoolUserMutation() {
     },
     onSuccess: () => {
       toast.success("Akun staf sekolah berhasil dinonaktifkan.");
-      queryClient.invalidateQueries({ queryKey: ["school-users"] });
-      queryClient.invalidateQueries({ queryKey: ["users"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.schoolUsers() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.users() });
     },
   });
 }

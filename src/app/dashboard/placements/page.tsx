@@ -89,8 +89,8 @@ export default function PlacementsPage() {
   }, [placementsQueryResult, setPaginationMeta]);
 
   // Async option fetchers for Filter Bar
-  const fetchPeriodOptions = useCallback(async (query: string) => {
-    const res = await academicService.getInternshipPeriods({ search: query, per_page: 10 });
+  const fetchPeriodOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
+    const res = await academicService.getInternshipPeriods({ search: query, per_page });
     const list = res.data?.data || [];
     return list.map((p: InternshipPeriod) => ({
       value: String(p.id),
@@ -98,8 +98,8 @@ export default function PlacementsPage() {
     }));
   }, []);
 
-  const fetchCompanyOptions = useCallback(async (query: string) => {
-    const res = await companyService.getSchoolCompanies({ search: query, per_page: 10 });
+  const fetchCompanyOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
+    const res = await companyService.getSchoolCompanies({ search: query, per_page });
     const list = res.data?.data || [];
     return list.map((c: Company) => ({
       value: String(c.id),
@@ -107,10 +107,10 @@ export default function PlacementsPage() {
     }));
   }, []);
 
-  const fetchSupervisorOptions = useCallback(async (query: string) => {
-    const res = await academicService.getSupervisors({ search: query, per_page: 10 });
+  const fetchSupervisorOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
+    const res = await academicService.getSupervisors({ search: query, per_page });
     const list = res.data?.data || [];
-    return list.map((s: Record<string, unknown>) => ({
+    return list.map((s: any) => ({
       value: String(s.id),
       label: (s.full_name as string) || ((s.user as Record<string, unknown>)?.full_name as string) || "Guru",
       sublabel: `NIP: ${(s.employee_number as string) || "-"}`,
@@ -132,8 +132,6 @@ export default function PlacementsPage() {
     if (!placementToDelete) return;
     try {
       await deletePlacementMutation.mutateAsync(placementToDelete);
-    } catch (err: unknown) {
-      console.error("Gagal menghapus penempatan:", err);
     } finally {
       closeAlert();
       setPlacementToDelete(null);

@@ -7,8 +7,7 @@ export function useMasterSignatureQuery() {
     queryKey: queryKeys.signature(),
     queryFn: async () => {
       const res = await systemService.getSignature();
-      const resData = res.data as unknown as { file_path?: string } | null;
-      return resData?.file_path || null;
+      return res.data?.file_path || null;
     },
   });
 }

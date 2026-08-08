@@ -103,8 +103,6 @@ export default function FollowUpsPage() {
         try {
           await deleteFollowUpMutation.mutateAsync(id);
           if (selectedFollowUp?.id === id) setSelectedFollowUp(null);
-        } catch (err: unknown) {
-          console.error("Gagal menghapus catatan pembinaan:", err);
         } finally {
           closeAlert();
           setFollowUpToDelete(null);
@@ -215,24 +213,24 @@ export default function FollowUpsPage() {
           title="Detail Catatan Pembinaan Siswa"
         >
           {selectedFollowUp && (
-            <div className="space-y-4 text-sm text-zinc-800">
-              <div className="border-b border-zinc-100 pb-3">
-                <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Nama Siswa / Pembimbing</span>
-                <h3 className="text-base font-bold text-zinc-950 mt-0.5">{selectedFollowUp.student?.full_name || "Siswa PKL"}</h3>
-                <span className="text-xs text-zinc-500 font-mono">
+            <div className="space-y-4 text-sm text-navy">
+              <div className="border-b border-border pb-3">
+                <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Nama Siswa / Pembimbing</span>
+                <h3 className="text-base font-bold text-navy mt-0.5">{selectedFollowUp.student?.full_name || "Siswa PKL"}</h3>
+                <span className="text-xs text-text-muted font-mono">
                   Oleh: {selectedFollowUp.supervisor?.full_name || "Guru Pembimbing"}
                 </span>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Kategori</span>
+                  <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Kategori</span>
                   <Badge variant="neutral" className="mt-1 font-semibold">
                     {categoryLabels[selectedFollowUp.category] || selectedFollowUp.category}
                   </Badge>
                 </div>
                 <div>
-                  <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Status Pembinaan</span>
+                  <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Status Pembinaan</span>
                   <Badge
                     variant={
                       selectedFollowUp.status === "Completed"
@@ -248,23 +246,23 @@ export default function FollowUpsPage() {
                 </div>
               </div>
 
-              <div className="border-t border-zinc-100 pt-3">
-                <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Catatan Kasus / Evaluasi</span>
-                <p className="mt-1 p-3 bg-zinc-50 rounded border border-zinc-200 text-sm whitespace-pre-line leading-relaxed">
+              <div className="border-t border-border pt-3">
+                <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Catatan Kasus / Evaluasi</span>
+                <p className="mt-1 p-3 bg-bg rounded border border-border text-sm whitespace-pre-line leading-relaxed text-navy">
                   {selectedFollowUp.content || selectedFollowUp.notes || "Tidak ada catatan terlampir."}
                 </p>
               </div>
 
               {selectedFollowUp.follow_up_plan && (
-                <div className="border-t border-zinc-100 pt-3">
-                  <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Rencana Tindak Lanjut / Solusi</span>
-                  <p className="mt-1 p-3 bg-blue-50/50 rounded border border-blue-100 text-sm text-blue-900 whitespace-pre-line leading-relaxed font-medium">
+                <div className="border-t border-border pt-3">
+                  <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Rencana Tindak Lanjut / Solusi</span>
+                  <p className="mt-1 p-3 bg-blue/5 rounded border border-blue/20 text-sm text-navy whitespace-pre-line leading-relaxed font-medium">
                     {selectedFollowUp.follow_up_plan}
                   </p>
                 </div>
               )}
 
-              <div className="pt-4 border-t border-zinc-100 flex justify-end">
+              <div className="pt-4 border-t border-border flex justify-end">
                 <Button variant="outline" onClick={() => setSelectedFollowUp(null)}>
                   Tutup
                 </Button>

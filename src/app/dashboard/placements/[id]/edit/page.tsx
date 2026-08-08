@@ -15,7 +15,7 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import Modal from "@/components/ui/Modal";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
-import { Student, InternshipPeriod, Company, Role, AssessmentTemplate, User } from "@/types";
+import { Student, InternshipPeriod, Company, Role, AssessmentTemplate, User, AssignRolePayload } from "@/types";
 import { MapPin, Save, X, Info, RefreshCw, PlusCircle, CheckCircle2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { academicService, companyService, assessmentService, userService } from "@/services";
@@ -23,6 +23,7 @@ import { usePlacementDetailQuery } from "@/hooks/queries/usePlacementQueries";
 import { useUpdatePlacementMutation } from "@/hooks/mutations/usePlacementMutations";
 import { useInternshipPeriodsQuery, useSupervisorsQuery } from "@/hooks/queries/useAcademicQueries";
 import { useUsersQuery } from "@/hooks/queries/useUserQueries";
+import { useAssignRoleMutation } from "@/hooks/mutations/useUserMutations";
 
 export default function EditPlacementPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -48,6 +49,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
 
   const { data: placementDetail, isLoading: isDetailLoading } = usePlacementDetailQuery(id, !authLoading && Boolean(id));
   const updatePlacementMutation = useUpdatePlacementMutation();
+  const assignRoleMutation = useAssignRoleMutation();
 
   const {
     register,
@@ -87,10 +89,10 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
   const { data: usersData, isLoading: isLoadingUsers } = useUsersQuery({ per_page: 100 });
 
   const allPeriods: InternshipPeriod[] = periodsData?.data || [];
-  const rawSupervisors: Record<string, unknown>[] = (supervisorsData?.data || []) as unknown as Record<string, unknown>[];
-  const rawUsers: Record<string, unknown>[] = (usersData?.data || []) as unknown as Record<string, unknown>[];
+  const rawSupervisors: any[] = supervisorsData?.data || [];
+  const rawUsers: User[] = usersData?.data || [];
 
-  const allSupervisors: Record<string, unknown>[] = useMemo(() => {
+  const allSupervisors = useMemo(() => {
     return rawSupervisors.map((s) => {
       const u = rawUsers.find((user) => user.id === s.user_id);
       return { ...s, roles: u?.roles || s.roles || [] };
@@ -99,38 +101,35 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
 
   const isLoadingMetadata = isLoadingPeriods || isLoadingSups || isLoadingUsers;
 
-  const fetchStudentOptions = useCallback(async (query: string) => {
-    const res = await academicService.getStudents({ search: query, per_page: 20 });
+  const fetchStudentOptions = useCallback(async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
+    const res = await academicService.getStudents({ search: query, per_page });
     const list = res.data?.data || [];
     return list.map((s: Student) => ({
       value: String(s.id),
-      label: s.full_name || ((s.user as unknown as Record<string, unknown>)?.full_name as string) || "Siswa",
-      sublabel: `NIS: ${s.student_number || "-"}`,
+      label: s.full_name || "Siswa",
+      sublabel: `NIS: ${s.nis || s.student_number || "-"}`,
+      raw: { major_id: (s as any).major_id || (s.class as any)?.major_id || (s.class as any)?.major?.id },
     }));
   }, []);
 
   const fetchSupervisorOptions = useCallback(
-    async (query: string) => {
+    async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
       try {
         let rList = rolesList;
         if (rList.length === 0) {
           const rRes = await userService.getRoles();
-          const rObj = rRes.data as Record<string, unknown>;
-          rList = (Array.isArray(rObj?.data) ? rObj.data : Array.isArray(rRes.data) ? rRes.data : []) as Role[];
+          rList = rRes.data?.data || [];
         }
         const targetRole = rList.find((r) => r.name === "Pembimbing Sekolah" || r.name.toLowerCase().includes("pembimbing"));
         if (!targetRole?.id) return [];
 
         const [usersRes, supervisorsRes] = await Promise.all([
-          userService.getUsers({ role_id: targetRole.id, search: query, per_page: 20 }),
-          academicService.getSupervisors({ per_page: 20 }),
+          userService.getUsers({ role_id: targetRole.id, search: query, per_page }),
+          academicService.getSupervisors({ per_page: 100 }),
         ]);
 
-        const uObj = usersRes.data as Record<string, unknown>;
-        const usersList = (Array.isArray(uObj?.data) ? uObj.data : Array.isArray(usersRes.data) ? usersRes.data : []) as User[];
-
-        const sObj = supervisorsRes.data as Record<string, unknown>;
-        const supervisorsList = (Array.isArray(sObj?.data) ? sObj.data : Array.isArray(supervisorsRes.data) ? supervisorsRes.data : []) as Record<string, unknown>[];
+        const usersList: User[] = usersRes.data?.data || [];
+        const supervisorsList: any[] = supervisorsRes.data?.data || [];
 
         return usersList
           .map((u: User) => {
@@ -139,7 +138,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
             return {
               value: String(s.id),
               label: u.full_name,
-              sublabel: `NIP: ${(s.employee_number as string) || "-"}`,
+              sublabel: `NIP: ${s.employee_number || "-"}`,
             };
           })
           .filter(Boolean) as { value: string; label: string; sublabel: string }[];
@@ -151,8 +150,8 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
     [rolesList]
   );
 
-  const fetchTemplateOptions = useCallback(async (query: string) => {
-    const res = await assessmentService.getSchoolTemplates({ search: query, per_page: 20 });
+  const fetchTemplateOptions = useCallback(async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
+    const res = await assessmentService.getSchoolTemplates({ search: query, per_page });
     const list = res.data?.data || [];
     return list.map((t: AssessmentTemplate) => ({
       value: String(t.id),
@@ -160,8 +159,8 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
     }));
   }, []);
 
-  const fetchCompanyOptions = useCallback(async (query: string) => {
-    const res = await companyService.getSchoolCompanies({ search: query, per_page: 20 });
+  const fetchCompanyOptions = useCallback(async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
+    const res = await companyService.getSchoolCompanies({ search: query, per_page });
     const list = res.data?.data || [];
     return list.map((c: Company) => ({
       value: String(c.id),
@@ -175,15 +174,13 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
       userService
         .getRoles()
         .then((res) => {
-          const resObj = res.data as Record<string, unknown>;
-          const rolesData = Array.isArray(resObj?.data) ? resObj.data : Array.isArray(res.data) ? res.data : [];
-          setRolesList(rolesData as Role[]);
+          setRolesList(res.data?.data || []);
         })
         .catch((err) => console.error(err));
     }
   }, [isAssignRoleModalOpen, rolesList.length]);
 
-  const ineligibleSupervisors = allSupervisors.filter((s: Record<string, unknown>) => {
+  const ineligibleSupervisors = allSupervisors.filter((s: any) => {
     const roles = (s.roles as string[]) || [];
     return !roles.includes("Pembimbing Sekolah");
   });
@@ -204,7 +201,8 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
       setValue("company_id", companyVal ? String(companyVal) : "");
       setCompanyLabel(placementDetail.company?.name || "");
       setValue("school_supervisor_id", supervisorVal ? String(supervisorVal) : "");
-      setSchoolSupervisorLabel(((placementDetail.school_supervisor as Record<string, unknown>)?.full_name as string) || "");
+      const supervisorObj = placementDetail.school_supervisor as { full_name?: string; user?: { full_name?: string } } | null;
+      setSchoolSupervisorLabel(supervisorObj?.full_name || supervisorObj?.user?.full_name || "");
       setValue("school_assessment_template_id", templateVal ? String(templateVal) : "");
       setAssessmentTemplateLabel(placementDetail.school_assessment_template?.name || "");
       setValue("start_date", placementDetail.start_date || "");
@@ -236,9 +234,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
 
       await updatePlacementMutation.mutateAsync({ id, payload });
       router.push("/dashboard/placements");
-    } catch (err: unknown) {
-      console.error("Gagal memperbarui penempatan:", err);
-    }
+    } finally {}
   };
 
   const handleAssignRole = async () => {
@@ -261,7 +257,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
       const existingRoles = (targetSupervisor.roles as string[]) || [];
       const roleIdsToKeep = rolesList.filter((r) => existingRoles.includes(r.name)).map((r) => r.id);
 
-      const payload: Record<string, unknown> = {
+      const payload: AssignRolePayload = {
         role_ids: [...roleIdsToKeep, psRole.id],
       };
 
@@ -269,16 +265,12 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
         payload.nip = targetSupervisor.employee_number;
       }
 
-      await userService.updateUser(targetSupervisor.user_id as number | string, payload);
-      toast.success("Role Pembimbing Sekolah berhasil ditambahkan kepada pengguna.");
+      await assignRoleMutation.mutateAsync({ id: Number(targetSupervisor.user_id), payload });
 
       setValue("school_supervisor_id", String(targetSupervisor.id));
       setIsAssignRoleModalOpen(false);
       setSelectedUserToAssign("");
 
-    } catch (err: unknown) {
-      console.error(err);
-      toast.error(getErrorMessage(err));
     } finally {
       setIsAssigningRole(false);
     }
@@ -287,7 +279,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
   if (authLoading || isLoadingMetadata || isDetailLoading) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
-        <RefreshCw size={24} className="text-zinc-400 animate-spin" />
+        <RefreshCw size={24} className="text-text-muted animate-spin" />
       </div>
     );
   }
@@ -295,7 +287,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
   if (!placementDetail) {
     return (
       <div className="flex flex-col items-center justify-center h-[50vh] gap-4">
-        <p className="text-zinc-500">Gagal memuat data penempatan atau ID tidak ditemukan.</p>
+        <p className="text-text-muted">Gagal memuat data penempatan atau ID tidak ditemukan.</p>
         <Button variant="outline" onClick={() => window.location.reload()} className="flex items-center gap-2">
           <RefreshCw size={14} />
           Coba Lagi
@@ -362,10 +354,12 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
                   error={errors.internship_period_id?.message}
                   options={[
                     { value: "", label: "Pilih Periode" },
-                    ...allPeriods.map((p: InternshipPeriod) => ({
-                      value: String(p.id),
-                      label: p.name,
-                    })),
+                    ...allPeriods
+                      .filter(p => p.is_active || String(p.id) === String(placementDetail?.internship_period?.id || (placementDetail as unknown as Record<string, unknown>).internship_period_id))
+                      .map((p: InternshipPeriod) => ({
+                        value: String(p.id),
+                        label: p.name,
+                      })),
                   ]}
                 />
               </div>
@@ -475,10 +469,8 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
                   {...register("status")}
                   error={errors.status?.message}
                   options={[
-                    { value: "Active", label: "Aktif Melaksanakan PKL (Active)" },
+                    { value: "Draft", label: "Draft" },
                     { value: "Pending", label: "Menunggu Persetujuan (Pending)" },
-                    { value: "Completed", label: "Selesai PKL (Completed)" },
-                    { value: "Cancelled", label: "Dibatalkan (Cancelled)" },
                   ]}
                 />
               </div>
@@ -542,16 +534,16 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
               onChange={(e) => setSelectedUserToAssign(e.target.value)}
               options={[
                 { value: "", label: "-- Pilih Guru --" },
-                ...ineligibleSupervisors.map((s: Record<string, unknown>) => ({
+                ...ineligibleSupervisors.map((s: any) => ({
                   value: String(s.id),
-                  label: `${(s.full_name as string) || ((s.user as Record<string, unknown>)?.full_name as string) || "Guru"} ${
+                  label: `${s.full_name || s.user?.full_name || "Guru"} ${
                     s.employee_number ? `(${s.employee_number})` : ""
                   }`,
                 })),
               ]}
             />
             {ineligibleSupervisors.length === 0 && (
-              <p className="text-xs text-amber-600 mt-1">Semua guru sudah memiliki role Pembimbing Sekolah.</p>
+              <p className="text-xs text-amber mt-1">Semua guru sudah memiliki role Pembimbing Sekolah.</p>
             )}
           </div>
           <div className="flex items-center justify-end mt-6 pt-4 border-t border-border gap-2">

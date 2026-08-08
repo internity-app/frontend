@@ -1,15 +1,15 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { userService } from "@/services";
+import { CreateRolePayload, UpdateRolePayload } from "@/types";
 import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
 
 export function useCreateRoleMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: async (payload: Record<string, unknown>) => {
-      const permIds = (payload.permission_ids || payload.permissions || []) as number[];
+  return useMutation<unknown, Error, CreateRolePayload>({
+    mutationFn: async (payload) => {
+      const permIds = payload.permission_ids || payload.permissions || [];
 
       // 1. Buat peran via POST /v1/system/roles
       const createRes = await userService.createRole({
@@ -30,13 +30,10 @@ export function useCreateRoleMutation() {
 
       return createRes;
     },
-    onSuccess: () => {
+    onSuccess: async () => {
       toast.success("Peran otorisasi baru berhasil dibuat.");
-      queryClient.invalidateQueries({ queryKey: ["rbac"] });
-      queryClient.invalidateQueries({ queryKey: ["users"] });
-    },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
+      await queryClient.invalidateQueries({ queryKey: ["rbac", "roles"] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.users() });
     },
   });
 }
@@ -44,22 +41,19 @@ export function useCreateRoleMutation() {
 export function useUpdateRoleMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: ({ id, payload }: { id: number | string; payload: Record<string, unknown> }) => {
-      const permIds = (payload.permission_ids || payload.permissions || []) as number[];
+  return useMutation<unknown, Error, { id: number | string; payload: UpdateRolePayload }>({
+    mutationFn: ({ id, payload }) => {
+      const permIds = payload.permission_ids || payload.permissions || [];
       const fullPayload = {
         permission_ids: permIds,
       };
       return userService.updateRole(id, fullPayload);
     },
-    onSuccess: (_, variables) => {
+    onSuccess: async (_, variables) => {
       toast.success("Peran otorisasi berhasil diperbarui.");
-      queryClient.invalidateQueries({ queryKey: ["rbac"] });
-      queryClient.invalidateQueries({ queryKey: queryKeys.roleDetail(Number(variables.id)) });
-      queryClient.invalidateQueries({ queryKey: ["users"] });
-    },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
+      await queryClient.invalidateQueries({ queryKey: ["rbac", "roles"] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.roleDetail(Number(variables.id)) });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.users() });
     },
   });
 }
@@ -67,15 +61,12 @@ export function useUpdateRoleMutation() {
 export function useDeleteRoleMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: (id: number | string) => userService.deleteRole(id),
-    onSuccess: () => {
+  return useMutation<unknown, Error, number | string>({
+    mutationFn: (id) => userService.deleteRole(id),
+    onSuccess: async () => {
       toast.success("Peran otorisasi berhasil dihapus.");
-      queryClient.invalidateQueries({ queryKey: ["rbac"] });
-      queryClient.invalidateQueries({ queryKey: ["users"] });
-    },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
+      await queryClient.invalidateQueries({ queryKey: ["rbac", "roles"] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.users() });
     },
   });
 }

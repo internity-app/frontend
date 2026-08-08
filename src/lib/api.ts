@@ -127,19 +127,35 @@ api.interceptors.response.use(
     }
 
     // Unwrap envelope wrapper for direct consumption
-    if (data && data.status === "success" && data.data !== undefined) {
-      if (data.data && typeof data.data === "object" && "data" in data.data && "meta" in data.data) {
-        const flattened = {
-          data: data.data.data,
-          ...data.data.meta,
+    if (data && data.data !== undefined) {
+      if (Array.isArray(data.data)) {
+        // Pattern 1: { data: [], current_page: 1 } OR { status: "success", data: [], meta: {} }
+        const { data: arrayData, status, message, ...rest } = data;
+        response.data = {
+          data: arrayData,
+          ...rest,
         };
-        response.data = flattened;
+      } else if (
+        typeof data.data === "object" &&
+        data.data !== null &&
+        Array.isArray((data.data as Record<string, unknown>).data)
+      ) {
+        // Pattern 2: { status: "success", data: { data: [], meta: {} } }
+        const nestedData = data.data as Record<string, unknown>;
+        const { data: arrayData, ...nestedRest } = nestedData;
+        const { data: _rootData, status, message, ...rootRest } = data;
+        response.data = {
+          data: arrayData,
+          ...rootRest,
+          ...nestedRest,
+        };
       } else {
+        // Detail endpoint: { data: { id: 1 } } or { status: "success", data: { id: 1 } }
         response.data = data.data;
       }
-    } else if (data && data.data !== undefined && !("status" in data)) {
-      // Raw Resource wrapper e.g. /v1/user
-      response.data = data.data;
+    } else if (data && typeof data === "object" && !("status" in data) && !("data" in data)) {
+      // Root object but no data/status properties (edge case fallback)
+      response.data = data;
     }
 
     return response;

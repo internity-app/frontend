@@ -40,8 +40,8 @@ export default function CreateDefenseAssessmentPage() {
   const [scoresMap, setScoresMap] = useState<Record<number, number>>({});
 
   // Fetch Placements Options (Siswa Magang Aktif)
-  const fetchPlacementOptions = useCallback(async (query: string) => {
-    const res = await placementService.getPlacements({ status: "Active", search: query, per_page: 10 });
+  const fetchPlacementOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
+    const res = await placementService.getPlacements({ status: "Active", search: query, per_page });
     const list = res.data?.data || [];
     return list.map((p: InternshipPlacement) => ({
       value: String(p.id),

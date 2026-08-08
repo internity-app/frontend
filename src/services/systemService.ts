@@ -89,7 +89,7 @@ export const systemService = {
   // Signature / Settings
   // Master Digital Signature
   getSignature: async () => {
-    return await api.get<{ data: Record<string, unknown> }>("/v1/auth/signature");
+    return await api.get<{ file_path: string }>("/v1/auth/signature");
   },
 
   uploadSignature: async (data: FormData) => {

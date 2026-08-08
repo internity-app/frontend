@@ -104,7 +104,7 @@ export function UsersTableComponent({
                 <TableCell className="font-semibold text-navy">
                   <div className="flex items-center gap-3 cursor-pointer" onClick={() => onDetail?.(u)}>
                     {u.avatar ? (
-                      <div className="h-9 w-9 rounded-full border border-border overflow-hidden shadow-2xs shrink-0">
+                      <div className="h-9 w-9 rounded-full border border-border overflow-hidden shadow-sm shrink-0">
                         <img
                           src={u.avatar}
                           alt={u.full_name}
@@ -112,7 +112,7 @@ export function UsersTableComponent({
                         />
                       </div>
                     ) : (
-                      <div className="h-9 w-9 rounded-full bg-bg border border-border text-navy flex items-center justify-center font-bold text-xs shadow-2xs shrink-0 select-none">
+                      <div className="h-9 w-9 rounded-full bg-bg border border-border text-navy flex items-center justify-center font-bold text-xs shadow-sm shrink-0 select-none">
                         {getInitials(u.full_name)}
                       </div>
                     )}

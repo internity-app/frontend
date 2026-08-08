@@ -184,11 +184,14 @@ export function WeeklyVerifyModal({
                 <div className="border border-zinc-300 rounded overflow-hidden bg-white">
                   <SignaturePad
                     onSave={(blob) => {
+                      if (!blob) {
+                        setSignatureFile(null);
+                        return;
+                      }
                       const file = new File([blob], "signature.png", { type: "image/png" });
                       setSignatureFile(file);
                       toast.success("Paraf berhasil direkam. Silakan klik 'Setujui & Paraf' di bawah.");
                     }}
-                    isSaving={isSubmitting}
                   />
                 </div>
               </div>

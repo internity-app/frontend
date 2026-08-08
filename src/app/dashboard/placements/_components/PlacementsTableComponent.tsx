@@ -63,9 +63,9 @@ export function PlacementsTableComponent({
       <TableBody>
         {placements.length === 0 && !isLoading ? (
           <TableRow>
-            <TableCell colSpan={9} className="py-20 text-center text-zinc-400 italic">
+            <TableCell colSpan={9} className="py-20 text-center text-text-muted italic">
               <div className="flex flex-col items-center justify-center space-y-2">
-                <Info size={28} className="text-zinc-300" />
+                <Info size={28} className="text-text-muted" />
                 <span>Belum ada plotting penempatan siswa yang diinisialisasi.</span>
               </div>
             </TableCell>
@@ -76,13 +76,13 @@ export function PlacementsTableComponent({
 
             return (
               <TableRow key={p.id}>
-                <TableCell className="text-center w-12 font-mono font-medium text-zinc-400">
+                <TableCell className="text-center w-12 font-mono font-medium text-text-muted">
                   {rowNumber}
                 </TableCell>
 
-                <TableCell className="font-bold text-zinc-950">
+                <TableCell className="font-bold text-navy">
                   <div>{p.student?.full_name || "Siswa"}</div>
-                  <div className="text-sm font-medium text-zinc-500 font-mono mt-0.5">{p.student?.student_number}</div>
+                  <div className="text-sm font-medium text-text-muted font-mono mt-0.5">{p.student?.nis || p.student?.student_number}</div>
                 </TableCell>
 
                 <TableCell className="font-semibold text-sm">
@@ -91,28 +91,28 @@ export function PlacementsTableComponent({
                   </Badge>
                 </TableCell>
 
-                <TableCell className="font-bold text-zinc-800">
+                <TableCell className="font-bold text-navy">
                   {p.company ? (
                     <div>
                       <div>{p.company.name}</div>
                       {p.company_branch && (
-                        <div className="text-sm font-medium text-zinc-500 mt-0.5">Cabang: {p.company_branch.name}</div>
+                        <div className="text-sm font-medium text-text-muted mt-0.5">Cabang: {p.company_branch.name}</div>
                       )}
                     </div>
                   ) : (
-                    <span className="text-zinc-400 italic font-medium">Bukan Industri / Wirausaha</span>
+                    <span className="text-text-muted italic font-medium">Bukan Industri / Wirausaha</span>
                   )}
                 </TableCell>
 
-                <TableCell className="font-semibold text-zinc-800">
+                <TableCell className="font-semibold text-navy">
                   {((p.school_supervisor as Record<string, unknown> | null)?.full_name as string) ?? ((p.school_supervisor as Record<string, unknown> | null)?.employee_number as string) ?? "-"}
                 </TableCell>
 
-                <TableCell className="font-semibold text-zinc-800 text-sm">
+                <TableCell className="font-semibold text-navy text-sm">
                   {p.school_assessment_template?.name || p.assessment_template?.name || "-"}
                 </TableCell>
 
-                <TableCell className="text-sm font-mono text-zinc-600">
+                <TableCell className="text-sm font-mono text-text-muted">
                   {formatDate(p.start_date)} - {formatDate(p.end_date)}
                 </TableCell>
 
@@ -130,28 +130,28 @@ export function PlacementsTableComponent({
                       onClick={() => onDetail(p)}
                       title="Lihat Detail"
                     >
-                      <Eye size={15} className="text-zinc-500" />
+                      <Eye size={14} className="text-blue" />
                     </Button>
 
                     <PermissionGate canAccess={canUpdate}>
                       <Button
-                        variant="ghost"
+                        variant="outline"
                         size="icon-sm"
                         onClick={() => onEdit(p)}
                         title="Edit Penempatan"
                       >
-                        <Edit2 size={15} className="text-zinc-600" />
+                        <Edit2 size={13} className="text-amber" />
                       </Button>
                     </PermissionGate>
 
                     <PermissionGate canAccess={canDelete}>
                       <Button
-                        variant="ghost"
+                        variant="danger"
                         size="icon-sm"
                         onClick={() => onDelete(p.id)}
                         title="Hapus Penempatan"
                       >
-                        <Trash2 size={15} className="text-red-500" />
+                        <Trash2 size={13} />
                       </Button>
                     </PermissionGate>
                   </div>

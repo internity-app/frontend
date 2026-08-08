@@ -73,7 +73,8 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
   } = useForm<SchoolUserFormInput>({
     resolver: zodResolver(schoolUserFormSchema),
     defaultValues: {
-      name: "",
+      username: "",
+      full_name: "",
       email: "",
       phone_number: "",
       password: "",
@@ -102,7 +103,7 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
           }
           return 0;
         })
-        .filter((id) => id > 0);
+        .filter((id: number) => id > 0);
 
       const supervisor = userData.school_supervisor as Record<string, unknown> | null | undefined;
       const homeroomClass = supervisor?.homeroom_class as { id?: number; name?: string } | undefined;
@@ -113,7 +114,8 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
       const majorId = profile?.major_id || "";
 
       reset({
-        name: userData.full_name || "",
+        username: userData.username || "",
+        full_name: userData.full_name || "",
         email: userData.email || "",
         phone_number: userData.phone_number || "",
         password: "",
@@ -153,7 +155,8 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
     if (data.role_ids.length === 0) return;
 
     const payload: Record<string, unknown> = {
-      name: data.name.trim(),
+      username: data.username.trim(),
+      full_name: data.full_name.trim(),
       email: data.email.trim(),
       phone_number: data.phone_number?.trim() || undefined,
       role_ids: data.role_ids,
@@ -205,10 +208,18 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Input
+                  label="Username *"
+                  disabled
+                  className="bg-bg cursor-not-allowed opacity-80 font-semibold"
+                  {...register("username")}
+                  error={errors.username?.message}
+                />
+
+                <Input
                   label="Nama Lengkap *"
                   placeholder="Masukkan nama lengkap staf..."
-                  {...register("name")}
-                  error={errors.name?.message}
+                  {...register("full_name")}
+                  error={errors.full_name?.message}
                 />
 
                 <Input

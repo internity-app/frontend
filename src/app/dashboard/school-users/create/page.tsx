@@ -61,7 +61,8 @@ export default function CreateSchoolUserPage() {
   } = useForm<SchoolUserFormInput>({
     resolver: zodResolver(schoolUserFormSchema),
     defaultValues: {
-      name: "",
+      username: "",
+      full_name: "",
       email: "",
       phone_number: "",
       password: "",
@@ -102,7 +103,8 @@ export default function CreateSchoolUserPage() {
     if (data.role_ids.length === 0) return;
 
     const payload: Record<string, unknown> = {
-      name: data.name.trim(),
+      username: data.username.trim(),
+      full_name: data.full_name.trim(),
       email: data.email.trim(),
       phone_number: data.phone_number?.trim() || undefined,
       password: data.password,
@@ -151,10 +153,17 @@ export default function CreateSchoolUserPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Input
+                  label="Username *"
+                  placeholder="username_staf"
+                  {...register("username")}
+                  error={errors.username?.message}
+                />
+
+                <Input
                   label="Nama Lengkap *"
                   placeholder="Masukkan nama lengkap staf..."
-                  {...register("name")}
-                  error={errors.name?.message}
+                  {...register("full_name")}
+                  error={errors.full_name?.message}
                 />
 
                 <Input

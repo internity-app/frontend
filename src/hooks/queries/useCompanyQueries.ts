@@ -1,57 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
+import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { companyService, placementService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
-import { Company, CompanyBranch, WorkSchedule, CompanySupervisor, InternshipPlacement, PaginatedMeta, QueryParams } from "@/types";
-
-function extractGenericAndMeta<T>(payload: unknown, params?: QueryParams): { data: T[]; meta: PaginatedMeta } {
-  let dataList: T[] = [];
-  let metaObj: Record<string, unknown> = {};
-
-  if (Array.isArray(payload)) {
-    dataList = payload as T[];
-  } else if (payload && typeof payload === "object") {
-    const rec = payload as Record<string, unknown>;
-    if (Array.isArray(rec.data)) {
-      dataList = rec.data as T[];
-      metaObj = (rec.meta && typeof rec.meta === "object") ? (rec.meta as Record<string, unknown>) : rec;
-    } else if (rec.data && typeof rec.data === "object") {
-      const innerRec = rec.data as Record<string, unknown>;
-      if (Array.isArray(innerRec.data)) {
-        dataList = innerRec.data as T[];
-        metaObj = (innerRec.meta && typeof innerRec.meta === "object")
-          ? (innerRec.meta as Record<string, unknown>)
-          : innerRec;
-      }
-    }
-  }
-
-  const perPageVal = Number(params?.per_page || metaObj.per_page || 10);
-  const currentPageVal = Number(params?.page || metaObj.current_page || 1);
-  const totalVal = Number(metaObj.total ?? dataList.length);
-  const lastPageVal = Number(metaObj.last_page || Math.max(1, Math.ceil(totalVal / (perPageVal || 1))));
-
-  return {
-    data: dataList,
-    meta: {
-      current_page: currentPageVal,
-      last_page: lastPageVal,
-      total: totalVal,
-      per_page: perPageVal,
-      from: Number(metaObj.from || (currentPageVal - 1) * perPageVal + 1),
-      to: Number(metaObj.to || Math.min(currentPageVal * perPageVal, totalVal)),
-    },
-  };
-}
+import { Company, CompanyBranch, WorkSchedule, CompanySupervisor, InternshipPlacement, QueryParams } from "@/types";
 
 export function useCompaniesQuery(params?: QueryParams) {
-  return useQuery({
-    queryKey: queryKeys.companies(params as Record<string, unknown>),
-    queryFn: async () => {
-      const res = await companyService.getSchoolCompanies(params);
-      return extractGenericAndMeta<Company>(res.data, params);
-    },
-    placeholderData: (previousData) => previousData,
-  });
+  return usePaginatedQuery<Company>(
+    queryKeys.companies(params as Record<string, unknown>),
+    () => companyService.getSchoolCompanies(params),
+    { placeholderData: (previousData) => previousData }
+  );
 }
 
 export function useCompanyDetailQuery(id: number | string | null, enabled: boolean = true) {
@@ -67,15 +25,11 @@ export function useCompanyDetailQuery(id: number | string | null, enabled: boole
 }
 
 export function useCompanyBranchesQuery(params?: QueryParams, enabled: boolean = true) {
-  return useQuery({
-    queryKey: queryKeys.branches(params as Record<string, unknown>),
-    queryFn: async () => {
-      const res = await companyService.getBranches(params);
-      return extractGenericAndMeta<CompanyBranch>(res.data, params);
-    },
-    placeholderData: (previousData) => previousData,
-    enabled,
-  });
+  return usePaginatedQuery<CompanyBranch>(
+    queryKeys.branches(params as Record<string, unknown>),
+    () => companyService.getBranches(params),
+    { enabled, placeholderData: (previousData) => previousData }
+  );
 }
 
 export function useCompanyBranchDetailQuery(id: number | string | null, enabled: boolean = true) {
@@ -91,15 +45,11 @@ export function useCompanyBranchDetailQuery(id: number | string | null, enabled:
 }
 
 export function useCompanyShiftsQuery(params?: QueryParams, enabled: boolean = true) {
-  return useQuery({
-    queryKey: queryKeys.shifts(params as Record<string, unknown>),
-    queryFn: async () => {
-      const res = await companyService.getShifts(params);
-      return extractGenericAndMeta<WorkSchedule>(res.data, params);
-    },
-    placeholderData: (previousData) => previousData,
-    enabled,
-  });
+  return usePaginatedQuery<WorkSchedule>(
+    queryKeys.shifts(params as Record<string, unknown>),
+    () => companyService.getShifts(params),
+    { enabled, placeholderData: (previousData) => previousData }
+  );
 }
 
 export function useCompanyShiftDetailQuery(id: number | string | null, enabled: boolean = true) {
@@ -115,15 +65,11 @@ export function useCompanyShiftDetailQuery(id: number | string | null, enabled: 
 }
 
 export function useCompanyStaffsQuery(params?: QueryParams, enabled: boolean = true) {
-  return useQuery({
-    queryKey: queryKeys.staffs(params as Record<string, unknown>),
-    queryFn: async () => {
-      const res = await companyService.getSupervisors(params);
-      return extractGenericAndMeta<CompanySupervisor>(res.data, params);
-    },
-    placeholderData: (previousData) => previousData,
-    enabled,
-  });
+  return usePaginatedQuery<CompanySupervisor>(
+    queryKeys.staffs(params as Record<string, unknown>),
+    () => companyService.getSupervisors(params),
+    { enabled, placeholderData: (previousData) => previousData }
+  );
 }
 
 export function useCompanyStaffDetailQuery(id: number | string | null, enabled: boolean = true) {
@@ -139,13 +85,9 @@ export function useCompanyStaffDetailQuery(id: number | string | null, enabled: 
 }
 
 export function useCompanyAllocationsQuery(params?: QueryParams, enabled: boolean = true) {
-  return useQuery({
-    queryKey: queryKeys.allocations(params as Record<string, unknown>),
-    queryFn: async () => {
-      const res = await placementService.getAllocations(params);
-      return extractGenericAndMeta<InternshipPlacement>(res.data, params);
-    },
-    placeholderData: (previousData) => previousData,
-    enabled,
-  });
+  return usePaginatedQuery<InternshipPlacement>(
+    queryKeys.allocations(params as Record<string, unknown>),
+    () => placementService.getAllocations(params),
+    { enabled, placeholderData: (previousData) => previousData }
+  );
 }

@@ -20,7 +20,7 @@ export const queryKeys = {
   majorDetail: (id: number | string) => ["majors", id] as const,
   classes: (params?: Record<string, unknown>) => ["classes", params] as const,
   classDetail: (id: number | string) => ["classes", id] as const,
-  supervisors: () => ["supervisors"] as const,
+  supervisors: (params?: Record<string, unknown>) => ["supervisors", params] as const,
 
   // Categories & Companies
   categories: (params?: Record<string, unknown>) => ["categories", params] as const,
@@ -41,10 +41,13 @@ export const queryKeys = {
 
   // Students & Placements & Guardians
   schoolUsers: (params?: Record<string, unknown>) => ["school-users", params] as const,
+  schoolUserDetail: (id: number | string) => ["school-users", "detail", id] as const,
+  schoolRoles: () => ["school-roles"] as const,
   students: (params?: Record<string, unknown>) => ["students", params] as const,
   studentDetail: (id: number | string) => ["students", id] as const,
   guardians: (params?: Record<string, unknown>) => ["guardians", params] as const,
   guardianDetail: (id: number | string) => ["guardians", id] as const,
+  guardianStudents: (id: number | string) => ["guardian-students", id] as const,
   placements: (params?: Record<string, unknown>) => ["placements", params] as const,
   placementDetail: (id: number | string) => ["placements", id] as const,
 
@@ -83,4 +86,5 @@ export const queryKeys = {
   graduation: (params?: Record<string, unknown>) => ["graduation", params] as const,
   chats: (params?: Record<string, unknown>) => ["chats", params] as const,
   auditLogs: (params?: Record<string, unknown>) => ["audit-logs", params] as const,
+  loginHistories: (params?: Record<string, unknown>) => ["login-histories", params] as const,
 };

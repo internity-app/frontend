@@ -100,8 +100,8 @@ export default function SertifikatPage() {
     }
   }, [certsQueryResult, setPaginationMeta]);
 
-  const fetchPlacementOptions = useCallback(async (query: string) => {
-    const res = await placementService.getPlacements({ status: "Active", search: query, per_page: 10 });
+  const fetchPlacementOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
+    const res = await placementService.getPlacements({ status: "Active", search: query, per_page });
     const raw = res.data?.data || res.data || [];
     const list = Array.isArray(raw) ? raw : [];
     return list.map((p: InternshipPlacement) => ({

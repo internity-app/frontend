@@ -75,3 +75,55 @@ export interface PermissionGroup {
   label: string;
   modules: PermissionModule[];
 }
+
+export interface CreateRolePayload {
+  name: string;
+  role_type?: string;
+  description?: string;
+  permission_ids?: number[];
+  permissions?: number[];
+}
+
+export interface UpdateRolePayload {
+  permission_ids?: number[];
+  permissions?: number[];
+}
+
+export interface CreateUserPayload {
+  username?: string;
+  full_name?: string;
+  email?: string;
+  password?: string;
+  phone_number?: string;
+  roles?: string[] | number[];
+  is_active?: boolean;
+}
+
+export interface UpdateUserPayload {
+  username?: string;
+  full_name?: string;
+  email?: string;
+  phone_number?: string;
+  roles?: string[] | number[];
+  is_active?: boolean;
+  password?: string;
+  avatar?: string | null;
+}
+
+export interface UpdateProfilePayload {
+  username?: string;
+  full_name?: string;
+  email?: string;
+  phone_number?: string;
+}
+
+export interface ChangePasswordPayload {
+  old_password?: string;
+  new_password?: string;
+  password_confirmation?: string;
+}
+
+export interface AssignRolePayload {
+  role_ids: number[];
+  nip?: string;
+}

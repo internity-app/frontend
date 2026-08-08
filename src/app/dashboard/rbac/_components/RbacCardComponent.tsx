@@ -83,7 +83,7 @@ export function RbacCardComponent({
         return (
           <div
             key={role.id}
-            className="rounded-lg border border-border bg-white p-5 shadow-2xs hover:shadow-md hover:border-border/80 transition duration-200 flex flex-col justify-between space-y-4"
+            className="rounded-lg border border-border bg-white p-5 shadow-sm hover:shadow-md hover:border-border/80 transition duration-200 flex flex-col justify-between space-y-4"
           >
             <div className="space-y-4">
               <div className="flex items-center justify-between">

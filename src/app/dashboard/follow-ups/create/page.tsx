@@ -53,8 +53,8 @@ export default function CreateFollowUpPage() {
   const category = watch("category");
   const status = watch("status");
 
-  const fetchPlacementOptions = useCallback(async (query: string) => {
-    const res = await placementService.getPlacements({ status: "Active", search: query, per_page: 20 });
+  const fetchPlacementOptions = useCallback(async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
+    const res = await placementService.getPlacements({ status: "Active", search: query, per_page });
     const raw = res.data?.data || res.data || [];
     const list = Array.isArray(raw) ? raw : [];
     return list.map((p: InternshipPlacement) => ({
@@ -72,9 +72,7 @@ export default function CreateFollowUpPage() {
         status: data.status,
       });
       router.push("/dashboard/follow-ups");
-    } catch (err: unknown) {
-      console.error("Gagal membuat catatan pembinaan:", err);
-    }
+    } finally {}
   };
 
   return (
@@ -88,14 +86,14 @@ export default function CreateFollowUpPage() {
         />
 
         <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          <div className="bg-white border border-zinc-200 rounded-xl p-6 shadow-xs space-y-5">
-            <h2 className="text-sm font-bold text-zinc-900 uppercase tracking-wider border-b border-zinc-100 pb-3">
+          <div className="bg-white border border-border rounded-xl p-6 shadow-xs space-y-5">
+            <h2 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
               Informasi Penempatan & Pembinaan
             </h2>
 
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-zinc-700">
-                Penempatan Siswa <span className="text-red-500">*</span>
+              <label className="block text-sm font-semibold text-navy">
+                Penempatan Siswa <span className="text-danger">*</span>
               </label>
               <AsyncSelect
                 placeholder="Cari & pilih penempatan siswa..."
@@ -106,20 +104,19 @@ export default function CreateFollowUpPage() {
                   setPlacementLabel(opt?.label || "");
                 }}
                 fetchOptions={fetchPlacementOptions}
+                error={errors.internship_placement_id?.message}
               />
-              {errors.internship_placement_id && (
-                <p className="text-xs text-red-500 font-medium mt-1">{errors.internship_placement_id.message}</p>
-              )}
             </div>
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-zinc-700">
-                  Kategori Pembinaan <span className="text-red-500">*</span>
+                <label className="block text-sm font-semibold text-navy">
+                  Kategori Pembinaan <span className="text-danger">*</span>
                 </label>
                 <Select
                   value={category}
                   onChange={(e) => setValue("category", e.target.value as FollowUpInput["category"], { shouldValidate: true })}
+                  error={errors.category?.message}
                   options={[
                     { value: "Coaching", label: "Pembinaan / Konseling" },
                     { value: "Recommendation", label: "Rekomendasi Solusi" },
@@ -127,42 +124,35 @@ export default function CreateFollowUpPage() {
                     { value: "Note", label: "Catatan Biasa" },
                   ]}
                 />
-                {errors.category && (
-                  <p className="text-xs text-red-500 font-medium mt-1">{errors.category.message}</p>
-                )}
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-zinc-700">
-                  Status Pembinaan <span className="text-red-500">*</span>
+                <label className="block text-sm font-semibold text-navy">
+                  Status Pembinaan <span className="text-danger">*</span>
                 </label>
                 <Select
                   value={status}
                   onChange={(e) => setValue("status", e.target.value as FollowUpInput["status"], { shouldValidate: true })}
+                  error={errors.status?.message}
                   options={[
                     { value: "Pending", label: "Menunggu Follow-up" },
                     { value: "In_Progress", label: "Dalam Proses" },
                     { value: "Completed", label: "Selesai / Tuntas" },
                   ]}
                 />
-                {errors.status && (
-                  <p className="text-xs text-red-500 font-medium mt-1">{errors.status.message}</p>
-                )}
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-zinc-700">
-                Rincian Catatan / Evaluasi <span className="text-red-500">*</span>
+              <label className="block text-sm font-semibold text-navy">
+                Rincian Catatan / Evaluasi <span className="text-danger">*</span>
               </label>
               <Textarea
                 rows={5}
                 placeholder="Tuliskan detail temuan kasus, hasil konseling, atau catatan tindak lanjut..."
                 {...register("content")}
+                error={errors.content?.message}
               />
-              {errors.content && (
-                <p className="text-xs text-red-500 font-medium mt-1">{errors.content.message}</p>
-              )}
             </div>
           </div>
 

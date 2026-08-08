@@ -8,6 +8,7 @@ import Button from "@/components/ui/Button";
 import { studentService, systemService } from "@/services";
 import { ImportBatchItem } from "@/types";
 import { useImportStudentsMutation } from "@/hooks/mutations/useStudentMutations";
+import { toast } from "@/lib/toast";
 
 interface ImportStudentModalProps {
   isOpen: boolean;
@@ -23,7 +24,6 @@ export default function ImportStudentModal({
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [isDownloadingTemplate, setIsDownloadingTemplate] = useState(false);
-  const [errorMsg, setErrorMsg] = useState("");
 
   // Polling state
   const [activeBatch, setActiveBatch] = useState<ImportBatchItem | null>(null);
@@ -34,7 +34,6 @@ export default function ImportStudentModal({
     if (!isOpen) {
       setSelectedFile(null);
       setIsUploading(false);
-      setErrorMsg("");
       setActiveBatch(null);
       setIsPolling(false);
     }
@@ -56,7 +55,10 @@ export default function ImportStudentModal({
           if (batchData.status === "completed" || batchData.status === "failed") {
             setIsPolling(false);
             if (batchData.status === "completed") {
+              toast.success("Proses impor data siswa selesai sepenuhnya!");
               onSuccess?.();
+            } else {
+              toast.error("Terjadi kegagalan saat memproses data impor massal.");
             }
           }
         }
@@ -85,7 +87,7 @@ export default function ImportStudentModal({
       a.remove();
       window.URL.revokeObjectURL(url);
     } catch {
-      setErrorMsg("Gagal mengunduh template Excel. Silakan coba lagi.");
+      toast.error("Gagal mengunduh template Excel. Silakan coba lagi.");
     } finally {
       setIsDownloadingTemplate(false);
     }
@@ -95,7 +97,6 @@ export default function ImportStudentModal({
     const file = e.target.files?.[0];
     if (file) {
       setSelectedFile(file);
-      setErrorMsg("");
     }
   };
 
@@ -103,13 +104,12 @@ export default function ImportStudentModal({
 
   const handleUploadSubmit = async () => {
     if (!selectedFile) {
-      setErrorMsg("Pilih berkas Excel (.xlsx / .csv) terlebih dahulu.");
+      toast.error("Pilih berkas Excel (.xlsx / .csv) terlebih dahulu.");
       return;
     }
 
     try {
       setIsUploading(true);
-      setErrorMsg("");
       const res = await importStudentsMutation.mutateAsync(selectedFile);
       const batchData = res?.data || res;
       if (batchData && (batchData as ImportBatchItem).id) {
@@ -226,13 +226,6 @@ export default function ImportStudentModal({
                 </span>
               </label>
             </div>
-          </div>
-        )}
-
-        {errorMsg && (
-          <div className="rounded bg-danger/10 border border-danger/20 p-3 text-xs text-danger flex items-center gap-2">
-            <AlertCircle size={16} className="shrink-0" />
-            {errorMsg}
           </div>
         )}
 

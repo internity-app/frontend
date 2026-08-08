@@ -68,8 +68,8 @@ export default function CompanyAssessmentTemplatesPage() {
     }
   }, [templatesQueryResult, setPaginationMeta]);
 
-  const fetchCompanyOptions = useCallback(async (query: string) => {
-    const res = await companyService.getCompanies({ search: query, per_page: 10 });
+  const fetchCompanyOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
+    const res = await companyService.getCompanies({ search: query, per_page });
     const list = res.data?.data || [];
     return list.map((c: Company) => ({
       value: String(c.id),

@@ -8,7 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { fillFeedbackFormSchema, FillFeedbackFormInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { feedbackService, placementService } from "@/services";
+import { placementService } from "@/services";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Button from "@/components/ui/Button";
 import Textarea from "@/components/ui/Textarea";
@@ -16,7 +16,9 @@ import Select from "@/components/ui/Select";
 import Badge from "@/components/ui/Badge";
 import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { Feedback, FeedbackQuestion, InternshipPlacement } from "@/types";
+import { FeedbackQuestion, InternshipPlacement } from "@/types";
+import { useCompanyFeedbackDetailFallbackQuery } from "@/hooks/queries/useFeedbackQueries";
+import { useCreateCompanyFeedbackResponseMutation } from "@/hooks/mutations/useFeedbackMutations";
 
 export default function FillIndustryFeedbackDetailPage() {
   const router = useRouter();
@@ -30,14 +32,17 @@ export default function FillIndustryFeedbackDetailPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const canAccess = hasPermission("feedbacks:read") || hasRoleType("company");
+  const canAccess = hasRoleType("company") || hasPermission("feedbacks:read");
 
-  const [activeFeedback, setActiveFeedback] = useState<Feedback | null>(null);
-  const [isLoadingFeedback, setIsLoadingFeedback] = useState(true);
+  const { data: activeFeedback, isLoading: isLoadingFeedback } = useCompanyFeedbackDetailFallbackQuery(
+    feedbackId,
+    !authLoading && canAccess && Boolean(feedbackId)
+  );
 
   const [placements, setPlacements] = useState<InternshipPlacement[]>([]);
   const [isLoadingPlacements, setIsLoadingPlacements] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const createMutation = useCreateCompanyFeedbackResponseMutation();
 
   const {
     register,
@@ -58,41 +63,16 @@ export default function FillIndustryFeedbackDetailPage() {
 
   useEffect(() => {
     if (authLoading || !canAccess || !feedbackId) return;
-    fetchFeedbackDetail();
     fetchPlacements();
   }, [authLoading, canAccess, feedbackId]);
 
-  const fetchFeedbackDetail = async () => {
-    try {
-      setIsLoadingFeedback(true);
-      let data: Feedback | null = null;
-      try {
-        const res = await feedbackService.getCompanyFeedbackResponseById(feedbackId);
-        data = res.data?.data?.id ? res.data.data : res.data;
-      } catch {
-        const resFallback = await feedbackService.getSchoolFeedbackById(feedbackId);
-        data = resFallback.data?.data?.id ? resFallback.data.data : resFallback.data;
-      }
 
-      if (data && data.id) {
-        setActiveFeedback(data);
-      } else {
-        toast.error("Formulir feedback tidak ditemukan.");
-      }
-    } catch (err: unknown) {
-      const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };
-      toast.error(axiosErr?.response?.data?.message || "Gagal memuat detail feedback.");
-    } finally {
-      setIsLoadingFeedback(false);
-    }
-  };
 
   const fetchPlacements = async () => {
     try {
       setIsLoadingPlacements(true);
-      const res = await placementService.getPlacements({ status: "Active" });
-      const raw = res.data?.data || res.data || [];
-      setPlacements(Array.isArray(raw) ? raw : []);
+      const res = await placementService.getPlacements({ status: "Active", per_page: 100 });
+      setPlacements(res.data?.data || []);
     } catch {
       setPlacements([]);
     } finally {
@@ -123,8 +103,7 @@ export default function FillIndustryFeedbackDetailPage() {
     }
 
     try {
-      setIsSubmitting(true);
-      await feedbackService.createCompanyFeedbackResponse({
+      await createMutation.mutateAsync({
         school_feedback_id: activeFeedback.id,
         internship_placement_id: Number(data.internship_placement_id),
         answers: Object.entries(data.answers).map(([questionId, answerText]) => ({
@@ -133,28 +112,23 @@ export default function FillIndustryFeedbackDetailPage() {
         })),
       });
 
-      toast.success("Feedback industri berhasil dikirim.");
       router.push("/dashboard/feedbacks/fill-industry");
-    } catch (err: unknown) {
-      const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };
-      const errMsg = axiosErr?.response?.data?.message || axiosErr?.message || "Gagal mengirim feedback.";
-      toast.error(errMsg);
-    } finally {
-      setIsSubmitting(false);
+    } catch {
+      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
   if (authLoading || isLoadingFeedback) {
     return (
       <div className="flex items-center justify-center py-24">
-        <Loader2 size={28} className="animate-spin text-zinc-400" />
+        <Loader2 size={28} className="animate-spin text-text-muted" />
       </div>
     );
   }
 
   if (!activeFeedback) {
     return (
-      <div className="text-center py-24 text-zinc-500 text-sm">
+      <div className="text-center py-24 text-text-muted text-sm">
         Formulir feedback tidak ditemukan atau telah dinonaktifkan.
       </div>
     );
@@ -171,18 +145,18 @@ export default function FillIndustryFeedbackDetailPage() {
         />
 
         <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          <div className="bg-white border border-zinc-200 rounded-xl p-6 shadow-xs space-y-4">
-            <h2 className="text-sm font-bold text-zinc-900 uppercase tracking-wider border-b border-zinc-100 pb-3 flex items-center gap-2">
+          <div className="bg-white border border-border rounded-xl p-6 shadow-xs space-y-4">
+            <h2 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3 flex items-center gap-2">
               <UserIcon size={16} />
               Pilih Siswa PKL Binaan Perusahaan
             </h2>
             {isLoadingPlacements ? (
-              <div className="flex items-center gap-2 text-sm text-zinc-400 py-2">
+              <div className="flex items-center gap-2 text-sm text-text-muted py-2">
                 <Loader2 size={16} className="animate-spin" />
                 Memuat data siswa...
               </div>
             ) : placements.length === 0 ? (
-              <p className="text-sm text-amber-600 flex items-center gap-1">
+              <p className="text-sm text-amber flex items-center gap-1">
                 <AlertCircle size={14} />
                 Tidak ada penempatan siswa aktif.
               </p>
@@ -200,7 +174,7 @@ export default function FillIndustryFeedbackDetailPage() {
               />
             )}
             {selectedPlacement && (
-              <div className="flex items-center gap-2 text-sm text-zinc-500">
+              <div className="flex items-center gap-2 text-sm text-text-muted">
                 <Badge variant="success">{selectedPlacement.status}</Badge>
                 <span>{selectedPlacement.student?.full_name}</span>
                 <span>—</span>
@@ -212,11 +186,11 @@ export default function FillIndustryFeedbackDetailPage() {
 
           <div className="space-y-4">
             {(activeFeedback.questions || []).map((q: FeedbackQuestion, idx: number) => (
-              <div key={q.id} className="bg-white border border-zinc-200 rounded-xl p-5 shadow-xs space-y-4">
-                <div className="flex items-start justify-between gap-3 border-b border-zinc-100 pb-3">
-                  <label className="text-sm font-bold text-zinc-900">
+              <div key={q.id} className="bg-white border border-border rounded-xl p-5 shadow-xs space-y-4">
+                <div className="flex items-start justify-between gap-3 border-b border-border pb-3">
+                  <label className="text-sm font-bold text-navy">
                     {idx + 1}. {q.question || q.question_text}
-                    {q.is_required && <span className="text-rose-500 ml-1">*</span>}
+                    {q.is_required && <span className="text-danger ml-1">*</span>}
                   </label>
                   <Badge variant="warning">
                     {(q.question_type || q.type) === "Options"
@@ -263,17 +237,17 @@ export default function FillIndustryFeedbackDetailPage() {
             ))}
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-200">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
             <Button
               type="button"
               variant="outline"
               onClick={() => router.push("/dashboard/feedbacks/fill-industry")}
-              disabled={isSubmitting}
+              disabled={createMutation.isPending}
             >
               Batal
             </Button>
-            <Button type="submit" disabled={isSubmitting || !selectedPlacementId}>
-              {isSubmitting ? (
+            <Button type="submit" disabled={createMutation.isPending || !selectedPlacementId}>
+              {createMutation.isPending ? (
                 <>
                   <Loader2 size={16} className="animate-spin" /> Mengirim...
                 </>

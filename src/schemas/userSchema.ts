@@ -5,6 +5,7 @@ import { z } from "zod";
 // ---------------------------------------------------------------------------
 export const rbacRoleSchema = z.object({
   name: z.string().min(1, "Nama role wajib diisi"),
+  role_type: z.string().optional(),
   description: z.string().optional(),
   permissions: z.array(z.number()).optional(),
 });
@@ -33,6 +34,11 @@ export const userAccountSchema = z.object({
   nik: z.string().optional(),
   occupation: z.string().optional(),
   address: z.string().optional(),
+  company_id: z.string().optional(),
+  company_branch_ids: z.array(z.number()).optional(),
+  guardian_id: z.string().optional(),
+  status: z.string().optional(),
+  relationship: z.string().optional(),
 });
 
 export type UserAccountInput = z.infer<typeof userAccountSchema>;
@@ -41,7 +47,8 @@ export type UserAccountInput = z.infer<typeof userAccountSchema>;
 // 3. School User Account Schema (School Admin Users)
 // ---------------------------------------------------------------------------
 export const schoolUserFormSchema = z.object({
-  name: z.string().min(1, "Nama lengkap wajib diisi"),
+  username: z.string().min(3, "Username minimal 3 karakter"),
+  full_name: z.string().min(1, "Nama lengkap wajib diisi"),
   email: z.string().email("Format email tidak valid"),
   phone_number: z.string().optional(),
   password: z.string().optional(),

@@ -152,15 +152,15 @@ export default function EditSchoolFeedbackPage() {
     try {
       await updateFeedbackMutation.mutateAsync({ id, payload });
       router.push("/dashboard/feedbacks");
-    } catch (err: unknown) {
-      console.error("Gagal memperbarui kuesioner feedback:", err);
+    } catch {
+      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
   if (isDetailLoading || authLoading) {
     return (
-      <div className="flex h-[50vh] flex-col items-center justify-center text-zinc-500 gap-2">
-        <Loader2 size={24} className="animate-spin text-zinc-400" />
+      <div className="flex h-[50vh] flex-col items-center justify-center text-text-muted gap-2">
+        <Loader2 size={24} className="animate-spin text-text-muted" />
         <span className="text-xs font-medium">Memuat data feedback sekolah...</span>
       </div>
     );
@@ -185,7 +185,7 @@ export default function EditSchoolFeedbackPage() {
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <label className="block text-sm font-semibold text-navy">
-                  Judul Formulir Feedback <span className="text-red-500">*</span>
+                  Judul Formulir Feedback <span className="text-danger">*</span>
                 </label>
                 <Input
                   placeholder="Misal: Survei Kepuasan Pelaksanaan PKL Gelombang 1 2026"
@@ -196,7 +196,7 @@ export default function EditSchoolFeedbackPage() {
 
               <div className="space-y-1.5">
                 <label className="block text-sm font-semibold text-navy">
-                  Target Sasaran Responden <span className="text-red-500">*</span>
+                  Target Sasaran Responden <span className="text-danger">*</span>
                 </label>
                 <Select
                   value={watch("target_role")}
@@ -204,7 +204,7 @@ export default function EditSchoolFeedbackPage() {
                   options={FEEDBACK_TARGET_ROLE_OPTIONS}
                 />
                 {errors.target_role && (
-                  <p className="text-xs text-red-500 font-medium mt-1">{errors.target_role.message}</p>
+                  <p className="text-xs text-danger font-medium mt-1">{errors.target_role.message}</p>
                 )}
               </div>
             </div>
@@ -251,8 +251,8 @@ export default function EditSchoolFeedbackPage() {
                 const currentOptions = watchQuestions[qIndex]?.options || [""];
 
                 return (
-                  <div key={field.id} className="p-5 rounded-lg border border-zinc-200 bg-zinc-50/50 space-y-4 relative group">
-                    <div className="flex items-center justify-between border-b border-zinc-200 pb-2">
+                  <div key={field.id} className="p-5 rounded-lg border border-border bg-bg/50 space-y-4 relative group">
+                    <div className="flex items-center justify-between border-b border-border pb-2">
                       <span className="text-xs font-bold text-navy uppercase tracking-wider flex items-center gap-1.5">
                         <HelpCircle size={14} /> Pertanyaan #{qIndex + 1}
                       </span>
@@ -267,7 +267,7 @@ export default function EditSchoolFeedbackPage() {
                           }
                           remove(qIndex);
                         }}
-                        className="text-red-500 hover:text-red-700 hover:bg-red-50 p-1.5"
+                        className="text-danger hover:bg-danger/10 p-1.5"
                         title="Hapus Pertanyaan"
                       >
                         <Trash2 size={16} />
@@ -276,8 +276,8 @@ export default function EditSchoolFeedbackPage() {
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                       <div className="sm:col-span-2 space-y-1.5">
-                        <label className="block text-xs font-semibold text-zinc-700">
-                          Teks Pertanyaan <span className="text-red-500">*</span>
+                        <label className="block text-xs font-semibold text-navy">
+                          Teks Pertanyaan <span className="text-danger">*</span>
                         </label>
                         <Input
                           placeholder="Tuliskan butir pertanyaan..."
@@ -287,8 +287,8 @@ export default function EditSchoolFeedbackPage() {
                       </div>
 
                       <div className="space-y-1.5">
-                        <label className="block text-xs font-semibold text-zinc-700">
-                          Tipe Jawaban <span className="text-red-500">*</span>
+                        <label className="block text-xs font-semibold text-navy">
+                          Tipe Jawaban <span className="text-danger">*</span>
                         </label>
                         <Select
                           value={currentType}
@@ -319,7 +319,7 @@ export default function EditSchoolFeedbackPage() {
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => handleRemoveOption(qIndex, optIdx)}
-                                className="text-red-500 hover:bg-red-50 p-1.5"
+                                className="text-danger hover:bg-danger/10 p-1.5"
                               >
                                 <Trash2 size={14} />
                               </Button>
@@ -345,7 +345,7 @@ export default function EditSchoolFeedbackPage() {
                         className="w-4 h-4 rounded border-border text-navy focus:ring-navy cursor-pointer"
                         {...register(`questions.${qIndex}.is_required`)}
                       />
-                      <label htmlFor={`required_${qIndex}`} className="text-xs font-semibold text-zinc-700 cursor-pointer select-none">
+                      <label htmlFor={`required_${qIndex}`} className="text-xs font-semibold text-navy cursor-pointer select-none">
                         Wajib Diisi oleh responden
                       </label>
                     </div>

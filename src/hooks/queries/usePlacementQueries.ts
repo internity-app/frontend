@@ -1,58 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
+import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { placementService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
-import { InternshipPlacement, PaginatedMeta, QueryParams } from "@/types";
-
-function extractGenericAndMeta<T>(payload: unknown, params?: QueryParams): { data: T[]; meta: PaginatedMeta } {
-  let dataList: T[] = [];
-  let metaObj: Record<string, unknown> = {};
-
-  if (Array.isArray(payload)) {
-    dataList = payload as T[];
-  } else if (payload && typeof payload === "object") {
-    const rec = payload as Record<string, unknown>;
-    if (Array.isArray(rec.data)) {
-      dataList = rec.data as T[];
-      metaObj = (rec.meta && typeof rec.meta === "object") ? (rec.meta as Record<string, unknown>) : rec;
-    } else if (rec.data && typeof rec.data === "object") {
-      const innerRec = rec.data as Record<string, unknown>;
-      if (Array.isArray(innerRec.data)) {
-        dataList = innerRec.data as T[];
-        metaObj = (innerRec.meta && typeof innerRec.meta === "object")
-          ? (innerRec.meta as Record<string, unknown>)
-          : innerRec;
-      }
-    }
-  }
-
-  const perPageVal = Number(params?.per_page || metaObj.per_page || 10);
-  const currentPageVal = Number(params?.page || metaObj.current_page || 1);
-  const totalVal = Number(metaObj.total ?? dataList.length);
-  const lastPageVal = Number(metaObj.last_page || Math.max(1, Math.ceil(totalVal / (perPageVal || 1))));
-
-  return {
-    data: dataList,
-    meta: {
-      current_page: currentPageVal,
-      last_page: lastPageVal,
-      total: totalVal,
-      per_page: perPageVal,
-      from: Number(metaObj.from || (currentPageVal - 1) * perPageVal + 1),
-      to: Number(metaObj.to || Math.min(currentPageVal * perPageVal, totalVal)),
-    },
-  };
-}
+import { InternshipPlacement, QueryParams } from "@/types";
 
 export function usePlacementsQuery(params?: QueryParams, enabled: boolean = true) {
-  return useQuery({
-    queryKey: queryKeys.placements(params as Record<string, unknown>),
-    queryFn: async () => {
-      const res = await placementService.getPlacements(params);
-      return extractGenericAndMeta<InternshipPlacement>(res.data, params);
-    },
-    placeholderData: (previousData) => previousData,
-    enabled,
-  });
+  return usePaginatedQuery<InternshipPlacement>(
+    queryKeys.placements(params as Record<string, unknown>),
+    () => placementService.getPlacements(params),
+    { enabled, placeholderData: (previousData) => previousData }
+  );
 }
 
 export function usePlacementDetailQuery(id: number | string | null, enabled: boolean = true) {

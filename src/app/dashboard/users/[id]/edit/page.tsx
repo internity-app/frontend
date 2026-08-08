@@ -51,22 +51,10 @@ export default function EditUserPage() {
   const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([]);
   const [isActive, setIsActive] = useState(true);
 
-  const [nis, setNis] = useState("");
-  const [nip, setNip] = useState("");
-  const [classId, setClassId] = useState("");
-  const [majorId, setMajorId] = useState("");
-  const [companyId, setCompanyId] = useState("");
   const [companyLabel, setCompanyLabel] = useState("");
-  const [position, setPosition] = useState("");
-  const [companyBranchIds, setCompanyBranchIds] = useState<number[]>([]);
   const [companyBranchesList, setCompanyBranchesList] = useState<CompanyBranch[]>([]);
 
-  const [studentGuardianId, setStudentGuardianId] = useState("");
   const [guardianLabel, setGuardianLabel] = useState("");
-  const [studentStatus, setStudentStatus] = useState("Active");
-
-  const [guardianRelationship, setGuardianRelationship] = useState("Orang Tua/Wali");
-  const [guardianAddress, setGuardianAddress] = useState("");
 
   useEffect(() => {
     setHeaderTitle("Manajemen Users > Edit User");
@@ -77,6 +65,7 @@ export default function EditUserPage() {
     register,
     handleSubmit,
     setValue,
+    watch,
     formState: { errors },
   } = useForm<UserAccountInput>({
     resolver: zodResolver(userAccountSchema),
@@ -87,6 +76,9 @@ export default function EditUserPage() {
       phone_number: "",
       password: "",
       role_id: "",
+      status: "Active",
+      relationship: "Orang Tua/Wali",
+      company_branch_ids: [],
     },
   });
 
@@ -102,11 +94,11 @@ export default function EditUserPage() {
   const isMetadataLoading = isLoadingUser || isLoadingRoles || isLoadingClasses || isLoadingMajors;
 
   // AsyncSelect Fetchers dengan per_page: 20
-  const fetchCompaniesOptions = useCallback(async (searchQuery: string): Promise<AsyncSelectOption[]> => {
+  const fetchCompaniesOptions = useCallback(async ({ search: searchQuery, per_page = 20 }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
     try {
       const res = await companyService.getCompanies({
         search: searchQuery || undefined,
-        per_page: 20,
+        per_page,
       });
       const list = res.data?.data || [];
       return list.map((c: Company) => ({
@@ -119,11 +111,11 @@ export default function EditUserPage() {
     }
   }, []);
 
-  const fetchGuardiansOptions = useCallback(async (searchQuery: string): Promise<AsyncSelectOption[]> => {
+  const fetchGuardiansOptions = useCallback(async ({ search: searchQuery, per_page = 20 }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
     try {
       const res = await guardianService.getGuardians({
         search: searchQuery || undefined,
-        per_page: 20,
+        per_page,
       });
       const list = res.data?.data || [];
       return list.map((g: Guardian) => ({
@@ -170,57 +162,60 @@ export default function EditUserPage() {
 
       // Siswa & Guru
       const nisVal = profile.nis || student.student_number;
-      if (nisVal) setNis(String(nisVal));
+      if (nisVal) setValue("student_number", String(nisVal));
 
       const classIdVal = profile.class_id || student.class_id || schoolSup.homeroom_class_id;
-      if (classIdVal) setClassId(String(classIdVal));
+      if (classIdVal) setValue("class_id", String(classIdVal));
 
       const majorIdVal = profile.major_id || (student.class as Record<string, unknown> | undefined)?.major_id;
-      if (majorIdVal) setMajorId(String(majorIdVal));
+      if (majorIdVal) setValue("major_id", String(majorIdVal));
 
       const guardianIdVal = profile.guardian_id || student.guardian_id || guardObj.id;
       if (guardianIdVal) {
-        setStudentGuardianId(String(guardianIdVal));
+        setValue("guardian_id", String(guardianIdVal));
         const gName = String(guardObj.full_name || "");
         if (gName) setGuardianLabel(gName);
       }
 
       const statusVal = profile.status || student.status;
-      if (statusVal) setStudentStatus(String(statusVal));
+      if (statusVal) setValue("status", String(statusVal));
 
       // Guru / Staf Sekolah
       const nipVal = profile.nip || schoolSup.employee_number;
-      if (nipVal) setNip(String(nipVal));
+      if (nipVal) setValue("nip", String(nipVal));
 
       // Mitra Perusahaan
       const compIdVal = profile.company_id || companySup.company_id || targetUser.company_id;
       if (compIdVal) {
-        setCompanyId(String(compIdVal));
+        setValue("company_id", String(compIdVal));
         const cName = String(compObj.name || "");
         if (cName) setCompanyLabel(cName);
       }
 
       const posVal = profile.position || companySup.position || targetUser.position;
-      if (posVal) setPosition(String(posVal));
+      if (posVal) setValue("position", String(posVal));
 
       // Orang Tua / Wali
       const relVal = profile.relationship || guardian.relationship;
-      if (relVal) setGuardianRelationship(String(relVal));
+      if (relVal) setValue("relationship", String(relVal));
 
       const addrVal = profile.address || guardian.address;
-      if (addrVal) setGuardianAddress(String(addrVal));
+      if (addrVal) setValue("address", String(addrVal));
     }
   }, [targetUser, assignableRoles, setValue]);
 
+  const companyIdValue = watch("company_id");
+
   useEffect(() => {
-    if (!companyId) {
+    if (!companyIdValue) {
       setCompanyBranchesList([]);
+      setValue("company_branch_ids", []);
       return;
     }
     let isMounted = true;
     const fetchBranches = async () => {
       try {
-        const res = await companyService.getBranches({ company_id: companyId });
+        const res = await companyService.getBranches({ company_id: companyIdValue });
         if (isMounted) {
           setCompanyBranchesList(res.data?.data || []);
         }
@@ -232,7 +227,7 @@ export default function EditUserPage() {
     return () => {
       isMounted = false;
     };
-  }, [companyId]);
+  }, [companyIdValue, setValue]);
 
   const selectedRoles = assignableRoles.filter((r: Role) => selectedRoleIds.includes(r.id));
   const selectedRoleNames = selectedRoles.map((r: Role) => r.name);
@@ -276,31 +271,31 @@ export default function EditUserPage() {
         payload.password = data.password.trim();
       }
 
-      if (showNisField && nis) payload.nis = nis.trim();
-      if (showNipField && nip) payload.nip = nip.trim();
-      if (showClassField && classId) payload.class_id = parseInt(classId);
-      if (showMajorField && majorId) payload.major_id = parseInt(majorId);
+      if (showNisField && data.student_number) payload.nis = data.student_number.trim();
+      if (showNipField && data.nip) payload.nip = data.nip.trim();
+      if (showClassField && data.class_id) payload.class_id = parseInt(data.class_id);
+      if (showMajorField && data.major_id) payload.major_id = parseInt(data.major_id);
 
-      if (showCompanyField && companyId) {
-        payload.company_id = parseInt(companyId);
-        if (companyBranchIds && companyBranchIds.length > 0) {
-          payload.company_branch_ids = companyBranchIds;
+      if (showCompanyField && data.company_id) {
+        payload.company_id = parseInt(data.company_id);
+        if (data.company_branch_ids && data.company_branch_ids.length > 0) {
+          payload.company_branch_ids = data.company_branch_ids;
         }
-        if (position) payload.position = position.trim();
+        if (data.position) payload.position = data.position.trim();
       }
 
-      if (isSiswa && studentGuardianId) payload.guardian_id = parseInt(studentGuardianId);
-      if (isSiswa && studentStatus) payload.status = studentStatus;
+      if (isSiswa && data.guardian_id) payload.guardian_id = parseInt(data.guardian_id);
+      if (isSiswa && data.status) payload.status = data.status;
 
       if (isOrangTua) {
-        if (guardianRelationship) payload.relationship = guardianRelationship;
-        if (guardianAddress) payload.address = guardianAddress;
+        if (data.relationship) payload.relationship = data.relationship;
+        if (data.address) payload.address = data.address;
       }
 
       await updateUserMutation.mutateAsync({ id: Number(userId), payload });
       router.push("/dashboard/users");
-    } catch (err: unknown) {
-      console.error("Gagal memperbarui pengguna:", err);
+    } catch {
+      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
@@ -426,8 +421,7 @@ export default function EditUserPage() {
                       <Input
                         label="NIS (Nomor Induk Siswa)"
                         id="nis"
-                        value={nis}
-                        onChange={(e) => setNis(e.target.value)}
+                        {...register("student_number")}
                         placeholder="Masukkan NIS Siswa"
                       />
                     )}
@@ -436,8 +430,7 @@ export default function EditUserPage() {
                       <Input
                         label="NIP (Nomor Induk Pegawai)"
                         id="nip"
-                        value={nip}
-                        onChange={(e) => setNip(e.target.value)}
+                        {...register("nip")}
                         placeholder="Masukkan NIP Guru/Staf"
                       />
                     )}
@@ -446,8 +439,7 @@ export default function EditUserPage() {
                       <div>
                         <Select
                           label="Pilih Kelas *"
-                          value={classId}
-                          onChange={(e) => setClassId(e.target.value)}
+                          {...register("class_id")}
                           options={[
                             { value: "", label: "-- Pilih Kelas --" },
                             ...classesList.map((cls: ClassModel) => ({
@@ -463,8 +455,7 @@ export default function EditUserPage() {
                       <div>
                         <Select
                           label="Pilih Jurusan *"
-                          value={majorId}
-                          onChange={(e) => setMajorId(e.target.value)}
+                          {...register("major_id")}
                           options={[
                             { value: "", label: "-- Pilih Jurusan --" },
                             ...majors.map((mj: Major) => ({
@@ -482,10 +473,10 @@ export default function EditUserPage() {
                           <AsyncSelect
                             label="Pilih Perusahaan *"
                             placeholder="Cari & pilih perusahaan..."
-                            value={companyId}
+                            value={watch("company_id") || ""}
                             initialLabel={companyLabel}
                             onChange={(val, opt) => {
-                              setCompanyId(val);
+                              setValue("company_id", val);
                               if (opt) setCompanyLabel(opt.label);
                             }}
                             fetchOptions={fetchCompaniesOptions}
@@ -495,12 +486,11 @@ export default function EditUserPage() {
                         <Input
                           label="Jabatan"
                           id="position"
-                          value={position}
-                          onChange={(e) => setPosition(e.target.value)}
+                          {...register("position")}
                           placeholder="Contoh: Pembimbing Lapangan"
                         />
 
-                        {companyId && (
+                        {companyIdValue && (
                           <div className="col-span-1 sm:col-span-2 space-y-2">
                             <label className="block text-sm font-semibold uppercase tracking-wider text-navy">
                               Penugasan Cabang Kantor Perusahaan (Pilih Minimal Satu)
@@ -512,7 +502,8 @@ export default function EditUserPage() {
                             ) : (
                               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 max-h-40 overflow-y-auto border border-border rounded-lg p-3 bg-bg">
                                 {companyBranchesList.map((branch: CompanyBranch) => {
-                                  const isChecked = companyBranchIds.includes(branch.id);
+                                  const currentBranchIds = watch("company_branch_ids") || [];
+                                  const isChecked = currentBranchIds.includes(branch.id);
                                   return (
                                     <Checkbox
                                       key={branch.id}
@@ -521,9 +512,9 @@ export default function EditUserPage() {
                                       checked={isChecked}
                                       onChange={() => {
                                         if (isChecked) {
-                                          setCompanyBranchIds(companyBranchIds.filter((id) => id !== branch.id));
+                                          setValue("company_branch_ids", currentBranchIds.filter((id: number) => id !== branch.id));
                                         } else {
-                                          setCompanyBranchIds([...companyBranchIds, branch.id]);
+                                          setValue("company_branch_ids", [...currentBranchIds, branch.id]);
                                         }
                                       }}
                                     />
@@ -542,10 +533,10 @@ export default function EditUserPage() {
                           <AsyncSelect
                             label="Pilih Orang Tua / Wali"
                             placeholder="Cari nama wali murid..."
-                            value={studentGuardianId}
+                            value={watch("guardian_id") || ""}
                             initialLabel={guardianLabel}
                             onChange={(val, opt) => {
-                              setStudentGuardianId(val);
+                              setValue("guardian_id", val);
                               if (opt) setGuardianLabel(opt.label);
                             }}
                             fetchOptions={fetchGuardiansOptions}
@@ -555,8 +546,7 @@ export default function EditUserPage() {
                         <div>
                           <Select
                             label="Status Siswa"
-                            value={studentStatus}
-                            onChange={(e) => setStudentStatus(e.target.value)}
+                            {...register("status")}
                             options={[
                               { value: "Active", label: "Aktif" },
                               { value: "Alumni", label: "Alumni" },
@@ -572,8 +562,7 @@ export default function EditUserPage() {
                         <div>
                           <Select
                             label="Hubungan Keluarga *"
-                            value={guardianRelationship}
-                            onChange={(e) => setGuardianRelationship(e.target.value)}
+                            {...register("relationship")}
                             options={[
                               { value: "Orang Tua/Wali", label: "Orang Tua/Wali" },
                               { value: "Ayah", label: "Ayah" },
@@ -588,8 +577,7 @@ export default function EditUserPage() {
                             rows={3}
                             label="Alamat Rumah"
                             id="guardian_address"
-                            value={guardianAddress}
-                            onChange={(e) => setGuardianAddress(e.target.value)}
+                            {...register("address")}
                             placeholder="Alamat lengkap wali murid"
                           />
                         </div>

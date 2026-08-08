@@ -120,8 +120,8 @@ export default function CreateCompanyStaffPage() {
     };
   }, [selectedCompanyId]);
 
-  const fetchCompanyOptions = useCallback(async (query: string) => {
-    const res = await companyService.getSchoolCompanies({ search: query, per_page: 10 });
+  const fetchCompanyOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
+    const res = await companyService.getSchoolCompanies({ search: query, per_page });
     const list = res.data?.data || [];
     return list.map((c: Company) => ({
       value: String(c.id),
@@ -129,8 +129,8 @@ export default function CreateCompanyStaffPage() {
     }));
   }, []);
 
-  const fetchUserOptions = useCallback(async (query: string) => {
-    const res = await userService.getUsers({ search: query, per_page: 10 });
+  const fetchUserOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
+    const res = await userService.getUsers({ search: query, per_page });
     const list = (res.data?.data || res.data || []) as unknown as Record<string, unknown>[];
     return list.map((u) => {
       const roles = (u.roles as Record<string, unknown>[]) || [];

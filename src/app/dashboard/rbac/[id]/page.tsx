@@ -228,7 +228,7 @@ export default function RoleDetailPage() {
           icon={Key}
         />
 
-        <div className="rounded-lg border border-border bg-white p-6 shadow-2xs space-y-6">
+        <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
           <div className="border-b border-border pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <h3 className="text-sm font-bold text-navy flex items-center gap-2 tracking-wider uppercase">
@@ -342,24 +342,27 @@ export default function RoleDetailPage() {
                                 const isChecked = rolePermissions.includes(matchedAction.id);
 
                                 return (
-                                  <label
+                                  <Button
                                     key={act.key}
-                                    className={`flex items-center justify-between md:justify-center gap-2 rounded border px-2.5 py-1.5 text-xs font-medium transition cursor-pointer select-none h-8 ${
-                                      isChecked
-                                        ? "bg-navy border-navy text-white shadow-2xs"
-                                        : "bg-white border-border text-navy hover:bg-bg"
+                                    type="button"
+                                    variant={isChecked ? "solid" : "outline"}
+                                    size="sm"
+                                    disabled={role?.name === "Super Admin"}
+                                    onClick={() => handleCheckboxChange(matchedAction.id)}
+                                    className={`h-8 flex items-center justify-center gap-2 px-2.5 py-1.5 shadow-none border ${
+                                      isChecked ? "bg-navy border-navy text-white" : "bg-white border-border text-navy hover:bg-bg"
                                     }`}
+                                    title={`Toggle izin ${act.label}`}
                                   >
-                                    <span className="md:hidden text-text-muted font-semibold">{act.label}</span>
-
-                                    <input
-                                      type="checkbox"
-                                      checked={isChecked || role?.name === "Super Admin"}
-                                      disabled={role?.name === "Super Admin"}
-                                      onChange={() => handleCheckboxChange(matchedAction.id)}
-                                      className="h-3.5 w-3.5 rounded border-border text-navy focus:ring-navy cursor-pointer accent-navy disabled:cursor-not-allowed"
-                                    />
-                                  </label>
+                                    <span className={`md:hidden ${isChecked ? "text-white" : "text-text-muted"} font-semibold`}>
+                                      {act.label}
+                                    </span>
+                                    {isChecked || role?.name === "Super Admin" ? (
+                                      <span>✓</span>
+                                    ) : (
+                                      <span className="hidden md:block text-text-muted/40">—</span>
+                                    )}
+                                  </Button>
                                 );
                               })}
                             </div>

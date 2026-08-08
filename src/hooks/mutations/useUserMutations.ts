@@ -1,19 +1,17 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { userService } from "@/services";
+import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
-
+import { AxiosResponse, AxiosError } from "axios";
+import { ApiErrorResponse, CreateUserPayload, UpdateUserPayload, AssignRolePayload } from "@/types";
 export function useCreateUserMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: (payload: Record<string, unknown>) => userService.createUser(payload),
+  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, CreateUserPayload>({
+    mutationFn: (payload) => userService.createUser(payload as Record<string, unknown>),
     onSuccess: () => {
       toast.success("Pengguna baru berhasil ditambahkan.");
-      queryClient.invalidateQueries({ queryKey: ["users"] });
-    },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
+      queryClient.invalidateQueries({ queryKey: queryKeys.users() });
     },
   });
 }
@@ -21,15 +19,12 @@ export function useCreateUserMutation() {
 export function useUpdateUserMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: ({ id, payload }: { id: number; payload: Record<string, unknown> }) =>
-      userService.updateUser(id, payload),
+  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, { id: number; payload: UpdateUserPayload }>({
+    mutationFn: ({ id, payload }) =>
+      userService.updateUser(id, payload as Record<string, unknown>),
     onSuccess: () => {
       toast.success("Data pengguna berhasil diperbarui.");
-      queryClient.invalidateQueries({ queryKey: ["users"] });
-    },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
+      queryClient.invalidateQueries({ queryKey: queryKeys.users() });
     },
   });
 }
@@ -37,14 +32,25 @@ export function useUpdateUserMutation() {
 export function useDeleteUserMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, number>({
     mutationFn: (id: number) => userService.deleteUser(id),
     onSuccess: () => {
       toast.success("Pengguna berhasil dihapus.");
-      queryClient.invalidateQueries({ queryKey: ["users"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.users() });
     },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
+  });
+}
+
+export function useAssignRoleMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, { id: number; payload: AssignRolePayload }>({
+    mutationFn: ({ id, payload }) =>
+      userService.updateUser(id, payload as unknown as Record<string, unknown>),
+    onSuccess: (_, variables) => {
+      toast.success("Role pengguna berhasil ditugaskan.");
+      queryClient.invalidateQueries({ queryKey: queryKeys.users() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.supervisors() });
     },
   });
 }

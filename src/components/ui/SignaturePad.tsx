@@ -1,115 +1,115 @@
-"use client";
-
 import React, { useRef, useState, useEffect } from "react";
-import { Trash2, Save, PenTool } from "lucide-react";
 import Button from "./Button";
+import { Eraser } from "lucide-react";
 
 interface SignaturePadProps {
-  onSave: (blob: Blob) => void;
-  isSaving?: boolean;
-  height?: number;
+  onSave: (blob: Blob | null) => void;
   width?: number;
+  height?: number;
 }
 
-export default function SignaturePad({
-  onSave,
-  isSaving = false,
-  height = 180,
-  width = 400
-}: SignaturePadProps) {
+export default function SignaturePad({ onSave, width = 400, height = 200 }: SignaturePadProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isDrawing, setIsDrawing] = useState(false);
 
-  // Initialize canvas context parameters
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    ctx.strokeStyle = "#18181b"; // zinc-900
-    ctx.lineWidth = 3;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
+    if (canvas) {
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.strokeStyle = "#1e293b"; // navy color
+        ctx.lineWidth = 3;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+      }
+    }
   }, []);
 
-  const startDrawing = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
-    e.preventDefault();
+  const getCoordinates = (e: React.MouseEvent | React.TouchEvent) => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
+    if (!canvas) return { x: 0, y: 0 };
     const rect = canvas.getBoundingClientRect();
-    let clientX = 0;
-    let clientY = 0;
+    
+    // Calculate scale factors
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
 
+    let x, y;
     if ("touches" in e) {
-      clientX = e.touches[0].clientX;
-      clientY = e.touches[0].clientY;
+      x = (e.touches[0].clientX - rect.left) * scaleX;
+      y = (e.touches[0].clientY - rect.top) * scaleY;
     } else {
-      clientX = e.clientX;
-      clientY = e.clientY;
+      x = ((e as React.MouseEvent).clientX - rect.left) * scaleX;
+      y = ((e as React.MouseEvent).clientY - rect.top) * scaleY;
     }
+    return { x, y };
+  };
 
-    ctx.beginPath();
-    ctx.moveTo(clientX - rect.left, clientY - rect.top);
+  const startDrawing = (e: React.MouseEvent | React.TouchEvent) => {
+    if (e.cancelable) e.preventDefault();
     setIsDrawing(true);
-  };
-
-  const draw = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
-    if (!isDrawing) return;
-    e.preventDefault();
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const rect = canvas.getBoundingClientRect();
-    let clientX = 0;
-    let clientY = 0;
-
-    if ("touches" in e) {
-      clientX = e.touches[0].clientX;
-      clientY = e.touches[0].clientY;
-    } else {
-      clientX = e.clientX;
-      clientY = e.clientY;
+    const { x, y } = getCoordinates(e);
+    const ctx = canvasRef.current?.getContext("2d");
+    if (ctx) {
+      ctx.beginPath();
+      ctx.moveTo(x, y);
     }
-
-    ctx.lineTo(clientX - rect.left, clientY - rect.top);
-    ctx.stroke();
   };
 
-  const stopDrawing = () => {
-    setIsDrawing(false);
+  const draw = (e: React.MouseEvent | React.TouchEvent) => {
+    if (e.cancelable) e.preventDefault();
+    if (!isDrawing) return;
+    const { x, y } = getCoordinates(e);
+    const ctx = canvasRef.current?.getContext("2d");
+    if (ctx) {
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    }
   };
 
-  const clearCanvas = () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-  };
-
-  const handleSave = () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    canvas.toBlob((blob) => {
-      if (blob) {
-        onSave(blob);
+  const stopDrawing = (e: React.MouseEvent | React.TouchEvent) => {
+    if (e.cancelable) e.preventDefault();
+    if (isDrawing) {
+      const ctx = canvasRef.current?.getContext("2d");
+      if (ctx) {
+        ctx.closePath();
       }
-    }, "image/png");
+      setIsDrawing(false);
+      updateBlob();
+    }
+  };
+
+  const updateBlob = () => {
+    if (canvasRef.current) {
+      canvasRef.current.toBlob((blob) => {
+        onSave(blob);
+      }, "image/png");
+    }
+  };
+
+  const clear = () => {
+    const canvas = canvasRef.current;
+    if (canvas) {
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      onSave(null);
+    }
   };
 
   return (
-    <div className="space-y-4">
-      <div className="relative border border-zinc-200 rounded-lg bg-zinc-50/50 p-2 overflow-hidden flex flex-col items-center justify-center">
+    <div className="flex flex-col items-center gap-3 w-full">
+      <div 
+        className="w-full max-w-[400px] border-2 border-dashed border-border rounded-lg overflow-hidden bg-white hover:border-teal transition-colors"
+        style={{ touchAction: "none" }}
+      >
         <canvas
           ref={canvasRef}
           width={width}
           height={height}
+          className="w-full h-auto cursor-crosshair bg-transparent"
+          style={{ display: "block" }}
           onMouseDown={startDrawing}
           onMouseMove={draw}
           onMouseUp={stopDrawing}
@@ -117,36 +117,13 @@ export default function SignaturePad({
           onTouchStart={startDrawing}
           onTouchMove={draw}
           onTouchEnd={stopDrawing}
-          className="bg-white border border-zinc-100 rounded shadow-xs cursor-crosshair touch-none max-w-full"
         />
-        <div className="absolute top-1/2 left-0 right-0 border-t border-dashed border-zinc-200 pointer-events-none transform -translate-y-1/2 opacity-60"></div>
-        <span className="text-xs text-zinc-400 font-semibold mt-2 flex items-center gap-1">
-          <PenTool size={10} />
-          Area Tanda Tangan (Touch Screen / Mouse support)
-        </span>
       </div>
-
-      <div className="flex justify-between items-center pt-3 border-t border-zinc-100">
-        <button
-          type="button"
-          onClick={clearCanvas}
-          disabled={isSaving}
-          className="px-3 py-1.5 text-xs text-zinc-600 hover:text-zinc-950 font-bold flex items-center gap-1 hover:bg-zinc-100 rounded transition cursor-pointer disabled:opacity-50"
-        >
-          <Trash2 size={12} />
-          Bersihkan Pad
-        </button>
-
-        <Button
-          type="button"
-          variant="solid"
-          onClick={handleSave}
-          disabled={isSaving}
-          isLoading={isSaving}
-          className="flex items-center gap-1.5"
-        >
-          <Save size={14} />
-          Simpan Tanda Tangan Master
+      <div className="flex justify-between w-full max-w-[400px]">
+        <p className="text-xs text-text-muted mt-2">Gambar tanda tangan Anda di atas.</p>
+        <Button type="button" variant="ghost" size="sm" onClick={clear} className="text-text-muted flex items-center gap-1.5 hover:text-danger hover:bg-danger/10">
+          <Eraser size={14} />
+          Bersihkan
         </Button>
       </div>
     </div>

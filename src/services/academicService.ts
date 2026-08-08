@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { AcademicYear, InternshipPeriod, Major, ClassModel, PaginatedMeta, QueryParams, Student, UpdateStudentPayload } from "@/types";
+import { AcademicYear, InternshipPeriod, Major, ClassModel, PaginatedMeta, QueryParams, Student, UpdateStudentPayload, User, SchoolSupervisor } from "@/types";
 
 export const academicService = {
   // Academic Years
@@ -98,12 +98,12 @@ export const academicService = {
 
   // Supervisors
   getSupervisors: async (params?: QueryParams) => {
-    return await api.get("/v1/school/supervisors", { params });
+    return await api.get<{ data: SchoolSupervisor[]; meta?: PaginatedMeta }>("/v1/school/supervisors", { params });
   },
 
   // Guardians
   getGuardians: async (params?: QueryParams) => {
-    return await api.get("/v1/school/guardians", { params });
+    return await api.get<{ data: Record<string, unknown>[]; meta?: PaginatedMeta }>("/v1/school/guardians", { params });
   },
 
   updateGuardian: async (id: number | string, data: Record<string, unknown>) => {

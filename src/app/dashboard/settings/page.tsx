@@ -11,7 +11,8 @@ import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import PageHeader from "@/components/ui/PageHeader";
 import AlertModal from "@/components/ui/AlertModal";
-import { useAlertModal } from "@/hooks/useAlertModal";
+import SignaturePad from "@/components/ui/SignaturePad";
+import { useAlertModal } from "@/hooks";
 import { toast } from "@/lib/toast";
 import { getStorageUrl } from "@/lib/utils";
 import { APP_CONFIG } from "@/config/appConfig";
@@ -40,7 +41,6 @@ import {
   Trash2,
   PenTool,
 } from "lucide-react";
-import SignaturePad from "@/components/ui/SignaturePad";
 
 export default function PengaturanPage() {
   const { user, refreshProfile } = useAuth();
@@ -71,6 +71,7 @@ export default function PengaturanPage() {
   const updateProfileMutation = useUpdateProfileMutation();
   const uploadSignatureMutation = useUploadSignatureMutation();
   const deleteSignatureMutation = useDeleteSignatureMutation();
+  const [signatureBlob, setSignatureBlob] = React.useState<Blob | null>(null);
 
   useEffect(() => {
     setHeaderTitle("Pengaturan Profil");
@@ -103,14 +104,14 @@ export default function PengaturanPage() {
     }
   };
 
-  const handleSaveCanvasSignature = async (blob: Blob) => {
+  const handleUploadSignatureFile = async () => {
+    if (!signatureBlob) return;
     try {
-      const file = new File([blob], "signature_master.png", { type: "image/png" });
       const formData = new FormData();
-      formData.append("signature_file", file);
-
+      formData.append("signature_file", signatureBlob, "signature.png");
       await uploadSignatureMutation.mutateAsync(formData);
       await refreshProfile();
+      setSignatureBlob(null);
     } catch {
       // Handled by TanStack Query & Axios Interceptor
     }
@@ -211,7 +212,7 @@ export default function PengaturanPage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="lg:col-span-4 space-y-6">
-          <div className="rounded-lg border border-border bg-white overflow-hidden shadow-2xs flex flex-col items-center">
+          <div className="rounded-lg border border-border bg-white overflow-hidden shadow-sm flex flex-col items-center">
             <div className="w-full h-24 bg-navy relative"></div>
 
             <div className="relative -mt-12 mb-4">
@@ -298,7 +299,7 @@ export default function PengaturanPage() {
         </div>
 
         <div className="lg:col-span-8 space-y-6">
-          <div className="rounded-lg border border-border bg-white p-6 shadow-2xs space-y-6">
+          <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
             <div className="border-b border-border pb-3 flex items-center gap-2">
               <Settings size={18} className="text-navy" />
               <h3 className="text-sm font-bold text-navy uppercase tracking-wider">
@@ -387,11 +388,11 @@ export default function PengaturanPage() {
             </form>
           </div>
 
-          <div className="rounded-lg border border-border bg-white p-6 shadow-2xs space-y-6">
+          <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
             <div className="border-b border-border pb-3 flex items-center gap-2">
               <PenTool size={18} className="text-navy" />
               <h3 className="text-sm font-bold text-navy uppercase tracking-wider">
-                Tanda Tangan Master Digital
+                Tanda Tangan Digital
               </h3>
             </div>
 
@@ -402,18 +403,18 @@ export default function PengaturanPage() {
             ) : signatureUrl ? (
               <div className="space-y-4">
                 <p className="text-sm text-text-muted">
-                  Tanda tangan master Anda telah didaftarkan di sistem. Tanda tangan ini akan ditempelkan pada dokumen persetujuan laporan mingguan siswa secara otomatis.
+                  Tanda tangan Anda telah didaftarkan di sistem. Tanda tangan ini akan ditempelkan pada dokumen persetujuan laporan mingguan siswa secara otomatis.
                 </p>
                 <div className="flex flex-col items-center justify-center p-6 border border-border rounded-lg bg-bg">
-                  <div className="bg-white p-4 border border-border rounded shadow-2xs max-w-xs overflow-hidden">
+                  <div className="bg-white p-4 border border-border rounded shadow-sm max-w-xs overflow-hidden">
                     <img
                       src={getStorageUrl(signatureUrl)}
-                      alt="Tanda Tangan Master"
+                      alt="Tanda Tangan"
                       className="max-h-36 object-contain"
                     />
                   </div>
                   <span className="text-xs text-text-muted font-mono mt-3 font-semibold">
-                    master_signature.png
+                    signature.png
                   </span>
                 </div>
                 <div className="flex justify-end pt-3 border-t border-border">
@@ -426,23 +427,42 @@ export default function PengaturanPage() {
                     className="flex items-center gap-1.5 cursor-pointer"
                   >
                     <Trash2 size={14} />
-                    Hapus Tanda Tangan Master
+                    Hapus Tanda Tangan
                   </Button>
                 </div>
               </div>
             ) : (
               <div className="space-y-4 animate-in fade-in duration-150">
                 <p className="text-sm text-text-muted">
-                  Gambar tanda tangan master Anda langsung pada pad di bawah ini. Tanda tangan master akan digunakan saat memberikan persetujuan jurnal mingguan siswa secara otomatis.
+                  Gambarkan tanda tangan Anda di kotak berikut. Tanda tangan ini akan ditempelkan saat memberikan persetujuan jurnal mingguan siswa secara otomatis.
                 </p>
 
-                <SignaturePad onSave={handleSaveCanvasSignature} isSaving={uploadSignatureMutation.isPending} />
+                <div className="flex justify-center">
+                  <SignaturePad 
+                    width={400} 
+                    height={200} 
+                    onSave={(blob) => setSignatureBlob(blob)} 
+                  />
+                </div>
+
+                {signatureBlob && (
+                  <div className="mt-4 flex flex-col items-center gap-3">
+                    <Button 
+                      variant="solid" 
+                      onClick={handleUploadSignatureFile}
+                      isLoading={uploadSignatureMutation.isPending}
+                      className="gap-2 cursor-pointer shadow-sm"
+                    >
+                       <Save size={16} /> Simpan Tanda Tangan
+                    </Button>
+                  </div>
+                )}
               </div>
             )}
           </div>
 
           {Object.keys(profileMeta).length > 0 && (
-            <div className="rounded-lg border border-border bg-white p-4 shadow-2xs space-y-4">
+            <div className="rounded-lg border border-border bg-white p-4 shadow-sm space-y-4">
               <div className="border-b border-border pb-3 flex items-center gap-2">
                 <GraduationCap size={18} className="text-navy" />
                 <h3 className="text-sm font-bold text-navy uppercase tracking-wider">

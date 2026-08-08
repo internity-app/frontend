@@ -2,19 +2,17 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { userService, systemService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
+import { AxiosResponse, AxiosError } from "axios";
+import { ApiErrorResponse, UpdateProfilePayload } from "@/types";
 
 export function useUpdateProfileMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: (data: Record<string, unknown>) => userService.updateProfile(data),
+  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, UpdateProfilePayload>({
+    mutationFn: (data) => userService.updateProfile(data as Record<string, unknown>),
     onSuccess: () => {
       toast.success("Profil berhasil diperbarui.");
       queryClient.invalidateQueries({ queryKey: queryKeys.profile() });
-    },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
     },
   });
 }
@@ -22,14 +20,11 @@ export function useUpdateProfileMutation() {
 export function useUploadSignatureMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, FormData>({
     mutationFn: (formData: FormData) => systemService.uploadSignature(formData),
     onSuccess: () => {
       toast.success("Tanda tangan digital berhasil diunggah.");
       queryClient.invalidateQueries({ queryKey: queryKeys.signature() });
-    },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
     },
   });
 }
@@ -37,14 +32,11 @@ export function useUploadSignatureMutation() {
 export function useDeleteSignatureMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, void>({
     mutationFn: () => systemService.deleteSignature(),
     onSuccess: () => {
       toast.success("Tanda tangan digital berhasil dihapus.");
       queryClient.invalidateQueries({ queryKey: queryKeys.signature() });
-    },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
     },
   });
 }

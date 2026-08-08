@@ -88,7 +88,7 @@ export default function CreateRolePage() {
   const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
-  const [roleType, setRoleType] = useState("school");
+
   const roleTypeOptions = [
     { value: "school", label: "Akademik SMK (Sekolah)" },
     { value: "company", label: "Mitra Industri (Perusahaan)" },
@@ -108,6 +108,7 @@ export default function CreateRolePage() {
     resolver: zodResolver(rbacRoleSchema),
     defaultValues: {
       name: "",
+      role_type: "school",
       description: "",
     },
   });
@@ -169,7 +170,7 @@ export default function CreateRolePage() {
     try {
       await createRoleMutation.mutateAsync({
         name: data.name.trim(),
-        role_type: roleType,
+        role_type: data.role_type || "school",
         description: data.description?.trim() || "",
         permission_ids: checkedPermissions,
         permissions: checkedPermissions,
@@ -192,7 +193,7 @@ export default function CreateRolePage() {
         />
 
         <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          <div className="rounded-lg border border-border bg-white p-4 shadow-2xs space-y-4">
+          <div className="rounded-lg border border-border bg-white p-4 shadow-sm space-y-4">
             <h3 className="text-sm font-bold text-navy uppercase tracking-wider">1. Detail Peran</h3>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
               <Input
@@ -205,8 +206,7 @@ export default function CreateRolePage() {
               <Select
                 label="Tipe Peran (Kategori)"
                 id="role_type"
-                value={roleType}
-                onChange={(e) => setRoleType(e.target.value)}
+                {...register("role_type")}
                 options={roleTypeOptions}
               />
               <Input
@@ -219,7 +219,7 @@ export default function CreateRolePage() {
             </div>
           </div>
 
-          <div className="rounded-lg border border-border bg-white p-6 shadow-2xs space-y-6">
+          <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
             <div className="border-b border-border pb-4">
               <h3 className="text-sm md:text-base font-bold text-navy uppercase tracking-wider">
                 2. Matriks Otorisasi Modul
@@ -304,23 +304,26 @@ export default function CreateRolePage() {
                                 const isChecked = checkedPermissions.includes(matchedAction.id);
 
                                 return (
-                                  <label
+                                  <Button
                                     key={act.key}
-                                    className={`flex items-center justify-between md:justify-center gap-2 rounded border px-2.5 py-1.5 text-xs font-medium transition cursor-pointer select-none h-8 ${
-                                      isChecked
-                                        ? "bg-navy border-navy text-white shadow-2xs"
-                                        : "bg-white border-border text-navy hover:bg-bg"
+                                    type="button"
+                                    variant={isChecked ? "solid" : "outline"}
+                                    size="sm"
+                                    onClick={() => handleCheckboxChange(matchedAction.id)}
+                                    className={`h-8 flex items-center justify-center gap-2 px-2.5 py-1.5 shadow-none border ${
+                                      isChecked ? "bg-navy border-navy text-white" : "bg-white border-border text-navy hover:bg-bg"
                                     }`}
+                                    title={`Toggle izin ${act.label}`}
                                   >
-                                    <span className="md:hidden text-text-muted font-semibold">{act.label}</span>
-
-                                    <input
-                                      type="checkbox"
-                                      checked={isChecked}
-                                      onChange={() => handleCheckboxChange(matchedAction.id)}
-                                      className="h-3.5 w-3.5 rounded border-border text-navy focus:ring-navy cursor-pointer accent-navy"
-                                    />
-                                  </label>
+                                    <span className={`md:hidden ${isChecked ? "text-white" : "text-text-muted"} font-semibold`}>
+                                      {act.label}
+                                    </span>
+                                    {isChecked ? (
+                                      <span>✓</span>
+                                    ) : (
+                                      <span className="hidden md:block text-text-muted/40">—</span>
+                                    )}
+                                  </Button>
                                 );
                               })}
                             </div>

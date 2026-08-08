@@ -14,7 +14,7 @@ export function useCreateGuardianMutation() {
     },
     onSuccess: () => {
       toast.success("Data orang tua / wali murid berhasil ditambahkan.");
-      queryClient.invalidateQueries({ queryKey: ["guardians"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.guardians() });
     },
   });
 }
@@ -29,7 +29,7 @@ export function useUpdateGuardianMutation() {
     },
     onSuccess: (_, variables) => {
       toast.success("Data wali murid berhasil diperbarui.");
-      queryClient.invalidateQueries({ queryKey: ["guardians"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.guardians() });
       queryClient.invalidateQueries({ queryKey: queryKeys.guardianDetail(variables.id) });
     },
   });
@@ -45,8 +45,8 @@ export function useDeleteGuardianMutation() {
     },
     onSuccess: () => {
       toast.success("Data wali murid berhasil dihapus.");
-      queryClient.invalidateQueries({ queryKey: ["guardians"] });
-      queryClient.invalidateQueries({ queryKey: ["students"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.guardians() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.students() });
     },
   });
 }

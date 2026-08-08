@@ -84,8 +84,8 @@ export default function SchoolFeedbacksPage() {
     if (!feedbackToDelete) return;
     try {
       await deleteFeedbackMutation.mutateAsync(feedbackToDelete.id);
-    } catch (err: unknown) {
-      console.error("Gagal menghapus feedback:", err);
+    } catch {
+      // Handled by TanStack Query & Axios Interceptor
     } finally {
       closeAlert();
       setFeedbackToDelete(null);

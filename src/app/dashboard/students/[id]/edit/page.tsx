@@ -70,9 +70,9 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
 
   const selectedMajorId = watch("major_id");
 
-  const fetchGuardianOptions = useCallback(async (query: string) => {
+  const fetchGuardianOptions = useCallback(async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
     try {
-      const res = await guardianService.getGuardians({ search: query, per_page: 50 });
+      const res = await guardianService.getGuardians({ search: query, per_page });
       const raw = res.data?.data || res.data || [];
       const list = Array.isArray(raw) ? (raw as Guardian[]) : [];
       return list.map((g) => ({

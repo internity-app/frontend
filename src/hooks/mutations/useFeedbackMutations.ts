@@ -2,7 +2,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { feedbackService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
 
 export function useCreateFeedbackMutation() {
   const queryClient = useQueryClient();
@@ -15,9 +14,6 @@ export function useCreateFeedbackMutation() {
     onSuccess: () => {
       toast.success("Kuesioner feedback sekolah berhasil dibuat");
       queryClient.invalidateQueries({ queryKey: ["feedbacks"] });
-    },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
     },
   });
 }
@@ -35,9 +31,6 @@ export function useUpdateFeedbackMutation() {
       queryClient.invalidateQueries({ queryKey: ["feedbacks"] });
       queryClient.invalidateQueries({ queryKey: queryKeys.feedbackDetail(variables.id) });
     },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
-    },
   });
 }
 
@@ -53,8 +46,35 @@ export function useDeleteFeedbackMutation() {
       toast.success("Kuesioner feedback sekolah berhasil dihapus");
       queryClient.invalidateQueries({ queryKey: ["feedbacks"] });
     },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
+  });
+}
+
+export function useCreateCompanyFeedbackResponseMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload: Record<string, unknown>) => {
+      const res = await feedbackService.createCompanyFeedbackResponse(payload);
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success("Feedback industri berhasil dikirim.");
+      queryClient.invalidateQueries({ queryKey: ["companyFeedbackResponses"] });
+    },
+  });
+}
+
+export function useCreateSchoolFeedbackResponseMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload: Record<string, unknown>) => {
+      const res = await feedbackService.createSchoolFeedbackResponse(payload);
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success("Feedback berhasil dikirim.");
+      queryClient.invalidateQueries({ queryKey: ["schoolFeedbackResponses"] });
     },
   });
 }

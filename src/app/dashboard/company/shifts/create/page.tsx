@@ -259,7 +259,7 @@ export default function CreateShiftPage() {
                     { label: "Sabtu", key: "is_saturday" },
                     { label: "Minggu", key: "is_sunday" },
                   ].map((item) => (
-                    <label key={item.key} className="flex items-center gap-2.5 p-2 rounded-lg border border-border bg-bg hover:bg-zinc-100 transition cursor-pointer select-none">
+                    <label key={item.key} className="flex items-center gap-2.5 p-2 rounded-lg border border-border bg-bg hover:bg-bg transition cursor-pointer select-none">
                       <input
                         type="checkbox"
                         checked={days[item.key as keyof typeof days]}

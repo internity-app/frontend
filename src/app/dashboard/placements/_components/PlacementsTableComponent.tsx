@@ -82,7 +82,7 @@ export function PlacementsTableComponent({
 
                 <TableCell className="font-bold text-navy">
                   <div>{p.student?.full_name || "Siswa"}</div>
-                  <div className="text-sm font-medium text-text-muted font-mono mt-0.5">{p.student?.nis || p.student?.student_number}</div>
+                  <div className="text-sm font-medium text-text-muted font-mono mt-0.5">{p.student?.nis}</div>
                 </TableCell>
 
                 <TableCell className="font-semibold text-sm">
@@ -164,3 +164,4 @@ export function PlacementsTableComponent({
     </Table>
   );
 }
+

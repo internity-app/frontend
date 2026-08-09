@@ -46,7 +46,7 @@ export function DefenseAssessmentDetailModal({
   if (!assessment) return null;
 
   const studentData = assessment.internship_placement?.student;
-  const studentName = studentData?.full_name || studentData?.user?.full_name || "Siswa PKL";
+  const studentName = studentData?.full_name || "Siswa PKL";
   const studentNis = studentData?.student_number || "-";
   const templateName = assessment.school_assessment_template?.name || "Rubrik Sidang Sekolah";
 

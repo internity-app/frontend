@@ -56,12 +56,12 @@ export default function ChatWindow({
 }: ChatWindowProps) {
   if (!activeRoomId) {
     return (
-      <div className="flex-1 border border-zinc-200 rounded-lg bg-zinc-50 flex flex-col items-center justify-center p-8 text-center text-zinc-400 select-none">
-        <div className="p-4 rounded-full bg-zinc-100 border border-zinc-200/50 mb-3 shadow-inner">
+      <div className="flex-1 border border-border rounded-lg bg-bg flex flex-col items-center justify-center p-8 text-center text-text-muted select-none">
+        <div className="p-4 rounded-full bg-bg border border-border/50 mb-3 shadow-inner">
           <Send size={36} className="text-zinc-300" />
         </div>
-        <h3 className="font-bold text-zinc-600 mb-1 text-base">Portal Konsultasi PKL</h3>
-        <p className="text-xs text-zinc-500 max-w-xs leading-normal">
+        <h3 className="font-bold text-text-muted mb-1 text-base">Portal Konsultasi PKL</h3>
+        <p className="text-xs text-text-muted max-w-xs leading-normal">
           Pilih salah satu ruang obrolan di sidebar kiri atau buat pesan baru untuk berkonsultasi mengenai teknis magang.
         </p>
       </div>
@@ -72,11 +72,11 @@ export default function ChatWindow({
   let lastDateLabel = "";
 
   return (
-    <div className="flex-1 border border-zinc-200 rounded-lg bg-white shadow-sm flex flex-col h-full overflow-hidden">
+    <div className="flex-1 border border-border rounded-lg bg-white shadow-sm flex flex-col h-full overflow-hidden">
       {/* Header Room */}
-      <div className="px-5 py-4 border-b border-zinc-100 bg-zinc-50/50 flex items-center justify-between shadow-sm">
+      <div className="px-5 py-4 border-b border-border bg-bg/50 flex items-center justify-between shadow-sm">
         <div className="min-w-0">
-          <h3 className="font-bold text-zinc-950 text-base truncate max-w-md">
+          <h3 className="font-bold text-navy text-base truncate max-w-md">
             {activeRoomRecipient?.full_name || "Obrolan"}
           </h3>
           <div className="flex items-center gap-2 mt-0.5">
@@ -94,14 +94,14 @@ export default function ChatWindow({
       </div>
 
       {/* Message Area */}
-      <div className="flex-1 overflow-y-auto p-4 bg-zinc-50 space-y-4">
+      <div className="flex-1 overflow-y-auto p-4 bg-bg space-y-4">
         {isLoadingMessages && chronologicalMessages.length === 0 ? (
-          <div className="flex py-24 justify-center items-center gap-2 text-zinc-400 text-xs">
-            <Loader2 size={20} className="animate-spin text-zinc-500" />
+          <div className="flex py-24 justify-center items-center gap-2 text-text-muted text-xs">
+            <Loader2 size={20} className="animate-spin text-text-muted" />
             <span>Memuat pesan...</span>
           </div>
         ) : chronologicalMessages.length === 0 ? (
-          <div className="text-center py-24 text-zinc-400 italic text-xs select-none">
+          <div className="text-center py-24 text-text-muted italic text-xs select-none">
             Belum ada pesan obrolan di ruangan ini. Mulai percakapan sekarang.
           </div>
         ) : (
@@ -115,7 +115,7 @@ export default function ChatWindow({
               <div key={msg.id} className="space-y-3">
                 {showDateHeader && (
                   <div className="flex justify-center my-3 select-none">
-                    <span className="bg-zinc-200/70 border border-zinc-300/20 px-3 py-1 rounded-full text-xs font-bold text-zinc-500 uppercase tracking-wide">
+                    <span className="bg-bg/70 border border-border/20 px-3 py-1 rounded-full text-xs font-bold text-text-muted uppercase tracking-wide">
                       {dateLabel}
                     </span>
                   </div>
@@ -124,12 +124,12 @@ export default function ChatWindow({
                   <div
                     className={`max-w-[70%] rounded-lg p-3 border shadow-sm ${
                       isMe
-                        ? "bg-zinc-900 border-zinc-800 text-white rounded-tr-none"
-                        : "bg-white border-zinc-200 text-zinc-900 rounded-tl-none"
+                        ? "bg-bg border-border text-white rounded-tr-none"
+                        : "bg-white border-border text-navy rounded-tl-none"
                     }`}
                   >
                     {!isMe && (
-                      <span className="block text-xs font-bold text-zinc-400 mb-1 select-none">
+                      <span className="block text-xs font-bold text-text-muted mb-1 select-none">
                         {msg.sender?.full_name}
                       </span>
                     )}
@@ -145,10 +145,10 @@ export default function ChatWindow({
                     {msg.attachment && (
                       <div
                         className={`mt-2 flex items-center gap-2.5 p-2 rounded border border-transparent ${
-                          isMe ? "bg-zinc-800/80" : "bg-zinc-50"
+                          isMe ? "bg-bg/80" : "bg-bg"
                         }`}
                       >
-                        <FileText size={20} className="text-zinc-400 shrink-0" />
+                        <FileText size={20} className="text-text-muted shrink-0" />
                         <div className="min-w-0 flex-1">
                           <span
                             className="block text-xs font-bold truncate"
@@ -168,7 +168,7 @@ export default function ChatWindow({
                       </div>
                     )}
 
-                    <span className="block text-xs font-mono mt-1 text-right text-zinc-400 select-none">
+                    <span className="block text-xs font-mono mt-1 text-right text-text-muted select-none">
                       {formatMessageTime(msg.created_at)}
                     </span>
                   </div>
@@ -182,12 +182,12 @@ export default function ChatWindow({
 
       {/* Input Box */}
       {!isReadOnly && (
-        <form onSubmit={handleSendMessage} className="p-3 border-t border-zinc-100 bg-white space-y-2.5">
+        <form onSubmit={handleSendMessage} className="p-3 border-t border-border bg-white space-y-2.5">
           {/* File preview alert */}
           {selectedFile && (
-            <div className="flex items-center justify-between bg-zinc-50 border border-zinc-200 px-3 py-1.5 rounded-md text-xs">
-              <span className="font-semibold text-zinc-700 truncate max-w-sm flex items-center gap-1.5">
-                <FileText size={14} className="text-zinc-500" />
+            <div className="flex items-center justify-between bg-bg border border-border px-3 py-1.5 rounded-md text-xs">
+              <span className="font-semibold text-navy truncate max-w-sm flex items-center gap-1.5">
+                <FileText size={14} className="text-text-muted" />
                 {selectedFile.name}
               </span>
               <Button

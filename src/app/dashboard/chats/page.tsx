@@ -395,7 +395,7 @@ export default function ChatsPage() {
   const renderRoleBadge = (roleType: string | null) => {
     if (!roleType) return null;
     
-    let colorClass = "bg-zinc-100 text-zinc-800 border-zinc-200";
+    let colorClass = "bg-bg text-navy border-border";
     let displayName = roleType;
 
     switch (roleType.toLowerCase()) {

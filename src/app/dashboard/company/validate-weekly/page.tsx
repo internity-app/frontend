@@ -159,7 +159,7 @@ export default function ValidateWeeklyPage() {
         <div className="grid grid-cols-1 md:grid-cols-5 gap-4 bg-white border border-border p-4 rounded-lg shadow-sm">
           {/* Search Student */}
           <div className="md:col-span-1 space-y-1.5">
-            <label className="text-sm font-semibold text-zinc-700 block">Cari Siswa</label>
+            <label className="text-sm font-semibold text-navy block">Cari Siswa</label>
             <SearchInput
               placeholder="Cari nama/NIS..."
               value={searchQuery}
@@ -169,7 +169,7 @@ export default function ValidateWeeklyPage() {
 
           {/* Competensi Keahlian */}
           <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-zinc-700 block">Jurusan</label>
+            <label className="text-sm font-semibold text-navy block">Jurusan</label>
             <Select
               value={selectedMajorId}
               onChange={(e) => {
@@ -185,7 +185,7 @@ export default function ValidateWeeklyPage() {
 
           {/* Rombel Kelas */}
           <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-zinc-700 block">Kelas</label>
+            <label className="text-sm font-semibold text-navy block">Kelas</label>
             <Select
               value={selectedClassId}
               onChange={(e) => setSelectedClassId(e.target.value)}
@@ -198,7 +198,7 @@ export default function ValidateWeeklyPage() {
 
           {/* School Status */}
           <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-zinc-700 block">Validasi Sekolah</label>
+            <label className="text-sm font-semibold text-navy block">Validasi Sekolah</label>
             <Select
               value={schoolStatus}
               onChange={(e) => setSchoolStatus(e.target.value)}
@@ -212,7 +212,7 @@ export default function ValidateWeeklyPage() {
 
           {/* Company Status */}
           <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-zinc-700 block">Validasi Industri</label>
+            <label className="text-sm font-semibold text-navy block">Validasi Industri</label>
             <Select
               value={companyStatus}
               onChange={(e) => setCompanyStatus(e.target.value)}

@@ -24,7 +24,7 @@ export default function GuardianStudentsModal({
 
   if (!guardian) return null;
 
-  const guardianName = guardian.user?.full_name || "Wali Murid";
+  const guardianName = guardian.full_name || "Wali Murid";
 
   return (
     <Modal
@@ -46,7 +46,7 @@ export default function GuardianStudentsModal({
         ) : (
           <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
             {students.map((student) => {
-              const name = student.user?.full_name || "Siswa #" + student.id;
+              const name = student.full_name || "Siswa #" + student.id;
               const email = student.user?.email || "-";
               const className = student.class?.name || "-";
 
@@ -62,7 +62,7 @@ export default function GuardianStudentsModal({
                     <div className="space-y-0.5">
                       <h4 className="text-sm font-bold text-navy">{name}</h4>
                       <p className="text-xs text-text-muted">
-                        NIS: <span className="font-mono font-bold text-navy">{student.student_number}</span> | <span className="font-mono">{email}</span>
+                        NIS: <span className="font-mono font-bold text-navy">{student.student_number}</span>
                       </p>
                     </div>
                   </div>

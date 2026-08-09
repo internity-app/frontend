@@ -36,13 +36,13 @@ export function CompanyCertificatesTableComponent({
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={5} className="text-center py-8 text-zinc-400 text-xs">
+            <TableCell colSpan={5} className="text-center py-8 text-text-muted text-xs">
               Memuat daftar sertifikat perusahaan...
             </TableCell>
           </TableRow>
         ) : certificates.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={5} className="text-center py-8 text-zinc-400 text-xs">
+            <TableCell colSpan={5} className="text-center py-8 text-text-muted text-xs">
               Belum ada sertifikat perusahaan yang diunggah.
             </TableCell>
           </TableRow>

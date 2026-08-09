@@ -89,8 +89,8 @@ export default function SchoolFeedbackDetailPage() {
       </div>
 
       {/* Questions & Layout Preview */}
-      <div className="bg-white border border-zinc-200 rounded-xl p-6 shadow-xs space-y-6">
-        <h2 className="text-sm font-bold text-zinc-900 uppercase tracking-wider border-b border-zinc-100 pb-3 flex items-center gap-2">
+      <div className="bg-white border border-border rounded-xl p-6 shadow-xs space-y-6">
+        <h2 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3 flex items-center gap-2">
           <CheckCircle2 size={16} className="text-primary" />
           Daftar Pertanyaan & Butir Soal Formulir
         </h2>

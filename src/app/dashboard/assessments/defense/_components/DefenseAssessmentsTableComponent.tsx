@@ -4,7 +4,7 @@ import React from "react";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { User, FileText, Edit3 } from "lucide-react";
+import { User, Eye, Edit2 } from "lucide-react";
 import { SchoolAssessment, InternshipPlacement } from "@/types";
 
 interface DefenseAssessmentsTableComponentProps {
@@ -49,7 +49,7 @@ export function DefenseAssessmentsTableComponent({
         ) : (
           assessments.map((item) => {
             const studentData = item.internship_placement?.student;
-            const studentName = studentData?.full_name || studentData?.user?.full_name || "Siswa PKL";
+            const studentName = studentData?.full_name || "Siswa PKL";
             const studentNis = studentData?.student_number || "-";
             const templateName = item.school_assessment_template?.name || "Template Sidang Sekolah";
             const formattedDate = item.created_at
@@ -91,17 +91,17 @@ export function DefenseAssessmentsTableComponent({
                       title="Lihat Detail"
                       className="cursor-pointer"
                     >
-                      <FileText size={14} className="text-blue" />
+                      <Eye size={14} className="text-blue" />
                     </Button>
                     {canUpdate && onEdit && (
                       <Button
-                        variant="ghost"
+                        variant="outline"
                         size="icon-sm"
                         onClick={() => onEdit(item)}
                         title="Ubah Penilaian"
                         className="cursor-pointer"
                       >
-                        <Edit3 size={14} className="text-amber" />
+                        <Edit2 size={13} className="text-amber" />
                       </Button>
                     )}
                   </div>

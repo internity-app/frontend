@@ -1,95 +1,87 @@
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
-
-export interface GradeSummaryItem {
-  id: number;
-  studentName: string;
-  studentNumber: string;
-  className: string;
-  majorName: string;
-  majorId: string;
-  classId: string;
-  companyName: string;
-  schoolScore: number | null;
-  companyScore: number | null;
-  finalScore: number | null;
-  predicate: string;
-  status?: string;
-}
+import Button from "@/components/ui/Button";
+import { InternshipPlacement } from "@/types";
+import { Eye, CheckCircle2, Archive } from "lucide-react";
+import Link from "next/link";
 
 interface GradeSummaryTableComponentProps {
-  grades: GradeSummaryItem[];
+  placements: InternshipPlacement[];
   isLoading?: boolean;
+  page?: number;
+  perPage?: number;
 }
 
 export function GradeSummaryTableComponent({
-  grades,
+  placements,
   isLoading = false,
+  page = 1,
+  perPage = 10,
 }: GradeSummaryTableComponentProps) {
   return (
     <Table>
       <TableHeader>
         <TableRow>
           <TableHead className="w-12 text-center">NO</TableHead>
-          <TableHead>SISWA</TableHead>
+          <TableHead>SISWA & NIS</TableHead>
           <TableHead>JURUSAN & KELAS</TableHead>
           <TableHead>PERUSAHAAN MITRA</TableHead>
-          <TableHead className="text-center">NILAI INDUSTRI</TableHead>
-          <TableHead className="text-center">NILAI SEKOLAH</TableHead>
-          <TableHead className="text-center">NILAI AKHIR</TableHead>
-          <TableHead className="text-center">PREDIKAT</TableHead>
+          <TableHead>STATUS</TableHead>
+          <TableHead className="text-center">AKSI</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={8} className="text-center py-10 text-zinc-400 text-xs">
-              Memuat data rekapitulasi nilai akhir...
+            <TableCell colSpan={6} className="text-center py-10 text-text-muted text-xs">
+              Memuat data penempatan siswa...
             </TableCell>
           </TableRow>
-        ) : grades.length === 0 ? (
+        ) : placements.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={8} className="text-center py-10 text-zinc-400 text-xs">
-              Tidak ada data rekap nilai yang sesuai filter.
+            <TableCell colSpan={6} className="text-center py-10 text-text-muted text-xs">
+              Tidak ada data penempatan yang sesuai filter.
             </TableCell>
           </TableRow>
         ) : (
-          grades.map((item, idx) => (
-            <TableRow key={item.id || idx}>
-              <TableCell className="font-semibold text-zinc-400 text-center text-xs">{idx + 1}</TableCell>
-              <TableCell>
-                <p className="font-bold text-zinc-950 text-xs">{item.studentName}</p>
-                <p className="text-xs text-zinc-500 font-mono">NIS: {item.studentNumber}</p>
-              </TableCell>
-              <TableCell className="text-xs">
-                <p className="font-medium text-zinc-900">{item.className}</p>
-                <p className="text-xs text-zinc-500">{item.majorName}</p>
-              </TableCell>
-              <TableCell className="text-xs text-zinc-700">{item.companyName}</TableCell>
-              <TableCell className="text-center font-bold text-blue-600 text-xs">
-                {item.companyScore !== null ? Number(item.companyScore).toFixed(2) : "-"}
-              </TableCell>
-              <TableCell className="text-center font-bold text-emerald-600 text-xs">
-                {item.schoolScore !== null ? Number(item.schoolScore).toFixed(2) : "-"}
-              </TableCell>
-              <TableCell className="text-center font-bold text-zinc-900 text-xs">
-                {item.finalScore !== null ? Number(item.finalScore).toFixed(2) : "-"}
-              </TableCell>
-              <TableCell className="text-center text-xs">
-                <Badge
-                  variant={
-                    item.predicate.includes("A") || item.predicate.includes("Baik")
-                      ? "success"
-                      : item.predicate.includes("Cukup")
-                      ? "warning"
-                      : "neutral"
-                  }
-                >
-                  {item.predicate}
-                </Badge>
-              </TableCell>
-            </TableRow>
-          ))
+          placements.map((p, idx) => {
+            const isCompleted = p.status === "Completed" || p.status === "Finalized";
+
+            return (
+              <TableRow key={p.id || idx}>
+                <TableCell className="font-semibold text-text-muted text-center text-xs">{idx + 1 + (page - 1) * perPage}</TableCell>
+                <TableCell>
+                  <p className="font-bold text-navy text-xs">{p.student?.full_name || "Siswa PKL"}</p>
+                  <p className="text-xs text-text-muted font-mono">NIS: {p.student?.student_number || "-"}</p>
+                </TableCell>
+                <TableCell className="text-xs">
+                  <p className="font-medium text-navy">{p.student?.class?.name || "-"}</p>
+                  <p className="text-xs text-text-muted">{p.student?.class?.major?.name || "-"}</p>
+                </TableCell>
+                <TableCell className="text-xs text-navy">{p.company?.name || "-"}</TableCell>
+                <TableCell className="text-xs">
+                  {isCompleted ? (
+                    <Badge variant="neutral" className="inline-flex items-center gap-1">
+                      <Archive size={12} /> Selesai
+                    </Badge>
+                  ) : (
+                    <Badge variant="success" className="inline-flex items-center gap-1">
+                      <CheckCircle2 size={12} /> Aktif
+                    </Badge>
+                  )}
+                </TableCell>
+                <TableCell className="text-center">
+                  <div className="flex justify-center">
+                    <Link href={`/dashboard/grade-summary/${p.id}`}>
+                      <Button variant="ghost" size="icon-sm" title="Lihat Detail">
+                        <Eye size={14} className="text-blue" />
+                      </Button>
+                    </Link>
+                  </div>
+                </TableCell>
+              </TableRow>
+            );
+          })
         )}
       </TableBody>
     </Table>

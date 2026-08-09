@@ -43,8 +43,6 @@ export default function EditDefenseAssessmentPage() {
 
   // Scores State: itemId -> score
   const [scoresMap, setScoresMap] = useState<Record<number, number>>({});
-  // Notes State: itemId -> notes
-  const [itemNotesMap, setItemNotesMap] = useState<Record<number, string>>({});
   // General Notes State
   const [generalNotes, setGeneralNotes] = useState("");
 
@@ -65,25 +63,23 @@ export default function EditDefenseAssessmentPage() {
         template = { ...assessmentData.school_assessment_template };
         // If items are not eager-loaded or empty, reconstruct them from scores
         if ((!template.items || template.items.length === 0) && assessmentData.scores) {
-          template.items = assessmentData.scores.map((s: any) => ({
+          template.items = assessmentData.scores.map((s) => ({
             id: s.school_assessment_template_item_id,
-            component_name: s.component_name,
-            weight: s.weight,
+            component_name: s.component_name || "",
+            weight: s.weight || 0,
           }));
         }
         setSelectedTemplate(template);
       }
 
       const initialScoreMap: Record<number, number> = {};
-      const initialNotesMap: Record<number, string> = {};
       
       const reconstructedItems = template?.items || assessmentData.school_assessment_template?.items;
       
       // Initialize with template items if available
       if (reconstructedItems) {
-        reconstructedItems.forEach((item: any) => {
+        reconstructedItems.forEach((item: { id: number }) => {
           initialScoreMap[item.id] = 0;
-          initialNotesMap[item.id] = "";
         });
       }
 
@@ -92,13 +88,11 @@ export default function EditDefenseAssessmentPage() {
         assessmentData.scores.forEach((s) => {
           if (s.school_assessment_template_item_id) {
             initialScoreMap[s.school_assessment_template_item_id] = s.score;
-            initialNotesMap[s.school_assessment_template_item_id] = s.notes || "";
           }
         });
       }
 
       setScoresMap(initialScoreMap);
-      setItemNotesMap(initialNotesMap);
       setGeneralNotes(assessmentData.notes || "");
     }
   }, [assessmentData]);
@@ -106,10 +100,6 @@ export default function EditDefenseAssessmentPage() {
   const handleScoreChange = (itemId: number, value: number) => {
     const validVal = Math.min(100, Math.max(0, value));
     setScoresMap((prev) => ({ ...prev, [itemId]: validVal }));
-  };
-
-  const handleItemNoteChange = (itemId: number, value: string) => {
-    setItemNotesMap((prev) => ({ ...prev, [itemId]: value }));
   };
 
   // Calculate weighted final score preview
@@ -135,7 +125,6 @@ export default function EditDefenseAssessmentPage() {
     const detailsPayload = Object.entries(scoresMap).map(([itemId, score]) => ({
       template_item_id: Number(itemId),
       score: Number(score),
-      notes: itemNotesMap[Number(itemId)] || null,
     }));
 
     const payload = {
@@ -245,19 +234,7 @@ export default function EditDefenseAssessmentPage() {
                         />
                       </div>
                     </div>
-                    <div className="mt-3 pt-3 border-t border-border/50">
-                      <label className="block text-xs font-semibold text-text-muted mb-1">
-                        Catatan Aspek (Opsional)
-                      </label>
-                    <textarea
-                      rows={2}
-                      className="w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-navy placeholder:text-text-muted focus:border-navy focus:outline-none focus:ring-1 focus:ring-navy transition-colors"
-                      placeholder="Catatan tambahan untuk aspek ini..."
-                      value={itemNotesMap[item.id] ?? ""}
-                      onChange={(e) => handleItemNoteChange(item.id, e.target.value)}
-                    />
                   </div>
-                </div>
               ))}
               </div>
               

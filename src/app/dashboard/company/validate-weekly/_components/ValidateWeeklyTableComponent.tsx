@@ -59,7 +59,7 @@ export function ValidateWeeklyTableComponent({
       <TableBody>
         {approvals.length === 0 && !isLoading ? (
           <TableRow>
-            <TableCell colSpan={8} className="py-20 text-center text-zinc-400 italic text-sm md:text-base font-semibold">
+            <TableCell colSpan={8} className="py-20 text-center text-text-muted italic text-sm md:text-base font-semibold">
               <div className="flex flex-col items-center justify-center space-y-2">
                 <Info size={28} className="text-zinc-300" />
                 <span>Tidak ada laporan persetujuan mingguan yang cocok.</span>
@@ -79,33 +79,33 @@ export function ValidateWeeklyTableComponent({
 
             return (
               <TableRow key={app.id}>
-                <TableCell className="text-center font-mono font-medium text-zinc-400 text-sm md:text-base">
+                <TableCell className="text-center font-mono font-medium text-text-muted text-sm md:text-base">
                   {rowNumber}
                 </TableCell>
                 <TableCell>
                   <div className="min-w-0">
-                    <span className="font-bold text-zinc-950 block truncate max-w-48 text-sm md:text-base">
+                    <span className="font-bold text-navy block truncate max-w-48 text-sm md:text-base">
                       {studentName}
                     </span>
-                    <span className="text-xs md:text-sm text-zinc-400 block font-mono">
+                    <span className="text-xs md:text-sm text-text-muted block font-mono">
                       NIS: {studentNis}{classNameStr && classNameStr !== "-" ? ` | ${classNameStr}` : ""}
                     </span>
                   </div>
                 </TableCell>
                 <TableCell>
                   <div className="min-w-0">
-                    <span className="font-bold text-zinc-800 block truncate text-sm md:text-base">
+                    <span className="font-bold text-navy block truncate text-sm md:text-base">
                       {companyName}
                     </span>
-                    <span className="text-xs md:text-sm text-zinc-400 block truncate">
+                    <span className="text-xs md:text-sm text-text-muted block truncate">
                       {branchName}
                     </span>
                   </div>
                 </TableCell>
-                <TableCell className="font-bold text-zinc-900 text-sm md:text-base text-center">
+                <TableCell className="font-bold text-navy text-sm md:text-base text-center">
                   {app.week_number}
                 </TableCell>
-                <TableCell className="text-zinc-700 font-medium text-sm md:text-base">
+                <TableCell className="text-navy font-medium text-sm md:text-base">
                   {dateRange.text}
                 </TableCell>
                 <TableCell>

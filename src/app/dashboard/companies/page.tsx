@@ -357,7 +357,7 @@ export default function CompaniesPage() {
                       href={selectedCompanyDetail.website.startsWith("http") ? selectedCompanyDetail.website : `https://${selectedCompanyDetail.website}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-semibold text-zinc-800 hover:underline flex items-center gap-1 mt-0.5"
+                      className="font-semibold text-navy hover:underline flex items-center gap-1 mt-0.5"
                     >
                       <Globe size={13} className="text-text-muted" />
                       {selectedCompanyDetail.website}

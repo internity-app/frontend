@@ -114,8 +114,8 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
 
   if (isDetailLoading) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-zinc-500 gap-2">
-        <RefreshCw size={24} className="animate-spin text-zinc-400" />
+      <div className="flex flex-col items-center justify-center py-20 text-text-muted gap-2">
+        <RefreshCw size={24} className="animate-spin text-teal" />
         <span className="text-xs font-medium">Memuat data mitra perusahaan...</span>
       </div>
     );
@@ -211,7 +211,7 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
                         })
                         .map((s) => ({
                           value: String(s.id),
-                          label: `${(s.full_name as string) || (s.user as Record<string, unknown>)?.full_name || "Staf"} (${(s.position as string) || "Admin Perusahaan"})`
+                          label: `${(s.full_name as string) || "Staf"} (${(s.position as string) || "Admin Perusahaan"})`
                         }))
                     ]}
                   />

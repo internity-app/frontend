@@ -102,12 +102,12 @@ export function WeeklyVerifyModal({
     >
       <form noValidate onSubmit={handleSubmit(onSubmit)}>
         <div className="p-6 space-y-4">
-            <div className="p-3 border border-zinc-150 bg-zinc-50/50 rounded-lg space-y-1">
-              <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Verifikasi Laporan</h4>
-              <div className="text-sm font-bold text-zinc-900">
+            <div className="p-3 border border-border bg-bg/50 rounded-lg space-y-1">
+              <h4 className="text-xs font-bold text-text-muted uppercase tracking-wider">Verifikasi Laporan</h4>
+              <div className="text-sm font-bold text-navy">
                 {placement?.student?.full_name ?? "-"}
               </div>
-              <div className="text-xs text-zinc-500 font-medium">
+              <div className="text-xs text-text-muted font-medium">
                 Minggu Ke-{selectedApproval.week_number} ({dateRange.text})
               </div>
             </div>
@@ -134,15 +134,15 @@ export function WeeklyVerifyModal({
             />
 
             <div className="space-y-3 pt-1">
-              <label className="block text-sm font-semibold text-zinc-800">Metode Tanda Tangan</label>
+              <label className="block text-sm font-semibold text-navy">Metode Tanda Tangan</label>
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => setUseMasterSignature(true)}
                   className={`flex-1 py-2 px-3 border text-xs font-bold rounded-md transition ${
                     useMasterSignature
-                      ? "bg-zinc-900 text-white border-zinc-900 shadow-sm"
-                      : "bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50"
+                      ? "bg-bg text-white border-border shadow-sm"
+                      : "bg-white text-text-muted border-border hover:bg-bg"
                   }`}
                 >
                   Gunakan Master Signature
@@ -152,8 +152,8 @@ export function WeeklyVerifyModal({
                   onClick={() => setUseMasterSignature(false)}
                   className={`flex-1 py-2 px-3 border text-xs font-bold rounded-md transition ${
                     !useMasterSignature
-                      ? "bg-zinc-900 text-white border-zinc-900 shadow-sm"
-                      : "bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50"
+                      ? "bg-bg text-white border-border shadow-sm"
+                      : "bg-white text-text-muted border-border hover:bg-bg"
                   }`}
                 >
                   Tulis Tangan Baru
@@ -170,11 +170,11 @@ export function WeeklyVerifyModal({
                 </p>
               </div>
             ) : (
-              <div className="space-y-2 border border-zinc-200 rounded-lg p-2.5 bg-zinc-50 shadow-inner">
-                <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">
+              <div className="space-y-2 border border-border rounded-lg p-2.5 bg-bg shadow-inner">
+                <span className="block text-xs font-bold text-text-muted uppercase tracking-wider mb-1.5">
                   Goreskan Paraf Anda
                 </span>
-                <div className="border border-zinc-300 rounded overflow-hidden bg-white">
+                <div className="border border-border rounded overflow-hidden bg-white">
                   <SignaturePad
                     onSave={(blob) => {
                       if (!blob) {
@@ -191,7 +191,7 @@ export function WeeklyVerifyModal({
             )}
           </div>
 
-          <div className="flex items-center justify-end px-5 py-4 border-t border-zinc-100 bg-zinc-50 gap-2">
+          <div className="flex items-center justify-end px-5 py-4 border-t border-border bg-bg gap-2">
             <Button variant="outline" size="sm" type="button" onClick={onClose} disabled={signMutation.isPending}>
               Batal
             </Button>

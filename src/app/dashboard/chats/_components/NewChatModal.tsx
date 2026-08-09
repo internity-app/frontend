@@ -47,16 +47,16 @@ export default function NewChatModal({
 
         <div className="max-h-72 overflow-y-auto divide-y divide-zinc-100 pr-1">
           {isLoadingUsers ? (
-            <div className="flex py-12 justify-center items-center gap-2 text-zinc-400 text-sm">
+            <div className="flex py-12 justify-center items-center gap-2 text-text-muted text-sm">
               <Loader2 size={16} className="animate-spin" />
               <span>Memuat data kontak...</span>
             </div>
           ) : !contactSearchQuery || contactSearchQuery.trim().length < 2 ? (
-            <div className="text-center py-12 text-zinc-400 text-sm">
+            <div className="text-center py-12 text-text-muted text-sm">
               Ketik nama kontak minimal 2 huruf untuk memulai pencarian.
             </div>
           ) : filteredContacts.length === 0 ? (
-            <div className="text-center py-12 text-zinc-400 italic text-sm">
+            <div className="text-center py-12 text-text-muted italic text-sm">
               Kontak tidak ditemukan untuk &quot;{contactSearchQuery}&quot;.
             </div>
           ) : (
@@ -64,7 +64,7 @@ export default function NewChatModal({
               <div
                 key={contact.id}
                 onClick={() => !isCreating && onStartChat(contact.id)}
-                className={`flex items-center gap-3 py-2.5 px-2 hover:bg-zinc-50 rounded-md cursor-pointer transition ${
+                className={`flex items-center gap-3 py-2.5 px-2 hover:bg-bg rounded-md cursor-pointer transition ${
                   isCreating ? "opacity-50 pointer-events-none" : ""
                 }`}
               >
@@ -72,18 +72,18 @@ export default function NewChatModal({
                   <img
                     src={contact.avatar}
                     alt={contact.full_name}
-                    className="h-9 w-9 rounded-full object-cover border border-zinc-100"
+                    className="h-9 w-9 rounded-full object-cover border border-border"
                   />
                 ) : (
-                  <div className="h-9 w-9 rounded-full bg-zinc-100 border border-zinc-200 text-zinc-600 flex items-center justify-center font-bold text-xs select-none">
+                  <div className="h-9 w-9 rounded-full bg-bg border border-border text-text-muted flex items-center justify-center font-bold text-xs select-none">
                     <UserIcon size={14} />
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
-                  <span className="font-bold text-zinc-900 block truncate text-sm">
+                  <span className="font-bold text-navy block truncate text-sm">
                     {contact.full_name}
                   </span>
-                  <span className="text-xs text-zinc-400 block truncate">
+                  <span className="text-xs text-text-muted block truncate">
                     @{contact.username}
                   </span>
                 </div>

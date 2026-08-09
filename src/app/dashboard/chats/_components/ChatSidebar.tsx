@@ -34,11 +34,11 @@ export default function ChatSidebar({
   renderRoleBadge,
 }: ChatSidebarProps) {
   return (
-    <div className="w-80 border border-zinc-200 rounded-lg bg-white shadow-sm flex flex-col h-full overflow-hidden shrink-0">
+    <div className="w-80 border border-border rounded-lg bg-white shadow-sm flex flex-col h-full overflow-hidden shrink-0">
       {/* Header Sidebar */}
-      <div className="p-4 border-b border-zinc-100 flex items-center justify-between">
-        <h2 className="text-base font-bold text-zinc-950 flex items-center gap-1.5">
-          <MessageSquare size={18} className="text-zinc-500" />
+      <div className="p-4 border-b border-border flex items-center justify-between">
+        <h2 className="text-base font-bold text-navy flex items-center gap-1.5">
+          <MessageSquare size={18} className="text-text-muted" />
           Daftar Obrolan
         </h2>
         {!isReadOnly && (
@@ -54,7 +54,7 @@ export default function ChatSidebar({
       </div>
 
       {/* Search Input */}
-      <div className="p-3 border-b border-zinc-100">
+      <div className="p-3 border-b border-border">
         <SearchInput
           placeholder="Cari obrolan..."
           value={searchQuery}
@@ -65,12 +65,12 @@ export default function ChatSidebar({
       {/* Rooms Feed */}
       <div className="flex-1 overflow-y-auto divide-y divide-zinc-50">
         {isLoadingRooms ? (
-          <div className="flex flex-col py-16 justify-center items-center gap-2 text-zinc-400 text-xs">
-            <Loader2 size={20} className="animate-spin text-zinc-500" />
+          <div className="flex flex-col py-16 justify-center items-center gap-2 text-text-muted text-xs">
+            <Loader2 size={20} className="animate-spin text-text-muted" />
             <span>Memuat obrolan...</span>
           </div>
         ) : filteredRooms.length === 0 ? (
-          <div className="text-center py-16 text-zinc-400 italic text-xs">
+          <div className="text-center py-16 text-text-muted italic text-xs">
             Tidak ada obrolan aktif.
           </div>
         ) : (
@@ -82,30 +82,30 @@ export default function ChatSidebar({
               <div
                 key={room.id}
                 onClick={() => setActiveRoomId(room.id)}
-                className={`p-3.5 flex gap-3 cursor-pointer transition select-none items-start hover:bg-zinc-50 ${
-                  isSelected ? "bg-zinc-50 border-r-4 border-r-zinc-900" : ""
+                className={`p-3.5 flex gap-3 cursor-pointer transition select-none items-start hover:bg-bg ${
+                  isSelected ? "bg-bg border-r-4 border-r-zinc-900" : ""
                 }`}
               >
-                <div className="h-10 w-10 rounded-full bg-zinc-100 border border-zinc-200 text-zinc-600 flex items-center justify-center font-bold text-xs shadow-sm shrink-0">
+                <div className="h-10 w-10 rounded-full bg-bg border border-border text-text-muted flex items-center justify-center font-bold text-xs shadow-sm shrink-0">
                   <UserIcon size={16} />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1 mb-0.5">
-                    <span className="font-bold text-zinc-900 text-sm truncate max-w-36 block">
+                    <span className="font-bold text-navy text-sm truncate max-w-36 block">
                       {recipient.full_name}
                     </span>
                     {lastMsg && (
-                      <span className="text-xs text-zinc-400 font-mono shrink-0">
+                      <span className="text-xs text-text-muted font-mono shrink-0">
                         {formatMessageTime(lastMsg.created_at)}
                       </span>
                     )}
                   </div>
                   {lastMsg ? (
-                    <p className="text-xs text-zinc-500 truncate pr-1">
+                    <p className="text-xs text-text-muted truncate pr-1">
                       {lastMsg.message || "Mengirim lampiran berkas..."}
                     </p>
                   ) : (
-                    <p className="text-xs text-zinc-400 italic">Belum ada pesan.</p>
+                    <p className="text-xs text-text-muted italic">Belum ada pesan.</p>
                   )}
                   <div className="mt-1">
                     {recipient.role_type && renderRoleBadge(recipient.role_type)}

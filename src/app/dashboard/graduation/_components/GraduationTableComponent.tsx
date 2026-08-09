@@ -5,7 +5,7 @@ import { InternshipPlacement } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { User, Archive, CheckCircle2, FileText } from "lucide-react";
+import { User, Archive, CheckCircle2, Eye } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 interface GraduationTableComponentProps {
@@ -13,6 +13,7 @@ interface GraduationTableComponentProps {
   isLoading: boolean;
   selectedPlacement: InternshipPlacement | null;
   onSelectPlacement: (placement: InternshipPlacement) => void;
+  onTriggerFinalize: (placement: InternshipPlacement) => void;
   canUpdate?: boolean;
 }
 
@@ -21,6 +22,7 @@ export function GraduationTableComponent({
   isLoading,
   selectedPlacement,
   onSelectPlacement,
+  onTriggerFinalize,
   canUpdate = false,
 }: GraduationTableComponentProps) {
   return (
@@ -36,13 +38,13 @@ export function GraduationTableComponent({
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={4} className="text-center py-8 text-zinc-400 text-xs">
+            <TableCell colSpan={4} className="text-center py-8 text-text-muted text-xs">
               Memuat data penempatan siswa...
             </TableCell>
           </TableRow>
         ) : placements.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={4} className="text-center py-8 text-zinc-400 text-xs">
+            <TableCell colSpan={4} className="text-center py-8 text-text-muted text-xs">
               Belum ada data penempatan siswa yang sesuai.
             </TableCell>
           </TableRow>
@@ -55,26 +57,26 @@ export function GraduationTableComponent({
               <TableRow
                 key={p.id}
                 onClick={() => onSelectPlacement(p)}
-                className={`hover:bg-zinc-50/80 transition-all duration-200 cursor-pointer ${
-                  isSelected ? "bg-blue-50/30" : ""
+                className={`hover:bg-bg/80 transition-all duration-200 cursor-pointer ${
+                  isSelected ? "bg-blue/10" : ""
                 }`}
               >
-                <TableCell className="font-bold text-zinc-900">
+                <TableCell className="font-bold text-navy">
                   <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-full bg-blue-50 text-blue-600 shrink-0">
+                    <div className="p-1.5 rounded-full bg-blue/10 text-blue shrink-0">
                       <User size={16} />
                     </div>
                     <div>
                       <span>{p.student?.full_name || `Siswa #${p.student_id}`}</span>
-                      <span className="block text-xs font-mono font-normal text-zinc-500">
+                      <span className="block text-xs font-mono font-normal text-text-muted">
                         NIS: {p.student?.student_number || "-"}
                       </span>
                     </div>
                   </div>
                 </TableCell>
-                <TableCell className="text-xs text-zinc-700">
-                  <p className="font-bold text-zinc-900">{p.company?.name || "Wirausaha Mandiri"}</p>
-                  <p className="text-xs text-zinc-500">
+                <TableCell className="text-xs text-navy">
+                  <p className="font-bold text-navy">{p.company?.name || "Wirausaha Mandiri"}</p>
+                  <p className="text-xs text-text-muted">
                     {p.start_date || "-"} s.d. {p.end_date || "-"}
                   </p>
                 </TableCell>
@@ -93,16 +95,20 @@ export function GraduationTableComponent({
                   <div className="flex justify-end">
                     <PermissionGate canAccess={canUpdate}>
                       <Button
-                        variant={isCompleted ? "outline" : "solid"}
-                        size="sm"
+                        variant={isCompleted ? "ghost" : "solid"}
+                        size={isCompleted ? "icon-sm" : "sm"}
                         onClick={(e) => {
                           e.stopPropagation();
-                          onSelectPlacement(p);
+                          if (isCompleted) {
+                            onSelectPlacement(p); // or maybe redirect to detail? Currently it just selects
+                          } else {
+                            onTriggerFinalize(p);
+                          }
                         }}
                         className="flex items-center gap-1.5 cursor-pointer"
+                        title={isCompleted ? "Lihat Detail" : "Finalisasi Kelulusan"}
                       >
-                        {isCompleted ? <FileText size={14} /> : <Archive size={14} />}
-                        {isCompleted ? "Lihat Detail" : "Finalisasi Kelulusan"}
+                        {isCompleted ? <Eye size={14} className="text-blue" /> : <Archive size={14} />}
                       </Button>
                     </PermissionGate>
                   </div>

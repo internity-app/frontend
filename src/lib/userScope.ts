@@ -1,6 +1,7 @@
 "use client";
 
 import { academicService } from "@/services";
+import { User, Role, SchoolSupervisor, Major } from "@/types";
 
 export interface UserScope {
   companyId?: number;
@@ -39,30 +40,36 @@ export function getUserScope(): UserScope | null {
   return null;
 }
 
-export async function resolveScopeFromUser(user: any): Promise<UserScope> {
+export async function resolveScopeFromUser(user: User | null | undefined): Promise<UserScope> {
   const scope: UserScope = {};
   if (!user) return scope;
 
   // Check roles for Super Admin bypass
-  const roles = (user.roles as any[]) || [];
-  const isSuperAdmin = roles.some((r: any) => {
+  const roles = (user.roles || []) as (Role | string)[];
+  const isSuperAdmin = roles.some((r) => {
     const name = typeof r === "string" ? r : (r?.name || "");
     return name.toLowerCase() === "super admin";
   });
 
-  if (isSuperAdmin) {
+  const isKepalaSekolah = roles.some((r) => {
+    const name = typeof r === "string" ? r : (r?.name || "");
+    return name.toLowerCase() === "kepala sekolah";
+  });
+
+  if (isSuperAdmin || isKepalaSekolah) {
     scope.isSuperAdmin = true;
     return scope;
   }
 
   // 1. Company Supervisor Scope
-  const compSup = user.company_supervisor || user.companySupervisor;
+  const compSup = user.company_supervisor;
   if (compSup?.company_id || user.profile?.company_id) {
     scope.companyId = Number(compSup?.company_id || user.profile?.company_id);
   }
 
   // 2. School Supervisor / Kaprog / Wali Kelas / Pembimbing Sekolah Scope
-  const isTeacher = user.profile?.type === "Guru" || roles.some((r: any) => {
+  const profileType = user.profile?.type as string | undefined;
+  const isTeacher = profileType === "Guru" || roles.some((r) => {
     const name = (typeof r === "string" ? r : r?.name || "").toLowerCase();
     return name.includes("kaprog") || name.includes("wali") || name.includes("pembimbing") || name.includes("guru") || name.includes("sekolah");
   });
@@ -74,25 +81,32 @@ export async function resolveScopeFromUser(user: any): Promise<UserScope> {
         academicService.getMajors({ _raw: true })
       ]);
 
-      const supervisors = (supervisorsRes.data?.data || supervisorsRes.data || []) as any[];
-      const majorsList = (majorsRes.data?.data || majorsRes.data || []) as any[];
+      const supervisorsData = supervisorsRes.data;
+      const majorsData = majorsRes.data;
+      
+      const supervisors = (Array.isArray(supervisorsData) ? supervisorsData : (supervisorsData as any)?.data || []) as SchoolSupervisor[];
+      const majorsList = (Array.isArray(majorsData) ? majorsData : (majorsData as any)?.data || []) as Major[];
 
       const mySup = supervisors.find(
-        (s) => Number(s.user_id) === Number(user.id) || Number(s.user?.id) === Number(user.id)
+        (s) => Number(s.user_id) === Number(user.id) || Number((s.user as User)?.id) === Number(user.id)
       );
 
       if (mySup) {
         scope.schoolSupervisorId = Number(mySup.id);
 
-        const majors = mySup.majors || [];
+        const majors = (mySup.majors || []) as Major[];
         if (Array.isArray(majors) && majors.length > 0 && majors[0]?.id) {
           scope.majorId = Number(majors[0].id);
-        } else if (mySup.homeroom_class?.major_id || mySup.homeroomClass?.major_id) {
-          scope.majorId = Number(mySup.homeroom_class?.major_id || mySup.homeroomClass?.major_id);
+        } else if (mySup.homeroom_class?.major_id) {
+          scope.majorId = Number(mySup.homeroom_class.major_id);
+        } else if ((mySup as any).homeroomClass?.major_id) {
+          scope.majorId = Number((mySup as any).homeroomClass.major_id);
         }
 
-        if (mySup.homeroom_class?.id || mySup.homeroomClass?.id) {
-          scope.classId = Number(mySup.homeroom_class?.id || mySup.homeroomClass?.id);
+        if (mySup.homeroom_class?.id) {
+          scope.classId = Number(mySup.homeroom_class.id);
+        } else if ((mySup as any).homeroomClass?.id) {
+          scope.classId = Number((mySup as any).homeroomClass.id);
         }
       }
 
@@ -100,7 +114,7 @@ export async function resolveScopeFromUser(user: any): Promise<UserScope> {
       if (!scope.majorId && Array.isArray(majorsList)) {
         const matchedMajor = majorsList.find(
           (m) => (mySup && Number(m.head_of_major_id) === Number(mySup.id)) ||
-                 (user.profile?.major_name && m.name?.toLowerCase() === user.profile.major_name.toLowerCase())
+                (user.profile?.major_name && m.name?.toLowerCase() === (user.profile.major_name as string).toLowerCase())
         );
         if (matchedMajor?.id) {
           scope.majorId = Number(matchedMajor.id);

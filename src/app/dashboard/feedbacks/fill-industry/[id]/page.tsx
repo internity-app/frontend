@@ -25,7 +25,7 @@ export default function FillIndustryFeedbackDetailPage() {
   const router = useRouter();
   const params = useParams();
   const feedbackId = Number(params.id);
-  const { hasPermission, hasRoleType, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
 
   useEffect(() => {
@@ -33,7 +33,7 @@ export default function FillIndustryFeedbackDetailPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const canAccess = hasRoleType("company") || hasPermission("feedbacks:read");
+  const canAccess = hasRole("Pembimbing Industri") || hasPermission("feedbacks:read");
 
   const { data: activeFeedback, isLoading: isLoadingFeedback } = useCompanyFeedbackDetailFallbackQuery(
     feedbackId,

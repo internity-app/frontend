@@ -25,7 +25,7 @@ export default function FillSupervisorFeedbackDetailPage() {
   const router = useRouter();
   const params = useParams();
   const feedbackId = Number(params.id);
-  const { hasPermission, hasRoleType, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
   const { setHeaderTitle } = useLayout();
 
   useEffect(() => {
@@ -33,7 +33,7 @@ export default function FillSupervisorFeedbackDetailPage() {
     return () => setHeaderTitle("");
   }, [setHeaderTitle]);
 
-  const canAccess = hasRoleType("school") || hasPermission("feedbacks:read");
+  const canAccess = hasRole("Pembimbing Sekolah") || hasPermission("feedbacks:read");
 
   const { data: activeFeedback, isLoading: isLoadingFeedback } = useSchoolFeedbackResponseDetailFallbackQuery(
     feedbackId,

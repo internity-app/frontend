@@ -27,7 +27,7 @@ export function WeeklyDetailModal({
   canValidate,
   handleOpenVerify
 }: WeeklyDetailModalProps) {
-  const placement = selectedApproval?.internship_placement || selectedApproval?.placement;
+  const placement = selectedApproval?.internship_placement;
   const dateRange = selectedApproval ? getWeekDateRange(placement, selectedApproval.week_number) : { start: "", end: "", text: "-" };
   const studentId = placement?.student?.id;
 
@@ -58,58 +58,58 @@ export function WeeklyDetailModal({
       <div className="flex flex-col h-full max-h-[calc(85vh-4rem)]">
         <div className="p-6 space-y-6 overflow-y-auto flex-1">
           {/* Info Card */}
-          <div className="p-4 border border-zinc-200 rounded-lg bg-zinc-50 flex flex-wrap gap-4 items-center justify-between">
+          <div className="p-4 border border-border rounded-lg bg-bg flex flex-wrap gap-4 items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-full bg-blue-100 text-blue-600">
                 <User size={22} />
               </div>
               <div>
-                <h3 className="font-bold text-zinc-900 text-base">{placement?.student?.full_name ?? "-"}</h3>
-                <p className="text-xs text-zinc-500 font-mono">
+                <h3 className="font-bold text-navy text-base">{placement?.student?.full_name ?? "-"}</h3>
+                <p className="text-xs text-text-muted font-mono">
                   {placement?.student?.student_number ?? "-"} | {placement?.student?.class?.name ?? "-"}
                 </p>
               </div>
             </div>
             <div>
-              <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider text-right">Minggu Ke</span>
-              <span className="block text-2xl font-extrabold text-zinc-950 text-right">{selectedApproval.week_number}</span>
+              <span className="block text-xs font-bold text-text-muted uppercase tracking-wider text-right">Minggu Ke</span>
+              <span className="block text-2xl font-extrabold text-navy text-right">{selectedApproval.week_number}</span>
             </div>
             <div>
-              <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Rentang Tanggal</span>
-              <span className="block text-sm font-semibold text-zinc-800">{dateRange.text}</span>
+              <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Rentang Tanggal</span>
+              <span className="block text-sm font-semibold text-navy">{dateRange.text}</span>
             </div>
           </div>
 
           {loading ? (
-            <div className="flex flex-col py-16 justify-center items-center gap-2 text-zinc-400 text-sm">
-              <RefreshCw size={24} className="animate-spin text-zinc-500" />
+            <div className="flex flex-col py-16 justify-center items-center gap-2 text-text-muted text-sm">
+              <RefreshCw size={24} className="animate-spin text-text-muted" />
               <span>Memuat laporan harian minggu ini...</span>
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Daily Reports list */}
               <div className="space-y-4">
-                <h4 className="font-bold text-zinc-900 border-b pb-2 flex items-center gap-1.5">
-                  <FileText size={18} className="text-zinc-500" />
+                <h4 className="font-bold text-navy border-b pb-2 flex items-center gap-1.5">
+                  <FileText size={18} className="text-text-muted" />
                   Jurnal Aktivitas Harian
                 </h4>
                 <div className="space-y-3.5 max-h-96 overflow-y-auto pr-1">
                   {reports.length === 0 ? (
-                    <p className="text-xs text-zinc-400 italic py-6">Tidak ada laporan jurnal untuk minggu ini.</p>
+                    <p className="text-xs text-text-muted italic py-6">Tidak ada laporan jurnal untuk minggu ini.</p>
                   ) : (
                     reports.map((rep: DailyReport) => (
                       <div key={rep.id} className="p-3 border rounded bg-white shadow-sm space-y-2">
                         <div className="flex justify-between items-center text-xs">
-                          <span className="font-bold text-zinc-800 font-mono">{rep.report_date}</span>
+                          <span className="font-bold text-navy font-mono">{rep.report_date}</span>
                           <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold border ${
                             rep.status === "Approved" || rep.report_status === "Approved" ? "bg-emerald-50 text-emerald-700 border-emerald-100" : "bg-blue-50 text-blue-700 border-blue-100"
                           }`}>
                             {rep.status || rep.report_status}
                           </span>
                         </div>
-                        <p className="text-xs text-zinc-700 leading-relaxed font-medium">{rep.work_description}</p>
+                        <p className="text-xs text-navy leading-relaxed font-medium">{rep.work_description}</p>
                         {rep.tools && (
-                          <div className="text-xs text-zinc-500">
+                          <div className="text-xs text-text-muted">
                             <b>Tools:</b> {rep.tools} | <b>Skill:</b> {rep.skill_learned || "-"}
                           </div>
                         )}
@@ -121,19 +121,19 @@ export function WeeklyDetailModal({
 
               {/* Attendance list */}
               <div className="space-y-4">
-                <h4 className="font-bold text-zinc-900 border-b pb-2 flex items-center gap-1.5">
-                  <ClipboardCheck size={18} className="text-zinc-500" />
+                <h4 className="font-bold text-navy border-b pb-2 flex items-center gap-1.5">
+                  <ClipboardCheck size={18} className="text-text-muted" />
                   Daftar Kehadiran Harian
                 </h4>
                 <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
                   {attendances.length === 0 ? (
-                    <p className="text-xs text-zinc-400 italic py-6">Tidak ada catatan kehadiran minggu ini.</p>
+                    <p className="text-xs text-text-muted italic py-6">Tidak ada catatan kehadiran minggu ini.</p>
                   ) : (
                     attendances.map((att: Attendance) => (
                       <div key={att.id} className="p-3 border rounded bg-white shadow-sm flex items-center justify-between gap-4">
                         <div className="min-w-0">
-                          <span className="font-bold text-zinc-800 font-mono text-xs block">{att.check_in_at ? att.check_in_at.split("T")[0] : "-"}</span>
-                          <span className="text-xs text-zinc-500 font-mono block">
+                          <span className="font-bold text-navy font-mono text-xs block">{att.check_in_at ? att.check_in_at.split("T")[0] : "-"}</span>
+                          <span className="text-xs text-text-muted font-mono block">
                             In: {att.check_in_at ? new Date(att.check_in_at).toLocaleTimeString("id-ID") : "-"} | Out: {att.check_out_at ? new Date(att.check_out_at).toLocaleTimeString("id-ID") : "-"}
                           </span>
                         </div>
@@ -152,7 +152,7 @@ export function WeeklyDetailModal({
             </div>
           )}
         </div>
-        <div className="flex items-center justify-end px-5 py-4 border-t border-zinc-100 bg-zinc-50 gap-2 shrink-0">
+        <div className="flex items-center justify-end px-5 py-4 border-t border-border bg-bg gap-2 shrink-0">
           <Button variant="outline" size="sm" onClick={onClose}>
             Tutup
           </Button>

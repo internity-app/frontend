@@ -40,13 +40,13 @@ export function SchoolCertificatesTableComponent({
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={5} className="text-center py-8 text-zinc-400 text-xs">
+            <TableCell colSpan={5} className="text-center py-8 text-text-muted text-xs">
               Memuat daftar sertifikat sekolah...
             </TableCell>
           </TableRow>
         ) : certificates.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={5} className="text-center py-8 text-zinc-400 text-xs">
+            <TableCell colSpan={5} className="text-center py-8 text-text-muted text-xs">
               Belum ada sertifikat sekolah yang diterbitkan.
             </TableCell>
           </TableRow>
@@ -61,32 +61,32 @@ export function SchoolCertificatesTableComponent({
               <TableRow
                 key={cert.id}
                 onClick={() => onDetail(cert)}
-                className="hover:bg-zinc-50/80 transition-all duration-200 cursor-pointer"
+                className="hover:bg-bg transition-all duration-200 cursor-pointer"
               >
-                <TableCell className="font-bold text-zinc-900">
+                <TableCell className="font-bold text-navy">
                   <div className="flex items-center gap-2">
                     <div className="p-1.5 rounded-full bg-blue-50 text-blue-600 shrink-0">
                       <User size={16} />
                     </div>
                     <div>
                       <span>{studentName}</span>
-                      <span className="block text-xs font-mono font-normal text-zinc-500">
+                      <span className="block text-xs font-mono font-normal text-text-muted">
                         NIS: {studentNis}
                       </span>
                     </div>
                   </div>
                 </TableCell>
-                <TableCell className="text-xs text-zinc-700">
-                  <p className="font-mono font-bold text-zinc-900">{cert.certificate_number || "Draf Belum Terbit"}</p>
-                  <p className="text-xs text-zinc-500">
+                <TableCell className="text-xs text-navy">
+                  <p className="font-mono font-bold text-navy">{cert.certificate_number || "Draf Belum Terbit"}</p>
+                  <p className="text-xs text-text-muted">
                     {cert.issue_date || (cert.created_at ? new Date(cert.created_at).toLocaleDateString("id-ID") : "-")}
                   </p>
                 </TableCell>
                 <TableCell className="text-xs">
-                  <p className="font-bold text-zinc-900">
+                  <p className="font-bold text-navy">
                     {cert.final_score ? Number(cert.final_score).toFixed(2) : "-"} / 100
                   </p>
-                  <span className="text-xs text-zinc-500">{cert.predicate || "-"}</span>
+                  <span className="text-xs text-text-muted">{cert.predicate || "-"}</span>
                 </TableCell>
                 <TableCell className="text-xs">
                   {isSigned ? (

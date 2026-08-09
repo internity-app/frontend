@@ -86,7 +86,7 @@ export default function GuardianManagementPage() {
 
   const handleDeleteRequest = (guardian: Guardian) => {
     setGuardianToDelete(guardian);
-    const name = guardian.full_name || guardian.user?.full_name || "Wali";
+    const name = guardian.full_name || "Wali";
     showAlert({
       title: "Konfirmasi Hapus Data Wali Murid",
       message: `Apakah Anda yakin ingin menghapus data wali murid '${name}'? Tindakan ini tidak dapat dibatalkan.`,

@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { AssessmentTemplate, SchoolAssessment, CompanyAssessment, InternshipPlacement, PaginatedMeta } from "@/types";
+import { AssessmentTemplate, SchoolAssessment, CompanyAssessment, InternshipPlacement, PaginatedMeta, AssessmentRecap, AssessmentReport } from "@/types";
 
 export const assessmentService = {
   // Company Assessment Templates
@@ -90,5 +90,11 @@ export const assessmentService = {
 
   getGradeSummary: async (params?: Record<string, unknown>) => {
     return await api.get<{ data: InternshipPlacement[]; meta?: PaginatedMeta }>("/v1/school/placements", { params });
+  },
+
+  getAssessmentReport: async (internshipPlacementId: number | string) => {
+    return await api.get<AssessmentReport>("/v1/school/reports/assessments", {
+      params: { internship_placement_id: internshipPlacementId },
+    });
   },
 };

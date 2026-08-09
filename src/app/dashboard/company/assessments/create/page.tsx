@@ -97,7 +97,7 @@ export default function CreateCompanyAssessmentPage() {
         
         if (tpl?.items) {
           replace(
-            tpl.items.map((item: any) => ({
+            tpl.items.map((item: { id: number }) => ({
               template_item_id: item.id,
               score: 0,
             }))
@@ -196,7 +196,7 @@ export default function CreateCompanyAssessmentPage() {
                   <div className="space-y-3">
                     {fields.map((field, idx) => {
                       const itemData = selectedTemplate.items?.[idx];
-                      const aspectName = itemData?.name || itemData?.component_name || itemData?.aspect || `Aspek #${idx + 1}`;
+                      const aspectName = itemData?.component_name || `Aspek #${idx + 1}`;
                       const weight = itemData?.weight || 0;
                       return (
                         <div

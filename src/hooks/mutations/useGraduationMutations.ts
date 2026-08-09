@@ -11,6 +11,7 @@ export function useFinalizeGraduationMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["graduation"] });
       queryClient.invalidateQueries({ queryKey: ["placements"] });
+      queryClient.invalidateQueries({ queryKey: ["students"] });
       toast.success("Status kelulusan PKL difinalisasi dan data penempatan diarsipkan.");
     },
   });

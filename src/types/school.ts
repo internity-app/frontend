@@ -64,6 +64,8 @@ export interface SchoolSupervisor {
   created_at?: string;
   roles?: string[];
   full_name?: string;
+  majors?: Major[];
+  homeroom_class?: ClassModel;
 }
 
 export interface CreateAcademicYearPayload {

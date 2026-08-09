@@ -38,8 +38,6 @@ export default function CreateDefenseAssessmentPage() {
 
   // Scores State: itemId -> score
   const [scoresMap, setScoresMap] = useState<Record<number, number>>({});
-  // Notes State: itemId -> notes
-  const [itemNotesMap, setItemNotesMap] = useState<Record<number, string>>({});
   // General Notes State
   const [generalNotes, setGeneralNotes] = useState("");
 
@@ -59,7 +57,6 @@ export default function CreateDefenseAssessmentPage() {
     setPlacementId(val);
     setSelectedTemplate(null);
     setScoresMap({});
-    setItemNotesMap({});
     setGeneralNotes("");
 
     if (!val || !rawPlacement) return;
@@ -87,15 +84,12 @@ export default function CreateDefenseAssessmentPage() {
       if (tpl) {
         setSelectedTemplate(tpl);
         const initialScoreMap: Record<number, number> = {};
-        const initialNotesMap: Record<number, string> = {};
         if (tpl.items) {
           tpl.items.forEach((item) => {
             initialScoreMap[item.id] = 0;
-            initialNotesMap[item.id] = "";
           });
         }
         setScoresMap(initialScoreMap);
-        setItemNotesMap(initialNotesMap);
       } else {
         toast.info("Siswa ini belum memiliki Template Rubrik Sidang yang ditentukan pada data penempatan.");
       }
@@ -110,10 +104,6 @@ export default function CreateDefenseAssessmentPage() {
   const handleScoreChange = (itemId: number, value: number) => {
     const validVal = Math.min(100, Math.max(0, value));
     setScoresMap((prev) => ({ ...prev, [itemId]: validVal }));
-  };
-
-  const handleItemNoteChange = (itemId: number, value: string) => {
-    setItemNotesMap((prev) => ({ ...prev, [itemId]: value }));
   };
 
   // Calculate weighted final score preview
@@ -139,7 +129,6 @@ export default function CreateDefenseAssessmentPage() {
     const detailsPayload = Object.entries(scoresMap).map(([itemId, score]) => ({
       template_item_id: Number(itemId),
       score: Number(score),
-      notes: itemNotesMap[Number(itemId)] || null,
     }));
 
     const payload = {
@@ -242,20 +231,8 @@ export default function CreateDefenseAssessmentPage() {
                         />
                       </div>
                     </div>
-                    <div className="mt-3 pt-3 border-t border-border/50">
-                      <label className="block text-xs font-semibold text-text-muted mb-1">
-                        Catatan Aspek (Opsional)
-                      </label>
-                    <textarea
-                      rows={2}
-                      className="w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-navy placeholder:text-text-muted focus:border-navy focus:outline-none focus:ring-1 focus:ring-navy transition-colors"
-                      placeholder="Catatan tambahan untuk aspek ini..."
-                      value={itemNotesMap[item.id] ?? ""}
-                      onChange={(e) => handleItemNoteChange(item.id, e.target.value)}
-                    />
                   </div>
-                </div>
-              ))}
+                ))}
               </div>
               
               <div className="pt-4 border-t border-border mt-6">

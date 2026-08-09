@@ -11,3 +11,14 @@ export function useGradeSummaryQuery(params?: Record<string, unknown>, enabled =
     { enabled, placeholderData: (previousData) => previousData }
   );
 }
+
+export function useAssessmentReportQuery(placementId: number | string, enabled = true) {
+  return useQuery({
+    queryKey: ["assessmentReport", placementId],
+    queryFn: async () => {
+      const res = await assessmentService.getAssessmentReport(placementId);
+      return res.data;
+    },
+    enabled: enabled && !!placementId,
+  });
+}

@@ -115,8 +115,8 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
 
   if (isDataLoading || authLoading) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-zinc-500 gap-2">
-        <RefreshCw size={24} className="animate-spin text-zinc-400" />
+      <div className="flex flex-col items-center justify-center py-20 text-text-muted gap-2">
+        <RefreshCw size={24} className="animate-spin text-text-muted" />
         <span className="text-xs font-medium">Memuat data alokasi siswa...</span>
       </div>
     );

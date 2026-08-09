@@ -72,7 +72,7 @@ export default function CreateSchoolCertificatePage() {
           <form noValidate onSubmit={handleSubmit(handleGenerateCertificate)} className="space-y-6">
             <div className="space-y-2">
               <h3 className="text-sm font-bold text-navy">Pilih Siswa Magang</h3>
-              <p className="text-sm text-zinc-500">
+              <p className="text-sm text-text-muted">
                 Pilih siswa magang yang telah menyelesaikan program PKL untuk menerbitkan draf sertifikat kelulusan resmi.
               </p>
             </div>
@@ -92,7 +92,7 @@ export default function CreateSchoolCertificatePage() {
               error={errors.internship_placement_id?.message || errors.placement_id?.message}
             />
 
-            <div className="flex justify-end gap-3 pt-6 border-t border-zinc-100">
+            <div className="flex justify-end gap-3 pt-6 border-t border-border">
               <Button type="button" variant="outline" onClick={() => router.push("/dashboard/school-certificates")}>
                 Batal
               </Button>

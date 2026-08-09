@@ -20,10 +20,12 @@ import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState, useDebounce } from "@/hooks";
 import { useGraduationPlacementsQuery } from "@/hooks/queries/useGraduationQueries";
 import { useFinalizeGraduationMutation } from "@/hooks/mutations/useGraduationMutations";
+import { useRouter } from "next/navigation";
 
 export default function KelulusanPage() {
   const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
+  const router = useRouter();
 
   useEffect(() => {
     setHeaderTitle("Kelulusan & Pengarsipan PKL");
@@ -43,6 +45,10 @@ export default function KelulusanPage() {
   const { selectedData: selectedPlacement, setSelectedData: setSelectedPlacement } = useModalState<InternshipPlacement>();
   const [placementToFinalize, setPlacementToFinalize] = useState<InternshipPlacement | null>(null);
 
+  const handleSelectPlacement = useCallback((p: InternshipPlacement) => {
+    router.push(`/dashboard/grade-summary/${p.id}`);
+  }, [router]);
+
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
 
   useEffect(() => {
@@ -57,7 +63,7 @@ export default function KelulusanPage() {
   }, [page, perPage, statusFilter, debouncedSearch]);
 
   // TanStack Query & Mutation
-  const { data: placementsQueryResult, isLoading: isLoadingPlacements } = useGraduationPlacementsQuery(queryParams, canRead);
+  const { data: placementsQueryResult, isLoading: isLoadingPlacements } = useGraduationPlacementsQuery(queryParams);
   const finalizeGraduationMutation = useFinalizeGraduationMutation();
 
   const placements: InternshipPlacement[] = placementsQueryResult?.data || [];
@@ -168,7 +174,8 @@ export default function KelulusanPage() {
             placements={placements}
             isLoading={isLoadingPlacements}
             selectedPlacement={selectedPlacement}
-            onSelectPlacement={(p) => setSelectedPlacement(p)}
+            onSelectPlacement={handleSelectPlacement}
+            onTriggerFinalize={handleTriggerFinalize}
             canUpdate={canUpdate}
           />
 

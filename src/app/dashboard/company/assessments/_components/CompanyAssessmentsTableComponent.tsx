@@ -3,7 +3,7 @@
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { User, FileText } from "lucide-react";
+import { User, Eye } from "lucide-react";
 import { CompanyAssessment } from "@/types";
 
 interface CompanyAssessmentsTableComponentProps {
@@ -31,13 +31,13 @@ export function CompanyAssessmentsTableComponent({
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={5} className="text-center py-8 text-zinc-400 text-xs">
+            <TableCell colSpan={5} className="text-center py-8 text-text-muted text-xs">
               Memuat data penilaian industri...
             </TableCell>
           </TableRow>
         ) : assessments.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={5} className="text-center py-8 text-zinc-400 text-xs">
+            <TableCell colSpan={5} className="text-center py-8 text-text-muted text-xs">
               Belum ada penilaian industri yang dibuat.
             </TableCell>
           </TableRow>
@@ -85,7 +85,7 @@ export function CompanyAssessmentsTableComponent({
                       onClick={() => onDetail(item)}
                       title="Lihat Detail"
                     >
-                      <FileText size={14} className="text-blue" />
+                      <Eye size={14} className="text-blue" />
                     </Button>
                   </div>
                 </TableCell>

@@ -97,7 +97,7 @@ export default function StudentManagementPage() {
 
   const handleDeleteRequest = (student: Student) => {
     setStudentToDelete(student);
-    const name = student.full_name || student.user?.full_name || student.student_number;
+    const name = student.full_name || student.student_number;
     showAlert({
       title: "Konfirmasi Hapus Data Siswa",
       message: `Apakah Anda yakin ingin menghapus data siswa '${name}'? Tindakan ini tidak dapat dibatalkan.`,
@@ -122,8 +122,8 @@ export default function StudentManagementPage() {
     setSelectedMajorId(val);
     if (val && selectedClassId) {
       const targetClass = classList.find((c) => String(c.id) === selectedClassId);
-      const mId = targetClass?.major_id || targetClass?.major?.id;
-      if (String(mId) !== val) {
+      const mId = targetClass?.major_id;
+      if (mId && String(mId) !== val) {
         setSelectedClassId("");
       }
     }
@@ -135,7 +135,7 @@ export default function StudentManagementPage() {
   ];
 
   const filteredClasses = selectedMajorId
-    ? classList.filter((c) => String(c.major_id || c.major?.id) === selectedMajorId)
+    ? classList.filter((c) => String(c.major_id) === selectedMajorId)
     : classList;
 
   const classOptions = [

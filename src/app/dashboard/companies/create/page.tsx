@@ -114,7 +114,7 @@ export default function CreateCompanyPage() {
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-4">
               <h4 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-2 flex items-center gap-2">
-                <Building2 size={16} className="text-zinc-600" />
+                <Building2 size={16} className="text-text-muted" />
                 Profil Instansi & Mitra Industri
               </h4>
 

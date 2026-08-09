@@ -90,10 +90,6 @@ export default function SertifikatPage() {
   );
 
   const handleSignCertificate = async (certId: number) => {
-    if (!currentUser?.signature_file_id) {
-      toast.error("Kepala Sekolah belum mengunggah master tanda tangan digital di Pengaturan Profil.");
-      return;
-    }
     try {
       await signCertificateMutation.mutateAsync(certId);
       setSelectedCert(null);
@@ -242,10 +238,10 @@ export default function SertifikatPage() {
             <div className="space-y-5 pt-1">
               <div className="p-4 rounded-lg bg-blue-50/60 border border-blue-100 flex items-center justify-between">
                 <div>
-                  <h4 className="text-base font-bold text-zinc-900">
+                  <h4 className="text-base font-bold text-navy">
                     {selectedCert.internship_placement?.student?.user?.full_name ?? "Siswa PKL"}
                   </h4>
-                  <p className="text-xs text-zinc-500 font-mono">
+                  <p className="text-xs text-text-muted font-mono">
                     Nomor: {selectedCert.certificate_number || "Nomor Belum Diterbitkan"}
                   </p>
                 </div>
@@ -255,13 +251,13 @@ export default function SertifikatPage() {
               </div>
 
               <div className="grid grid-cols-2 gap-4 text-xs">
-                <div className="p-3 bg-zinc-50 rounded-lg border border-zinc-200">
-                  <span className="text-zinc-500 block">Predikat Kelulusan:</span>
-                  <span className="font-bold text-zinc-900">{selectedCert.predicate || "Sangat Baik (A)"}</span>
+                <div className="p-3 bg-bg rounded-lg border border-border">
+                  <span className="text-text-muted block">Predikat Kelulusan:</span>
+                  <span className="font-bold text-navy">{selectedCert.predicate || "Sangat Baik (A)"}</span>
                 </div>
-                <div className="p-3 bg-zinc-50 rounded-lg border border-zinc-200">
-                  <span className="text-zinc-500 block">Nilai Akhir Rata-Rata:</span>
-                  <span className="font-bold text-zinc-900">{selectedCert.final_score ?? "88.5"}</span>
+                <div className="p-3 bg-bg rounded-lg border border-border">
+                  <span className="text-text-muted block">Nilai Akhir Rata-Rata:</span>
+                  <span className="font-bold text-navy">{selectedCert.final_score ?? "88.5"}</span>
                 </div>
               </div>
 
@@ -306,7 +302,7 @@ export default function SertifikatPage() {
               )}
 
               {canDelete && (
-                <div className="pt-3 border-t border-zinc-100 flex justify-end">
+                <div className="pt-3 border-t border-border flex justify-end">
                   <Button
                     variant="ghost"
                     size="sm"

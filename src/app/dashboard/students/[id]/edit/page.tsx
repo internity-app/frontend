@@ -88,14 +88,14 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
   // Populate form as soon as studentData is available
   useEffect(() => {
     if (studentData) {
-      const studentClassId = studentData.class_id || studentData.class?.id || 0;
-      const studentGuardianId = studentData.guardian_id || studentData.guardian?.id || null;
+      const studentClassId = studentData.class?.id || studentData.class_id || 0;
+      const studentGuardianId = studentData.guardian?.id || studentData.guardian_id || null;
 
       setValue("student_number", studentData.student_number || "");
-      setValue("full_name", studentData.full_name || studentData.user?.full_name || "");
-      setValue("username", studentData.username || studentData.user?.username || "");
-      setValue("email", studentData.email || studentData.user?.email || "");
-      setValue("phone_number", studentData.phone_number || studentData.user?.phone_number || "");
+      setValue("full_name", studentData.full_name || "");
+      setValue("username", studentData.username || "");
+      setValue("email", studentData.email || "");
+      setValue("phone_number", studentData.phone_number || "");
       setValue("class_id", studentClassId ? String(studentClassId) : "");
       setValue("guardian_id", studentGuardianId ? String(studentGuardianId) : "");
       setValue("is_active", studentData.status !== "Graduated");
@@ -105,7 +105,7 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
         if (gName) setGuardianLabel(gName);
       }
 
-      const mId = studentData.class?.major?.id || studentData.major?.id;
+      const mId = studentData.class?.major?.id;
       if (mId) {
         setValue("major_id", String(mId));
       }

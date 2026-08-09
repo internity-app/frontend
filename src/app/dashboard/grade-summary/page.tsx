@@ -13,13 +13,14 @@ import { toast } from "@/lib/toast";
 import { Loader2, ClipboardList, Download } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { academicService, assessmentService } from "@/services";
-import { GradeSummaryTableComponent, GradeSummaryItem } from "./_components/GradeSummaryTableComponent";
+import { GradeSummaryTableComponent } from "./_components/GradeSummaryTableComponent";
 import { Major, ClassModel, InternshipPlacement } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
 import { handleAsyncExport } from "@/lib/export";
 import { getErrorMessage } from "@/lib/utils";
 import { useGradeSummaryQuery } from "@/hooks/queries/useGradeSummaryQueries";
+import Select from "@/components/ui/Select";
 
 export default function RekapNilaiPage() {
   const { hasPermission } = useAuth();
@@ -39,6 +40,7 @@ export default function RekapNilaiPage() {
   const [selectedClassLabel, setSelectedClassLabel] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearch = useDebounce(searchTerm, 400);
+  const [statusFilter, setStatusFilter] = useState("Active");
 
   // Pagination hook
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
@@ -72,75 +74,21 @@ export default function RekapNilaiPage() {
     const p: Record<string, unknown> = { page, per_page: perPage };
     if (selectedMajorId) p.major_id = selectedMajorId;
     if (selectedClassId) p.class_id = selectedClassId;
+    if (statusFilter) p.status = statusFilter;
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
     return p;
-  }, [page, perPage, selectedMajorId, selectedClassId, debouncedSearch]);
+  }, [page, perPage, selectedMajorId, selectedClassId, statusFilter, debouncedSearch]);
 
   // TanStack Query
-  const { data: queryResult, isLoading: isCompiling } = useGradeSummaryQuery(queryParams, canRead);
+  const { data: queryResult, isLoading: isCompiling } = useGradeSummaryQuery(queryParams);
 
-  const rawList = useMemo(() => {
-    const d = queryResult?.data;
-    return Array.isArray(d) ? d : [];
-  }, [queryResult]);
+  const placements = queryResult?.data || [];
 
   useEffect(() => {
     if (queryResult?.meta) {
       setPaginationMeta(queryResult.meta);
     }
   }, [queryResult, setPaginationMeta]);
-
-  const compiledRecapState: GradeSummaryItem[] = useMemo(() => {
-    const list = Array.isArray(rawList) ? rawList : [];
-    return list.map((item) => {
-      const p = item as InternshipPlacement & {
-        school_score?: number;
-        company_score?: number;
-        final_score?: number;
-        predicate?: string;
-      };
-
-      const schoolScore = p.school_score ?? p.school_assessments?.[0]?.total_score ?? null;
-      const companyScore = p.company_score ?? p.company_assessments?.[0]?.total_score ?? null;
-
-      let finalScore: number | null = p.final_score ?? null;
-      if (finalScore === null) {
-        if (schoolScore !== null && companyScore !== null) {
-          finalScore = Number(((schoolScore + companyScore) / 2).toFixed(2));
-        } else if (schoolScore !== null) {
-          finalScore = schoolScore;
-        } else if (companyScore !== null) {
-          finalScore = companyScore;
-        }
-      }
-
-      let predicate = p.predicate || "Belum Dinilai";
-      if (!p.predicate && finalScore !== null) {
-        if (finalScore >= 90) predicate = "Sangat Baik (A)";
-        else if (finalScore >= 80) predicate = "Baik (B)";
-        else if (finalScore >= 70) predicate = "Cukup (C)";
-        else predicate = "Kurang (D)";
-      }
-
-      const studentName = p.student?.full_name || "Siswa PKL";
-
-      return {
-        id: p.id,
-        studentName,
-        studentNumber: p.student?.student_number || "-",
-        className: p.student?.class?.name || "-",
-        majorName: p.student?.class?.major?.name || "-",
-        majorId: String(p.student?.class?.major?.id || ""),
-        classId: String(p.student?.class?.id || ""),
-        companyName: p.company?.name || "-",
-        schoolScore,
-        companyScore,
-        finalScore,
-        predicate,
-        status: p.status,
-      };
-    });
-  }, [rawList]);
 
   const [isExportingFormat, setIsExportingFormat] = useState<string | null>(null);
 
@@ -201,7 +149,7 @@ export default function RekapNilaiPage() {
           }
         />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 bg-white border border-border rounded-lg p-4 shadow-sm">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 bg-white border border-border rounded-lg p-4 shadow-sm">
           <div>
             <SearchInput
               placeholder="Cari siswa, NIS, perusahaan..."
@@ -236,6 +184,17 @@ export default function RekapNilaiPage() {
             />
           </div>
           <div>
+            <Select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              options={[
+                { value: "", label: "Semua Status" },
+                { value: "Active", label: "Aktif" },
+                { value: "Completed", label: "Telah Diarsipkan (Completed)" },
+              ]}
+            />
+          </div>
+          <div>
             <Button
               variant="ghost"
               onClick={() => {
@@ -244,8 +203,9 @@ export default function RekapNilaiPage() {
                 setSelectedMajorLabel("");
                 setSelectedClassId("");
                 setSelectedClassLabel("");
+                setStatusFilter("");
               }}
-              className="w-full text-zinc-600 h-[42px] cursor-pointer"
+              className="w-full text-text-muted h-10.5 cursor-pointer"
             >
               Reset Filter
             </Button>
@@ -255,8 +215,10 @@ export default function RekapNilaiPage() {
         {/* Table & Pagination */}
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <GradeSummaryTableComponent
-            grades={compiledRecapState}
+            placements={placements}
             isLoading={isCompiling}
+            page={page}
+            perPage={perPage}
           />
 
           <TablePagination
@@ -264,7 +226,7 @@ export default function RekapNilaiPage() {
             last_page={lastPage}
             total={total}
             per_page={perPage}
-            dataCount={compiledRecapState.length}
+            dataCount={placements.length}
             onPageChange={setPage}
             onPerPageChange={setPerPage}
             isLoading={isCompiling}

@@ -201,7 +201,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
       setCompanyLabel(placementDetail.company?.name || "");
       setValue("school_supervisor_id", supervisorVal ? String(supervisorVal) : "");
       const supervisorObj = placementDetail.school_supervisor as { full_name?: string; user?: { full_name?: string } } | null;
-      setSchoolSupervisorLabel(supervisorObj?.full_name || supervisorObj?.user?.full_name || "");
+      setSchoolSupervisorLabel(supervisorObj?.full_name || "");
       setValue("school_assessment_template_id", templateVal ? String(templateVal) : "");
       setAssessmentTemplateLabel(placementDetail.school_assessment_template?.name || "");
       setValue("start_date", placementDetail.start_date || "");
@@ -354,7 +354,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
                   options={[
                     { value: "", label: "Pilih Periode" },
                     ...allPeriods
-                      .filter(p => p.is_active || String(p.id) === String(placementDetail?.internship_period?.id || placementDetail?.internship_period_id))
+                      .filter(p => p.is_active || String(p.id) === String(placementDetail?.internship_period?.id))
                       .map((p: InternshipPeriod) => ({
                         value: String(p.id),
                         label: p.name,
@@ -465,7 +465,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
                 <label className="block text-xs font-medium uppercase tracking-[0.03em] text-text-muted mb-1.5">
                   Status Penempatan
                 </label>
-                <div className="h-10 rounded border border-border bg-zinc-50 px-3.5 py-2 text-sm text-navy font-semibold flex items-center cursor-not-allowed select-none">
+                <div className="h-10 rounded border border-border bg-bg px-3.5 py-2 text-sm text-navy font-semibold flex items-center cursor-not-allowed select-none">
                   {(() => {
                     const statusVal = watch("status");
                     switch (statusVal) {

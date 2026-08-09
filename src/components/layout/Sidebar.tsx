@@ -231,12 +231,12 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         {
           name: "Isi Feedback Industri",
           href: "/dashboard/feedbacks/fill-industry",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkRoleType("company"),
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkRole("Pembimbing Industri"),
         },
         {
           name: "Isi Feedback Pembimbing",
           href: "/dashboard/feedbacks/fill-supervisor",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkRoleType("school"),
+          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkRole("Pembimbing Sekolah"),
         },
         {
           name: "Catatan Pembinaan",

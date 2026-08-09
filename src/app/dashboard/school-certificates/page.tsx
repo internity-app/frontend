@@ -6,7 +6,6 @@ import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
-import AsyncSelect from "@/components/ui/AsyncSelect";
 import Modal from "@/components/ui/Modal";
 import Badge from "@/components/ui/Badge";
 import StatCard from "@/components/ui/StatCard";
@@ -14,27 +13,25 @@ import AlertModal from "@/components/ui/AlertModal";
 import { useAlertModal } from "@/hooks/useAlertModal";
 import { TablePagination } from "@/components/ui/Table";
 import { Award, FileText, Trash2, Plus, CheckCircle2, ShieldCheck } from "lucide-react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { generateCertificateSchema, GenerateCertificateInput } from "@/schemas";
 import { toast } from "@/lib/toast";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { SchoolCertificatesTableComponent } from "./_components/SchoolCertificatesTableComponent";
 import { placementService } from "@/services";
-import { Certificate, InternshipPlacement } from "@/types";
+import { Certificate } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
 import { useSchoolCertificatesQuery } from "@/hooks/queries/useSchoolCertificateQueries";
 import {
-  useGenerateSchoolCertificateMutation,
   useSignSchoolCertificateMutation,
   useDeleteSchoolCertificateMutation,
 } from "@/hooks/mutations/useSchoolCertificateMutations";
+import { useRouter } from "next/navigation";
 
 export default function SertifikatPage() {
   const { user: currentUser, hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
+  const router = useRouter();
 
   useEffect(() => {
     setHeaderTitle("Sertifikat Kelulusan Sekolah");
@@ -48,19 +45,6 @@ export default function SertifikatPage() {
   // Pagination & Filter States using custom usePagination hook
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
-  const {
-    handleSubmit,
-    setValue,
-    reset,
-    formState: { errors },
-  } = useForm<GenerateCertificateInput>({
-    resolver: zodResolver(generateCertificateSchema),
-    defaultValues: {
-      internship_placement_id: "",
-      placement_id: "",
-    },
-  });
-
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 400);
   const [statusFilter, setStatusFilter] = useState("");
@@ -73,10 +57,6 @@ export default function SertifikatPage() {
   const [selectedCert, setSelectedCert] = useState<Certificate | null>(null);
   const [certToDelete, setCertToDelete] = useState<Certificate | null>(null);
 
-  const [isGenerateModalOpen, setIsGenerateModalOpen] = useState(false);
-  const [generatePlacementId, setGeneratePlacementId] = useState("");
-  const [generatePlacementLabel, setGeneratePlacementLabel] = useState("");
-
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
 
   const queryParams = useMemo(() => {
@@ -88,7 +68,6 @@ export default function SertifikatPage() {
 
   // TanStack Queries & Mutations
   const { data: certsQueryResult, isLoading: isLoadingCerts } = useSchoolCertificatesQuery(queryParams, canRead);
-  const generateCertificateMutation = useGenerateSchoolCertificateMutation();
   const signCertificateMutation = useSignSchoolCertificateMutation();
   const deleteCertificateMutation = useDeleteSchoolCertificateMutation();
 
@@ -99,16 +78,6 @@ export default function SertifikatPage() {
       setPaginationMeta(certsQueryResult.meta);
     }
   }, [certsQueryResult, setPaginationMeta]);
-
-  const fetchPlacementOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
-    const res = await placementService.getPlacements({ status: "Active", search: query, per_page });
-    const raw = res.data?.data || res.data || [];
-    const list = Array.isArray(raw) ? raw : [];
-    return list.map((p: InternshipPlacement) => ({
-      value: String(p.id),
-      label: `${p.student?.full_name ?? `#${p.student_id}`} (NIS: ${p.student?.student_number ?? "-"}) — ${p.company?.name ?? "Industri"}`,
-    }));
-  }, []);
 
   // Metric Stats
   const signedCount = useMemo(
@@ -158,19 +127,6 @@ export default function SertifikatPage() {
     }
   };
 
-  const handleGenerateCertificate = async (data: GenerateCertificateInput) => {
-    try {
-      const pid = Number(data.internship_placement_id || data.placement_id || generatePlacementId);
-      await generateCertificateMutation.mutateAsync({ internship_placement_id: pid, placement_id: pid });
-      setIsGenerateModalOpen(false);
-      setGeneratePlacementId("");
-      setGeneratePlacementLabel("");
-      reset({ internship_placement_id: "", placement_id: "" });
-    } catch (err: unknown) {
-      console.error(err);
-    }
-  };
-
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200">
@@ -196,7 +152,7 @@ export default function SertifikatPage() {
               <Button
                 variant="solid"
                 className="flex items-center gap-2 cursor-pointer"
-                onClick={() => setIsGenerateModalOpen(true)}
+                onClick={() => router.push("/dashboard/school-certificates/create")}
               >
                 <Plus size={18} /> Buat Draf Sertifikat Baru
               </Button>
@@ -273,51 +229,7 @@ export default function SertifikatPage() {
           />
         </div>
 
-        {/* Modal 1: Generate Certificate Modal */}
-        <Modal
-          isOpen={isGenerateModalOpen}
-          onClose={() => setIsGenerateModalOpen(false)}
-          title="Terbitkan Draf Sertifikat Sekolah"
-          size="md"
-        >
-          <form noValidate onSubmit={handleSubmit(handleGenerateCertificate)} className="space-y-4">
-            <p className="text-sm text-zinc-500">
-              Pilih siswa magang yang telah menyelesaikan program PKL untuk menerbitkan draf sertifikat kelulusan resmi.
-            </p>
 
-            <AsyncSelect
-              label="Pilih Siswa Magang *"
-              placeholder="Ketik nama siswa atau NIS..."
-              value={generatePlacementId}
-              initialLabel={generatePlacementLabel}
-              onChange={(val, opt) => {
-                setGeneratePlacementId(val);
-                setGeneratePlacementLabel(opt?.label || "");
-                setValue("internship_placement_id", val || "");
-                setValue("placement_id", val || "");
-              }}
-              fetchOptions={fetchPlacementOptions}
-              error={errors.internship_placement_id?.message || errors.placement_id?.message}
-            />
-
-            <div className="flex justify-end gap-3 pt-4 border-t border-zinc-100">
-              <Button type="button" variant="ghost" onClick={() => setIsGenerateModalOpen(false)}>
-                Batal
-              </Button>
-              <PermissionGate canAccess={canCreate}>
-                <Button
-                  type="submit"
-                  variant="solid"
-                  disabled={!generatePlacementId || generateCertificateMutation.isPending}
-                  isLoading={generateCertificateMutation.isPending}
-                  className="flex items-center gap-2 cursor-pointer"
-                >
-                  <Plus size={16} /> Terbitkan Draf
-                </Button>
-              </PermissionGate>
-            </div>
-          </form>
-        </Modal>
 
         {/* Modal 2: Detail Sertifikat & Action Modal */}
         {selectedCert && (
@@ -331,7 +243,7 @@ export default function SertifikatPage() {
               <div className="p-4 rounded-lg bg-blue-50/60 border border-blue-100 flex items-center justify-between">
                 <div>
                   <h4 className="text-base font-bold text-zinc-900">
-                    {selectedCert.student?.full_name || selectedCert.internship_placement?.student?.full_name || "Siswa PKL"}
+                    {selectedCert.internship_placement?.student?.user?.full_name ?? "Siswa PKL"}
                   </h4>
                   <p className="text-xs text-zinc-500 font-mono">
                     Nomor: {selectedCert.certificate_number || "Nomor Belum Diterbitkan"}

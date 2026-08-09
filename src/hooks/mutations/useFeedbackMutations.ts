@@ -6,7 +6,7 @@ import { toast } from "@/lib/toast";
 export function useCreateFeedbackMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, Error, Record<string, unknown>>({
     mutationFn: async (payload: Record<string, unknown>) => {
       const res = await feedbackService.createSchoolFeedback(payload);
       return res.data;
@@ -21,7 +21,7 @@ export function useCreateFeedbackMutation() {
 export function useUpdateFeedbackMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, Error, { id: number | string; payload: Record<string, unknown> }>({
     mutationFn: async ({ id, payload }: { id: number | string; payload: Record<string, unknown> }) => {
       const res = await feedbackService.updateSchoolFeedback(id, payload);
       return res.data;
@@ -37,7 +37,7 @@ export function useUpdateFeedbackMutation() {
 export function useDeleteFeedbackMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, Error, number | string>({
     mutationFn: async (id: number | string) => {
       const res = await feedbackService.deleteSchoolFeedback(id);
       return res.data;
@@ -52,7 +52,7 @@ export function useDeleteFeedbackMutation() {
 export function useCreateCompanyFeedbackResponseMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, Error, Record<string, unknown>>({
     mutationFn: async (payload: Record<string, unknown>) => {
       const res = await feedbackService.createCompanyFeedbackResponse(payload);
       return res.data;
@@ -67,7 +67,7 @@ export function useCreateCompanyFeedbackResponseMutation() {
 export function useCreateSchoolFeedbackResponseMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, Error, Record<string, unknown>>({
     mutationFn: async (payload: Record<string, unknown>) => {
       const res = await feedbackService.createSchoolFeedbackResponse(payload);
       return res.data;

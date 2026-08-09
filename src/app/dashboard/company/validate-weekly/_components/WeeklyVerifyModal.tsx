@@ -4,16 +4,16 @@ import { useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { weeklyValidationSchema, WeeklyValidationInput } from "@/schemas";
-import { X, CheckCircle2, ShieldCheck, Loader2 } from "lucide-react";
+import { CheckCircle2, ShieldCheck } from "lucide-react";
 import Button from "@/components/ui/Button";
+import Modal from "@/components/ui/Modal";
 import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
 import SignaturePad from "@/components/ui/SignaturePad";
 import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
-import { WeeklyApproval, InternshipPlacement } from "@/types";
-import { studentService } from "@/services";
 
+import { WeeklyApproval, InternshipPlacement } from "@/types";
+import { useSignWeeklyApprovalMutation } from "@/hooks/mutations/useValidateJournalMutations";
 interface WeeklyVerifyModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -55,10 +55,9 @@ export function WeeklyVerifyModal({
   const placement = selectedApproval.internship_placement || selectedApproval.placement;
   const dateRange = getWeekDateRange(placement, selectedApproval.week_number);
 
+  const signMutation = useSignWeeklyApprovalMutation();
+
   const onSubmit = async (data: WeeklyValidationInput) => {
-    if (isSubmittingRef.current) return;
-    isSubmittingRef.current = true;
-    setIsSubmitting(true);
 
     try {
       let finalSignatureFile: File | null = null;
@@ -78,11 +77,11 @@ export function WeeklyVerifyModal({
         formData.append("signature_file", finalSignatureFile);
         if (data.notes) formData.append("notes", data.notes.trim());
         formData.append("status", data.status);
-        await studentService.signWeeklyApproval(selectedApproval.id, formData);
+        await signMutation.mutateAsync({ id: selectedApproval.id, data: formData });
       } else {
         const payload: Record<string, unknown> = { status: data.status };
         if (data.notes) payload.notes = data.notes.trim();
-        await studentService.signWeeklyApproval(selectedApproval.id, payload);
+        await signMutation.mutateAsync({ id: selectedApproval.id, data: payload });
       }
 
       toast.success("Laporan mingguan berhasil ditandatangani dan disetujui.");
@@ -90,29 +89,23 @@ export function WeeklyVerifyModal({
       onClose();
     } catch (err: unknown) {
       console.error(err);
-      toast.error(getErrorMessage(err));
-    } finally {
-      isSubmittingRef.current = false;
-      setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/40 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="w-full max-w-md bg-white rounded-lg border border-zinc-200 shadow-xl overflow-hidden animate-in zoom-in-95 duration-200">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200 bg-zinc-50">
-          <h2 className="text-base font-bold text-zinc-950">Validasi & Tanda Tangan</h2>
-          <button onClick={onClose} className="text-zinc-400 hover:text-zinc-800 transition cursor-pointer">
-            <X size={18} />
-          </button>
-        </div>
-
-        <form noValidate onSubmit={handleSubmit(onSubmit)}>
-          <div className="p-6 space-y-4">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Validasi & Tanda Tangan"
+      size="md"
+      className="p-0"
+    >
+      <form noValidate onSubmit={handleSubmit(onSubmit)}>
+        <div className="p-6 space-y-4">
             <div className="p-3 border border-zinc-150 bg-zinc-50/50 rounded-lg space-y-1">
               <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Verifikasi Laporan</h4>
               <div className="text-sm font-bold text-zinc-900">
-                {placement?.student?.user?.full_name || placement?.student?.full_name || "-"}
+                {placement?.student?.full_name ?? "-"}
               </div>
               <div className="text-xs text-zinc-500 font-medium">
                 Minggu Ke-{selectedApproval.week_number} ({dateRange.text})
@@ -199,15 +192,15 @@ export function WeeklyVerifyModal({
           </div>
 
           <div className="flex items-center justify-end px-5 py-4 border-t border-zinc-100 bg-zinc-50 gap-2">
-            <Button variant="outline" size="sm" type="button" onClick={onClose} disabled={isSubmitting}>
+            <Button variant="outline" size="sm" type="button" onClick={onClose} disabled={signMutation.isPending}>
               Batal
             </Button>
             <Button
               variant="solid"
               size="sm"
               type="submit"
-              disabled={isSubmitting}
-              isLoading={isSubmitting}
+              disabled={signMutation.isPending}
+              isLoading={signMutation.isPending}
               className="flex items-center gap-1.5 cursor-pointer"
             >
               <CheckCircle2 size={14} />
@@ -215,7 +208,6 @@ export function WeeklyVerifyModal({
             </Button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 }

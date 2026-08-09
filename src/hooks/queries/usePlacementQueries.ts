@@ -13,7 +13,7 @@ export function usePlacementsQuery(params?: QueryParams, enabled: boolean = true
 }
 
 export function usePlacementDetailQuery(id: number | string | null, enabled: boolean = true) {
-  return useQuery({
+  return useQuery<InternshipPlacement | null>({
     queryKey: queryKeys.placementDetail(Number(id || 0)),
     queryFn: async () => {
       if (!id) return null;

@@ -1,15 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
+import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { queryKeys } from "@/constants/queryKeys";
 import { placementService } from "@/services";
-
+import { InternshipPlacement } from "@/types";
 export function useGraduationPlacementsQuery(params?: Record<string, unknown>, enabled = true) {
-  return useQuery({
-    queryKey: queryKeys.graduation(params),
-    queryFn: async () => {
-      const res = await placementService.getPlacements(params);
-      return res.data;
-    },
-    enabled,
-    staleTime: 5 * 60 * 1000,
-  });
+  return usePaginatedQuery<InternshipPlacement>(
+    queryKeys.graduation(params),
+    () => placementService.getPlacements(params),
+    { enabled, placeholderData: (previousData) => previousData }
+  );
 }

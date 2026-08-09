@@ -1,12 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { journalService } from "@/services";
+import { journalService, studentService } from "@/services";
 import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
-
 export function useValidateDailyReportMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, Error, { id: number | string; data: Record<string, unknown> }>({
     mutationFn: async ({ id, data }: { id: number | string; data: Record<string, unknown> }) => {
       return await journalService.validateDailyReport(id, data);
     },
@@ -15,16 +13,13 @@ export function useValidateDailyReportMutation() {
       queryClient.invalidateQueries({ queryKey: ["daily-reports"] });
       toast.success("Verifikasi jurnal harian berhasil disimpan.");
     },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
-    },
   });
 }
 
 export function useValidateWeeklyApprovalMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, Error, { id: number | string; data: Record<string, unknown> }>({
     mutationFn: async ({ id, data }: { id: number | string; data: Record<string, unknown> }) => {
       return await journalService.validateWeeklyApproval(id, data);
     },
@@ -33,8 +28,19 @@ export function useValidateWeeklyApprovalMutation() {
       queryClient.invalidateQueries({ queryKey: ["weekly-approvals"] });
       toast.success("Verifikasi jurnal mingguan berhasil disimpan.");
     },
-    onError: (err: unknown) => {
-      toast.error(getErrorMessage(err));
+  });
+}
+
+export function useSignWeeklyApprovalMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation<unknown, Error, { id: number | string; data: Record<string, unknown> | FormData }>({
+    mutationFn: async ({ id, data }: { id: number | string; data: Record<string, unknown> | FormData }) => {
+      return await studentService.signWeeklyApproval(id, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["validate"] });
+      queryClient.invalidateQueries({ queryKey: ["weekly-approvals"] });
     },
   });
 }

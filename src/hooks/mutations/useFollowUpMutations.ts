@@ -5,7 +5,7 @@ import { toast } from "@/lib/toast";
 export function useCreateFollowUpMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, Error, Record<string, unknown>>({
     mutationFn: async (payload: Record<string, unknown>) => {
       const res = await followUpService.createSchoolFollowUp(payload);
       return res.data;
@@ -20,7 +20,7 @@ export function useCreateFollowUpMutation() {
 export function useUpdateFollowUpMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, Error, { id: number | string; payload: Record<string, unknown> }>({
     mutationFn: async ({ id, payload }: { id: number | string; payload: Record<string, unknown> }) => {
       const res = await followUpService.updateSchoolFollowUp(id, payload);
       return res.data;
@@ -36,7 +36,7 @@ export function useUpdateFollowUpMutation() {
 export function useDeleteFollowUpMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, Error, number | string>({
     mutationFn: async (id: number | string) => {
       const res = await followUpService.deleteSchoolFollowUp(id);
       return res.data;

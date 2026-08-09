@@ -71,12 +71,11 @@ export function ValidateWeeklyTableComponent({
             const placement = app.internship_placement || app.placement;
             const dateRange = getWeekDateRange(placement, app.week_number);
             const rowNumber = index + 1 + (currentPage - 1) * perPage;
-            const studentUser = placement?.student?.user;
-            const studentName = studentUser?.full_name || placement?.student?.full_name || "Siswa";
-            const studentNis = placement?.student?.student_number || placement?.student?.nis || "-";
-            const classNameStr = placement?.student?.class?.name || "-";
-            const companyName = placement?.company?.name || "-";
-            const branchName = placement?.company_branch?.name || "Pusat";
+            const studentName = placement?.student?.full_name ?? "Siswa";
+            const studentNis = placement?.student?.student_number ?? "-";
+            const classNameStr = placement?.student?.class?.name ?? "-";
+            const companyName = placement?.company?.name ?? "-";
+            const branchName = placement?.company_branch?.name ?? "Pusat";
 
             return (
               <TableRow key={app.id}>
@@ -118,24 +117,23 @@ export function ValidateWeeklyTableComponent({
                 <TableCell className="text-right w-24">
                   <div className="flex justify-end items-center gap-2">
                     <Button
-                      variant="outline"
-                      size="sm"
+                      variant="ghost"
+                      size="icon-sm"
                       onClick={() => onDetail(app)}
                       title="Lihat Detail Jurnal & Absensi Mingguan"
                     >
-                      <Eye size={14} />
-                      <span>Detail</span>
+                      <Eye size={14} className="text-blue" />
                     </Button>
 
                     {canValidate && (
                       <PermissionGate canAccess={canValidate}>
                         <Button
                           variant="solid"
-                          size="sm"
+                          size="icon-sm"
                           onClick={() => onVerify(app)}
+                          title="Validasi"
                         >
                           <PenTool size={14} />
-                          <span>Validasi</span>
                         </Button>
                       </PermissionGate>
                     )}

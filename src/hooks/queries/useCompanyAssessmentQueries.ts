@@ -1,23 +1,21 @@
 import { useQuery } from "@tanstack/react-query";
+import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { queryKeys } from "@/constants/queryKeys";
 import { assessmentService } from "@/services";
-
+import { CompanyAssessment, AssessmentTemplate } from "@/types";
 export function useCompanyAssessmentsQuery(params?: Record<string, unknown>, enabled = true) {
-  return useQuery({
-    queryKey: queryKeys.companyAssessments(params),
-    queryFn: async () => {
-      const res = await assessmentService.getCompanyAssessments(params);
-      return res.data;
-    },
-    enabled,
-    staleTime: 5 * 60 * 1000,
-  });
+  return usePaginatedQuery<CompanyAssessment>(
+    queryKeys.companyAssessments(params),
+    () => assessmentService.getCompanyAssessments(params),
+    { enabled, placeholderData: (previousData) => previousData }
+  );
 }
 
-export function useCompanyAssessmentDetailQuery(id: number | string, enabled = true) {
-  return useQuery({
-    queryKey: queryKeys.companyAssessmentDetail(id),
+export function useCompanyAssessmentDetailQuery(id: number | string | null, enabled = true) {
+  return useQuery<CompanyAssessment | null>({
+    queryKey: queryKeys.companyAssessmentDetail(id || 0),
     queryFn: async () => {
+      if (!id) return null;
       const res = await assessmentService.getCompanyAssessmentById(id);
       return res.data;
     },
@@ -27,13 +25,9 @@ export function useCompanyAssessmentDetailQuery(id: number | string, enabled = t
 }
 
 export function useCompanyTemplatesQuery(params?: Record<string, unknown>, enabled = true) {
-  return useQuery({
-    queryKey: queryKeys.companyTemplates(params),
-    queryFn: async () => {
-      const res = await assessmentService.getCompanyTemplates(params);
-      return res.data;
-    },
-    enabled,
-    staleTime: 5 * 60 * 1000,
-  });
+  return usePaginatedQuery<AssessmentTemplate>(
+    queryKeys.companyTemplates(params),
+    () => assessmentService.getCompanyTemplates(params),
+    { enabled, placeholderData: (previousData) => previousData }
+  );
 }

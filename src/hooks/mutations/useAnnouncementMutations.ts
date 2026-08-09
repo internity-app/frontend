@@ -6,7 +6,7 @@ import { toast } from "@/lib/toast";
 export function useCreateAnnouncementMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, Error, FormData>({
     mutationFn: async (payload: FormData) => {
       const res = await systemService.createAnnouncement(payload);
       return res.data;
@@ -21,7 +21,7 @@ export function useCreateAnnouncementMutation() {
 export function useUpdateAnnouncementMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, Error, { id: number | string; payload: FormData }>({
     mutationFn: async ({ id, payload }: { id: number | string; payload: FormData }) => {
       const res = await systemService.updateAnnouncement(id, payload);
       return res.data;
@@ -37,7 +37,7 @@ export function useUpdateAnnouncementMutation() {
 export function useDeleteAnnouncementMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, Error, number | string>({
     mutationFn: async (id: number | string) => {
       const res = await systemService.deleteAnnouncement(id);
       return res.data;

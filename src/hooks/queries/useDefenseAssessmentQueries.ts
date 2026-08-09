@@ -1,20 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
+import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { assessmentService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
-
+import { SchoolAssessment } from "@/types";
 export function useDefenseAssessmentsQuery(params?: Record<string, unknown>, enabled = true) {
-  return useQuery({
-    queryKey: queryKeys.defenseAssessments(params),
-    queryFn: async () => {
-      const res = await assessmentService.getSchoolAssessments(params);
-      return res.data;
-    },
-    enabled,
-  });
+  return usePaginatedQuery<SchoolAssessment>(
+    queryKeys.defenseAssessments(params),
+    () => assessmentService.getSchoolAssessments(params),
+    { enabled, placeholderData: (previousData) => previousData }
+  );
 }
 
 export function useDefenseAssessmentDetailQuery(id: number | string | null, enabled = true) {
-  return useQuery({
+  return useQuery<SchoolAssessment | null>({
     queryKey: queryKeys.defenseAssessmentDetail(id ?? ""),
     queryFn: async () => {
       if (!id) return null;

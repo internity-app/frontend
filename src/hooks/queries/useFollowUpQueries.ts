@@ -13,7 +13,7 @@ export function useFollowUpsQuery(params?: Record<string, unknown>, enabled = tr
 }
 
 export function useFollowUpDetailQuery(id: number | string | null, enabled = true) {
-  return useQuery({
+  return useQuery<FollowUp | null>({
     queryKey: queryKeys.followUpDetail(id ?? ""),
     queryFn: async () => {
       if (!id) return null;

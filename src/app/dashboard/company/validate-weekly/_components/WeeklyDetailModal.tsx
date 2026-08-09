@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { X, ClipboardCheck, User, FileText, RefreshCw } from "lucide-react";
+import React from "react";
+import { ClipboardCheck, User, FileText, RefreshCw } from "lucide-react";
 import Button from "@/components/ui/Button";
-import { toast } from "@/lib/toast";
+import Modal from "@/components/ui/Modal";
+
 import { WeeklyApproval, InternshipPlacement, DailyReport, Attendance } from "@/types";
-import { studentService } from "@/services";
+import { useStudentDailyReportsQuery, useStudentAttendancesQuery } from "@/hooks/queries/useStudentQueries";
 
 interface WeeklyDetailModalProps {
   isOpen: boolean;
@@ -26,59 +27,35 @@ export function WeeklyDetailModal({
   canValidate,
   handleOpenVerify
 }: WeeklyDetailModalProps) {
-  const [reports, setReports] = useState<DailyReport[]>([]);
-  const [attendances, setAttendances] = useState<Attendance[]>([]);
-  const [loading, setLoading] = useState(false);
+  const placement = selectedApproval?.internship_placement || selectedApproval?.placement;
+  const dateRange = selectedApproval ? getWeekDateRange(placement, selectedApproval.week_number) : { start: "", end: "", text: "-" };
+  const studentId = placement?.student?.id;
 
-  useEffect(() => {
-    if (selectedApproval && isOpen) {
-      fetchWeeklyLogs();
-    }
-  }, [selectedApproval, isOpen]);
+  const { data: reportsData, isLoading: isLoadingReports } = useStudentDailyReportsQuery(
+    { student_id: studentId, start_date: dateRange.start, end_date: dateRange.end, per_page: 10 },
+    isOpen && Boolean(selectedApproval) && Boolean(studentId) && Boolean(dateRange.start)
+  );
 
-  const fetchWeeklyLogs = async () => {
-    if (!selectedApproval) return;
-    try {
-      setLoading(true);
-      const placement = selectedApproval.internship_placement || selectedApproval.placement;
-      const dateRange = getWeekDateRange(placement, selectedApproval.week_number);
-      const studentId = placement?.student?.id;
+  const { data: attendancesData, isLoading: isLoadingAttendances } = useStudentAttendancesQuery(
+    { student_id: studentId, start_date: dateRange.start, end_date: dateRange.end, per_page: 10 },
+    isOpen && Boolean(selectedApproval) && Boolean(studentId) && Boolean(dateRange.start)
+  );
 
-      if (!studentId || !dateRange.start || !dateRange.end) return;
-
-      const [reportsRes, attendancesRes] = await Promise.all([
-        studentService.getDailyReports({
-          student_id: studentId, start_date: dateRange.start, end_date: dateRange.end, per_page: 10,
-        }),
-        studentService.getAttendances({
-          student_id: studentId, start_date: dateRange.start, end_date: dateRange.end, per_page: 10,
-        }),
-      ]);
-
-      setReports(reportsRes.data?.data || reportsRes.data || []);
-      setAttendances(attendancesRes.data?.data || attendancesRes.data || []);
-    } catch (err: unknown) {
-      console.error(err);
-      toast.error("Terjadi kesalahan saat memuat detail jurnal/kehadiran mingguan.");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const reports = Array.isArray(reportsData?.data) ? reportsData.data : (Array.isArray(reportsData) ? reportsData : []);
+  const attendances = Array.isArray(attendancesData?.data) ? attendancesData.data : (Array.isArray(attendancesData) ? attendancesData : []);
+  const loading = isLoadingReports || isLoadingAttendances;
 
   if (!isOpen || !selectedApproval) return null;
 
-  const placement = selectedApproval.internship_placement || selectedApproval.placement;
-  const dateRange = getWeekDateRange(placement, selectedApproval.week_number);
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/40 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="w-full max-w-4xl bg-white rounded-lg border border-zinc-200 shadow-xl overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[85vh]">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200 bg-zinc-50 shrink-0">
-          <h2 className="text-base font-bold text-zinc-950">Detail Jurnal Mingguan</h2>
-          <button onClick={onClose} className="text-zinc-400 hover:text-zinc-800 transition cursor-pointer">
-            <X size={18} />
-          </button>
-        </div>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Detail Jurnal Mingguan"
+      size="4xl"
+      className="flex flex-col max-h-[85vh] p-0"
+    >
+      <div className="flex flex-col h-full max-h-[calc(85vh-4rem)]">
         <div className="p-6 space-y-6 overflow-y-auto flex-1">
           {/* Info Card */}
           <div className="p-4 border border-zinc-200 rounded-lg bg-zinc-50 flex flex-wrap gap-4 items-center justify-between">
@@ -87,9 +64,9 @@ export function WeeklyDetailModal({
                 <User size={22} />
               </div>
               <div>
-                <h3 className="font-bold text-zinc-900 text-base">{placement?.student?.user?.full_name || placement?.student?.full_name || "-"}</h3>
+                <h3 className="font-bold text-zinc-900 text-base">{placement?.student?.full_name ?? "-"}</h3>
                 <p className="text-xs text-zinc-500 font-mono">
-                  {placement?.student?.student_number || placement?.student?.nis || "-"} | {placement?.student?.class?.name || "-"}
+                  {placement?.student?.student_number ?? "-"} | {placement?.student?.class?.name ?? "-"}
                 </p>
               </div>
             </div>
@@ -195,6 +172,6 @@ export function WeeklyDetailModal({
           )}
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

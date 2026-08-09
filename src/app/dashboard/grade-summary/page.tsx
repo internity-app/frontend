@@ -79,7 +79,10 @@ export default function RekapNilaiPage() {
   // TanStack Query
   const { data: queryResult, isLoading: isCompiling } = useGradeSummaryQuery(queryParams, canRead);
 
-  const rawList = useMemo(() => (queryResult?.data || queryResult || []) as InternshipPlacement[], [queryResult]);
+  const rawList = useMemo(() => {
+    const d = queryResult?.data;
+    return Array.isArray(d) ? d : [];
+  }, [queryResult]);
 
   useEffect(() => {
     if (queryResult?.meta) {

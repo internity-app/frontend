@@ -22,7 +22,9 @@ import { ValidateWeeklyTableComponent } from "./_components/ValidateWeeklyTableC
 import { academicService } from "@/services";
 import { usePagination, useModalState } from "@/hooks";
 import { useValidateWeeklyQuery } from "@/hooks/queries/useValidateJournalQueries";
+import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
 import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/constants/queryKeys";
 
 export default function ValidateWeeklyPage() {
   const { hasPermission } = useAuth();
@@ -57,25 +59,12 @@ export default function ValidateWeeklyPage() {
     setPage(1);
   }, [selectedClassId, selectedMajorId, schoolStatus, companyStatus, debouncedSearch, setPage]);
 
-  // Fetch metadata options
-  const [allMajors, setAllMajors] = useState<Major[]>([]);
-  const [allClasses, setAllClasses] = useState<ClassModel[]>([]);
-
-  useEffect(() => {
-    const fetchMetadata = async () => {
-      try {
-        const [majorsRes, classesRes] = await Promise.all([
-          academicService.getMajors({ per_page: 100 }),
-          academicService.getClasses({ per_page: 100 }),
-        ]);
-        setAllMajors(majorsRes.data?.data || []);
-        setAllClasses(classesRes.data?.data || []);
-      } catch (err) {
-        console.error(err);
-      }
-    };
-    fetchMetadata();
-  }, []);
+  // Fetch metadata options using TanStack Query hooks
+  const { data: majorsData } = useMajorsQuery({ per_page: 100 });
+  const { data: classesData } = useClassesQuery({ per_page: 100 });
+  
+  const allMajors = majorsData?.data || [];
+  const allClasses = classesData?.data || [];
 
   const queryParams = useMemo(() => {
     const p: Record<string, unknown> = {
@@ -135,10 +124,9 @@ export default function ValidateWeeklyPage() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "Approved":
-      case "approved":
-        return <Badge variant="success"><CheckCircle2 size={12} /> Disetujui</Badge>;
+        return <Badge variant="success"><CheckCircle2 size={12} className="mr-1 inline" /> Disetujui</Badge>;
       default:
-        return <Badge variant="neutral"><Clock size={12} /> Pending</Badge>;
+        return <Badge variant="neutral"><Clock size={12} className="mr-1 inline" /> Pending</Badge>;
     }
   };
 
@@ -153,8 +141,7 @@ export default function ValidateWeeklyPage() {
   };
 
   const handleVerifySuccess = () => {
-    queryClient.invalidateQueries({ queryKey: ["validate"] });
-    queryClient.invalidateQueries({ queryKey: ["weekly-approvals"] });
+    queryClient.invalidateQueries({ queryKey: queryKeys.validateWeekly() });
     setIsVerifyModalOpen(false);
     setSelectedApproval(null);
   };

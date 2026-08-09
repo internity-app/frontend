@@ -5,7 +5,7 @@ import { Certificate } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { User, FileText, CheckCircle2, AlertCircle, ShieldCheck } from "lucide-react";
+import { User, Eye, CheckCircle2, AlertCircle, ShieldCheck } from "lucide-react";
 
 interface SchoolCertificatesTableComponentProps {
   certificates: Certificate[];
@@ -52,9 +52,9 @@ export function SchoolCertificatesTableComponent({
           </TableRow>
         ) : (
           certificates.map((cert: Certificate) => {
-            const student = cert.student || cert.internship_placement?.student;
-            const studentName = student?.full_name || "Siswa PKL";
-            const studentNis = student?.student_number || "-";
+            const student = cert.internship_placement?.student;
+            const studentName = student?.user?.full_name ?? "Siswa PKL";
+            const studentNis = student?.student_number ?? "-";
             const isSigned = cert.status === "Active" || cert.status === "Signed" || Boolean(cert.signature_path || cert.signed_at);
 
             return (
@@ -117,15 +117,16 @@ export function SchoolCertificatesTableComponent({
                       </Button>
                     )}
                     <Button
-                      variant="outline"
-                      size="sm"
+                      variant="ghost"
+                      size="icon-sm"
                       onClick={(e) => {
                         e.stopPropagation();
                         onDetail(cert);
                       }}
                       className="flex items-center gap-1.5 cursor-pointer"
+                      title="Detail"
                     >
-                      <FileText size={14} /> Detail
+                      <Eye size={14} className="text-blue" />
                     </Button>
                   </div>
                 </TableCell>

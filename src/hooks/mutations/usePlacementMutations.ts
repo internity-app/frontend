@@ -7,7 +7,7 @@ import { InternshipPlacement } from "@/types";
 export function useCreatePlacementMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, Error, Partial<InternshipPlacement> & Record<string, unknown>>({
     mutationFn: async (payload: Partial<InternshipPlacement> & Record<string, unknown>) => {
       const res = await placementService.createPlacement(payload);
       return res.data;
@@ -22,7 +22,7 @@ export function useCreatePlacementMutation() {
 export function useUpdatePlacementMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, Error, { id: number | string; payload: Record<string, unknown> }>({
     mutationFn: async ({ id, payload }: { id: number | string; payload: Record<string, unknown> }) => {
       const res = await placementService.updatePlacement(id, payload);
       return res.data;
@@ -38,7 +38,7 @@ export function useUpdatePlacementMutation() {
 export function useDeletePlacementMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<unknown, Error, number | string>({
     mutationFn: async (id: number | string) => {
       const res = await placementService.deletePlacement(id);
       return res.data;

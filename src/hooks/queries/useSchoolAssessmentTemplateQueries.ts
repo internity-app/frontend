@@ -14,7 +14,7 @@ export function useSchoolTemplatesQuery(params?: Record<string, unknown>, enable
 }
 
 export function useSchoolTemplateDetailQuery(id: number | string | null, enabled = true) {
-  return useQuery({
+  return useQuery<AssessmentTemplate | null>({
     queryKey: queryKeys.schoolTemplateDetail(id ?? ""),
     queryFn: async () => {
       if (!id) return null;

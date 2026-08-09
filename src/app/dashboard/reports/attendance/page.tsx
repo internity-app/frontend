@@ -22,6 +22,7 @@ import { handleAsyncExport } from "@/lib/export";
 import { useAttendanceReportQuery } from "@/hooks/queries/useReportQueries";
 import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
 import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
+import { AttendanceReport } from "@/types";
 
 export default function AttendanceReportPage() {
   const { hasPermission } = useAuth();
@@ -81,7 +82,7 @@ export default function AttendanceReportPage() {
   // TanStack Query for Attendance Report
   const { data: queryResult, isLoading: isReportLoading } = useAttendanceReportQuery(queryParams, canRead);
 
-  const reports: Record<string, unknown>[] = (queryResult?.data || []) as unknown as Record<string, unknown>[];
+  const reports: AttendanceReport[] = queryResult?.data || [];
 
   useEffect(() => {
     if (queryResult?.meta) {
@@ -184,7 +185,7 @@ export default function AttendanceReportPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-border">
             <div>
-              <label className="block text-xs font-semibold text-zinc-500 mb-1">Tanggal Mulai</label>
+              <label className="block text-xs font-semibold text-text-muted mb-1">Tanggal Mulai</label>
               <Input
                 type="date"
                 value={startDate}
@@ -193,7 +194,7 @@ export default function AttendanceReportPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-zinc-500 mb-1">Tanggal Selesai</label>
+              <label className="block text-xs font-semibold text-text-muted mb-1">Tanggal Selesai</label>
               <Input
                 type="date"
                 value={endDate}
@@ -204,7 +205,7 @@ export default function AttendanceReportPage() {
             <div className="flex items-end">
               <Button
                 variant="ghost"
-                className="w-full text-zinc-600 cursor-pointer"
+                className="w-full text-text-muted cursor-pointer"
                 onClick={() => {
                   setStartDate("");
                   setEndDate("");
@@ -239,46 +240,46 @@ export default function AttendanceReportPage() {
             <TableBody>
               {isReportLoading ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center py-8 text-zinc-400 text-xs">
+                  <TableCell colSpan={9} className="text-center py-8 text-text-muted text-xs">
                     Memuat data rekapitulasi presensi...
                   </TableCell>
                 </TableRow>
               ) : reports.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center py-8 text-zinc-400 text-xs">
+                  <TableCell colSpan={9} className="text-center py-8 text-text-muted text-xs">
                     Belum ada data rekapitulasi kehadiran.
                   </TableCell>
                 </TableRow>
               ) : (
                 reports.map((row, idx) => {
-                  const student = row.student as { full_name?: string; student_number?: string; class?: { name?: string } } | undefined;
-                  const company = row.company as { name?: string } | undefined;
-                  const studentName = student?.full_name || "Siswa PKL";
-                  const studentNis = student?.student_number || "-";
-                  const className = student?.class?.name || "-";
-                  const companyName = company?.name || "-";
-
-                  const present = Number(row.present_count ?? 0);
-                  const late = Number(row.late_count ?? 0);
-                  const leave = Number(row.leave_count ?? 0);
-                  const absent = Number(row.absent_count ?? 0);
-                  const percentage = Number(row.attendance_percentage ?? 0).toFixed(1);
+                  const studentName = row.student_name || "Siswa PKL";
+                  const studentNis = row.nis || "-";
+                  const className = row.class_name || "-";
+                  const companyName = row.company_name || "-";
+                  const present = row.attendance_summary?.present ?? 0;
+                  const late = row.attendance_summary?.late ?? 0;
+                  const sick = row.attendance_summary?.sick ?? 0;
+                  const permission = row.attendance_summary?.permission ?? 0;
+                  const leave = sick + permission;
+                  const absent = row.attendance_summary?.alfa ?? 0;
+                  const total = present + late + leave + absent + (row.attendance_summary?.dispensation ?? 0) + (row.attendance_summary?.compensation ?? 0);
+                  const percentage = total > 0 ? ((present + late) / total * 100).toFixed(1) : "0.0";
 
                   return (
                     <TableRow key={(row.id as number) || idx}>
                       <TableCell className="text-center font-mono text-xs">{idx + 1 + (page - 1) * perPage}</TableCell>
-                      <TableCell className="font-bold text-zinc-900">
+                      <TableCell className="font-bold text-navy">
                         <div>
                           <span>{studentName}</span>
-                          <span className="block text-xs font-mono font-normal text-zinc-500">NIS: {studentNis}</span>
+                          <span className="block text-xs font-mono font-normal text-text-muted">NIS: {studentNis}</span>
                         </div>
                       </TableCell>
-                      <TableCell className="text-xs text-zinc-700">{className}</TableCell>
-                      <TableCell className="text-xs text-zinc-700">{companyName}</TableCell>
-                      <TableCell className="text-center font-bold text-emerald-700 text-xs">{present}</TableCell>
-                      <TableCell className="text-center font-bold text-amber-700 text-xs">{late}</TableCell>
-                      <TableCell className="text-center font-bold text-blue-700 text-xs">{leave}</TableCell>
-                      <TableCell className="text-center font-bold text-red-700 text-xs">{absent}</TableCell>
+                      <TableCell className="text-xs text-navy">{className}</TableCell>
+                      <TableCell className="text-xs text-navy">{companyName}</TableCell>
+                      <TableCell className="text-center font-bold text-teal text-xs">{present}</TableCell>
+                      <TableCell className="text-center font-bold text-amber text-xs">{late}</TableCell>
+                      <TableCell className="text-center font-bold text-blue text-xs">{leave}</TableCell>
+                      <TableCell className="text-center font-bold text-danger text-xs">{absent}</TableCell>
                       <TableCell className="text-center text-xs">
                         <Badge variant={Number(percentage) >= 80 ? "success" : "warning"}>
                           {percentage}%

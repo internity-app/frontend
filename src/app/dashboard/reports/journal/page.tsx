@@ -22,6 +22,7 @@ import { handleAsyncExport } from "@/lib/export";
 import { useJournalReportQuery } from "@/hooks/queries/useReportQueries";
 import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
 import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
+import { JournalReport } from "@/types";
 
 export default function JournalReportPage() {
   const { hasPermission } = useAuth();
@@ -83,7 +84,7 @@ export default function JournalReportPage() {
   // TanStack Query for Journal Report
   const { data: queryResult, isLoading: isReportLoading } = useJournalReportQuery(queryParams, canRead);
 
-  const reports: Record<string, unknown>[] = (queryResult?.data || []) as unknown as Record<string, unknown>[];
+  const reports: JournalReport[] = queryResult?.data || [];
 
   useEffect(() => {
     if (queryResult?.meta) {
@@ -231,7 +232,7 @@ export default function JournalReportPage() {
             <div className="flex items-end">
               <Button
                 variant="ghost"
-                className="w-full text-zinc-600 cursor-pointer"
+                className="w-full text-text-muted cursor-pointer"
                 onClick={() => {
                   setStartDate("");
                   setEndDate("");
@@ -254,49 +255,108 @@ export default function JournalReportPage() {
             <TableHeader>
               <TableRow>
                 <TableHead className="w-12 text-center">No</TableHead>
-                <TableHead>SISWA & NIS</TableHead>
-                <TableHead>TANGGAL</TableHead>
-                <TableHead>DESKRIPSI PEKERJAAN</TableHead>
-                <TableHead>ALAT / TOOLS</TableHead>
-                <TableHead>STATUS JURNAL</TableHead>
+                <TableHead>SISWA & POSISI</TableHead>
+                <TableHead>JURNAL & WAKTU</TableHead>
+                <TableHead className="min-w-50">DESKRIPSI & HASIL</TableHead>
+                <TableHead className="min-w-50">KENDALA & SOLUSI</TableHead>
+                <TableHead>STATUS & VALIDASI</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isReportLoading ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-8 text-zinc-400 text-xs">
+                  <TableCell colSpan={6} className="text-center py-8 text-text-muted text-xs">
                     Memuat data rekapitulasi jurnal...
                   </TableCell>
                 </TableRow>
               ) : reports.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-8 text-zinc-400 text-xs">
+                  <TableCell colSpan={6} className="text-center py-8 text-text-muted text-xs">
                     Belum ada data rekapitulasi jurnal harian.
                   </TableCell>
                 </TableRow>
               ) : (
                 reports.map((row, idx) => {
-                  const student = row.student as { full_name?: string; student_number?: string } | undefined;
-                  const studentName = student?.full_name || "Siswa PKL";
-                  const studentNis = student?.student_number || "-";
-                  const reportDate = (row.report_date as string) || "-";
-                  const workDesc = (row.work_description as string) || "-";
-                  const tools = (row.tools as string) || "-";
-                  const status = (row.report_status as string) || "Submitted";
+                  const studentName = row.student_name || "Siswa PKL";
+                  const studentNis = row.nis || "-";
+                  const className = row.class_name || "-";
+                  const companyName = row.company_name || "Tanpa Perusahaan";
+                  
+                  const reportDate = row.report_date || "-";
+                  const startTime = row.start_time ? row.start_time.substring(0, 5) : "-";
+                  const endTime = row.end_time ? row.end_time.substring(0, 5) : "-";
+                  
+                  const workDesc = row.work_description || "-";
+                  const tools = row.tools || "-";
+                  const skills = row.skills || "-";
+                  
+                  const obstacles = row.obstacles || "Tidak ada";
+                  const solutions = row.solutions || "Tidak ada";
+                  
+                  const status = row.report_status || "Submitted";
+                  const verifierName = row.verifier?.full_name || "-";
+                  const verifiedAt = row.verified_at ? new Date(row.verified_at).toLocaleDateString("id-ID") : "-";
 
                   return (
                     <TableRow key={(row.id as number) || idx}>
-                      <TableCell className="text-center font-mono text-xs">{idx + 1 + (page - 1) * perPage}</TableCell>
-                      <TableCell className="font-bold text-zinc-900">
-                        <div>
-                          <span>{studentName}</span>
-                          <span className="block text-xs font-mono font-normal text-zinc-500">NIS: {studentNis}</span>
+                      <TableCell className="text-center font-mono text-xs align-top pt-4">{idx + 1 + (page - 1) * perPage}</TableCell>
+                      <TableCell className="text-navy align-top pt-4">
+                        <div className="flex flex-col gap-1">
+                          <span className="font-bold">{studentName}</span>
+                          <span className="text-xs font-mono text-text-muted">NIS: {studentNis}</span>
+                          <span className="text-xs text-text-muted">{className}</span>
+                          <span className="text-xs font-semibold text-teal mt-1">{companyName}</span>
                         </div>
                       </TableCell>
-                      <TableCell className="text-xs text-zinc-700">{reportDate}</TableCell>
-                      <TableCell className="text-xs text-zinc-700 max-w-xs truncate">{workDesc}</TableCell>
-                      <TableCell className="text-xs text-zinc-500 font-mono max-w-xs truncate">{tools}</TableCell>
-                      <TableCell className="text-xs">{getStatusBadge(status)}</TableCell>
+                      <TableCell className="text-navy align-top pt-4">
+                        <div className="flex flex-col gap-1">
+                          <span className="font-semibold text-xs">{reportDate}</span>
+                          <span className="text-xs font-mono text-text-muted">
+                            {startTime} - {endTime}
+                          </span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-navy align-top pt-4 max-w-xs">
+                        <div className="flex flex-col gap-2">
+                          <div>
+                            <span className="block text-xs font-semibold text-text-muted mb-1">Kegiatan:</span>
+                            <p className="text-xs line-clamp-3" title={workDesc}>{workDesc}</p>
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <span className="block text-[10px] font-semibold text-text-muted">Alat/Bahan:</span>
+                              <p className="text-[10px] text-text-muted line-clamp-2" title={tools}>{tools}</p>
+                            </div>
+                            <div>
+                              <span className="block text-[10px] font-semibold text-text-muted">Keahlian:</span>
+                              <p className="text-[10px] text-text-muted line-clamp-2" title={skills}>{skills}</p>
+                            </div>
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-navy align-top pt-4 max-w-xs">
+                        <div className="flex flex-col gap-2">
+                          <div>
+                            <span className="block text-xs font-semibold text-text-muted mb-1">Kendala:</span>
+                            <p className="text-xs line-clamp-2 text-danger" title={obstacles}>{obstacles}</p>
+                          </div>
+                          <div>
+                            <span className="block text-xs font-semibold text-text-muted mb-1">Solusi:</span>
+                            <p className="text-xs line-clamp-2 text-teal" title={solutions}>{solutions}</p>
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell className="align-top pt-4">
+                        <div className="flex flex-col gap-2 items-start">
+                          {getStatusBadge(status)}
+                          {(status === "Approved" || status === "Rejected") && (
+                            <div className="mt-1">
+                              <span className="block text-[10px] text-text-muted">Oleh: {verifierName}</span>
+                              <span className="block text-[10px] text-text-muted">{verifiedAt}</span>
+                            </div>
+                          )}
+                        </div>
+                      </TableCell>
                     </TableRow>
                   );
                 })

@@ -63,8 +63,8 @@ export default function EditDefenseAssessmentPage() {
       let template = null;
       if (assessmentData.school_assessment_template) {
         template = { ...assessmentData.school_assessment_template };
-        // If items are not eager-loaded, reconstruct them from scores
-        if (!template.items && assessmentData.scores) {
+        // If items are not eager-loaded or empty, reconstruct them from scores
+        if ((!template.items || template.items.length === 0) && assessmentData.scores) {
           template.items = assessmentData.scores.map((s: any) => ({
             id: s.school_assessment_template_item_id,
             component_name: s.component_name,

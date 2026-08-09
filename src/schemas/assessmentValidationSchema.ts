@@ -10,8 +10,10 @@ export const defenseAssessmentSchema = z.object({
     z.object({
       template_item_id: z.number(),
       score: z.number().min(0, "Nilai minimal 0").max(100, "Nilai maksimal 100"),
+      notes: z.string().nullable().optional(),
     })
   ).min(1, "Skor kriteria aspek wajib diisi"),
+  notes: z.string().nullable().optional(),
 });
 
 export type DefenseAssessmentInput = z.infer<typeof defenseAssessmentSchema>;

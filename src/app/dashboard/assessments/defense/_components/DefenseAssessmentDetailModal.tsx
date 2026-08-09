@@ -93,7 +93,7 @@ export function DefenseAssessmentDetailModal({
             </div>
             {scoresList.map((s, idx) => {
               const itemScore = Number(s.score || 0);
-              const aspectName = s.component_name || s.template_item?.name || `Aspek #${idx + 1}`;
+              const aspectName = s.component_name || `Aspek #${idx + 1}`;
               const weight = s.weight;
 
               return (

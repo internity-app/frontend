@@ -43,30 +43,30 @@ export function CompanyAssessmentsTableComponent({
           </TableRow>
         ) : (
           assessments.map((item) => {
-            const studentData = item.internship_placement?.student || item.student;
-            const studentName = studentData?.full_name || item.student_name || "Siswa PKL";
-            const studentNis = studentData?.student_number || item.student_number || "-";
-            const templateName = item.company_assessment_template?.name || item.template_name || "Rubrik Industri";
+            const studentData = item.internship_placement?.student;
+            const studentName = studentData?.full_name || "Siswa PKL";
+            const studentNis = studentData?.student_number || "-";
+            const templateName = item.company_assessment_template?.name || "-";
             const formattedDate = item.created_at
               ? new Date(item.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })
               : "-";
 
             return (
               <TableRow key={item.id}>
-                <TableCell className="font-bold text-zinc-900">
+                <TableCell className="font-bold text-navy">
                   <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-full bg-blue-50 text-blue-600 shrink-0">
+                    <div className="p-1.5 rounded-full bg-teal/10 text-teal shrink-0">
                       <User size={16} />
                     </div>
                     <div>
                       <span>{String(studentName)}</span>
-                      <span className="block text-xs font-mono font-normal text-zinc-500">
+                      <span className="block text-xs font-mono font-normal text-text-muted">
                         NIS: {String(studentNis)}
                       </span>
                     </div>
                   </div>
                 </TableCell>
-                <TableCell className="text-xs text-zinc-700 font-medium">
+                <TableCell className="text-xs text-text-muted font-medium">
                   {String(templateName)}
                 </TableCell>
                 <TableCell className="text-xs">
@@ -74,19 +74,18 @@ export function CompanyAssessmentsTableComponent({
                     Skor: {Number(item.total_score || 0).toFixed(1)} / 100
                   </Badge>
                 </TableCell>
-                <TableCell className="text-xs text-zinc-600">
+                <TableCell className="text-xs text-text-muted">
                   {formattedDate}
                 </TableCell>
                 <TableCell className="text-xs">
                   <div className="flex justify-end">
                     <Button
-                      variant="outline"
-                      size="sm"
+                      variant="ghost"
+                      size="icon-sm"
                       onClick={() => onDetail(item)}
-                      className="flex items-center gap-1.5 cursor-pointer"
+                      title="Lihat Detail"
                     >
-                      <FileText size={14} />
-                      Rincian Skor
+                      <FileText size={14} className="text-blue" />
                     </Button>
                   </div>
                 </TableCell>

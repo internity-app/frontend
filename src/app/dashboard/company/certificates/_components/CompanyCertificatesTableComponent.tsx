@@ -4,7 +4,7 @@ import { Certificate } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { User, FileText, Trash2, CheckCircle2 } from "lucide-react";
+import { User, Eye, Trash2, CheckCircle2, Download } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 interface CompanyCertificatesTableComponentProps {
@@ -48,35 +48,34 @@ export function CompanyCertificatesTableComponent({
           </TableRow>
         ) : (
           certificates.map((cert) => {
-            const placement = cert.internship_placement || cert.placement_detail;
-            const student = placement?.student || cert.student;
-            const studentName = student?.full_name || cert.student_name || "Siswa PKL";
-            const studentNis = student?.student_number || "-";
-            const studentClass = student?.class;
-            const majorName = studentClass?.major?.name || studentClass?.name || "-";
-            const fileUrl = cert.pdf_path || (typeof cert.file === "object" && cert.file ? cert.file.url : undefined);
+            const placement = cert.internship_placement;
+            const studentName = placement?.student.user?.full_name || "Siswa PKL";
+            const studentNis = placement?.student.student_number || "-";
+            const studentClass = placement?.student.class;
+            const majorName = studentClass?.major?.name || "-";
+            const fileUrl = (typeof cert.file === "object" && cert.file?.url) || cert.pdf_path;
 
             return (
               <TableRow key={cert.id}>
-                <TableCell className="font-bold text-zinc-900">
+                <TableCell className="font-bold text-navy">
                   <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-full bg-emerald-50 text-emerald-600 shrink-0">
+                    <div className="p-1.5 rounded-full bg-teal/10 text-teal shrink-0">
                       <User size={16} />
                     </div>
                     <div>
                       <span>{String(studentName)}</span>
-                      <span className="block text-xs font-mono font-normal text-zinc-500">
+                      <span className="block text-xs font-mono font-normal text-text-muted">
                         NIS: {String(studentNis)}
                       </span>
                     </div>
                   </div>
                 </TableCell>
-                <TableCell className="text-xs text-zinc-700 font-medium">
+                <TableCell className="text-xs text-navy font-medium">
                   {String(majorName)}
                 </TableCell>
-                <TableCell className="text-xs text-zinc-700">
-                  <p className="font-mono font-bold text-zinc-900">{cert.certificate_number || "Nomor Belum Diatur"}</p>
-                  <p className="text-xs text-zinc-500">{cert.issue_date || (cert.created_at ? new Date(cert.created_at).toLocaleDateString("id-ID") : "-")}</p>
+                <TableCell className="text-xs text-navy">
+                  <p className="font-mono font-bold text-navy">{cert.certificate_number || "Nomor Belum Diatur"}</p>
+                  <p className="text-xs text-text-muted">{cert.issue_date || (cert.created_at ? new Date(cert.created_at).toLocaleDateString("id-ID") : "-")}</p>
                 </TableCell>
                 <TableCell className="text-xs">
                   {fileUrl ? (
@@ -95,31 +94,30 @@ export function CompanyCertificatesTableComponent({
                         target="_blank"
                         rel="noreferrer"
                       >
-                        <Button variant="outline" size="sm" className="flex items-center gap-1.5 cursor-pointer">
-                          <FileText size={14} /> Lihat PDF
+                        <Button variant="outline" size="icon-sm" title="Unduh / Lihat Sertifikat">
+                          <Download size={13} className="text-teal" />
                         </Button>
                       </a>
                     )}
                     {onDetail && (
                       <Button
                         variant="ghost"
-                        size="sm"
+                        size="icon-sm"
                         onClick={() => onDetail(cert)}
-                        className="flex items-center gap-1.5 cursor-pointer"
+                        title="Lihat Detail"
                       >
-                        Detail
+                        <Eye size={14} className="text-blue" />
                       </Button>
                     )}
                     {onDelete && (
                       <PermissionGate canAccess={canDelete}>
                         <Button
-                          variant="ghost"
+                          variant="danger"
                           size="icon-sm"
                           onClick={() => onDelete(cert.id)}
                           title="Hapus Sertifikat"
-                          className="text-red-600 hover:bg-red-50 cursor-pointer"
                         >
-                          <Trash2 size={16} />
+                          <Trash2 size={13} />
                         </Button>
                       </PermissionGate>
                     )}

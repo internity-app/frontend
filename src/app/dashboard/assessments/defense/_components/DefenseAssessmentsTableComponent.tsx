@@ -51,7 +51,7 @@ export function DefenseAssessmentsTableComponent({
             const studentData = item.internship_placement?.student;
             const studentName = studentData?.full_name || studentData?.user?.full_name || "Siswa PKL";
             const studentNis = studentData?.student_number || "-";
-            const templateName = item.school_assessment_template?.name || "Rubrik Sidang Sekolah";
+            const templateName = item.school_assessment_template?.name || "Template Sidang Sekolah";
             const formattedDate = item.created_at
               ? new Date(item.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })
               : "-";

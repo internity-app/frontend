@@ -50,7 +50,6 @@ export default function CompanyAssessmentsPage() {
     return p;
   }, [page, perPage, debouncedSearch]);
 
-  // TanStack Queries
   const { data: queryResult, isLoading: isLoadingAssessments } = useCompanyAssessmentsQuery(queryParams, canRead);
   const { data: templatesQueryResult, isLoading: isLoadingTemplates } = useCompanyTemplatesQuery({ page: 1, per_page: 50 }, canRead);
 
@@ -64,7 +63,7 @@ export default function CompanyAssessmentsPage() {
   }, [queryResult, setPaginationMeta]);
 
   // Compute stats
-  const totalAssessments = total || assessmentsList.length;
+  const totalAssessments = total ?? assessmentsList.length;
   const avgScore = assessmentsList.length > 0
     ? (assessmentsList.reduce((acc, curr) => acc + (Number(curr.total_score) || 0), 0) / assessmentsList.length).toFixed(1)
     : "0";
@@ -109,10 +108,10 @@ export default function CompanyAssessmentsPage() {
 
         {/* Banner Jika Belum Ada Template Rubrik */}
         {!isLoadingTemplates && templatesList.length === 0 && (
-          <div className="p-4 rounded-lg bg-amber-50 border border-amber-200 flex items-start gap-3 text-amber-800">
-            <Award size={20} className="text-amber-600 shrink-0 mt-0.5" />
+          <div className="p-4 rounded-lg bg-amber/10 border border-amber/20 flex items-start gap-3 text-amber">
+            <Award size={20} className="text-amber shrink-0 mt-0.5" />
             <div className="text-xs space-y-1">
-              <p className="font-bold text-sm text-amber-900">
+              <p className="font-bold text-sm text-navy">
                 Perusahaan Anda Belum Mengatur Standar Template Penilaian
               </p>
               <p className="leading-relaxed">
@@ -134,7 +133,6 @@ export default function CompanyAssessmentsPage() {
           </div>
         </div>
 
-        {/* Data Table & Pagination */}
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <CompanyAssessmentsTableComponent
             assessments={assessmentsList}

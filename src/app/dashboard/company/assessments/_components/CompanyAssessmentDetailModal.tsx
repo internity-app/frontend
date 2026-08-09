@@ -45,10 +45,10 @@ export function CompanyAssessmentDetailModal({
 
   if (!assessment) return null;
 
-  const studentData = assessment.internship_placement?.student || assessment.student;
-  const studentName = studentData?.full_name || assessment.student_name || "Siswa PKL";
-  const studentNis = studentData?.student_number || assessment.student_number || "-";
-  const templateName = assessment.company_assessment_template?.name || assessment.template_name || "Rubrik Industri";
+  const studentData = assessment.internship_placement?.student;
+  const studentName = studentData?.full_name || "Siswa PKL";
+  const studentNis = studentData?.student_number || "-";
+  const templateName = assessment.company_assessment_template?.name || "-";
 
   const scoresList = detailData?.scores || assessment.scores || [];
 
@@ -61,13 +61,13 @@ export function CompanyAssessmentDetailModal({
     >
       <div className="space-y-5 pt-1">
         {/* Profile Info Header */}
-        <div className="p-4 rounded-lg bg-blue-50/60 border border-blue-100 flex items-center gap-3">
-          <div className="p-2 bg-blue-600 text-white rounded-full shrink-0">
+        <div className="p-4 rounded-lg bg-teal/10 border border-teal/20 flex items-center gap-3">
+          <div className="p-2 bg-teal text-white rounded-full shrink-0">
             <User size={20} />
           </div>
           <div>
-            <h4 className="text-sm font-bold text-zinc-900">{studentName}</h4>
-            <p className="text-xs text-zinc-500 font-mono">NIS: {studentNis} | Rubrik: {templateName}</p>
+            <h4 className="text-sm font-bold text-navy">{studentName}</h4>
+            <p className="text-xs text-text-muted font-mono">NIS: {studentNis} | Rubrik: {templateName}</p>
           </div>
           <div className="ml-auto">
             <Badge variant="success">
@@ -78,39 +78,38 @@ export function CompanyAssessmentDetailModal({
 
         {/* Scores List */}
         {isLoading ? (
-          <div className="flex items-center justify-center py-8 text-zinc-400 text-xs">
+          <div className="flex items-center justify-center py-8 text-text-muted text-xs">
             <Loader2 className="animate-spin mr-2 h-5 w-5" /> Memuat rincian skor aspek...
           </div>
         ) : scoresList.length === 0 ? (
-          <div className="text-center py-6 text-zinc-400 text-xs">
+          <div className="text-center py-6 text-text-muted text-xs">
             Rincian skor aspek belum tersedia.
           </div>
         ) : (
           <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
-            <div className="flex items-center justify-between pb-2 border-b border-zinc-100 text-xs font-bold text-zinc-900 uppercase tracking-wider">
+            <div className="flex items-center justify-between pb-2 border-b border-border text-xs font-bold text-navy uppercase tracking-wider">
               <span>Aspek Penilaian</span>
               <span>Skor / 100</span>
             </div>
             {scoresList.map((s, idx) => {
               const itemScore = Number(s.score || 0);
-              const templateItem = s.template_item || s.company_assessment_template_item;
-              const aspectName = templateItem?.aspect || templateItem?.component_name || templateItem?.name || `Aspek #${idx + 1}`;
-              const weight = templateItem?.weight;
+              const aspectName = s?.component_name || `Aspek #${idx + 1}`;
+              const weight = s?.weight;
 
               return (
                 <div
                   key={s.id || idx}
-                  className="p-3 bg-zinc-50 rounded-lg border border-zinc-200 flex items-center justify-between gap-3 text-xs"
+                  className="p-3 bg-bg rounded-lg border border-border flex items-center justify-between gap-3 text-xs"
                 >
                   <div>
-                    <span className="font-semibold text-zinc-900">
+                    <span className="font-semibold text-navy">
                       {idx + 1}. {String(aspectName)}
                     </span>
                     {weight !== undefined && (
-                      <span className="block text-[11px] text-zinc-500">Bobot: {String(weight)}%</span>
+                      <span className="block text-[11px] text-text-muted">Bobot: {String(weight)}%</span>
                     )}
                   </div>
-                  <span className="font-mono font-bold text-sm text-zinc-900">
+                  <span className="font-mono font-bold text-sm text-navy self-start pt-1">
                     {itemScore}
                   </span>
                 </div>
@@ -119,7 +118,7 @@ export function CompanyAssessmentDetailModal({
           </div>
         )}
 
-        <div className="flex items-center justify-end pt-4 border-t border-zinc-100">
+        <div className="flex items-center justify-end pt-4 border-t border-border">
           <Button variant="outline" size="sm" onClick={onClose}>
             Tutup
           </Button>

@@ -3,8 +3,7 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLayout } from "@/context/LayoutContext";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
 import { companyCertificateSchema, CompanyCertificateInput } from "@/schemas";
 import { placementService } from "@/services";
 import PageHeader from "@/components/ui/PageHeader";
@@ -16,10 +15,11 @@ import Input from "@/components/ui/Input";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import AlertModal from "@/components/ui/AlertModal";
 import { useAlertModal } from "@/hooks/useAlertModal";
+import { useModalState } from "@/hooks/useModalState";
 import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { Award, Plus, FileText, Upload, CheckCircle2, Building2, Trash2 } from "lucide-react";
+import { Award, Plus, FileText, CheckCircle2, Building2, Trash2 } from "lucide-react";
 import { Certificate, InternshipPlacement } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
@@ -35,6 +35,7 @@ import {
 export default function CompanyCertificatesPage() {
   const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
+  const router = useRouter();
 
   useEffect(() => {
     setHeaderTitle("Sertifikat Kelulusan Perusahaan");
@@ -57,29 +58,12 @@ export default function CompanyCertificatesPage() {
     setPage(1);
   }, [debouncedSearch, setPage]);
 
-  // Modal & Upload States
-  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  // Upload state
   const [placementId, setPlacementId] = useState("");
   const [placementLabel, setPlacementLabel] = useState("");
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   const [selectedCert, setSelectedCert] = useState<Certificate | null>(null);
   const [placementsList, setPlacementsList] = useState<InternshipPlacement[]>([]);
-
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    reset,
-    formState: { errors },
-  } = useForm<CompanyCertificateInput>({
-    resolver: zodResolver(companyCertificateSchema),
-    defaultValues: {
-      internship_placement_id: "",
-      certificate_number: "",
-      issue_date: "",
-    },
-  });
 
   // Query parameters
   const queryParams = useMemo(() => {
@@ -124,30 +108,9 @@ export default function CompanyCertificatesPage() {
     fetchPlacements();
   }, [fetchPlacements]);
 
-  // Handle Create/Upload Company Certificate Form Submission
-  const handleUploadSubmit = async (data: CompanyCertificateInput) => {
-    if (!selectedFile) {
-      toast.error("Pilih berkas sertifikat (PDF / Gambar) terlebih dahulu.");
-      return;
-    }
-
-    try {
-      const formData = new FormData();
-      formData.append("internship_placement_id", data.internship_placement_id || placementId);
-      if (data.certificate_number) formData.append("certificate_number", data.certificate_number);
-      if (data.issue_date) formData.append("issue_date", data.issue_date);
-      formData.append("file", selectedFile);
-
-      await createCertificateMutation.mutateAsync(formData);
-      setIsUploadModalOpen(false);
-      setPlacementId("");
-      setPlacementLabel("");
-      setSelectedFile(null);
-      reset();
-    } catch (err: unknown) {
-      console.error(err);
-    }
-  };
+  useEffect(() => {
+    fetchPlacements();
+  }, [fetchPlacements]);
 
   // Handle Certificate Deletion
   const handleDeleteClick = (cert: Certificate | number) => {
@@ -177,7 +140,7 @@ export default function CompanyCertificatesPage() {
 
   // Compute metrics
   const uploadedCount = useMemo(
-    () => certsList.filter((c) => c.pdf_path || (c.file as unknown as { url?: string })?.url).length,
+    () => certsList.filter((c) => (typeof c.file === "object" && c.file?.url) || c.pdf_path).length,
     [certsList]
   );
 
@@ -206,7 +169,7 @@ export default function CompanyCertificatesPage() {
             <PermissionGate canAccess={canCreate}>
               <Button
                 variant="solid"
-                onClick={() => setIsUploadModalOpen(true)}
+                onClick={() => router.push("/dashboard/company/certificates/create")}
                 className="flex items-center gap-2 cursor-pointer"
               >
                 <Plus size={18} /> Unggah Sertifikat Industri
@@ -270,91 +233,7 @@ export default function CompanyCertificatesPage() {
           />
         </div>
 
-        {/* Modal 1: Unggah Sertifikat Perusahaan */}
-        <Modal
-          isOpen={isUploadModalOpen}
-          onClose={() => setIsUploadModalOpen(false)}
-          title="Unggah Sertifikat Kelulusan Industri"
-          size="lg"
-        >
-          <form noValidate onSubmit={handleSubmit(handleUploadSubmit)} className="space-y-5">
-            <p className="text-sm text-zinc-500">
-              Pilih siswa magang aktif dan unggah berkas sertifikat kelulusan yang telah diterbitkan perusahaan Anda.
-            </p>
-
-            <div className="space-y-4">
-              <AsyncSelect
-                label="Pilih Siswa Magang *"
-                placeholder="Ketik nama siswa atau NIS..."
-                value={placementId}
-                initialLabel={placementLabel}
-                onChange={(val, opt) => {
-                  setPlacementId(val);
-                  setPlacementLabel(opt?.label || "");
-                  setValue("internship_placement_id", val || "");
-                }}
-                fetchOptions={fetchPlacementOptions}
-                error={errors.internship_placement_id?.message}
-              />
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Input
-                  label="Nomor Sertifikat (Opsional)"
-                  placeholder="Contoh: CERT/IND/2026/001"
-                  {...register("certificate_number")}
-                />
-
-                <Input
-                  type="date"
-                  label="Tanggal Terbit (Opsional)"
-                  {...register("issue_date")}
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-zinc-700">
-                  Unggah Berkas Sertifikat (PDF / Gambar) *
-                </label>
-                <div className="border-2 border-dashed border-zinc-200 rounded-lg p-6 text-center hover:border-zinc-300 transition-colors">
-                  <Upload size={32} className="mx-auto text-zinc-400 mb-2" />
-                  <input
-                    type="file"
-                    accept=".pdf,.png,.jpg,.jpeg"
-                    onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
-                    className="hidden"
-                    id="company-cert-file-input"
-                  />
-                  <label
-                    htmlFor="company-cert-file-input"
-                    className="cursor-pointer text-sm font-semibold text-blue-600 hover:text-blue-700"
-                  >
-                    {selectedFile ? selectedFile.name : "Klik untuk memilih berkas PDF atau gambar"}
-                  </label>
-                  <p className="text-xs text-zinc-400 mt-1">Format yang didukung: PDF, PNG, JPG (Maks. 5MB)</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-3 pt-4 border-t border-zinc-100">
-              <Button type="button" variant="ghost" onClick={() => setIsUploadModalOpen(false)}>
-                Batal
-              </Button>
-              <PermissionGate canAccess={canCreate}>
-                <Button
-                  type="submit"
-                  variant="solid"
-                  disabled={!placementId || !selectedFile || createCertificateMutation.isPending}
-                  isLoading={createCertificateMutation.isPending}
-                  className="flex items-center gap-2 cursor-pointer"
-                >
-                  <Plus size={16} /> Unggah Sertifikat
-                </Button>
-              </PermissionGate>
-            </div>
-          </form>
-        </Modal>
-
-        {/* Modal 2: Detail Sertifikat Modal */}
+        {/* Modal: Detail Sertifikat Modal */}
         {selectedCert && (
           <Modal
             isOpen={Boolean(selectedCert)}
@@ -363,12 +242,12 @@ export default function CompanyCertificatesPage() {
             size="lg"
           >
             <div className="space-y-5 pt-1">
-              <div className="p-4 rounded-lg bg-emerald-50/60 border border-emerald-100 flex items-center justify-between">
+              <div className="p-4 rounded-lg bg-teal/10 border border-teal/20 flex items-center justify-between">
                 <div>
-                  <h4 className="text-base font-bold text-zinc-900">
-                    {selectedCert.internship_placement?.student?.full_name || selectedCert.placement_detail?.student?.full_name || selectedCert.student?.full_name || selectedCert.student_name || "Siswa PKL"}
+                  <h4 className="text-base font-bold text-navy">
+                    {selectedCert.internship_placement?.student.user?.full_name || "Siswa PKL"}
                   </h4>
-                  <p className="text-xs text-zinc-500 font-mono">
+                  <p className="text-xs text-text-muted font-mono">
                     Nomor: {selectedCert.certificate_number || "Nomor Belum Diatur"}
                   </p>
                 </div>
@@ -382,22 +261,22 @@ export default function CompanyCertificatesPage() {
               </div>
 
               <div className="grid grid-cols-2 gap-4 text-xs">
-                <div className="p-3 bg-zinc-50 rounded-lg border border-zinc-200">
-                  <span className="text-zinc-500 block">Tanggal Terbit:</span>
-                  <span className="font-bold text-zinc-900">{selectedCert.issue_date || "-"}</span>
+                <div className="p-3 bg-bg rounded-lg border border-border">
+                  <span className="text-text-muted block">Tanggal Terbit:</span>
+                  <span className="font-bold text-navy">{selectedCert.issue_date || "-"}</span>
                 </div>
-                <div className="p-3 bg-zinc-50 rounded-lg border border-zinc-200">
-                  <span className="text-zinc-500 block">Status File:</span>
-                  <span className="font-bold text-emerald-700">
-                    {selectedCert.pdf_path || (typeof selectedCert.file === "object" && selectedCert.file ? selectedCert.file.url : undefined) ? "File PDF Terunggah" : "Draf"}
+                <div className="p-3 bg-bg rounded-lg border border-border">
+                  <span className="text-text-muted block">Status File:</span>
+                  <span className="font-bold text-teal">
+                    {(typeof selectedCert.file === "object" && selectedCert.file?.url) || selectedCert.pdf_path ? "File PDF Terunggah" : "Draf"}
                   </span>
                 </div>
               </div>
 
-              {(selectedCert.pdf_path || (typeof selectedCert.file === "object" && selectedCert.file ? selectedCert.file.url : undefined)) && (
+              {((typeof selectedCert.file === "object" && selectedCert.file?.url) || selectedCert.pdf_path) && (
                 <div className="pt-2">
                   <a
-                    href={String(selectedCert.pdf_path || (typeof selectedCert.file === "object" && selectedCert.file ? selectedCert.file.url : ""))}
+                    href={String((typeof selectedCert.file === "object" && selectedCert.file?.url) || selectedCert.pdf_path || "")}
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -409,12 +288,12 @@ export default function CompanyCertificatesPage() {
               )}
 
               {canDelete && (
-                <div className="pt-3 border-t border-zinc-100 flex justify-end">
+                <div className="pt-3 border-t border-border flex justify-end">
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => handleDeleteClick(selectedCert)}
-                    className="text-red-600 hover:bg-red-50 flex items-center gap-1.5 cursor-pointer"
+                    className="text-danger hover:bg-danger/10 flex items-center gap-1.5 cursor-pointer"
                   >
                     <Trash2 size={14} /> Hapus Sertifikat
                   </Button>

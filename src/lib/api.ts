@@ -71,6 +71,10 @@ api.interceptors.request.use(
       config.headers["Authorization"] = `Bearer ${token}`;
     }
 
+    if (config.data instanceof FormData) {
+      delete config.headers["Content-Type"];
+    }
+
     if (config.method?.toLowerCase() === "get") {
       const scope = getUserScope();
       const url = config.url || "";

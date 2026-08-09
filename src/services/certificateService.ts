@@ -8,9 +8,7 @@ export const certificateService = {
   },
 
   createCompanyCertificate: async (data: FormData) => {
-    return await api.post("/v1/company/certificates", data, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
+    return await api.post("/v1/company/certificates", data);
   },
 
   deleteCompanyCertificate: async (id: number | string) => {

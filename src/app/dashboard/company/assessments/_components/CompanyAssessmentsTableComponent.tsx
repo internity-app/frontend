@@ -44,9 +44,9 @@ export function CompanyAssessmentsTableComponent({
         ) : (
           assessments.map((item) => {
             const studentData = item.internship_placement?.student;
-            const studentName = studentData?.full_name || "Siswa PKL";
-            const studentNis = studentData?.student_number || "-";
-            const templateName = item.company_assessment_template?.name || "-";
+            const studentName = studentData?.full_name ?? "Siswa PKL";
+            const studentNis = studentData?.student_number ?? "-";
+            const templateName = item.company_assessment_template?.name ?? "-";
             const formattedDate = item.created_at
               ? new Date(item.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })
               : "-";
@@ -59,15 +59,15 @@ export function CompanyAssessmentsTableComponent({
                       <User size={16} />
                     </div>
                     <div>
-                      <span>{String(studentName)}</span>
+                      <span>{studentName}</span>
                       <span className="block text-xs font-mono font-normal text-text-muted">
-                        NIS: {String(studentNis)}
+                        NIS: {studentNis}
                       </span>
                     </div>
                   </div>
                 </TableCell>
                 <TableCell className="text-xs text-text-muted font-medium">
-                  {String(templateName)}
+                  {templateName}
                 </TableCell>
                 <TableCell className="text-xs">
                   <Badge variant="success">

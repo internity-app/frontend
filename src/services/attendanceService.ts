@@ -7,7 +7,7 @@ export const attendanceService = {
   },
 
   getAttendanceValidationList: async (params?: Record<string, unknown>) => {
-    return await api.get<{ data: AttendanceRecord[]; meta?: PaginatedMeta }>("/v1/company/reports/attendances", { params });
+    return await api.get<{ data: AttendanceRecord[]; meta?: PaginatedMeta }>("/v1/student/attendance", { params });
   },
 
   verifyAttendance: async (id: number | string, data: Record<string, unknown>) => {

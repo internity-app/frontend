@@ -14,7 +14,7 @@ import { UserCheck, Plus } from "lucide-react";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { useAttendanceValidationState } from "./hooks/useAttendanceValidationState";
+import { useModalState } from "@/hooks/useModalState";
 import AttendanceVerifyModal from "./components/AttendanceVerifyModal";
 import ForceCheckoutModal from "./components/ForceCheckoutModal";
 import ManualAttendanceModal from "./components/ManualAttendanceModal";
@@ -29,22 +29,24 @@ export default function ValidateAttendancePage() {
   const { hasPermission } = useAuth();
   const { setHeaderTitle } = useLayout();
 
-  // Custom State Hook
-  const {
-    selectedDate, setSelectedDate,
-    searchQuery, setSearchQuery,
-    selectedAttendance, setSelectedAttendance,
-    notes, setNotes,
-    isOvertime, setIsOvertime,
-    verificationStatus, setVerificationStatus,
-    isVerifyModalOpen, setIsVerifyModalOpen,
-    isForceCheckoutOpen, setIsForceCheckoutOpen,
-    forceCheckoutTime, setForceCheckoutTime,
-    isManualAbsenOpen, setIsManualAbsenOpen,
-    isStoringManual, setIsStoringManual
-  } = useAttendanceValidationState();
-
+  const [startDate, setStartDate] = useState<string>(new Date().toISOString().split("T")[0]);
+  const [endDate, setEndDate] = useState<string>(new Date().toISOString().split("T")[0]);
+  const [searchQuery, setSearchQuery] = useState<string>("");
   const debouncedSearch = useDebounce(searchQuery, 400);
+
+  // Modals & States using standard generic hooks
+  const { isOpen: isVerifyModalOpen, setIsOpen: setIsVerifyModalOpen, selectedData: selectedAttendance, setSelectedData: setSelectedAttendance } = useModalState<Attendance>();
+  const [notes, setNotes] = useState<string>("");
+  const [isOvertime, setIsOvertime] = useState<boolean>(false);
+  const [verificationStatus, setVerificationStatus] = useState<string>("Approved");
+
+  // Force Check-Out Modal State
+  const { isOpen: isForceCheckoutOpen, setIsOpen: setIsForceCheckoutOpen, selectedData: selectedForceCheckoutAttendance, setSelectedData: setSelectedForceCheckoutAttendance } = useModalState<Attendance>();
+  const [forceCheckoutTime, setForceCheckoutTime] = useState<string>("17:05");
+
+  // Manual Absen Modal State
+  const { isOpen: isManualAbsenOpen, setIsOpen: setIsManualAbsenOpen } = useModalState<void>();
+  const [isStoringManual, setIsStoringManual] = useState<boolean>(false);
 
   // Pagination hook
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
@@ -60,25 +62,25 @@ export default function ValidateAttendancePage() {
 
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, selectedDate, setPage]);
+  }, [debouncedSearch, startDate, endDate, setPage]);
 
   const queryParams = useMemo(() => {
     const p: Record<string, unknown> = {
       page,
       per_page: perPage,
-      start_date: selectedDate,
-      end_date: selectedDate,
+      start_date: startDate,
+      end_date: endDate,
     };
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
     return p;
-  }, [page, perPage, selectedDate, debouncedSearch]);
+  }, [page, perPage, startDate, endDate, debouncedSearch]);
 
   // TanStack Query & Mutations
   const { data: queryResult, isLoading } = useValidateAttendanceQuery(queryParams, canRead);
   const verifyAttendanceMutation = useVerifyAttendanceMutation();
   const forceCheckoutMutation = useForceCheckoutMutation();
 
-  const attendances: Attendance[] = (queryResult?.data || []) as unknown as Attendance[];
+  const attendances: Attendance[] = (queryResult?.data as Attendance[]) || [];
 
   useEffect(() => {
     if (queryResult?.meta) {
@@ -112,35 +114,35 @@ export default function ValidateAttendancePage() {
   };
 
   const handleOpenForceCheckout = (attendance: Attendance) => {
-    setSelectedAttendance(attendance);
+    setSelectedForceCheckoutAttendance(attendance);
     setForceCheckoutTime("17:05");
     setIsForceCheckoutOpen(true);
   };
 
   const handleForceCheckoutSubmit = async (data: Record<string, unknown>) => {
-    if (!selectedAttendance) return;
+    if (!selectedForceCheckoutAttendance) return;
     try {
       await forceCheckoutMutation.mutateAsync({
-        id: selectedAttendance.id,
+        id: selectedForceCheckoutAttendance.id,
         data: {
           notes: (data.notes as string)?.trim() || undefined,
         },
       });
       setIsForceCheckoutOpen(false);
-      setSelectedAttendance(null);
+      setSelectedForceCheckoutAttendance(null);
     } catch (err: unknown) {
       console.error(err);
     }
   };
 
-  const handleManualAbsenSubmit = async (studentId: number) => {
+  const handleManualAbsenSubmit = async (data: { studentId: number, date: string }) => {
     if (isStoringManual) return;
     setIsStoringManual(true);
 
     try {
       await attendanceService.manualCheckin({
-        student_id: studentId,
-        date: selectedDate,
+        student_id: data.studentId,
+        date: data.date,
       });
       toast.success("Presensi manual berhasil disimpan.");
       setIsManualAbsenOpen(false);
@@ -176,17 +178,29 @@ export default function ValidateAttendancePage() {
           <div className="w-full md:w-48">
             <Input
               type="date"
-              label="Tanggal Peninjauan"
-              id="date_picker"
-              value={selectedDate}
+              label="Tanggal Mulai"
+              id="start_date_picker"
+              value={startDate}
               onChange={(e) => {
-                setSelectedDate(e.target.value);
+                setStartDate(e.target.value);
+              }}
+            />
+          </div>
+
+          <div className="w-full md:w-48">
+            <Input
+              type="date"
+              label="Tanggal Akhir"
+              id="end_date_picker"
+              value={endDate}
+              onChange={(e) => {
+                setEndDate(e.target.value);
               }}
             />
           </div>
 
           <div className="flex-1 space-y-1.5">
-            <label htmlFor="search_input" className="text-sm font-semibold text-zinc-700 block">Cari Siswa</label>
+            <label htmlFor="search_input" className="text-sm font-semibold text-navy block">Cari Siswa</label>
             <SearchInput
               placeholder="Ketik nama siswa..."
               value={searchQuery}
@@ -231,12 +245,11 @@ export default function ValidateAttendancePage() {
           isPending={verifyAttendanceMutation.isPending}
         />
 
-        {/* Force Checkout Modal */}
         <ForceCheckoutModal
           isOpen={isForceCheckoutOpen}
           onClose={() => setIsForceCheckoutOpen(false)}
           onSubmit={handleForceCheckoutSubmit}
-          selectedAttendance={selectedAttendance}
+          selectedAttendance={selectedForceCheckoutAttendance}
           forceCheckoutTime={forceCheckoutTime}
           notes={notes}
           isPending={forceCheckoutMutation.isPending}
@@ -247,7 +260,6 @@ export default function ValidateAttendancePage() {
           isOpen={isManualAbsenOpen}
           onClose={() => setIsManualAbsenOpen(false)}
           onSubmit={handleManualAbsenSubmit}
-          selectedDate={selectedDate}
           isStoringManual={isStoringManual}
         />
       </div>

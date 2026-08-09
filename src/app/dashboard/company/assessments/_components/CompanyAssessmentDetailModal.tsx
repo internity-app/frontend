@@ -46,11 +46,11 @@ export function CompanyAssessmentDetailModal({
   if (!assessment) return null;
 
   const studentData = assessment.internship_placement?.student;
-  const studentName = studentData?.full_name || "Siswa PKL";
-  const studentNis = studentData?.student_number || "-";
-  const templateName = assessment.company_assessment_template?.name || "-";
+  const studentName = studentData?.full_name ?? "Siswa PKL";
+  const studentNis = studentData?.student_number ?? "-";
+  const templateName = assessment.company_assessment_template?.name ?? "-";
 
-  const scoresList = detailData?.scores || assessment.scores || [];
+  const scoresList = detailData?.scores ?? assessment.scores ?? [];
 
   return (
     <Modal
@@ -92,21 +92,21 @@ export function CompanyAssessmentDetailModal({
               <span>Skor / 100</span>
             </div>
             {scoresList.map((s, idx) => {
-              const itemScore = Number(s.score || 0);
-              const aspectName = s?.component_name || `Aspek #${idx + 1}`;
-              const weight = s?.weight;
+              const itemScore = Number(s.score ?? 0);
+              const aspectName = s.component_name ?? `Aspek #${idx + 1}`;
+              const weight = s.weight;
 
               return (
                 <div
-                  key={s.id || idx}
+                  key={s.id ?? idx}
                   className="p-3 bg-bg rounded-lg border border-border flex items-center justify-between gap-3 text-xs"
                 >
                   <div>
                     <span className="font-semibold text-navy">
-                      {idx + 1}. {String(aspectName)}
+                      {idx + 1}. {aspectName}
                     </span>
-                    {weight !== undefined && (
-                      <span className="block text-[11px] text-text-muted">Bobot: {String(weight)}%</span>
+                    {weight !== undefined && weight !== null && (
+                      <span className="block text-[11px] text-text-muted">Bobot: {weight}%</span>
                     )}
                   </div>
                   <span className="font-mono font-bold text-sm text-navy self-start pt-1">

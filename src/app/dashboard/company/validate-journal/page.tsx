@@ -25,7 +25,8 @@ export default function ValidateJournalPage() {
   const { setHeaderTitle } = useLayout();
 
   // Filters State using custom usePagination hook
-  const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().split("T")[0]);
+  const [startDate, setStartDate] = useState<string>(new Date().toISOString().split("T")[0]);
+  const [endDate, setEndDate] = useState<string>(new Date().toISOString().split("T")[0]);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const debouncedSearch = useDebounce(searchQuery, 400);
 
@@ -49,18 +50,18 @@ export default function ValidateJournalPage() {
 
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, selectedDate, setPage]);
+  }, [debouncedSearch, startDate, endDate, setPage]);
 
   const queryParams = useMemo(() => {
     const p: Record<string, unknown> = {
       page,
       per_page: perPage,
-      start_date: selectedDate,
-      end_date: selectedDate,
+      start_date: startDate,
+      end_date: endDate,
     };
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
     return p;
-  }, [page, perPage, selectedDate, debouncedSearch]);
+  }, [page, perPage, startDate, endDate, debouncedSearch]);
 
   // TanStack Query & Mutations
   const { data: queryResult, isLoading: isReportLoading } = useValidateJournalQuery(queryParams, canRead);
@@ -133,17 +134,29 @@ export default function ValidateJournalPage() {
           <div className="w-full md:w-48">
             <Input
               type="date"
-              label="Tanggal Jurnal"
-              id="date_picker"
-              value={selectedDate}
+              label="Tanggal Mulai"
+              id="start_date_picker"
+              value={startDate}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                setSelectedDate(e.target.value);
+                setStartDate(e.target.value);
+              }}
+            />
+          </div>
+
+          <div className="w-full md:w-48">
+            <Input
+              type="date"
+              label="Tanggal Akhir"
+              id="end_date_picker"
+              value={endDate}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                setEndDate(e.target.value);
               }}
             />
           </div>
 
           <div className="flex-1 space-y-1.5">
-            <label htmlFor="search_input" className="text-sm font-semibold text-zinc-700 block">Cari Siswa</label>
+            <label htmlFor="search_input" className="text-sm font-semibold text-navy block">Cari Siswa</label>
             <SearchInput
               placeholder="Ketik nama siswa..."
               value={searchQuery}
@@ -160,7 +173,7 @@ export default function ValidateJournalPage() {
             canValidate={canValidate}
             currentPage={page}
             perPage={perPage}
-            selectedDate={selectedDate}
+            selectedDate={`${startDate} s/d ${endDate}`}
             onVerify={handleOpenVerify}
             onDetail={handleOpenDetail}
           />
@@ -185,30 +198,30 @@ export default function ValidateJournalPage() {
             size="lg"
           >
             <div className="space-y-4">
-              <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-3 grid grid-cols-2 gap-2 text-sm">
+              <div className="bg-bg border border-border rounded-lg p-3 grid grid-cols-2 gap-2 text-sm">
                 <div>
-                  <span className="text-zinc-400 font-semibold uppercase block">Siswa</span>
-                  <span className="font-bold text-zinc-950 block">
-                    {selectedJournal.student?.user?.full_name || selectedJournal.student?.full_name || selectedJournal.internship_placement?.student?.user?.full_name || "Siswa"}
+                  <span className="text-text-muted font-semibold uppercase block">Siswa</span>
+                  <span className="font-bold text-navy block">
+                    {selectedJournal.internship_placement?.student?.full_name ?? "Siswa"}
                   </span>
                 </div>
                 <div>
-                  <span className="text-zinc-400 font-semibold uppercase block">Status Jurnal</span>
+                  <span className="text-text-muted font-semibold uppercase block">Status Jurnal</span>
                   <span>{getStatusBadge(selectedJournal.report_status || "Submitted")}</span>
                 </div>
               </div>
 
               <div className="space-y-1">
-                <span className="text-sm font-semibold text-zinc-400 uppercase block">Deskripsi Pekerjaan</span>
-                <p className="text-base text-zinc-800 bg-zinc-50 border border-zinc-200 p-3 rounded-lg leading-relaxed select-all">
+                <span className="text-sm font-semibold text-text-muted uppercase block">Deskripsi Pekerjaan</span>
+                <p className="text-base text-navy bg-bg border border-border p-3 rounded-lg leading-relaxed select-all">
                   {selectedJournal.work_description}
                 </p>
               </div>
 
               {selectedJournal.feedback && (
                 <div className="space-y-1">
-                  <span className="text-sm font-semibold text-zinc-400 uppercase block">Catatan Pembimbing / Revisi</span>
-                  <p className="text-sm text-amber-900 bg-amber-50 border border-amber-200 p-3 rounded-lg leading-relaxed">
+                  <span className="text-sm font-semibold text-text-muted uppercase block">Catatan Pembimbing / Revisi</span>
+                  <p className="text-sm text-amber bg-amber/10 border border-amber/20 p-3 rounded-lg leading-relaxed">
                     {selectedJournal.feedback}
                   </p>
                 </div>

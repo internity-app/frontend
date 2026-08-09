@@ -58,18 +58,18 @@ export function JournalVerifyModal({
     <Modal isOpen={isOpen} onClose={onClose} title="Validasi Jurnal Harian" size="md">
       <form noValidate onSubmit={handleSubmit(onSubmit)}>
         <div className="space-y-4">
-          <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-3 space-y-1">
-            <div className="text-sm font-semibold text-zinc-500 uppercase tracking-wide">Nama Siswa</div>
-            <div className="text-base font-bold text-zinc-900 font-sans">
-              {selectedJournal.internshipPlacement?.student?.user?.full_name}
+          <div className="bg-bg border border-border rounded-lg p-3 space-y-1">
+            <div className="text-sm font-semibold text-text-muted uppercase tracking-wide">Nama Siswa</div>
+            <div className="text-base font-bold text-navy font-sans">
+              {selectedJournal.internship_placement?.student?.full_name ?? "Siswa"}
             </div>
-            <div className="text-sm text-zinc-600 max-h-16 overflow-y-auto italic">
+            <div className="text-sm text-text-muted max-h-16 overflow-y-auto italic">
               "{selectedJournal.work_description}"
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="verify_status_select" className="text-sm font-semibold text-zinc-700 block">
+            <label htmlFor="verify_status_select" className="text-sm font-semibold text-navy block">
               Status Validasi *
             </label>
             <Select
@@ -95,7 +95,7 @@ export function JournalVerifyModal({
           />
         </div>
 
-        <div className="pt-4 border-t border-zinc-100 flex justify-end gap-2 mt-6">
+        <div className="pt-4 border-t border-border flex justify-end gap-2 mt-6">
           <Button type="button" variant="outline" onClick={onClose}>
             Batal
           </Button>

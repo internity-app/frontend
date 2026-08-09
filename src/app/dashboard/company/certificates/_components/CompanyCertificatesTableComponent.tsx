@@ -49,11 +49,11 @@ export function CompanyCertificatesTableComponent({
         ) : (
           certificates.map((cert) => {
             const placement = cert.internship_placement;
-            const studentName = placement?.student.user?.full_name || "Siswa PKL";
-            const studentNis = placement?.student.student_number || "-";
-            const studentClass = placement?.student.class;
-            const majorName = studentClass?.major?.name || "-";
-            const fileUrl = (typeof cert.file === "object" && cert.file?.url) || cert.pdf_path;
+            const studentName = placement?.student?.user?.full_name ?? "Siswa PKL";
+            const studentNis = placement?.student?.student_number ?? "-";
+            const studentClass = placement?.student?.class;
+            const majorName = studentClass?.major?.name ?? "-";
+            const fileUrl = (typeof cert.file === "object" && cert.file?.url) ? cert.file.url : cert.pdf_path;
 
             return (
               <TableRow key={cert.id}>
@@ -63,19 +63,19 @@ export function CompanyCertificatesTableComponent({
                       <User size={16} />
                     </div>
                     <div>
-                      <span>{String(studentName)}</span>
+                      <span>{studentName}</span>
                       <span className="block text-xs font-mono font-normal text-text-muted">
-                        NIS: {String(studentNis)}
+                        NIS: {studentNis}
                       </span>
                     </div>
                   </div>
                 </TableCell>
                 <TableCell className="text-xs text-navy font-medium">
-                  {String(majorName)}
+                  {majorName}
                 </TableCell>
                 <TableCell className="text-xs text-navy">
-                  <p className="font-mono font-bold text-navy">{cert.certificate_number || "Nomor Belum Diatur"}</p>
-                  <p className="text-xs text-text-muted">{cert.issue_date || (cert.created_at ? new Date(cert.created_at).toLocaleDateString("id-ID") : "-")}</p>
+                  <p className="font-mono font-bold text-navy">{cert.certificate_number ?? "Nomor Belum Diatur"}</p>
+                  <p className="text-xs text-text-muted">{cert.issue_date ?? (cert.created_at ? new Date(cert.created_at).toLocaleDateString("id-ID") : "-")}</p>
                 </TableCell>
                 <TableCell className="text-xs">
                   {fileUrl ? (

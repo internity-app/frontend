@@ -55,9 +55,9 @@ export function ValidateJournalTableComponent({
       <TableBody>
         {journals.length === 0 && !isLoading ? (
           <TableRow>
-            <TableCell colSpan={6} className="py-20 text-center text-zinc-400 italic text-sm md:text-base">
+            <TableCell colSpan={6} className="py-20 text-center text-text-muted italic text-sm md:text-base">
               <div className="flex flex-col items-center justify-center space-y-2">
-                <Info size={28} className="text-zinc-300" />
+                <Info size={28} className="text-text-muted opacity-50" />
                 <span>Tidak ada jurnal laporan harian pada tanggal {selectedDate}.</span>
               </div>
             </TableCell>
@@ -65,29 +65,29 @@ export function ValidateJournalTableComponent({
         ) : (
           journals.map((journal: DailyReport, index: number) => {
             const rowNumber = index + 1 + (currentPage - 1) * perPage;
-            const student = journal.student || journal.internship_placement?.student || journal.internshipPlacement?.student;
-            const studentName = student?.user?.full_name || student?.full_name || "Siswa";
-            const studentUsername = student?.user?.username || "siswa";
+            const student = journal.internship_placement?.student;
+            const studentName = student?.full_name ?? "Siswa";
+            const studentNis = student?.student_number ?? "-";
 
             return (
               <TableRow key={journal.id}>
-                <TableCell className="text-center w-12 font-mono font-medium text-zinc-400">
+                <TableCell className="text-center w-12 font-mono font-medium text-text-muted">
                   {rowNumber}
                 </TableCell>
                 <TableCell>
                   <div className="min-w-0">
-                    <span className="font-bold text-zinc-950 block truncate max-w-45">
+                    <span className="font-bold text-navy block truncate max-w-45">
                       {studentName}
                     </span>
-                    <span className="text-sm text-zinc-400 block font-mono">
-                      @{studentUsername}
+                    <span className="text-sm text-text-muted block font-mono">
+                      NIS: {studentNis}
                     </span>
                   </div>
                 </TableCell>
-                <TableCell className="text-zinc-700 max-w-xs truncate">
+                <TableCell className="text-navy max-w-xs truncate">
                   {journal.work_description}
                 </TableCell>
-                <TableCell className="text-zinc-500 font-mono text-sm max-w-xs truncate">
+                <TableCell className="text-text-muted font-mono text-sm max-w-xs truncate">
                   {journal.tools || "-"}
                 </TableCell>
                 <TableCell>

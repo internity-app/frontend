@@ -52,7 +52,7 @@ export function AttendanceTableComponent({
   };
 
   const getVerificationStatusBadge = (status?: string | null) => {
-    if (!status) return <span className="text-xs text-zinc-400 font-mono">-</span>;
+    if (!status) return <span className="text-xs text-text-muted font-mono">-</span>;
     if (status === "Approved") return <Badge variant="success">Disetujui</Badge>;
     if (status === "Rejected") return <Badge variant="danger">Ditolak</Badge>;
     return <Badge variant="warning">Pending</Badge>;
@@ -73,9 +73,9 @@ export function AttendanceTableComponent({
       <TableBody>
         {items.length === 0 && !isLoading ? (
           <TableRow>
-            <TableCell colSpan={6} className="py-16 text-center text-zinc-400 italic">
+            <TableCell colSpan={6} className="py-16 text-center text-text-muted italic">
               <div className="flex flex-col items-center justify-center space-y-2">
-                <Info size={28} className="text-zinc-300" />
+                <Info size={28} className="text-text-muted opacity-50" />
                 <span>Belum ada data presensi siswa pada tanggal ini.</span>
               </div>
             </TableCell>
@@ -83,44 +83,43 @@ export function AttendanceTableComponent({
         ) : (
           items.map((att, index) => {
             const rowNumber = index + 1 + (currentPage - 1) * itemsPerPage;
-            const student = att.student || att.internship_placement?.student;
-            const studentName = student?.user?.full_name || student?.full_name || "Siswa";
-            const studentNis = student?.student_number || "-";
-            const majorClassName = student?.class?.name || "-";
-            const attRecord = att as unknown as Record<string, unknown>;
+            const student = att.internship_placement?.student;
+            const studentName = student?.full_name ?? "Siswa";
+            const studentNis = student?.student_number ?? "-";
+            const majorClassName = student?.class?.name ?? "-";
 
-            const checkInTime = att.check_in_at || (attRecord.check_in_time as string);
-            const checkOutTime = att.check_out_at || (attRecord.check_out_time as string);
+            const checkInTime = att.check_in_at;
+            const checkOutTime = att.check_out_at;
 
             const needsForceOut = !!checkInTime && !checkOutTime;
 
             return (
               <TableRow key={att.id}>
-                <TableCell className="text-center w-12 font-mono font-medium text-zinc-400">
+                <TableCell className="text-center w-12 font-mono font-medium text-text-muted">
                   {rowNumber}
                 </TableCell>
 
-                <TableCell className="font-bold text-zinc-950">
+                <TableCell className="font-bold text-navy">
                   <div>{studentName}</div>
-                  <div className="text-xs text-zinc-500 font-mono font-normal">
+                  <div className="text-xs text-text-muted font-mono font-normal">
                     NIS: {studentNis}{majorClassName && majorClassName !== "-" ? ` • ${majorClassName}` : ""}
                   </div>
                 </TableCell>
 
-                <TableCell className="font-mono text-xs text-zinc-700">
+                <TableCell className="font-mono text-xs text-navy">
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-1">
-                      <span className="text-emerald-600 font-semibold">Masuk:</span>
+                      <span className="text-teal font-semibold">Masuk:</span>
                       <span>{formatTime(checkInTime)}</span>
                     </div>
                     <div className="flex items-center gap-1">
-                      <span className="text-amber-600 font-semibold">Pulang:</span>
+                      <span className="text-amber font-semibold">Pulang:</span>
                       <span>{formatTime(checkOutTime)}</span>
                     </div>
                   </div>
                 </TableCell>
 
-                <TableCell>{getAttendanceStatusBadge(att.attendance_status || (attRecord.status as string))}</TableCell>
+                <TableCell>{getAttendanceStatusBadge(att.attendance_status)}</TableCell>
 
                 <TableCell>{getVerificationStatusBadge(att.verification_status)}</TableCell>
 

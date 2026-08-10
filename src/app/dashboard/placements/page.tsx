@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo, useCallback } from "react";
-import { academicService, companyService, placementService } from "@/services";
+import { academicService, companyService, placementService, userService } from "@/services";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -15,7 +15,7 @@ import StatCard from "@/components/ui/StatCard";
 
 import PlacementDetailModal from "./_components/PlacementDetailModal";
 import { PlacementsTableComponent } from "./_components/PlacementsTableComponent";
-import { InternshipPlacement, Company, InternshipPeriod, QueryParams, SchoolSupervisor } from "@/types";
+import { InternshipPlacement, Company, InternshipPeriod, QueryParams, SchoolSupervisor, Role, User } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState, useAlertModal } from "@/hooks";
 import { handleAsyncExport } from "@/lib/export";
@@ -40,6 +40,7 @@ export default function PlacementsPage() {
   const [filterSupervisorLabel, setFilterSupervisorLabel] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
   const [isExporting, setIsExporting] = useState(false);
+  const [rolesList, setRolesList] = useState<Role[]>([]);
 
   const debouncedSearch = useDebounce(searchTerm, 400);
 
@@ -101,15 +102,45 @@ export default function PlacementsPage() {
     }));
   }, []);
 
-  const fetchSupervisorOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
-    const res = await academicService.getSupervisors({ search: query, per_page });
-    const list = res.data?.data || [];
-    return list.map((s: SchoolSupervisor) => ({
-      value: String(s.id),
-      label: s.full_name || s.user?.full_name || "Guru",
-      sublabel: `NIP: ${s.employee_number || "-"}`,
-    }));
-  }, []);
+  const fetchSupervisorOptions = useCallback(
+    async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
+      try {
+        let rList = rolesList;
+        if (rList.length === 0) {
+          const rRes = await userService.getRoles();
+          const rObj = rRes.data as Record<string, unknown>;
+          rList = (Array.isArray(rObj?.data) ? rObj.data : Array.isArray(rRes.data) ? rRes.data : []) as Role[];
+          setRolesList(rList);
+        }
+        const targetRole = rList.find((r) => r.name === "Pembimbing Sekolah" || r.name.toLowerCase().includes("pembimbing"));
+        if (!targetRole?.id) return [];
+
+        const [usersRes, supervisorsRes] = await Promise.all([
+          userService.getUsers({ role_id: targetRole.id, search: query, per_page: 20 }),
+          academicService.getSupervisors({ per_page: 20 }),
+        ]);
+
+        const usersList: User[] = usersRes.data?.data || [];
+        const supervisorsList: SchoolSupervisor[] = supervisorsRes.data?.data || [];
+
+        return usersList
+          .map((u: User) => {
+            const s = supervisorsList.find((x) => Number(x.user_id) === u.id);
+            if (!s) return null;
+            return {
+              value: String(s.id),
+              label: u.full_name,
+              sublabel: `NIP: ${s.employee_number || "-"}`,
+            };
+          })
+          .filter(Boolean) as { value: string; label: string; sublabel: string }[];
+      } catch (err) {
+        console.error("Gagal memuat opsi Pembimbing Sekolah:", err);
+        return [];
+      }
+    },
+    [rolesList]
+  );
 
   const handleDeleteRequest = (id: number | string) => {
     setPlacementToDelete(id);

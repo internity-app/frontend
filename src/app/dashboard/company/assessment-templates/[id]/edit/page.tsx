@@ -21,13 +21,15 @@ import { useCompanyTemplateDetailQuery } from "@/hooks/queries/useCompanyAssessm
 import { useUpdateCompanyTemplateMutation } from "@/hooks/mutations/useCompanyAssessmentTemplateMutations";
 
 export default function EditCompanyAssessmentTemplatePage() {
-  const { hasPermission, isLoading: authLoading } = useAuth();
+  const { hasPermission, isLoading: authLoading, hasRoleType, user } = useAuth();
 
   const router = useRouter();
   const params = useParams();
   const templateId = Number(params.id);
 
   const canUpdate = hasPermission("company-assessment-templates:update");
+  const isSchoolManagement = hasRoleType("school");
+  const authCompanyId = user?.company_id || user?.profile?.company_id || user?.company_supervisor?.company_id;
 
   const [selectedCompanyLabel, setSelectedCompanyLabel] = useState("");
 
@@ -64,8 +66,10 @@ export default function EditCompanyAssessmentTemplatePage() {
     if (templateDetail) {
       const template = templateDetail as AssessmentTemplate;
       setValue("name", template.name || "");
-      const cId = template.company?.id ? String(template.company.id) : "";
-      setValue("company_id", cId);
+      
+      const targetCompanyId = template.company?.id || (!isSchoolManagement ? authCompanyId : null);
+      setValue("company_id", targetCompanyId ? String(targetCompanyId) : "", { shouldValidate: true });
+
       if (template.company && typeof template.company === "object" && "name" in template.company) {
         setSelectedCompanyLabel(String(template.company.name));
       }
@@ -145,7 +149,7 @@ export default function EditCompanyAssessmentTemplatePage() {
             </h3>
 
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              <div className="space-y-1.5">
+              <div className={`space-y-1.5 ${isSchoolManagement ? "" : "sm:col-span-2"}`}>
                 <label className="block text-sm font-semibold text-navy">
                   Nama Template Penilaian <span className="text-danger">*</span>
                 </label>
@@ -156,24 +160,26 @@ export default function EditCompanyAssessmentTemplatePage() {
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-navy">
-                  Perusahaan Mitra (DUDI) <span className="text-danger">*</span>
-                </label>
-                <AsyncSelect
-                  placeholder="Cari & pilih perusahaan..."
-                  value={selectedCompanyId}
-                  initialLabel={selectedCompanyLabel}
-                  onChange={(val, opt) => {
-                    setValue("company_id", val, { shouldValidate: true });
-                    setSelectedCompanyLabel(opt?.label || "");
-                  }}
-                  fetchOptions={fetchCompanyOptions}
-                />
-                {errors.company_id && (
-                  <p className="text-xs text-danger mt-1 font-medium">{errors.company_id.message}</p>
-                )}
-              </div>
+              {isSchoolManagement && (
+                <div className="space-y-1.5">
+                  <label className="block text-sm font-semibold text-navy">
+                    Perusahaan Mitra (DUDI) <span className="text-danger">*</span>
+                  </label>
+                  <AsyncSelect
+                    placeholder="Cari & pilih perusahaan..."
+                    value={selectedCompanyId}
+                    initialLabel={selectedCompanyLabel}
+                    onChange={(val, opt) => {
+                      setValue("company_id", val, { shouldValidate: true });
+                      setSelectedCompanyLabel(opt?.label || "");
+                    }}
+                    fetchOptions={fetchCompanyOptions}
+                  />
+                  {errors.company_id && (
+                    <p className="text-xs text-danger mt-1 font-medium">{errors.company_id.message}</p>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 

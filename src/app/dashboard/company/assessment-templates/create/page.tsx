@@ -20,12 +20,14 @@ import { Plus, Trash2, Layers } from "lucide-react";
 import { useCreateCompanyTemplateMutation } from "@/hooks/mutations/useCompanyAssessmentTemplateMutations";
 
 export default function CreateCompanyAssessmentTemplatePage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission, hasRoleType, user } = useAuth();
 
   const router = useRouter();
   const createCompanyTemplateMutation = useCreateCompanyTemplateMutation();
 
   const canCreate = hasPermission("company-assessment-templates:create");
+  const isSchoolManagement = hasRoleType("school");
+  const authCompanyId = user?.company_id || user?.profile?.company_id || user?.company_supervisor?.company_id;
 
   const [selectedCompanyLabel, setSelectedCompanyLabel] = useState("");
 
@@ -57,6 +59,12 @@ export default function CreateCompanyAssessmentTemplatePage() {
   const watchItems = watch("items") || [];
   const selectedCompanyId = watch("company_id");
   const totalWeight = watchItems.reduce((acc: number, curr: { weight: number }) => acc + (Number(curr.weight) || 0), 0);
+
+  useEffect(() => {
+    if (!isSchoolManagement && authCompanyId && !selectedCompanyId) {
+      setValue("company_id", String(authCompanyId), { shouldValidate: true });
+    }
+  }, [isSchoolManagement, authCompanyId, selectedCompanyId, setValue]);
 
 
   const fetchCompanyOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
@@ -114,7 +122,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
             </h3>
 
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              <div className="space-y-1.5">
+              <div className={`space-y-1.5 ${isSchoolManagement ? "" : "sm:col-span-2"}`}>
                 <label className="block text-sm font-semibold text-navy">
                   Nama Template Penilaian <span className="text-danger">*</span>
                 </label>
@@ -125,24 +133,26 @@ export default function CreateCompanyAssessmentTemplatePage() {
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-navy">
-                  Perusahaan Mitra (DUDI) <span className="text-danger">*</span>
-                </label>
-                <AsyncSelect
-                  placeholder="Cari & pilih perusahaan..."
-                  value={selectedCompanyId}
-                  initialLabel={selectedCompanyLabel}
-                  onChange={(val, opt) => {
-                    setValue("company_id", val, { shouldValidate: true });
-                    setSelectedCompanyLabel(opt?.label || "");
-                  }}
-                  fetchOptions={fetchCompanyOptions}
-                />
-                {errors.company_id && (
-                  <p className="text-xs text-danger mt-1 font-medium">{errors.company_id.message}</p>
-                )}
-              </div>
+              {isSchoolManagement && (
+                <div className="space-y-1.5">
+                  <label className="block text-sm font-semibold text-navy">
+                    Perusahaan Mitra (DUDI) <span className="text-danger">*</span>
+                  </label>
+                  <AsyncSelect
+                    placeholder="Cari & pilih perusahaan..."
+                    value={selectedCompanyId}
+                    initialLabel={selectedCompanyLabel}
+                    onChange={(val, opt) => {
+                      setValue("company_id", val, { shouldValidate: true });
+                      setSelectedCompanyLabel(opt?.label || "");
+                    }}
+                    fetchOptions={fetchCompanyOptions}
+                  />
+                  {errors.company_id && (
+                    <p className="text-xs text-danger mt-1 font-medium">{errors.company_id.message}</p>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 

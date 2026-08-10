@@ -4,7 +4,6 @@ import React, { createContext, useContext, useState, useEffect, useRef, useMemo 
 import { User } from "@/types";
 import { api, ensureTokenRefreshed } from "@/lib/api";
 import { clearAccessToken, getAccessToken } from "@/lib/authToken";
-import { setUserScope, resolveScopeFromUser } from "@/lib/userScope";
 import { useAuthStore } from "@/stores/useAuthStore";
 
 // ---------------------------------------------------------------------------
@@ -144,13 +143,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           if (!Array.isArray(userData.permissions)) {
             userData.permissions = resolvePermissions(roleNames, map);
           }
-          const scope = await resolveScopeFromUser(userData);
-          setUserScope(scope);
           setUser(userData);
         }
       } catch {
         if (cancelled) return;
-        setUserScope(null);
         setUser(null);
         clearAccessToken();
       } finally {
@@ -192,8 +188,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!Array.isArray(userData.permissions)) {
         userData.permissions = resolvePermissions(roleNames, map);
       }
-      const scope = await resolveScopeFromUser(userData);
-      setUserScope(scope);
       setUser(userData);
     } catch (err) {
       console.error("Failed to refresh profile:", err);
@@ -226,8 +220,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!Array.isArray(userData.permissions)) {
       userData.permissions = resolvePermissions(roleNames, map);
     }
-    const scope = await resolveScopeFromUser(userData);
-    setUserScope(scope);
     setUser(userData);
   };
 
@@ -247,7 +239,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     roleMapRef.current = null;
-    setUserScope(null);
     clearAccessToken();
     setUser(null);
 

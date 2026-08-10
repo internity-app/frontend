@@ -22,7 +22,8 @@ import { useCompanyQuestionnairesQuery } from "@/hooks/queries/useCompanyQuestio
 import { useDeleteCompanyQuestionnaireMutation } from "@/hooks/mutations/useCompanyQuestionnaireMutations";
 
 export default function CompanyQuestionnairesPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission, hasRoleType } = useAuth();
+  const isSchoolManagement = hasRoleType("school");
   const router = useRouter();
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [questionnaireToDelete, setQuestionnaireToDelete] = useState<CompanyQuestionnaire | null>(null);
@@ -151,16 +152,18 @@ export default function CompanyQuestionnairesPage() {
               onChange={setSearch}
             />
 
-            <AsyncSelect
-              placeholder="Filter Perusahaan Mitra..."
-              value={selectedCompanyId}
-              initialLabel={selectedCompanyLabel}
-              onChange={(val, opt) => {
-                setSelectedCompanyId(val);
-                setSelectedCompanyLabel(opt?.label || "");
-              }}
-              fetchOptions={fetchCompanyOptions}
-            />
+            {isSchoolManagement && (
+              <AsyncSelect
+                placeholder="Filter Perusahaan Mitra..."
+                value={selectedCompanyId}
+                initialLabel={selectedCompanyLabel}
+                onChange={(val, opt) => {
+                  setSelectedCompanyId(val);
+                  setSelectedCompanyLabel(opt?.label || "");
+                }}
+                fetchOptions={fetchCompanyOptions}
+              />
+            )}
           </div>
         </div>
 

@@ -23,7 +23,8 @@ import { useCompanyTemplatesQuery } from "@/hooks/queries/useCompanyAssessmentTe
 import { useDeleteCompanyTemplateMutation } from "@/hooks/mutations/useCompanyAssessmentTemplateMutations";
 
 export default function CompanyAssessmentTemplatesPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission, hasRoleType } = useAuth();
+  const isSchoolManagement = hasRoleType("school");
   const router = useRouter();
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
@@ -152,16 +153,18 @@ export default function CompanyAssessmentTemplatesPage() {
               onChange={setSearch}
             />
 
-            <AsyncSelect
-              placeholder="Filter Berdasarkan Perusahaan..."
-              value={selectedCompanyId}
-              initialLabel={selectedCompanyLabel}
-              onChange={(val, opt) => {
-                setSelectedCompanyId(val);
-                setSelectedCompanyLabel(opt?.label || "");
-              }}
-              fetchOptions={fetchCompanyOptions}
-            />
+            {isSchoolManagement && (
+              <AsyncSelect
+                placeholder="Filter Berdasarkan Perusahaan..."
+                value={selectedCompanyId}
+                initialLabel={selectedCompanyLabel}
+                onChange={(val, opt) => {
+                  setSelectedCompanyId(val);
+                  setSelectedCompanyLabel(opt?.label || "");
+                }}
+                fetchOptions={fetchCompanyOptions}
+              />
+            )}
           </div>
         </div>
 

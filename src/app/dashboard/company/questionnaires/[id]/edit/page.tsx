@@ -22,12 +22,14 @@ import { useCompanyQuestionnaireDetailQuery } from "@/hooks/queries/useCompanyQu
 import { useUpdateCompanyQuestionnaireMutation } from "@/hooks/mutations/useCompanyQuestionnaireMutations";
 
 export default function EditCompanyQuestionnairePage() {
-  const { isLoading: authLoading, hasPermission } = useAuth();
+  const { isLoading: authLoading, hasPermission, hasRoleType, user } = useAuth();
   const router = useRouter();
   const params = useParams();
   const id = params?.id as string;
 
   const canUpdate = hasPermission("company-questionnaires:update");
+  const isSchoolManagement = hasRoleType("school");
+  const authCompanyId = user?.company_id || user?.profile?.company_id || user?.company_supervisor?.company_id;
 
   const [selectedCompanyLabel, setSelectedCompanyLabel] = useState<string>("");
 
@@ -64,7 +66,10 @@ export default function EditCompanyQuestionnairePage() {
       const questionnaire = questionnaireDetail as CompanyQuestionnaire;
       setValue("title", questionnaire.title ?? "");
       setValue("is_active", questionnaire.is_active ?? true);
-      setValue("company_id", questionnaire.company_id ? String(questionnaire.company_id) : "");
+      
+      const targetCompanyId = questionnaire.company_id || (!isSchoolManagement ? authCompanyId : null);
+      setValue("company_id", targetCompanyId ? String(targetCompanyId) : "", { shouldValidate: true });
+
       if (questionnaire.company?.name) {
         setSelectedCompanyLabel(questionnaire.company.name);
       }
@@ -148,8 +153,8 @@ export default function EditCompanyQuestionnairePage() {
       title: data.title.trim(),
       is_active: data.is_active,
       questions: data.questions.map((q, index) => ({
-        question: q.question_text.trim(),
-        question_type: q.type,
+        question_text: q.question_text.trim(),
+        type: q.type,
         options: q.type === "Options" ? (q.options || []).filter((o) => o.trim().length > 0) : null,
         is_required: Boolean(q.is_required),
         display_order: index + 1,
@@ -190,26 +195,28 @@ export default function EditCompanyQuestionnairePage() {
             </h3>
 
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-navy">
-                  Perusahaan Mitra (DUDI) <span className="text-danger">*</span>
-                </label>
-                <AsyncSelect
-                  placeholder="Cari & pilih perusahaan..."
-                  value={selectedCompanyId}
-                  initialLabel={selectedCompanyLabel}
-                  onChange={(val, opt) => {
-                    setValue("company_id", val, { shouldValidate: true });
-                    setSelectedCompanyLabel(opt?.label || "");
-                  }}
-                  fetchOptions={fetchCompanyOptions}
-                />
-                {errors.company_id && (
-                  <p className="text-xs text-danger font-medium mt-1">{errors.company_id.message}</p>
-                )}
-              </div>
+              {isSchoolManagement && (
+                <div className="space-y-1.5">
+                  <label className="block text-sm font-semibold text-navy">
+                    Perusahaan Mitra (DUDI) <span className="text-danger">*</span>
+                  </label>
+                  <AsyncSelect
+                    placeholder="Cari & pilih perusahaan..."
+                    value={selectedCompanyId}
+                    initialLabel={selectedCompanyLabel}
+                    onChange={(val, opt) => {
+                      setValue("company_id", val, { shouldValidate: true });
+                      setSelectedCompanyLabel(opt?.label || "");
+                    }}
+                    fetchOptions={fetchCompanyOptions}
+                  />
+                  {errors.company_id && (
+                    <p className="text-xs text-danger font-medium mt-1">{errors.company_id.message}</p>
+                  )}
+                </div>
+              )}
 
-              <div className="space-y-1.5">
+              <div className={`space-y-1.5 ${isSchoolManagement ? "" : "sm:col-span-2"}`}>
                 <label className="block text-sm font-semibold text-navy">
                   Judul Kuesioner / Survei <span className="text-danger">*</span>
                 </label>

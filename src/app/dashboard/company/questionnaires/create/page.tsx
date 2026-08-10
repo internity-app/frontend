@@ -21,11 +21,14 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { useCreateCompanyQuestionnaireMutation } from "@/hooks/mutations/useCompanyQuestionnaireMutations";
 
 export default function CreateCompanyQuestionnairePage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission, hasRoleType, user } = useAuth();
   const router = useRouter();
   const createQuestionnaireMutation = useCreateCompanyQuestionnaireMutation();
 
   const canCreate = hasPermission("company-questionnaires:create");
+  const isSchoolManagement = hasRoleType("school");
+  const authCompanyId = user?.company_id || user?.profile?.company_id || user?.company_supervisor?.company_id;
+
   const [selectedCompanyLabel, setSelectedCompanyLabel] = useState<string>("");
 
   const {
@@ -52,6 +55,12 @@ export default function CreateCompanyQuestionnairePage() {
 
   const selectedCompanyId = watch("company_id");
   const watchQuestions = watch("questions") || [];
+
+  useEffect(() => {
+    if (!isSchoolManagement && authCompanyId && !selectedCompanyId) {
+      setValue("company_id", String(authCompanyId), { shouldValidate: true });
+    }
+  }, [isSchoolManagement, authCompanyId, selectedCompanyId, setValue]);
 
   const fetchCompanyOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
     const res = await companyService.getCompanies({ search: query, per_page });
@@ -98,8 +107,8 @@ export default function CreateCompanyQuestionnairePage() {
       title: data.title.trim(),
       is_active: data.is_active,
       questions: data.questions.map((q, index) => ({
-        question: q.question_text.trim(),
-        question_type: q.type,
+        question_text: q.question_text.trim(),
+        type: q.type,
         options: q.type === "Options" ? (q.options || []).filter((o) => o.trim().length > 0) : null,
         is_required: Boolean(q.is_required),
         display_order: index + 1,
@@ -131,26 +140,28 @@ export default function CreateCompanyQuestionnairePage() {
             </h3>
 
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-navy">
-                  Perusahaan Mitra (DUDI) <span className="text-danger">*</span>
-                </label>
-                <AsyncSelect
-                  placeholder="Cari & pilih perusahaan..."
-                  value={selectedCompanyId}
-                  initialLabel={selectedCompanyLabel}
-                  onChange={(val, opt) => {
-                    setValue("company_id", val, { shouldValidate: true });
-                    setSelectedCompanyLabel(opt?.label || "");
-                  }}
-                  fetchOptions={fetchCompanyOptions}
-                />
-                {errors.company_id && (
-                  <p className="text-xs text-danger font-medium mt-1">{errors.company_id.message}</p>
-                )}
-              </div>
+              {isSchoolManagement && (
+                <div className="space-y-1.5">
+                  <label className="block text-sm font-semibold text-navy">
+                    Perusahaan Mitra (DUDI) <span className="text-danger">*</span>
+                  </label>
+                  <AsyncSelect
+                    placeholder="Cari & pilih perusahaan..."
+                    value={selectedCompanyId}
+                    initialLabel={selectedCompanyLabel}
+                    onChange={(val, opt) => {
+                      setValue("company_id", val, { shouldValidate: true });
+                      setSelectedCompanyLabel(opt?.label || "");
+                    }}
+                    fetchOptions={fetchCompanyOptions}
+                  />
+                  {errors.company_id && (
+                    <p className="text-xs text-danger font-medium mt-1">{errors.company_id.message}</p>
+                  )}
+                </div>
+              )}
 
-              <div className="space-y-1.5">
+              <div className={`space-y-1.5 ${isSchoolManagement ? "" : "sm:col-span-2"}`}>
                 <label className="block text-sm font-semibold text-navy">
                   Judul Kuesioner / Survei <span className="text-danger">*</span>
                 </label>

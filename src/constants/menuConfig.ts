@@ -123,6 +123,7 @@ export const MENU_CONFIG: MenuItem[] = [
   {
     name: "Persetujuan & Validasi",
     icon: UserCheck,
+    show: (isSA, checkRole, checkPerm, checkRoleType) =>  isSA || !!(checkRoleType && checkRoleType("company")),
     subItems: [
       {
         name: "Validasi Kehadiran",

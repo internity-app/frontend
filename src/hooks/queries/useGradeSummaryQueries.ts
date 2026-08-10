@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { queryKeys } from "@/constants/queryKeys";
 import { assessmentService } from "@/services";
-import { InternshipPlacement } from "@/types";
+import { InternshipPlacement, AssessmentReport } from "@/types";
 
 export function useGradeSummaryQuery(params?: Record<string, unknown>, enabled = true) {
   return usePaginatedQuery<InternshipPlacement>(
@@ -13,8 +13,8 @@ export function useGradeSummaryQuery(params?: Record<string, unknown>, enabled =
 }
 
 export function useAssessmentReportQuery(placementId: number | string, enabled = true) {
-  return useQuery({
-    queryKey: ["assessmentReport", placementId],
+  return useQuery<AssessmentReport>({
+    queryKey: queryKeys.assessmentReport(placementId),
     queryFn: async () => {
       const res = await assessmentService.getAssessmentReport(placementId);
       return res.data;

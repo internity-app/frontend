@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import { useRouter } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import PageHeader from "@/components/ui/PageHeader";
@@ -25,7 +25,7 @@ import { useDeleteSchoolUserMutation } from "@/hooks/mutations/useSchoolUserMuta
 
 export default function SchoolUsersPage() {
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
+
   const router = useRouter();
 
   // Pagination & Filter States
@@ -52,10 +52,6 @@ export default function SchoolUsersPage() {
   const canUpdate = hasPermission("school-users:update");
   const canDelete = hasPermission("school-users:delete");
 
-  // Sync title
-  useEffect(() => {
-    setHeaderTitle("Manajemen Sekolah");
-  }, [setHeaderTitle]);
 
   const queryParams = useMemo(() => {
     const p: QueryParams = {

@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
@@ -25,14 +25,10 @@ import { Plus, Layers, BookOpen, GraduationCap } from "lucide-react";
 export default function SchoolAssessmentTemplatesPage() {
   const { hasPermission } = useAuth();
   const router = useRouter();
-  const { setHeaderTitle } = useLayout();
+
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [templateToDelete, setTemplateToDelete] = useState<AssessmentTemplate | null>(null);
 
-  useEffect(() => {
-    setHeaderTitle("Template Penilaian Sidang");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   // Queries & Mutations
   const canRead = hasPermission("school-assessment-templates:read");

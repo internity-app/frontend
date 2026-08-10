@@ -14,20 +14,12 @@ import Checkbox from "@/components/ui/Checkbox";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { useCreateAcademicYearMutation } from "@/hooks/mutations/useAcademicMutations";
 
 export default function CreateAcademicYearPage() {
   const router = useRouter();
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
-
   const canCreate = hasPermission("academic-years:create");
-
-  useEffect(() => {
-    setHeaderTitle("Tambah Tahun Ajaran");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const createAcademicYearMutation = useCreateAcademicYearMutation();
 

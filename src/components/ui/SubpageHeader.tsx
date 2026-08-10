@@ -10,7 +10,7 @@ interface SubpageHeaderProps {
   title: string;
   subtitle: string;
   backUrl: string;
-  icon: React.ComponentType<any>;
+  icon: React.ComponentType<{ size?: number; className?: string }>;
   action?: React.ReactNode;
 }
 

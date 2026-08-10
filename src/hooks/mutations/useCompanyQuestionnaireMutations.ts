@@ -12,7 +12,7 @@ export function useCreateCompanyQuestionnaireMutation() {
     },
     onSuccess: () => {
       toast.success("Kuesioner industri berhasil dibuat");
-      queryClient.invalidateQueries({ queryKey: ["company-questionnaires"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.companyQuestionnaires() });
     },
   });
 }
@@ -27,7 +27,7 @@ export function useUpdateCompanyQuestionnaireMutation() {
     },
     onSuccess: (_, variables) => {
       toast.success("Kuesioner industri berhasil diperbarui");
-      queryClient.invalidateQueries({ queryKey: ["company-questionnaires"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.companyQuestionnaires() });
       queryClient.invalidateQueries({ queryKey: queryKeys.companyQuestionnaireDetail(variables.id) });
     },
   });
@@ -43,7 +43,7 @@ export function useDeleteCompanyQuestionnaireMutation() {
     },
     onSuccess: () => {
       toast.success("Kuesioner industri berhasil dihapus");
-      queryClient.invalidateQueries({ queryKey: ["company-questionnaires"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.companyQuestionnaires() });
     },
   });
 }

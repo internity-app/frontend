@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { useDebounce } from "@/hooks/useDebounce";
 import { Attendance } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
@@ -27,7 +26,6 @@ import { usePagination } from "@/hooks";
 
 export default function ValidateAttendancePage() {
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
 
   const [startDate, setStartDate] = useState<string>(new Date().toISOString().split("T")[0]);
   const [endDate, setEndDate] = useState<string>(new Date().toISOString().split("T")[0]);
@@ -50,12 +48,6 @@ export default function ValidateAttendancePage() {
 
   // Pagination hook
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
-
-  // Set Header Title
-  useEffect(() => {
-    setHeaderTitle("Validasi Presensi & Lembur");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const canRead = hasPermission("validate-attendances:read");
   const canValidate = hasPermission("validate-attendances:update");

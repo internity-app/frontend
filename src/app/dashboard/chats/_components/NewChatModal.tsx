@@ -45,7 +45,7 @@ export default function NewChatModal({
           onChange={setContactSearchQuery}
         />
 
-        <div className="max-h-72 overflow-y-auto divide-y divide-zinc-100 pr-1">
+        <div className="max-h-72 overflow-y-auto divide-y divide-border pr-1">
           {isLoadingUsers ? (
             <div className="flex py-12 justify-center items-center gap-2 text-text-muted text-sm">
               <Loader2 size={16} className="animate-spin" />

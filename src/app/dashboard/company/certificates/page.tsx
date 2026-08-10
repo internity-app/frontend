@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
 import { companyCertificateSchema, CompanyCertificateInput } from "@/schemas";
 import { placementService } from "@/services";
@@ -34,13 +33,7 @@ import {
 
 export default function CompanyCertificatesPage() {
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
   const router = useRouter();
-
-  useEffect(() => {
-    setHeaderTitle("Sertifikat Kelulusan Perusahaan");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const canRead = hasPermission("industry-certificates:read");
   const canCreate = hasPermission("industry-certificates:create");

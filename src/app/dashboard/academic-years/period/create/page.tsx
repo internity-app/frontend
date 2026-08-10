@@ -3,7 +3,6 @@
 import { useEffect } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -19,7 +18,6 @@ import { useCreateInternshipPeriodMutation } from "@/hooks/mutations/useAcademic
 
 export default function CreatePeriodPage() {
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const canCreate = hasPermission("academic-years:create");
 
@@ -39,11 +37,6 @@ export default function CreatePeriodPage() {
       is_active: false,
     },
   });
-
-  useEffect(() => {
-    setHeaderTitle("Tambah Periode PKL Baru");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const { data: yearsQueryResult } = useAcademicYearsQuery({ per_page: 50 });
   const createInternshipPeriodMutation = useCreateInternshipPeriodMutation();

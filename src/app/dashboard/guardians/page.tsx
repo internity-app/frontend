@@ -12,7 +12,6 @@ import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { usePagination, useDebounce, useAlertModal, useModalState } from "@/hooks";
 import { Guardian, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
@@ -24,12 +23,7 @@ import { useDeleteGuardianMutation } from "@/hooks/mutations/useGuardianMutation
 
 export default function GuardianManagementPage() {
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
 
-  useEffect(() => {
-    setHeaderTitle("Data Wali Murid & Orang Tua");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearch = useDebounce(searchQuery, 400);

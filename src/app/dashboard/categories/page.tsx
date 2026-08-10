@@ -13,7 +13,7 @@ import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import { usePagination, useDebounce, useAlertModal } from "@/hooks";
 import { Category, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
@@ -25,12 +25,8 @@ import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
 
 export default function CategoryManagementPage() {
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
 
-  useEffect(() => {
-    setHeaderTitle("Master Kategori Sektor & Keahlian");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
+
 
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearch = useDebounce(searchQuery, 400);

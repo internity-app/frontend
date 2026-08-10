@@ -3,7 +3,6 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { companyService } from "@/services";
 
 import PageHeader from "@/components/ui/PageHeader";
@@ -25,7 +24,6 @@ import { useDeleteCompanyQuestionnaireMutation } from "@/hooks/mutations/useComp
 export default function CompanyQuestionnairesPage() {
   const { hasPermission } = useAuth();
   const router = useRouter();
-  const { setHeaderTitle } = useLayout();
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [questionnaireToDelete, setQuestionnaireToDelete] = useState<CompanyQuestionnaire | null>(null);
 
@@ -33,11 +31,6 @@ export default function CompanyQuestionnairesPage() {
   const canCreate = hasPermission("company-questionnaires:create");
   const canUpdate = hasPermission("company-questionnaires:update");
   const canDelete = hasPermission("company-questionnaires:delete");
-
-  useEffect(() => {
-    setHeaderTitle("Kuesioner Perusahaan");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   // Filters & State using custom usePagination hook
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });

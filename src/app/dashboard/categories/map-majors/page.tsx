@@ -13,7 +13,6 @@ import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { academicService } from "@/services";
 import { Major } from "@/types";
 import { useCategoriesQuery } from "@/hooks/queries/useCategoryQueries";
@@ -22,14 +21,8 @@ import { useMapMajorCategoriesMutation } from "@/hooks/mutations/useCategoryMuta
 export default function MapMajorCategoryPage() {
   const router = useRouter();
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
 
   const canUpdate = hasPermission("categories:update");
-
-  useEffect(() => {
-    setHeaderTitle("Master Kategori > Pemetaan Jurusan");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const [selectedMajorLabel, setSelectedMajorLabel] = useState<string>("");
 

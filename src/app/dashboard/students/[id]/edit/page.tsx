@@ -15,7 +15,7 @@ import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import { guardianService } from "@/services";
 import { ClassItem, Guardian, Major } from "@/types";
 import { GENDER_OPTIONS } from "@/constants";
@@ -27,14 +27,10 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
   const resolvedParams = use(params);
   const studentId = resolvedParams.id;
   const router = useRouter();
-  const { setHeaderTitle } = useLayout();
+
   const { hasPermission } = useAuth();
   const canUpdate = hasPermission("students:update");
 
-  useEffect(() => {
-    setHeaderTitle("Edit Data Siswa");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const { data: studentData, isLoading: isStudentLoading } = useStudentDetailQuery(studentId);
   const { data: majorsQueryResult, isLoading: isMajorsLoading } = useMajorsQuery({ per_page: 50 });

@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useMemo, use } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -23,7 +22,6 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
   const classId = resolvedParams.id;
 
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
   // Search and Pagination States for Students Table using usePagination
@@ -38,11 +36,6 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
 
   const canRead = hasPermission("classes:read");
 
-  // Set page header title
-  useEffect(() => {
-    setHeaderTitle("Jurusan & Kelas > Detail Kelas");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   // 1. TanStack Query for Class Detail
   const { data: targetClass, isLoading: isClassLoading } = useClassDetailQuery(classId);

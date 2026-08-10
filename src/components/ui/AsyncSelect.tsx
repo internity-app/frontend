@@ -156,10 +156,10 @@ export default function AsyncSelect<T = unknown>({
             ? "border-danger focus:ring-2 focus:ring-danger/20"
             : isOpen
             ? "border-teal ring-2 ring-[rgba(15,131,137,0.15)] shadow-xs"
-            : "border-border hover:border-zinc-300 shadow-2xs"
-        } ${disabled ? "opacity-50 cursor-not-allowed bg-zinc-100" : ""}`}
+            : "border-border hover:border-border shadow-2xs"
+        } ${disabled ? "opacity-50 cursor-not-allowed bg-bg" : ""}`}
       >
-        <span className={`truncate ${selectedLabel ? "font-bold text-navy" : "text-zinc-400"}`}>
+        <span className={`truncate ${selectedLabel ? "font-bold text-navy" : "text-text-muted"}`}>
           {selectedLabel || placeholder}
         </span>
         <div className="flex items-center gap-1 shrink-0 ml-2">
@@ -167,13 +167,13 @@ export default function AsyncSelect<T = unknown>({
             <button
               type="button"
               onClick={handleClear}
-              className="p-1 hover:bg-zinc-100 rounded-full text-zinc-400 hover:text-zinc-600 transition"
+              className="p-1 hover:bg-bg rounded-full text-text-muted hover:text-text-muted transition"
               title="Hapus pilihan"
             >
               <X size={14} />
             </button>
           )}
-          <ChevronDown size={16} className={`text-zinc-400 transition-transform duration-200 ${isOpen ? "rotate-180 text-teal" : ""}`} />
+          <ChevronDown size={16} className={`text-text-muted transition-transform duration-200 ${isOpen ? "rotate-180 text-teal" : ""}`} />
         </div>
       </div>
 
@@ -182,7 +182,7 @@ export default function AsyncSelect<T = unknown>({
       {/* Dropdown Options Popup */}
       {isOpen && (
         <div
-          className={`absolute left-0 right-0 z-[100] bg-white border border-zinc-200 rounded-lg shadow-2xl p-2 space-y-2 animate-in fade-in-50 zoom-in-95 duration-100 ${
+          className={`absolute left-0 right-0 z-[100] bg-white border border-border rounded-lg shadow-2xl p-2 space-y-2 animate-in fade-in-50 zoom-in-95 duration-100 ${
             dropUp ? "bottom-full mb-1.5" : "top-full mt-1.5"
           }`}
         >
@@ -195,7 +195,7 @@ export default function AsyncSelect<T = unknown>({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari nama, NIS, atau kelas..."
-              className="w-full pl-9 pr-8 py-2 border border-zinc-200 rounded-md text-sm text-navy placeholder:text-zinc-400 bg-zinc-50/50 outline-none focus:border-teal focus:bg-white focus:ring-2 focus:ring-[rgba(15,131,137,0.12)] transition font-normal"
+              className="w-full pl-9 pr-8 py-2 border border-border rounded-md text-sm text-navy placeholder:text-text-muted bg-bg/50 outline-none focus:border-teal focus:bg-white focus:ring-2 focus:ring-[rgba(15,131,137,0.12)] transition font-normal"
             />
             {isLoading ? (
               <Loader2 size={16} className="absolute right-3 top-2.5 text-teal animate-spin" />
@@ -203,7 +203,7 @@ export default function AsyncSelect<T = unknown>({
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-2.5 text-zinc-400 hover:text-zinc-600"
+                className="absolute right-3 top-2.5 text-text-muted hover:text-text-muted"
               >
                 <X size={14} />
               </button>
@@ -218,7 +218,7 @@ export default function AsyncSelect<T = unknown>({
                 Mencari data yang sesuai...
               </div>
             ) : filteredOptions.length === 0 ? (
-              <div className="py-5 text-center text-xs font-medium text-zinc-400">
+              <div className="py-5 text-center text-xs font-medium text-text-muted">
                 Tidak ada data aktif yang cocok dengan &quot;{searchQuery}&quot;
               </div>
             ) : (
@@ -231,7 +231,7 @@ export default function AsyncSelect<T = unknown>({
                     className={`px-3 py-2.5 rounded-md text-sm transition cursor-pointer flex items-center justify-between ${
                       isSelected
                         ? "bg-teal-50 border-l-4 border-teal text-navy font-bold shadow-2xs"
-                        : "hover:bg-teal-50/40 text-zinc-800 hover:text-navy"
+                        : "hover:bg-teal-50/40 text-navy hover:text-navy"
                     }`}
                   >
                     <div className="flex flex-col min-w-0 pr-2">

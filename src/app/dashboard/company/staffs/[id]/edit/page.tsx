@@ -6,7 +6,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyStaffSchema, CompanyStaffInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import SubpageHeader from "@/components/ui/SubpageHeader";
@@ -23,7 +22,6 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
 
   const { hasPermission, hasRole, hasRoleType, isLoading: authLoading } = useAuth();
   const isSchoolManagement = hasRole("Super Admin") || hasRoleType("school");
-  const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
@@ -62,11 +60,6 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
       is_active: true,
     },
   });
-
-  useEffect(() => {
-    setHeaderTitle("Kelola Perusahaan > Edit Staf Pembimbing");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   useEffect(() => {
     if (staffDetail) {

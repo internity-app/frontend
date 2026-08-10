@@ -58,7 +58,7 @@ export default function ChatWindow({
     return (
       <div className="flex-1 border border-border rounded-lg bg-bg flex flex-col items-center justify-center p-8 text-center text-text-muted select-none">
         <div className="p-4 rounded-full bg-bg border border-border/50 mb-3 shadow-inner">
-          <Send size={36} className="text-zinc-300" />
+          <Send size={36} className="text-border" />
         </div>
         <h3 className="font-bold text-text-muted mb-1 text-base">Portal Konsultasi PKL</h3>
         <p className="text-xs text-text-muted max-w-xs leading-normal">

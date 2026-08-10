@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 
 import Button from "@/components/ui/Button";
 import StatCard from "@/components/ui/StatCard";
@@ -19,7 +19,7 @@ import { FileText, HelpCircle, BarChart3, Users, CheckCircle2, Edit3, Loader2 } 
 export default function SchoolFeedbackDetailPage() {
   const { isLoading: authLoading, hasPermission, hasRole } = useAuth();
   const router = useRouter();
-  const { setHeaderTitle } = useLayout();
+
   const params = useParams();
   const id = Number(params.id);
 
@@ -35,10 +35,7 @@ export default function SchoolFeedbackDetailPage() {
   const questions: FeedbackQuestion[] = feedback?.questions || [];
   const targetRole = feedback?.target_role || "Responden";
 
-  useEffect(() => {
-    setHeaderTitle(feedback ? `Feedback > ${feedback.title}` : "Feedback Evaluasi");
-    return () => setHeaderTitle("");
-  }, [feedback, setHeaderTitle]);
+
 
   if (isLoading || authLoading) {
     return (

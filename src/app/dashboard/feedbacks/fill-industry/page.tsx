@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { ClipboardList, Loader2, FileText } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import { feedbackService } from "@/services";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Button from "@/components/ui/Button";
@@ -15,12 +15,9 @@ import { Feedback } from "@/types";
 export default function FillIndustryFeedbackListPage() {
   const { user, hasPermission, hasRoleType, isLoading: authLoading } = useAuth();
   const router = useRouter();
-  const { setHeaderTitle } = useLayout();
 
-  useEffect(() => {
-    setHeaderTitle("Isi Feedback Industri");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
+
+
 
   const canAccess = hasPermission("feedbacks:read") || hasRoleType("company");
 

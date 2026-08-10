@@ -6,7 +6,6 @@ import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { questionnaireFormSchema, QuestionnaireFormInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { companyService } from "@/services";
 
 import Button from "@/components/ui/Button";
@@ -24,13 +23,7 @@ import { useCreateCompanyQuestionnaireMutation } from "@/hooks/mutations/useComp
 export default function CreateCompanyQuestionnairePage() {
   const { hasPermission } = useAuth();
   const router = useRouter();
-  const { setHeaderTitle } = useLayout();
   const createQuestionnaireMutation = useCreateCompanyQuestionnaireMutation();
-
-  useEffect(() => {
-    setHeaderTitle("Kuesioner Perusahaan > Tambah Kuesioner");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const canCreate = hasPermission("company-questionnaires:create");
   const [selectedCompanyLabel, setSelectedCompanyLabel] = useState<string>("");

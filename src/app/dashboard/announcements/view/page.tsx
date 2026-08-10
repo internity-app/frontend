@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { Megaphone, Calendar, FileText, Eye } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
@@ -19,7 +18,6 @@ import { useAnnouncementsQuery } from "@/hooks/queries/useAnnouncementQueries";
 import { getStorageUrl } from "@/lib/utils";
 
 export default function ViewAnnouncementsPage() {
-  const { setHeaderTitle } = useLayout();
   const { hasPermission } = useAuth();
   const canRead = hasPermission("announcements:read");
 
@@ -36,12 +34,6 @@ export default function ViewAnnouncementsPage() {
     openView: handleOpenDetail,
     closeModal: handleCloseDetail,
   } = useModalState<Announcement>();
-
-  // Set Header Title
-  useEffect(() => {
-    setHeaderTitle("Pengumuman & Lowongan PKL");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   useEffect(() => {
     setPage(1);

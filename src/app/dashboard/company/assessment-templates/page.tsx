@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import { companyService } from "@/services";
 
 import PageHeader from "@/components/ui/PageHeader";
@@ -25,14 +25,10 @@ import { useDeleteCompanyTemplateMutation } from "@/hooks/mutations/useCompanyAs
 export default function CompanyAssessmentTemplatesPage() {
   const { hasPermission } = useAuth();
   const router = useRouter();
-  const { setHeaderTitle } = useLayout();
+
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [templateToDelete, setTemplateToDelete] = useState<AssessmentTemplate | null>(null);
 
-  useEffect(() => {
-    setHeaderTitle("Template Penilaian Industri");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const canRead = hasPermission("company-assessment-templates:read");
   const canCreate = hasPermission("company-assessment-templates:create");

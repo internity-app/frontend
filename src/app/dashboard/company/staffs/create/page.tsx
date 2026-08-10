@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -21,7 +20,6 @@ import { useCreateCompanyStaffMutation } from "@/hooks/mutations/useCompanyMutat
 
 export default function CreateCompanyStaffPage() {
   const { user, hasPermission, hasRole, isLoading: authLoading } = useAuth();
-  const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -66,11 +64,6 @@ export default function CreateCompanyStaffPage() {
       is_active: true,
     },
   });
-
-  useEffect(() => {
-    setHeaderTitle("Kelola Perusahaan > Tambah Staf Pembimbing");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   useEffect(() => {
     if (authLoading) return;

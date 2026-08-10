@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import { useRouter } from "next/navigation";
 import { useDebounce, usePagination, useAlertModal, useModalState } from "@/hooks";
 import PageHeader from "@/components/ui/PageHeader";
@@ -23,7 +23,7 @@ import { useDeleteUserMutation } from "@/hooks/mutations/useUserMutations";
 
 export default function UsersPage() {
   const { hasRole } = useAuth();
-  const { setHeaderTitle } = useLayout();
+
   const router = useRouter();
 
   // Pagination & Filter States using custom usePagination hook
@@ -54,11 +54,6 @@ export default function UsersPage() {
   const canUpdate = isSuperAdmin;
   const canDelete = isSuperAdmin;
 
-  // Sync title
-  useEffect(() => {
-    setHeaderTitle("Manajemen Users");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   // Query Params
   const queryParams = useMemo(() => {

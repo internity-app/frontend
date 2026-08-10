@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import { ClipboardList, Download, Loader2 } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import { ClassModel } from "@/types";
@@ -26,7 +26,6 @@ import { AttendanceReport } from "@/types";
 
 export default function AttendanceReportPage() {
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
 
   // Filter States
   const [startDate, setStartDate] = useState("");
@@ -43,10 +42,6 @@ export default function AttendanceReportPage() {
   const canRead = hasPermission("rekap-attendances:read");
   const canExport = hasPermission("rekap-attendances:export");
 
-  useEffect(() => {
-    setHeaderTitle("Rekap Kehadiran Siswa PKL");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   useEffect(() => {
     setPage(1);

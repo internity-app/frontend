@@ -2,56 +2,6 @@ export * from "../config/appConfig";
 export * from "./queryKeys";
 
 // ---------------------------------------------------------------------------
-// Status Badge Variant Mappings
-// ---------------------------------------------------------------------------
-
-export const ATTENDANCE_STATUS_VARIANTS: Record<string, "success" | "warning" | "error" | "info" | "default"> = {
-  Present: "success",
-  Hadir: "success",
-  Late: "warning",
-  Terlambat: "warning",
-  Leave: "info",
-  Izin: "info",
-  Sakit: "info",
-  Absent: "error",
-  Alpha: "error",
-  Alpa: "error",
-};
-
-export const APPROVAL_STATUS_VARIANTS: Record<string, "success" | "warning" | "error" | "info" | "default"> = {
-  Approved: "success",
-  Disetujui: "success",
-  Verified: "success",
-  Signed: "success",
-  Issued: "success",
-  Active: "success",
-  Pending: "warning",
-  Menunggu: "warning",
-  Draft: "default",
-  Rejected: "error",
-  Ditolak: "error",
-  Revoked: "error",
-};
-
-export const PLACEMENT_STATUS_VARIANTS: Record<string, "success" | "warning" | "error" | "info" | "default"> = {
-  Ongoing: "info",
-  Active: "info",
-  Completed: "success",
-  Selesai: "success",
-  Draft: "default",
-  Cancelled: "error",
-  Batal: "error",
-};
-
-export const CERTIFICATE_STATUS_VARIANTS: Record<string, "success" | "warning" | "error" | "info" | "default"> = {
-  Draft: "default",
-  Signed: "info",
-  Issued: "success",
-  Active: "success",
-  Revoked: "error",
-};
-
-// ---------------------------------------------------------------------------
 // Standardized Select Options
 // ---------------------------------------------------------------------------
 

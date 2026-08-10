@@ -63,7 +63,7 @@ export default function ChatSidebar({
       </div>
 
       {/* Rooms Feed */}
-      <div className="flex-1 overflow-y-auto divide-y divide-zinc-50">
+      <div className="flex-1 overflow-y-auto divide-y divide-bg">
         {isLoadingRooms ? (
           <div className="flex flex-col py-16 justify-center items-center gap-2 text-text-muted text-xs">
             <Loader2 size={20} className="animate-spin text-text-muted" />
@@ -83,7 +83,7 @@ export default function ChatSidebar({
                 key={room.id}
                 onClick={() => setActiveRoomId(room.id)}
                 className={`p-3.5 flex gap-3 cursor-pointer transition select-none items-start hover:bg-bg ${
-                  isSelected ? "bg-bg border-r-4 border-r-zinc-900" : ""
+                  isSelected ? "bg-bg border-r-4 border-r-navy" : ""
                 }`}
               >
                 <div className="h-10 w-10 rounded-full bg-bg border border-border text-text-muted flex items-center justify-center font-bold text-xs shadow-sm shrink-0">

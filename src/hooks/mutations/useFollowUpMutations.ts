@@ -12,7 +12,7 @@ export function useCreateFollowUpMutation() {
     },
     onSuccess: async () => {
       toast.success("Catatan pembinaan berhasil ditambahkan");
-      await queryClient.invalidateQueries({ queryKey: ["follow-ups"] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.followUps() });
     },
   });
 }
@@ -27,7 +27,7 @@ export function useUpdateFollowUpMutation() {
     },
     onSuccess: async (_, variables) => {
       toast.success("Catatan pembinaan berhasil diperbarui");
-      await queryClient.invalidateQueries({ queryKey: ["follow-ups"] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.followUps() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.followUpDetail(variables.id) });
     },
   });
@@ -43,7 +43,7 @@ export function useDeleteFollowUpMutation() {
     },
     onSuccess: async () => {
       toast.success("Catatan pembinaan berhasil dihapus");
-      await queryClient.invalidateQueries({ queryKey: ["follow-ups"] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.followUps() });
     },
   });
 }

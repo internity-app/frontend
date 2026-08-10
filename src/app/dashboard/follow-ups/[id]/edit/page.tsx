@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { followUpSchema, FollowUpInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
@@ -22,12 +22,9 @@ export default function EditFollowUpPage() {
   const router = useRouter();
   const params = useParams();
   const id = Number(params.id);
-  const { setHeaderTitle } = useLayout();
 
-  useEffect(() => {
-    setHeaderTitle("Catatan Pembinaan > Ubah");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
+
+
 
   const canUpdate = hasPermission("follow-ups:update");
   const canRead = hasPermission("follow-ups:read");

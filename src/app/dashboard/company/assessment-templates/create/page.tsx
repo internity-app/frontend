@@ -6,7 +6,7 @@ import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyAssessmentTemplateSchema, CompanyAssessmentTemplateInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 
 import Input from "@/components/ui/Input";
 import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
@@ -21,7 +21,7 @@ import { useCreateCompanyTemplateMutation } from "@/hooks/mutations/useCompanyAs
 
 export default function CreateCompanyAssessmentTemplatePage() {
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
+
   const router = useRouter();
   const createCompanyTemplateMutation = useCreateCompanyTemplateMutation();
 
@@ -58,10 +58,6 @@ export default function CreateCompanyAssessmentTemplatePage() {
   const selectedCompanyId = watch("company_id");
   const totalWeight = watchItems.reduce((acc: number, curr: { weight: number }) => acc + (Number(curr.weight) || 0), 0);
 
-  useEffect(() => {
-    setHeaderTitle("Template Penilaian Industri > Tambah Template");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const fetchCompanyOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
     try {

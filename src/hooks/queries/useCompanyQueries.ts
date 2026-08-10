@@ -107,7 +107,7 @@ import { systemService } from "@/services";
 
 export function useNationalHolidaysQuery(year: number, enabled: boolean = true) {
   return useQuery<NationalHoliday[]>({
-    queryKey: ["system", "holidays", year],
+    queryKey: queryKeys.holidays(year),
     queryFn: async () => {
       const res = await systemService.getCalendarInfo({ year });
       return res.data?.data?.holidays || [];

@@ -3,7 +3,7 @@ import { Announcement, Feedback, FollowUp, AuditLog, PaginatedMeta, ImportBatchI
 
 export const systemService = {
   // Announcements (school-side)
-  getAnnouncements: async (params?: Record<string, any>) => {
+  getAnnouncements: async (params?: Record<string, unknown>) => {
     return await api.get<{ data: Announcement[]; meta?: PaginatedMeta }>("/v1/school/announcements", { params });
   },
 
@@ -28,15 +28,15 @@ export const systemService = {
   },
 
   // Feedbacks
-  getFeedbacks: async (params?: Record<string, any>) => {
+  getFeedbacks: async (params?: Record<string, unknown>) => {
     return await api.get<{ data: Feedback[]; meta?: PaginatedMeta }>("/v1/school/feedbacks", { params });
   },
 
-  createFeedback: async (data: Record<string, any>) => {
+  createFeedback: async (data: Record<string, unknown>) => {
     return await api.post("/v1/school/feedbacks", data);
   },
 
-  updateFeedback: async (id: number | string, data: Record<string, any>) => {
+  updateFeedback: async (id: number | string, data: Record<string, unknown>) => {
     return await api.put(`/v1/school/feedbacks/${id}`, data);
   },
 
@@ -45,15 +45,15 @@ export const systemService = {
   },
 
   // Follow Ups
-  getFollowUps: async (params?: Record<string, any>) => {
+  getFollowUps: async (params?: Record<string, unknown>) => {
     return await api.get<{ data: FollowUp[]; meta?: PaginatedMeta }>("/v1/school/follow-ups", { params });
   },
 
-  createFollowUp: async (data: Record<string, any>) => {
+  createFollowUp: async (data: Record<string, unknown>) => {
     return await api.post("/v1/school/follow-ups", data);
   },
 
-  updateFollowUp: async (id: number | string, data: Record<string, any>) => {
+  updateFollowUp: async (id: number | string, data: Record<string, unknown>) => {
     return await api.put(`/v1/school/follow-ups/${id}`, data);
   },
 
@@ -62,12 +62,12 @@ export const systemService = {
   },
 
   // Audit Logs
-  getAuditLogs: async (params?: Record<string, any>) => {
+  getAuditLogs: async (params?: Record<string, unknown>) => {
     return await api.get<{ data: AuditLog[]; meta?: PaginatedMeta }>("/v1/system/audit-logs", { params });
   },
 
   // Login Histories
-  getLoginHistories: async (params?: Record<string, any>) => {
+  getLoginHistories: async (params?: Record<string, unknown>) => {
     return await api.get("/v1/system/login-histories", { params });
   },
 
@@ -82,7 +82,7 @@ export const systemService = {
   },
 
   // Calendar Info
-  getCalendarInfo: async (params?: Record<string, any>) => {
+  getCalendarInfo: async (params?: Record<string, unknown>) => {
     return await api.get("/v1/system/calendar-info", { params });
   },
 
@@ -104,6 +104,6 @@ export const systemService = {
 
   // Dashboard
   getDashboard: async () => {
-    return await api.get<{ data: Record<string, any> }>("/v1/dashboard");
+    return await api.get<{ data: Record<string, unknown> }>("/v1/dashboard");
   },
 };

@@ -3,7 +3,6 @@
 import { useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import StatCard from "@/components/ui/StatCard";
@@ -20,7 +19,6 @@ import { useDeleteRoleMutation } from "@/hooks/mutations/useRbacMutations";
 
 export default function RbacPage() {
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
@@ -33,9 +31,6 @@ export default function RbacPage() {
   // State Paginasi Terpusat
   const { currentPage: page, perPage, total, lastPage, goToPage, setPerPage, setPaginationMeta } = usePagination();
 
-  useEffect(() => {
-    setHeaderTitle("Akses Kontrol (RBAC)");
-  }, [setHeaderTitle]);
 
   const queryParams = useMemo(() => ({ page, per_page: perPage }), [page, perPage]);
 

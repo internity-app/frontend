@@ -2,11 +2,11 @@ import { api } from "@/lib/api";
 
 export const feedbackService = {
   // School Feedbacks
-  getFeedbacks: async (params?: Record<string, any>) => {
+  getFeedbacks: async (params?: Record<string, unknown>) => {
     return await api.get("/v1/school/feedbacks", { params });
   },
 
-  getSchoolFeedbacks: async (params?: Record<string, any>) => {
+  getSchoolFeedbacks: async (params?: Record<string, unknown>) => {
     return await api.get("/v1/school/feedbacks", { params });
   },
 
@@ -14,11 +14,11 @@ export const feedbackService = {
     return await api.get(`/v1/school/feedbacks/${id}`);
   },
 
-  createSchoolFeedback: async (data: Record<string, any>) => {
+  createSchoolFeedback: async (data: Record<string, unknown>) => {
     return await api.post("/v1/school/feedbacks", data);
   },
 
-  updateSchoolFeedback: async (id: number | string, data: Record<string, any>) => {
+  updateSchoolFeedback: async (id: number | string, data: Record<string, unknown>) => {
     return await api.put(`/v1/school/feedbacks/${id}`, data);
   },
 
@@ -27,7 +27,7 @@ export const feedbackService = {
   },
 
   // School Feedback Responses
-  getSchoolFeedbackResponses: async (params?: Record<string, any>) => {
+  getSchoolFeedbackResponses: async (params?: Record<string, unknown>) => {
     return await api.get("/v1/school/feedback-responses", { params });
   },
 
@@ -35,12 +35,12 @@ export const feedbackService = {
     return await api.get(`/v1/school/feedback-responses/${id}`);
   },
 
-  createSchoolFeedbackResponse: async (data: Record<string, any>) => {
+  createSchoolFeedbackResponse: async (data: Record<string, unknown>) => {
     return await api.post("/v1/school/feedback-responses", data);
   },
 
   // Company Feedback Responses
-  getCompanyFeedbackResponses: async (params?: Record<string, any>) => {
+  getCompanyFeedbackResponses: async (params?: Record<string, unknown>) => {
     return await api.get("/v1/company/feedback-responses", { params });
   },
 
@@ -48,12 +48,12 @@ export const feedbackService = {
     return await api.get(`/v1/company/feedback-responses/${id}`);
   },
 
-  createCompanyFeedbackResponse: async (data: Record<string, any>) => {
+  createCompanyFeedbackResponse: async (data: Record<string, unknown>) => {
     return await api.post("/v1/company/feedback-responses", data);
   },
 
   // Feedback Reports
-  getFeedbackReports: async (params?: Record<string, any>) => {
+  getFeedbackReports: async (params?: Record<string, unknown>) => {
     return await api.get("/v1/school/reports/feedbacks", { params });
   },
 };

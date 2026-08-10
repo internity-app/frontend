@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import { useDebounce } from "@/hooks/useDebounce";
 
 import { WeeklyDetailModal } from "./_components/WeeklyDetailModal";
@@ -28,7 +28,7 @@ import { queryKeys } from "@/constants/queryKeys";
 
 export default function ValidateWeeklyPage() {
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
+
   const queryClient = useQueryClient();
 
   // Filters State using custom usePagination hook
@@ -45,11 +45,7 @@ export default function ValidateWeeklyPage() {
   const { isOpen: isDetailModalOpen, setIsOpen: setIsDetailModalOpen, selectedData: selectedApproval, setSelectedData: setSelectedApproval } = useModalState<WeeklyApproval>();
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
 
-  // Set Header Title
-  useEffect(() => {
-    setHeaderTitle("Persetujuan Jurnal Mingguan");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
+
 
   // Permissions check
   const canRead = hasPermission("weekly-approvals:read");

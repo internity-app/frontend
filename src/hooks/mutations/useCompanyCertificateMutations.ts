@@ -10,7 +10,7 @@ export function useCreateCompanyCertificateMutation() {
       return await certificateService.createCompanyCertificate(payload);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["certificates"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.companyCertificates() });
       toast.success("Sertifikat perusahaan berhasil diunggah.");
     },
   });
@@ -24,7 +24,7 @@ export function useDeleteCompanyCertificateMutation() {
       return await certificateService.deleteCompanyCertificate(id);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["certificates"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.companyCertificates() });
       toast.success("Sertifikat berhasil dihapus.");
     },
   });

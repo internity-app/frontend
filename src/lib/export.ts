@@ -3,7 +3,7 @@ import { toast } from "@/lib/toast";
 
 export interface ExportJobOptions {
   /** Function returning the initial export trigger request promise */
-  triggerExport: () => Promise<any>;
+  triggerExport: () => Promise<unknown>;
   /** Polling interval in ms (default: 1500ms) */
   pollIntervalMs?: number;
   /** Timeout limit in ms (default: 60000ms = 60s) */
@@ -30,7 +30,7 @@ export async function handleAsyncExport(options: ExportJobOptions): Promise<void
   // 1. Trigger export job
   const res = await triggerExport();
 
-  let rawData = res?.data ?? res;
+  let rawData = (res as Record<string, unknown>)?.data ?? res;
 
   // Fallback if rawData is a Blob (due to legacy header config)
   if (rawData instanceof Blob) {
@@ -42,16 +42,22 @@ export async function handleAsyncExport(options: ExportJobOptions): Promise<void
     }
   }
 
+  const typedRawData = rawData as Record<string, unknown> | undefined;
+  const typedRawDataData = typedRawData?.data as Record<string, unknown> | undefined;
+  const typedRawDataDataData = typedRawDataData?.data as Record<string, unknown> | undefined;
+
   // Extract batch ID across any envelope format
   const batchId =
-    rawData?.id ??
-    rawData?.data?.id ??
-    rawData?.data?.data?.id;
+    typedRawData?.id ??
+    typedRawDataData?.id ??
+    typedRawDataDataData?.id;
 
   if (!batchId) {
     console.error("Export response payload:", res);
     throw new Error("Gagal memulai proses ekspor: Batch ID tidak ditemukan dari server.");
   }
+
+  const validBatchId = batchId as string | number;
 
   // 2. Poll export status
   const startTime = Date.now();
@@ -59,12 +65,12 @@ export async function handleAsyncExport(options: ExportJobOptions): Promise<void
   while (Date.now() - startTime < timeoutMs) {
     await new Promise((r) => setTimeout(r, pollIntervalMs));
 
-    const statusRes = await systemService.getExportStatus(batchId);
-    const statusData = (statusRes.data as any)?.data || statusRes.data;
+    const statusRes = await systemService.getExportStatus(validBatchId);
+    const statusData = (statusRes.data as Record<string, unknown>)?.data || statusRes.data;
 
-    const status = statusData?.status;
-    const downloadUrl = statusData?.download_url;
-    const errorMessage = statusData?.error_message;
+    const status = (statusData as Record<string, unknown>)?.status;
+    const downloadUrl = (statusData as Record<string, unknown>)?.download_url as string | undefined;
+    const errorMessage = (statusData as Record<string, unknown>)?.error_message as string | undefined;
 
     if (status === "completed" && downloadUrl) {
       // 3. Trigger browser file download

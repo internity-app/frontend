@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { certificateService } from "@/services";
+import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
 
 export function useGenerateSchoolCertificateMutation() {
@@ -10,7 +11,7 @@ export function useGenerateSchoolCertificateMutation() {
       return await certificateService.generateCertificate(payload);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["certificates"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.schoolCertificates() });
       toast.success("Sertifikat kelulusan sekolah berhasil diterbitkan.");
     },
   });
@@ -24,7 +25,7 @@ export function useSignSchoolCertificateMutation() {
       return await certificateService.signSchoolCertificate(id);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["certificates"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.schoolCertificates() });
       toast.success("Sertifikat berhasil ditandatangani secara digital.");
     },
   });
@@ -38,7 +39,7 @@ export function useDeleteSchoolCertificateMutation() {
       return await certificateService.deleteSchoolCertificate(id);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["certificates"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.schoolCertificates() });
       toast.success("Sertifikat sekolah berhasil dihapus.");
     },
   });

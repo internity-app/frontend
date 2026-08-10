@@ -13,7 +13,6 @@ import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { companyService } from "@/services";
 import { Company } from "@/types";
 import { useCategoriesQuery } from "@/hooks/queries/useCategoryQueries";
@@ -22,14 +21,8 @@ import { useMapCompanyCategoriesMutation } from "@/hooks/mutations/useCategoryMu
 export default function MapCompanyCategoryPage() {
   const router = useRouter();
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
 
   const canUpdate = hasPermission("categories:update");
-
-  useEffect(() => {
-    setHeaderTitle("Master Kategori > Pemetaan Perusahaan");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const [selectedCompanyLabel, setSelectedCompanyLabel] = useState<string>("");
   const [allCompanies, setAllCompanies] = useState<Company[]>([]);

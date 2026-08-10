@@ -13,6 +13,17 @@ import AlertModal from "@/components/ui/AlertModal";
 import Toast from "@/components/ui/Toast";
 import { MapPin, BookOpen, Calendar, FileCheck, Landmark, Lock, User as UserIcon } from "lucide-react";
 
+interface ApiError {
+  message?: string;
+  response?: {
+    status: number;
+    data: {
+      errors?: Record<string, string[]>;
+      message?: string;
+    };
+  };
+}
+
 export default function LoginPage() {
   const { login, isAuthenticated, isLoading: authLoading } = useAuth();
   const router = useRouter();
@@ -86,7 +97,8 @@ export default function LoginPage() {
       const searchParams = new URLSearchParams(window.location.search);
       const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
       router.push(callbackUrl);
-    } catch (err: any) {
+    } catch (error) {
+      const err = error as ApiError;
       console.error("Login failed:", err);
 
       if (err.message === "ROLE_RESTRICTED") {
@@ -121,7 +133,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative z-0 flex min-h-screen flex-col items-center justify-between bg-zinc-50 px-4 py-12 font-sans overflow-hidden">
+    <div className="relative z-0 flex min-h-screen flex-col items-center justify-between bg-bg px-4 py-12 font-sans overflow-hidden">
       <AlertModal
         isOpen={alertOpen}
         onClose={() => setAlertOpen(false)}
@@ -150,48 +162,48 @@ export default function LoginPage() {
       <div className="absolute -top-40 -left-40 -z-20 h-125 w-125 rounded-full bg-blue-300/40 blur-[100px]"></div>
       <div className="absolute -bottom-40 -right-40 -z-20 h-125 w-125 rounded-full bg-blue-400/20 blur-[100px]"></div>
 
-      <div className="absolute top-16 left-12 -z-10 -rotate-12 text-zinc-300 hidden md:block">
+      <div className="absolute top-16 left-12 -z-10 -rotate-12 text-border hidden md:block">
         <MapPin size={72} strokeWidth={1} />
       </div>
-      <div className="absolute top-24 right-16 -z-10 rotate-12 text-zinc-300 hidden md:block">
+      <div className="absolute top-24 right-16 -z-10 rotate-12 text-border hidden md:block">
         <BookOpen size={80} strokeWidth={1} />
       </div>
-      <div className="absolute bottom-28 left-20 -z-10 -rotate-6 text-zinc-300 hidden md:block">
+      <div className="absolute bottom-28 left-20 -z-10 -rotate-6 text-border hidden md:block">
         <Calendar size={76} strokeWidth={1} />
       </div>
-      <div className="absolute bottom-20 right-24 -z-10 rotate-45 text-zinc-300 hidden md:block">
+      <div className="absolute bottom-20 right-24 -z-10 rotate-45 text-border hidden md:block">
         <FileCheck size={84} strokeWidth={1} />
       </div>
-      <div className="absolute top-[45%] left-24 -z-10 rotate-12 text-zinc-300 hidden md:block">
+      <div className="absolute top-[45%] left-24 -z-10 rotate-12 text-border hidden md:block">
         <Landmark size={68} strokeWidth={1} />
       </div>
 
-      <div className="my-auto z-10 flex w-full max-w-5xl min-h-145 grid-cols-1 overflow-hidden rounded-lg border border-zinc-200/80 bg-white shadow-2xl md:grid md:grid-cols-2 justify-center">
-        <div className="relative hidden flex-col justify-between bg-zinc-900 p-16 text-white md:flex overflow-hidden">
+      <div className="my-auto z-10 flex w-full max-w-5xl min-h-145 grid-cols-1 overflow-hidden rounded-lg border border-border/80 bg-white shadow-2xl md:grid md:grid-cols-2 justify-center">
+        <div className="relative hidden flex-col justify-between bg-navy p-16 text-white md:flex overflow-hidden">
           <div className="z-10 flex items-center gap-3">
             <img src="/InternityLogoWhiteBG.svg" alt="Logo" className="h-10 w-auto rounded-md" />
-            <span className="text-xl font-bold tracking-tight text-zinc-50">Internity</span>
+            <span className="text-xl font-bold tracking-tight text-bg">Internity</span>
           </div>
 
           <div className="z-10 mt-16 max-w-sm space-y-5">
-            <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-zinc-50">
+            <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-bg">
               Fast, Efficient, and Productive.
             </h1>
-            <p className="text-sm text-zinc-100 leading-relaxed">
+            <p className="text-sm text-bg leading-relaxed">
               Digitalisasi jurnal harian, absensi geofencing, dan rekap penilaian PKL dalam satu genggaman terintegrasi.
             </p>
           </div>
 
-          <div className="absolute -bottom-24 -left-24 h-80 w-80 rounded-full border border-zinc-800 opacity-50"></div>
-          <div className="absolute -bottom-12 -left-12 h-80 w-80 rounded-full border border-zinc-800 opacity-60"></div>
-          <div className="absolute -bottom-48 -right-12 h-96 w-96 rounded-full border border-zinc-800 opacity-30"></div>
+          <div className="absolute -bottom-24 -left-24 h-80 w-80 rounded-full border border-navy opacity-50"></div>
+          <div className="absolute -bottom-12 -left-12 h-80 w-80 rounded-full border border-navy opacity-60"></div>
+          <div className="absolute -bottom-48 -right-12 h-96 w-96 rounded-full border border-navy opacity-30"></div>
         </div>
 
         <div className="flex flex-col justify-center px-8 py-16 sm:px-16 md:py-20 bg-white">
           <div className="w-full max-w-sm mx-auto space-y-8">
             <div>
-              <h2 className="text-3xl font-bold text-zinc-900 tracking-tight">Selamat Datang</h2>
-              <p className="text-sm text-zinc-500 mt-1.5">Masuk untuk melanjutkan ke portal PKL</p>
+              <h2 className="text-3xl font-bold text-navy tracking-tight">Selamat Datang</h2>
+              <p className="text-sm text-text-muted mt-1.5">Masuk untuk melanjutkan ke portal PKL</p>
             </div>
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
@@ -219,13 +231,13 @@ export default function LoginPage() {
                     id="remember-me"
                     type="checkbox"
                     {...register("remember_me")}
-                    className="h-4 w-4 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900 cursor-pointer"
+                    className="h-4 w-4 rounded border-border text-navy focus:ring-navy cursor-pointer"
                   />
-                  <label htmlFor="remember-me" className="ml-2 block text-xs text-zinc-600 cursor-pointer select-none">
+                  <label htmlFor="remember-me" className="ml-2 block text-xs text-text-muted cursor-pointer select-none">
                     Ingat saya selama 30 hari
                   </label>
                 </div>
-                <Link href="/forgot-password" className="text-xs font-bold text-zinc-950 hover:underline">
+                <Link href="/forgot-password" className="text-xs font-bold text-navy hover:underline">
                   Lupa kata sandi?
                 </Link>
               </div>
@@ -240,9 +252,9 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            <div className="text-center text-xs text-zinc-500 pt-2">
+            <div className="text-center text-xs text-text-muted pt-2">
               Belum memiliki akun?{" "}
-              <a href="#" className="font-semibold text-zinc-800 hover:underline">
+              <a href="#" className="font-semibold text-navy hover:underline">
                 Hubungi Hubin Sekolah
               </a>
             </div>
@@ -250,7 +262,7 @@ export default function LoginPage() {
         </div>
       </div>
 
-      <span className="text-sm text-zinc-400 select-none mt-4 text-center">
+      <span className="text-sm text-text-muted select-none mt-4 text-center">
         Copyright © Internity | Hak Cipta Dilindungi Undang-Undang
       </span>
     </div>

@@ -18,7 +18,7 @@ export default function RadioGroup({ name, options, value, onChange, label }: Ra
   return (
     <div className="space-y-1.5">
       {label && (
-        <span className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">{label}</span>
+        <span className="block text-xs font-semibold uppercase tracking-wider text-text-muted">{label}</span>
       )}
       <div className="flex flex-wrap gap-4">
         {options.map((opt) => (
@@ -32,9 +32,9 @@ export default function RadioGroup({ name, options, value, onChange, label }: Ra
               value={opt.value}
               checked={value === opt.value}
               onChange={() => onChange(opt.value)}
-              className="h-4 w-4 text-primary focus:ring-primary cursor-pointer accent-zinc-900"
+              className="h-4 w-4 text-primary focus:ring-primary cursor-pointer accent-navy"
             />
-            <span className="text-sm font-medium text-zinc-700">{opt.label}</span>
+            <span className="text-sm font-medium text-text-muted">{opt.label}</span>
           </label>
         ))}
       </div>

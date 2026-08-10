@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
@@ -30,13 +30,9 @@ import { useRouter } from "next/navigation";
 
 export default function SertifikatPage() {
   const { user: currentUser, hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
+
   const router = useRouter();
 
-  useEffect(() => {
-    setHeaderTitle("Sertifikat Kelulusan Sekolah");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const canRead = hasPermission("certificates:read");
   const canCreate = hasPermission("certificates:create");

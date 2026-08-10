@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
@@ -14,7 +14,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { FeedbacksTableComponent } from "./_components/FeedbacksTableComponent";
 import { Feedback } from "@/types";
-import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { DEFAULT_PAGE_SIZE, FEEDBACK_TARGET_ROLE_OPTIONS } from "@/constants";
 import { usePagination, useDebounce, useAlertModal } from "@/hooks";
 import { useFeedbacksQuery } from "@/hooks/queries/useFeedbackQueries";
 import { useDeleteFeedbackMutation } from "@/hooks/mutations/useFeedbackMutations";
@@ -24,14 +24,11 @@ import { Plus, FileText, CheckCircle2, Users } from "lucide-react";
 export default function SchoolFeedbacksPage() {
   const { hasPermission } = useAuth();
   const router = useRouter();
-  const { setHeaderTitle } = useLayout();
+
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [feedbackToDelete, setFeedbackToDelete] = useState<Feedback | null>(null);
 
-  useEffect(() => {
-    setHeaderTitle("Feedback Evaluasi");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
+
 
   const canRead = hasPermission("feedbacks:read");
   const canCreate = hasPermission("feedbacks:create");
@@ -148,9 +145,7 @@ export default function SchoolFeedbacksPage() {
               onChange={(e) => setTargetRoleFilter(e.target.value)}
               options={[
                 { value: "", label: "Semua Target Sasaran" },
-                { value: "Student", label: "Siswa Magang / PKL" },
-                { value: "Supervisor", label: "Guru Pembimbing Sekolah" },
-                { value: "Industry", label: "Pembimbing Industri (DUDI)" },
+                ...FEEDBACK_TARGET_ROLE_OPTIONS,
               ]}
             />
           </div>

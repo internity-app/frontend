@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
 import PageHeader from "@/components/ui/PageHeader";
 import { Users, Plus, ShieldAlert, ArrowLeft } from "lucide-react";
@@ -21,7 +20,6 @@ import { useDeleteCompanyStaffMutation } from "@/hooks/mutations/useCompanyMutat
 
 export default function StaffListPage() {
   const { hasPermission, hasRoleType, isLoading: authLoading } = useAuth();
-  const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
@@ -49,12 +47,6 @@ export default function StaffListPage() {
   const canCreate = hasPermission("company-staffs:create");
   const canUpdate = hasPermission("company-staffs:update");
   const canDelete = hasPermission("company-staffs:delete");
-
-  // Sync title
-  useEffect(() => {
-    setHeaderTitle("Staf Pembimbing");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   // Reset page on search change
   useEffect(() => {

@@ -5,23 +5,8 @@ import Link from "next/link";
 
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { LayoutDashboard, BookOpen, Award, Megaphone, ClipboardList, Settings, LogOut, X, ShieldCheck, Users, Building2, UserCheck, ChevronDown, ChevronUp, Pin, PinOff } from "lucide-react";
-
-interface SubMenuItem {
-  name: string;
-  href: string;
-  badge?: string;
-  show?: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean, checkRoleType?: (roleType: string) => boolean) => boolean;
-}
-
-interface MenuItem {
-  name: string;
-  icon?: React.ComponentType<any>;
-  href?: string;
-  badge?: string;
-  subItems?: SubMenuItem[];
-  show?: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean, checkRoleType?: (roleType: string) => boolean) => boolean;
-}
+import { Settings, LogOut, X, Pin, PinOff, ChevronDown, ChevronUp } from "lucide-react";
+import { MENU_CONFIG, MenuItem, SubMenuItem } from "@/constants/menuConfig";
 
 interface SidebarProps {
   isOpen: boolean;
@@ -56,249 +41,6 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   };
 
   const isSuperAdmin = hasRole("Super Admin");
-
-  const MENU_CONFIG: MenuItem[] = [
-    {
-      name: "Dashboard",
-      icon: LayoutDashboard,
-      href: "/dashboard"
-    },
-    {
-      name: "Konfigurasi Master",
-      icon: BookOpen,
-      subItems: [
-        {
-          name: "Periode & Tahun Ajaran",
-          href: "/dashboard/academic-years",
-          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("academic-years:read"),
-        },
-        {
-          name: "Jurusan & Kelas",
-          href: "/dashboard/majors-classes",
-          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("classes:read"),
-        },
-        {
-          name: "Master Kategori Sektor",
-          href: "/dashboard/categories",
-          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("categories:read"),
-        },
-        {
-          name: "Template Penilaian Sidang",
-          href: "/dashboard/school-assessment-templates",
-          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("school-assessment-templates:read"),
-        },
-        {
-          name: "Template Penilaian Industri",
-          href: "/dashboard/company/assessment-templates",
-          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("company-assessment-templates:read"),
-        },
-        {
-          name: "Kuesioner Perusahaan",
-          href: "/dashboard/company/questionnaires",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || checkRoleType("company") || checkPerm("company-questionnaires:read"),
-        },
-        {
-          name: "Feedback Sekolah",
-          href: "/dashboard/feedbacks",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => isSA || checkPerm("feedbacks:read"),
-        }
-      ]
-    },
-    {
-      name: "Perusahaan & Penempatan",
-      icon: Building2,
-      subItems: [
-        {
-          name: "Kelola Perusahaan",
-          href: "/dashboard/companies",
-          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("companies:read"),
-        },
-        {
-          name: "Penempatan Siswa",
-          href: "/dashboard/placements",
-          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("placements:read"),
-        },
-      ]
-    },
-    {
-      name: "Operasional Perusahaan",
-      icon: Building2,
-      show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkRoleType("company"),
-      subItems: [
-        {
-          name: "Profil Perusahaan",
-          href: "/dashboard/company/profile",
-          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => checkPerm("company-profile:read"),
-        },
-        {
-          name: "Cabang & Geofence",
-          href: "/dashboard/company/branches",
-          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => checkPerm("company-branches:read"),
-        },
-        {
-          name: "Shift Kerja",
-          href: "/dashboard/company/shifts",
-          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => checkPerm("work-schedules:read"),
-        },
-        {
-          name: "Kalender & Libur Cabang",
-          href: "/dashboard/company/schedules",
-          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => checkPerm("schedules-override:read"),
-        },
-        {
-          name: "Kelola Staf",
-          href: "/dashboard/company/staffs",
-          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => checkPerm("company-staffs:read"),
-        },
-        {
-          name: "Alokasi Siswa",
-          href: "/dashboard/company/allocations",
-          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => checkPerm("mentor-allocations:read"),
-        },
-      ]
-    },
-    {
-      name: "Persetujuan & Validasi",
-      icon: UserCheck,
-      subItems: [
-        {
-          name: "Validasi Kehadiran",
-          href: "/dashboard/company/validate-attendance",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkPerm("validate-attendances:read"),
-        },
-        {
-          name: "Validasi Jurnal PKL",
-          href: "/dashboard/company/validate-journal",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkPerm("validate-daily-reports:read"),
-        },
-        {
-          name: "Persetujuan Mingguan",
-          href: "/dashboard/company/validate-weekly",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkPerm("weekly-approvals:read"),
-        }
-      ]
-    },
-    {
-      name: "Rekapitulasi PKL",
-      icon: ClipboardList,
-      subItems: [
-        {
-          name: "Rekap Kehadiran",
-          href: "/dashboard/reports/attendance",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => checkPerm("rekap-attendances:read"),
-        },
-        {
-          name: "Rekap Jurnal Harian",
-          href: "/dashboard/reports/journal",
-          show: (isSA: boolean, checkRole: any, checkPerm: any) => checkPerm("rekap-daily-reports:read"),
-        },
-      ]
-    },
-    {
-      name: "Evaluasi & Kelulusan",
-      icon: Award,
-      subItems: [
-        {
-          name: "Penilaian Siswa PKL (Perusahaan)",
-          href: "/dashboard/company/assessments",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || checkRoleType("company"),
-        },
-        {
-          name: "Penilaian Siswa Sidang PKL",
-          href: "/dashboard/assessments/defense",
-          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("sidang-assessments:read"),
-        },
-        {
-          name: "Sertifikat Kelulusan Siswa (Perusahaan)",
-          href: "/dashboard/company/certificates",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || checkPerm("industry-certificates:read"),
-        },
-        {
-          name: "Sertifikat Kelulusan (Sekolah)",
-          href: "/dashboard/school-certificates",
-          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("certificates:read"),
-        },
-        {
-          name: "Rekap Nilai Akhir",
-          href: "/dashboard/grade-summary",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => isSA || checkPerm("final-scores:read"),
-        },
-        {
-          name: "Kelulusan & Arsip",
-          href: "/dashboard/graduation",
-          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("alumni-archive:read"),
-        },
-        {
-          name: "Isi Feedback Industri",
-          href: "/dashboard/feedbacks/fill-industry",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkRole("Pembimbing Industri"),
-        },
-        {
-          name: "Isi Feedback Pembimbing",
-          href: "/dashboard/feedbacks/fill-supervisor",
-          show: (isSA: boolean, checkRole: any, checkPerm: any, checkRoleType: any) => checkRole("Pembimbing Sekolah"),
-        },
-        {
-          name: "Catatan Pembinaan",
-          href: "/dashboard/follow-ups",
-          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("follow-ups:read"),
-        },
-      ]
-    },
-    {
-      name: "Kelola Informasi",
-      icon: Megaphone,
-      subItems: [
-        {
-          name: "Kelola Pengumuman",
-          href: "/dashboard/announcements",
-          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkRole("Kepala Sekolah") || checkRole("Hubin") || checkRole("Kaprog/Kaprodi"),
-        }
-      ]
-    },
-    {
-      name: "Kelola Pengguna",
-      icon: Users,
-      subItems: [
-        {
-          name: "Manajemen Users",
-          href: "/dashboard/users",
-          show: (isSA: boolean) => isSA,
-        },
-        {
-          name: "Manajemen Sekolah",
-          href: "/dashboard/school-users",
-          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("school-users:read"),
-        },
-        {
-          name: "Manajemen Siswa PKL",
-          href: "/dashboard/students",
-          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("students:read"),
-        },
-        {
-          name: "Data Wali Murid",
-          href: "/dashboard/guardians",
-          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("guardians:read"),
-        }
-      ]
-    },
-    {
-      name: "Sistem & Keamanan",
-      icon: ShieldCheck,
-      subItems: [
-        {
-          name: "Akses Kontrol (RBAC)",
-          href: "/dashboard/rbac",
-          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("rbac:read"),
-        },
-        {
-          name: "Jejak Audit",
-          href: "/dashboard/audit-logs",
-          show: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean) => isSA || checkPerm("audit-logs:read"),
-        }
-      ]
-    }
-  ];
 
   // Saring dan ratakan menu secara reaktif
   const visibleMenuItems = useMemo<MenuItem[]>(() => {
@@ -370,7 +112,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       {/* Spacer for desktop layout so absolute sidebar doesn't overlap and reflow layout */}
       <div 
         className={`hidden md:block shrink-0 transition-all duration-300 ease-in-out ${
-          isCollapsed ? "w-20" : "w-64"
+          isCollapsed ? "w-20" : "w-72"
         }`}
       ></div>
 
@@ -380,8 +122,8 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           isOpen ? "translate-x-0" : "-translate-x-full"
         } ${
           isCollapsed 
-            ? "w-64 md:w-20 hover:md:w-64 group/sidebar shadow-lg hover:shadow-xl md:z-40 md:fixed md:left-0 md:top-0 md:bottom-0" 
-            : "w-64 md:z-30 md:fixed md:left-0 md:top-0 md:bottom-0"
+            ? "w-72 md:w-20 hover:md:w-72 group/sidebar shadow-lg hover:shadow-xl md:z-40 md:fixed md:left-0 md:top-0 md:bottom-0" 
+            : "w-72 md:z-30 md:fixed md:left-0 md:top-0 md:bottom-0"
         }`}
       >
         {/* Sidebar Header / Logo */}
@@ -424,7 +166,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         </div>
 
         {/* Sidebar Navigation Links */}
-        <nav className="flex-1 space-y-1 px-3 py-4 overflow-y-auto overflow-x-hidden custom-sidebar-scroll">
+        <nav className="flex-1 space-y-1.5 px-3 py-4 overflow-y-auto overflow-x-hidden custom-sidebar-scroll">
           {visibleMenuItems.map((item: MenuItem) => {
             const Icon = item.icon;
 
@@ -433,10 +175,10 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
               const isAnySubActive = item.subItems.some((sub: SubMenuItem) => pathname === sub.href);
 
               return (
-                <div key={item.name} className="space-y-1">
+                <div key={item.name} className="space-y-1.5">
                   <button
                     onClick={() => handleToggleMenu(item.name)}
-                    className={`w-full flex items-center justify-between gap-3 rounded-sm px-3.5 py-2.5 text-sm font-medium transition cursor-pointer text-start ${
+                    className={`w-full flex items-center justify-between gap-3 rounded-sm px-4 py-3.5 text-sm font-medium transition cursor-pointer text-start ${
                       isAnySubActive
                         ? "bg-white/10 text-white font-bold"
                         : "text-white/65 hover:bg-white/5 hover:text-white"
@@ -464,7 +206,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                   </button>
 
                   {isSubOpen && (
-                    <div className={`pl-3 space-y-1 transition-all duration-200 ${
+                    <div className={`pl-3 space-y-1.5 transition-all duration-200 ${
                       isCollapsed 
                         ? "md:max-h-0 md:opacity-0 md:overflow-hidden group-hover/sidebar:md:opacity-100 group-hover/sidebar:md:max-h-125 group-hover/sidebar:md:overflow-visible" 
                         : ""
@@ -476,9 +218,9 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                             key={sub.name}
                             href={sub.href}
                             onClick={onClose}
-                            className={`flex items-center gap-2 rounded-sm pl-6 pr-4 py-2 text-xs md:text-sm font-medium transition ${
+                            className={`flex items-center gap-2 rounded-sm pl-6 pr-4 py-2.5 text-xs md:text-sm font-medium transition ${
                               isSubActive
-                                ? "text-white font-bold bg-primary/15 border-l-4 border-primary"
+                                ? "text-white font-bold bg-teal/15 border-l-4 border-teal"
                                 : "text-white/65 hover:text-white hover:bg-white/5"
                             }`}
                           >
@@ -504,9 +246,9 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                 key={item.name}
                 href={item.href || "#"}
                 onClick={onClose}
-                className={`flex items-center gap-3 rounded-sm px-3.5 py-2.5 text-sm font-medium transition ${
+                className={`flex items-center gap-3 rounded-sm px-4 py-3.5 text-sm font-medium transition ${
                   isActive
-                    ? "bg-primary/20 text-white font-bold border-l-4 border-primary"
+                    ? "bg-teal/15 text-white font-bold border-l-4 border-teal"
                     : "text-white/65 hover:bg-white/5 hover:text-white"
                 }`}
               >
@@ -524,12 +266,12 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         </nav>
 
         {/* Sidebar Footer (Settings & Logout) */}
-        <div className="border-t border-white/10 px-3 py-3 space-y-1 shrink-0 bg-navy">
+        <div className="border-t border-white/10 px-3 py-4 space-y-1.5 shrink-0 bg-navy">
           <Link
             href="/dashboard/settings"
-            className={`flex items-center gap-3 rounded-sm px-3.5 py-2.5 text-sm font-medium transition ${
+            className={`flex items-center gap-3 rounded-sm px-4 py-3.5 text-sm font-medium transition ${
               pathname === "/dashboard/settings"
-                ? "bg-primary/20 text-white font-bold border-l-4 border-primary"
+                ? "bg-teal/15 text-white font-bold border-l-4 border-teal"
                 : "text-white/65 hover:bg-white/5 hover:text-white"
             }`}
           >
@@ -544,7 +286,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           </Link>
           <button
             onClick={handleSidebarLogout}
-            className="flex w-full items-center gap-3 rounded-sm px-3.5 py-2.5 text-sm font-medium text-red-400 hover:text-red-300 transition hover:bg-white/5 text-left cursor-pointer"
+            className="flex w-full items-center gap-3 rounded-sm px-4 py-3.5 text-sm font-medium text-danger hover:text-danger/80 transition hover:bg-white/5 text-left cursor-pointer"
           >
             <LogOut size={18} className="shrink-0" />
             <span className={`transition-all duration-300 ${

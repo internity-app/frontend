@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import PageHeader from "@/components/ui/PageHeader";
@@ -27,7 +27,7 @@ import { useDeleteCompanyMutation, useUpdateCompanyMutation } from "@/hooks/muta
 
 export default function CompaniesPage() {
   const { hasPermission, hasRole } = useAuth();
-  const { setHeaderTitle } = useLayout();
+
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -62,10 +62,6 @@ export default function CompaniesPage() {
   const canUpdate = hasPermission("companies:update");
   const canDelete = hasPermission("companies:delete");
 
-  // Sync title
-  useEffect(() => {
-    setHeaderTitle("Perusahaan Mitra");
-  }, [setHeaderTitle]);
 
   // Reset to page 1 on search change
   useEffect(() => {

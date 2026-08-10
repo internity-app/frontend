@@ -6,7 +6,7 @@ import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { schoolAssessmentTemplateSchema, SchoolAssessmentTemplateInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
@@ -21,13 +21,9 @@ import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
 export default function CreateSchoolAssessmentTemplatePage() {
   const { hasPermission } = useAuth();
   const router = useRouter();
-  const { setHeaderTitle } = useLayout();
+
   const createSchoolTemplateMutation = useCreateSchoolTemplateMutation();
 
-  useEffect(() => {
-    setHeaderTitle("Template Penilaian Sidang > Tambah");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const canCreate = hasPermission("school-assessment-templates:create");
 

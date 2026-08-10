@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { userAccountSchema, UserAccountInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
@@ -44,7 +44,7 @@ const getRoleCategory = (role: Role): string => {
 export default function EditUserPage() {
   const { hasPermission } = useAuth();
   const canUpdate = hasPermission("users:update");
-  const { setHeaderTitle } = useLayout();
+
   const router = useRouter();
   const params = useParams();
   const userId = params?.id as string;
@@ -56,10 +56,6 @@ export default function EditUserPage() {
 
   const [guardianLabel, setGuardianLabel] = useState("");
 
-  useEffect(() => {
-    setHeaderTitle("Manajemen Users > Edit User");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const {
     register,

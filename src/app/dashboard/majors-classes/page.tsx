@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -23,7 +22,6 @@ import { useDeleteMajorMutation, useDeleteClassMutation } from "@/hooks/mutation
 
 export default function MajorClassPage() {
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
   // Selection State: ID Jurusan yang sedang diklik/dipilih
@@ -79,12 +77,6 @@ export default function MajorClassPage() {
   const canCreate = hasPermission("classes:create");
   const canUpdate = hasPermission("classes:update");
   const canDelete = hasPermission("classes:delete");
-
-  // Sinkronisasi judul header
-  useEffect(() => {
-    setHeaderTitle("Data Akademik > Kelola Jurusan & Kelas");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   // TanStack Queries & Mutations
   const majorsQueryParams = useMemo(() => {

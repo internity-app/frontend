@@ -14,7 +14,7 @@ export function useCreatePlacementMutation() {
     },
     onSuccess: async () => {
       toast.success("Penempatan siswa PKL berhasil ditambahkan");
-      await queryClient.invalidateQueries({ queryKey: ["placements"] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.placements() });
     },
   });
 }
@@ -29,7 +29,7 @@ export function useUpdatePlacementMutation() {
     },
     onSuccess: async (_, variables) => {
       toast.success("Data penempatan siswa PKL berhasil diperbarui");
-      await queryClient.invalidateQueries({ queryKey: ["placements"] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.placements() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.placementDetail(Number(variables.id)) });
     },
   });
@@ -45,7 +45,7 @@ export function useDeletePlacementMutation() {
     },
     onSuccess: async () => {
       toast.success("Penempatan siswa PKL berhasil dihapus");
-      await queryClient.invalidateQueries({ queryKey: ["placements"] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.placements() });
     },
   });
 }

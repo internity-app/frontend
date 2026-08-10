@@ -17,7 +17,7 @@ export default function FileUpload({ onFileChange, accept = ".jpg,.jpeg,.png,.pd
   return (
     <div className="space-y-1.5">
       {label && (
-        <span className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">{label}</span>
+        <span className="block text-xs font-semibold uppercase tracking-wider text-text-muted">{label}</span>
       )}
       <input
         ref={fileInputRef}
@@ -37,7 +37,7 @@ export default function FileUpload({ onFileChange, accept = ".jpg,.jpeg,.png,.pd
           Pilih File
         </Button>
         {fileName && (
-          <span className="text-sm text-zinc-500 truncate max-w-[200px]">{fileName}</span>
+          <span className="text-sm text-text-muted truncate max-w-[200px]">{fileName}</span>
         )}
       </div>
     </div>

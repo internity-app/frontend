@@ -4,7 +4,6 @@ import { useEffect, useState, useMemo } from "react";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 
@@ -24,7 +23,6 @@ import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 export default function AcademicYearPage() {
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
   // Tab State: "year" (Tahun Ajaran) atau "period" (Periode PKL)
@@ -59,12 +57,6 @@ export default function AcademicYearPage() {
   const canCreate = hasPermission("academic-years:create");
   const canUpdate = hasPermission("academic-years:update");
   const canDelete = hasPermission("academic-years:delete");
-
-  // Sync title
-  useEffect(() => {
-    setHeaderTitle("Master Periode & Tahun Ajaran");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   // Query Params
   const yearsQueryParams = useMemo(() => {

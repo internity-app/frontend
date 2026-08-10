@@ -4,7 +4,6 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Send } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { chatService } from "@/services";
 import { toast } from "@/lib/toast";
 import { getEcho } from "@/lib/echo";
@@ -20,12 +19,6 @@ import ChatWindow from "./_components/ChatWindow";
 export default function ChatsPage() {
   const router = useRouter();
   const { user: currentUser, hasRole, hasPermission, isLoading: authLoading } = useAuth();
-  const { setHeaderTitle } = useLayout();
-
-  useEffect(() => {
-    setHeaderTitle("Konsultasi Chat");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const isAllowed = useMemo(() => {
     if (!currentUser) return false;
@@ -48,6 +41,8 @@ export default function ChatsPage() {
   const [isNewChatModalOpen, setIsNewChatModalOpen] = useState(false);
   const [contactSearchQuery, setContactSearchQuery] = useState("");
   const [isWsActive, setIsWsActive] = useState(false);
+  const [isTyping, setIsTyping] = useState(false);
+  const [typingUsers, setTypingUsers] = useState<Set<number>>(new Set());
 
   const [isCreating, setIsCreating] = useState(false);
   const [isSendingMessage, setIsSendingMessage] = useState(false);

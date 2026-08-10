@@ -2,7 +2,7 @@
 
 import React, { useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -19,7 +19,7 @@ import { useCreateCompanyMutation, useCreateCompanyWithAdminMutation } from "@/h
 
 export default function CreateCompanyPage() {
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
+
   const router = useRouter();
 
   const canCreate = hasPermission("companies:create");
@@ -49,9 +49,7 @@ export default function CreateCompanyPage() {
 
   const createAdminAccount = watch("create_admin");
 
-  useEffect(() => {
-    setHeaderTitle("Kelola Perusahaan > Tambah Perusahaan");
-  }, [setHeaderTitle]);
+
 
   const onSubmit = async (data: SchoolCompanyInput) => {
     if (createAdminAccount) {

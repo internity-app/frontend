@@ -17,17 +17,17 @@ export default function ErrorBoundary({
 
   return (
     <div className="flex min-h-[70vh] flex-col items-center justify-center p-6 text-center">
-      <div className="rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm max-w-md w-full space-y-4">
+      <div className="rounded-2xl border border-border bg-white p-8 shadow-sm max-w-md w-full space-y-4">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-600 border border-red-100">
           <AlertTriangle size={28} />
         </div>
         <div className="space-y-1.5">
-          <h2 className="text-xl font-bold text-zinc-950">Terjadi Kesalahan Sistem</h2>
-          <p className="text-sm text-zinc-500 leading-normal">
+          <h2 className="text-xl font-bold text-navy">Terjadi Kesalahan Sistem</h2>
+          <p className="text-sm text-text-muted leading-normal">
             Aplikasi mengalami kendala saat memuat halaman ini. Silakan coba muat ulang atau hubungi administrator.
           </p>
           {error.message && (
-            <p className="text-xs font-mono text-zinc-400 bg-zinc-50 p-2 rounded border border-zinc-200 mt-2 truncate">
+            <p className="text-xs font-mono text-text-muted bg-bg p-2 rounded border border-border mt-2 truncate">
               {error.message}
             </p>
           )}

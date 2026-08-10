@@ -4,7 +4,6 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { Award, Loader2, AlertCircle } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import AsyncSelect from "@/components/ui/AsyncSelect";
@@ -24,16 +23,10 @@ export default function EditDefenseAssessmentPage() {
   const params = useParams();
   const id = Number(params.id);
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
   const updateDefenseAssessmentMutation = useUpdateDefenseAssessmentMutation();
   const { data: assessmentData, isLoading: isLoadingDetail } = useDefenseAssessmentDetailQuery(id);
 
   const canUpdate = hasPermission("sidang-assessments:update");
-
-  useEffect(() => {
-    setHeaderTitle("Ubah Penilaian Sidang");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const [placementId, setPlacementId] = useState<string>("");
   const [placementLabel, setPlacementLabel] = useState<string>("");

@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { placementService } from "@/services";
+import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
 export function useFinalizeGraduationMutation() {
   const queryClient = useQueryClient();
@@ -9,9 +10,9 @@ export function useFinalizeGraduationMutation() {
       return await placementService.finalizeGraduation(id);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["graduation"] });
-      queryClient.invalidateQueries({ queryKey: ["placements"] });
-      queryClient.invalidateQueries({ queryKey: ["students"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.graduation() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.placements() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.students() });
       toast.success("Status kelulusan PKL difinalisasi dan data penempatan diarsipkan.");
     },
   });

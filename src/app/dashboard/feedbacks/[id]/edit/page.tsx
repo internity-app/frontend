@@ -6,7 +6,7 @@ import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { feedbackFormSchema, FeedbackFormInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -26,12 +26,9 @@ export default function EditSchoolFeedbackPage() {
   const router = useRouter();
   const params = useParams();
   const id = Number(params.id);
-  const { setHeaderTitle } = useLayout();
 
-  useEffect(() => {
-    setHeaderTitle("Feedback > Ubah Feedback");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
+
+
 
   const canUpdate = hasPermission("feedbacks:update");
 

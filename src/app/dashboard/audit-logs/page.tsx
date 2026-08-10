@@ -3,7 +3,6 @@
 import { useEffect, useState, useMemo } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { AuditLog, LoginHistory, QueryParams } from "@/types";
 import PageHeader from "@/components/ui/PageHeader";
 import SearchInput from "@/components/ui/SearchInput";
@@ -21,7 +20,6 @@ import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 export default function AuditLogsPage() {
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
   const canRead = hasPermission("audit-logs:read");
 
   // Tab State: "audit" atau "login"
@@ -39,12 +37,6 @@ export default function AuditLogsPage() {
   const [searchValue, setSearchValue] = useState("");
   const debouncedSearch = useDebounce(searchValue, 400);
   const [filterAction, setFilterAction] = useState("");
-
-  // Sinkronisasi judul header
-  useEffect(() => {
-    setHeaderTitle("Pemantauan Jejak Sistem");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   // Reset page to 1 when search or filter action changes
   useEffect(() => {

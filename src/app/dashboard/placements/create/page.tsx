@@ -5,7 +5,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { placementSchema, PlacementInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -26,7 +25,6 @@ import { useAssignRoleMutation } from "@/hooks/mutations/useUserMutations";
 
 export default function CreatePlacementPage() {
   const { hasPermission, isLoading: authLoading } = useAuth();
-  const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
   const [studentLabel, setStudentLabel] = useState("");
@@ -71,10 +69,6 @@ export default function CreatePlacementPage() {
   const schoolSupervisorId = watch("school_supervisor_id");
   const assessmentTemplateId = watch("school_assessment_template_id");
 
-  useEffect(() => {
-    setHeaderTitle("Penempatan Siswa > Tambah Penempatan");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const { data: periodsData, isLoading: isLoadingPeriods } = useInternshipPeriodsQuery({ per_page: 100 });
   const { data: supervisorsData, isLoading: isLoadingSups } = useSupervisorsQuery({ per_page: 100 });

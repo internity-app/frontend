@@ -6,7 +6,7 @@ import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { schoolAssessmentTemplateSchema, SchoolAssessmentTemplateInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
@@ -22,17 +22,13 @@ import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
 
 export default function EditSchoolAssessmentTemplatePage() {
   const { hasPermission, isLoading: authLoading } = useAuth();
-  const { setHeaderTitle } = useLayout();
+
   const router = useRouter();
   const params = useParams();
   const templateId = Number(params.id);
 
   const canUpdate = hasPermission("school-assessment-templates:update");
 
-  useEffect(() => {
-    setHeaderTitle("Template Penilaian Sidang > Edit Template");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const { data: majorsQueryResult, isLoading: isMajorsLoading } = useMajorsQuery({ per_page: 100 }, canUpdate);
   const majorsList: Major[] = majorsQueryResult?.data || [];

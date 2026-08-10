@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { userSettingsProfileSchema, UserSettingsProfileInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
@@ -45,7 +45,7 @@ import {
 export default function PengaturanPage() {
   const { user, refreshProfile } = useAuth();
   const updateUserMutation = useUpdateUserMutation();
-  const { setHeaderTitle } = useLayout();
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
@@ -74,14 +74,12 @@ export default function PengaturanPage() {
   const [signatureBlob, setSignatureBlob] = React.useState<Blob | null>(null);
 
   useEffect(() => {
-    setHeaderTitle("Pengaturan Profil");
     if (user) {
       setValue("full_name", user.full_name ?? "");
       setValue("email", user.email ?? "");
       setValue("phone_number", user.phone_number ?? "");
     }
-    return () => setHeaderTitle("");
-  }, [user, setHeaderTitle, setValue]);
+  }, [user, setValue]);
 
   const onSubmit = async (data: UserSettingsProfileInput) => {
     try {

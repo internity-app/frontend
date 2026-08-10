@@ -14,7 +14,6 @@ import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { useGuardianDetailQuery } from "@/hooks/queries/useGuardianQueries";
 import { useUpdateGuardianMutation } from "@/hooks/mutations/useGuardianMutations";
 
@@ -29,14 +28,9 @@ export default function EditGuardianPage({ params }: { params: Promise<{ id: str
   const resolvedParams = use(params);
   const guardianId = resolvedParams.id;
   const router = useRouter();
-  const { setHeaderTitle } = useLayout();
   const { hasPermission } = useAuth();
   const canUpdate = hasPermission("guardians:update");
 
-  useEffect(() => {
-    setHeaderTitle("Edit Data Wali Murid");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const { data: guardianData, isLoading } = useGuardianDetailQuery(guardianId);
   const updateGuardianMutation = useUpdateGuardianMutation();

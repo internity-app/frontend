@@ -3,7 +3,6 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { academicService, companyService, placementService } from "@/services";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import PageHeader from "@/components/ui/PageHeader";
@@ -28,7 +27,6 @@ import { useDeletePlacementMutation } from "@/hooks/mutations/usePlacementMutati
 
 export default function PlacementsPage() {
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
   // Pagination & Filter States using custom usePagination hook
@@ -57,10 +55,6 @@ export default function PlacementsPage() {
   const canUpdate = hasPermission("placements:update");
   const canDelete = hasPermission("placements:delete");
 
-  useEffect(() => {
-    setHeaderTitle("Penempatan & Plotting Siswa");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   useEffect(() => {
     setCurrentPage(1);

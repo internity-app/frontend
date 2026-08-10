@@ -15,7 +15,7 @@ import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuth } from "@/context/AuthContext";
 
-import { useLayout } from "@/context/LayoutContext";
+
 import { guardianService } from "@/services";
 import { ClassItem, Guardian, Major } from "@/types";
 import { GENDER_OPTIONS } from "@/constants";
@@ -24,14 +24,10 @@ import { useCreateStudentMutation } from "@/hooks/mutations/useStudentMutations"
 
 export default function CreateStudentPage() {
   const router = useRouter();
-  const { setHeaderTitle } = useLayout();
+
   const { hasPermission } = useAuth();
   const canCreate = hasPermission("students:create");
 
-  useEffect(() => {
-    setHeaderTitle("Tambah Siswa Baru");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const { data: majorsQueryResult } = useMajorsQuery({ per_page: 50 });
   const { data: classesQueryResult } = useClassesQuery({ per_page: 50 });

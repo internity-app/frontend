@@ -7,7 +7,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { classFormSchema, ClassFormInput } from "@/schemas";
 
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
@@ -30,7 +29,6 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
   const classId = Number(resolvedParams.id || 0);
 
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
   const [homeroomTeacherLabel, setHomeroomTeacherLabel] = useState("");
@@ -65,10 +63,6 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
     },
   });
 
-  useEffect(() => {
-    setHeaderTitle(`Kelola Kelas > Sunting Kelas #${classId}`);
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle, classId]);
 
   const [supervisors, setSupervisors] = useState<SchoolSupervisor[]>([]);
 

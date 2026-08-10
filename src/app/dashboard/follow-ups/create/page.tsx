@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { followUpSchema, FollowUpInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import { placementService } from "@/services";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
@@ -21,13 +21,10 @@ import { useCreateFollowUpMutation } from "@/hooks/mutations/useFollowUpMutation
 export default function CreateFollowUpPage() {
   const { hasPermission } = useAuth();
   const router = useRouter();
-  const { setHeaderTitle } = useLayout();
+
   const createFollowUpMutation = useCreateFollowUpMutation();
 
-  useEffect(() => {
-    setHeaderTitle("Catatan Pembinaan > Tambah");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
+
 
   const canCreate = hasPermission("follow-ups:create");
 

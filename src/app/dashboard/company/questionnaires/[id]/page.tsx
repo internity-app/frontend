@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { questionnaireService } from "@/services";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
@@ -16,16 +15,10 @@ import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function QuestionnaireDetailPage() {
   const { isLoading: authLoading, hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
   const params = useParams();
   const id = Number(params.id);
 
   const canRead = hasPermission("company-questionnaires:read");
-
-  useEffect(() => {
-    setHeaderTitle("Kuesioner Perusahaan > Detail Kuesioner");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const [questionnaire, setQuestionnaire] = useState<CompanyQuestionnaire | null>(null);
   const [isDetailLoading, setIsDetailLoading] = useState(true);

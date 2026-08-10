@@ -67,8 +67,8 @@ export default function PermissionGate({
   if (isLoading) {
     if (redirectTo) {
       return (
-        <div className="flex h-screen w-screen flex-col items-center justify-center bg-zinc-50 font-sans gap-2 text-zinc-500">
-          <Loader2 className="animate-spin text-zinc-950" size={24} />
+        <div className="flex h-screen w-screen flex-col items-center justify-center bg-bg font-sans gap-2 text-text-muted">
+          <Loader2 className="animate-spin text-navy" size={24} />
           <span className="text-xs">Memvalidasi akses...</span>
         </div>
       );

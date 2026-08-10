@@ -3,7 +3,6 @@
 import { useEffect, use } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -21,7 +20,6 @@ export default function EditPeriodPage({ params }: { params: Promise<{ id: strin
   const resolvedParams = use(params);
   const periodId = resolvedParams.id;
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const canUpdate = hasPermission("academic-years:update");
 
@@ -42,11 +40,6 @@ export default function EditPeriodPage({ params }: { params: Promise<{ id: strin
       is_active: false,
     },
   });
-
-  useEffect(() => {
-    setHeaderTitle("Edit Data Periode PKL");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const { data: yearsQueryResult, isLoading: isYearsLoading } = useAcademicYearsQuery({ per_page: 50 });
   const { data: resolvedPeriod, isLoading: isPeriodLoading } = useInternshipPeriodDetailQuery(periodId);

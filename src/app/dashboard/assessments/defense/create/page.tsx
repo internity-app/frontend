@@ -4,7 +4,6 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { Award, Loader2, AlertCircle } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import AsyncSelect from "@/components/ui/AsyncSelect";
@@ -20,15 +19,9 @@ import { useCreateDefenseAssessmentMutation } from "@/hooks/mutations/useDefense
 export default function CreateDefenseAssessmentPage() {
   const router = useRouter();
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
   const createDefenseAssessmentMutation = useCreateDefenseAssessmentMutation();
 
   const canCreate = hasPermission("sidang-assessments:create");
-
-  useEffect(() => {
-    setHeaderTitle("Tambah Penilaian Sidang");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const [placementId, setPlacementId] = useState<string>("");
   const [placementLabel, setPlacementLabel] = useState<string>("");

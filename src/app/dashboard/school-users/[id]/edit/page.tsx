@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, use } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { schoolUserFormSchema, SchoolUserFormInput } from "@/schemas";
@@ -39,12 +39,9 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
   const userId = resolvedParams.id;
   const router = useRouter();
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
+
   const canUpdate = hasPermission("school-users:update");
 
-  useEffect(() => {
-    setHeaderTitle("Edit Staf Sekolah");
-  }, [setHeaderTitle]);
 
   // TanStack Queries for Detail & Dropdowns
   const { data: userData, isLoading: isLoadingUser } = useSchoolUserDetailQuery(userId, canUpdate);

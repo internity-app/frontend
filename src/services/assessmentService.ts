@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { AssessmentTemplate, SchoolAssessment, CompanyAssessment, InternshipPlacement, PaginatedMeta, AssessmentRecap, AssessmentReport } from "@/types";
+import { AssessmentTemplate, SchoolAssessment, CompanyAssessment, InternshipPlacement, PaginatedMeta, AssessmentReport } from "@/types";
 
 export const assessmentService = {
   // Company Assessment Templates

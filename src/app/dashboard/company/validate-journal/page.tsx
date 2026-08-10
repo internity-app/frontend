@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { useDebounce } from "@/hooks/useDebounce";
 import Input from "@/components/ui/Input";
 import Badge from "@/components/ui/Badge";
@@ -22,7 +21,6 @@ import { useValidateDailyReportMutation } from "@/hooks/mutations/useValidateJou
 
 export default function ValidateJournalPage() {
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
 
   // Filters State using custom usePagination hook
   const [startDate, setStartDate] = useState<string>(new Date().toISOString().split("T")[0]);
@@ -39,10 +37,6 @@ export default function ValidateJournalPage() {
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState<boolean>(false);
 
   // Set Header Title
-  useEffect(() => {
-    setHeaderTitle("Validasi Jurnal Harian");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   // Permissions check
   const canRead = hasPermission("validate-daily-reports:read");

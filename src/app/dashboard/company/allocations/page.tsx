@@ -4,7 +4,7 @@ import { useEffect, useState, useMemo } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
@@ -19,7 +19,7 @@ import { useCompanyAllocationsQuery } from "@/hooks/queries/useCompanyQueries";
 
 export default function CompanyAllocationsPage() {
   const { hasPermission, hasRoleType, isLoading: authLoading } = useAuth();
-  const { setHeaderTitle } = useLayout();
+
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
@@ -38,11 +38,6 @@ export default function CompanyAllocationsPage() {
   const canRead = hasPermission("mentor-allocations:read");
   const canUpdate = hasPermission("mentor-allocations:update");
 
-  // Sync title
-  useEffect(() => {
-    setHeaderTitle("Alokasi Siswa");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   // Query params for allocations
   const allocationParams = useMemo(() => {

@@ -1,15 +1,15 @@
 import { api } from "@/lib/api";
 
 export const chatService = {
-  getRooms: async (params?: Record<string, any>) => {
+  getRooms: async (params?: Record<string, unknown>) => {
     return await api.get("/v1/chats/rooms", { params });
   },
 
-  getRoomMessages: async (roomId: number | string, params?: Record<string, any>) => {
+  getRoomMessages: async (roomId: number | string, params?: Record<string, unknown>) => {
     return await api.get(`/v1/chats/rooms/${roomId}/messages`, { params });
   },
 
-  getContacts: async (params?: Record<string, any>) => {
+  getContacts: async (params?: Record<string, unknown>) => {
     return await api.get("/v1/chats/contacts", { params });
   },
 

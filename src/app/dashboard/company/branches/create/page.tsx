@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyBranchSchema, CompanyBranchInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
@@ -20,7 +20,7 @@ import { useCreateCompanyBranchMutation } from "@/hooks/mutations/useCompanyMuta
 
 export default function CreateCompanyBranchPage() {
   const { user, hasRole, hasRoleType, hasPermission, isLoading: authLoading } = useAuth();
-  const { setHeaderTitle } = useLayout();
+
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
@@ -56,10 +56,6 @@ export default function CreateCompanyBranchPage() {
 
   const [holidayPolicy, setHolidayPolicy] = useState("AllHolidays");
 
-  useEffect(() => {
-    setHeaderTitle("Cabang Perusahaan > Tambah Cabang");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const onSubmit = async (data: CompanyBranchInput) => {
     if (!companyId) {

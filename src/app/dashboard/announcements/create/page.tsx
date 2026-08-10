@@ -6,7 +6,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { announcementSchema, AnnouncementInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Megaphone, Save, RefreshCw } from "lucide-react";
 import Button from "@/components/ui/Button";
@@ -23,7 +22,6 @@ import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
 
 export default function CreateAnnouncementPage() {
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
   const [attachmentFile, setAttachmentFile] = useState<File | null>(null);
@@ -55,11 +53,6 @@ export default function CreateAnnouncementPage() {
 
   const contentType = watch("type");
   const watchTargetType = watch("target_type");
-
-  useEffect(() => {
-    setHeaderTitle("Tambah Pengumuman Baru");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const onSubmit = async (data: AnnouncementInput) => {
     try {

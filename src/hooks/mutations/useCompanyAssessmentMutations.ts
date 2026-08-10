@@ -10,8 +10,8 @@ export function useCreateCompanyAssessmentMutation() {
       return await assessmentService.createCompanyAssessment(payload);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["assessments"] });
-      queryClient.invalidateQueries({ queryKey: ["grade-summary"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.companyAssessments() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.gradeSummary() });
       toast.success("Penilaian siswa berhasil disimpan.");
     },
   });

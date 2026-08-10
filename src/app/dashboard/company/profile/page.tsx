@@ -2,7 +2,6 @@
 
 import React, { useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyProfileSchema, CompanyProfileInput } from "@/schemas";
@@ -18,7 +17,6 @@ import { useUpdateCompanyMutation } from "@/hooks/mutations/useCompanyMutations"
 
 export default function CompanyProfilePage() {
   const { user, hasPermission, isLoading: authLoading } = useAuth();
-  const { setHeaderTitle } = useLayout();
 
   const companyId = user?.company_id || user?.profile?.company_id || user?.company_supervisor?.company_id;
 
@@ -47,11 +45,6 @@ export default function CompanyProfilePage() {
       website: "",
     },
   });
-
-  useEffect(() => {
-    setHeaderTitle("Profil Perusahaan");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   useEffect(() => {
     if (company) {

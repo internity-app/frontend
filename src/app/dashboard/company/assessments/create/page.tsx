@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { Award, Loader2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyAssessmentSchema, CompanyAssessmentInput } from "@/schemas";
@@ -23,14 +23,10 @@ import { useCreateCompanyAssessmentMutation } from "@/hooks/mutations/useCompany
 export default function CreateCompanyAssessmentPage() {
   const router = useRouter();
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
+
 
   const canCreate = hasPermission("industry-assessments:create");
 
-  useEffect(() => {
-    setHeaderTitle("Tambah Penilaian Industri");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const [placementLabel, setPlacementLabel] = useState<string>("");
   const [templateLabel, setTemplateLabel] = useState<string>("");

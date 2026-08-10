@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyAllocationSchema, CompanyAllocationInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
@@ -23,7 +23,7 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
   const placementId = resolvedParams.id ? Number(resolvedParams.id) : null;
 
   const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
-  const { setHeaderTitle } = useLayout();
+
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
@@ -39,10 +39,6 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
   const canUpdate = hasPermission("mentor-allocations:update");
   const updateAllocationMutation = useUpdateCompanyAllocationMutation();
 
-  useEffect(() => {
-    setHeaderTitle("Alokasi Siswa > Edit Alokasi");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const { data: placement, isLoading: placementLoading } = usePlacementDetailQuery(placementId, !authLoading && Boolean(companyId));
   const { data: branchesData, isLoading: branchesLoading } = useCompanyBranchesQuery({ company_id: companyId }, !authLoading && Boolean(companyId));

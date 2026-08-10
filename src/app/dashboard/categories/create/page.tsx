@@ -14,20 +14,13 @@ import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { useCreateCategoryMutation } from "@/hooks/mutations/useCategoryMutations";
 
 export default function CreateCategoryPage() {
   const router = useRouter();
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
 
   const canCreate = hasPermission("categories:create");
-
-  useEffect(() => {
-    setHeaderTitle("Tambah Master Kategori");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const createCategoryMutation = useCreateCategoryMutation();
 

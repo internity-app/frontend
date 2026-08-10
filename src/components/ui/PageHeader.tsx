@@ -6,7 +6,7 @@ import { LucideIcon } from "lucide-react";
 interface PageHeaderProps {
   title: string;
   subtitle?: string;
-  icon?: LucideIcon | React.ComponentType<any>;
+  icon?: LucideIcon | React.ComponentType<{ size?: number; className?: string }>;
   action?: React.ReactNode;
 }
 

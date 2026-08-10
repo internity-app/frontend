@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { userAccountSchema, UserAccountInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
@@ -43,7 +43,7 @@ const getRoleCategory = (role: Role): string => {
 export default function CreateUserPage() {
   const { hasPermission } = useAuth();
   const canCreate = hasPermission("users:create");
-  const { setHeaderTitle } = useLayout();
+
   const router = useRouter();
 
   const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([]);
@@ -51,10 +51,6 @@ export default function CreateUserPage() {
   const [companyBranchesList, setCompanyBranchesList] = useState<CompanyBranch[]>([]);
   const [guardianLabel, setGuardianLabel] = useState("");
 
-  useEffect(() => {
-    setHeaderTitle("Manajemen Users > Tambah User");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const {
     register,

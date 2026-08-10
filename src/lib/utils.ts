@@ -44,6 +44,17 @@ export function formatJoinedDate(dateString?: string | null): string {
 }
 
 /**
+ * Mendapatkan sapaan berdasarkan waktu lokal saat ini.
+ */
+export function getTimeGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 11) return "Pagi";
+  if (hour >= 11 && hour < 15) return "Siang";
+  if (hour >= 15 && hour < 18) return "Sore";
+  return "Malam";
+}
+
+/**
  * Helper terpusat untuk kategorisasi peran pengguna RBAC.
  */
 export function getRoleCategory(roleName: string): string {
@@ -68,7 +79,17 @@ export function getRoleCategory(roleName: string): string {
 export function getErrorMessage(err: unknown, fallbackMessage = "Terjadi kesalahan pada sistem."): string {
   if (!err) return fallbackMessage;
 
-  const anyErr = err as any;
+  const anyErr = err as {
+    name?: string;
+    code?: string;
+    message?: string;
+    response?: {
+      data?: {
+        errors?: Record<string, string[]>;
+        message?: string;
+      };
+    };
+  };
 
   if (anyErr.name === "CanceledError" || anyErr.code === "ERR_CANCELED") {
     return "";

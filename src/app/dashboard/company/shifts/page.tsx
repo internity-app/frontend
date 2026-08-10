@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import PageHeader from "@/components/ui/PageHeader";
@@ -26,7 +25,6 @@ import { useDeleteCompanyShiftMutation } from "@/hooks/mutations/useCompanyMutat
 
 export default function CompanyShiftsPage() {
   const { hasPermission, hasRoleType, isLoading: authLoading } = useAuth();
-  const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
@@ -55,10 +53,6 @@ export default function CompanyShiftsPage() {
   const canDelete = hasPermission("work-schedules:delete");
 
   // Sync title
-  useEffect(() => {
-    setHeaderTitle("Pengaturan Shift Kerja");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   // Reset to page 1 on search change
   useEffect(() => {

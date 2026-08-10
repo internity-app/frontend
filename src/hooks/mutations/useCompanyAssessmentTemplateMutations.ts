@@ -12,7 +12,7 @@ export function useCreateCompanyTemplateMutation() {
     },
     onSuccess: () => {
       toast.success("Template evaluasi industri berhasil dibuat");
-      queryClient.invalidateQueries({ queryKey: ["company-templates"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.companyTemplates() });
     },
   });
 }
@@ -27,7 +27,7 @@ export function useUpdateCompanyTemplateMutation() {
     },
     onSuccess: (_, variables) => {
       toast.success("Template evaluasi industri berhasil diperbarui");
-      queryClient.invalidateQueries({ queryKey: ["company-templates"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.companyTemplates() });
       queryClient.invalidateQueries({ queryKey: queryKeys.companyTemplateDetail(variables.id) });
     },
   });
@@ -43,7 +43,7 @@ export function useDeleteCompanyTemplateMutation() {
     },
     onSuccess: () => {
       toast.success("Template evaluasi industri berhasil dihapus");
-      queryClient.invalidateQueries({ queryKey: ["company-templates"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.companyTemplates() });
     },
   });
 }

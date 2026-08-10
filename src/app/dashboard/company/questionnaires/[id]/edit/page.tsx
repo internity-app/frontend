@@ -6,7 +6,6 @@ import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { questionnaireFormSchema, QuestionnaireFormInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { companyService } from "@/services";
 
 import Button from "@/components/ui/Button";
@@ -24,7 +23,6 @@ import { useUpdateCompanyQuestionnaireMutation } from "@/hooks/mutations/useComp
 
 export default function EditCompanyQuestionnairePage() {
   const { isLoading: authLoading, hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const params = useParams();
   const id = params?.id as string;
@@ -60,11 +58,6 @@ export default function EditCompanyQuestionnairePage() {
 
   const selectedCompanyId = watch("company_id");
   const watchQuestions = watch("questions") || [];
-
-  useEffect(() => {
-    setHeaderTitle("Kuesioner Perusahaan > Edit Kuesioner");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   useEffect(() => {
     if (questionnaireDetail) {

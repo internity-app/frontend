@@ -13,7 +13,6 @@ import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { useLayout } from "@/context/LayoutContext";
 import { useAuth } from "@/context/AuthContext";
 import { useCreateGuardianMutation } from "@/hooks/mutations/useGuardianMutations";
 
@@ -26,14 +25,9 @@ const RELATIONSHIP_OPTIONS = [
 
 export default function CreateGuardianPage() {
   const router = useRouter();
-  const { setHeaderTitle } = useLayout();
   const { hasPermission } = useAuth();
   const canCreate = hasPermission("guardians:create");
 
-  useEffect(() => {
-    setHeaderTitle("Tambah Wali Murid Baru");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const createGuardianMutation = useCreateGuardianMutation();
 

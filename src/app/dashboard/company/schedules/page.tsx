@@ -3,7 +3,6 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { useRouter, useSearchParams } from "next/navigation";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
@@ -44,7 +43,6 @@ const monthNames = [
 
 export default function CompanySchedulesPage() {
   const { hasPermission, hasRole, hasRoleType, user, isLoading: authLoading } = useAuth();
-  const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
@@ -78,10 +76,7 @@ export default function CompanySchedulesPage() {
   const canDelete = hasPermission("schedules-override:delete");
 
   // Sync header title
-  useEffect(() => {
-    setHeaderTitle("Kalender & Libur Cabang");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
+
 
   const alertModal = useAlertModal();
 

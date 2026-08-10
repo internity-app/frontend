@@ -4,7 +4,6 @@ import { useEffect, useState, useMemo } from "react";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useParams, useRouter } from "next/navigation";
-import { useLayout } from "@/context/LayoutContext";
 import { PermissionGroup, PermissionItem, RoleAdmin } from "@/types";
 import { useAuth } from "@/context/AuthContext";
 import Button from "@/components/ui/Button";
@@ -82,7 +81,6 @@ function groupPermissions(flatPermissions: PermissionItem[]): PermissionGroup[] 
 
 export default function RoleDetailPage() {
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
   const params = useParams();
   const router = useRouter();
 
@@ -101,13 +99,6 @@ export default function RoleDetailPage() {
 
   const role: RoleAdmin | null = roleData || null;
 
-  useEffect(() => {
-    if (roleData) {
-      setHeaderTitle(`Akses Kontrol (RBAC) > Kelola Peran: ${roleData.name}`);
-    } else {
-      setHeaderTitle("Akses Kontrol (RBAC) > Hak Akses");
-    }
-  }, [setHeaderTitle, roleData]);
 
   useEffect(() => {
     if (role) {

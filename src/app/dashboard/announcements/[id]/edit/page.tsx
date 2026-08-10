@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState, use } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -28,18 +27,12 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
   const announcementId = resolvedParams.id;
 
   const { hasPermission, isLoading: authLoading } = useAuth();
-  const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
   const [attachmentFile, setAttachmentFile] = useState<File | null>(null);
 
   const [selectedMajorIds, setSelectedMajorIds] = useState<number[]>([]);
   const [existingAttachmentPath, setExistingAttachmentPath] = useState<string | null>(null);
-
-  useEffect(() => {
-    setHeaderTitle("Edit Data Pengumuman");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const canUpdate = hasPermission("announcements:update");
   const { data: majorsQueryResult, isLoading: isMajorsLoading } = useMajorsQuery({ per_page: 50 }, canUpdate);

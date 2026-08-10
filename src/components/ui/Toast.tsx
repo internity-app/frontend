@@ -87,31 +87,31 @@ export default function Toast({
 
   const styles = {
     success: {
-      border: "border-emerald-200/80 shadow-emerald-500/5",
-      accent: "bg-emerald-500",
-      bgIcon: "bg-emerald-50 text-emerald-600 border-emerald-100",
-      progress: "bg-emerald-500",
+      border: "border-teal/30 shadow-teal/5",
+      accent: "bg-teal",
+      bgIcon: "bg-bg text-teal border-teal/20",
+      progress: "bg-teal",
       icon: <CheckCircle2 size={18} strokeWidth={2.2} />,
     },
     error: {
-      border: "border-red-200/80 shadow-red-500/5",
-      accent: "bg-red-500",
-      bgIcon: "bg-red-50 text-red-600 border-red-100",
-      progress: "bg-red-500",
+      border: "border-danger/30 shadow-danger/5",
+      accent: "bg-danger",
+      bgIcon: "bg-bg text-danger border-danger/20",
+      progress: "bg-danger",
       icon: <XCircle size={18} strokeWidth={2.2} />,
     },
     warning: {
-      border: "border-amber-200/80 shadow-amber-500/5",
-      accent: "bg-amber-500",
-      bgIcon: "bg-amber-50 text-amber-600 border-amber-100",
-      progress: "bg-amber-500",
+      border: "border-amber/30 shadow-amber/5",
+      accent: "bg-amber",
+      bgIcon: "bg-bg text-amber border-amber/20",
+      progress: "bg-amber",
       icon: <AlertTriangle size={18} strokeWidth={2.2} />,
     },
     info: {
-      border: "border-sky-200/80 shadow-sky-500/5",
-      accent: "bg-sky-500",
-      bgIcon: "bg-sky-50 text-sky-600 border-sky-100",
-      progress: "bg-sky-500",
+      border: "border-blue/30 shadow-blue/5",
+      accent: "bg-blue",
+      bgIcon: "bg-bg text-blue border-blue/20",
+      progress: "bg-blue",
       icon: <Info size={18} strokeWidth={2.2} />,
     },
   };
@@ -165,10 +165,10 @@ export default function Toast({
 
           {/* Text Content */}
           <div className="flex-1 min-w-0 pt-0.5">
-            <h4 className="text-xs sm:text-sm font-bold text-zinc-900 leading-tight">
+            <h4 className="text-xs sm:text-sm font-bold text-navy leading-tight">
               {title}
             </h4>
-            <p className="mt-0.5 text-xs text-zinc-600 leading-normal break-words">
+            <p className="mt-0.5 text-xs text-text-muted leading-normal break-words">
               {message}
             </p>
           </div>
@@ -180,7 +180,7 @@ export default function Toast({
               setAnimate(false);
               setTimeout(onClose, 200);
             }}
-            className="shrink-0 rounded-md p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 transition-colors"
+            className="shrink-0 rounded-md p-1 text-text-muted hover:bg-bg hover:text-text-muted transition-colors"
             title="Tutup"
           >
             <X size={14} />
@@ -188,7 +188,7 @@ export default function Toast({
         </div>
 
         {/* Progress Bar Indicator */}
-        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-zinc-100 overflow-hidden">
+        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-bg overflow-hidden">
           <div
             className={`h-full ${currentStyle.progress}`}
             style={{

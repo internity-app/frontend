@@ -12,7 +12,7 @@ export function useCreateSchoolTemplateMutation() {
     },
     onSuccess: () => {
       toast.success("Template penilaian sidang berhasil dibuat");
-      queryClient.invalidateQueries({ queryKey: ["school-templates"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.schoolTemplates() });
     },
   });
 }
@@ -27,7 +27,7 @@ export function useUpdateSchoolTemplateMutation() {
     },
     onSuccess: (_, variables) => {
       toast.success("Template penilaian sidang berhasil diperbarui");
-      queryClient.invalidateQueries({ queryKey: ["school-templates"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.schoolTemplates() });
       queryClient.invalidateQueries({ queryKey: queryKeys.schoolTemplateDetail(variables.id) });
     },
   });
@@ -43,7 +43,7 @@ export function useDeleteSchoolTemplateMutation() {
     },
     onSuccess: () => {
       toast.success("Template penilaian sidang berhasil dihapus");
-      queryClient.invalidateQueries({ queryKey: ["school-templates"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.schoolTemplates() });
     },
   });
 }

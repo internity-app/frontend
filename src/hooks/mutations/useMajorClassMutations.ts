@@ -3,7 +3,7 @@ import { academicService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
 import { Major, ClassModel, CreateMajorPayload, UpdateMajorPayload, CreateClassPayload, UpdateClassPayload, ApiErrorResponse } from "@/types";
-import { AxiosError, AxiosResponse } from "axios";
+import { AxiosError } from "axios";
 
 export function useCreateMajorMutation() {
   const queryClient = useQueryClient();

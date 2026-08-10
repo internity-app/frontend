@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyBranchSchema, CompanyBranchInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import Input from "@/components/ui/Input";
 import Textarea from "@/components/ui/Textarea";
 import Button from "@/components/ui/Button";
@@ -23,7 +23,7 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
   const resolvedParams = use(params);
   const branchId = resolvedParams.id;
   const { hasPermission, hasRole, hasRoleType, user, isLoading: authLoading } = useAuth();
-  const { setHeaderTitle } = useLayout();
+
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
@@ -61,10 +61,6 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
     },
   });
 
-  useEffect(() => {
-    setHeaderTitle("Cabang Perusahaan > Edit Cabang");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   useEffect(() => {
     if (branchDetail) {

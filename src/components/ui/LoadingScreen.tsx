@@ -35,8 +35,8 @@ export default function LoadingScreen() {
   useEffect(() => {
     if (visible && svgRef.current) {
       // Auto calculate stroke lengths for trim path drawing effect
-      const paths = svgRef.current.querySelectorAll(".draw-outline, .mask-stroke");
-      paths.forEach((path: any) => {
+      const paths = svgRef.current.querySelectorAll<SVGPathElement>(".draw-outline, .mask-stroke");
+      paths.forEach((path) => {
         const length = path.getTotalLength();
         path.style.setProperty("--len", String(length));
         path.style.strokeDasharray = String(length);

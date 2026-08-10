@@ -6,7 +6,7 @@ import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyAssessmentTemplateSchema, CompanyAssessmentTemplateInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 
 import Input from "@/components/ui/Input";
 import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
@@ -22,7 +22,7 @@ import { useUpdateCompanyTemplateMutation } from "@/hooks/mutations/useCompanyAs
 
 export default function EditCompanyAssessmentTemplatePage() {
   const { hasPermission, isLoading: authLoading } = useAuth();
-  const { setHeaderTitle } = useLayout();
+
   const router = useRouter();
   const params = useParams();
   const templateId = Number(params.id);
@@ -59,10 +59,6 @@ export default function EditCompanyAssessmentTemplatePage() {
   const selectedCompanyId = watch("company_id");
   const totalWeight = watchItems.reduce((acc: number, curr: { weight: number }) => acc + (Number(curr.weight) || 0), 0);
 
-  useEffect(() => {
-    setHeaderTitle("Template Penilaian Industri > Edit Template");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   useEffect(() => {
     if (templateDetail) {

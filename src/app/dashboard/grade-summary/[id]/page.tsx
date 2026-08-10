@@ -3,7 +3,7 @@
 import React, { useEffect } from "react";
 import { useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import PermissionGate from "@/components/auth/PermissionGate";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { FileText, RefreshCw } from "lucide-react";
@@ -16,13 +16,10 @@ export default function GradeSummaryDetailPage() {
   const id = params.id as string;
 
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
+
   const canRead = hasPermission("final-scores:read");
 
-  useEffect(() => {
-    setHeaderTitle("Detail Nilai Akhir");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
+
 
   const { data: report, isLoading: isLoadingReport } = useAssessmentReportQuery(id, canRead);
   const { data: placementResult, isLoading: isLoadingPlacement } = usePlacementDetailQuery(id, canRead);

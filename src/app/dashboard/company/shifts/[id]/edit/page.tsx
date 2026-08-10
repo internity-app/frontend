@@ -6,7 +6,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyShiftSchema, CompanyShiftInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
@@ -22,7 +21,6 @@ export default function EditShiftPage({ params }: { params: Promise<{ id: string
   const resolvedParams = use(params);
   const shiftId = resolvedParams.id;
   const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
-  const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
@@ -81,11 +79,6 @@ export default function EditShiftPage({ params }: { params: Promise<{ id: string
       is_active: true,
     },
   });
-
-  useEffect(() => {
-    setHeaderTitle("Shift Kerja > Edit Shift");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   useEffect(() => {
     if (shiftDetail) {

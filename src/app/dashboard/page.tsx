@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import { Users, ArrowRight, ShieldCheck, FileEdit, RefreshCw, TrendingUp, Award, BookOpen, CheckCircle2, UserCheck } from "lucide-react";
 import { systemService } from "@/services";
 import StatCard from "@/components/ui/StatCard";
@@ -11,15 +11,11 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@
 
 export default function DashboardPage() {
   const { user, isLoading: authLoading } = useAuth();
-  const { setHeaderTitle } = useLayout();
+
 
   const [dashboardData, setDashboardData] = useState<Record<string, unknown> | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    setHeaderTitle("Dashboard Ringkasan");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   useEffect(() => {
     if (authLoading) return;
@@ -51,7 +47,7 @@ export default function DashboardPage() {
     return (
       <div className="flex h-[60vh] flex-col items-center justify-center space-y-3">
         <RefreshCw size={32} className="text-primary animate-spin" />
-        <span className="text-sm font-semibold text-zinc-500">Memuat ringkasan dashboard...</span>
+        <span className="text-sm font-semibold text-text-muted">Memuat ringkasan dashboard...</span>
       </div>
     );
   }

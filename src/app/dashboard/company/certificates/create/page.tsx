@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyCertificateSchema, CompanyCertificateInput } from "@/schemas";
@@ -24,12 +24,8 @@ import { useCreateCompanyCertificateMutation } from "@/hooks/mutations/useCompan
 export default function CreateCompanyCertificatePage() {
   const router = useRouter();
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
 
-  useEffect(() => {
-    setHeaderTitle("Unggah Sertifikat Industri");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
+
 
   const canCreate = hasPermission("industry-certificates:create");
 

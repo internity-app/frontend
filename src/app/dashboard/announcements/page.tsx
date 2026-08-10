@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { useRouter } from "next/navigation";
 import { Megaphone, Plus, Info } from "lucide-react";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -21,7 +20,6 @@ import { useDeleteAnnouncementMutation } from "@/hooks/mutations/useAnnouncement
 
 export default function AnnouncementsPage() {
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
   // Search & Filters State using custom usePagination hook
@@ -37,11 +35,6 @@ export default function AnnouncementsPage() {
   const canCreate = hasPermission("announcements:create");
   const canUpdate = hasPermission("announcements:update");
   const canDelete = hasPermission("announcements:delete");
-
-  useEffect(() => {
-    setHeaderTitle("Pengumuman & Lowongan PKL");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   useEffect(() => {
     setPage(1);

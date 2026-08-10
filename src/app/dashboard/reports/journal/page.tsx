@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import { FileText, Download, Loader2 } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import { ClassModel } from "@/types";
@@ -26,7 +26,6 @@ import { JournalReport } from "@/types";
 
 export default function JournalReportPage() {
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
 
   // Filter States
   const [startDate, setStartDate] = useState("");
@@ -44,10 +43,6 @@ export default function JournalReportPage() {
   const canRead = hasPermission("rekap-daily-reports:read");
   const canExport = hasPermission("rekap-daily-reports:export");
 
-  useEffect(() => {
-    setHeaderTitle("Rekap Jurnal Harian Siswa PKL");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   useEffect(() => {
     setPage(1);

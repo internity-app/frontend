@@ -6,7 +6,7 @@ import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { feedbackFormSchema, FeedbackFormInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -21,13 +21,10 @@ import { useCreateFeedbackMutation } from "@/hooks/mutations/useFeedbackMutation
 export default function CreateSchoolFeedbackPage() {
   const { hasPermission } = useAuth();
   const router = useRouter();
-  const { setHeaderTitle } = useLayout();
+
   const createFeedbackMutation = useCreateFeedbackMutation();
 
-  useEffect(() => {
-    setHeaderTitle("Feedback > Tambah Feedback");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
+
 
   const canCreate = hasPermission("feedbacks:create");
 

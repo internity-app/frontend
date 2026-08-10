@@ -3,7 +3,7 @@ import { categoryService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
 import { CreateCategoryPayload, UpdateCategoryPayload, MapMajorCategoryPayload, MapCompanyCategoryPayload, ApiErrorResponse } from "@/types";
-import { AxiosError, AxiosResponse } from "axios";
+import { AxiosError } from "axios";
 
 export function useCreateCategoryMutation() {
   const queryClient = useQueryClient();

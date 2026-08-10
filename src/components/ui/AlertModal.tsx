@@ -71,19 +71,19 @@ export default function AlertModal({
 
   const iconConfig = {
     success: {
-      colorClass: "text-emerald-600 bg-emerald-50 border-emerald-100",
+      colorClass: "text-teal bg-bg border-teal",
       icon: <CheckCircle2 size={36} strokeWidth={1.5} />,
     },
     error: {
-      colorClass: "text-red-600 bg-red-50 border-red-100",
+      colorClass: "text-danger bg-bg border-danger",
       icon: <AlertCircle size={36} strokeWidth={1.5} />,
     },
     warning: {
-      colorClass: "text-amber-600 bg-amber-50 border-amber-100",
+      colorClass: "text-amber bg-bg border-amber",
       icon: <AlertTriangle size={36} strokeWidth={1.5} />,
     },
     info: {
-      colorClass: "text-zinc-700 bg-zinc-50 border-zinc-100",
+      colorClass: "text-text-muted bg-bg border-border",
       icon: <Info size={36} strokeWidth={1.5} />,
     },
   };
@@ -95,14 +95,14 @@ export default function AlertModal({
       {/* Backdrop overlay with smooth fade-in */}
       <div 
         onClick={onClose}
-        className={`absolute top-0 left-0 right-0 bottom-0 w-screen h-screen bg-zinc-950/40 backdrop-blur-sm transition-opacity duration-300 ${
+        className={`absolute top-0 left-0 right-0 bottom-0 w-screen h-screen bg-navy/40 backdrop-blur-sm transition-opacity duration-300 ${
           animate ? "opacity-100" : "opacity-0"
         }`}
       ></div>
 
       {/* SweetAlert-like Dialog Card with scale and slide-up transitions */}
       <div 
-        className={`relative z-10 w-full max-w-sm overflow-hidden rounded-lg border border-zinc-200 bg-white p-6 shadow-2xl transition-all duration-300 transform text-center ${
+        className={`relative z-10 w-full max-w-sm overflow-hidden rounded-lg border border-border bg-white p-6 shadow-2xl transition-all duration-300 transform text-center ${
           animate 
             ? "scale-100 opacity-100 translate-y-0" 
             : "scale-95 opacity-0 translate-y-4"
@@ -115,10 +115,10 @@ export default function AlertModal({
         </div>
 
         {/* Title & Message */}
-        <h3 className="mt-4 text-lg md:text-xl font-bold text-zinc-950 tracking-tight">
+        <h3 className="mt-4 text-lg md:text-xl font-bold text-navy tracking-tight">
           {title}
         </h3>
-        <p className="mt-2 text-xs md:text-sm text-zinc-500 leading-relaxed px-2">
+        <p className="mt-2 text-xs md:text-sm text-text-muted leading-relaxed px-2">
           {message}
         </p>
 

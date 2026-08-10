@@ -8,7 +8,6 @@ import { rbacRoleSchema, RbacRoleInput } from "@/schemas";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { PermissionGroup, PermissionItem } from "@/types";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -85,7 +84,6 @@ function groupPermissions(flatPermissions: PermissionItem[]): PermissionGroup[] 
 
 export default function CreateRolePage() {
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
   const router = useRouter();
 
 
@@ -113,9 +111,6 @@ export default function CreateRolePage() {
     },
   });
 
-  useEffect(() => {
-    setHeaderTitle("Akses Kontrol (RBAC) > Tambah Peran");
-  }, [setHeaderTitle]);
 
   const { data: rawPermissions = [], isLoading } = usePermissionsQuery();
   const createRoleMutation = useCreateRoleMutation();

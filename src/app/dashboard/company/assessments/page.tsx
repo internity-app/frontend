@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import Button from "@/components/ui/Button";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
@@ -22,12 +22,8 @@ import { CompanyAssessmentDetailModal } from "./_components/CompanyAssessmentDet
 
 export default function CompanyAssessmentsPage() {
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
 
-  useEffect(() => {
-    setHeaderTitle("Penilaian Siswa PKL");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
+
 
   const canRead = hasPermission("industry-assessments:read");
   const canCreate = hasPermission("industry-assessments:create");

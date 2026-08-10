@@ -3,7 +3,7 @@
 import React, { useEffect, useState, use } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
@@ -22,7 +22,7 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
   const resolvedParams = use(params);
   const companyId = resolvedParams.id;
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
+
   const router = useRouter();
 
   // Company Form Fields
@@ -42,10 +42,6 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
   const { data: companyDetail, isLoading: isDetailLoading } = useCompanyDetailQuery(companyId);
   const updateCompanyMutation = useUpdateCompanyMutation();
 
-  useEffect(() => {
-    setHeaderTitle("Kelola Perusahaan > Edit Perusahaan");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   // Fetch supervisors for this company
   useEffect(() => {

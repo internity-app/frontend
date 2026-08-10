@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Public_Sans, IBM_Plex_Mono } from "next/font/google";
 import { AuthProvider } from "@/context/AuthContext";
-import { LayoutProvider } from "@/context/LayoutContext";
 import QueryProvider from "@/providers/QueryProvider";
 import LoadingScreen from "@/components/ui/LoadingScreen";
 import GlobalToastManager from "@/components/ui/GlobalToastManager";
@@ -37,11 +36,9 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-bg font-sans">
         <QueryProvider>
           <AuthProvider>
-            <LayoutProvider>
               <LoadingScreen />
               <GlobalToastManager />
               {children}
-            </LayoutProvider>
           </AuthProvider>
         </QueryProvider>
       </body>

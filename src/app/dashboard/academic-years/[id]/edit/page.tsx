@@ -14,7 +14,6 @@ import Checkbox from "@/components/ui/Checkbox";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { useAcademicYearDetailQuery } from "@/hooks/queries/useAcademicQueries";
 import { useUpdateAcademicYearMutation } from "@/hooks/mutations/useAcademicMutations";
 
@@ -23,14 +22,7 @@ export default function EditAcademicYearPage({ params }: { params: Promise<{ id:
   const yearId = resolvedParams.id;
   const router = useRouter();
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
-
   const canUpdate = hasPermission("academic-years:update");
-
-  useEffect(() => {
-    setHeaderTitle("Ubah Tahun Ajaran");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const { data: academicYear, isLoading } = useAcademicYearDetailQuery(yearId);
   const updateAcademicYearMutation = useUpdateAcademicYearMutation();

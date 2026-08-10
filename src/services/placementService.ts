@@ -3,7 +3,7 @@ import { InternshipPlacement, PaginatedMeta } from "@/types";
 
 export const placementService = {
   // School Placements (school-side management)
-  getPlacements: async (params?: Record<string, any>) => {
+  getPlacements: async (params?: Record<string, unknown>) => {
     return await api.get<{ data: InternshipPlacement[]; meta?: PaginatedMeta }>("/v1/school/placements", { params });
   },
 
@@ -15,7 +15,7 @@ export const placementService = {
     return await api.post("/v1/school/placements", data);
   },
 
-  updatePlacement: async (id: number | string, data: Record<string, any>) => {
+  updatePlacement: async (id: number | string, data: Record<string, unknown>) => {
     return await api.put(`/v1/school/placements/${id}`, data);
   },
 
@@ -24,16 +24,16 @@ export const placementService = {
   },
 
   // Allocations & Mentor Assignment (company-side)
-  getAllocations: async (params?: Record<string, any>) => {
+  getAllocations: async (params?: Record<string, unknown>) => {
     return await api.get<{ data: InternshipPlacement[]; meta?: PaginatedMeta }>("/v1/company/allocations", { params });
   },
 
-  updateAllocation: async (id: number | string, data: Record<string, any>) => {
+  updateAllocation: async (id: number | string, data: Record<string, unknown>) => {
     return await api.put(`/v1/company/allocations/${id}`, data);
   },
 
   // Graduation / Status Review
-  getGraduations: async (params?: Record<string, any>) => {
+  getGraduations: async (params?: Record<string, unknown>) => {
     return await api.get<{ data: InternshipPlacement[]; meta?: PaginatedMeta }>("/v1/school/placements", { params });
   },
 
@@ -46,10 +46,10 @@ export const placementService = {
   },
 
   // Reports
-  exportPlacementsReport: async (params?: Record<string, any>) => {
+  exportPlacementsReport: async (params?: Record<string, unknown>) => {
     return await api.get("/v1/school/reports/placements/export", { params });
   },
-  getPlacementsReport: async (params?: Record<string, any>) => {
+  getPlacementsReport: async (params?: Record<string, unknown>) => {
     return await api.get("/v1/school/reports/placements/export", { params });
   },
 };

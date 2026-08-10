@@ -17,7 +17,6 @@ import Modal from "@/components/ui/Modal";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import { academicService, userService } from "@/services";
 import { toast } from "@/lib/toast";
 import { Role, User, SchoolSupervisor, AssignRolePayload } from "@/types";
@@ -33,14 +32,7 @@ export default function EditMajorPage({ params }: { params: Promise<{ id: string
 
   const router = useRouter();
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
-
   const canUpdate = hasPermission("classes:update");
-
-  useEffect(() => {
-    setHeaderTitle("Ubah Jurusan");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const { data: majorData, isLoading: isMajorLoading } = useMajorDetailQuery(majorId);
   const updateMajorMutation = useUpdateMajorMutation();

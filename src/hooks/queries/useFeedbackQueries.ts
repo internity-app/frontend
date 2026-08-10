@@ -26,7 +26,7 @@ export function useFeedbackDetailQuery(id: number | string | null, enabled = tru
 
 export function useFeedbackReportsQuery(params?: Record<string, unknown>, enabled = true) {
   return useQuery<Record<string, unknown>[]>({
-    queryKey: ["feedbackReports", params],
+    queryKey: queryKeys.feedbackReports(params),
     queryFn: async () => {
       const res = await feedbackService.getFeedbackReports(params);
       return res.data;
@@ -38,7 +38,7 @@ export function useFeedbackReportsQuery(params?: Record<string, unknown>, enable
 // Tambahan fallback query untuk mengisi form:
 export function useCompanyFeedbackDetailFallbackQuery(id: number | string | null, enabled = true) {
   return useQuery<Feedback | null>({
-    queryKey: ["companyFeedbackDetailFallback", id],
+    queryKey: queryKeys.companyFeedbackDetailFallback(id as (number | string)),
     queryFn: async () => {
       if (!id) return null;
       try {
@@ -55,7 +55,7 @@ export function useCompanyFeedbackDetailFallbackQuery(id: number | string | null
 
 export function useSchoolFeedbackResponseDetailFallbackQuery(id: number | string | null, enabled = true) {
   return useQuery<Feedback | null>({
-    queryKey: ["schoolFeedbackResponseDetailFallback", id],
+    queryKey: queryKeys.schoolFeedbackResponseDetailFallback(id as (number | string)),
     queryFn: async () => {
       if (!id) return null;
       try {

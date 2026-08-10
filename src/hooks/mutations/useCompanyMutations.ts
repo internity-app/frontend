@@ -16,7 +16,7 @@ export function useCreateCompanyMutation() {
     },
     onSuccess: () => {
       toast.success("Perusahaan mitra berhasil ditambahkan");
-      queryClient.invalidateQueries({ queryKey: ["companies"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.companies() });
     },
   });
 }
@@ -31,7 +31,7 @@ export function useUpdateCompanyMutation() {
     },
     onSuccess: (_, variables) => {
       toast.success("Data perusahaan mitra berhasil diperbarui");
-      queryClient.invalidateQueries({ queryKey: ["companies"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.companies() });
       queryClient.invalidateQueries({ queryKey: queryKeys.companyDetail(variables.id) });
     },
   });
@@ -47,7 +47,7 @@ export function useDeleteCompanyMutation() {
     },
     onSuccess: () => {
       toast.success("Data perusahaan mitra berhasil dihapus");
-      queryClient.invalidateQueries({ queryKey: ["companies"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.companies() });
     },
   });
 }
@@ -62,7 +62,7 @@ export function useCreateCompanyBranchMutation() {
     },
     onSuccess: () => {
       toast.success("Kantor cabang berhasil ditambahkan");
-      queryClient.invalidateQueries({ queryKey: ["company", "branches"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.branches() });
     },
   });
 }
@@ -77,7 +77,7 @@ export function useUpdateCompanyBranchMutation() {
     },
     onSuccess: (_, variables) => {
       toast.success("Data kantor cabang berhasil diperbarui");
-      queryClient.invalidateQueries({ queryKey: ["company", "branches"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.branches() });
       queryClient.invalidateQueries({ queryKey: queryKeys.branchDetail(variables.id) });
     },
   });
@@ -93,7 +93,7 @@ export function useDeleteCompanyBranchMutation() {
     },
     onSuccess: () => {
       toast.success("Kantor cabang berhasil dihapus");
-      queryClient.invalidateQueries({ queryKey: ["company", "branches"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.branches() });
     },
   });
 }
@@ -108,7 +108,7 @@ export function useCreateCompanyShiftMutation() {
     },
     onSuccess: () => {
       toast.success("Shift kerja berhasil ditambahkan");
-      queryClient.invalidateQueries({ queryKey: ["company", "shifts"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.shifts() });
     },
   });
 }
@@ -123,7 +123,7 @@ export function useUpdateCompanyShiftMutation() {
     },
     onSuccess: (_, variables) => {
       toast.success("Data shift kerja berhasil diperbarui");
-      queryClient.invalidateQueries({ queryKey: ["company", "shifts"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.shifts() });
       queryClient.invalidateQueries({ queryKey: queryKeys.shiftDetail(variables.id) });
     },
   });
@@ -139,7 +139,7 @@ export function useDeleteCompanyShiftMutation() {
     },
     onSuccess: () => {
       toast.success("Shift kerja berhasil dihapus");
-      queryClient.invalidateQueries({ queryKey: ["company", "shifts"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.shifts() });
     },
   });
 }
@@ -154,8 +154,8 @@ export function useCreateCompanyStaffMutation() {
     },
     onSuccess: () => {
       toast.success("Staf pembimbing berhasil ditambahkan");
-      queryClient.invalidateQueries({ queryKey: ["company", "staffs"] });
-      queryClient.invalidateQueries({ queryKey: ["supervisors"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.staffs() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.supervisors() });
     },
   });
 }
@@ -170,8 +170,8 @@ export function useUpdateCompanyStaffMutation() {
     },
     onSuccess: (_, variables) => {
       toast.success("Data staf pembimbing berhasil diperbarui");
-      queryClient.invalidateQueries({ queryKey: ["company", "staffs"] });
-      queryClient.invalidateQueries({ queryKey: ["supervisors"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.staffs() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.supervisors() });
       queryClient.invalidateQueries({ queryKey: queryKeys.staffDetail(variables.id) });
     },
   });
@@ -187,8 +187,8 @@ export function useDeleteCompanyStaffMutation() {
     },
     onSuccess: () => {
       toast.success("Staf pembimbing berhasil dihapus");
-      queryClient.invalidateQueries({ queryKey: ["company", "staffs"] });
-      queryClient.invalidateQueries({ queryKey: ["supervisors"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.staffs() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.supervisors() });
     },
   });
 }
@@ -203,7 +203,7 @@ export function useUpdateCompanyAllocationMutation() {
     },
     onSuccess: (_, variables) => {
       toast.success("Alokasi pembimbing lapangan berhasil diperbarui");
-      queryClient.invalidateQueries({ queryKey: ["company", "allocations"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.allocations() });
       queryClient.invalidateQueries({ queryKey: queryKeys.allocationDetail(variables.id) });
     },
   });
@@ -283,7 +283,7 @@ export function useCreateCompanyWithAdminMutation() {
     },
     onSuccess: () => {
       toast.success("Perusahaan mitra berhasil didaftarkan");
-      queryClient.invalidateQueries({ queryKey: ["companies"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.companies() });
     },
   });
 }
@@ -298,7 +298,7 @@ export function useCreateCompanyBranchOverrideMutation() {
     },
     onSuccess: () => {
       toast.success("Pengecualian kalender cabang berhasil ditambahkan.");
-      queryClient.invalidateQueries({ queryKey: ["company", "schedules"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.schedules() });
     },
   });
 }
@@ -313,7 +313,7 @@ export function useUpdateCompanyBranchOverrideMutation() {
     },
     onSuccess: (_, variables) => {
       toast.success("Pengecualian kalender cabang berhasil diperbarui.");
-      queryClient.invalidateQueries({ queryKey: ["company", "schedules"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.schedules() });
       queryClient.invalidateQueries({ queryKey: queryKeys.scheduleDetail(variables.id) });
     },
   });
@@ -329,7 +329,7 @@ export function useDeleteCompanyBranchOverrideMutation() {
     },
     onSuccess: () => {
       toast.success("Pengecualian kalender cabang berhasil dihapus.");
-      queryClient.invalidateQueries({ queryKey: ["company", "schedules"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.schedules() });
     },
   });
 }

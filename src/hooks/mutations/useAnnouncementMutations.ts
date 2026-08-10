@@ -13,7 +13,7 @@ export function useCreateAnnouncementMutation() {
     },
     onSuccess: () => {
       toast.success("Pengumuman berhasil diterbitkan");
-      queryClient.invalidateQueries({ queryKey: ["announcements"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.announcements() });
     },
   });
 }
@@ -28,7 +28,7 @@ export function useUpdateAnnouncementMutation() {
     },
     onSuccess: (_, variables) => {
       toast.success("Pengumuman berhasil diperbarui");
-      queryClient.invalidateQueries({ queryKey: ["announcements"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.announcements() });
       queryClient.invalidateQueries({ queryKey: queryKeys.announcementDetail(variables.id) });
     },
   });
@@ -44,7 +44,7 @@ export function useDeleteAnnouncementMutation() {
     },
     onSuccess: () => {
       toast.success("Pengumuman berhasil dihapus");
-      queryClient.invalidateQueries({ queryKey: ["announcements"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.announcements() });
     },
   });
 }

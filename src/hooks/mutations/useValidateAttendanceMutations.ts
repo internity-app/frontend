@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { attendanceService } from "@/services";
+import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
 
 export function useVerifyAttendanceMutation() {
@@ -10,8 +11,8 @@ export function useVerifyAttendanceMutation() {
       return await attendanceService.verifyAttendance(id, data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["validate"] });
-      queryClient.invalidateQueries({ queryKey: ["attendances"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.validate() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.attendances() });
       toast.success("Status verifikasi presensi berhasil disimpan.");
     },
   });
@@ -25,8 +26,8 @@ export function useForceCheckoutMutation() {
       return await attendanceService.forceCheckout(id, data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["validate"] });
-      queryClient.invalidateQueries({ queryKey: ["attendances"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.validate() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.attendances() });
       toast.success("Presensi siswa berhasil dicheckout paksa.");
     },
   });

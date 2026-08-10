@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import { useAlertModal } from "@/hooks/useAlertModal";
 
 import Button from "@/components/ui/Button";
@@ -36,14 +36,11 @@ const categoryLabels: Record<string, string> = {
 export default function FollowUpsPage() {
   const { hasPermission } = useAuth();
   const router = useRouter();
-  const { setHeaderTitle } = useLayout();
+
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [followUpToDelete, setFollowUpToDelete] = useState<number | string | null>(null);
 
-  useEffect(() => {
-    setHeaderTitle("Catatan Pembinaan (Tindak Lanjut)");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
+
 
   const canRead = hasPermission("follow-ups:read");
   const canCreate = hasPermission("follow-ups:create");

@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { AcademicYear, InternshipPeriod, Major, ClassModel, PaginatedMeta, QueryParams, Student, UpdateStudentPayload, User, SchoolSupervisor } from "@/types";
+import { AcademicYear, InternshipPeriod, Major, ClassModel, PaginatedMeta, QueryParams, Student, UpdateStudentPayload, SchoolSupervisor } from "@/types";
 
 export const academicService = {
   // Academic Years

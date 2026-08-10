@@ -3,15 +3,15 @@ import React from "react";
 interface StatCardProps {
   title: string;
   value: string | number;
-  icon: React.ComponentType<any>;
+  icon: React.ComponentType<{ size?: number; className?: string }>;
   scopeNote?: string;
 }
 
 export default function StatCard({ title, value, icon: Icon, scopeNote }: StatCardProps) {
   return (
-    <div className="rounded-lg border border-border bg-white p-5 shadow-sm transition duration-200 hover:shadow-md">
+    <div className="rounded-lg border border-border bg-white p-5 shadow-sm transition-all duration-300 hover:shadow-md hover:-translate-y-0.5 group">
       <div className="flex items-center gap-4">
-        <div className="rounded bg-primary/10 p-3 text-primary">
+        <div className="rounded bg-teal/10 p-3 text-teal transition-transform duration-300 group-hover:scale-110">
           <Icon size={22} />
         </div>
         <div className="space-y-1">

@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import PageHeader from "@/components/ui/PageHeader";
@@ -23,7 +23,7 @@ import { useDeleteCompanyBranchMutation } from "@/hooks/mutations/useCompanyMuta
 
 export default function CompanyBranchesPage() {
   const { hasPermission, hasRoleType, isLoading: authLoading } = useAuth();
-  const { setHeaderTitle } = useLayout();
+
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
@@ -48,11 +48,6 @@ export default function CompanyBranchesPage() {
   const canUpdate = hasPermission("company-branches:update");
   const canDelete = hasPermission("company-branches:delete");
 
-  // Sync title
-  useEffect(() => {
-    setHeaderTitle("Daftar Cabang & Geofence");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   // Reset to page 1 on search change
   useEffect(() => {

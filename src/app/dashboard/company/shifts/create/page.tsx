@@ -6,7 +6,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyShiftSchema, CompanyShiftInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
@@ -20,7 +19,6 @@ import { useCreateCompanyShiftMutation } from "@/hooks/mutations/useCompanyMutat
 
 export default function CreateShiftPage() {
   const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
-  const { setHeaderTitle } = useLayout();
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
@@ -77,11 +75,6 @@ export default function CreateShiftPage() {
       is_active: true,
     },
   });
-
-  useEffect(() => {
-    setHeaderTitle("Shift Kerja > Tambah Shift");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   useEffect(() => {
     if (branches.length > 0 && !watch("branch_id")) {

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import Select from "@/components/ui/Select";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
@@ -24,13 +24,10 @@ import { useRouter } from "next/navigation";
 
 export default function KelulusanPage() {
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
+
   const router = useRouter();
 
-  useEffect(() => {
-    setHeaderTitle("Kelulusan & Pengarsipan PKL");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
+
 
   const canRead = hasPermission("alumni-archive:read");
   const canUpdate = hasPermission("alumni-archive:update");

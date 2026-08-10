@@ -13,7 +13,7 @@ export function useCreateFeedbackMutation() {
     },
     onSuccess: () => {
       toast.success("Kuesioner feedback sekolah berhasil dibuat");
-      queryClient.invalidateQueries({ queryKey: ["feedbacks"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.feedbacks() });
     },
   });
 }
@@ -28,7 +28,7 @@ export function useUpdateFeedbackMutation() {
     },
     onSuccess: (_, variables) => {
       toast.success("Kuesioner feedback sekolah berhasil diperbarui");
-      queryClient.invalidateQueries({ queryKey: ["feedbacks"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.feedbacks() });
       queryClient.invalidateQueries({ queryKey: queryKeys.feedbackDetail(variables.id) });
     },
   });
@@ -44,7 +44,7 @@ export function useDeleteFeedbackMutation() {
     },
     onSuccess: () => {
       toast.success("Kuesioner feedback sekolah berhasil dihapus");
-      queryClient.invalidateQueries({ queryKey: ["feedbacks"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.feedbacks() });
     },
   });
 }
@@ -59,7 +59,7 @@ export function useCreateCompanyFeedbackResponseMutation() {
     },
     onSuccess: () => {
       toast.success("Feedback industri berhasil dikirim.");
-      queryClient.invalidateQueries({ queryKey: ["companyFeedbackResponses"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.companyFeedbackResponses() });
     },
   });
 }
@@ -74,7 +74,7 @@ export function useCreateSchoolFeedbackResponseMutation() {
     },
     onSuccess: () => {
       toast.success("Feedback berhasil dikirim.");
-      queryClient.invalidateQueries({ queryKey: ["schoolFeedbackResponses"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.schoolFeedbackResponses() });
     },
   });
 }

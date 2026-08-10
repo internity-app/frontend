@@ -180,7 +180,7 @@ api.interceptors.response.use(
 
     // Normalize Error Envelope so component catch blocks easily extract error message
     if (error.response?.data && typeof error.response.data === "object") {
-      const errData = error.response.data as any;
+      const errData = error.response.data as { status?: string; message?: string; errorMessage?: string };
       if (errData.status === "error" && errData.message && !errData.errorMessage) {
         errData.errorMessage = errData.message;
       }

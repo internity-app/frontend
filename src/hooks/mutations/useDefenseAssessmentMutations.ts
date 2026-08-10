@@ -12,7 +12,7 @@ export function useCreateDefenseAssessmentMutation() {
     },
     onSuccess: () => {
       toast.success("Penilaian sidang berhasil disimpan");
-      queryClient.invalidateQueries({ queryKey: ["assessments", "defense"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.defenseAssessments() });
     },
   });
 }
@@ -27,7 +27,7 @@ export function useUpdateDefenseAssessmentMutation() {
     },
     onSuccess: () => {
       toast.success("Penilaian sidang berhasil diperbarui");
-      queryClient.invalidateQueries({ queryKey: ["assessments", "defense"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.defenseAssessments() });
     },
   });
 }

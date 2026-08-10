@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { fillFeedbackFormSchema, FillFeedbackFormInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import { placementService } from "@/services";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Button from "@/components/ui/Button";
@@ -26,12 +26,9 @@ export default function FillSupervisorFeedbackDetailPage() {
   const params = useParams();
   const feedbackId = Number(params.id);
   const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
-  const { setHeaderTitle } = useLayout();
 
-  useEffect(() => {
-    setHeaderTitle("Isi Feedback Pembimbing");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
+
+
 
   const canAccess = hasRole("Pembimbing Sekolah") || hasPermission("feedbacks:read");
 

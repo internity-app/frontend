@@ -84,8 +84,8 @@ export async function resolveScopeFromUser(user: User | null | undefined): Promi
       const supervisorsData = supervisorsRes.data;
       const majorsData = majorsRes.data;
       
-      const supervisors = (Array.isArray(supervisorsData) ? supervisorsData : (supervisorsData as any)?.data || []) as SchoolSupervisor[];
-      const majorsList = (Array.isArray(majorsData) ? majorsData : (majorsData as any)?.data || []) as Major[];
+      const supervisors = (Array.isArray(supervisorsData) ? supervisorsData : (supervisorsData as { data?: unknown })?.data || []) as SchoolSupervisor[];
+      const majorsList = (Array.isArray(majorsData) ? majorsData : (majorsData as { data?: unknown })?.data || []) as Major[];
 
       const mySup = supervisors.find(
         (s) => Number(s.user_id) === Number(user.id) || Number((s.user as User)?.id) === Number(user.id)
@@ -99,14 +99,14 @@ export async function resolveScopeFromUser(user: User | null | undefined): Promi
           scope.majorId = Number(majors[0].id);
         } else if (mySup.homeroom_class?.major_id) {
           scope.majorId = Number(mySup.homeroom_class.major_id);
-        } else if ((mySup as any).homeroomClass?.major_id) {
-          scope.majorId = Number((mySup as any).homeroomClass.major_id);
+        } else if ((mySup as unknown as { homeroomClass?: { major_id?: number | string; id?: number | string } }).homeroomClass?.major_id) {
+          scope.majorId = Number((mySup as unknown as { homeroomClass?: { major_id?: number | string; id?: number | string } }).homeroomClass!.major_id);
         }
 
         if (mySup.homeroom_class?.id) {
           scope.classId = Number(mySup.homeroom_class.id);
-        } else if ((mySup as any).homeroomClass?.id) {
-          scope.classId = Number((mySup as any).homeroomClass.id);
+        } else if ((mySup as unknown as { homeroomClass?: { major_id?: number | string; id?: number | string } }).homeroomClass?.id) {
+          scope.classId = Number((mySup as unknown as { homeroomClass?: { major_id?: number | string; id?: number | string } }).homeroomClass!.id);
         }
       }
 

@@ -14,7 +14,7 @@ import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import { usePagination, useDebounce, useAlertModal, useModalState } from "@/hooks";
 import { Student, QueryParams, Major, ClassModel } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
@@ -28,11 +28,8 @@ import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQu
 
 export default function StudentManagementPage() {
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
 
-  useEffect(() => {
-    setHeaderTitle("Manajemen Siswa PKL");
-  }, [setHeaderTitle]);
+
 
   // Filters
   const [searchQuery, setSearchQuery] = useState("");

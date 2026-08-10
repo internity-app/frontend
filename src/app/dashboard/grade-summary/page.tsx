@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 
@@ -24,12 +24,9 @@ import Select from "@/components/ui/Select";
 
 export default function RekapNilaiPage() {
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
 
-  useEffect(() => {
-    setHeaderTitle("Rekap Nilai Akhir");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
+
+
 
   const canRead = hasPermission("final-scores:read");
   const canExport = hasPermission("final-scores:export");

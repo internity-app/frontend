@@ -14,7 +14,7 @@ import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuth } from "@/context/AuthContext";
-import { useLayout } from "@/context/LayoutContext";
+
 import { useCategoryDetailQuery } from "@/hooks/queries/useCategoryQueries";
 import { useUpdateCategoryMutation } from "@/hooks/mutations/useCategoryMutations";
 
@@ -23,14 +23,10 @@ export default function EditCategoryPage() {
   const params = useParams();
   const categoryId = Number(params.id);
   const { hasPermission } = useAuth();
-  const { setHeaderTitle } = useLayout();
+
 
   const canUpdate = hasPermission("categories:update");
 
-  useEffect(() => {
-    setHeaderTitle("Ubah Master Kategori");
-    return () => setHeaderTitle("");
-  }, [setHeaderTitle]);
 
   const { data: categoryData, isLoading } = useCategoryDetailQuery(categoryId);
   const updateCategoryMutation = useUpdateCategoryMutation();

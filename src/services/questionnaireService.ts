@@ -1,7 +1,7 @@
 import { api } from "@/lib/api";
 
 export const questionnaireService = {
-  getQuestionnaires: async (params?: Record<string, any>) => {
+  getQuestionnaires: async (params?: Record<string, unknown>) => {
     return await api.get("/v1/company/questionnaires", { params });
   },
 
@@ -9,11 +9,11 @@ export const questionnaireService = {
     return await api.get(`/v1/company/questionnaires/${id}`);
   },
 
-  createQuestionnaire: async (data: Record<string, any>) => {
+  createQuestionnaire: async (data: Record<string, unknown>) => {
     return await api.post("/v1/company/questionnaires", data);
   },
 
-  updateQuestionnaire: async (id: number | string, data: Record<string, any>) => {
+  updateQuestionnaire: async (id: number | string, data: Record<string, unknown>) => {
     return await api.put(`/v1/company/questionnaires/${id}`, data);
   },
 

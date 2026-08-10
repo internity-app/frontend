@@ -1,489 +1,175 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo } from "react";
-import { useRouter } from "next/navigation";
-import { Send } from "lucide-react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthContext";
-import { chatService } from "@/services";
-import { toast } from "@/lib/toast";
+import { chatService } from "@/services/chatService";
+import { queryKeys } from "@/constants/queryKeys";
 import { getEcho } from "@/lib/echo";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { getAccessToken } from "@/lib/authToken";
-import { getStorageUrl } from "@/lib/utils";
-import { APP_CONFIG } from "@/config/appConfig";
-import { ChatRoom, ChatMessage, User, Placement, PaginatedMeta, Role } from "@/types";
-import NewChatModal from "./_components/NewChatModal";
+import { ChatRoom, ChatMessage } from "@/types";
+import AlertModal from "@/components/ui/AlertModal";
+import { useAlertModal } from "@/hooks/useAlertModal";
+
 import ChatSidebar from "./_components/ChatSidebar";
-import ChatWindow from "./_components/ChatWindow";
+import ChatArea from "./_components/ChatArea";
+import CreateChatModal from "./_components/CreateChatModal";
 
 export default function ChatsPage() {
-  const router = useRouter();
   const { user: currentUser, hasRole, hasPermission, isLoading: authLoading } = useAuth();
-
+  const queryClient = useQueryClient();
+  
   const isAllowed = useMemo(() => {
     if (!currentUser) return false;
     return hasPermission("chat-messenger:read");
   }, [currentUser, hasPermission]);
 
   const isReadOnly = useMemo(() => {
-    // Super Admin is strictly for monitoring existing chats (Read-Only mode)
     if (hasRole("Super Admin")) return true;
-
-    const canCreate = hasPermission("chat-messenger:create");
-    return !canCreate;
+    return !hasPermission("chat-messenger:create");
   }, [hasRole, hasPermission]);
 
-  // State variables
+  const { alertConfig, showAlert, closeAlert } = useAlertModal();
+
   const [activeRoomId, setActiveRoomId] = useState<number | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [messageText, setMessageText] = useState("");
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [isNewChatModalOpen, setIsNewChatModalOpen] = useState(false);
-  const [contactSearchQuery, setContactSearchQuery] = useState("");
   const [isWsActive, setIsWsActive] = useState(false);
-  const [isTyping, setIsTyping] = useState(false);
-  const [typingUsers, setTypingUsers] = useState<Set<number>>(new Set());
-
-  const [isCreating, setIsCreating] = useState(false);
-  const [isSendingMessage, setIsSendingMessage] = useState(false);
-  const isCreatingRef = useRef(false);
-  const isSendingMessageRef = useRef(false);
-  
-  // Scroll reference for chat feed
+  const [isNewChatModalOpen, setIsNewChatModalOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // ==========================================
-  //  MANUAL FETCHING STATE
-  // ==========================================
-  const [roomsData, setRoomsData] = useState<{ data: ChatRoom[]; meta: PaginatedMeta | Record<string, unknown> }>({ data: [], meta: {} });
-  const [isLoadingRooms, setIsLoadingRooms] = useState(true);
-
-  const [messagesData, setMessagesData] = useState<{ data: ChatMessage[]; meta: PaginatedMeta | Record<string, unknown> }>({ data: [], meta: {} });
-  const [isLoadingMessages, setIsLoadingMessages] = useState(false);
-
-  const [allUsers, setAllUsers] = useState<User[]>([]);
-  const [isLoadingUsers, setIsLoadingUsers] = useState(false);
-
-  const [placementsData, setPlacementsData] = useState<{ data: Placement[] }>({ data: [] });
-
-  // 1. Fetch Chat Rooms
-  const fetchRooms = async () => {
-    if (authLoading || !currentUser) return;
-    try {
-      const res = await chatService.getRooms({ params: { page: 1, per_page: 10 } });
+  // Queries
+  const { data: rooms = [], isLoading: isLoadingRooms } = useQuery<ChatRoom[]>({
+    queryKey: queryKeys.chats({ per_page: 50 }),
+    queryFn: async () => {
+      const res = await chatService.getRooms({ params: { page: 1, per_page: 50 } });
       const raw = res.data;
-      let data: ChatRoom[] = [];
-      let meta = { current_page: 1, last_page: 1, total: 0, per_page: 10 };
+      if (Array.isArray(raw)) return raw;
+      if (raw && Array.isArray(raw.data)) return raw.data;
+      return [];
+    },
+    enabled: !authLoading && !!currentUser,
+    refetchInterval: 10000, // Selalu polling tiap 10 detik untuk mendeteksi chat baru
+  });
 
-      if (Array.isArray(raw)) {
-        data = raw;
-      } else if (raw && Array.isArray(raw.data)) {
-        data = raw.data;
-        meta = {
-          current_page: raw.current_page || 1,
-          last_page: raw.last_page || 1,
-          total: raw.total || data.length,
-          per_page: raw.per_page || 10,
-        };
-      }
-      setRoomsData({ data, meta });
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setIsLoadingRooms(false);
-    }
-  };
-
-  // 2. Fetch Messages for active room
-  const fetchMessages = async (roomId: number) => {
-    if (!roomId) return;
-    try {
-      const res = await chatService.getRoomMessages(roomId, { params: { page: 1, per_page: 10 } });
+  const { data: messages = [], isLoading: isLoadingMessages } = useQuery<ChatMessage[]>({
+    queryKey: queryKeys.chatMessages(activeRoomId || 0, { per_page: 100 }),
+    queryFn: async () => {
+      if (!activeRoomId) return [];
+      const res = await chatService.getRoomMessages(activeRoomId, { params: { page: 1, per_page: 100 } });
       const raw = res.data;
-      let data: ChatMessage[] = [];
-      let meta = { current_page: 1, last_page: 1, total: 0, per_page: 10 };
+      if (Array.isArray(raw)) return raw;
+      if (raw && Array.isArray(raw.data)) return raw.data;
+      return [];
+    },
+    enabled: !!activeRoomId,
+    refetchInterval: isWsActive ? false : 5000,
+  });
 
-      if (Array.isArray(raw)) {
-        data = raw;
-      } else if (raw && Array.isArray(raw.data)) {
-        data = raw.data;
-        meta = {
-          current_page: raw.current_page || 1,
-          last_page: raw.last_page || 1,
-          total: raw.total || data.length,
-          per_page: raw.per_page || 10,
-        };
-      }
-      setMessagesData({ data, meta });
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setIsLoadingMessages(false);
-    }
-  };
-
-  // Initial fetch and polling for rooms
-  useEffect(() => {
-    fetchRooms();
-    const interval = setInterval(() => {
-      fetchRooms();
-    }, isWsActive ? 30000 : 5000);
-    return () => clearInterval(interval);
-  }, [authLoading, currentUser, isWsActive]);
-
-  // Initial fetch and polling for active room messages
-  useEffect(() => {
-    if (!activeRoomId) return;
-    setIsLoadingMessages(true);
-    fetchMessages(activeRoomId);
-
-    if (!isWsActive) {
-      const interval = setInterval(() => {
-        fetchMessages(activeRoomId);
-      }, 5000);
-      return () => clearInterval(interval);
-    }
-  }, [activeRoomId, isWsActive]);
-
-  // Fetch contacts from backend when new chat modal opens or search query changes
-  // BE requires `search` param (min:2 chars), so only call when query meets that requirement
-  useEffect(() => {
-    if (!isNewChatModalOpen) {
-      setAllUsers([]);
-      setIsLoadingUsers(false);
-      return;
-    }
-    
-    if (contactSearchQuery.trim().length < 2) {
-      setAllUsers([]);
-      setIsLoadingUsers(false);
-      return;
-    }
-
-    let isMounted = true;
-
-    const fetchContacts = async () => {
-      try {
-        setIsLoadingUsers(true);
-        const res = await chatService.getContacts({ params: { search: contactSearchQuery.trim() } });
-        if (!isMounted) return;
-        setAllUsers(res.data?.data || res.data || []);
-      } catch (err: unknown) {
-        console.error(err);
-        const axiosErr = err as { response?: { status?: number } };
-        if (axiosErr?.response?.status === 422) {
-          toast.info("Ketik minimal 3 karakter untuk mencari kontak.");
-        }
-      } finally {
-        if (isMounted) setIsLoadingUsers(false);
-      }
-    };
-
-    const debounceTimer = setTimeout(fetchContacts, 300);
-    return () => { isMounted = false; clearTimeout(debounceTimer); };
-  }, [isNewChatModalOpen, contactSearchQuery]);
-
-  // Initialize Laravel Echo WebSocket listener
+  // WebSocket Setup
   useEffect(() => {
     const token = getAccessToken();
     const echo = getEcho(token);
-    if (echo) {
-      setIsWsActive(true);
-    } else {
-      setIsWsActive(false);
-    }
+    setIsWsActive(!!echo);
   }, []);
 
-  // Listen to active room events
   useEffect(() => {
     const token = getAccessToken();
     const echo = getEcho(token);
-    if (!echo || !activeRoomId) return;
+    if (!echo || rooms.length === 0) return;
 
-    // Subscribing to the private channel defined in Laravel
-    const channel = echo.private(`chat.room.${activeRoomId}`)
-      .listen(".App.Events.MessageSent", () => {
-        fetchMessages(activeRoomId);
-        fetchRooms();
-      })
-      .listen("MessageSent", () => {
-        fetchMessages(activeRoomId);
-        fetchRooms();
+    const subscriptions = rooms.map((room) => {
+      const channelName = `chat.room.${room.id}`;
+      const channel = echo.private(channelName);
+      
+      channel.listen(".App.Events.MessageSent", () => {
+        // Invalidate message list if this room is the active one (handled gracefully by React Query if active)
+        queryClient.invalidateQueries({ queryKey: queryKeys.chatMessages(room.id) });
+        // Always invalidate the room list so sidebar updates latest message and order
+        queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
       });
+
+      return { name: channelName, channel };
+    });
 
     return () => {
-      echo.leave(`chat.room.${activeRoomId}`);
+      subscriptions.forEach(({ name }) => {
+        if (echo) echo.leave(name);
+      });
     };
-  }, [activeRoomId]);
+  }, [rooms, queryClient]);
 
-  // Auto scroll to bottom when messages update
+  // Auto scroll
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messagesData?.data, activeRoomId]);
+  }, [messages, activeRoomId]);
 
-  // Recipient helper
-  const getRecipientInfo = (room: ChatRoom) => {
-    if (room.type === "private") {
-      const recipient = room.members.find((m) => m.id !== currentUser?.id);
-      return recipient || { id: 0, full_name: room.creator_name || "User", role_type: "User" };
-    }
-    return { id: 0, full_name: "Grup Chat", role_type: "Group" };
-  };
-
-  // Filtered rooms list
-  const filteredRooms = useMemo(() => {
-    if (!roomsData?.data) return [];
-    return roomsData.data.filter((room: ChatRoom) => {
-      const recipient = getRecipientInfo(room);
-      return recipient.full_name.toLowerCase().includes(searchQuery.toLowerCase());
-    });
-  }, [roomsData?.data, searchQuery, currentUser]);
-
-  // Filtered contacts list (scoped by placement relationship & 3 allowed role types)
-  const filteredContacts = useMemo(() => {
-    if (!allUsers) return [];
-    const allowedRoleKeywords = ["siswa", "pembimbing", "guru", "sekolah", "perusahaan", "dudi", "wali", "admin", "super admin"];
-
-    return allUsers.filter((u: User) => {
-      if (u.id === currentUser?.id) return false;
-      if (contactSearchQuery && !u.full_name.toLowerCase().includes(contactSearchQuery.toLowerCase())) {
-        return false;
-      }
-
-      // Check if contact user belongs to one of the 3 placement-bound role types
-      const userRoles = u.roles ? u.roles.map((r: Role | string) => (typeof r === "string" ? r.toLowerCase() : r.name?.toLowerCase() ?? "")) : [];
-      const hasAllowedRole = userRoles.some((roleName) =>
-        allowedRoleKeywords.some((kw) => roleName.includes(kw))
-      );
-
-      return hasAllowedRole;
-    });
-  }, [allUsers, contactSearchQuery, currentUser]);
-
-  // Active room object
   const activeRoom = useMemo(() => {
-    if (!roomsData?.data || !activeRoomId) return null;
-    return roomsData.data.find((r) => r.id === activeRoomId) || null;
-  }, [roomsData?.data, activeRoomId]);
+    return rooms.find((r) => r.id === activeRoomId) || null;
+  }, [rooms, activeRoomId]);
 
-  const activeRoomRecipient = useMemo(() => {
-    if (!activeRoom) return null;
-    return getRecipientInfo(activeRoom);
-  }, [activeRoom]);
-
-  // Sort messages chronologically (oldest first for display feed)
   const chronologicalMessages = useMemo(() => {
-    if (!messagesData?.data) return [];
-    // Laravel usually returns latest first, so reverse it
-    return [...messagesData.data].reverse();
-  }, [messagesData?.data]);
+    return [...messages].reverse();
+  }, [messages]);
 
-  // Format date helper
-  const formatMessageTime = (dateStr: string) => {
-    try {
-      const date = new Date(dateStr);
-      return date.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-    } catch {
-      return "";
+  const handleRoomSelect = (id: number | null) => {
+    setActiveRoomId(id);
+    if (id !== null && window.innerWidth < 768) {
+      setSidebarOpen(false);
     }
-  };
-
-  const formatMessageDate = (dateStr: string) => {
-    try {
-      const date = new Date(dateStr);
-      return date.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" });
-    } catch {
-      return "";
-    }
-  };
-
-  // Start new private room chat
-  const handleStartChat = async (recipientId: number) => {
-    if (isCreatingRef.current) return;
-    isCreatingRef.current = true;
-    setIsCreating(true);
-
-    try {
-      const res = await chatService.createPrivateRoom({
-        recipient_id: recipientId,
-      });
-      const room: ChatRoom = res.data?.data || res.data;
-      if (room && room.id) {
-        setRoomsData((prev) => {
-          const existingIdx = prev.data.findIndex((r) => r.id === room.id);
-          if (existingIdx >= 0) {
-            const updated = [...prev.data];
-            updated[existingIdx] = room;
-            return { ...prev, data: updated };
-          }
-          return { ...prev, data: [room, ...prev.data] };
-        });
-        setActiveRoomId(room.id);
-      }
-      setIsNewChatModalOpen(false);
-      setContactSearchQuery("");
-      fetchRooms();
-    } catch (err) {
-      console.error(err);
-      toast.error("Gagal membuat percakapan.");
-    } finally {
-      isCreatingRef.current = false;
-      setIsCreating(false);
-    }
-  };
-
-  // File URL parser helper
-  const getFileUrl = (filePath: string) => {
-    return getStorageUrl(filePath);
-  };
-
-  // File attachment selection
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      const file = e.target.files[0];
-      if (file.size > APP_CONFIG.maxFileUploadSize) {
-        toast.error(`Ukuran berkas maksimum adalah ${APP_CONFIG.maxFileUploadSize / 1024 / 1024} MB.`);
-        return;
-      }
-      setSelectedFile(file);
-    }
-  };
-
-  // Send message submit
-  const handleSendMessage = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (isSendingMessageRef.current || !activeRoomId) return;
-    if (!messageText.trim() && !selectedFile) return;
-
-    isSendingMessageRef.current = true;
-    setIsSendingMessage(true);
-
-    const formData = new FormData();
-    if (messageText.trim()) {
-      formData.append("message", messageText.trim());
-    }
-    if (selectedFile) {
-      formData.append("attachment_file", selectedFile);
-    }
-
-    try {
-      await chatService.sendMessage(activeRoomId, formData);
-
-      setMessageText("");
-      setSelectedFile(null);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
-      fetchMessages(activeRoomId);
-      fetchRooms();
-    } catch (err) {
-      console.error(err);
-      toast.error("Gagal mengirim pesan.");
-    } finally {
-      isSendingMessageRef.current = false;
-      setIsSendingMessage(false);
-    }
-  };
-
-  // Render role type badge
-  const renderRoleBadge = (roleType: string | null) => {
-    if (!roleType) return null;
-    
-    let colorClass = "bg-bg text-navy border-border";
-    let displayName = roleType;
-
-    switch (roleType.toLowerCase()) {
-      case "siswa":
-        colorClass = "bg-blue-50 text-blue-800 border-blue-200";
-        displayName = "Siswa";
-        break;
-      case "pembimbing perusahaan":
-      case "mentor":
-      case "admin perusahaan":
-        colorClass = "bg-emerald-50 text-emerald-800 border-emerald-200";
-        displayName = "Industri";
-        break;
-      case "pembimbing sekolah":
-      case "guru pembimbing":
-        colorClass = "bg-indigo-50 text-indigo-800 border-indigo-200";
-        displayName = "Guru";
-        break;
-      case "wali kelas":
-        colorClass = "bg-purple-50 text-purple-800 border-purple-200";
-        displayName = "Wali Kelas";
-        break;
-      case "super admin":
-        colorClass = "bg-rose-50 text-rose-800 border-rose-200";
-        displayName = "Admin";
-        break;
-    }
-
-    return (
-      <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-sm font-semibold ${colorClass}`}>
-        {displayName}
-      </span>
-    );
   };
 
   return (
     <PermissionGate canAccess={isAllowed}>
-    <div className="flex h-[calc(100vh-140px)] w-full gap-4 overflow-hidden p-1">
-      {/* LEFT SPLIT PANEL: Chat Rooms List */}
-      <ChatSidebar
-        activeRoomId={activeRoomId}
-        setActiveRoomId={setActiveRoomId}
-        isReadOnly={isReadOnly}
-        setIsNewChatModalOpen={setIsNewChatModalOpen}
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        isLoadingRooms={isLoadingRooms}
-        filteredRooms={filteredRooms}
-        getRecipientInfo={getRecipientInfo}
-        formatMessageTime={formatMessageTime}
-        renderRoleBadge={renderRoleBadge}
-      />
+      <div className="flex h-[calc(100vh-120px)] w-full overflow-hidden rounded-2xl bg-white shadow-sm border border-border relative">
+        <div className={`absolute md:relative z-20 h-full w-full md:w-80 transition-transform duration-300 bg-white ${sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"} md:block`}>
+          <ChatSidebar
+            rooms={rooms}
+            activeRoomId={activeRoomId}
+            setActiveRoomId={handleRoomSelect}
+            isLoadingRooms={isLoadingRooms}
+            isReadOnly={isReadOnly}
+            currentUser={currentUser}
+            onNewChat={() => setIsNewChatModalOpen(true)}
+          />
+        </div>
+        
+        <div className="flex-1 w-full h-full relative z-10 bg-bg/20">
+          <ChatArea
+            activeRoom={activeRoom}
+            activeRoomId={activeRoomId}
+            messages={chronologicalMessages}
+            isLoadingMessages={isLoadingMessages}
+            isReadOnly={isReadOnly}
+            currentUser={currentUser}
+            messagesEndRef={messagesEndRef}
+            isWsActive={isWsActive}
+            onBack={() => setSidebarOpen(true)}
+            showAlert={showAlert}
+          />
+        </div>
+      </div>
 
-      {/* RIGHT SPLIT PANEL: Message Feed */}
-      <ChatWindow
-        activeRoomId={activeRoomId}
-        setActiveRoomId={setActiveRoomId}
-        activeRoom={activeRoom}
-        activeRoomRecipient={activeRoomRecipient}
-        isWsActive={isWsActive}
-        isLoadingMessages={isLoadingMessages}
-        chronologicalMessages={chronologicalMessages}
-        currentUser={currentUser}
-        formatMessageTime={formatMessageTime}
-        formatMessageDate={formatMessageDate}
-        getFileUrl={getFileUrl}
-        messagesEndRef={messagesEndRef}
-        selectedFile={selectedFile}
-        setSelectedFile={setSelectedFile}
-        isReadOnly={isReadOnly}
-        handleSendMessage={handleSendMessage}
-        fileInputRef={fileInputRef}
-        handleFileChange={handleFileChange}
-        messageText={messageText}
-        setMessageText={setMessageText}
-        isSendingMessage={isSendingMessage}
-        renderRoleBadge={renderRoleBadge}
-      />
-
-
-      {/* NEW CHAT / CONTACT SELECTOR MODAL (Backdrop Click Auto-Closes) */}
-      <NewChatModal
+      <CreateChatModal
         isOpen={isNewChatModalOpen}
         onClose={() => setIsNewChatModalOpen(false)}
-        contactSearchQuery={contactSearchQuery}
-        setContactSearchQuery={setContactSearchQuery}
-        isLoadingUsers={isLoadingUsers}
-        filteredContacts={filteredContacts}
-        onStartChat={handleStartChat}
-        isCreating={isCreating}
-        renderRoleBadge={renderRoleBadge}
+        onChatCreated={(roomId) => {
+          queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
+          handleRoomSelect(roomId);
+        }}
       />
-    </div>
+
+      <AlertModal
+        isOpen={alertConfig.isOpen}
+        onClose={closeAlert}
+        title={alertConfig.title}
+        message={alertConfig.message}
+        type={alertConfig.variant === "danger" ? "error" : alertConfig.variant}
+        showCancel={alertConfig.showCancel}
+        cancelText={alertConfig.cancelText}
+        confirmText={alertConfig.confirmText}
+        onConfirm={alertConfig.onConfirm}
+      />
     </PermissionGate>
   );
 }

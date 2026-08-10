@@ -30,6 +30,7 @@ export interface ChatRoomLastMessage {
 export interface ChatRoom {
   id: number;
   type: "private" | "group";
+  name?: string | null;
   created_by: number;
   creator_name: string | null;
   members: ChatMember[];

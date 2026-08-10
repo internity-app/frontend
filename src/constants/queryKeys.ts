@@ -85,6 +85,7 @@ export const queryKeys = {
   gradeSummary: (params?: Record<string, unknown>) => params ? (["grade-summary", params] as const) : (["grade-summary"] as const),
   graduation: (params?: Record<string, unknown>) => params ? (["graduation", params] as const) : (["graduation"] as const),
   chats: (params?: Record<string, unknown>) => params ? (["chats", params] as const) : (["chats"] as const),
+  chatMessages: (roomId: number | string, params?: Record<string, unknown>) => params ? (["chat-messages", roomId, params] as const) : (["chat-messages", roomId] as const),
   auditLogs: (params?: Record<string, unknown>) => params ? (["audit-logs", params] as const) : (["audit-logs"] as const),
   loginHistories: (params?: Record<string, unknown>) => params ? (["login-histories", params] as const) : (["login-histories"] as const),
   assessmentReport: (id: number | string) => ["assessmentReport", id] as const,

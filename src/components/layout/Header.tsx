@@ -39,7 +39,6 @@ export default function Header({ onMenuToggle }: HeaderProps) {
       }
 
       if (menu.subItems) {
-        // Sort subItems by length of href descending to match most specific route first
         const sortedSubs = [...menu.subItems].sort((a, b) => b.href.length - a.href.length);
         for (const sub of sortedSubs) {
           if (pathname.startsWith(sub.href)) {

@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
+        source: "/api/broadcasting/auth",
+        destination: `${backendApiUrl.replace(/\/api$/, "")}/broadcasting/auth`,
+      },
+      {
         source: "/api/:path*",
         destination: `${backendApiUrl}/:path*`,
       },

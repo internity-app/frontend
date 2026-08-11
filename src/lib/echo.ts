@@ -12,7 +12,7 @@ function createEchoInstance(activeToken: string) {
   return new Echo({
     broadcaster: "reverb",
     key: process.env.NEXT_PUBLIC_REVERB_APP_KEY || "internity_key",
-    wsHost: (process.env.NEXT_PUBLIC_WS_HOST || process.env.NEXT_PUBLIC_REVERB_HOST || (typeof window !== "undefined" ? window.location.hostname : "localhost")).replace(/^https?:\/\//, "").replace(/\/$/, ""),
+    wsHost: process.env.NEXT_PUBLIC_WS_HOST || process.env.NEXT_PUBLIC_REVERB_HOST || (typeof window !== "undefined" ? window.location.hostname : "localhost"),
     wsPort: process.env.NEXT_PUBLIC_WS_PORT ? Number(process.env.NEXT_PUBLIC_WS_PORT) : (process.env.NEXT_PUBLIC_REVERB_PORT ? Number(process.env.NEXT_PUBLIC_REVERB_PORT) : 8080),
     wssPort: process.env.NEXT_PUBLIC_WS_PORT ? Number(process.env.NEXT_PUBLIC_WS_PORT) : (process.env.NEXT_PUBLIC_REVERB_PORT ? Number(process.env.NEXT_PUBLIC_REVERB_PORT) : 8080),
     forceTLS: (process.env.NEXT_PUBLIC_WS_SCHEME || process.env.NEXT_PUBLIC_REVERB_SCHEME) === "https",

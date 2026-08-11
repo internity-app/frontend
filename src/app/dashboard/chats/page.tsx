@@ -70,7 +70,31 @@ export default function ChatsPage() {
   useEffect(() => {
     const token = getAccessToken();
     const echo = getEcho(token);
-    setIsWsActive(!!echo);
+    
+    if (echo && echo.connector && echo.connector.pusher) {
+      const pusher = echo.connector.pusher;
+      
+      // Initial state
+      setIsWsActive(pusher.connection.state === "connected");
+      
+      // Listeners
+      const handleConnected = () => setIsWsActive(true);
+      const handleDisconnected = () => setIsWsActive(false);
+      
+      pusher.connection.bind("connected", handleConnected);
+      pusher.connection.bind("disconnected", handleDisconnected);
+      pusher.connection.bind("unavailable", handleDisconnected);
+      pusher.connection.bind("failed", handleDisconnected);
+      
+      return () => {
+        pusher.connection.unbind("connected", handleConnected);
+        pusher.connection.unbind("disconnected", handleDisconnected);
+        pusher.connection.unbind("unavailable", handleDisconnected);
+        pusher.connection.unbind("failed", handleDisconnected);
+      };
+    } else {
+      setIsWsActive(false);
+    }
   }, []);
 
   useEffect(() => {

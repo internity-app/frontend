@@ -30,7 +30,7 @@ export function QuestionnairesTableComponent({
       <TableHeader>
         <TableRow>
           <TableHead>JUDUL KUESIONER</TableHead>
-          <TableHead>PERUSAHAAN MITRA</TableHead>
+          <TableHead>PERUSAHAAN</TableHead>
           <TableHead>BUTIR SOAL</TableHead>
           <TableHead>STATUS</TableHead>
           <TableHead className="text-right">AKSI</TableHead>
@@ -61,7 +61,7 @@ export function QuestionnairesTableComponent({
                 </div>
               </TableCell>
               <TableCell className="text-xs text-text-muted">
-                {q.company?.name || "Perusahaan Mitra"}
+                {q.company?.name || "Perusahaan"}
               </TableCell>
               <TableCell className="text-xs text-navy font-medium">
                 {q.questions?.length || 0} Pertanyaan

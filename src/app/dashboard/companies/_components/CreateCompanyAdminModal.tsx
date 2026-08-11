@@ -130,7 +130,7 @@ export default function CreateCompanyAdminModal({
         )}
 
         <Input
-          label="Nama Lengkap Penanggung Jawab *"
+          label="Nama Lengkap *"
           type="text"
           {...register("fullName")}
           error={errors.fullName?.message}
@@ -139,7 +139,7 @@ export default function CreateCompanyAdminModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Input
-            label="Username Login *"
+            label="Username *"
             type="text"
             {...register("username")}
             error={errors.username?.message}
@@ -157,7 +157,7 @@ export default function CreateCompanyAdminModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Input
-            label="No. Telepon / HP (Opsional)"
+            label="No. Telepon (Opsional)"
             type="text"
             {...register("phone")}
             error={errors.phone?.message}
@@ -165,7 +165,7 @@ export default function CreateCompanyAdminModal({
           />
 
           <Input
-            label="Jabatan / Posisi (Opsional)"
+            label="Jabatan (Opsional)"
             type="text"
             {...register("position")}
             error={errors.position?.message}

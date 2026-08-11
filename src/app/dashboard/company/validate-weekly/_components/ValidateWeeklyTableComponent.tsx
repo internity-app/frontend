@@ -5,6 +5,7 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { Eye, PenTool, CheckCircle2, Clock, Info } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { useAuth } from "@/context/AuthContext";
 
 interface ValidateWeeklyTableComponentProps {
   approvals: WeeklyApproval[];
@@ -27,6 +28,10 @@ export function ValidateWeeklyTableComponent({
   onVerify,
   onDetail,
 }: ValidateWeeklyTableComponentProps) {
+  const { hasRoleType } = useAuth();
+  const isSchool = hasRoleType("school");
+  const isCompany = hasRoleType("company");
+
   const getStatusBadge = (status?: string) => {
     if (status === "Approved" || status === "approved") {
       return (
@@ -125,7 +130,7 @@ export function ValidateWeeklyTableComponent({
                       <Eye size={14} className="text-blue" />
                     </Button>
 
-                    {canValidate && (
+                    {canValidate && ((isSchool && app.school_status !== "Approved") || (isCompany && app.company_status !== "Approved") || (!isSchool && !isCompany && app.company_status !== "Approved")) && (
                       <PermissionGate canAccess={canValidate}>
                         <Button
                           variant="solid"

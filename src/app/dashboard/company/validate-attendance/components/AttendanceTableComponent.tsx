@@ -102,7 +102,10 @@ export function AttendanceTableComponent({
                 <TableCell className="font-bold text-navy">
                   <div>{studentName}</div>
                   <div className="text-xs text-text-muted font-mono font-normal">
-                    NIS: {studentNis}{majorClassName && majorClassName !== "-" ? ` • ${majorClassName}` : ""}
+                    NIS: {studentNis}
+                  </div>
+                  <div className="text-xs text-text-muted font-mono font-normal">
+                    Kelas: {majorClassName}
                   </div>
                 </TableCell>
 
@@ -138,7 +141,7 @@ export function AttendanceTableComponent({
                         </Button>
                       </PermissionGate>
                     )}
-                    {att.verification_status === "Pending" && (
+                    {att.verification_status !== "Approved" && (
                       <PermissionGate canAccess={canValidate}>
                         <Button
                           variant="outline"

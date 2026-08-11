@@ -7,6 +7,7 @@ import Button from "@/components/ui/Button";
 import { Edit2, Eye, Trash2, Building2, ExternalLink, MapPin, Users, Building, ShieldCheck, Clock, Calendar, GraduationCap } from "lucide-react";
 
 import PermissionGate from "@/components/auth/PermissionGate";
+import { useAuth } from "@/context/AuthContext";
 
 interface CompaniesTableComponentProps {
   companies: Company[];
@@ -47,6 +48,8 @@ export function CompaniesTableComponent({
   onManageQuota,
   getCompanyStatusBadge,
 }: CompaniesTableComponentProps) {
+  const { hasPermission } = useAuth();
+
   return (
     <Table>
       <TableHeader>
@@ -59,7 +62,7 @@ export function CompaniesTableComponent({
           <TableHead>Email Kantor</TableHead>
           <TableHead>Website</TableHead>
           <TableHead className="text-center">Kuota Siswa</TableHead>
-          <TableHead className="text-center w-36">Status Kemitraan</TableHead>
+          <TableHead className="text-center w-36">Status</TableHead>
           <TableHead className="text-right w-32">Aksi</TableHead>
         </TableRow>
       </TableHeader>
@@ -93,7 +96,7 @@ export function CompaniesTableComponent({
                       <Building2 size={16} />
                     </div>
                     <div className="min-w-0">
-                      <span className="font-bold text-navy block truncate max-w-48" title={company.name}>
+                      <span className="font-bold text-navy block truncate max-w-64" title={company.name}>
                         {company.name}
                       </span>
                       {company.address && (
@@ -107,18 +110,21 @@ export function CompaniesTableComponent({
 
                 {isSchoolManagement && (
                   <TableCell className="text-center w-140">
-                    <div className="flex items-center justify-center gap-1 flex-wrap">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => onManageBranches(company)}
-                        className="text-xs flex items-center gap-1 py-1 px-2 border-border hover:border-blue/30 hover:bg-blue/10"
-                        title="Kelola Cabang Perusahaan"
-                      >
-                        <Building size={12} className="text-blue shrink-0" />
-                        <span>Cabang</span>
-                      </Button>
+                    <div className="flex items-center justify-start gap-1 flex-wrap">
+                      <PermissionGate canAccess={hasPermission("company-branches:read")}>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => onManageBranches(company)}
+                          className="text-xs flex items-center gap-1 py-1 px-2 border-border hover:border-blue/30 hover:bg-blue/10"
+                          title="Kelola Cabang Perusahaan"
+                        >
+                          <Building size={12} className="text-blue shrink-0" />
+                          <span>Cabang</span>
+                        </Button>
+                      </PermissionGate>
 
+                    <PermissionGate canAccess={hasPermission("company-staffs:read")}>
                       <Button
                         variant="outline"
                         size="sm"
@@ -129,7 +135,9 @@ export function CompaniesTableComponent({
                         <Users size={12} className="text-teal shrink-0" />
                         <span>Staf</span>
                       </Button>
+                    </PermissionGate>
 
+                    <PermissionGate canAccess={hasPermission("work-schedules:read")}>
                       <Button
                         variant="outline"
                         size="sm"
@@ -140,7 +148,9 @@ export function CompaniesTableComponent({
                         <Clock size={12} className="text-amber shrink-0" />
                         <span>Shift</span>
                       </Button>
+                    </PermissionGate>
 
+                    <PermissionGate canAccess={hasPermission("schedules-override:read")}>
                       <Button
                         variant="outline"
                         size="sm"
@@ -151,7 +161,9 @@ export function CompaniesTableComponent({
                         <Calendar size={12} className="text-blue shrink-0" />
                         <span>Jadwal</span>
                       </Button>
+                    </PermissionGate>
 
+                    <PermissionGate canAccess={hasPermission("mentor-allocations:read")}>
                       <Button
                         variant="outline"
                         size="sm"
@@ -162,6 +174,7 @@ export function CompaniesTableComponent({
                         <ShieldCheck size={12} className="text-amber shrink-0" />
                         <span>Alokasi</span>
                       </Button>
+                    </PermissionGate>
                     </div>
                   </TableCell>
                 )}

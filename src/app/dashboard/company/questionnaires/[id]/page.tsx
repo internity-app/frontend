@@ -80,8 +80,8 @@ export default function QuestionnaireDetailPage() {
         {/* Summary Info Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <StatCard
-            title="Perusahaan Mitra"
-            value={questionnaire.company?.name || "Perusahaan Mitra"}
+            title="Perusahaan"
+            value={questionnaire.company?.name || "Perusahaan"}
             icon={Building2}
           />
           <StatCard

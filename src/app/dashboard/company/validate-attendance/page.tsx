@@ -149,7 +149,7 @@ export default function ValidateAttendancePage() {
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200">
         <PageHeader
-          title="Validasi Presensi & Lembur Siswa"
+          title="Validasi Presensi Siswa"
           subtitle="Tinjau absensi harian, verifikasi WFH/lapangan, dan setujui lembur siswa secara langsung."
           icon={UserCheck}
           action={

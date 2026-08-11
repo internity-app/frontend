@@ -29,7 +29,7 @@ export function SchoolTemplatesTableComponent({
       <TableHeader>
         <TableRow>
           <TableHead>NAMA TEMPLATE SIDANG</TableHead>
-          <TableHead>JURUSAN TERKAIT</TableHead>
+          <TableHead>JURUSAN</TableHead>
           <TableHead>JUMLAH KRITERIA</TableHead>
           <TableHead>TOTAL BOBOT</TableHead>
           <TableHead className="text-right">AKSI</TableHead>

@@ -125,10 +125,9 @@ export default function SchoolFeedbacksPage() {
         />
 
         {/* Stat Cards Grid */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <StatCard title="Total Formulir Feedback" value={totalFeedbacksCount} icon={FileText} />
-          <StatCard title="Status Form Aktif" value={activeFeedbacksCount} icon={CheckCircle2} />
-          <StatCard title="Sasaran Responden" value="Siswa, DUDI & Guru" icon={Users} />
+          <StatCard title="Status Formulir Feedback Aktif" value={activeFeedbacksCount} icon={CheckCircle2} />
         </div>
 
         {/* Filter Controls */}
@@ -144,7 +143,7 @@ export default function SchoolFeedbacksPage() {
               value={targetRoleFilter}
               onChange={(e) => setTargetRoleFilter(e.target.value)}
               options={[
-                { value: "", label: "Semua Target Sasaran" },
+                { value: "", label: "Semua Target Feedback" },
                 ...FEEDBACK_TARGET_ROLE_OPTIONS,
               ]}
             />

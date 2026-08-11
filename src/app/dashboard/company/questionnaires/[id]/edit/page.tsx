@@ -22,14 +22,12 @@ import { useCompanyQuestionnaireDetailQuery } from "@/hooks/queries/useCompanyQu
 import { useUpdateCompanyQuestionnaireMutation } from "@/hooks/mutations/useCompanyQuestionnaireMutations";
 
 export default function EditCompanyQuestionnairePage() {
-  const { isLoading: authLoading, hasPermission, hasRoleType, user } = useAuth();
+  const { isLoading: authLoading, hasPermission } = useAuth();
   const router = useRouter();
   const params = useParams();
   const id = params?.id as string;
 
   const canUpdate = hasPermission("company-questionnaires:update");
-  const isSchoolManagement = hasRoleType("school");
-  const authCompanyId = user?.company_id || user?.profile?.company_id || user?.company_supervisor?.company_id;
 
   const [selectedCompanyLabel, setSelectedCompanyLabel] = useState<string>("");
 
@@ -66,10 +64,7 @@ export default function EditCompanyQuestionnairePage() {
       const questionnaire = questionnaireDetail as CompanyQuestionnaire;
       setValue("title", questionnaire.title ?? "");
       setValue("is_active", questionnaire.is_active ?? true);
-      
-      const targetCompanyId = questionnaire.company_id || (!isSchoolManagement ? authCompanyId : null);
-      setValue("company_id", targetCompanyId ? String(targetCompanyId) : "", { shouldValidate: true });
-
+      setValue("company_id", questionnaire.company_id ? String(questionnaire.company_id) : "");
       if (questionnaire.company?.name) {
         setSelectedCompanyLabel(questionnaire.company.name);
       }
@@ -183,7 +178,7 @@ export default function EditCompanyQuestionnairePage() {
       <div className="space-y-6 w-full pb-12 animate-in fade-in duration-200">
         <SubpageHeader
           title="Edit Kuesioner Industri"
-          subtitle="Perbarui butir pertanyaan evaluasi kinerja & umpan balik untuk pembimbing industri."
+          subtitle="Perbarui butir pertanyaan kuesioner yang akan digunakan oleh perusahaan untuk siswa pkl."
           backUrl="/dashboard/company/questionnaires"
           icon={FileText}
         />
@@ -195,30 +190,28 @@ export default function EditCompanyQuestionnairePage() {
             </h3>
 
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              {isSchoolManagement && (
-                <div className="space-y-1.5">
-                  <label className="block text-sm font-semibold text-navy">
-                    Perusahaan Mitra (DUDI) <span className="text-danger">*</span>
-                  </label>
-                  <AsyncSelect
-                    placeholder="Cari & pilih perusahaan..."
-                    value={selectedCompanyId}
-                    initialLabel={selectedCompanyLabel}
-                    onChange={(val, opt) => {
-                      setValue("company_id", val, { shouldValidate: true });
-                      setSelectedCompanyLabel(opt?.label || "");
-                    }}
-                    fetchOptions={fetchCompanyOptions}
-                  />
-                  {errors.company_id && (
-                    <p className="text-xs text-danger font-medium mt-1">{errors.company_id.message}</p>
-                  )}
-                </div>
-              )}
-
-              <div className={`space-y-1.5 ${isSchoolManagement ? "" : "sm:col-span-2"}`}>
+              <div className="space-y-1.5">
                 <label className="block text-sm font-semibold text-navy">
-                  Judul Kuesioner / Survei <span className="text-danger">*</span>
+                  Perusahaan <span className="text-danger">*</span>
+                </label>
+                <AsyncSelect
+                  placeholder="Cari & pilih perusahaan..."
+                  value={selectedCompanyId}
+                  initialLabel={selectedCompanyLabel}
+                  onChange={(val, opt) => {
+                    setValue("company_id", val, { shouldValidate: true });
+                    setSelectedCompanyLabel(opt?.label || "");
+                  }}
+                  fetchOptions={fetchCompanyOptions}
+                />
+                {errors.company_id && (
+                  <p className="text-xs text-danger font-medium mt-1">{errors.company_id.message}</p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-sm font-semibold text-navy">
+                  Judul Kuesioner <span className="text-danger">*</span>
                 </label>
                 <Input
                   placeholder="Misal: Evaluasi Kepuasan Bimbingan Industri Q1 2026"

@@ -50,12 +50,12 @@ export function WeeklyVerifyModal({
 
   const statusVal = watch("status");
 
+  const signMutation = useSignWeeklyApprovalMutation();
+
   if (!isOpen || !selectedApproval) return null;
 
   const placement = selectedApproval.internship_placement || selectedApproval.placement;
   const dateRange = getWeekDateRange(placement, selectedApproval.week_number);
-
-  const signMutation = useSignWeeklyApprovalMutation();
 
   const onSubmit = async (data: WeeklyValidationInput) => {
 
@@ -141,7 +141,7 @@ export function WeeklyVerifyModal({
                   onClick={() => setUseMasterSignature(true)}
                   className={`flex-1 py-2 px-3 border text-xs font-bold rounded-md transition ${
                     useMasterSignature
-                      ? "bg-bg text-white border-border shadow-sm"
+                      ? "bg-bg text-white-muted border-border shadow-sm"
                       : "bg-white text-text-muted border-border hover:bg-bg"
                   }`}
                 >
@@ -152,7 +152,7 @@ export function WeeklyVerifyModal({
                   onClick={() => setUseMasterSignature(false)}
                   className={`flex-1 py-2 px-3 border text-xs font-bold rounded-md transition ${
                     !useMasterSignature
-                      ? "bg-bg text-white border-border shadow-sm"
+                      ? "bg-bg text-white-muted border-border shadow-sm"
                       : "bg-white text-text-muted border-border hover:bg-bg"
                   }`}
                 >

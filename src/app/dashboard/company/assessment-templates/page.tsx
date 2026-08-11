@@ -13,7 +13,7 @@ import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 import { TablePagination } from "@/components/ui/Table";
 import AlertModal from "@/components/ui/AlertModal";
-import { Plus, Layers, Building2, Briefcase } from "lucide-react";
+import { Plus, Layers, Briefcase, Building2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { AssessmentTemplatesTableComponent } from "./_components/AssessmentTemplatesTableComponent";
 import { AssessmentTemplate, Company } from "@/types";
@@ -23,8 +23,7 @@ import { useCompanyTemplatesQuery } from "@/hooks/queries/useCompanyAssessmentTe
 import { useDeleteCompanyTemplateMutation } from "@/hooks/mutations/useCompanyAssessmentTemplateMutations";
 
 export default function CompanyAssessmentTemplatesPage() {
-  const { hasPermission, hasRoleType } = useAuth();
-  const isSchoolManagement = hasRoleType("school");
+  const { hasPermission } = useAuth();
   const router = useRouter();
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
@@ -75,14 +74,14 @@ export default function CompanyAssessmentTemplatesPage() {
   }, []);
 
   const totalTemplatesCount = total || templatesList.length;
-  const avgAspectsCount = templatesList.length > 0
-    ? Math.round(templatesList.reduce((acc: number, t: AssessmentTemplate) => acc + (t.items?.length || 0), 0) / templatesList.length)
-    : 4;
+  const totalCompaniesCount = useMemo(() => {
+    return new Set(templatesList.map((t) => t.company_id || t.company?.id).filter(Boolean)).size;
+  }, [templatesList]);
 
   const handleDeleteRequest = (item: AssessmentTemplate) => {
     setTemplateToDelete(item);
     showAlert({
-      title: "Hapus Template Penilaian DUDI",
+      title: "Hapus Template Penilaian",
       message: `Apakah Anda yakin ingin menghapus template '${item.name}'? Tindakan ini tidak dapat dibatalkan.`,
       variant: "danger",
       confirmText: "Hapus Template",
@@ -120,8 +119,8 @@ export default function CompanyAssessmentTemplatesPage() {
 
         {/* Page Header */}
         <PageHeader
-          title="Template Penilaian Industri (DUDI)"
-          subtitle="Atur kriteria & indikator penilaian kinerja harian, kedisiplinan, dan soft skills oleh instruktur industri."
+          title="Template Penilaian Industri"
+          subtitle="Kelola template penilaian siswa pkl, termasuk kriteria dan aspek penilaian."
           icon={Layers}
           action={
             <PermissionGate canAccess={canCreate}>
@@ -138,10 +137,9 @@ export default function CompanyAssessmentTemplatesPage() {
         />
 
         {/* Stat Cards Grid */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <StatCard title="Total Template DUDI" value={totalTemplatesCount} icon={Layers} />
-          <StatCard title="Target Evaluasi" value="Kinerja Siswa PKL" icon={Briefcase} />
-          <StatCard title="Rata-rata Indikator" value={`${avgAspectsCount} Aspek`} icon={Building2} />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <StatCard title="Total Template Industri" value={`${totalTemplatesCount} Template`} icon={Layers} />
+          <StatCard title="Total Perusahaan" value={`${totalCompaniesCount} Perusahaan`} icon={Building2} />
         </div>
 
         {/* Filter Controls */}
@@ -153,18 +151,16 @@ export default function CompanyAssessmentTemplatesPage() {
               onChange={setSearch}
             />
 
-            {isSchoolManagement && (
-              <AsyncSelect
-                placeholder="Filter Berdasarkan Perusahaan..."
-                value={selectedCompanyId}
-                initialLabel={selectedCompanyLabel}
-                onChange={(val, opt) => {
-                  setSelectedCompanyId(val);
-                  setSelectedCompanyLabel(opt?.label || "");
-                }}
-                fetchOptions={fetchCompanyOptions}
-              />
-            )}
+            <AsyncSelect
+              placeholder="Filter Berdasarkan Industri..."
+              value={selectedCompanyId}
+              initialLabel={selectedCompanyLabel}
+              onChange={(val, opt) => {
+                setSelectedCompanyId(val);
+                setSelectedCompanyLabel(opt?.label || "");
+              }}
+              fetchOptions={fetchCompanyOptions}
+            />
           </div>
         </div>
 

@@ -86,7 +86,7 @@ export default function CreateSchoolAssessmentTemplatePage() {
       <div className="space-y-6 w-full pb-12 animate-in fade-in duration-200">
         <SubpageHeader
           title="Tambah Template Penilaian Sidang"
-          subtitle="Buat master format aspek penilaian sidang sekolah untuk jurusan tertentu atau umum."
+          subtitle="Buat master format aspek penilaian sidang sekolah untuk jurusan tertentu."
           backUrl="/dashboard/school-assessment-templates"
           icon={BookOpen}
         />

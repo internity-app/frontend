@@ -15,7 +15,6 @@ import Modal from "@/components/ui/Modal";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { academicService, companyService, assessmentService, userService } from "@/services";
 import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
 import { Student, InternshipPeriod, Company, Role, AssessmentTemplate, User, AssignRolePayload, SchoolSupervisor } from "@/types";
 import { MapPin, Save, X, Info, PlusCircle, CheckCircle2, RefreshCw } from "lucide-react";
 import { useCreatePlacementMutation } from "@/hooks/mutations/usePlacementMutations";
@@ -249,7 +248,7 @@ export default function CreatePlacementPage() {
       <div className="space-y-6 w-full animate-in fade-in duration-200">
         <SubpageHeader
           title="Plot Penempatan PKL Siswa"
-          subtitle="Petakan siswa ke perusahaan mitra (DUDI) induk beserta guru pembimbing dan rancangan penilaian."
+          subtitle="Petakan siswa ke perusahaan mitra induk beserta guru pembimbing dan rancangan penilaian."
           backUrl="/dashboard/placements"
           icon={MapPin}
         />
@@ -273,7 +272,7 @@ export default function CreatePlacementPage() {
               <div className="space-y-1">
                 <span className="text-sm font-bold text-navy">Ketentuan Penempatan Sekolah</span>
                 <p className="text-sm text-text-muted leading-relaxed">
-                  Sekolah hanya menentukan Perusahaan Mitra induk. Cabang spesifik, pembimbing lapangan (DUDI), dan jadwal kerja siswa akan dikonfigurasikan kemudian langsung oleh Pembimbing Perusahaan terkait.
+                  Sekolah hanya menentukan Perusahaan Mitra induk. Cabang spesifik, pembimbing industri, dan jadwal kerja siswa akan dikonfigurasikan kemudian langsung oleh Admin Perusahaan terkait.
                 </p>
               </div>
             </div>
@@ -317,7 +316,7 @@ export default function CreatePlacementPage() {
                   {...register("placement_type")}
                   error={errors.placement_type?.message}
                   options={[
-                    { value: "Industry", label: "Kemitraan Industri (DUDI)" },
+                    { value: "Industry", label: "Kemitraan Industri" },
                     { value: "Entrepreneurship", label: "Wirausaha / Mandiri" },
                   ]}
                 />
@@ -326,7 +325,7 @@ export default function CreatePlacementPage() {
               {placementType === "Industry" ? (
                 <div>
                   <AsyncSelect
-                    label="Perusahaan Mitra (DUDI) *"
+                    label="Perusahaan Mitra *"
                     placeholder="Ketik nama perusahaan mitra..."
                     value={companyId || ""}
                     initialLabel={companyLabel}
@@ -383,9 +382,6 @@ export default function CreatePlacementPage() {
                   fetchOptions={fetchTemplateOptions}
                   error={errors.school_assessment_template_id?.message}
                 />
-                <p className="text-xs text-text-muted">
-                  Plotting tidak terblokir meskipun perusahaan belum memiliki template.
-                </p>
               </div>
 
               <div>

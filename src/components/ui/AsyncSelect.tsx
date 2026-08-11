@@ -182,7 +182,7 @@ export default function AsyncSelect<T = unknown>({
       {/* Dropdown Options Popup */}
       {isOpen && (
         <div
-          className={`absolute left-0 right-0 z-[100] bg-white border border-border rounded-lg shadow-2xl p-2 space-y-2 animate-in fade-in-50 zoom-in-95 duration-100 ${
+          className={`absolute left-0 right-0 z-100 bg-white border border-border rounded-lg shadow-2xl p-2 space-y-2 animate-in fade-in-50 zoom-in-95 duration-100 ${
             dropUp ? "bottom-full mb-1.5" : "top-full mt-1.5"
           }`}
         >

@@ -30,10 +30,10 @@ export default function CategoryTableComponent({
       <TableHeader>
         <TableRow>
           <TableHead className="w-12 text-center">NO</TableHead>
-          <TableHead>SLUG KATEGORI</TableHead>
-          <TableHead>NAMA KATEGORI SEKTOR & DESKRIPSI</TableHead>
-          <TableHead className="text-center">JURUSAN TERHUBUNG</TableHead>
-          <TableHead className="text-center">PERUSAHAAN MITRA</TableHead>
+          <TableHead>SLUG</TableHead>
+          <TableHead>NAMA KATEGORI & DESKRIPSI</TableHead>
+          <TableHead className="text-center">JURUSAN</TableHead>
+          <TableHead className="text-center">PERUSAHAAN</TableHead>
           <TableHead className="w-28 text-right">AKSI</TableHead>
         </TableRow>
       </TableHeader>
@@ -85,7 +85,7 @@ export default function CategoryTableComponent({
                 <TableCell className="text-center">
                   <div className="inline-flex items-center gap-1 text-xs font-semibold text-text-muted font-mono">
                     <Building2 size={13} className="text-text-muted" />
-                    {companiesCount} Mitra
+                    {companiesCount} Perusahaan
                   </div>
                 </TableCell>
                 <TableCell className="text-right">

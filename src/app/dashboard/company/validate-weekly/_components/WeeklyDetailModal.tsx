@@ -4,6 +4,7 @@ import React from "react";
 import { ClipboardCheck, User, FileText, RefreshCw } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
+import { useAuth } from "@/context/AuthContext";
 
 import { WeeklyApproval, InternshipPlacement, DailyReport, Attendance } from "@/types";
 import { useStudentDailyReportsQuery, useStudentAttendancesQuery } from "@/hooks/queries/useStudentQueries";
@@ -27,6 +28,10 @@ export function WeeklyDetailModal({
   canValidate,
   handleOpenVerify
 }: WeeklyDetailModalProps) {
+  const { hasRoleType } = useAuth();
+  const isSchool = hasRoleType("school");
+  const isCompany = hasRoleType("company");
+
   const placement = selectedApproval?.internship_placement;
   const dateRange = selectedApproval ? getWeekDateRange(placement, selectedApproval.week_number) : { start: "", end: "", text: "-" };
   const studentId = placement?.student?.id;
@@ -156,7 +161,7 @@ export function WeeklyDetailModal({
           <Button variant="outline" size="sm" onClick={onClose}>
             Tutup
           </Button>
-          {canValidate && (
+          {canValidate && selectedApproval && ((isSchool && selectedApproval.school_status !== "Approved") || (isCompany && selectedApproval.company_status !== "Approved") || (!isSchool && !isCompany && selectedApproval.company_status !== "Approved")) && (
             <Button
               variant="solid"
               size="sm"

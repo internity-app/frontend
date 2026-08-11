@@ -159,7 +159,7 @@ export default function AcademicYearPage() {
         />
         <PageHeader
           title="Setup Periode & Tahun Ajaran"
-          subtitle="Kelola periode tahun ajaran aktif dan tahapan periode PKL untuk penempatan dan bimbingan angkatan siswa."
+          subtitle="Kelola periode tahun ajaran aktif dan periode PKL."
           icon={Calendar}
         />
 

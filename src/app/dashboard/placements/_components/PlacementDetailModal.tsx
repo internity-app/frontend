@@ -73,7 +73,7 @@ export default function PlacementDetailModal({ placement, onClose }: PlacementDe
           </div>
 
           <div className="col-span-2 border-t border-border pt-3">
-            <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Tempat PKL / Perusahaan</span>
+            <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Perusahaan</span>
             {placement.company ? (
               <div className="mt-0.5">
                 <span className="font-bold text-navy text-base block">{placement.company.name}</span>
@@ -99,11 +99,11 @@ export default function PlacementDetailModal({ placement, onClose }: PlacementDe
 
           <div className="col-span-2 border-t border-border pt-3 grid grid-cols-2 gap-3">
             <div>
-              <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Guru Pembimbing</span>
+              <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Pembimbing Sekolah</span>
               <span className="font-semibold text-navy">{placement.school_supervisor?.full_name ?? placement.school_supervisor?.employee_number ?? "-"}</span>
             </div>
             <div>
-              <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Pembimbing Lapangan (DUDI)</span>
+              <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Pembimbing Industri</span>
               <span className="font-semibold text-navy">{placement.company_supervisor?.full_name ?? placement.company_supervisor?.phone_number ?? "-"}</span>
             </div>
           </div>

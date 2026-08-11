@@ -22,8 +22,7 @@ import { useCompanyQuestionnairesQuery } from "@/hooks/queries/useCompanyQuestio
 import { useDeleteCompanyQuestionnaireMutation } from "@/hooks/mutations/useCompanyQuestionnaireMutations";
 
 export default function CompanyQuestionnairesPage() {
-  const { hasPermission, hasRoleType } = useAuth();
-  const isSchoolManagement = hasRoleType("school");
+  const { hasPermission } = useAuth();
   const router = useRouter();
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [questionnaireToDelete, setQuestionnaireToDelete] = useState<CompanyQuestionnaire | null>(null);
@@ -72,7 +71,6 @@ export default function CompanyQuestionnairesPage() {
   }, []);
 
   const totalQuestionnairesCount = total || questionnairesList.length;
-  const totalQuestionsCount = questionnairesList.reduce((acc: number, q: CompanyQuestionnaire) => acc + (q.questions?.length || 0), 0);
 
   const handleDeleteRequest = (item: CompanyQuestionnaire) => {
     setQuestionnaireToDelete(item);
@@ -115,8 +113,8 @@ export default function CompanyQuestionnairesPage() {
 
         {/* Page Header */}
         <PageHeader
-          title="Kelola Master Kuesioner Industri"
-          subtitle="Susun instrumen kuesioner kepuasan, survei umpan balik, dan evaluasi berkala untuk pembimbing industri."
+          title="Kelola Kuesioner Industri"
+          subtitle="Susun kuesioner industri untuk di isi siswa pkl."
           icon={FileText}
           action={
             <PermissionGate canAccess={canCreate}>
@@ -133,9 +131,8 @@ export default function CompanyQuestionnairesPage() {
         />
 
         {/* Stat Cards Grid */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <StatCard title="Total Master Kuesioner" value={totalQuestionnairesCount} icon={FileText} />
-          <StatCard title="Total Pertanyaan Terdaftar" value={`${totalQuestionsCount} Butir Soal`} icon={HelpCircle} />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <StatCard title="Total Kuesioner" value={`${totalQuestionnairesCount} Kuesioner`} icon={FileText} />
           <StatCard
             title="Status Kuesioner Aktif"
             value={questionnairesList.filter(q => q.is_active).length}
@@ -152,18 +149,16 @@ export default function CompanyQuestionnairesPage() {
               onChange={setSearch}
             />
 
-            {isSchoolManagement && (
-              <AsyncSelect
-                placeholder="Filter Perusahaan Mitra..."
-                value={selectedCompanyId}
-                initialLabel={selectedCompanyLabel}
-                onChange={(val, opt) => {
-                  setSelectedCompanyId(val);
-                  setSelectedCompanyLabel(opt?.label || "");
-                }}
-                fetchOptions={fetchCompanyOptions}
-              />
-            )}
+            <AsyncSelect
+              placeholder="Filter Perusahaan..."
+              value={selectedCompanyId}
+              initialLabel={selectedCompanyLabel}
+              onChange={(val, opt) => {
+                setSelectedCompanyId(val);
+                setSelectedCompanyLabel(opt?.label || "");
+              }}
+              fetchOptions={fetchCompanyOptions}
+            />
           </div>
         </div>
 

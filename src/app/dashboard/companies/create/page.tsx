@@ -102,8 +102,8 @@ export default function CreateCompanyPage() {
     <PermissionGate canAccess={canCreate} redirectTo="/dashboard/companies">
       <div className="space-y-6 w-full animate-in fade-in duration-200">
         <SubpageHeader
-          title="Tambah Mitra Industri Baru"
-          subtitle="Daftarkan profil instansi / mitra industri baru untuk penempatan praktik kerja lapangan."
+          title="Tambah Perusahaan Mitra Baru"
+          subtitle="Daftarkan profil instansi / perusahaan baru untuk penempatan praktik kerja lapangan."
           backUrl="/dashboard/companies"
           icon={Building2}
         />
@@ -113,7 +113,7 @@ export default function CreateCompanyPage() {
             <div className="space-y-4">
               <h4 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-2 flex items-center gap-2">
                 <Building2 size={16} className="text-text-muted" />
-                Profil Instansi & Mitra Industri
+                Profil Instansi & Perusahaan
               </h4>
 
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">

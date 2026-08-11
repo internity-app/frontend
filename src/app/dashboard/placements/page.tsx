@@ -187,8 +187,8 @@ export default function PlacementsPage() {
         />
 
         <PageHeader
-          title="Penempatan & Plotting Siswa"
-          subtitle="Kelola penempatan magang siswa SMK ke mitra industri (DUDI) dan plot guru pembimbing sekolah."
+          title="Penempatan Siswa PKL"
+          subtitle="Kelola penempatan magang siswa ke perusahaan mitra dan alokasi guru pembimbing sekolah."
           icon={MapPin}
           action={
             <div className="flex items-center gap-2">
@@ -268,7 +268,7 @@ export default function PlacementsPage() {
             icon={MapPin}
           />
           <StatCard
-            title="Siswa Status Aktif"
+            title="Penempatan Status Aktif"
             value={activeCount}
             icon={CheckCircle2}
           />

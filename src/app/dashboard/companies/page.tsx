@@ -26,12 +26,12 @@ import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
 import { useDeleteCompanyMutation, useUpdateCompanyMutation } from "@/hooks/mutations/useCompanyMutations";
 
 export default function CompaniesPage() {
-  const { hasPermission, hasRole } = useAuth();
+  const { hasPermission, hasRole, hasRoleType } = useAuth();
 
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
+  const isSchoolManagement = hasRole("Super Admin") || hasRoleType("school") ;
 
   const initialSearch = searchParams.get("search") ?? "";
   const initialStatus = searchParams.get("partnership_status") ?? "";
@@ -147,7 +147,6 @@ export default function CompaniesPage() {
   };
 
   // Calculate sum of student quotas loaded on the current page
-  const totalLoadedQuota = companiesList.reduce((acc: number, curr: Company) => acc + (curr.student_quota || 0), 0);
   const activeCompaniesCount = companiesList.filter((c: Company) => c.partnership_status === "Active").length;
 
   return (
@@ -224,8 +223,8 @@ export default function CompaniesPage() {
 
         {/* Header Halaman */}
         <PageHeader
-          title="Kelola Perusahaan (DUDI)"
-          subtitle="Daftarkan profil induk industri/instansi, kuota penerimaan siswa, serta kelola status hubungan kemitraan aktif."
+          title="Kelola Perusahaan Mitra"
+          subtitle="Daftarkan profil induk industri, kuota penerimaan siswa, serta kelola status hubungan kemitraan aktif."
           icon={Building2}
           action={
             <PermissionGate canAccess={canCreate}>
@@ -243,19 +242,14 @@ export default function CompaniesPage() {
         />
 
         {/* Metrik Statistik */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <StatCard
-            title="Total Mitra Terdaftar"
+            title="Total Perusahaan Terdaftar"
             value={total}
             icon={Building2}
           />
           <StatCard
-            title="Total Kuota Penerimaan"
-            value={totalLoadedQuota}
-            icon={Users2}
-          />
-          <StatCard
-            title="Mitra Berstatus Aktif"
+            title="Perusahaan Berstatus Aktif"
             value={activeCompaniesCount}
             icon={BookmarkCheck}
           />

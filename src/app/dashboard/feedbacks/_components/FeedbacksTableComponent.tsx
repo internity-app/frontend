@@ -31,8 +31,8 @@ export function FeedbacksTableComponent({
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>JUDUL / SASARAN</TableHead>
-          <TableHead>KATEGORI / PEMBIMBING</TableHead>
+          <TableHead>JUDUL FEEDBACK</TableHead>
+          <TableHead>TARGET FEEDBACK</TableHead>
           <TableHead>STATUS</TableHead>
           <TableHead className="text-right">AKSI</TableHead>
         </TableRow>

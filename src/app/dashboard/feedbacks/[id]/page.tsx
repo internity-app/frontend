@@ -50,7 +50,7 @@ export default function SchoolFeedbackDetailPage() {
     <div className="space-y-6 animate-in fade-in duration-200">
       <SubpageHeader
         title={feedback?.title || "Detail Formulir Feedback"}
-        subtitle={`Laporan agregasi dan hasil evaluasi jawaban dari responden (${targetRole}). Status: ${feedback?.is_active ? "Aktif" : "Non-aktif"}`}
+        subtitle={`Detail Feedback ${feedback?.title || ""} untuk ${targetRole === "CompanySupervisor" ? "Pembimbing Industri" : targetRole === "Student" ? "Siswa PKL" : targetRole === "SchoolSupervisor" ? "Pembimbing Sekolah" : targetRole}`}
         backUrl="/dashboard/feedbacks"
         icon={FileText}
         action={
@@ -64,10 +64,10 @@ export default function SchoolFeedbackDetailPage() {
       />
 
       {/* Metrics */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <StatCard 
           title="Target Responden" 
-          value={targetRole === "CompanySupervisor" ? "Pembimbing Industri" : targetRole === "Student" ? "Siswa Magang" : targetRole} 
+          value={targetRole === "CompanySupervisor" ? "Pembimbing Industri" : targetRole === "Student" ? "Siswa PKL" : targetRole === "SchoolSupervisor" ? "Pembimbing Sekolah" : targetRole} 
           icon={Users} 
           scopeNote="Penerima Feedback"
         />
@@ -76,12 +76,6 @@ export default function SchoolFeedbackDetailPage() {
           value={`${questions.length} Pertanyaan`} 
           icon={HelpCircle} 
           scopeNote="Butir Evaluasi"
-        />
-        <StatCard 
-          title="Status Pelaporan" 
-          value="Real-Time" 
-          icon={BarChart3} 
-          scopeNote="Agregasi Otomatis DB"
         />
       </div>
 

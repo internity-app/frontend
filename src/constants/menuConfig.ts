@@ -56,7 +56,7 @@ export const MENU_CONFIG: MenuItem[] = [
         show: (isSA, checkRole, checkPerm) => isSA || checkPerm("company-assessment-templates:read"),
       },
       {
-        name: "Kuesioner Perusahaan",
+        name: "Kuesioner Industri",
         href: "/dashboard/company/questionnaires",
         show: (isSA, checkRole, checkPerm, checkRoleType) => isSA || !!(checkRoleType && checkRoleType("company")) || checkPerm("company-questionnaires:read"),
       },

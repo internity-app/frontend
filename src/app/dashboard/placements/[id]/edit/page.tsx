@@ -13,7 +13,6 @@ import AsyncSelect from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Modal from "@/components/ui/Modal";
 import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
 import { Student, InternshipPeriod, Company, Role, AssessmentTemplate, User, AssignRolePayload, SchoolSupervisor } from "@/types";
 import { MapPin, Save, X, Info, RefreshCw, PlusCircle, CheckCircle2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -318,7 +317,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
               <div className="space-y-1">
                 <span className="text-sm font-bold text-navy">Ketentuan Penempatan Sekolah</span>
                 <p className="text-sm text-text-muted leading-relaxed">
-                  Sekolah hanya menentukan Perusahaan Mitra induk. Cabang spesifik, pembimbing lapangan (DUDI), dan jadwal kerja siswa akan dikonfigurasikan kemudian langsung oleh Pembimbing Perusahaan terkait.
+                  Sekolah hanya menentukan Perusahaan Mitra induk. Cabang spesifik, pembimbing lapangan, dan jadwal kerja siswa akan dikonfigurasikan kemudian langsung oleh Pembimbing Perusahaan terkait.
                 </p>
               </div>
             </div>
@@ -364,7 +363,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
                   {...register("placement_type")}
                   error={errors.placement_type?.message}
                   options={[
-                    { value: "Industry", label: "Kemitraan Industri (DUDI)" },
+                    { value: "Industry", label: "Kemitraan Industri" },
                     { value: "Entrepreneurship", label: "Wirausaha / Mandiri" },
                   ]}
                 />
@@ -373,7 +372,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
               {placementType === "Industry" ? (
                 <div>
                   <AsyncSelect
-                    label="Perusahaan Mitra (DUDI) *"
+                    label="Perusahaan Mitra *"
                     placeholder="Ketik nama perusahaan mitra..."
                     value={companyId || ""}
                     initialLabel={companyLabel}
@@ -430,9 +429,6 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
                   fetchOptions={fetchTemplateOptions}
                   error={errors.school_assessment_template_id?.message}
                 />
-                <p className="text-xs text-text-muted">
-                  Plotting tidak terblokir meskipun perusahaan belum memiliki template.
-                </p>
               </div>
 
               <div>

@@ -121,8 +121,8 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
     <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/companies">
       <div className="space-y-6 w-full animate-in fade-in duration-200">
         <SubpageHeader
-          title={`Sunting Kemitraan: ${companyDetail?.name || ""}`}
-          subtitle="Ubah informasi profil instansi/mitra industri, kuota penempatan, serta status kerjasama."
+          title={`Edit Perusahaan: ${companyDetail?.name || ""}`}
+          subtitle="Ubah informasi profil instansi/perusahaan, kuota penempatan, serta status kerjasama."
           backUrl="/dashboard/companies"
           icon={Building2}
         />
@@ -131,7 +131,7 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-4">
               <h4 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-2">
-                Profil Instansi & Mitra Industri
+                Profil Instansi & Perusahaan
               </h4>
 
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -179,7 +179,7 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
                 <div className="space-y-1.5 sm:col-span-2">
                   <div className="flex items-center justify-between gap-2">
                     <label className="text-sm font-bold text-navy">
-                      Penanggung Jawab / Admin Utama Perusahaan
+                      Admin Utama Perusahaan
                     </label>
                     <Button
                       type="button"
@@ -196,7 +196,7 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
                     value={adminSupervisorId}
                     onChange={(e) => setAdminSupervisorId(e.target.value)}
                     options={[
-                      { value: "", label: "-- Belum Dipilih (Khusus Staf ber-role Admin Perusahaan) --" },
+                      { value: "", label: "Pilih Admin Perusahaan" },
                       ...supervisors
                         .filter((s) => {
                           const userObj = s.user as Record<string, unknown> | undefined;

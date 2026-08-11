@@ -17,8 +17,8 @@ export const HOLIDAY_POLICY_OPTIONS = [
 ] as const;
 
 export const FEEDBACK_TARGET_ROLE_OPTIONS = [
-  { value: "Student", label: "Siswa Magang" },
-  { value: "CompanySupervisor", label: "Pembimbing Industri / DUDI" },
+  { value: "Student", label: "Siswa PKL" },
+  { value: "CompanySupervisor", label: "Pembimbing Industri" },
   { value: "SchoolSupervisor", label: "Pembimbing Sekolah" },
 ] as const;
 

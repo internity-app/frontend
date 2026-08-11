@@ -246,8 +246,8 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
     <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/majors-classes">
       <div className="space-y-6 w-full animate-in fade-in duration-200">
         <SubpageHeader
-          title={`Sunting Kelas #${classId}`}
-          subtitle="Perbarui data tingkat, wali kelas, dan jurusan penampung."
+          title={`Edit Kelas #${classId}`}
+          subtitle="Perbarui data tingkat, wali kelas, dan jurusan."
           backUrl="/dashboard/majors-classes"
           icon={GraduationCap}
         />
@@ -261,17 +261,9 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
               error={errors.level?.message}
               options={[
                 { value: "", label: "-- Pilih Tingkat --" },
-                { value: "12", label: "12" },
-                { value: "13", label: "13" },
+                { value: "12", label: "Kelas 12" },
+                { value: "13", label: "Kelas 13" },
               ]}
-            />
-
-            <Input
-              label="Nama Kelompok Kelas *"
-              id="class_name"
-              placeholder="Contoh: RPL 1, TKJ 2, AKL 3"
-              {...register("name")}
-              error={errors.name?.message}
             />
 
             <Select
@@ -288,9 +280,17 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
               ]}
             />
 
+            <Input
+              label="Nama Kelas *"
+              id="class_name"
+              placeholder="Contoh: RPL 1, TKJ 2, AKL 3"
+              {...register("name")}
+              error={errors.name?.message}
+            />
+
             <div>
               <div className="flex justify-between items-center mb-1">
-                <label className="block text-xs font-bold uppercase tracking-wider text-navy">Wali Kelas / Guru Pembimbing</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-navy">Wali Kelas</label>
                 <button
                   type="button"
                   onClick={() => setIsAssignRoleModalOpen(true)}
@@ -348,11 +348,11 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
         >
           <div className="space-y-4">
             <p className="text-xs text-text-muted">
-              Pilih staf pembimbing yang <strong>belum memiliki role Wali Kelas</strong> untuk diberikan akses role tersebut di sistem.
+              Pilih guru sekolah yang <strong>belum memiliki role Wali Kelas</strong> untuk diberikan akses role tersebut di sistem.
             </p>
 
             <Select
-              label="Pilih Guru Pembimbing"
+              label="Pilih Wali Kelas"
               value={selectedUserToAssign}
               onChange={(e) => setSelectedUserToAssign(e.target.value)}
               options={[

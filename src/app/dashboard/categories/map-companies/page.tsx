@@ -116,8 +116,8 @@ export default function MapCompanyCategoryPage() {
     <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/categories">
       <div className="space-y-6 w-full animate-in fade-in duration-200">
         <SubpageHeader
-          title="Pemetaan Kategori Keahlian ke Perusahaan Mitra"
-          subtitle="Pilih mitra industri / perusahaan, kemudian tentukan kelompok kategori sektor bidang keahlian yang tersedia pada instansi tersebut."
+          title="Pemetaan Kategori Keahlian ke Perusahaan"
+          subtitle="Pilih perusahaan, kemudian tentukan kelompok kategori sektor bidang keahlian yang tersedia pada industri tersebut."
           backUrl="/dashboard/categories"
           icon={Building2}
         />
@@ -127,10 +127,10 @@ export default function MapCompanyCategoryPage() {
             <div className="space-y-2 w-full">
               <label className="text-xs font-bold uppercase tracking-wider text-navy flex items-center gap-2">
                 <Building2 size={16} className="text-teal" />
-                Pilih Perusahaan Mitra *
+                Pilih Perusahaan *
               </label>
               <AsyncSelect
-                placeholder="Ketik nama perusahaan mitra..."
+                placeholder="Ketik nama perusahaan..."
                 value={selectedCompanyId}
                 initialLabel={selectedCompanyLabel}
                 onChange={(val, opt) => {
@@ -144,7 +144,7 @@ export default function MapCompanyCategoryPage() {
                 <p className="text-xs text-danger font-medium mt-1">{errors.company_id.message}</p>
               )}
               <p className="text-xs text-text-muted">
-                Pencarian terbatas 10 perusahaan teratas per pencarian. Ketik kata kunci untuk mencari mitra industri.
+                Pencarian terbatas 10 perusahaan teratas per pencarian. Ketik kata kunci untuk mencari perusahaan.
               </p>
             </div>
 
@@ -175,7 +175,7 @@ export default function MapCompanyCategoryPage() {
               ) : !selectedCompanyId ? (
                 <div className="p-8 text-center text-text-muted text-xs border border-dashed border-border rounded-lg bg-bg/50">
                   <Building2 size={24} className="mx-auto mb-2 text-text-muted opacity-50" />
-                  Silakan pilih perusahaan mitra pada dropdown di atas terlebih dahulu untuk mengelola pemetaan kategori keahlian.
+                  Silakan pilih perusahaan pada dropdown di atas terlebih dahulu untuk mengelola pemetaan kategori keahlian.
                 </div>
               ) : allCategories.length === 0 ? (
                 <div className="p-8 text-center text-text-muted text-xs border border-border rounded-lg bg-bg">

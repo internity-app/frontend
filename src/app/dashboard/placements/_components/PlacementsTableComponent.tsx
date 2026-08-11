@@ -50,9 +50,9 @@ export function PlacementsTableComponent({
       <TableHeader>
         <TableRow>
           <TableHead className="text-center w-12">No</TableHead>
-          <TableHead>Nama Siswa / NIS</TableHead>
+          <TableHead>Nama Siswa</TableHead>
           <TableHead>Tipe</TableHead>
-          <TableHead>Perusahaan Mitra / DUDI</TableHead>
+          <TableHead>Perusahaan Mitra</TableHead>
           <TableHead>Pembimbing Sekolah</TableHead>
           <TableHead>Template Nilai</TableHead>
           <TableHead>Rentang Tanggal</TableHead>
@@ -82,7 +82,7 @@ export function PlacementsTableComponent({
 
                 <TableCell className="font-bold text-navy">
                   <div>{p.student?.full_name || "Siswa"}</div>
-                  <div className="text-sm font-medium text-text-muted font-mono mt-0.5">{p.student?.nis}</div>
+                  <div className="text-sm font-medium text-text-muted font-mono mt-0.5">{p.student?.student_number}</div>
                 </TableCell>
 
                 <TableCell className="font-semibold text-sm">

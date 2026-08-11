@@ -103,7 +103,7 @@ export function ValidateJournalTableComponent({
                     >
                       <Eye size={14} />
                     </Button>
-                    {canValidate && journal.report_status === "Pending" && (
+                    {canValidate && journal.report_status !== "Approved" && (
                       <PermissionGate canAccess={canValidate}>
                         <Button
                           variant="solid"

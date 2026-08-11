@@ -107,8 +107,8 @@ export default function CategoryManagementPage() {
           isLoading={deleteCategoryMutation.isPending}
         />
         <PageHeader
-          title="Master Kategori Sektor & Keahlian"
-          subtitle="Kelola master kategori industri dan pemetaan ke jurusan/perusahaan mitra."
+          title="Master Kategori Jurusan & Industri"
+          subtitle="Kelola master kategori untuk jurusan dan industri yang digunakan dalam sistem."
           icon={Tag}
           action={
             <div className="flex flex-wrap items-center gap-2.5">

@@ -36,8 +36,8 @@ export function MajorsTable({
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>NAMA JURUSAN / PROGRAM KEAHLIAN</TableHead>
-          <TableHead>SINGKATAN / KODE</TableHead>
+          <TableHead>PROGRAM KEAHLIAN</TableHead>
+          <TableHead>KODE</TableHead>
           <TableHead>KEPALA JURUSAN</TableHead>
           <TableHead className="text-right">AKSI</TableHead>
         </TableRow>

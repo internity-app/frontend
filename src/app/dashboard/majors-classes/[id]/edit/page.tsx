@@ -307,21 +307,21 @@ export default function EditMajorPage({ params }: { params: Promise<{ id: string
       <Modal
         isOpen={isAssignRoleModalOpen}
         onClose={() => setIsAssignRoleModalOpen(false)}
-        title="Tugaskan Role Kaprog ke Staf Pembimbing"
+        title="Tugaskan Role Kaprog ke Guru Sekolah"
         size="md"
         isSubmitting={assignRoleMutation.isPending}
       >
         <div className="space-y-4">
           <p className="text-xs text-text-muted">
-            Pilih staf pembimbing yang <strong>belum memiliki role Kaprog / Kaprodi</strong> untuk diberikan akses role tersebut di sistem.
+            Pilih guru sekolah yang <strong>belum memiliki role Kaprog / Kaprodi</strong> untuk diberikan akses role tersebut di sistem.
           </p>
 
           <Select
-            label="Pilih Pengguna Pembimbing (Belum Memiliki Role Kaprog)"
+            label="Pilih Guru Sekolah (Belum Memiliki Role Kaprog)"
             value={selectedUserToAssign}
             onChange={(e) => setSelectedUserToAssign(e.target.value)}
             options={[
-              { value: "", label: "-- Pilih Staf Pembimbing --" },
+              { value: "", label: "-- Pilih Guru Sekolah --" },
               ...ineligibleSupervisors.map((s: SchoolSupervisor) => ({
                 value: String(s.id),
                 label: `${s.full_name || s.user?.full_name || "Guru"} ${s.employee_number ? `(${s.employee_number})` : ""}`,

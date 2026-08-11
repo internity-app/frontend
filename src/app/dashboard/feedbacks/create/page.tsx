@@ -137,7 +137,7 @@ export default function CreateSchoolFeedbackPage() {
 
               <div className="space-y-1.5">
                 <label className="block text-sm font-semibold text-navy">
-                  Target Sasaran Responden <span className="text-danger">*</span>
+                  Target Feedback Responden <span className="text-danger">*</span>
                 </label>
                 <Select
                   value={watch("target_role")}
@@ -158,7 +158,7 @@ export default function CreateSchoolFeedbackPage() {
                 {...register("is_active")}
               />
               <label htmlFor="is_active" className="text-sm font-semibold text-navy cursor-pointer select-none">
-                Aktifkan formulir ini (Dapat diisi langsung oleh responden sasaran)
+                Aktifkan formulir ini (Dapat diisi langsung oleh responden)
               </label>
             </div>
           </div>

@@ -20,7 +20,7 @@ import { useSchoolTemplatesQuery } from "@/hooks/queries/useSchoolAssessmentTemp
 import { useDeleteSchoolTemplateMutation } from "@/hooks/mutations/useSchoolAssessmentTemplateMutations";
 import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
 
-import { Plus, Layers, BookOpen, GraduationCap } from "lucide-react";
+import { Plus, Layers, BookOpen } from "lucide-react";
 
 export default function SchoolAssessmentTemplatesPage() {
   const { hasPermission } = useAuth();
@@ -72,9 +72,6 @@ export default function SchoolAssessmentTemplatesPage() {
   // Calculate statistics for StatCards
   const totalTemplatesCount = total || templatesList.length;
   const totalMajorsCount = majorsList.length;
-  const avgCriteriaCount = templatesList.length > 0 
-    ? Math.round(templatesList.reduce((acc: number, t: AssessmentTemplate) => acc + (t.items?.length || 0), 0) / templatesList.length)
-    : 3;
 
   const handleDeleteRequest = (item: AssessmentTemplate) => {
     setTemplateToDelete(item);
@@ -118,7 +115,7 @@ export default function SchoolAssessmentTemplatesPage() {
         {/* Page Header */}
         <PageHeader
           title="Template Penilaian Sidang"
-          subtitle="Atur rubrik dan kriteria penilaian ujian sidang magang/PKL oleh penguji & pembimbing sekolah."
+          subtitle="Kelola template penilaian sidang siswa, termasuk kriteria dan aspek penilaian."
           icon={Layers}
           action={
             <PermissionGate canAccess={canCreate}>
@@ -135,10 +132,9 @@ export default function SchoolAssessmentTemplatesPage() {
         />
 
         {/* Stat Cards Grid */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <StatCard title="Total Rubrik Sidang" value={totalTemplatesCount} icon={Layers} />
-          <StatCard title="Jurusan Terakomodasi" value={totalMajorsCount} icon={BookOpen} />
-          <StatCard title="Rata-rata Kriteria" value={`${avgCriteriaCount} Aspek`} icon={GraduationCap} />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <StatCard title="Total Template Sidang" value={totalTemplatesCount} icon={Layers} />
+          <StatCard title="Total Jurusan" value={totalMajorsCount} icon={BookOpen} />
         </div>
 
         {/* Filter Controls */}

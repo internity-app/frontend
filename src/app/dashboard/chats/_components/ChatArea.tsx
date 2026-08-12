@@ -39,7 +39,7 @@ export default function ChatArea({
 }: ChatAreaProps) {
   const queryClient = useQueryClient();
   const [messageText, setMessageText] = useState("");
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   
   const [editingMessage, setEditingMessage] = useState<ChatMessage | null>(null);
   const [activeMenuId, setActiveMenuId] = useState<number | null>(null);
@@ -99,30 +99,48 @@ export default function ChatArea({
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
-      const file = e.target.files[0];
-      if (file.size > APP_CONFIG.maxFileUploadSize) {
-        toast.error(`Ukuran berkas maksimum adalah ${APP_CONFIG.maxFileUploadSize / 1024 / 1024} MB.`);
-        return;
-      }
-      setSelectedFile(file);
+      const files = Array.from(e.target.files);
+      const validFiles = files.filter(file => {
+        if (file.size > APP_CONFIG.maxFileUploadSize) {
+          toast.error(`File ${file.name} melebihi batas ukuran (${APP_CONFIG.maxFileUploadSize / 1024 / 1024} MB).`);
+          return false;
+        }
+        return true;
+      });
+      
+      setSelectedFiles(prev => {
+        const combined = [...prev, ...validFiles];
+        if (combined.length > 5) {
+          toast.error("Maksimal 5 file dapat dilampirkan sekaligus.");
+          return combined.slice(0, 5);
+        }
+        return combined;
+      });
     }
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const removeFile = (indexToRemove: number) => {
+    setSelectedFiles(prev => prev.filter((_, idx) => idx !== indexToRemove));
   };
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!messageText.trim() && !selectedFile) return;
+    if (!messageText.trim() && selectedFiles.length === 0) return;
 
     if (editingMessage) {
       updateMessageMutation.mutate({ id: editingMessage.id, message: messageText.trim() });
     } else {
       const formData = new FormData();
       if (messageText.trim()) formData.append("message", messageText.trim());
-      if (selectedFile) formData.append("attachment_file", selectedFile);
+      selectedFiles.forEach(file => {
+        formData.append("attachments[]", file);
+      });
       
       sendMessageMutation.mutate(formData, {
         onSuccess: () => {
           setMessageText("");
-          setSelectedFile(null);
+          setSelectedFiles([]);
           if (fileInputRef.current) fileInputRef.current.value = "";
         }
       });
@@ -254,20 +272,31 @@ export default function ChatArea({
                         {msg.message && <p className="whitespace-pre-wrap wrap-break-words">{msg.message}</p>}
 
                         {msg.attachment && (
-                          <div className={`mt-2 flex items-center gap-2 md:gap-3 p-2 rounded-xl border ${isMe ? "bg-black/10 border-transparent" : "bg-bg border-border"}`}>
-                            <div className={`p-1.5 md:p-2 rounded-lg ${isMe ? "bg-white/20 text-white" : "bg-white text-primary shadow-sm"}`}>
-                              <FileText size={18} />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <span className="block text-xs font-bold truncate max-w-30 md:max-w-37.5">{msg.attachment.file_name}</span>
-                            </div>
-                            <button
-                              onClick={() => window.open(getStorageUrl(msg.attachment!.file_path), "_blank")}
-                              className={`p-1.5 rounded-full transition ${isMe ? "hover:bg-white/20 text-white" : "hover:bg-primary/10 text-primary"}`}
-                              title="Unduh Lampiran"
-                            >
-                              <Download size={16} />
-                            </button>
+                          <div className={`mt-2 flex flex-col gap-2 rounded-xl overflow-hidden`}>
+                            {msg.attachment.file_path.match(/\.(jpeg|jpg|gif|png|webp)$/i) ? (
+                              <img 
+                                src={getStorageUrl(msg.attachment.file_path)} 
+                                alt={msg.attachment.file_name} 
+                                className="max-w-full h-auto rounded-lg max-h-60 object-contain cursor-pointer shadow-sm hover:opacity-90 transition"
+                                onClick={() => window.open(getStorageUrl(msg.attachment!.file_path), "_blank")}
+                              />
+                            ) : (
+                              <div className={`flex items-center gap-2 md:gap-3 p-2 rounded-xl border ${isMe ? "bg-black/10 border-transparent" : "bg-bg border-border"}`}>
+                                <div className={`p-1.5 md:p-2 rounded-lg ${isMe ? "bg-white/20 text-white" : "bg-white text-primary shadow-sm"}`}>
+                                  <FileText size={18} />
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                  <span className="block text-xs font-bold truncate max-w-30 md:max-w-37.5">{msg.attachment.file_name}</span>
+                                </div>
+                                <button
+                                  onClick={() => window.open(getStorageUrl(msg.attachment!.file_path), "_blank")}
+                                  className={`p-1.5 rounded-full transition ${isMe ? "hover:bg-white/20 text-white" : "hover:bg-primary/10 text-primary"}`}
+                                  title="Unduh Lampiran"
+                                >
+                                  <Download size={16} />
+                                </button>
+                              </div>
+                            )}
                           </div>
                         )}
                       </div>
@@ -299,20 +328,24 @@ export default function ChatArea({
             </div>
           )}
 
-          {selectedFile && !editingMessage && (
-            <div className="mb-2 md:mb-3 px-3 py-2 bg-bg border border-border rounded-lg flex items-center justify-between max-w-sm shadow-sm">
-              <span className="text-xs md:text-sm font-semibold text-navy truncate flex items-center gap-2">
-                <FileText size={14} className="text-primary" />
-                {selectedFile.name}
-              </span>
-              <button type="button" onClick={() => setSelectedFile(null)} className="p-1 rounded-full text-text-muted hover:bg-white hover:text-rose-500 shadow-sm transition">
-                <X size={14} />
-              </button>
+          {selectedFiles.length > 0 && !editingMessage && (
+            <div className="mb-2 md:mb-3 flex flex-wrap gap-2">
+              {selectedFiles.map((f, idx) => (
+                <div key={idx} className="px-3 py-1.5 bg-bg border border-border rounded-lg flex items-center justify-between gap-2 max-w-[200px] shadow-sm">
+                  <span className="text-xs font-semibold text-navy truncate flex items-center gap-1.5">
+                    <FileText size={14} className="text-primary shrink-0" />
+                    <span className="truncate">{f.name}</span>
+                  </span>
+                  <button type="button" onClick={() => removeFile(idx)} className="p-0.5 rounded-full text-text-muted hover:bg-white hover:text-rose-500 shadow-sm transition shrink-0">
+                    <X size={14} />
+                  </button>
+                </div>
+              ))}
             </div>
           )}
 
           <form onSubmit={handleSend} className="flex items-end gap-2 md:gap-3">
-            <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.zip" />
+            <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.webp,.gif,.txt" multiple />
             
             {!editingMessage && (
               <button
@@ -329,6 +362,7 @@ export default function ChatArea({
               <textarea
                 value={messageText}
                 onChange={(e) => setMessageText(e.target.value)}
+                maxLength={5000}
                 placeholder={editingMessage ? "Ubah pesan Anda..." : "Ketik pesan..."}
                 className="w-full max-h-32 min-h-10 md:min-h-11 p-2.5 md:p-3 bg-transparent text-sm resize-none focus:outline-none"
                 rows={1}
@@ -343,7 +377,7 @@ export default function ChatArea({
 
             <Button
               type="submit"
-              disabled={isSending || (!messageText.trim() && !selectedFile)}
+              disabled={isSending || (!messageText.trim() && selectedFiles.length === 0)}
               className="rounded-full w-10 h-10 md:w-12 md:h-12 flex items-center justify-center shadow-md bg-linear-to-r from-primary to-teal-500 hover:from-primary hover:to-teal-600 disabled:opacity-50 shrink-0"
             >
               {isSending ? <Loader2 size={18} className="animate-spin text-white" /> : <Send size={18} className="text-white ml-0.5 md:ml-1" />}

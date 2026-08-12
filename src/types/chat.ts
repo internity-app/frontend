@@ -23,7 +23,14 @@ export interface ChatMessage {
 
 export interface ChatRoomLastMessage {
   id: number;
+  sender_id?: number | null;
+  sender_name?: string | null;
   message: string | null;
+  attachment?: {
+    id: number;
+    file_name: string;
+    file_path: string;
+  } | null;
   created_at: string;
 }
 

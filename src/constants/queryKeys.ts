@@ -98,5 +98,6 @@ export const queryKeys = {
   dailyReports: () => ["daily-reports"] as const,
   weeklyApprovals: () => ["weekly-approvals"] as const,
   attendances: () => ["attendances"] as const,
+  leaves: (params?: Record<string, unknown>) => params ? (["leaves", params] as const) : (["leaves"] as const),
   validate: () => ["validate"] as const,
 };

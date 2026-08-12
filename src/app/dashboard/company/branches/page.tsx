@@ -22,13 +22,16 @@ import { useCompanyBranchesQuery } from "@/hooks/queries/useCompanyQueries";
 import { useDeleteCompanyBranchMutation } from "@/hooks/mutations/useCompanyMutations";
 
 export default function CompanyBranchesPage() {
-  const { hasPermission, hasRoleType, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRoleType, isLoading: authLoading, user } = useAuth();
 
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
   const isSchoolManagement = hasRoleType("school") || !!queryCompanyId;
   const companyId = queryCompanyId ? Number(queryCompanyId) : undefined;
+
+  const linkedCompanyId = user?.company_id || user?.profile?.company_id || user?.company_supervisor?.company_id;
+  const isCompanyRole = hasRoleType("company");
 
   // Pagination & Filter States using custom usePagination hook
   const { currentPage, perPage, total, lastPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
@@ -138,6 +141,22 @@ export default function CompanyBranchesPage() {
                 Kembali ke Kelola Perusahaan
               </Button>
             </div>
+          </div>
+        </div>
+      </PermissionGate>
+    );
+  }
+
+  if (isCompanyRole && !linkedCompanyId && !authLoading) {
+    return (
+      <PermissionGate canAccess={canRead} redirectTo="/dashboard">
+        <div className="rounded-lg border border-warning/30 bg-warning/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-warning shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <h3 className="text-base font-bold text-navy">Profil Perusahaan Belum Terhubung</h3>
+            <p className="text-sm text-text-muted leading-relaxed">
+              Akun Anda belum terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi Admin Sekolah untuk menautkan akun Anda ke instansi perusahaan.
+            </p>
           </div>
         </div>
       </PermissionGate>

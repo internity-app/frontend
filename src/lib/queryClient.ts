@@ -1,8 +1,18 @@
-import { QueryClient } from "@tanstack/react-query";
+import { QueryClient, QueryCache, MutationCache } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
 
 export const queryClient = new QueryClient({
+  queryCache: new QueryCache({
+    onError: (error) => {
+      toast.error(getErrorMessage(error));
+    },
+  }),
+  mutationCache: new MutationCache({
+    onError: (error) => {
+      toast.error(getErrorMessage(error));
+    },
+  }),
   defaultOptions: {
     queries: {
       staleTime: 1000 * 60 * 5, // 5 menit data dianggap segar
@@ -12,11 +22,6 @@ export const queryClient = new QueryClient({
         const status = (error as { response?: { status?: number } })?.response?.status;
         if (status === 401 || status === 403 || status === 404) return false;
         return failureCount < 2;
-      },
-    },
-    mutations: {
-      onError: (error: unknown) => {
-        toast.error(getErrorMessage(error));
       },
     },
   },

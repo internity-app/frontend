@@ -14,3 +14,4 @@ export * from "./questionnaireService";
 export * from "./studentService";
 export * from "./guardianService";
 export * from "./categoryService";
+export * from "./leaveService";

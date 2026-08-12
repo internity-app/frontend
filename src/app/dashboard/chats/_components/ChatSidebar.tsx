@@ -103,7 +103,12 @@ export default function ChatSidebar({
                   
                   <div className="flex items-center justify-between gap-2 mt-0.5">
                     <p className={`text-xs truncate ${isActive ? "text-navy/80 font-medium" : "text-text-muted"}`}>
-                      {lastMsg?.message ? lastMsg.message : (lastMsg ? "📎 Mengirim berkas" : "Mulai percakapan")}
+                      {lastMsg ? (
+                        <>
+                          {lastMsg.sender_id === currentUser?.id ? "Anda: " : lastMsg.sender_name ? `${lastMsg.sender_name.split(' ')[0]}: ` : ""}
+                          {lastMsg.message ? lastMsg.message : (lastMsg.attachment ? "📎 Lampiran" : "Mulai percakapan")}
+                        </>
+                      ) : "Mulai percakapan"}
                     </p>
                   </div>
                   <div className="mt-2 flex">

@@ -69,7 +69,7 @@ export default function DashboardPage() {
     <div className="space-y-6 animate-in fade-in duration-200 pb-10">
       {/* Welcome Hero Card */}
       <div className="relative overflow-hidden rounded-lg bg-linear-to-r from-navy via-navy/95 to-primary p-6 md:p-8 text-white shadow-sm">
-        <div className="relative z-10 max-w-2xl space-y-3">
+        <div className="relative z-5 max-w-2xl space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-white/10 border border-white/20 text-white text-xs font-semibold backdrop-blur-sm">
             <ShieldCheck size={14} className="text-primary" />
             <span>Portal Sistem Jurnal PKL</span>

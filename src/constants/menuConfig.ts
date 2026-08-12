@@ -123,8 +123,18 @@ export const MENU_CONFIG: MenuItem[] = [
   {
     name: "Persetujuan & Validasi",
     icon: UserCheck,
-    show: (isSA, checkRole, checkPerm, checkRoleType) =>  isSA || !!(checkRoleType && checkRoleType("company")),
+    show: (isSA, checkRole, checkPerm, checkRoleType) =>  isSA || !!(checkRoleType && checkRoleType("company")) || checkPerm("leaves:read"),
     subItems: [
+      {
+        name: "Persetujuan Izin (Sekolah)",
+        href: "/dashboard/school/leaves",
+        show: (isSA, checkRole, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("school")) && checkPerm("leaves:read"),
+      },
+      {
+        name: "Persetujuan Izin (Perusahaan)",
+        href: "/dashboard/company/leaves",
+        show: (isSA, checkRole, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("company")) && checkPerm("leaves:read"),
+      },
       {
         name: "Validasi Kehadiran",
         href: "/dashboard/company/validate-attendance",

@@ -15,7 +15,7 @@ export default function CompanyLeavesPage() {
 
   if (isCompanyRole && !linkedCompanyId && !authLoading) {
     return (
-      <PermissionGate canAccess={["leaves:read"]} redirectTo="/dashboard">
+      <PermissionGate permission="leaves:read" redirectTo="/dashboard">
         <div className="rounded-lg border border-warning/30 bg-warning/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
           <ShieldAlert size={24} className="text-warning shrink-0 mt-0.5" />
           <div className="space-y-1">
@@ -30,11 +30,11 @@ export default function CompanyLeavesPage() {
   }
 
   return (
-    <PermissionGate canAccess={["leaves:read"]} redirectTo="/dashboard">
+    <PermissionGate permission="leaves:read" redirectTo="/dashboard">
       <div className="space-y-6">
         <PageHeader
           title="Persetujuan Izin Siswa"
-          description="Tinjau dan setujui pengajuan izin absen atau dispensasi dari siswa magang di perusahaan Anda."
+          subtitle="Tinjau dan setujui pengajuan izin absen atau dispensasi dari siswa magang di perusahaan Anda."
           icon={ClipboardList}
         />
 

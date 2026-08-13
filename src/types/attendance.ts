@@ -62,8 +62,16 @@ export interface Leave {
     file_name: string;
   } | null;
   school_verified_by?: number | null;
+  school_verified_by_user?: {
+    id: number;
+    full_name: string;
+  } | null;
   school_verified_at?: string | null;
   company_verified_by?: number | null;
+  company_verified_by_user?: {
+    id: number;
+    full_name: string;
+  } | null;
   company_verified_at?: string | null;
   created_at?: string;
   updated_at?: string;

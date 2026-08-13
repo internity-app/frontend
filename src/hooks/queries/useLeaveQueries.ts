@@ -12,3 +12,14 @@ export const useLeavesQuery = (params?: Record<string, unknown>) => {
     },
   });
 };
+
+export const useLeaveDetailQuery = (id: number | string) => {
+  return useQuery<Leave, ApiError>({
+    queryKey: [...queryKeys.leaves(), id],
+    queryFn: async () => {
+      const { data } = await leaveService.getLeaveById(id);
+      return data;
+    },
+    enabled: !!id,
+  });
+};

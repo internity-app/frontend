@@ -10,8 +10,11 @@ import { useLeavesQuery } from "@/hooks/queries/useLeaveQueries";
 import { useVerifyLeaveMutation } from "@/hooks/mutations/useLeaveMutations";
 import { VerificationStatus, Leave } from "@/types";
 import { getStorageUrl } from "@/lib/utils";
-import { usePagination, useAlertModal } from "@/hooks";
+import { usePagination, useAlertModal, useModalState } from "@/hooks";
+import { useDebounce } from "@/hooks/useDebounce";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
+import LeaveDetailModal from "./LeaveDetailModal";
+import SearchInput from "@/components/ui/SearchInput";
 
 interface LeavesTableComponentProps {
   role: "school" | "company";
@@ -19,12 +22,33 @@ interface LeavesTableComponentProps {
 
 export default function LeavesTableComponent({ role }: LeavesTableComponentProps) {
   const { currentPage, perPage, total, lastPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
-  const { data, isLoading } = useLeavesQuery({ page: currentPage, per_page: perPage });
+  
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 400);
+
+  const queryParams = React.useMemo(() => {
+    const params: Record<string, unknown> = {
+      page: currentPage,
+      per_page: perPage,
+    };
+    if (debouncedSearch.trim()) {
+      params.search = debouncedSearch.trim();
+    }
+    return params;
+  }, [currentPage, perPage, debouncedSearch]);
+
+  const { data, isLoading } = useLeavesQuery(queryParams);
   const verifyMutation = useVerifyLeaveMutation();
 
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearch, setCurrentPage]);
+
   const [selectedLeave, setSelectedLeave] = useState<Leave | null>(null);
+  const [detailLeaveId, setDetailLeaveId] = useState<number | null>(null);
   const [actionType, setActionType] = useState<"Approved" | "Rejected" | null>(null);
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
+  const detailModal = useModalState();
 
   const leaves = data?.data || [];
 
@@ -58,6 +82,11 @@ export default function LeavesTableComponent({ role }: LeavesTableComponentProps
     }
   };
 
+  const handleViewDetail = (id: number) => {
+    setDetailLeaveId(id);
+    detailModal.setIsOpen(true);
+  };
+
   const getStatusBadgeVariant = (status: VerificationStatus) => {
     switch (status) {
       case "Approved": return "success";
@@ -75,8 +104,25 @@ export default function LeavesTableComponent({ role }: LeavesTableComponentProps
   };
 
   return (
-    <div className="bg-white rounded-xl border border-border overflow-hidden shadow-sm">
-      <div className="overflow-x-auto">
+    <div className="space-y-4">
+      {/* Header & Filter */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white border border-border p-4 rounded-lg shadow-sm">
+        <h3 className="text-xs font-bold text-navy uppercase tracking-wider">
+          Daftar Pengajuan Izin / Dispensasi
+        </h3>
+        <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center w-full sm:w-auto">
+          <div className="w-full sm:w-64">
+            <SearchInput
+              placeholder="Cari nama siswa..."
+              value={search}
+              onChange={setSearch}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-white rounded-xl border border-border overflow-hidden shadow-sm">
+        <div className="overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>
@@ -107,7 +153,7 @@ export default function LeavesTableComponent({ role }: LeavesTableComponentProps
               leaves.map((leave) => (
                 <TableRow key={leave.id}>
                   <TableCell>
-                    <div className="font-medium text-navy">{leave.student_name || leave.internship_placement?.student?.user?.full_name || "Tidak diketahui"}</div>
+                    <div className="font-medium text-navy">{leave.internship_placement?.student?.full_name}</div>
                   </TableCell>
                   <TableCell>
                     <div className="text-sm">
@@ -149,29 +195,37 @@ export default function LeavesTableComponent({ role }: LeavesTableComponentProps
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    {((role === "school" && leave.school_approval_status === "Pending") || 
-                      (role === "company" && leave.company_approval_status === "Pending")) ? (
-                      <div className="flex justify-end gap-1">
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          onClick={() => handleVerifyClick(leave, "Approved")}
-                          title="Setujui"
-                        >
-                          <Check size={14} className="text-teal" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          onClick={() => handleVerifyClick(leave, "Rejected")}
-                          title="Tolak"
-                        >
-                          <X size={14} className="text-danger" />
-                        </Button>
-                      </div>
-                    ) : (
-                      <span className="text-xs text-text-muted">Diverifikasi</span>
-                    )}
+                    <div className="flex justify-end gap-1">
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={() => handleViewDetail(leave.id)}
+                        title="Lihat Detail"
+                      >
+                        <Eye size={14} className="text-navy" />
+                      </Button>
+                      {((role === "school" && leave.school_approval_status === "Pending") || 
+                        (role === "company" && leave.company_approval_status === "Pending")) && (
+                        <>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            onClick={() => handleVerifyClick(leave, "Approved")}
+                            title="Setujui"
+                          >
+                            <Check size={14} className="text-teal" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            onClick={() => handleVerifyClick(leave, "Rejected")}
+                            title="Tolak"
+                          >
+                            <X size={14} className="text-danger" />
+                          </Button>
+                        </>
+                      )}
+                    </div>
                   </TableCell>
                 </TableRow>
               ))
@@ -207,6 +261,18 @@ export default function LeavesTableComponent({ role }: LeavesTableComponentProps
         onConfirm={handleVerifyConfirm}
         isLoading={verifyMutation.isPending}
       />
+
+      {detailModal.isOpen && (
+        <LeaveDetailModal
+          isOpen={detailModal.isOpen}
+          onClose={() => {
+            detailModal.closeModal();
+            setDetailLeaveId(null);
+          }}
+          leaveId={detailLeaveId}
+        />
+      )}
+      </div>
     </div>
   );
 }

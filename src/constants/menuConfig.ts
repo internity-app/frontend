@@ -128,27 +128,27 @@ export const MENU_CONFIG: MenuItem[] = [
       {
         name: "Persetujuan Izin (Sekolah)",
         href: "/dashboard/school/leaves",
-        show: (isSA, checkRole, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("school")) && checkPerm("leaves:read"),
+        show: (isSA, checkRole, checkPerm, checkRoleType) => isSA || !!(checkRoleType && checkRoleType("school")) && checkPerm("leaves:read"),
       },
       {
         name: "Persetujuan Izin (Perusahaan)",
         href: "/dashboard/company/leaves",
-        show: (isSA, checkRole, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("company")) && checkPerm("leaves:read"),
+        show: (isSA, checkRole, checkPerm, checkRoleType) => isSA || !!(checkRoleType && checkRoleType("company")) && checkPerm("leaves:read"),
       },
       {
         name: "Validasi Kehadiran",
         href: "/dashboard/company/validate-attendance",
-        show: (isSA, checkRole, checkPerm) => checkPerm("validate-attendances:read"),
+        show: (isSA, checkRole, checkPerm) => isSA || checkPerm("validate-attendances:read"),
       },
       {
         name: "Validasi Jurnal PKL",
         href: "/dashboard/company/validate-journal",
-        show: (isSA, checkRole, checkPerm) => checkPerm("validate-daily-reports:read"),
+        show: (isSA, checkRole, checkPerm) => isSA ||  checkPerm("validate-daily-reports:read"),
       },
       {
         name: "Persetujuan Mingguan",
         href: "/dashboard/company/validate-weekly",
-        show: (isSA, checkRole, checkPerm) => checkPerm("weekly-approvals:read"),
+        show: (isSA, checkRole, checkPerm) => isSA || checkPerm("weekly-approvals:read"),
       }
     ]
   },

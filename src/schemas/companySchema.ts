@@ -57,12 +57,13 @@ export type CompanyBranchInput = z.infer<typeof companyBranchSchema>;
 // 4. Company Staff / Field Supervisor Schema
 // ---------------------------------------------------------------------------
 export const companyStaffSchema = z.object({
-  user_id: z.string(),
-  branch_id: z.string(),
+  full_name: z.string().min(1, "Nama lengkap wajib diisi"),
+  username: z.string().min(1, "Username wajib diisi"),
+  email: z.string().email("Format email tidak valid"),
+  password: z.string().min(8, "Password minimal 8 karakter").or(z.literal("")).optional(),
+  company_branch_ids: z.array(z.coerce.number()).min(1, "Pilih minimal 1 cabang"),
   position: z.string().min(1, "Jabatan / posisi wajib diisi"),
-  department: z.string().optional(),
-  employee_number: z.string().optional(),
-  is_active: z.boolean(),
+  phone: z.string().optional(),
 });
 
 export type CompanyStaffInput = z.infer<typeof companyStaffSchema>;

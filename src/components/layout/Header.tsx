@@ -176,7 +176,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
 
             {/* Chat Popover Panel (Responsive: Left-4 Right-4 on mobile, right-0 on desktop) */}
             {chatOpen && (
-              <div className="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-20 sm:top-full mt-2 sm:w-80 md:w-96 origin-top-right rounded-xl border border-border bg-white p-4 shadow-xl z-40 animate-in fade-in zoom-in-95 duration-150">
+              <div className="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-20 sm:top-full mt-2 sm:w-80 md:w-96 origin-top-right rounded-xl border border-border bg-white p-4 shadow-xl z-9999 animate-in fade-in zoom-in-95 duration-150">
                 <div className="flex items-center justify-between pb-3 border-b border-border">
                   <div className="flex items-center gap-2">
                     <div className="p-1.5 rounded-lg bg-bg text-teal">
@@ -243,7 +243,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
 
             {/* Announcements Popover Panel (Responsive: Left-4 Right-4 on mobile, right-0 on desktop) */}
             {announcementsOpen && (
-              <div className="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-20 sm:top-full mt-2 sm:w-80 md:w-96 origin-top-right rounded-xl border border-border bg-white p-4 shadow-xl z-40 animate-in fade-in zoom-in-95 duration-150">
+              <div className="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-20 sm:top-full mt-2 sm:w-80 md:w-96 origin-top-right rounded-xl border border-border bg-white p-4 shadow-xl z-9999 animate-in fade-in zoom-in-95 duration-150">
                 <div className="flex items-center justify-between pb-3 border-b border-border">
                   <div className="flex items-center gap-2">
                     <div className="p-1.5 rounded-lg bg-bg text-danger">
@@ -348,7 +348,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
         {/* User Profile Dropdown Menu Overlay */}
         <div
           className={`absolute right-0 top-full mt-1.5 w-48 sm:w-52 origin-top-right rounded-lg border border-border bg-white p-1.5 shadow-xl transition-all duration-200 ease-out ${dropdownOpen
-              ? "opacity-100 scale-100 translate-y-0 pointer-events-auto z-30"
+              ? "opacity-100 scale-100 translate-y-0 pointer-events-auto z-9999"
               : "opacity-0 scale-95 -translate-y-2 pointer-events-none -z-10"
             }`}
         >

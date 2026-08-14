@@ -302,8 +302,9 @@ export default function ChatArea({
                       </div>
                     </div>
                     
-                    <span className={`text-[9px] md:text-[10px] font-mono mt-1 ${isMe ? "mr-1 text-text-muted" : "ml-1 text-text-muted"}`}>
+                    <span className={`text-[9px] md:text-[10px] font-mono mt-1 flex items-center gap-1.5 ${isMe ? "mr-1 text-text-muted" : "ml-1 text-text-muted"}`}>
                       {formatMessageTime(msg.created_at)}
+                      {msg.is_edited && <span className="italic opacity-75">(Diedit)</span>}
                     </span>
                   </div>
                 </div>

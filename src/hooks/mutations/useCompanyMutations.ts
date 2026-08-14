@@ -147,8 +147,8 @@ export function useDeleteCompanyShiftMutation() {
 export function useCreateCompanyStaffMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, AxiosError<ApiErrorResponse>, Partial<CompanySupervisor>>({
-    mutationFn: async (payload: Partial<CompanySupervisor>) => {
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, Record<string, unknown>>({
+    mutationFn: async (payload: Record<string, unknown>) => {
       const res = await companyService.createSupervisor(payload);
       return res.data;
     },
@@ -163,8 +163,8 @@ export function useCreateCompanyStaffMutation() {
 export function useUpdateCompanyStaffMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<CompanySupervisor> }>({
-    mutationFn: async ({ id, payload }: { id: number | string; payload: Partial<CompanySupervisor> }) => {
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, { id: number | string; payload: Record<string, unknown> }>({
+    mutationFn: async ({ id, payload }: { id: number | string; payload: Record<string, unknown> }) => {
       const res = await companyService.updateSupervisor(id, payload);
       return res.data;
     },

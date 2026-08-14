@@ -9,9 +9,9 @@ import { useAuth } from "@/context/AuthContext";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { Users, Save, X, Building2, ShieldAlert, UserCheck, RefreshCw } from "lucide-react";
+import { Users, Save, X, Building2, ShieldAlert, UserCheck, RefreshCw, UserPlus } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { CompanyBranch, CompanySupervisor } from "@/types";
+import { CompanySupervisor } from "@/types";
 import { toast } from "@/lib/toast";
 import { useCompanyBranchesQuery, useCompanyStaffDetailQuery } from "@/hooks/queries/useCompanyQueries";
 import { useUpdateCompanyStaffMutation } from "@/hooks/mutations/useCompanyMutations";
@@ -29,9 +29,7 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
   const [companyId, setCompanyId] = useState<number | string>(queryCompanyId || "");
   const [companyName, setCompanyName] = useState("");
   const [staffName, setStaffName] = useState("");
-  const [staffEmail, setStaffEmail] = useState("");
 
-  const [selectedBranchIds, setSelectedBranchIds] = useState<number[]>([]);
   const canUpdate = hasPermission("company-staffs:update");
 
   const { data: staffDetail, isLoading: isDetailLoading } = useCompanyStaffDetailQuery(staffId, !authLoading);
@@ -48,18 +46,22 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
     register,
     handleSubmit,
     setValue,
+    watch,
     formState: { errors },
   } = useForm<CompanyStaffInput>({
     resolver: zodResolver(companyStaffSchema),
     defaultValues: {
-      user_id: "",
-      branch_id: "",
+      full_name: "",
+      username: "",
+      email: "",
+      password: "",
+      company_branch_ids: [],
       position: "",
-      department: "",
-      employee_number: "",
-      is_active: true,
+      phone: "",
     },
   });
+
+  const selectedBranchIds = watch("company_branch_ids") || [];
 
   useEffect(() => {
     if (staffDetail) {
@@ -72,16 +74,17 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
       setCompanyName(compObj?.name || "");
       setValue("position", data.position || "");
 
-      setStaffName(
-        data.full_name ||
-          data.username ||
-          "-"
-      );
-      setStaffEmail(data.email || "-");
+      if (userObj) {
+        setValue("full_name", userObj.full_name || "");
+        setValue("username", userObj.username || "");
+        setValue("email", userObj.email || "");
+        setValue("phone", userObj.phone_number || "");
+        setStaffName(userObj.full_name || userObj.username || "-");
+      }
 
       const existingBranches = data.company_branches || [];
       if (Array.isArray(existingBranches)) {
-        setSelectedBranchIds(existingBranches.map((b) => Number(b.id)));
+        setValue("company_branch_ids", existingBranches.map((b) => Number(b.id)), { shouldValidate: true });
       }
     }
   }, [staffDetail, queryCompanyId, setValue]);
@@ -91,8 +94,13 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
 
     try {
       const updatePayload: Record<string, unknown> = {
+        full_name: data.full_name,
+        username: data.username,
+        email: data.email,
+        password: data.password ? data.password : undefined,
+        phone: data.phone,
         position: data.position.trim(),
-        company_branch_ids: selectedBranchIds,
+        company_branch_ids: data.company_branch_ids,
       };
 
       await updateStaffMutation.mutateAsync({
@@ -141,7 +149,7 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
       <div className="space-y-6 w-full animate-in fade-in duration-200">
         <SubpageHeader
           title={`Sunting Staf: ${staffName}`}
-          subtitle="Ubah informasi jabatan dan penugasan cabang untuk staf ini."
+          subtitle="Ubah informasi akun pengguna, jabatan dan penugasan cabang untuk staf ini."
           backUrl={`/dashboard/company/staffs${companyId ? `?company_id=${companyId}` : ""}`}
           icon={Users}
         />
@@ -160,24 +168,84 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
             })}
             className="space-y-6"
           >
-            <div className="p-4 rounded-xl border border-border bg-bg flex flex-wrap gap-4 items-center justify-between">
-              <div>
-                <p className="text-xs font-medium text-text-muted uppercase tracking-wider">Nama Staf & Email</p>
-                <p className="text-sm font-bold text-navy">{staffName}</p>
-                <p className="text-xs text-text-muted">{staffEmail}</p>
-              </div>
-              {companyName && (
-                <div className="text-right">
-                  <p className="text-xs font-medium text-text-muted uppercase tracking-wider">Perusahaan Mitra</p>
-                  <p className="text-sm font-semibold text-navy flex items-center gap-1 justify-end">
-                    <Building2 size={14} className="text-text-muted" />
+            {companyName && (
+              <div className="p-3.5 rounded-xl border border-border bg-bg flex items-center justify-between">
+                <div>
+                  <span className="text-xs text-text-muted font-medium">Perusahaan Mitra:</span>
+                  <p className="text-sm font-bold text-navy flex items-center gap-2 mt-0.5">
+                    <Building2 size={16} className="text-primary" />
                     {companyName}
                   </p>
                 </div>
-              )}
-            </div>
+              </div>
+            )}
 
             <div className="space-y-4 pt-2">
+              <div className="flex items-center justify-between border-b border-border pb-2">
+                <h4 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
+                  <UserPlus size={16} className="text-primary" />
+                  Informasi Akun Pengguna
+                </h4>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Input
+                    label="Nama Lengkap Staf Pembimbing *"
+                    type="text"
+                    {...register("full_name")}
+                    error={errors.full_name?.message}
+                    placeholder="Contoh: Budi Santoso, S.Kom."
+                  />
+                </div>
+
+                <div>
+                  <Input
+                    label="Username Akun *"
+                    type="text"
+                    {...register("username", {
+                      onChange: (e) => {
+                        e.target.value = e.target.value.toLowerCase().replace(/\s+/g, "");
+                      },
+                    })}
+                    error={errors.username?.message}
+                    placeholder="Contoh: budi_pembimbing"
+                  />
+                </div>
+
+                <div>
+                  <Input
+                    label="Alamat Email *"
+                    type="email"
+                    {...register("email")}
+                    error={errors.email?.message}
+                    placeholder="budi@perusahaan.com"
+                  />
+                </div>
+
+                <div>
+                  <Input
+                    label="Nomor Telepon / WhatsApp"
+                    type="text"
+                    {...register("phone")}
+                    error={errors.phone?.message}
+                    placeholder="081234567890"
+                  />
+                </div>
+
+                <div className="md:col-span-2">
+                  <Input
+                    label="Ubah Password Akun (Opsional)"
+                    type="password"
+                    {...register("password")}
+                    error={errors.password?.message}
+                    placeholder="Minimal 8 karakter. Kosongkan jika tidak ingin mengubah password."
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-4 pt-4 border-t border-border">
               <h4 className="text-xs font-bold text-text-muted uppercase tracking-wider border-b border-border pb-2 flex items-center gap-2">
                 <UserCheck size={16} className="text-text-muted" />
                 Jabatan & Penugasan Cabang
@@ -196,10 +264,13 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
 
                 {branches.length > 0 && (
                   <div className="space-y-2 sm:col-span-2">
-                    <label className="text-sm font-bold text-navy">
-                      Penugasan Cabang (Opsional - Kosongkan jika berlaku di seluruh cabang)
+                    <label className="text-sm font-bold text-navy flex flex-col">
+                      Penugasan Cabang Perusahaan *
+                      {errors.company_branch_ids && (
+                        <span className="text-xs text-danger mt-1 font-normal">{errors.company_branch_ids.message}</span>
+                      )}
                     </label>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3.5 rounded-xl border border-border bg-bg">
+                    <div className={`grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3.5 rounded-xl border ${errors.company_branch_ids ? 'border-danger bg-danger/5' : 'border-border bg-bg'}`}>
                       {branches.map((b) => {
                         const bId = Number(b.id);
                         const isChecked = selectedBranchIds.includes(bId);
@@ -209,11 +280,13 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
                               type="checkbox"
                               checked={isChecked}
                               onChange={(e) => {
+                                let newArr;
                                 if (e.target.checked) {
-                                  setSelectedBranchIds([...selectedBranchIds, bId]);
+                                  newArr = [...selectedBranchIds, bId];
                                 } else {
-                                  setSelectedBranchIds(selectedBranchIds.filter((idx) => idx !== bId));
+                                  newArr = selectedBranchIds.filter((idx) => idx !== bId);
                                 }
+                                setValue("company_branch_ids", newArr, { shouldValidate: true });
                               }}
                               className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
                             />

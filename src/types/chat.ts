@@ -19,6 +19,8 @@ export interface ChatMessage {
   attachment: ChatAttachment | null;
   read_at: string | null;
   created_at: string;
+  updated_at: string;
+  is_edited: boolean;
 }
 
 export interface ChatRoomLastMessage {

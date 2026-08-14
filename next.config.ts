@@ -20,6 +20,10 @@ const nextConfig: NextConfig = {
         source: "/api/:path*",
         destination: `${backendApiUrl}/:path*`,
       },
+      {
+        source: "/storage/:path*",
+        destination: `${backendApiUrl.replace(/\/api$/, "")}/storage/:path*`,
+      },
     ];
   },
 };

@@ -112,7 +112,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
     hasPermission("chat-messenger:read");
 
   return (
-    <header className="relative z-10 flex h-20 items-center justify-between border-b border-border bg-white px-4 md:px-6 shadow-sm">
+    <header className="relative z-30 flex h-20 items-center justify-between border-b border-border bg-white px-4 md:px-6 shadow-sm">
       {/* Mobile Toggle & Page Title (styled as breadcrumbs) */}
       <div className="flex items-center gap-2.5 md:gap-4 overflow-hidden pr-2">
         <button

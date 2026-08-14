@@ -11,10 +11,24 @@ export function cn(...classes: (string | undefined | null | boolean)[]) {
  */
 export function getStorageUrl(path?: string | null): string {
   if (!path) return "";
-  if (path.startsWith("http://") || path.startsWith("https://")) {
-    return path;
+  
+  let cleanPath = path;
+
+  try {
+    if (path.startsWith("http://") || path.startsWith("https://")) {
+      const url = new URL(path);
+      if (url.pathname.includes("/storage/")) {
+        const storageIndex = url.pathname.indexOf("/storage/");
+        cleanPath = url.pathname.substring(storageIndex);
+      } else {
+        return path;
+      }
+    }
+  } catch (e) {
+    // Ignore error
   }
-  const cleanPath = path.startsWith("/") ? path.slice(1) : path;
+
+  cleanPath = cleanPath.startsWith("/") ? cleanPath.slice(1) : cleanPath;
   const storagePath = cleanPath.startsWith("storage/") ? cleanPath : `storage/${cleanPath}`;
 
   if (typeof window !== "undefined") {

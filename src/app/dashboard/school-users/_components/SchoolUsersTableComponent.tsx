@@ -1,7 +1,7 @@
 "use client";
 
 import { Edit2, Trash2, ShieldCheck, Mail, Phone, Eye } from "lucide-react";
-import { User, Role } from "@/types";
+import { User } from "@/types";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -17,7 +17,6 @@ interface SchoolUsersTableComponentProps {
   onEdit: (user: User) => void;
   onDelete: (user: User) => void;
   onDetail: (user: User) => void;
-  formatJoinedDate: (date: string) => string;
 }
 
 export function SchoolUsersTableComponent({
@@ -30,7 +29,6 @@ export function SchoolUsersTableComponent({
   onEdit,
   onDelete,
   onDetail,
-  formatJoinedDate
 }: SchoolUsersTableComponentProps) {
   if (isLoading) {
     return (
@@ -59,7 +57,7 @@ export function SchoolUsersTableComponent({
           <TableHead>Nama Staf / NIP</TableHead>
           <TableHead>Kontak & Login</TableHead>
           <TableHead>Peran / Jabatan Sekolah</TableHead>
-          <TableHead>Tgl Terdaftar</TableHead>
+          <TableHead>Status</TableHead>
           <TableHead className="text-right">Aksi</TableHead>
         </TableRow>
       </TableHeader>
@@ -113,11 +111,10 @@ export function SchoolUsersTableComponent({
               <TableCell>
                 <div className="flex flex-wrap gap-1">
                   {roles.length > 0 ? (
-                    roles.map((r: Role | string, idx: number) => {
-                      const name = typeof r === "string" ? r : r.name;
+                    roles.map((rName: string, idx: number) => {
                       return (
                         <Badge key={idx} variant="info">
-                          {name}
+                          {rName}
                         </Badge>
                       );
                     })
@@ -127,8 +124,12 @@ export function SchoolUsersTableComponent({
                 </div>
               </TableCell>
 
-              <TableCell className="text-xs text-text-muted font-mono">
-                {user.created_at ? formatJoinedDate(user.created_at) : "-"}
+              <TableCell>
+                {user.is_active ? (
+                  <Badge variant="success">AKTIF</Badge>
+                ) : (
+                  <Badge variant="neutral">NONAKTIF</Badge>
+                )}
               </TableCell>
 
               <TableCell className="text-right">

@@ -3,7 +3,7 @@
 import React from "react";
 import PageHeader from "@/components/ui/PageHeader";
 import { ClipboardList } from "lucide-react";
-import LeavesTableComponent from "../../_components/leaves/LeavesTableComponent";
+import LeavesTableComponent from "./_components/LeavesTableComponent";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function SchoolLeavesPage() {
@@ -16,7 +16,7 @@ export default function SchoolLeavesPage() {
           icon={ClipboardList}
         />
 
-        <LeavesTableComponent role="school" />
+        <LeavesTableComponent />
       </div>
     </PermissionGate>
   );

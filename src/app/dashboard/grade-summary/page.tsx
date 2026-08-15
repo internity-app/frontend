@@ -14,7 +14,7 @@ import { Loader2, ClipboardList, Download } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { academicService, assessmentService } from "@/services";
 import { GradeSummaryTableComponent } from "./_components/GradeSummaryTableComponent";
-import { Major, ClassModel, InternshipPlacement } from "@/types";
+import { Major, ClassModel } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
 import { handleAsyncExport } from "@/lib/export";

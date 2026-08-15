@@ -6,17 +6,9 @@ import { z } from "zod";
 export const schoolCompanySchema = z.object({
   name: z.string().min(1, "Nama perusahaan wajib diisi"),
   email: z.string().email("Format email perusahaan tidak valid").or(z.literal("")).optional(),
-  phone: z.string().optional(),
-  address: z.string().optional(),
   website: z.string().optional(),
   student_quota: z.coerce.number().min(0, "Kuota siswa tidak boleh negatif"),
-  sector: z.string().optional(),
-  is_active: z.boolean(),
-  // Optional Company Admin Account creation fields
-  create_admin: z.boolean(),
-  admin_name: z.string().optional(),
-  admin_email: z.string().optional(),
-  admin_password: z.string().optional(),
+  partnership_status: z.string().min(1, "Status kemitraan wajib diisi"),
 });
 
 export type SchoolCompanyInput = z.infer<typeof schoolCompanySchema>;
@@ -27,8 +19,6 @@ export type SchoolCompanyInput = z.infer<typeof schoolCompanySchema>;
 export const companyProfileSchema = z.object({
   name: z.string().min(1, "Nama perusahaan wajib diisi"),
   email: z.string().email("Format email perusahaan tidak valid"),
-  phone: z.string().min(1, "Nomor telepon perusahaan wajib diisi"),
-  address: z.string().min(1, "Alamat perusahaan wajib diisi"),
   website: z.string().optional(),
 });
 
@@ -39,16 +29,14 @@ export type CompanyProfileInput = z.infer<typeof companyProfileSchema>;
 // ---------------------------------------------------------------------------
 export const companyBranchSchema = z.object({
   name: z.string().min(1, "Nama cabang wajib diisi"),
-  address: z.string().min(1, "Alamat cabang wajib diisi"),
-  latitude: z.coerce.number({ invalid_type_error: "Latitude harus berupa angka" }),
-  longitude: z.coerce.number({ invalid_type_error: "Longitude harus berupa angka" }),
-  radius_meters: z.coerce
+  address: z.string().optional(),
+  latitude: z.coerce.number({ invalid_type_error: "Latitude harus berupa angka" }).optional(),
+  longitude: z.coerce.number({ invalid_type_error: "Longitude harus berupa angka" }).optional(),
+  geofence_radius: z.coerce
     .number({ invalid_type_error: "Radius harus berupa angka" })
-    .min(10, "Radius minimal 10 meter"),
-  contact_person: z.string().optional(),
-  phone: z.string().optional(),
-  email: z.string().email("Format email cabang tidak valid").or(z.literal("")).optional(),
-  is_active: z.boolean(),
+    .min(1, "Radius minimal 1 meter")
+    .optional(),
+  holiday_policy: z.string().optional(),
 });
 
 export type CompanyBranchInput = z.infer<typeof companyBranchSchema>;
@@ -57,6 +45,7 @@ export type CompanyBranchInput = z.infer<typeof companyBranchSchema>;
 // 4. Company Staff / Field Supervisor Schema
 // ---------------------------------------------------------------------------
 export const companyStaffSchema = z.object({
+  company_id: z.coerce.number().optional(),
   full_name: z.string().min(1, "Nama lengkap wajib diisi"),
   username: z.string().min(1, "Username wajib diisi"),
   email: z.string().email("Format email tidak valid"),
@@ -73,12 +62,20 @@ export type CompanyStaffInput = z.infer<typeof companyStaffSchema>;
 // ---------------------------------------------------------------------------
 export const companyShiftSchema = z.object({
   name: z.string().min(1, "Nama shift / jadwal kerja wajib diisi"),
-  check_in_time: z.string(),
-  check_out_time: z.string(),
-  break_start_time: z.string().optional(),
-  break_end_time: z.string().optional(),
-  branch_id: z.string().optional(),
-  is_active: z.boolean(),
+  check_in_start: z.string().regex(/^\d{2}:\d{2}$/, "Format jam tidak valid (HH:MM)"),
+  check_in_end: z.string().regex(/^\d{2}:\d{2}$/, "Format jam tidak valid (HH:MM)"),
+  check_out_start: z.string().regex(/^\d{2}:\d{2}$/, "Format jam tidak valid (HH:MM)"),
+  check_out_end: z.string().regex(/^\d{2}:\d{2}$/, "Format jam tidak valid (HH:MM)"),
+  late_after: z.string().regex(/^\d{2}:\d{2}$/, "Format jam tidak valid (HH:MM)"),
+  company_branch_id: z.coerce.number().min(1, "Pilih cabang"),
+  is_monday: z.boolean().optional(),
+  is_tuesday: z.boolean().optional(),
+  is_wednesday: z.boolean().optional(),
+  is_thursday: z.boolean().optional(),
+  is_friday: z.boolean().optional(),
+  is_saturday: z.boolean().optional(),
+  is_sunday: z.boolean().optional(),
+  is_active: z.boolean().optional(),
 });
 
 export type CompanyShiftInput = z.infer<typeof companyShiftSchema>;
@@ -87,10 +84,44 @@ export type CompanyShiftInput = z.infer<typeof companyShiftSchema>;
 // 6. Company Allocation Schema (Plotting Student to Branch/Supervisor/Shift)
 // ---------------------------------------------------------------------------
 export const companyAllocationSchema = z.object({
-  placement_id: z.string().min(1, "Pilih penempatan siswa magang"),
-  branch_id: z.string().min(1, "Pilih cabang penempatan"),
-  company_supervisor_id: z.string().min(1, "Pilih pembimbing lapangan DUDI"),
-  work_schedule_id: z.string().min(1, "Pilih shift / jadwal kerja"),
+  company_branch_id: z.coerce.number().min(1, "Pilih cabang penempatan"),
+  company_supervisor_id: z.coerce.number().min(1, "Pilih pembimbing lapangan DUDI"),
+  default_work_schedule_id: z.coerce.number().min(1, "Pilih shift / jadwal kerja"),
+  status: z.string().optional(),
+  status_reason: z.string().optional().nullable(),
 });
 
 export type CompanyAllocationInput = z.infer<typeof companyAllocationSchema>;
+
+// ---------------------------------------------------------------------------
+// 7. Branch Calendar Override Schema
+// ---------------------------------------------------------------------------
+export const branchCalendarOverrideSchema = z.object({
+  company_branch_id: z.coerce.number().min(1, "Pilih cabang perusahaan"),
+  start_date: z.string().min(1, "Tanggal mulai wajib diisi"),
+  end_date: z.string().min(1, "Tanggal selesai wajib diisi"),
+  override_type: z.enum(["Holiday", "Workday"], {
+    errorMap: () => ({ message: "Pilih tipe libur atau hari kerja khusus" })
+  }),
+  notes: z.string().max(500, "Maksimal 500 karakter").optional().nullable(),
+}).refine((data) => {
+  return new Date(data.end_date) >= new Date(data.start_date);
+}, {
+  message: "Tanggal selesai tidak boleh sebelum tanggal mulai",
+  path: ["end_date"]
+});
+
+export type BranchCalendarOverrideInput = z.infer<typeof branchCalendarOverrideSchema>;
+
+// ---------------------------------------------------------------------------
+// 8. Student Schedule Override Schema
+// ---------------------------------------------------------------------------
+export const studentScheduleOverrideSchema = z.object({
+  internship_placement_id: z.coerce.number().min(1, "Pilih siswa magang"),
+  schedule_date: z.string().min(1, "Pilih tanggal override"),
+  work_schedule_id: z.coerce.number().min(1, "Pilih jadwal / shift pengganti"),
+  notes: z.string().max(1000, "Maksimal 1000 karakter").optional().nullable(),
+});
+
+export type StudentScheduleOverrideInput = z.infer<typeof studentScheduleOverrideSchema>;
+

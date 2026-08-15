@@ -3,9 +3,8 @@
 import Modal from "@/components/ui/Modal";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { User, Role } from "@/types";
-import { formatJoinedDate } from "@/lib/utils";
-import { Mail, Phone, Calendar, Shield } from "lucide-react";
+import { User } from "@/types";
+import { Mail, Phone, Shield } from "lucide-react";
 
 interface SchoolUserDetailModalProps {
   user: User | null;
@@ -35,11 +34,10 @@ export default function SchoolUserDetailModal({ user, onClose }: SchoolUserDetai
             <h3 className="text-lg font-bold text-navy">{user.full_name || "Tanpa Nama"}</h3>
             <p className="text-xs font-mono text-text-muted">@{user.username || "no_username"}</p>
             <div className="mt-1 flex flex-wrap gap-1.5">
-              {roles.map((r: Role | string, idx: number) => {
-                const name = typeof r === "string" ? r : r.name;
+              {roles.map((rName: string, idx: number) => {
                 return (
                   <Badge key={idx} variant="info">
-                    {name}
+                    {rName}
                   </Badge>
                 );
               })}
@@ -72,14 +70,7 @@ export default function SchoolUserDetailModal({ user, onClose }: SchoolUserDetai
             </span>
           </div>
 
-          <div className="space-y-1 rounded-md border border-border p-3 bg-bg">
-            <span className="text-text-muted flex items-center gap-1 font-medium uppercase tracking-wider">
-              <Calendar size={12} className="text-teal" /> Terdaftar Sejak
-            </span>
-            <span className="block font-semibold font-mono text-navy">
-              {user.created_at ? formatJoinedDate(user.created_at) : "-"}
-            </span>
-          </div>
+
         </div>
 
         {/* Footer Actions */}

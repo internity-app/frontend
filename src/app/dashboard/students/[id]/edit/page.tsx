@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback, use } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { studentProfileSchema, StudentProfileInput } from "@/schemas";
 import { Users, Save, RefreshCw } from "lucide-react";
@@ -18,7 +18,7 @@ import { useAuth } from "@/context/AuthContext";
 
 import { guardianService } from "@/services";
 import { ClassItem, Guardian, Major } from "@/types";
-import { GENDER_OPTIONS } from "@/constants";
+
 import { useStudentDetailQuery } from "@/hooks/queries/useStudentQueries";
 import { useUpdateStudentMutation } from "@/hooks/mutations/useStudentMutations";
 import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
@@ -39,13 +39,14 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
 
   const majorList: Major[] = majorsQueryResult?.data || [];
   const classList: ClassItem[] = classesQueryResult?.data || [];
-  const [guardianLabel, setGuardianLabel] = useState("");
+  const [guardianLabelState, setGuardianLabel] = useState("");
+  const guardianLabel = guardianLabelState || studentData?.guardian?.full_name || "";
 
   const {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<StudentProfileInput>({
     resolver: zodResolver(studentProfileSchema),
@@ -56,7 +57,6 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
       phone_number: "",
       password: "",
       student_number: "",
-      gender: "L",
       major_id: "",
       class_id: "",
       guardian_id: "",
@@ -64,7 +64,9 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
     },
   });
 
-  const selectedMajorId = watch("major_id");
+  const selectedMajorId = useWatch({ control, name: "major_id" });
+  const selectedClassId = useWatch({ control, name: "class_id" });
+  const selectedGuardianId = useWatch({ control, name: "guardian_id" });
 
   const fetchGuardianOptions = useCallback(async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
     try {
@@ -73,8 +75,8 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
       const list = Array.isArray(raw) ? (raw as Guardian[]) : [];
       return list.map((g) => ({
         value: String(g.id),
-        label: g.user?.full_name || "-",
-        sublabel: `Hubungan: ${g.relationship || "Wali"} | Telp: ${g.user?.phone_number || "-"}`,
+        label: g.full_name || "-",
+        sublabel: `Hubungan: ${g.relationship || "Wali"} | Telp: ${g.phone_number || "-"}`,
       }));
     } catch {
       return [];
@@ -84,8 +86,8 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
   // Populate form as soon as studentData is available
   useEffect(() => {
     if (studentData) {
-      const studentClassId = studentData.class?.id || studentData.class_id || 0;
-      const studentGuardianId = studentData.guardian?.id || studentData.guardian_id || null;
+      const studentClassId = studentData.class?.id || 0;
+      const studentGuardianId = studentData.guardian?.id || null;
 
       setValue("student_number", studentData.student_number || "");
       setValue("full_name", studentData.full_name || "");
@@ -97,8 +99,7 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
       setValue("is_active", studentData.status !== "Graduated");
 
       if (studentData.guardian) {
-        const gName = studentData.guardian.user?.full_name || "";
-        if (gName) setGuardianLabel(gName);
+        setValue("guardian_id", String(studentData.guardian.id));
       }
 
       const mId = studentData.class?.major?.id;
@@ -118,7 +119,6 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
           full_name: data.full_name.trim(),
           email: data.email.trim(),
           phone_number: data.phone_number ? data.phone_number.trim() : undefined,
-          gender: data.gender,
           class_id: Number(data.class_id),
           guardian_id: data.guardian_id && data.guardian_id !== "" ? Number(data.guardian_id) : null,
           status: data.is_active ? "Active" : "Graduated",
@@ -217,14 +217,7 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
                 placeholder="ahmad@siswa.belajar.id"
               />
 
-              <Select
-                label="Jenis Kelamin *"
-                id="gender"
-                value={watch("gender")}
-                onChange={(e) => setValue("gender", e.target.value as "L" | "P")}
-                options={GENDER_OPTIONS}
-                error={errors.gender?.message}
-              />
+
 
               <Input
                 label="Nomor Telepon / WhatsApp"
@@ -258,7 +251,7 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
               <Select
                 label="Pilih Kelas Siswa *"
                 id="class_id"
-                value={watch("class_id")}
+                value={selectedClassId || ""}
                 onChange={(e) => setValue("class_id", e.target.value)}
                 options={classOptions}
                 disabled={!selectedMajorId}
@@ -271,7 +264,7 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
                 </label>
                 <AsyncSelect
                   placeholder="Ketik nama / email wali murid..."
-                  value={watch("guardian_id") || ""}
+                  value={selectedGuardianId || ""}
                   initialLabel={guardianLabel}
                   onChange={(val, opt) => {
                     setValue("guardian_id", val);

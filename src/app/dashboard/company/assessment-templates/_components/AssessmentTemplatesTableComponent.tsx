@@ -1,6 +1,6 @@
 "use client";
 
-import { AssessmentTemplate } from "@/types";
+import { CompanyAssessmentTemplate } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -9,12 +9,12 @@ import { Edit2, Trash2, Layers, Percent } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 interface AssessmentTemplatesTableComponentProps {
-  templates: AssessmentTemplate[];
+  templates: CompanyAssessmentTemplate[];
   isLoading: boolean;
   canUpdate: boolean;
   canDelete: boolean;
-  onEdit: (tpl: AssessmentTemplate) => void;
-  onDelete: (tpl: AssessmentTemplate) => void;
+  onEdit: (tpl: CompanyAssessmentTemplate) => void;
+  onDelete: (tpl: CompanyAssessmentTemplate) => void;
 }
 
 export function AssessmentTemplatesTableComponent({
@@ -50,7 +50,7 @@ export function AssessmentTemplatesTableComponent({
             </TableCell>
           </TableRow>
         ) : (
-          templates.map((tpl: AssessmentTemplate) => (
+          templates.map((tpl: CompanyAssessmentTemplate) => (
             <TableRow key={tpl.id}>
               <TableCell className="font-bold text-navy">
                 <div className="flex items-center gap-2">

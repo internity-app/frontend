@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { useForm } from "react-hook-form";
+import { useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { weeklyValidationSchema, WeeklyValidationInput } from "@/schemas";
+import { weeklyValidationSchema, WeeklyValidationFormData } from "@/schemas";
 import { CheckCircle2, ShieldCheck } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
@@ -31,16 +31,16 @@ export function WeeklyVerifyModal({
 }: WeeklyVerifyModalProps) {
   const [useMasterSignature, setUseMasterSignature] = useState(true);
   const [signatureFile, setSignatureFile] = useState<File | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const isSubmittingRef = useRef(false);
+
+
 
   const {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
-  } = useForm<WeeklyValidationInput>({
+  } = useForm<WeeklyValidationFormData>({
     resolver: zodResolver(weeklyValidationSchema),
     defaultValues: {
       status: "Approved",
@@ -48,16 +48,16 @@ export function WeeklyVerifyModal({
     },
   });
 
-  const statusVal = watch("status");
+  const statusVal = useWatch({ control, name: "status" });
 
   const signMutation = useSignWeeklyApprovalMutation();
 
   if (!isOpen || !selectedApproval) return null;
 
-  const placement = selectedApproval.internship_placement || selectedApproval.placement;
+  const placement = selectedApproval.internship_placement;
   const dateRange = getWeekDateRange(placement, selectedApproval.week_number);
 
-  const onSubmit = async (data: WeeklyValidationInput) => {
+  const onSubmit = async (data: WeeklyValidationFormData) => {
 
     try {
       let finalSignatureFile: File | null = null;
@@ -65,8 +65,7 @@ export function WeeklyVerifyModal({
       if (!useMasterSignature) {
         if (!signatureFile) {
           toast.error("Silakan klik 'Simpan Tanda Tangan' pada Pad terlebih dahulu untuk merekam paraf.");
-          isSubmittingRef.current = false;
-          setIsSubmitting(false);
+
           return;
         }
         finalSignatureFile = signatureFile;
@@ -79,7 +78,7 @@ export function WeeklyVerifyModal({
         formData.append("status", data.status);
         await signMutation.mutateAsync({ id: selectedApproval.id, data: formData });
       } else {
-        const payload: Record<string, unknown> = { status: data.status };
+        const payload: Partial<WeeklyValidationFormData> = { status: data.status };
         if (data.notes) payload.notes = data.notes.trim();
         await signMutation.mutateAsync({ id: selectedApproval.id, data: payload });
       }

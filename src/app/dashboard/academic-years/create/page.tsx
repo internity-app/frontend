@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import React from "react";
 import { useRouter } from "next/navigation";
 import { Calendar, Save } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { academicYearSchema, AcademicYearInput } from "@/schemas";
 
@@ -25,9 +25,9 @@ export default function CreateAcademicYearPage() {
 
   const {
     register,
+    control,
     handleSubmit,
     setValue,
-    watch,
     formState: { errors },
   } = useForm<AcademicYearInput>({
     resolver: zodResolver(academicYearSchema),
@@ -72,7 +72,7 @@ export default function CreateAcademicYearPage() {
               <Checkbox
                 id="is_active"
                 label="Setel sebagai Tahun Ajaran Aktif"
-                checked={watch("is_active")}
+                checked={useWatch({ control, name: "is_active" })}
                 onChange={(e) => setValue("is_active", e.target.checked)}
               />
             </div>

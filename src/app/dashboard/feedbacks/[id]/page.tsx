@@ -1,6 +1,5 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 
@@ -14,10 +13,10 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { Feedback, FeedbackQuestion } from "@/types";
 import { useFeedbackDetailQuery, useFeedbackReportsQuery } from "@/hooks/queries/useFeedbackQueries";
 
-import { FileText, HelpCircle, BarChart3, Users, CheckCircle2, Edit3, Loader2 } from "lucide-react";
+import { FileText, HelpCircle, Users, CheckCircle2, Edit3, Loader2 } from "lucide-react";
 
 export default function SchoolFeedbackDetailPage() {
-  const { isLoading: authLoading, hasPermission, hasRole } = useAuth();
+  const { isLoading: authLoading, hasPermission } = useAuth();
   const router = useRouter();
 
   const params = useParams();
@@ -27,7 +26,7 @@ export default function SchoolFeedbackDetailPage() {
   const canUpdate = hasPermission("feedbacks:create");
 
   const { data: feedbackData, isLoading: isLoadingDetail } = useFeedbackDetailQuery(id, !authLoading && canRead);
-  const { data: reportData, isLoading: isLoadingReport } = useFeedbackReportsQuery({ school_feedback_id: id }, !authLoading && canRead);
+  const { isLoading: isLoadingReport } = useFeedbackReportsQuery({ school_feedback_id: id }, !authLoading && canRead);
 
   const feedback = feedbackData as Feedback | undefined;
   const isLoading = isLoadingDetail || isLoadingReport;
@@ -111,7 +110,7 @@ export default function SchoolFeedbackDetailPage() {
                   ) : (
                     questionList.map((q: FeedbackQuestion, idx: number) => {
                       const qText = q.question || "-";
-                      const qType = q.type || q.question_type || "Essay";
+                      const qType = q.question_type || "Essay";
                       const qIsRequired = q.is_required !== false;
                       const qOptions = q.options || [];
                       

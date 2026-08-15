@@ -12,8 +12,11 @@ export default function LoadingScreen() {
     // Check if session storage has flag
     const hasSeen = sessionStorage.getItem("internity_seen_loading");
     if (!hasSeen) {
-      setVisible(true);
-      sessionStorage.setItem("internity_seen_loading", "true");
+      const init = async () => {
+        setVisible(true);
+        sessionStorage.setItem("internity_seen_loading", "true");
+      };
+      init();
 
       // Slide up/fade out transition trigger
       const fadeTimer = setTimeout(() => {

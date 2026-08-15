@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
+import React from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { periodFormSchema, PeriodFormInput } from "@/schemas";
 import Input from "@/components/ui/Input";
@@ -25,7 +25,7 @@ export default function CreatePeriodPage() {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<PeriodFormInput>({
     resolver: zodResolver(periodFormSchema),
@@ -75,12 +75,12 @@ export default function CreatePeriodPage() {
             <Select
               label="Tahun Ajaran *"
               id="period_year"
-              value={watch("academic_year_id") || ""}
+              value={useWatch({ control, name: "academic_year_id" }) || ""}
               onChange={(e) => setValue("academic_year_id", e.target.value)}
               error={errors.academic_year_id?.message}
               options={[
                 { value: "", label: "Pilih Tahun Ajaran" },
-                ...academicYears.map((y) => ({ value: String(y.id), label: y.name })),
+                ...academicYears.map((ay) => ({ value: String(ay.id), label: ay.name })),
               ]}
             />
 
@@ -110,11 +110,11 @@ export default function CreatePeriodPage() {
               />
             </div>
 
-            <div className="space-y-1.5 pt-2">
+            <div className="pt-2">
               <Checkbox
                 label="Setel Sebagai Aktif"
                 id="period_is_active"
-                checked={watch("is_active")}
+                checked={useWatch({ control, name: "is_active" })}
                 onChange={(e) => setValue("is_active", e.target.checked)}
               />
               <p className="text-xs text-text-muted font-medium leading-relaxed">

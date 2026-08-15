@@ -10,8 +10,6 @@ interface RbacTableComponentProps {
   isLoading: boolean;
   canUpdate?: boolean;
   canDelete: boolean;
-  currentPage: number;
-  perPage: number;
   onEdit: (role: RoleAdmin) => void;
   onDelete: (role: RoleAdmin) => void;
 }
@@ -23,8 +21,6 @@ export function RbacTableComponent({
   isLoading,
   canUpdate = true,
   canDelete,
-  currentPage,
-  perPage,
   onEdit,
   onDelete,
 }: RbacTableComponentProps) {
@@ -72,14 +68,6 @@ export function RbacTableComponent({
     };
   };
 
-  const getPermissionCode = (p: unknown): string => {
-    if (typeof p === "string") return p;
-    if (typeof p === "object" && p !== null) {
-      const obj = p as Record<string, unknown>;
-      return String(obj.code || obj.name || obj.id || "");
-    }
-    return String(p || "");
-  };
 
   return (
     <Table>
@@ -111,7 +99,7 @@ export function RbacTableComponent({
           </TableRow>
         ) : (
           roles.map((role: RoleAdmin, index: number) => {
-            const rowNumber = index + 1 + (currentPage - 1) * perPage;
+            const rowNumber = index + 1;
             const config = getRoleBadgeConfig(role.role_type);
             const permissionsList = role.permissions || [];
 

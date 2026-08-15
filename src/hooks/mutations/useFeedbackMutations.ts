@@ -2,12 +2,14 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { feedbackService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
+import { FeedbackPayload, FeedbackResponsePayload, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 
 export function useCreateFeedbackMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, Error, Record<string, unknown>>({
-    mutationFn: async (payload: Record<string, unknown>) => {
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, FeedbackPayload>({
+    mutationFn: async (payload: FeedbackPayload) => {
       const res = await feedbackService.createSchoolFeedback(payload);
       return res.data;
     },
@@ -21,8 +23,8 @@ export function useCreateFeedbackMutation() {
 export function useUpdateFeedbackMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, Error, { id: number | string; payload: Record<string, unknown> }>({
-    mutationFn: async ({ id, payload }: { id: number | string; payload: Record<string, unknown> }) => {
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, { id: number | string; payload: FeedbackPayload }>({
+    mutationFn: async ({ id, payload }: { id: number | string; payload: FeedbackPayload }) => {
       const res = await feedbackService.updateSchoolFeedback(id, payload);
       return res.data;
     },
@@ -37,7 +39,7 @@ export function useUpdateFeedbackMutation() {
 export function useDeleteFeedbackMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, Error, number | string>({
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id: number | string) => {
       const res = await feedbackService.deleteSchoolFeedback(id);
       return res.data;
@@ -52,8 +54,8 @@ export function useDeleteFeedbackMutation() {
 export function useCreateCompanyFeedbackResponseMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, Error, Record<string, unknown>>({
-    mutationFn: async (payload: Record<string, unknown>) => {
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, FeedbackResponsePayload>({
+    mutationFn: async (payload: FeedbackResponsePayload) => {
       const res = await feedbackService.createCompanyFeedbackResponse(payload);
       return res.data;
     },
@@ -67,8 +69,8 @@ export function useCreateCompanyFeedbackResponseMutation() {
 export function useCreateSchoolFeedbackResponseMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, Error, Record<string, unknown>>({
-    mutationFn: async (payload: Record<string, unknown>) => {
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, FeedbackResponsePayload>({
+    mutationFn: async (payload: FeedbackResponsePayload) => {
       const res = await feedbackService.createSchoolFeedbackResponse(payload);
       return res.data;
     },

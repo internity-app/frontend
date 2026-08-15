@@ -1,4 +1,4 @@
-import { User } from "./auth";
+import { User } from "./user";
 import { Major } from "./school";
 import { FileEntry } from "./common";
 
@@ -28,29 +28,4 @@ export interface Announcement {
   majors?: Major[];
   attachments?: FileEntry[];
   attachment?: AnnouncementAttachment | FileEntry | string | null;
-}
-
-export interface AuditLog {
-  id: number;
-  user_id?: number | null;
-  user?: User;
-  table_name: string;
-  record_id: number;
-  action: string;
-  old_value?: Record<string, unknown> | null;
-  new_value?: Record<string, unknown> | null;
-  ip_address?: string | null;
-  user_agent?: string | null;
-  created_at: string;
-}
-
-export interface LoginHistory {
-  id: number;
-  user_id: number;
-  user?: User;
-  ip_address?: string | null;
-  user_agent?: string | null;
-  login_at: string;
-  logout_at?: string | null;
-  created_at?: string;
 }

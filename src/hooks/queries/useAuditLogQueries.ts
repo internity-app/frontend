@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { systemService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";

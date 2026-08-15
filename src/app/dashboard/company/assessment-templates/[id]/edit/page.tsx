@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyAssessmentTemplateSchema, CompanyAssessmentTemplateInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
@@ -15,7 +15,7 @@ import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { companyService } from "@/services";
-import { Company, AssessmentTemplate } from "@/types";
+import { Company, CompanyAssessmentTemplate } from "@/types";
 import { Plus, Trash2, Layers, Loader2 } from "lucide-react";
 import { useCompanyTemplateDetailQuery } from "@/hooks/queries/useCompanyAssessmentTemplateQueries";
 import { useUpdateCompanyTemplateMutation } from "@/hooks/mutations/useCompanyAssessmentTemplateMutations";
@@ -29,9 +29,9 @@ export default function EditCompanyAssessmentTemplatePage() {
 
   const canUpdate = hasPermission("company-assessment-templates:update");
 
-  const [selectedCompanyLabel, setSelectedCompanyLabel] = useState("");
-
+  const [selectedCompanyLabelState, setSelectedCompanyLabel] = useState("");
   const { data: templateDetail, isLoading: isTemplateLoading } = useCompanyTemplateDetailQuery(templateId, !authLoading && canUpdate);
+  const selectedCompanyLabel = selectedCompanyLabelState || (templateDetail?.company && typeof templateDetail.company === "object" && "name" in templateDetail.company ? String(templateDetail.company.name) : "");
   const updateCompanyTemplateMutation = useUpdateCompanyTemplateMutation();
 
   const {
@@ -39,7 +39,6 @@ export default function EditCompanyAssessmentTemplatePage() {
     control,
     handleSubmit,
     setValue,
-    watch,
     formState: { errors },
   } = useForm<CompanyAssessmentTemplateInput>({
     resolver: zodResolver(companyAssessmentTemplateSchema),
@@ -55,21 +54,17 @@ export default function EditCompanyAssessmentTemplatePage() {
     name: "items",
   });
 
-  const watchItems = watch("items") || [];
-  const selectedCompanyId = watch("company_id");
+  const watchItems = useWatch({ control, name: "items" }) || [];
+  const selectedCompanyId = useWatch({ control, name: "company_id" });
   const totalWeight = watchItems.reduce((acc: number, curr: { weight: number }) => acc + (Number(curr.weight) || 0), 0);
 
 
   useEffect(() => {
     if (templateDetail) {
-      const template = templateDetail as AssessmentTemplate;
+      const template = templateDetail as CompanyAssessmentTemplate;
       setValue("name", template.name || "");
       const cId = template.company?.id ? String(template.company.id) : "";
       setValue("company_id", cId);
-      if (template.company && typeof template.company === "object" && "name" in template.company) {
-        setSelectedCompanyLabel(String(template.company.name));
-      }
-
       const rawComponents = template.items || [];
       if (rawComponents.length > 0) {
         const mapped = rawComponents.map((c) => ({

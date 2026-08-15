@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React from "react";
 import { useRouter } from "next/navigation";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { schoolAssessmentTemplateSchema, SchoolAssessmentTemplateInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
@@ -34,7 +34,6 @@ export default function CreateSchoolAssessmentTemplatePage() {
     register,
     control,
     handleSubmit,
-    watch,
     setValue,
     formState: { errors },
   } = useForm<SchoolAssessmentTemplateInput>({
@@ -50,12 +49,14 @@ export default function CreateSchoolAssessmentTemplatePage() {
     },
   });
 
+  const watchedMajorId = useWatch({ control, name: "major_id" });
+
   const { fields, append, remove } = useFieldArray({
     control,
     name: "items",
   });
 
-  const watchedItems = watch("items") || [];
+  const watchedItems = useWatch({ control, name: "items" }) || [];
   const totalWeight = watchedItems.reduce((acc: number, item: { weight: number }) => acc + (Number(item.weight) || 0), 0);
 
   const onSubmit = async (data: SchoolAssessmentTemplateInput) => {
@@ -114,7 +115,7 @@ export default function CreateSchoolAssessmentTemplatePage() {
                   Khusus Untuk Jurusan <span className="text-danger">*</span>
                 </label>
                 <Select
-                  value={watch("major_id")}
+                  value={watchedMajorId || ""}
                   onChange={(e) => setValue("major_id", e.target.value, { shouldValidate: true })}
                   disabled={isMajorsLoading}
                   options={[

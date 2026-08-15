@@ -5,19 +5,20 @@ import { useRouter } from "next/navigation";
 import { Award, Loader2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyAssessmentSchema, CompanyAssessmentInput } from "@/schemas";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import Input from "@/components/ui/Input";
+import Textarea from "@/components/ui/Textarea";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { toast } from "@/lib/toast";
+
 import { placementService, assessmentService } from "@/services";
-import { AssessmentTemplate, InternshipPlacement } from "@/types";
+import { CompanyAssessmentTemplate, InternshipPlacement } from "@/types";
 import { useCreateCompanyAssessmentMutation } from "@/hooks/mutations/useCompanyAssessmentMutations";
 
 export default function CreateCompanyAssessmentPage() {
@@ -30,15 +31,14 @@ export default function CreateCompanyAssessmentPage() {
 
   const [placementLabel, setPlacementLabel] = useState<string>("");
   const [templateLabel, setTemplateLabel] = useState<string>("");
-  const [selectedTemplate, setSelectedTemplate] = useState<AssessmentTemplate | null>(null);
+  const [selectedTemplate, setSelectedTemplate] = useState<CompanyAssessmentTemplate | null>(null);
   const [isLoadingTemplateDetail, setIsLoadingTemplateDetail] = useState(false);
 
   const {
     register,
+    control,
     handleSubmit,
     setValue,
-    watch,
-    control,
     formState: { errors },
   } = useForm<CompanyAssessmentInput>({
     resolver: zodResolver(companyAssessmentSchema),
@@ -46,6 +46,7 @@ export default function CreateCompanyAssessmentPage() {
       internship_placement_id: 0,
       company_assessment_template_id: "",
       scores: [],
+      notes: "",
     },
   });
 
@@ -54,8 +55,8 @@ export default function CreateCompanyAssessmentPage() {
     name: "scores",
   });
 
-  const placementId = watch("internship_placement_id");
-  const templateId = watch("company_assessment_template_id");
+  const placementId = useWatch({ control, name: "internship_placement_id" });
+  const templateId = useWatch({ control, name: "company_assessment_template_id" });
 
   // Fetch Placements Options
   const fetchPlacementOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
@@ -71,23 +72,22 @@ export default function CreateCompanyAssessmentPage() {
   const fetchTemplateOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
     const res = await assessmentService.getCompanyTemplates({ search: query, per_page });
     const list = res.data?.data || [];
-    return list.map((t: AssessmentTemplate) => ({
+    return list.map((t: CompanyAssessmentTemplate) => ({
       value: String(t.id),
       label: `${t.name} (${t.items?.length || 0} Kriteria)`,
     }));
   }, []);
 
-  // Fetch Template Detail when Template ID changes
   useEffect(() => {
-    if (!templateId) {
-      setSelectedTemplate(null);
-      replace([]);
-      return;
-    }
-    const loadDetail = async () => {
+    const syncTemplate = async () => {
+      if (!templateId) {
+        setSelectedTemplate(null);
+        replace([]);
+        return;
+      }
       try {
         setIsLoadingTemplateDetail(true);
-        const res = await assessmentService.getCompanyTemplateById(templateId);
+        const res = await assessmentService.getCompanyTemplateById(Number(templateId));
         const tpl = res.data;
         setSelectedTemplate(tpl);
         
@@ -98,24 +98,31 @@ export default function CreateCompanyAssessmentPage() {
               score: 0,
             }))
           );
-        } else {
-          replace([]);
         }
       } catch (err) {
-        console.error(err);
-        toast.error("Gagal memuat detail kriteria template penilaian.");
+        console.error("Gagal memuat template detail", err);
       } finally {
         setIsLoadingTemplateDetail(false);
       }
     };
-    loadDetail();
+
+    syncTemplate();
   }, [templateId, replace]);
 
   const createAssessmentMutation = useCreateCompanyAssessmentMutation();
 
   const onSubmit = async (data: CompanyAssessmentInput) => {
     try {
-      await createAssessmentMutation.mutateAsync(data);
+      const payload = {
+        internship_placement_id: data.internship_placement_id,
+        company_assessment_template_id: Number(data.company_assessment_template_id),
+        scores: data.scores.map(s => ({
+          template_item_id: s.template_item_id,
+          score: s.score,
+        })),
+        notes: data.notes || undefined,
+      };
+      await createAssessmentMutation.mutateAsync(payload);
       router.push("/dashboard/company/assessments");
     } catch (err: unknown) {
       console.error(err);
@@ -231,6 +238,20 @@ export default function CreateCompanyAssessmentPage() {
                 )}
               </div>
             )}
+
+            {/* Catatan Kesimpulan */}
+            <div className="space-y-4 pt-2">
+              <h3 className="text-base font-bold text-navy border-b border-border pb-3">
+                3. Catatan Kesimpulan
+              </h3>
+              <Textarea
+                label="Catatan (Opsional)"
+                placeholder="Tuliskan catatan, evaluasi umum, atau kesimpulan performa siswa magang selama berada di perusahaan..."
+                rows={4}
+                {...register("notes")}
+                error={errors.notes?.message}
+              />
+            </div>
 
             <div className="flex justify-end gap-3 pt-4 border-t border-border">
               <Button

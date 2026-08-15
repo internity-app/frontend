@@ -20,9 +20,17 @@ export function CompanyAssessmentDetailModal({
   const [detailData, setDetailData] = useState<CompanyAssessment | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  useEffect(() => {
+  const [prevAssessmentId, setPrevAssessmentId] = useState<number | undefined | null>(undefined);
+
+  if (assessment?.id !== prevAssessmentId) {
+    setPrevAssessmentId(assessment?.id);
     if (!assessment) {
       setDetailData(null);
+    }
+  }
+
+  useEffect(() => {
+    if (!assessment) {
       return;
     }
 

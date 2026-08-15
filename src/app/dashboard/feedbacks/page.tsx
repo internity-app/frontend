@@ -19,7 +19,7 @@ import { usePagination, useDebounce, useAlertModal } from "@/hooks";
 import { useFeedbacksQuery } from "@/hooks/queries/useFeedbackQueries";
 import { useDeleteFeedbackMutation } from "@/hooks/mutations/useFeedbackMutations";
 
-import { Plus, FileText, CheckCircle2, Users } from "lucide-react";
+import { Plus, FileText, CheckCircle2 } from "lucide-react";
 
 export default function SchoolFeedbacksPage() {
   const { hasPermission } = useAuth();

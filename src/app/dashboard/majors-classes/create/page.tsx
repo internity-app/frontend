@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, Save, PlusCircle, CheckCircle2 } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { majorFormSchema, MajorFormInput } from "@/schemas";
 
@@ -47,7 +47,7 @@ export default function CreateMajorPage() {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<MajorFormInput>({
     resolver: zodResolver(majorFormSchema),
@@ -58,6 +58,8 @@ export default function CreateMajorPage() {
       head_of_major_id: "",
     },
   });
+
+  const headOfMajorId = useWatch({ control, name: "head_of_major_id" });
 
   const fetchSupervisors = useCallback(async () => {
     try {
@@ -78,7 +80,11 @@ export default function CreateMajorPage() {
   }, []);
 
   useEffect(() => {
-    fetchSupervisors();
+    const init = async () => {
+      await fetchSupervisors();
+    };
+    init();
+
     userService
       .getRoles()
       .then((res: { data?: { data?: Role[] } }) => {
@@ -243,7 +249,7 @@ export default function CreateMajorPage() {
 
               <AsyncSelect
                 placeholder="Ketik nama Kaprog..."
-                value={watch("head_of_major_id") || ""}
+                value={headOfMajorId || ""}
                 initialLabel={headOfMajorLabel}
                 onChange={(val, opt) => {
                   setValue("head_of_major_id", val);

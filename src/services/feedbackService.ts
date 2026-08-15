@@ -1,4 +1,5 @@
 import { api } from "@/lib/api";
+import { FeedbackPayload, FeedbackResponsePayload } from "@/types";
 
 export const feedbackService = {
   // School Feedbacks
@@ -14,11 +15,11 @@ export const feedbackService = {
     return await api.get(`/v1/school/feedbacks/${id}`);
   },
 
-  createSchoolFeedback: async (data: Record<string, unknown>) => {
+  createSchoolFeedback: async (data: FeedbackPayload) => {
     return await api.post("/v1/school/feedbacks", data);
   },
 
-  updateSchoolFeedback: async (id: number | string, data: Record<string, unknown>) => {
+  updateSchoolFeedback: async (id: number | string, data: FeedbackPayload) => {
     return await api.put(`/v1/school/feedbacks/${id}`, data);
   },
 
@@ -35,7 +36,7 @@ export const feedbackService = {
     return await api.get(`/v1/school/feedback-responses/${id}`);
   },
 
-  createSchoolFeedbackResponse: async (data: Record<string, unknown>) => {
+  createSchoolFeedbackResponse: async (data: FeedbackResponsePayload) => {
     return await api.post("/v1/school/feedback-responses", data);
   },
 
@@ -48,7 +49,7 @@ export const feedbackService = {
     return await api.get(`/v1/company/feedback-responses/${id}`);
   },
 
-  createCompanyFeedbackResponse: async (data: Record<string, unknown>) => {
+  createCompanyFeedbackResponse: async (data: FeedbackResponsePayload) => {
     return await api.post("/v1/company/feedback-responses", data);
   },
 

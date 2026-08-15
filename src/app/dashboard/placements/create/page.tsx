@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback, useMemo } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { placementSchema, PlacementInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
@@ -15,7 +15,7 @@ import Modal from "@/components/ui/Modal";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { academicService, companyService, assessmentService, userService } from "@/services";
 import { toast } from "@/lib/toast";
-import { Student, InternshipPeriod, Company, Role, AssessmentTemplate, User, AssignRolePayload, SchoolSupervisor } from "@/types";
+import { Student, InternshipPeriod, Company, Role, SchoolAssessmentTemplate, User, AssignRolePayload, SchoolSupervisor, StorePlacementPayload } from "@/types";
 import { MapPin, Save, X, Info, PlusCircle, CheckCircle2, RefreshCw } from "lucide-react";
 import { useCreatePlacementMutation } from "@/hooks/mutations/usePlacementMutations";
 import { useInternshipPeriodsQuery, useSupervisorsQuery } from "@/hooks/queries/useAcademicQueries";
@@ -44,17 +44,17 @@ export default function CreatePlacementPage() {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<PlacementInput>({
     resolver: zodResolver(placementSchema),
     defaultValues: {
-      student_id: "",
-      internship_period_id: "",
+      student_id: "" as unknown as number,
+      internship_period_id: "" as unknown as number,
       placement_type: "Industry",
-      company_id: "",
-      school_supervisor_id: "",
-      school_assessment_template_id: "",
+      company_id: "" as unknown as number,
+      school_supervisor_id: "" as unknown as number,
+      school_assessment_template_id: "" as unknown as number,
       start_date: "",
       end_date: "",
       status: "Pending",
@@ -62,20 +62,21 @@ export default function CreatePlacementPage() {
     },
   });
 
-  const placementType = watch("placement_type");
-  const studentId = watch("student_id");
-  const companyId = watch("company_id");
-  const schoolSupervisorId = watch("school_supervisor_id");
-  const assessmentTemplateId = watch("school_assessment_template_id");
+  const watchedValues = useWatch({ control });
+  const placementType = watchedValues.placement_type;
+  const studentId = watchedValues.student_id;
+  const companyId = watchedValues.company_id;
+  const schoolSupervisorId = watchedValues.school_supervisor_id;
+  const assessmentTemplateId = watchedValues.school_assessment_template_id;
 
 
   const { data: periodsData, isLoading: isLoadingPeriods } = useInternshipPeriodsQuery({ per_page: 100 });
   const { data: supervisorsData, isLoading: isLoadingSups } = useSupervisorsQuery({ per_page: 100 });
   const { data: usersData, isLoading: isLoadingUsers } = useUsersQuery({ per_page: 100 });
 
-  const allPeriods: InternshipPeriod[] = periodsData?.data || [];
-  const rawSupervisors: SchoolSupervisor[] = supervisorsData?.data || [];
-  const rawUsers: User[] = usersData?.data || [];
+  const allPeriods: InternshipPeriod[] = useMemo(() => periodsData?.data || [], [periodsData]);
+  const rawSupervisors: SchoolSupervisor[] = useMemo(() => supervisorsData?.data || [], [supervisorsData]);
+  const rawUsers: User[] = useMemo(() => usersData?.data || [], [usersData]);
 
   const allSupervisors = useMemo(() => {
     return rawSupervisors.map((s) => {
@@ -136,8 +137,8 @@ export default function CreatePlacementPage() {
         if (!targetRole?.id) return [];
 
         const [usersRes, supervisorsRes] = await Promise.all([
-          userService.getUsers({ role_id: targetRole.id, search: query, per_page: 20 }),
-          academicService.getSupervisors({ per_page: 20 }),
+          userService.getUsers({ role_id: targetRole.id, search: query, per_page }),
+          academicService.getSupervisors({ per_page: 100 }),
         ]);
 
         const usersList: User[] = usersRes.data?.data || [];
@@ -165,7 +166,7 @@ export default function CreatePlacementPage() {
   const fetchTemplateOptions = useCallback(async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
     const res = await assessmentService.getSchoolTemplates({ search: query, per_page });
     const list = res.data?.data || [];
-    return list.map((t: AssessmentTemplate) => ({
+    return list.map((t: SchoolAssessmentTemplate) => ({
       value: String(t.id),
       label: t.name,
     }));
@@ -178,13 +179,13 @@ export default function CreatePlacementPage() {
     }
 
     try {
-      const payload: Record<string, unknown> = {
-        student_id: parseInt(data.student_id),
-        internship_period_id: parseInt(data.internship_period_id),
+      const payload: StorePlacementPayload = {
+        student_id: data.student_id,
+        internship_period_id: data.internship_period_id,
         placement_type: data.placement_type,
-        company_id: data.placement_type === "Industry" && data.company_id ? parseInt(data.company_id) : null,
-        school_supervisor_id: parseInt(data.school_supervisor_id),
-        school_assessment_template_id: parseInt(data.school_assessment_template_id),
+        company_id: data.placement_type === "Industry" && data.company_id ? data.company_id : null,
+        school_supervisor_id: data.school_supervisor_id,
+        school_assessment_template_id: data.school_assessment_template_id,
         start_date: data.start_date,
         end_date: data.end_date,
         status: data.status,
@@ -226,7 +227,7 @@ export default function CreatePlacementPage() {
 
       await assignRoleMutation.mutateAsync({ id: Number(targetSupervisor.user_id), payload });
 
-      setValue("school_supervisor_id", String(targetSupervisor.id));
+      setValue("school_supervisor_id", targetSupervisor.id as unknown as number);
       setIsAssignRoleModalOpen(false);
       setSelectedUserToAssign("");
 
@@ -282,10 +283,10 @@ export default function CreatePlacementPage() {
                 <AsyncSelect
                   label="Siswa PKL *"
                   placeholder="Ketik nama atau NIS siswa..."
-                  value={studentId}
+                  value={studentId || ""}
                   initialLabel={studentLabel}
                   onChange={(val, opt) => {
-                    setValue("student_id", val);
+                    setValue("student_id", val as unknown as number);
                     setStudentLabel(opt?.label || "");
                   }}
                   fetchOptions={fetchStudentOptions}
@@ -329,9 +330,9 @@ export default function CreatePlacementPage() {
                     placeholder="Ketik nama perusahaan mitra..."
                     value={companyId || ""}
                     initialLabel={companyLabel}
-                    onChange={(val, opt) => {
-                      setValue("company_id", val);
-                      setCompanyLabel(opt?.label || "");
+                      onChange={(val, opt) => {
+                        setValue("company_id", val as unknown as number);
+                        setCompanyLabel(opt?.label || "");
                     }}
                     fetchOptions={fetchCompanyOptions}
                     error={errors.company_id?.message}
@@ -355,10 +356,10 @@ export default function CreatePlacementPage() {
                 </div>
                 <AsyncSelect
                   placeholder="Ketik nama Guru Pembimbing..."
-                  value={schoolSupervisorId}
+                  value={schoolSupervisorId || ""}
                   initialLabel={schoolSupervisorLabel}
                   onChange={(val, opt) => {
-                    setValue("school_supervisor_id", val);
+                    setValue("school_supervisor_id", val as unknown as number);
                     setSchoolSupervisorLabel(opt?.label || "");
                   }}
                   fetchOptions={fetchSupervisorOptions}
@@ -373,10 +374,10 @@ export default function CreatePlacementPage() {
                 <AsyncSelect
                   label="Template Penilaian Sidang (Sekolah) *"
                   placeholder="Ketik nama template penilaian..."
-                  value={assessmentTemplateId}
+                  value={assessmentTemplateId || ""}
                   initialLabel={assessmentTemplateLabel}
                   onChange={(val, opt) => {
-                    setValue("school_assessment_template_id", val);
+                    setValue("school_assessment_template_id", val as unknown as number);
                     setAssessmentTemplateLabel(opt?.label || "");
                   }}
                   fetchOptions={fetchTemplateOptions}

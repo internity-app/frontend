@@ -13,7 +13,7 @@ import AlertModal from "@/components/ui/AlertModal";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { SchoolTemplatesTableComponent } from "./_components/SchoolTemplatesTableComponent";
-import { Major, AssessmentTemplate } from "@/types";
+import { Major, SchoolAssessmentTemplate, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce, useAlertModal } from "@/hooks";
 import { useSchoolTemplatesQuery } from "@/hooks/queries/useSchoolAssessmentTemplateQueries";
@@ -27,7 +27,7 @@ export default function SchoolAssessmentTemplatesPage() {
   const router = useRouter();
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
-  const [templateToDelete, setTemplateToDelete] = useState<AssessmentTemplate | null>(null);
+  const [templateToDelete, setTemplateToDelete] = useState<SchoolAssessmentTemplate | null>(null);
 
 
   // Queries & Mutations
@@ -52,7 +52,7 @@ export default function SchoolAssessmentTemplatesPage() {
 
   // Fetch School Templates
   const queryParams = useMemo(() => {
-    const p: Record<string, unknown> = { page, per_page: perPage };
+    const p: QueryParams = { page, per_page: perPage };
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
     if (selectedMajorFilter) p.major_id = selectedMajorFilter;
     return p;
@@ -61,7 +61,7 @@ export default function SchoolAssessmentTemplatesPage() {
   const { data: templatesQueryResult, isLoading } = useSchoolTemplatesQuery(queryParams, canRead);
   const deleteSchoolTemplateMutation = useDeleteSchoolTemplateMutation();
 
-  const templatesList: AssessmentTemplate[] = templatesQueryResult?.data || [];
+  const templatesList: SchoolAssessmentTemplate[] = templatesQueryResult?.data || [];
 
   useEffect(() => {
     if (templatesQueryResult?.meta) {
@@ -73,7 +73,7 @@ export default function SchoolAssessmentTemplatesPage() {
   const totalTemplatesCount = total || templatesList.length;
   const totalMajorsCount = majorsList.length;
 
-  const handleDeleteRequest = (item: AssessmentTemplate) => {
+  const handleDeleteRequest = (item: SchoolAssessmentTemplate) => {
     setTemplateToDelete(item);
     showAlert({
       title: "Hapus Template Penilaian",

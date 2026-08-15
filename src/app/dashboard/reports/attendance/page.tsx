@@ -22,7 +22,7 @@ import { handleAsyncExport } from "@/lib/export";
 import { useAttendanceReportQuery } from "@/hooks/queries/useReportQueries";
 import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
 import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
-import { AttendanceReport } from "@/types";
+import { AttendanceReport, QueryParams } from "@/types";
 
 export default function AttendanceReportPage() {
   const { hasPermission } = useAuth();
@@ -52,9 +52,9 @@ export default function AttendanceReportPage() {
   const { data: classesData } = useClassesQuery({ per_page: 100 });
   const { data: companiesData } = useCompaniesQuery({ per_page: 100 });
 
-  const allMajors = majorsData?.data || [];
-  const allClasses = classesData?.data || [];
-  const allCompanies = companiesData?.data || [];
+  const allMajors = useMemo(() => majorsData?.data || [], [majorsData]);
+  const allClasses = useMemo(() => classesData?.data || [], [classesData]);
+  const allCompanies = useMemo(() => companiesData?.data || [], [companiesData]);
 
   const [isExporting, setIsExporting] = useState(false);
 
@@ -64,7 +64,7 @@ export default function AttendanceReportPage() {
   }, [allClasses, selectedMajorId]);
 
   const queryParams = useMemo(() => {
-    const p: Record<string, unknown> = { page, per_page: perPage };
+    const p: QueryParams = { page, per_page: perPage };
     if (startDate) p.start_date = startDate;
     if (endDate) p.end_date = endDate;
     if (selectedClassId) p.class_id = selectedClassId;
@@ -89,7 +89,7 @@ export default function AttendanceReportPage() {
     if (isExporting || !canExport) return;
     setIsExporting(true);
     try {
-      const params: Record<string, unknown> = { format };
+      const params: QueryParams = { format };
       if (startDate) params.start_date = startDate;
       if (endDate) params.end_date = endDate;
       if (selectedClassId) params.class_id = selectedClassId;

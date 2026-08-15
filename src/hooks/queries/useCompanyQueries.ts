@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { companyService, placementService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
-import { Company, CompanyBranch, WorkSchedule, CompanySupervisor, InternshipPlacement, QueryParams, BranchOverride, NationalHoliday } from "@/types";
+import { Company, CompanyBranch, WorkSchedule, CompanySupervisor, InternshipPlacement, QueryParams, BranchOverride } from "@/types";
 
 export function useCompaniesQuery(params?: QueryParams) {
   return usePaginatedQuery<Company>(
@@ -92,26 +92,26 @@ export function useCompanyAllocationsQuery(params?: QueryParams, enabled: boolea
   );
 }
 
-export function useCompanyBranchOverridesQuery(params?: QueryParams, enabled: boolean = true) {
-  return useQuery<BranchOverride[]>({
-    queryKey: queryKeys.schedules(params as Record<string, unknown>),
+export function useCompanyAllocationDetailQuery(id: number | string | null, enabled: boolean = true) {
+  return useQuery<InternshipPlacement | null>({
+    queryKey: queryKeys.allocationDetail(id || 0),
     queryFn: async () => {
-      const res = await companyService.getBranchCalendarOverrides(params);
-      return res.data?.data || [];
+      if (!id) return null;
+      // using getPlacementById from placementService because there is no specific getAllocationById
+      const res = await placementService.getPlacementById(id);
+      return res.data || null;
     },
-    enabled,
+    enabled: Boolean(id) && enabled,
   });
 }
 
-import { systemService } from "@/services";
-
-export function useNationalHolidaysQuery(year: number, enabled: boolean = true) {
-  return useQuery<NationalHoliday[]>({
-    queryKey: queryKeys.holidays(year),
-    queryFn: async () => {
-      const res = await systemService.getCalendarInfo({ year });
-      return res.data?.data?.holidays || [];
-    },
-    enabled,
-  });
+// ---------------------------------------------------------------------------
+// 7. Branch Calendar Overrides
+// ---------------------------------------------------------------------------
+export function useCompanyBranchOverridesQuery(params?: QueryParams, enabled: boolean = true) {
+  return usePaginatedQuery<BranchOverride>(
+    queryKeys.schedules(params as Record<string, unknown>),
+    () => companyService.getBranchCalendarOverrides(params),
+    { placeholderData: (previousData) => previousData, enabled }
+  );
 }

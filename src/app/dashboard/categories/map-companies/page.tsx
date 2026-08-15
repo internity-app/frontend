@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Building2, Tag, Check, Save, X, RefreshCw } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { mapCompanyCategorySchema, MapCompanyCategoryInput } from "@/schemas";
 
@@ -30,12 +30,12 @@ export default function MapCompanyCategoryPage() {
   const { data: categoriesQueryResult, isLoading: isLoadingCategories } = useCategoriesQuery({ per_page: 100 });
   const mapCompanyMutation = useMapCompanyCategoriesMutation();
 
-  const allCategories = categoriesQueryResult?.data || [];
+  const allCategories = useMemo(() => categoriesQueryResult?.data || [], [categoriesQueryResult?.data]);
 
   const {
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<MapCompanyCategoryInput>({
     resolver: zodResolver(mapCompanyCategorySchema),
@@ -45,8 +45,8 @@ export default function MapCompanyCategoryPage() {
     },
   });
 
-  const selectedCompanyId = watch("company_id");
-  const selectedCategoryIds = watch("category_ids") || [];
+  const selectedCompanyId = useWatch({ control, name: "company_id" });
+  const selectedCategoryIds = useWatch({ control, name: "category_ids" }) || [];
 
   const fetchCompanyOptions = useCallback(async ({ search: searchQuery, per_page = 10 }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
     try {
@@ -79,19 +79,11 @@ export default function MapCompanyCategoryPage() {
     }
 
     const companyIdNum = Number(selectedCompanyId);
-    const targetCompany = allCompanies.find((c) => c.id === companyIdNum);
 
-    if (targetCompany && targetCompany.categories) {
-      setValue(
-        "category_ids",
-        targetCompany.categories.map((cat) => cat.id)
-      );
-    } else {
-      const mappedCatIds = allCategories
-        .filter((cat) => (cat.companies || []).some((c) => c.id === companyIdNum))
-        .map((cat) => cat.id);
-      setValue("category_ids", mappedCatIds);
-    }
+    const mappedCatIds = allCategories
+      .filter((cat) => (cat.companies || []).some((c) => c.id === companyIdNum))
+      .map((cat) => cat.id);
+    setValue("category_ids", mappedCatIds);
   }, [selectedCompanyId, allCompanies, allCategories, setValue]);
 
   const handleToggleCategory = (catId: number) => {

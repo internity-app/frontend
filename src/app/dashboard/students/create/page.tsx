@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { studentProfileSchema, StudentProfileInput } from "@/schemas";
 import { Users, Save } from "lucide-react";
@@ -18,7 +18,7 @@ import { useAuth } from "@/context/AuthContext";
 
 import { guardianService } from "@/services";
 import { ClassItem, Guardian, Major } from "@/types";
-import { GENDER_OPTIONS } from "@/constants";
+
 import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
 import { useCreateStudentMutation } from "@/hooks/mutations/useStudentMutations";
 
@@ -41,7 +41,7 @@ export default function CreateStudentPage() {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<StudentProfileInput>({
     resolver: zodResolver(studentProfileSchema),
@@ -52,7 +52,6 @@ export default function CreateStudentPage() {
       phone_number: "",
       password: "",
       student_number: "",
-      gender: "L",
       major_id: "",
       class_id: "",
       guardian_id: "",
@@ -60,7 +59,9 @@ export default function CreateStudentPage() {
     },
   });
 
-  const selectedMajorId = watch("major_id");
+  const selectedMajorId = useWatch({ control, name: "major_id" });
+  const selectedClassId = useWatch({ control, name: "class_id" });
+  const selectedGuardianId = useWatch({ control, name: "guardian_id" });
 
   const fetchGuardianOptions = useCallback(async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
     try {
@@ -69,8 +70,8 @@ export default function CreateStudentPage() {
       const list = Array.isArray(raw) ? (raw as Guardian[]) : [];
       return list.map((g) => ({
         value: String(g.id),
-        label: g.user?.full_name || "-",
-        sublabel: `Hubungan: ${g.relationship || "Wali"} | Telp: ${g.user?.phone_number || "-"}`,
+        label: g.full_name || "-",
+        sublabel: `Hubungan: ${g.relationship || "Wali"} | Telp: ${g.phone_number || "-"}`,
       }));
     } catch {
       return [];
@@ -167,14 +168,7 @@ export default function CreateStudentPage() {
                 placeholder="ahmad@siswa.belajar.id"
               />
 
-              <Select
-                label="Jenis Kelamin *"
-                id="gender"
-                value={watch("gender")}
-                onChange={(e) => setValue("gender", e.target.value as "L" | "P")}
-                options={GENDER_OPTIONS}
-                error={errors.gender?.message}
-              />
+
 
               <Input
                 label="Nomor Telepon / WhatsApp"
@@ -208,7 +202,7 @@ export default function CreateStudentPage() {
               <Select
                 label="Pilih Kelas Siswa *"
                 id="class_id"
-                value={watch("class_id")}
+                value={selectedClassId || ""}
                 onChange={(e) => setValue("class_id", e.target.value)}
                 options={classOptions}
                 disabled={!selectedMajorId}
@@ -221,7 +215,7 @@ export default function CreateStudentPage() {
                 </label>
                 <AsyncSelect
                   placeholder="Ketik nama / email wali murid..."
-                  value={watch("guardian_id") || ""}
+                  value={selectedGuardianId || ""}
                   initialLabel={guardianLabel}
                   onChange={(val, opt) => {
                     setValue("guardian_id", val);

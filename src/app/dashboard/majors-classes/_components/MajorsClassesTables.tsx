@@ -9,7 +9,6 @@ import PermissionGate from "@/components/auth/PermissionGate";
 
 interface MajorsTableProps {
   majors: Major[];
-  allClassesList?: ClassModel[];
   isLoading: boolean;
   canUpdate: boolean;
   canDelete: boolean;
@@ -22,7 +21,6 @@ interface MajorsTableProps {
 
 export function MajorsTable({
   majors,
-  allClassesList = [],
   isLoading,
   canUpdate,
   canDelete,

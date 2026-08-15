@@ -5,7 +5,7 @@ import Button from "@/components/ui/Button";
 import { Edit2, Trash2, UserCheck, Building2, MapPin } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { CompanySupervisor, Role, CompanyBranch } from "@/types";
+import { CompanySupervisor } from "@/types";
 
 interface StaffsTableComponentProps {
   staffs: CompanySupervisor[];

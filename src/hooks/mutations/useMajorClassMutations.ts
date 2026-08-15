@@ -2,13 +2,13 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { academicService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
-import { Major, ClassModel, CreateMajorPayload, UpdateMajorPayload, CreateClassPayload, UpdateClassPayload, ApiErrorResponse } from "@/types";
+import { MajorPayload, ClassPayload, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 
 export function useCreateMajorMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, AxiosError<ApiErrorResponse>, CreateMajorPayload>({
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, MajorPayload>({
     mutationFn: async (payload) => {
       const res = await academicService.createMajor(payload);
       return res.data;
@@ -25,7 +25,7 @@ export function useCreateMajorMutation() {
 export function useUpdateMajorMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, AxiosError<ApiErrorResponse>, { id: number | string; payload: UpdateMajorPayload }>({
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, { id: number | string; payload: MajorPayload }>({
     mutationFn: async ({ id, payload }) => {
       const res = await academicService.updateMajor(id, payload);
       return res.data;
@@ -60,7 +60,7 @@ export function useDeleteMajorMutation() {
 export function useCreateClassMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, AxiosError<ApiErrorResponse>, CreateClassPayload>({
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, ClassPayload>({
     mutationFn: async (payload) => {
       const res = await academicService.createClass(payload);
       return res.data;
@@ -77,7 +77,7 @@ export function useCreateClassMutation() {
 export function useUpdateClassMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, AxiosError<ApiErrorResponse>, { id: number | string; payload: UpdateClassPayload }>({
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, { id: number | string; payload: ClassPayload }>({
     mutationFn: async ({ id, payload }) => {
       const res = await academicService.updateClass(id, payload);
       return res.data;

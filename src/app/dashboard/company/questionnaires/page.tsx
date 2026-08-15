@@ -12,7 +12,7 @@ import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 import AlertModal from "@/components/ui/AlertModal";
 import { TablePagination } from "@/components/ui/Table";
-import { Plus, FileText, HelpCircle, CheckCircle2 } from "lucide-react";
+import { Plus, FileText, CheckCircle2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { QuestionnairesTableComponent } from "./_components/QuestionnairesTableComponent";
 import { CompanyQuestionnaire, Company } from "@/types";

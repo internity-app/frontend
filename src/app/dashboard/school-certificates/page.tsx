@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
 
 import Button from "@/components/ui/Button";
@@ -12,12 +12,10 @@ import StatCard from "@/components/ui/StatCard";
 import AlertModal from "@/components/ui/AlertModal";
 import { useAlertModal } from "@/hooks/useAlertModal";
 import { TablePagination } from "@/components/ui/Table";
-import { Award, FileText, Trash2, Plus, CheckCircle2, ShieldCheck } from "lucide-react";
-import { toast } from "@/lib/toast";
+import { FileText, Trash2, Plus, CheckCircle2, ShieldCheck, Award } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { SchoolCertificatesTableComponent } from "./_components/SchoolCertificatesTableComponent";
-import { placementService } from "@/services";
 import { Certificate } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
@@ -29,7 +27,7 @@ import {
 import { useRouter } from "next/navigation";
 
 export default function SertifikatPage() {
-  const { user: currentUser, hasPermission } = useAuth();
+  const { hasPermission } = useAuth();
 
   const router = useRouter();
 
@@ -67,7 +65,7 @@ export default function SertifikatPage() {
   const signCertificateMutation = useSignSchoolCertificateMutation();
   const deleteCertificateMutation = useDeleteSchoolCertificateMutation();
 
-  const certificates: Certificate[] = certsQueryResult?.data || [];
+  const certificates: Certificate[] = useMemo(() => certsQueryResult?.data || [], [certsQueryResult]);
 
   useEffect(() => {
     if (certsQueryResult?.meta) {
@@ -199,11 +197,6 @@ export default function SertifikatPage() {
           <SchoolCertificatesTableComponent
             certificates={certificates}
             isLoading={isLoadingCerts}
-            canDelete={canDelete}
-            onDelete={(id) => {
-              const target = certificates.find((c) => c.id === id);
-              if (target) handleDeleteCertificate(target);
-            }}
             onDetail={(cert) => setSelectedCert(cert)}
             onSign={(id) => handleSignCertificate(id)}
             isSignPending={signCertificateMutation.isPending}

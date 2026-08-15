@@ -2,11 +2,13 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { systemService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
+import { AxiosError } from "axios";
+import { Announcement, ApiResponse, ApiErrorResponse } from "@/types";
 
 export function useCreateAnnouncementMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, Error, FormData>({
+  return useMutation<ApiResponse<Announcement>, AxiosError<ApiErrorResponse>, FormData>({
     mutationFn: async (payload: FormData) => {
       const res = await systemService.createAnnouncement(payload);
       return res.data;
@@ -21,7 +23,7 @@ export function useCreateAnnouncementMutation() {
 export function useUpdateAnnouncementMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, Error, { id: number | string; payload: FormData }>({
+  return useMutation<ApiResponse<Announcement>, AxiosError<ApiErrorResponse>, { id: number | string; payload: FormData }>({
     mutationFn: async ({ id, payload }: { id: number | string; payload: FormData }) => {
       const res = await systemService.updateAnnouncement(id, payload);
       return res.data;
@@ -37,7 +39,7 @@ export function useUpdateAnnouncementMutation() {
 export function useDeleteAnnouncementMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, Error, number | string>({
+  return useMutation<ApiResponse<null>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id: number | string) => {
       const res = await systemService.deleteAnnouncement(id);
       return res.data;

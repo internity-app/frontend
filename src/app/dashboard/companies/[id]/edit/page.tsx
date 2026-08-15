@@ -7,13 +7,12 @@ import { useAuth } from "@/context/AuthContext";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
-import Textarea from "@/components/ui/Textarea";
+
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import CreateCompanyAdminModal from "../../_components/CreateCompanyAdminModal";
-import { Building2, Save, X, Plus, RefreshCw } from "lucide-react";
+import { Building2, Save, X, RefreshCw } from "lucide-react";
 import { toast } from "@/lib/toast";
-import { companyService } from "@/services";
+
 import { Company } from "@/types";
 import { useCompanyDetailQuery } from "@/hooks/queries/useCompanyQueries";
 import { useUpdateCompanyMutation } from "@/hooks/mutations/useCompanyMutations";
@@ -31,49 +30,24 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
   const [website, setWebsite] = useState("");
   const [studentQuota, setStudentQuota] = useState(0);
   const [partnershipStatus, setPartnershipStatus] = useState("Active");
-  const [adminSupervisorId, setAdminSupervisorId] = useState<string>("");
-  const [supervisors, setSupervisors] = useState<Record<string, unknown>[]>([]);
-
-  // Create Admin Modal state
-  const [isCreateAdminModalOpen, setIsCreateAdminModalOpen] = useState(false);
-
   const canUpdate = hasPermission("companies:update");
 
   const { data: companyDetail, isLoading: isDetailLoading } = useCompanyDetailQuery(companyId);
   const updateCompanyMutation = useUpdateCompanyMutation();
 
 
-  // Fetch supervisors for this company
-  useEffect(() => {
-    if (!companyId) return;
-    let isMounted = true;
-    const fetchSupervisors = async () => {
-      try {
-        const res = await companyService.getSupervisors({ company_id: companyId });
-        const resObj = res.data as Record<string, unknown>;
-        const list = Array.isArray(resObj?.data) ? resObj.data : (Array.isArray(res.data) ? res.data : []);
-        if (isMounted) {
-          setSupervisors(list as Record<string, unknown>[]);
-        }
-      } catch (err) {
-        console.error("Gagal mengambil daftar pembimbing perusahaan:", err);
-      }
-    };
-    fetchSupervisors();
-    return () => { isMounted = false; };
-  }, [companyId]);
-
   // Populate company detail on query load
   useEffect(() => {
-    if (companyDetail) {
-      setName(companyDetail.name || "");
-      setEmail(companyDetail.email ?? "");
-      setWebsite(companyDetail.website ?? "");
-      setStudentQuota(companyDetail.student_quota ?? 0);
-      setPartnershipStatus(companyDetail.partnership_status ?? "Active");
-      const compRec = companyDetail as unknown as Record<string, unknown>;
-      setAdminSupervisorId(compRec.admin_supervisor_id ? String(compRec.admin_supervisor_id) : "");
-    }
+    const init = async () => {
+      if (companyDetail) {
+        setName(companyDetail.name || "");
+        setEmail(companyDetail.email ?? "");
+        setWebsite(companyDetail.website ?? "");
+        setStudentQuota(companyDetail.student_quota ?? 0);
+        setPartnershipStatus(companyDetail.partnership_status ?? "Active");
+      }
+    };
+    init();
   }, [companyDetail]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -98,7 +72,6 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
           website: website.trim() || undefined,
           student_quota: studentQuota,
           partnership_status: partnershipStatus,
-          admin_supervisor_id: adminSupervisorId ? Number(adminSupervisorId) : null,
         } as Partial<Company>,
       });
 
@@ -176,45 +149,7 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
                   />
                 </div>
 
-                <div className="space-y-1.5 sm:col-span-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <label className="text-sm font-bold text-navy">
-                      Admin Utama Perusahaan
-                    </label>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setIsCreateAdminModalOpen(true)}
-                      className="gap-1.5 text-xs text-primary border-primary/30 hover:bg-primary/5 cursor-pointer"
-                    >
-                      <Plus size={14} />
-                      Buat Akun Admin Perusahaan
-                    </Button>
-                  </div>
-                  <Select
-                    value={adminSupervisorId}
-                    onChange={(e) => setAdminSupervisorId(e.target.value)}
-                    options={[
-                      { value: "", label: "Pilih Admin Perusahaan" },
-                      ...supervisors
-                        .filter((s) => {
-                          const userObj = s.user as Record<string, unknown> | undefined;
-                          const roleObj = (s.role as Record<string, unknown> | undefined) || (userObj?.role as Record<string, unknown> | undefined);
-                          const roleName = (roleObj?.name as string) || (s.role_name as string) || "";
-                          const pos = (s.position as string) || "";
-                          return roleName === "Admin Perusahaan" || roleName.toLowerCase().includes("admin") || pos.toLowerCase().includes("admin");
-                        })
-                        .map((s) => ({
-                          value: String(s.id),
-                          label: `${(s.full_name as string) || "Staf"} (${(s.position as string) || "Admin Perusahaan"})`
-                        }))
-                    ]}
-                  />
-                  <p className="text-xs text-text-muted">
-                    Hanya menampilkan staf pembimbing yang memiliki peran <strong>Admin Perusahaan</strong>.
-                  </p>
-                </div>
+
 
                 <div className="space-y-1.5">
                   <label className="text-sm font-bold text-navy">
@@ -262,23 +197,6 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
           </form>
         </div>
 
-        {/* Modal Buat Akun Admin Perusahaan Baru */}
-        <CreateCompanyAdminModal
-          isOpen={isCreateAdminModalOpen}
-          onClose={() => setIsCreateAdminModalOpen(false)}
-          companyId={Number(companyId)}
-          onSuccess={async (newSupId) => {
-            try {
-              const res = await companyService.getSupervisors({ company_id: companyId });
-              const resObj = res.data as Record<string, unknown>;
-              const list = Array.isArray(resObj?.data) ? resObj.data : (Array.isArray(res.data) ? res.data : []);
-              setSupervisors(list as Record<string, unknown>[]);
-              setAdminSupervisorId(String(newSupId));
-            } catch (err) {
-              console.error("Gagal memperbarui data pembimbing:", err);
-            }
-          }}
-        />
       </div>
     </PermissionGate>
   );

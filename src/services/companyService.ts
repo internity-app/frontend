@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { Company, CompanyBranch, WorkSchedule, User, PaginatedMeta, CompanyQuestionnaire, QueryParams, CompanySupervisor } from "@/types";
+import { Company, CompanyBranch, WorkSchedule, PaginatedMeta, CompanyQuestionnaire, QueryParams, CompanySupervisor, CompanySupervisorPayload, StoreBranchCalendarOverridePayload } from "@/types";
 export const companyService = {
   // School Companies (school-side management)
   getCompanies: async (params?: QueryParams) => {
@@ -49,14 +49,14 @@ export const companyService = {
 
   // Company Supervisors
   getSupervisors: async (params?: QueryParams) => {
-    return await api.get("/v1/company/supervisors", { params });
+    return await api.get<{ data: CompanySupervisor[]; meta?: PaginatedMeta }>("/v1/company/supervisors", { params });
   },
 
-  createSupervisor: async (data: Record<string, unknown>) => {
+  createSupervisor: async (data: CompanySupervisorPayload) => {
     return await api.post("/v1/company/supervisors", data);
   },
 
-  updateSupervisor: async (id: number | string, data: Record<string, unknown>) => {
+  updateSupervisor: async (id: number | string, data: Partial<CompanySupervisorPayload>) => {
     return await api.put(`/v1/company/supervisors/${id}`, data);
   },
 
@@ -66,14 +66,14 @@ export const companyService = {
 
   // Staffs & Mentors (Company Supervisors)
   getStaffs: async (params?: QueryParams) => {
-    return await api.get<{ data: User[]; meta?: PaginatedMeta }>("/v1/company/supervisors", { params });
+    return await api.get<{ data: CompanySupervisor[]; meta?: PaginatedMeta }>("/v1/company/supervisors", { params });
   },
 
-  createStaff: async (data: Record<string, unknown>) => {
+  createStaff: async (data: CompanySupervisorPayload) => {
     return await api.post("/v1/company/supervisors", data);
   },
 
-  updateStaff: async (id: number | string, data: Record<string, unknown>) => {
+  updateStaff: async (id: number | string, data: Partial<CompanySupervisorPayload>) => {
     return await api.put(`/v1/company/supervisors/${id}`, data);
   },
 
@@ -113,20 +113,21 @@ export const companyService = {
 
   // Branch Calendar Overrides
   getBranchCalendarOverrides: async (params?: QueryParams) => {
-    return await api.get("/v1/company/branch-calendar-overrides", { params });
+    return await api.get<{ data: import("@/types").BranchOverride[]; meta?: PaginatedMeta }>("/v1/company/branch-calendar-overrides", { params });
   },
 
-  createBranchCalendarOverride: async (data: Record<string, unknown>) => {
+  createBranchCalendarOverride: async (data: StoreBranchCalendarOverridePayload) => {
     return await api.post("/v1/company/branch-calendar-overrides", data);
   },
 
-  updateBranchCalendarOverride: async (id: number | string, data: Record<string, unknown>) => {
+  updateBranchCalendarOverride: async (id: number | string, data: StoreBranchCalendarOverridePayload) => {
     return await api.put(`/v1/company/branch-calendar-overrides/${id}`, data);
   },
 
   deleteBranchCalendarOverride: async (id: number | string) => {
     return await api.delete(`/v1/company/branch-calendar-overrides/${id}`);
   },
+
 
   // Questionnaires
   getQuestionnaires: async (params?: QueryParams) => {

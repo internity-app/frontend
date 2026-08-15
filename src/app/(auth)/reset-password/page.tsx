@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, Suspense, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Image from "next/image";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { resetPasswordSchema, ResetPasswordInput } from "@/schemas";
@@ -133,7 +134,7 @@ function ResetPasswordForm() {
 
       <div className="relative hidden flex-col justify-between bg-navy p-16 text-white md:flex overflow-hidden">
         <div className="z-10 flex items-center gap-3">
-          <img src="/InternityLogoWhiteBG.svg" alt="Logo" className="h-10 w-auto rounded-md" />
+          <Image src="/InternityLogoWhiteBG.svg" alt="Logo" width={40} height={40} className="h-10 w-auto rounded-md" />
           <span className="text-xl font-bold tracking-tight text-bg">Internity</span>
         </div>
 
@@ -168,7 +169,7 @@ function ResetPasswordForm() {
             <p className="text-sm text-text-muted mt-1.5">Masukkan kata sandi baru untuk memulihkan akun Anda</p>
           </div>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={(e) => handleSubmit(onSubmit)(e)} className="space-y-4">
             <Input
               label="Alamat Email"
               type="email"

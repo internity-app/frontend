@@ -45,11 +45,14 @@ export default function AsyncSelect<T = unknown>({
 
   // Sync initial label if provided or if value is reset
   useEffect(() => {
-    if (initialLabel) {
-      setSelectedLabel(initialLabel);
-    } else if (!value) {
-      setSelectedLabel("");
-    }
+    const init = async () => {
+      if (initialLabel) {
+        setSelectedLabel(initialLabel);
+      } else if (!value) {
+        setSelectedLabel("");
+      }
+    };
+    init();
   }, [initialLabel, value]);
 
   // Determine drop direction based on available space below

@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { systemService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
-import { Announcement, QueryParams } from "@/types";
+import { Announcement, QueryParams, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 
 export function useAnnouncementsQuery(params?: QueryParams, enabled: boolean = true) {
   return usePaginatedQuery<Announcement>(
@@ -13,7 +14,7 @@ export function useAnnouncementsQuery(params?: QueryParams, enabled: boolean = t
 }
 
 export function useAnnouncementDetailQuery(id: number | string | null, enabled: boolean = true) {
-  return useQuery<Announcement | null>({
+  return useQuery<Announcement | null, AxiosError<ApiErrorResponse>>({
     queryKey: queryKeys.announcementDetail(id || 0),
     queryFn: async () => {
       if (!id) return null;

@@ -3,7 +3,7 @@
 import React, { useEffect, use } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyAllocationSchema, CompanyAllocationInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
@@ -43,7 +43,6 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
   const { data: placement, isLoading: placementLoading } = usePlacementDetailQuery(placementId, !authLoading && Boolean(companyId));
   const { data: branchesData, isLoading: branchesLoading } = useCompanyBranchesQuery({ company_id: companyId }, !authLoading && Boolean(companyId));
   const { data: supervisorsData, isLoading: supervisorsLoading } = useCompanyStaffsQuery({ company_id: companyId }, !authLoading && Boolean(companyId));
-
   const branches = branchesData?.data || [];
   const supervisors = supervisorsData?.data || [];
 
@@ -51,33 +50,32 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<CompanyAllocationInput>({
     resolver: zodResolver(companyAllocationSchema),
     defaultValues: {
-      placement_id: placementId ? String(placementId) : "",
-      branch_id: "",
-      company_supervisor_id: "",
-      work_schedule_id: "",
+      company_branch_id: "" as unknown as number,
+      company_supervisor_id: "" as unknown as number,
+      default_work_schedule_id: "" as unknown as number,
+      status: "Active",
+      status_reason: "Alokasi penempatan cabang dan pembimbing lapangan selesai dikonfigurasi.",
     },
   });
 
-  const branchId = watch("branch_id");
+  const branchId = useWatch({ control, name: "company_branch_id" });
 
   useEffect(() => {
     if (placement) {
-      setValue("placement_id", String(placementId));
-
       const resolvedBranchId = placement.company_branch_id ?? placement.company_branch?.id;
       const resolvedSupervisorId = placement.company_supervisor_id ?? placement.company_supervisor?.id;
       const resolvedScheduleId = placement.default_work_schedule_id ?? placement.default_work_schedule?.id;
 
-      setValue("branch_id", resolvedBranchId ? String(resolvedBranchId) : "");
-      setValue("company_supervisor_id", resolvedSupervisorId ? String(resolvedSupervisorId) : "");
-      setValue("work_schedule_id", resolvedScheduleId ? String(resolvedScheduleId) : "");
+      if (resolvedBranchId) setValue("company_branch_id", Number(resolvedBranchId));
+      if (resolvedSupervisorId) setValue("company_supervisor_id", Number(resolvedSupervisorId));
+      if (resolvedScheduleId) setValue("default_work_schedule_id", Number(resolvedScheduleId));
     }
-  }, [placement, placementId, setValue]);
+  }, [placement, setValue]);
 
   const { data: schedulesData, isLoading: schedulesLoading } = useCompanyShiftsQuery({ per_page: 10, company_branch_id: Number(branchId) }, Boolean(branchId));
   const schedules = schedulesData?.data || [];
@@ -89,11 +87,11 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
 
     try {
       const payload = {
-        company_branch_id: Number(data.branch_id),
+        company_branch_id: Number(data.company_branch_id),
         company_supervisor_id: Number(data.company_supervisor_id),
-        default_work_schedule_id: Number(data.work_schedule_id),
-        status: "Active",
-        status_reason: "Alokasi penempatan cabang dan pembimbing lapangan selesai dikonfigurasi.",
+        default_work_schedule_id: Number(data.default_work_schedule_id),
+        status: data.status || "Active",
+        status_reason: data.status_reason || "Alokasi penempatan cabang dan pembimbing lapangan selesai dikonfigurasi.",
       };
 
       await updateAllocationMutation.mutateAsync({
@@ -208,8 +206,8 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
               <Select
                 id="branchId"
                 label="Pilih Kantor Cabang Penugasan *"
-                {...register("branch_id")}
-                error={errors.branch_id?.message}
+                {...register("company_branch_id")}
+                error={errors.company_branch_id?.message}
                 options={[{ value: "", label: "-- Pilih Kantor Cabang --" }, ...branches.map((b: CompanyBranch) => ({ value: String(b.id), label: b.name }))]}
               />
 
@@ -238,8 +236,8 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
                 <Select
                   id="scheduleId"
                   label="Pilih Shift / Jadwal Kerja *"
-                  {...register("work_schedule_id")}
-                  error={errors.work_schedule_id?.message}
+                  {...register("default_work_schedule_id")}
+                  error={errors.default_work_schedule_id?.message}
                   options={[
                     { value: "", label: !branchId ? "-- Pilih kantor cabang terlebih dahulu --" : "-- Pilih Shift Kerja --" },
                     ...filteredSchedules.map((s: WorkSchedule) => {

@@ -1,6 +1,7 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { User, Role } from "@/types";
+import { User } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -18,7 +19,6 @@ interface UsersTableComponentProps {
   onEdit: (user: User) => void;
   onDelete: (user: User) => void;
   onDetail?: (user: User) => void;
-  formatJoinedDate: (dateString?: string) => string;
 }
 
 type BadgeVariant = "danger" | "info" | "success" | "warning" | "neutral";
@@ -61,7 +61,6 @@ export function UsersTableComponent({
   onEdit,
   onDelete,
   onDetail,
-  formatJoinedDate,
 }: UsersTableComponentProps) {
   return (
     <Table>
@@ -72,20 +71,19 @@ export function UsersTableComponent({
           <TableHead>Email</TableHead>
           <TableHead className="text-start w-40">Kategori Role</TableHead>
           <TableHead>Status</TableHead>
-          <TableHead>Tgl Terdaftar</TableHead>
           <TableHead className="text-right w-28">Aksi</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={7} className="py-20 text-center text-text-muted italic">
+            <TableCell colSpan={6} className="py-20 text-center text-text-muted italic">
               Memuat data pengguna...
             </TableCell>
           </TableRow>
         ) : users.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={7} className="py-20 text-center text-text-muted italic">
+            <TableCell colSpan={6} className="py-20 text-center text-text-muted italic">
               <div className="flex flex-col items-center justify-center space-y-2">
                 <Info size={28} className="text-text-muted/50" />
                 <span>Tidak ada pengguna ditemukan. Sesuaikan kriteria pencarian Anda.</span>
@@ -134,8 +132,7 @@ export function UsersTableComponent({
                 <TableCell className="text-start w-40">
                   <div className="flex flex-wrap gap-1">
                     {u.roles && u.roles.length > 0 ? (
-                      u.roles.map((r: Role | string) => {
-                        const rName = typeof r === "string" ? r : r.name;
+                      u.roles.map((rName: string) => {
                         return (
                           <Badge key={rName} variant={getRoleBadgeVariant(rName)}>
                             {rName}
@@ -154,10 +151,6 @@ export function UsersTableComponent({
                   ) : (
                     <Badge variant="neutral">NONAKTIF</Badge>
                   )}
-                </TableCell>
-
-                <TableCell className="font-mono text-text-muted text-xs">
-                  {formatJoinedDate(u.created_at)}
                 </TableCell>
 
                 <TableCell className="text-right w-28">

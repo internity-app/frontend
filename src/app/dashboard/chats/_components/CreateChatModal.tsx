@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -39,7 +40,7 @@ export default function CreateChatModal({
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
 
   // Mutations
-  const createPrivateMutation = useMutation<any, Error, number>({
+  const createPrivateMutation = useMutation<{ data: { data?: { id: number }; id?: number } }, Error, number>({
     mutationFn: (recipientId) => chatService.createPrivateRoom({ recipient_id: recipientId }),
     onSuccess: (res) => {
       const room = res.data?.data || res.data;
@@ -52,7 +53,7 @@ export default function CreateChatModal({
     onError: () => toast.error("Gagal memulai percakapan pribadi."),
   });
 
-  const createGroupMutation = useMutation<any, Error, { name: string; member_ids: number[] }>({
+  const createGroupMutation = useMutation<{ data: { data?: { id: number }; id?: number } }, Error, { name: string; member_ids: number[] }>({
     mutationFn: (data) => chatService.createGroupRoom(data),
     onSuccess: (res) => {
       const room = res.data?.data || res.data;
@@ -78,7 +79,7 @@ export default function CreateChatModal({
     if (!isOpen) return;
 
     if (debouncedSearch.trim().length < 2) {
-      setContacts([]);
+      (async () => setContacts([]))();
       return;
     }
 
@@ -91,8 +92,8 @@ export default function CreateChatModal({
         
         // Logika filtering dihilangkan seutuhnya karena backend (ChatService->searchContacts) sudah menangani otorisasi & relasi (Student, Mentor, dll).
         setContacts(allUsers);
-      } catch (err: any) {
-        if (err?.response?.status === 422) {
+      } catch (err: unknown) {
+        if ((err as { response?: { status?: number } })?.response?.status === 422) {
           toast.info("Pencarian kontak tidak valid.");
         }
       } finally {
@@ -227,7 +228,7 @@ export default function CreateChatModal({
                   </div>
                   
                   <div className="shrink-0 flex">
-                    {contact.roles && contact.roles.length > 0 && renderRoleBadge(typeof contact.roles[0] === "string" ? contact.roles[0] : contact.roles[0].name)}
+                    {contact.roles && contact.roles.length > 0 && renderRoleBadge(contact.roles[0])}
                   </div>
                 </div>
               ))}

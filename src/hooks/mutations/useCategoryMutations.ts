@@ -2,13 +2,13 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { categoryService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
-import { CreateCategoryPayload, UpdateCategoryPayload, MapMajorCategoryPayload, MapCompanyCategoryPayload, ApiErrorResponse } from "@/types";
+import { Category, CreateCategoryPayload, UpdateCategoryPayload, MapMajorCategoryPayload, MapCompanyCategoryPayload, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 
 export function useCreateCategoryMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, AxiosError<ApiErrorResponse>, CreateCategoryPayload>({
+  return useMutation<{ data: Category }, AxiosError<ApiErrorResponse>, CreateCategoryPayload>({
     mutationFn: async (payload) => {
       const res = await categoryService.createCategory(payload);
       return res.data;
@@ -25,7 +25,7 @@ export function useCreateCategoryMutation() {
 export function useUpdateCategoryMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, AxiosError<ApiErrorResponse>, { id: number | string; payload: UpdateCategoryPayload }>({
+  return useMutation<{ data: Category }, AxiosError<ApiErrorResponse>, { id: number | string; payload: UpdateCategoryPayload }>({
     mutationFn: async ({ id, payload }) => {
       const res = await categoryService.updateCategory(id, payload);
       return res.data;

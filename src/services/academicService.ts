@@ -1,5 +1,19 @@
 import { api } from "@/lib/api";
-import { AcademicYear, InternshipPeriod, Major, ClassModel, PaginatedMeta, QueryParams, Student, UpdateStudentPayload, SchoolSupervisor } from "@/types";
+import { 
+  AcademicYear, 
+  InternshipPeriod, 
+  Major, 
+  ClassModel, 
+  PaginatedMeta, 
+  QueryParams, 
+  Student, 
+  StudentPayload, 
+  SchoolSupervisor,
+  AcademicYearPayload,
+  InternshipPeriodPayload,
+  MajorPayload,
+  ClassPayload
+} from "@/types";
 
 export const academicService = {
   // Academic Years
@@ -12,11 +26,11 @@ export const academicService = {
     return await api.get<AcademicYear>(`/v1/school/academic-years/${id}`);
   },
 
-  createAcademicYear: async (data: Partial<AcademicYear>) => {
+  createAcademicYear: async (data: AcademicYearPayload) => {
     return await api.post("/v1/school/academic-years", data);
   },
 
-  updateAcademicYear: async (id: number | string, data: Partial<AcademicYear>) => {
+  updateAcademicYear: async (id: number | string, data: AcademicYearPayload) => {
     return await api.put(`/v1/school/academic-years/${id}`, data);
   },
 
@@ -33,11 +47,11 @@ export const academicService = {
     return await api.get<InternshipPeriod>(`/v1/school/internship-periods/${id}`);
   },
 
-  createInternshipPeriod: async (data: Partial<InternshipPeriod>) => {
+  createInternshipPeriod: async (data: InternshipPeriodPayload) => {
     return await api.post("/v1/school/internship-periods", data);
   },
 
-  updateInternshipPeriod: async (id: number | string, data: Partial<InternshipPeriod>) => {
+  updateInternshipPeriod: async (id: number | string, data: InternshipPeriodPayload) => {
     return await api.put(`/v1/school/internship-periods/${id}`, data);
   },
 
@@ -54,11 +68,11 @@ export const academicService = {
     return await api.get<Major>(`/v1/school/majors/${id}`);
   },
 
-  createMajor: async (data: Partial<Major>) => {
+  createMajor: async (data: MajorPayload) => {
     return await api.post("/v1/school/majors", data);
   },
 
-  updateMajor: async (id: number | string, data: Partial<Major>) => {
+  updateMajor: async (id: number | string, data: MajorPayload) => {
     return await api.put(`/v1/school/majors/${id}`, data);
   },
 
@@ -75,11 +89,11 @@ export const academicService = {
     return await api.get<ClassModel>(`/v1/school/classes/${id}`);
   },
 
-  createClass: async (data: Partial<ClassModel>) => {
+  createClass: async (data: ClassPayload) => {
     return await api.post("/v1/school/classes", data);
   },
 
-  updateClass: async (id: number | string, data: Partial<ClassModel>) => {
+  updateClass: async (id: number | string, data: ClassPayload) => {
     return await api.put(`/v1/school/classes/${id}`, data);
   },
 
@@ -92,7 +106,7 @@ export const academicService = {
     return await api.get<{ data: Student[]; meta?: PaginatedMeta }>("/v1/school/students", { params });
   },
 
-  updateStudent: async (id: number | string, data: UpdateStudentPayload) => {
+  updateStudent: async (id: number | string, data: StudentPayload) => {
     return await api.put(`/v1/school/students/${id}`, data);
   },
 

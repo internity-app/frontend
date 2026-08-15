@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useParams, useRouter } from "next/navigation";
@@ -30,48 +30,38 @@ function groupPermissions(flatPermissions: PermissionItem[]): PermissionGroup[] 
 
   flatPermissions.forEach((permItem) => {
     if (!permItem) return;
-    const resource = (permItem.resource || {}) as Record<string, unknown>;
-    const moduleObj = (resource.module || { code: "other", name: "Lainnya" }) as Record<string, unknown>;
 
-    const groupKey = (moduleObj.code as string) || (permItem.module as string) || (permItem.group as string) || "other";
-    const groupLabel =
-      (moduleObj.name as string) ||
-      (permItem.module_name as string) ||
-      (permItem.group_label as string) ||
-      (permItem.code ? String(permItem.code).split(":")[0] : "Lainnya");
+    const moduleCode = permItem.resource?.module?.code ?? "other";
+    const moduleName = permItem.resource?.module?.name ?? "Lainnya";
+
+    const groupKey = moduleCode;
+    const groupLabel = moduleName.toUpperCase();
 
     if (!groupsMap[groupKey]) {
       groupsMap[groupKey] = {
         group: groupKey,
-        label: String(groupLabel).toUpperCase(),
+        label: groupLabel,
         modules: [],
       };
     }
 
-    const moduleKey =
-      (resource.code as string) ||
-      (permItem.resource_code as string) ||
-      (permItem.code ? String(permItem.code).split(":")[0] : "other_resource");
-    const moduleLabel =
-      (resource.name as string) ||
-      (permItem.resource_name as string) ||
-      (permItem.name as string) ||
-      (permItem.code ? String(permItem.code).split(":")[0] : "Resource Lainnya");
+    const resourceCode = permItem.resource?.code ?? "other_resource";
+    const resourceName = permItem.resource?.name ?? "Resource Lainnya";
 
-    let existingModule = groupsMap[groupKey].modules.find((m) => m.resource === moduleKey);
+    let existingModule = groupsMap[groupKey].modules.find((m) => m.resource === resourceCode);
     if (!existingModule) {
       existingModule = {
-        resource: moduleKey,
-        label: String(moduleLabel),
+        resource: resourceCode,
+        label: resourceName,
         actions: [],
       };
       groupsMap[groupKey].modules.push(existingModule);
     }
 
-    const rawAction = permItem.action ? String(permItem.action) : permItem.code ? String(permItem.code).split(":")[1] : "read";
+    const rawAction = permItem.action ?? "read";
     existingModule.actions.push({
-      id: Number(permItem.id),
-      code: String(permItem.code ?? ""),
+      id: permItem.id,
+      code: permItem.code,
       action: rawAction,
     });
   });
@@ -87,6 +77,7 @@ export default function RoleDetailPage() {
   const roleId = params.id as string;
 
   const [rolePermissions, setRolePermissions] = useState<number[]>([]);
+  const [prevRoleId, setPrevRoleId] = useState<number | string | null>(null);
   const [moduleSearch, setModuleSearch] = useState("");
   const debouncedSearch = useDebounce(moduleSearch, 400);
 
@@ -100,35 +91,11 @@ export default function RoleDetailPage() {
   const role: RoleAdmin | null = roleData || null;
 
 
-  useEffect(() => {
-    if (role) {
-      const perms = (role.permissions || []) as Array<number | string | { id: number; code?: string }>;
-
-      const activeIds: number[] = [];
-      perms.forEach((p) => {
-        if (typeof p === "number") {
-          activeIds.push(p);
-        } else if (typeof p === "string" && !isNaN(Number(p))) {
-          activeIds.push(Number(p));
-        } else if (p && typeof p === "object") {
-          if (p.id) activeIds.push(Number(p.id));
-          if (p.code && rawPermissions.length > 0) {
-            const foundPerm = rawPermissions.find((rawP) => rawP.code === p.code);
-            if (foundPerm && !activeIds.includes(foundPerm.id)) {
-              activeIds.push(foundPerm.id);
-            }
-          }
-        } else if (typeof p === "string" && rawPermissions.length > 0) {
-          const foundPerm = rawPermissions.find((rawP) => rawP.code === p);
-          if (foundPerm && !activeIds.includes(foundPerm.id)) {
-            activeIds.push(foundPerm.id);
-          }
-        }
-      });
-
-      setRolePermissions(activeIds);
-    }
-  }, [role, rawPermissions]);
+  if (role && role.id !== prevRoleId) {
+    setPrevRoleId(role.id);
+    const activeIds = (role.permissions || []).map((p) => p.id);
+    setRolePermissions(activeIds);
+  }
 
   const permissionGroups = useMemo(() => groupPermissions(rawPermissions), [rawPermissions]);
 
@@ -187,7 +154,6 @@ export default function RoleDetailPage() {
         id: roleId,
         payload: {
           permission_ids: rolePermissions.map(Number),
-          permissions: rolePermissions.map(Number),
         },
       });
 

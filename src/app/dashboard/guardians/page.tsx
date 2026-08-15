@@ -14,7 +14,6 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuth } from "@/context/AuthContext";
 import { usePagination, useDebounce, useAlertModal, useModalState } from "@/hooks";
 import { Guardian, QueryParams } from "@/types";
-import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 import GuardianTableComponent from "./_components/GuardianTableComponent";
 import GuardianStudentsModal from "./_components/GuardianStudentsModal";
@@ -37,7 +36,7 @@ export default function GuardianManagementPage() {
     goToPage,
     setPerPage,
     setPaginationMeta,
-  } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
+  } = usePagination();
 
   // Reset to page 1 on search change
   useEffect(() => {
@@ -53,8 +52,7 @@ export default function GuardianManagementPage() {
   } = useModalState<Guardian>();
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
-  const [guardianToDelete, setGuardianToDelete] = useState<Guardian | null>(null);
-
+  
   const canRead = hasPermission("guardians:read");
   const canCreate = hasPermission("guardians:create");
 
@@ -79,7 +77,6 @@ export default function GuardianManagementPage() {
   }, [guardiansQueryResult, setPaginationMeta]);
 
   const handleDeleteRequest = (guardian: Guardian) => {
-    setGuardianToDelete(guardian);
     const name = guardian.full_name || "Wali";
     showAlert({
       title: "Konfirmasi Hapus Data Wali Murid",
@@ -95,7 +92,6 @@ export default function GuardianManagementPage() {
           // Handled by TanStack Query & Axios Interceptor
         } finally {
           closeAlert();
-          setGuardianToDelete(null);
         }
       },
     });

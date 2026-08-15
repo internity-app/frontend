@@ -8,18 +8,17 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { WeeklyDetailModal } from "./_components/WeeklyDetailModal";
 import { WeeklyVerifyModal } from "./_components/WeeklyVerifyModal";
 
-import Badge from "@/components/ui/Badge";
+
 import Select from "@/components/ui/Select";
 import SearchInput from "@/components/ui/SearchInput";
 import { Major, ClassModel, InternshipPlacement, WeeklyApproval } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { TablePagination } from "@/components/ui/Table";
 
-import { ClipboardCheck, CheckCircle2, Clock } from "lucide-react";
+import { ClipboardCheck } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { ValidateWeeklyTableComponent } from "./_components/ValidateWeeklyTableComponent";
-import { academicService } from "@/services";
 import { usePagination, useModalState } from "@/hooks";
 import { useValidateWeeklyQuery } from "@/hooks/queries/useValidateJournalQueries";
 import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
@@ -42,8 +41,8 @@ export default function ValidateWeeklyPage() {
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
   // Modal States using custom useModalState hook
-  const { isOpen: isDetailModalOpen, setIsOpen: setIsDetailModalOpen, selectedData: selectedApproval, setSelectedData: setSelectedApproval } = useModalState<WeeklyApproval>();
-  const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
+  const { isOpen: isDetailModalOpen, setIsOpen: setIsDetailModalOpen, selectedData: detailData, setSelectedData: setDetailData } = useModalState<WeeklyApproval>();
+  const { isOpen: isVerifyModalOpen, setIsOpen: setIsVerifyModalOpen, selectedData: verifyData, setSelectedData: setVerifyData } = useModalState<WeeklyApproval>();
 
 
 
@@ -59,8 +58,8 @@ export default function ValidateWeeklyPage() {
   const { data: majorsData } = useMajorsQuery({ per_page: 100 });
   const { data: classesData } = useClassesQuery({ per_page: 100 });
   
-  const allMajors = majorsData?.data || [];
-  const allClasses = classesData?.data || [];
+  const allMajors = useMemo(() => majorsData?.data || [], [majorsData]);
+  const allClasses = useMemo(() => classesData?.data || [], [classesData]);
 
   const queryParams = useMemo(() => {
     const p: Record<string, unknown> = {
@@ -117,29 +116,22 @@ export default function ValidateWeeklyPage() {
     };
   };
 
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case "Approved":
-        return <Badge variant="success"><CheckCircle2 size={12} className="mr-1 inline" /> Disetujui</Badge>;
-      default:
-        return <Badge variant="neutral"><Clock size={12} className="mr-1 inline" /> Pending</Badge>;
-    }
-  };
+
 
   const handleOpenDetail = (app: WeeklyApproval) => {
-    setSelectedApproval(app);
+    setDetailData(app);
     setIsDetailModalOpen(true);
   };
 
   const handleOpenVerify = (app: WeeklyApproval) => {
-    setSelectedApproval(app);
+    setVerifyData(app);
     setIsVerifyModalOpen(true);
   };
 
   const handleVerifySuccess = () => {
     queryClient.invalidateQueries({ queryKey: queryKeys.validateWeekly() });
     setIsVerifyModalOpen(false);
-    setSelectedApproval(null);
+    setVerifyData(null);
   };
 
   return (
@@ -247,24 +239,23 @@ export default function ValidateWeeklyPage() {
         </div>
 
         {/* Detail Modal */}
-        {selectedApproval && (
+        {detailData && (
           <WeeklyDetailModal
             isOpen={isDetailModalOpen}
             onClose={() => setIsDetailModalOpen(false)}
-            selectedApproval={selectedApproval}
+            selectedApproval={detailData}
             getWeekDateRange={getWeekDateRange}
-            getStatusBadge={getStatusBadge}
             canValidate={canValidate}
             handleOpenVerify={handleOpenVerify}
           />
         )}
 
         {/* Verify Modal */}
-        {selectedApproval && (
+        {verifyData && (
           <WeeklyVerifyModal
             isOpen={isVerifyModalOpen}
             onClose={() => setIsVerifyModalOpen(false)}
-            selectedApproval={selectedApproval}
+            selectedApproval={verifyData}
             getWeekDateRange={getWeekDateRange}
             onSuccess={handleVerifySuccess}
           />

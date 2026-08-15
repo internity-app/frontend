@@ -47,11 +47,11 @@ export default function AcademicYearPage() {
   // Reset to page 1 on search change
   useEffect(() => {
     yearsPagination.goToPage(1);
-  }, [yearsDebouncedSearch, yearsPagination.goToPage]);
+  }, [yearsDebouncedSearch, yearsPagination]);
 
   useEffect(() => {
     periodsPagination.goToPage(1);
-  }, [periodsDebouncedSearch, periodsPagination.goToPage]);
+  }, [periodsDebouncedSearch, periodsPagination]);
 
   const canRead = hasPermission("academic-years:read");
   const canCreate = hasPermission("academic-years:create");
@@ -85,13 +85,13 @@ export default function AcademicYearPage() {
     if (yearsQueryResult?.meta) {
       yearsPagination.setPaginationMeta(yearsQueryResult.meta);
     }
-  }, [yearsQueryResult, yearsPagination.setPaginationMeta]);
+  }, [yearsQueryResult, yearsPagination]);
 
   useEffect(() => {
     if (periodsQueryResult?.meta) {
       periodsPagination.setPaginationMeta(periodsQueryResult.meta);
     }
-  }, [periodsQueryResult, periodsPagination.setPaginationMeta]);
+  }, [periodsQueryResult, periodsPagination]);
 
   const handleOpenYearCreate = () => {
     router.push("/dashboard/academic-years/create");

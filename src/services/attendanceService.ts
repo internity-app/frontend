@@ -1,32 +1,29 @@
 import { api } from "@/lib/api";
-import { AttendanceRecord, PaginatedMeta } from "@/types";
+import { AttendanceRecord, PaginatedResponse, QueryParams, ApiResponse, AttendanceReport } from "@/types";
+import { VerifyAttendanceFormData, ForceCheckoutFormData, ManualAttendanceFormData } from "@/schemas";
 
 export const attendanceService = {
-  getAttendances: async (params?: Record<string, unknown>) => {
-    return await api.get<{ data: AttendanceRecord[]; meta?: PaginatedMeta }>("/v1/student/attendance", { params });
+  getAttendances: async (params?: QueryParams) => {
+    return await api.get<PaginatedResponse<AttendanceRecord>>("/v1/student/attendance", { params });
   },
 
-  getAttendanceValidationList: async (params?: Record<string, unknown>) => {
-    return await api.get<{ data: AttendanceRecord[]; meta?: PaginatedMeta }>("/v1/student/attendance", { params });
+  verifyAttendance: async (id: number | string, data: VerifyAttendanceFormData) => {
+    return await api.post<ApiResponse<AttendanceRecord>>(`/v1/student/attendance/${id}/verify`, data);
   },
 
-  verifyAttendance: async (id: number | string, data: Record<string, unknown>) => {
-    return await api.post(`/v1/student/attendance/${id}/verify`, data);
+  forceCheckout: async (id: number | string, data: ForceCheckoutFormData) => {
+    return await api.post<ApiResponse<AttendanceRecord>>(`/v1/student/attendance/${id}/verify`, { ...data, verification_status: "Approved" });
   },
 
-  forceCheckout: async (id: number | string, data?: Record<string, unknown>) => {
-    return await api.post(`/v1/student/attendance/${id}/verify`, { ...data, check_out_time: "17:05", verification_status: "Approved" });
+  manualCheckin: async (data: ManualAttendanceFormData) => {
+    return await api.post<ApiResponse<AttendanceRecord>>("/v1/student/attendance/manual", data);
   },
 
-  manualCheckin: async (data: Record<string, unknown>) => {
-    return await api.post("/v1/student/attendance/manual", data);
+  getAttendanceReport: async (params?: QueryParams) => {
+    return await api.get<PaginatedResponse<AttendanceReport>>("/v1/school/reports/attendances", { params });
   },
 
-  getAttendanceReport: async (params?: Record<string, unknown>) => {
-    return await api.get<{ data: Record<string, unknown>[]; meta?: PaginatedMeta }>("/v1/school/reports/attendances", { params });
-  },
-
-  exportAttendanceReport: async (params?: Record<string, unknown>) => {
-    return await api.get("/v1/school/reports/attendance/export", { params });
+  exportAttendanceReport: async (params?: QueryParams) => {
+    return await api.get("/v1/school/reports/attendances/export", { params });
   },
 };

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { userAccountSchema, UserAccountInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
@@ -23,6 +23,7 @@ import { useUpdateUserMutation } from "@/hooks/mutations/useUserMutations";
 import { useUserDetailQuery } from "@/hooks/queries/useUserQueries";
 import { useAssignableRolesQuery } from "@/hooks/queries/useRbacQueries";
 import { useClassesQuery, useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useQuery } from "@tanstack/react-query";
 
 const getRoleCategory = (role: Role): string => {
   const type = role.role_type?.toLowerCase();
@@ -49,10 +50,8 @@ export default function EditUserPage() {
   const params = useParams();
   const userId = params?.id as string;
   const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([]);
-  const [isActive, setIsActive] = useState(true);
 
   const [companyLabel, setCompanyLabel] = useState("");
-  const [companyBranchesList, setCompanyBranchesList] = useState<CompanyBranch[]>([]);
 
   const [guardianLabel, setGuardianLabel] = useState("");
 
@@ -61,7 +60,7 @@ export default function EditUserPage() {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<UserAccountInput>({
     resolver: zodResolver(userAccountSchema),
@@ -100,7 +99,7 @@ export default function EditUserPage() {
       return list.map((c: Company) => ({
         value: String(c.id),
         label: c.name,
-        sublabel: c.address || undefined,
+        sublabel: undefined,
       }));
     } catch {
       return [];
@@ -125,105 +124,77 @@ export default function EditUserPage() {
   }, []);
 
   useEffect(() => {
-    if (targetUser) {
-      setValue("full_name", targetUser.full_name ?? "");
-      setValue("username", targetUser.username ?? "");
-      setValue("email", targetUser.email ?? "");
-      setValue("phone_number", targetUser.phone_number ?? "");
-      setIsActive(!!targetUser.is_active);
+    const init = async () => {
+      if (targetUser) {
+        setValue("full_name", targetUser.full_name ?? "");
+        setValue("username", targetUser.username ?? "");
+        setValue("email", targetUser.email ?? "");
+        setValue("phone_number", targetUser.phone_number ?? "");
+        setValue("is_active", !!targetUser.is_active);
 
-      if (targetUser.roles && assignableRoles.length > 0) {
-        const mappedIds = (targetUser.roles as Array<Role | string>)
-          .map((roleVal) => {
-            if (typeof roleVal === "string") {
-              const found = assignableRoles.find((r: Role) => r.name.toLowerCase() === roleVal.toLowerCase());
-              return found ? found.id : null;
-            } else if (roleVal && typeof roleVal === "object") {
-              return (roleVal as Role).id;
-            }
-            return null;
-          })
-          .filter((id: number | null): id is number => id !== null);
-        setSelectedRoleIds(mappedIds);
+        if (targetUser.roles && assignableRoles.length > 0) {
+          const mappedIds = (targetUser.roles as Array<Role | string>)
+            .map((roleVal) => {
+              if (typeof roleVal === "string") {
+                const found = assignableRoles.find((r: Role) => r.name.toLowerCase() === roleVal.toLowerCase());
+                return found ? found.id : null;
+              } else if (roleVal && typeof roleVal === "object") {
+                return (roleVal as Role).id;
+              }
+              return null;
+            })
+            .filter((id: number | null): id is number => id !== null);
+          setSelectedRoleIds(mappedIds);
+        }
+
+        // Resolusi Data Relasi Sesuai Response BE Laravel
+        const profile = targetUser.profile || {};
+
+        // Siswa & Guru
+        if (profile.nis) setValue("student_number", String(profile.nis));
+        if (profile.class_id) setValue("class_id", String(profile.class_id));
+        if (profile.major_id) setValue("major_id", String(profile.major_id));
+
+        if (profile.guardian_id) {
+          setValue("guardian_id", String(profile.guardian_id));
+          // Jika ada objek guardian bawaan dari API, gunakan namanya
+          const gName = (profile.guardian as Record<string, unknown>)?.full_name || profile.guardian_name || "";
+          if (gName) setGuardianLabel(String(gName));
+        }
+
+        if (profile.status) setValue("status", String(profile.status));
+
+        // Guru / Staf Sekolah
+        if (profile.nip) setValue("nip", String(profile.nip));
+
+        // Mitra Perusahaan
+        if (profile.company_id) {
+          setValue("company_id", String(profile.company_id));
+          const cName = (profile.company as Record<string, unknown>)?.name || profile.company_name || "";
+          if (cName) setCompanyLabel(String(cName));
+        }
+
+        if (profile.position) setValue("position", String(profile.position));
+
+        // Orang Tua / Wali
+        if (profile.relationship) setValue("relationship", String(profile.relationship));
+        if (profile.address) setValue("address", String(profile.address));
       }
-
-      // Resolusi Data Relasi Sesuai Response BE Laravel
-      const profile = targetUser.profile || {};
-      const student = targetUser.student || {};
-      const schoolSup = targetUser.school_supervisor || {};
-      const companySup = targetUser.company_supervisor || {};
-      const guardian = targetUser.guardian || {};
-      const compObj = (companySup.company as Record<string, unknown> | undefined) || (profile.company as Record<string, unknown> | undefined) || {};
-      const guardObj = (student.guardian as Record<string, unknown> | undefined) || (profile.guardian as Record<string, unknown> | undefined) || {};
-
-      // Siswa & Guru
-      const nisVal = profile.nis || student.student_number;
-      if (nisVal) setValue("student_number", String(nisVal));
-
-      const classIdVal = profile.class_id || student.class_id || schoolSup.homeroom_class_id;
-      if (classIdVal) setValue("class_id", String(classIdVal));
-
-      const majorIdVal = profile.major_id || (student.class as Record<string, unknown> | undefined)?.major_id;
-      if (majorIdVal) setValue("major_id", String(majorIdVal));
-
-      const guardianIdVal = profile.guardian_id || student.guardian_id || guardObj.id;
-      if (guardianIdVal) {
-        setValue("guardian_id", String(guardianIdVal));
-        const gName = String(guardObj.full_name || "");
-        if (gName) setGuardianLabel(gName);
-      }
-
-      const statusVal = profile.status || student.status;
-      if (statusVal) setValue("status", String(statusVal));
-
-      // Guru / Staf Sekolah
-      const nipVal = profile.nip || schoolSup.employee_number;
-      if (nipVal) setValue("nip", String(nipVal));
-
-      // Mitra Perusahaan
-      const compIdVal = profile.company_id || companySup.company_id || targetUser.company_id;
-      if (compIdVal) {
-        setValue("company_id", String(compIdVal));
-        const cName = String(compObj.name || "");
-        if (cName) setCompanyLabel(cName);
-      }
-
-      const posVal = profile.position || companySup.position || targetUser.position;
-      if (posVal) setValue("position", String(posVal));
-
-      // Orang Tua / Wali
-      const relVal = profile.relationship || guardian.relationship;
-      if (relVal) setValue("relationship", String(relVal));
-
-      const addrVal = profile.address || guardian.address;
-      if (addrVal) setValue("address", String(addrVal));
-    }
+    };
+    init();
   }, [targetUser, assignableRoles, setValue]);
 
-  const companyIdValue = watch("company_id");
+  const companyIdValue = useWatch({ control, name: "company_id" });
+  const currentBranchIds = useWatch({ control, name: "company_branch_ids" }) || [];
+  const guardianIdValue = useWatch({ control, name: "guardian_id" });
+  const watchedIsActive = useWatch({ control, name: "is_active" });
 
-  useEffect(() => {
-    if (!companyIdValue) {
-      setCompanyBranchesList([]);
-      setValue("company_branch_ids", []);
-      return;
-    }
-    let isMounted = true;
-    const fetchBranches = async () => {
-      try {
-        const res = await companyService.getBranches({ company_id: companyIdValue });
-        if (isMounted) {
-          setCompanyBranchesList(res.data?.data || []);
-        }
-      } catch (err) {
-        console.error("Gagal memuat cabang perusahaan:", err);
-      }
-    };
-    fetchBranches();
-    return () => {
-      isMounted = false;
-    };
-  }, [companyIdValue, setValue]);
+  const { data: companyBranchesRes } = useQuery({
+    queryKey: ["companyBranches", companyIdValue],
+    queryFn: () => companyService.getBranches({ company_id: Number(companyIdValue) }),
+    enabled: !!companyIdValue,
+  });
+  const companyBranchesList = companyBranchesRes?.data?.data || [];
 
   const selectedRoles = assignableRoles.filter((r: Role) => selectedRoleIds.includes(r.id));
   const selectedRoleNames = selectedRoles.map((r: Role) => r.name);
@@ -260,7 +231,7 @@ export default function EditUserPage() {
         email: data.email.trim(),
         phone_number: data.phone_number ? data.phone_number.trim() : null,
         role_ids: selectedRoleIds,
-        is_active: isActive,
+        is_active: data.is_active,
       };
 
       if (data.password && data.password.trim()) {
@@ -362,8 +333,8 @@ export default function EditUserPage() {
               <div>
                 <Select
                   label="Status Keaktifan Akun"
-                  value={isActive ? "1" : "0"}
-                  onChange={(e) => setIsActive(e.target.value === "1")}
+                  value={watchedIsActive ? "1" : "0"}
+                  onChange={(e) => setValue("is_active", e.target.value === "1")}
                   options={[
                     { value: "1", label: "Aktif" },
                     { value: "0", label: "Nonaktif" },
@@ -469,10 +440,11 @@ export default function EditUserPage() {
                           <AsyncSelect
                             label="Pilih Perusahaan *"
                             placeholder="Cari & pilih perusahaan..."
-                            value={watch("company_id") || ""}
+                            value={companyIdValue || ""}
                             initialLabel={companyLabel}
                             onChange={(val, opt) => {
                               setValue("company_id", val);
+                              setValue("company_branch_ids", []);
                               if (opt) setCompanyLabel(opt.label);
                             }}
                             fetchOptions={fetchCompaniesOptions}
@@ -498,7 +470,6 @@ export default function EditUserPage() {
                             ) : (
                               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 max-h-40 overflow-y-auto border border-border rounded-lg p-3 bg-bg">
                                 {companyBranchesList.map((branch: CompanyBranch) => {
-                                  const currentBranchIds = watch("company_branch_ids") || [];
                                   const isChecked = currentBranchIds.includes(branch.id);
                                   return (
                                     <Checkbox
@@ -529,7 +500,7 @@ export default function EditUserPage() {
                           <AsyncSelect
                             label="Pilih Orang Tua / Wali"
                             placeholder="Cari nama wali murid..."
-                            value={watch("guardian_id") || ""}
+                            value={guardianIdValue || ""}
                             initialLabel={guardianLabel}
                             onChange={(val, opt) => {
                               setValue("guardian_id", val);

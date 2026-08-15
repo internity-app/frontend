@@ -1,5 +1,6 @@
 import { api } from "@/lib/api";
-import { Student, CreateStudentPayload, UpdateStudentPayload, PaginatedMeta, ImportBatchItem, QueryParams } from "@/types";
+import { Student, StudentPayload, PaginatedMeta, ImportBatchItem, QueryParams, StudentMonthlySchedule, StoreStudentOverridePayload, ApiResponse, WeeklyApproval } from "@/types";
+import { WeeklyValidationFormData } from "@/schemas";
 
 export const studentService = {
   // Student Self-Service Endpoints
@@ -11,14 +12,24 @@ export const studentService = {
     return await api.get("/v1/student/attendance", { params });
   },
 
-  signWeeklyApproval: async (id: number | string, data: FormData | Record<string, unknown>) => {
+  signWeeklyApproval: async (id: number | string, data: FormData | WeeklyValidationFormData | Partial<WeeklyValidationFormData>) => {
     const isFormData = data instanceof FormData;
-    return await api.post(`/v1/student/weekly-approvals/${id}/sign`, data, isFormData ? {
+    return await api.post<ApiResponse<WeeklyApproval>>(`/v1/student/weekly-approvals/${id}/sign`, data, isFormData ? {
       headers: {
         "Content-Type": "multipart/form-data",
       },
     } : {});
   },
+
+  // Student Schedules & Overrides
+  getMonthlySchedules: async (params?: QueryParams) => {
+    return await api.get<StudentMonthlySchedule>("/v1/student/schedules", { params });
+  },
+
+  overrideStudentSchedule: async (data: StoreStudentOverridePayload) => {
+    return await api.post("/v1/student/schedules/override", data);
+  },
+
 
   // School Management Student CRUD Endpoints (/v1/school/students)
   getStudents: async (params?: QueryParams) => {
@@ -29,11 +40,11 @@ export const studentService = {
     return await api.get<{ data: Student }>(`/v1/school/students/${id}`);
   },
 
-  createStudent: async (data: CreateStudentPayload) => {
+  createStudent: async (data: StudentPayload) => {
     return await api.post<{ data: Student }>("/v1/school/students", data);
   },
 
-  updateStudent: async (id: number | string, data: UpdateStudentPayload) => {
+  updateStudent: async (id: number | string, data: StudentPayload) => {
     return await api.put<{ data: Student }>(`/v1/school/students/${id}`, data);
   },
 

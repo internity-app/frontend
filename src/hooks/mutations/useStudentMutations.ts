@@ -2,14 +2,14 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { studentService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
-import { CreateStudentPayload, UpdateStudentPayload, ApiErrorResponse, ImportBatchItem } from "@/types";
+import { StudentPayload, ApiErrorResponse, ImportBatchItem, StoreStudentOverridePayload } from "@/types";
 import { AxiosError } from "axios";
 
 export function useCreateStudentMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, AxiosError<ApiErrorResponse>, CreateStudentPayload>({
-    mutationFn: async (payload: CreateStudentPayload) => {
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, StudentPayload>({
+    mutationFn: async (payload: StudentPayload) => {
       const res = await studentService.createStudent(payload);
       return res.data;
     },
@@ -24,8 +24,8 @@ export function useCreateStudentMutation() {
 export function useUpdateStudentMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, AxiosError<ApiErrorResponse>, { id: number | string; payload: UpdateStudentPayload }>({
-    mutationFn: async ({ id, payload }: { id: number | string; payload: UpdateStudentPayload }) => {
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, { id: number | string; payload: StudentPayload }>({
+    mutationFn: async ({ id, payload }: { id: number | string; payload: StudentPayload }) => {
       const res = await studentService.updateStudent(id, payload);
       return res.data;
     },
@@ -55,8 +55,6 @@ export function useDeleteStudentMutation() {
 }
 
 export function useImportStudentsMutation() {
-  const queryClient = useQueryClient();
-
   return useMutation<{ data: ImportBatchItem }, AxiosError<ApiErrorResponse>, File>({
     mutationFn: async (file: File) => {
       const res = await studentService.importStudents(file);
@@ -67,3 +65,19 @@ export function useImportStudentsMutation() {
     },
   });
 }
+
+export function useOverrideStudentScheduleMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, StoreStudentOverridePayload>({
+    mutationFn: async (payload: StoreStudentOverridePayload) => {
+      const res = await studentService.overrideStudentSchedule(payload);
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success("Jadwal harian siswa berhasil diperbarui (override).");
+      queryClient.invalidateQueries({ queryKey: queryKeys.schedules() });
+    },
+  });
+}
+

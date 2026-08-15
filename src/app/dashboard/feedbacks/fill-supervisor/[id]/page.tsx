@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { Send, Loader2, AlertCircle, User as UserIcon, Building2, FileText } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { Send, Loader2, User as UserIcon, Building2, FileText } from "lucide-react";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { fillFeedbackFormSchema, FillFeedbackFormInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
@@ -41,10 +41,9 @@ export default function FillSupervisorFeedbackDetailPage() {
   const createMutation = useCreateSchoolFeedbackResponseMutation();
 
   const {
-    register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<FillFeedbackFormInput>({
     resolver: zodResolver(fillFeedbackFormSchema),
@@ -54,8 +53,8 @@ export default function FillSupervisorFeedbackDetailPage() {
     },
   });
 
-  const selectedPlacementId = watch("internship_placement_id");
-  const watchAnswers = watch("answers") || {};
+  const selectedPlacementId = useWatch({ control, name: "internship_placement_id" });
+  const watchAnswers = useWatch({ control, name: "answers" }) || {};
 
   useEffect(() => {
     if (authLoading || !canAccess || !feedbackId) return;
@@ -82,7 +81,7 @@ export default function FillSupervisorFeedbackDetailPage() {
       for (const q of activeFeedback.questions) {
         const val = (data.answers[q.id] ?? "").trim();
         if (q.is_required && !val) {
-          toast.error(`Pertanyaan '${q.question || q.question_text}' wajib diisi.`);
+          toast.error(`Pertanyaan '${q.question}' wajib diisi.`);
           return;
         }
       }
@@ -138,7 +137,7 @@ export default function FillSupervisorFeedbackDetailPage() {
             </h2>
             <AsyncSelect
               placeholder="Cari dan pilih siswa magang..."
-              value={watch("internship_placement_id")}
+              value={selectedPlacementId}
               initialLabel={placementLabel}
               onChange={(val, opt) => {
                 setValue("internship_placement_id", val, { shouldValidate: true });
@@ -149,7 +148,7 @@ export default function FillSupervisorFeedbackDetailPage() {
             {errors.internship_placement_id && (
               <p className="text-xs text-danger font-medium">{errors.internship_placement_id.message}</p>
             )}
-            {watch("internship_placement_id") && (
+            {selectedPlacementId && (
               <div className="flex items-center gap-2 text-sm text-text-muted">
                 <Badge variant="success">Aktif</Badge>
                 <span>{placementLabel.split(" — ")[0]}</span>
@@ -165,19 +164,19 @@ export default function FillSupervisorFeedbackDetailPage() {
               <div key={q.id} className="bg-white border border-border rounded-xl p-5 shadow-xs space-y-4">
                 <div className="flex items-start justify-between gap-3 border-b border-border pb-3">
                   <label className="text-sm font-bold text-navy">
-                    {idx + 1}. {q.question || q.question_text}
+                    {idx + 1}. {q.question}
                     {q.is_required && <span className="text-danger ml-1">*</span>}
                   </label>
                   <Badge variant="warning">
-                    {(q.question_type || q.type) === "Options"
+                    {q.question_type === "Options"
                       ? "Pilihan"
-                      : (q.question_type || q.type) === "Scale"
+                      : q.question_type === "Scale"
                       ? "Skala 1-5"
                       : "Esai"}
                   </Badge>
                 </div>
 
-                {(q.question_type || q.type) === "Options" && q.options?.length ? (
+                {q.question_type === "Options" && q.options?.length ? (
                   <Select
                     value={watchAnswers[q.id] ?? ""}
                     onChange={(e) => handleAnswerChange(q.id, e.target.value)}
@@ -186,7 +185,7 @@ export default function FillSupervisorFeedbackDetailPage() {
                       ...q.options.map((opt: string) => ({ value: opt, label: opt })),
                     ]}
                   />
-                ) : (q.question_type || q.type) === "Scale" ? (
+                ) : q.question_type === "Scale" ? (
                   <Select
                     value={watchAnswers[q.id] ?? ""}
                     onChange={(e) => handleAnswerChange(q.id, e.target.value)}

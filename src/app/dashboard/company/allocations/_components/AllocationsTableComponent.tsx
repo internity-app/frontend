@@ -5,7 +5,7 @@ import { InternshipPlacement } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 
 import Button from "@/components/ui/Button";
-import { UserCheck, MapPin, User } from "lucide-react";
+import { MapPin, User, Edit2 } from "lucide-react";
 
 import PermissionGate from "@/components/auth/PermissionGate";
 
@@ -88,13 +88,13 @@ export function AllocationsTableComponent({
               <TableCell className="text-center">
                 <PermissionGate canAccess={canUpdate}>
                   <Button
-                    variant="solid"
-                    size="sm"
+                    variant="outline"
+                    size="icon-sm"
                     onClick={() => onAllocate(alloc)}
-                    className="flex items-center gap-1 text-xs mx-auto"
+                    className="mx-auto"
+                    title="Edit Plotting"
                   >
-                    <UserCheck size={13} />
-                    Plotting
+                    <Edit2 size={13} className="text-amber" />
                   </Button>
                 </PermissionGate>
               </TableCell>

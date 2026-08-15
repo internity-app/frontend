@@ -13,10 +13,10 @@ import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 import { TablePagination } from "@/components/ui/Table";
 import AlertModal from "@/components/ui/AlertModal";
-import { Plus, Layers, Briefcase, Building2 } from "lucide-react";
+import { Plus, Layers, Building2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { AssessmentTemplatesTableComponent } from "./_components/AssessmentTemplatesTableComponent";
-import { AssessmentTemplate, Company } from "@/types";
+import { AssessmentTemplatesTableComponent as CompanyAssessmentTemplatesTableComponent } from "./_components/AssessmentTemplatesTableComponent";
+import { CompanyAssessmentTemplate, Company, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce, useAlertModal } from "@/hooks";
 import { useCompanyTemplatesQuery } from "@/hooks/queries/useCompanyAssessmentTemplateQueries";
@@ -27,7 +27,7 @@ export default function CompanyAssessmentTemplatesPage() {
   const router = useRouter();
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
-  const [templateToDelete, setTemplateToDelete] = useState<AssessmentTemplate | null>(null);
+  const [templateToDelete, setTemplateToDelete] = useState<CompanyAssessmentTemplate | null>(null);
 
 
   const canRead = hasPermission("company-assessment-templates:read");
@@ -47,7 +47,7 @@ export default function CompanyAssessmentTemplatesPage() {
   }, [debouncedSearch, selectedCompanyId, setPage]);
 
   const queryParams = useMemo(() => {
-    const p: Record<string, unknown> = { page, per_page: perPage };
+    const p: QueryParams = { page, per_page: perPage };
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
     if (selectedCompanyId) p.company_id = selectedCompanyId;
     return p;
@@ -56,7 +56,7 @@ export default function CompanyAssessmentTemplatesPage() {
   const { data: templatesQueryResult, isLoading } = useCompanyTemplatesQuery(queryParams, canRead);
   const deleteCompanyTemplateMutation = useDeleteCompanyTemplateMutation();
 
-  const templatesList: AssessmentTemplate[] = templatesQueryResult?.data || [];
+  const templatesList = useMemo(() => templatesQueryResult?.data || [], [templatesQueryResult?.data]);
 
   useEffect(() => {
     if (templatesQueryResult?.meta) {
@@ -78,7 +78,7 @@ export default function CompanyAssessmentTemplatesPage() {
     return new Set(templatesList.map((t) => t.company_id || t.company?.id).filter(Boolean)).size;
   }, [templatesList]);
 
-  const handleDeleteRequest = (item: AssessmentTemplate) => {
+  const handleDeleteRequest = (item: CompanyAssessmentTemplate) => {
     setTemplateToDelete(item);
     showAlert({
       title: "Hapus Template Penilaian",
@@ -166,7 +166,7 @@ export default function CompanyAssessmentTemplatesPage() {
 
         {/* Data Table */}
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
-          <AssessmentTemplatesTableComponent
+          <CompanyAssessmentTemplatesTableComponent
             templates={templatesList}
             isLoading={isLoading}
             canUpdate={canUpdate}

@@ -77,7 +77,7 @@ export default function AuditLogTable({
               logs.map((log, index: number) => {
                 const rowNumber =
                   index + 1 + (auditPagination.current_page - 1) * auditPagination.per_page;
-                const executorName = log.user?.full_name || (log.user_id ? `User #${log.user_id}` : "-");
+                const executorName = log.user?.full_name ?? "-";
 
                 return (
                   <TableRow key={log.id}>

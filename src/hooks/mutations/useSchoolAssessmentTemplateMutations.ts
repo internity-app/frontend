@@ -2,11 +2,14 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { assessmentService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
+import { SchoolAssessmentTemplate, SchoolAssessmentTemplatePayload, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
+
 export function useCreateSchoolTemplateMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, Error, Record<string, unknown>>({
-    mutationFn: async (payload: Record<string, unknown>) => {
+  return useMutation<SchoolAssessmentTemplate, AxiosError<ApiErrorResponse>, SchoolAssessmentTemplatePayload>({
+    mutationFn: async (payload: SchoolAssessmentTemplatePayload) => {
       const res = await assessmentService.createSchoolTemplate(payload);
       return res.data;
     },
@@ -20,8 +23,8 @@ export function useCreateSchoolTemplateMutation() {
 export function useUpdateSchoolTemplateMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, Error, { id: number | string; payload: Record<string, unknown> }>({
-    mutationFn: async ({ id, payload }: { id: number | string; payload: Record<string, unknown> }) => {
+  return useMutation<SchoolAssessmentTemplate, AxiosError<ApiErrorResponse>, { id: number | string; payload: SchoolAssessmentTemplatePayload }>({
+    mutationFn: async ({ id, payload }: { id: number | string; payload: SchoolAssessmentTemplatePayload }) => {
       const res = await assessmentService.updateSchoolTemplate(id, payload);
       return res.data;
     },
@@ -36,7 +39,7 @@ export function useUpdateSchoolTemplateMutation() {
 export function useDeleteSchoolTemplateMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, Error, number | string>({
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id: number | string) => {
       const res = await assessmentService.deleteSchoolTemplate(id);
       return res.data;

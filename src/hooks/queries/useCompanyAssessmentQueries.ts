@@ -2,10 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { queryKeys } from "@/constants/queryKeys";
 import { assessmentService } from "@/services";
-import { CompanyAssessment, AssessmentTemplate } from "@/types";
-export function useCompanyAssessmentsQuery(params?: Record<string, unknown>, enabled = true) {
+import { CompanyAssessment, QueryParams } from "@/types";
+
+export function useCompanyAssessmentsQuery(params?: QueryParams, enabled = true) {
   return usePaginatedQuery<CompanyAssessment>(
-    queryKeys.companyAssessments(params),
+    queryKeys.companyAssessments(params as Record<string, unknown>),
     () => assessmentService.getCompanyAssessments(params),
     { enabled, placeholderData: (previousData) => previousData }
   );
@@ -24,10 +25,3 @@ export function useCompanyAssessmentDetailQuery(id: number | string | null, enab
   });
 }
 
-export function useCompanyTemplatesQuery(params?: Record<string, unknown>, enabled = true) {
-  return usePaginatedQuery<AssessmentTemplate>(
-    queryKeys.companyTemplates(params),
-    () => assessmentService.getCompanyTemplates(params),
-    { enabled, placeholderData: (previousData) => previousData }
-  );
-}

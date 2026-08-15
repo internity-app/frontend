@@ -1,9 +1,9 @@
 import { api } from "@/lib/api";
-import { User, Role, RoleAdmin, PaginatedMeta, PermissionItem } from "@/types";
+import { User, Role, RoleAdmin, PaginatedMeta, PermissionItem, UserPayload, UpdateProfilePayload, ChangePasswordPayload, CreateRolePayload, UpdateRolePayload, QueryParams } from "@/types";
 
 export const userService = {
   // System Users (admin-side)
-  getUsers: async (params?: Record<string, unknown>) => {
+  getUsers: async (params?: QueryParams) => {
     return await api.get<{ data: User[]; meta?: PaginatedMeta }>("/v1/system/users", { params });
   },
 
@@ -11,20 +11,20 @@ export const userService = {
     return await api.get<User>(`/v1/system/users/${id}`);
   },
 
-  createUser: async (data: Record<string, unknown>) => {
+  createUser: async (data: UserPayload) => {
     return await api.post<{ data: User }>("/v1/system/users", data);
   },
 
-  updateUser: async (id: number | string, data: Record<string, unknown>) => {
-    return await api.put(`/v1/system/users/${id}`, data);
+  updateUser: async (id: number | string, data: UserPayload) => {
+    return await api.put<{ data: User }>(`/v1/system/users/${id}`, data);
   },
 
   // Profile Management (self)
-  updateProfile: async (data: Record<string, unknown>) => {
+  updateProfile: async (data: UpdateProfilePayload) => {
     return await api.put("/v1/auth/profile", data);
   },
 
-  changePassword: async (data: Record<string, unknown>) => {
+  changePassword: async (data: ChangePasswordPayload) => {
     return await api.post("/v1/auth/change-password", data);
   },
 
@@ -33,8 +33,8 @@ export const userService = {
   },
 
   // RBAC Roles & Permissions
-  getRoles: async (params?: Record<string, unknown>) => {
-    return await api.get<{ data: RoleAdmin[]; meta?: PaginatedMeta }>("/v1/system/roles", { params });
+  getRoles: async () => {
+    return await api.get<{ data: RoleAdmin[] }>("/v1/system/roles");
   },
 
   getRoleById: async (id: number | string) => {
@@ -45,12 +45,12 @@ export const userService = {
     return await api.get<{ data: Role[] }>("/v1/system/assignable-roles");
   },
 
-  createRole: async (data: Record<string, unknown>) => {
-    return await api.post("/v1/system/roles", data);
+  createRole: async (data: CreateRolePayload) => {
+    return await api.post<{ data: RoleAdmin }>("/v1/system/roles", data);
   },
 
-  updateRole: async (id: number | string, data: Record<string, unknown>) => {
-    return await api.put(`/v1/system/roles/${id}/permissions`, data);
+  updateRole: async (id: number | string, data: UpdateRolePayload) => {
+    return await api.put<{ data: RoleAdmin }>(`/v1/system/roles/${id}/permissions`, data);
   },
 
   deleteRole: async (id: number | string) => {

@@ -9,7 +9,7 @@ import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
 import StatCard from "@/components/ui/StatCard";
 import Button from "@/components/ui/Button";
-import { ClipboardList, RefreshCw, Server, UserCheck, Activity, History, Shield } from "lucide-react";
+import { ClipboardList, RefreshCw, Server, UserCheck, Activity } from "lucide-react";
 import AuditLogDetailModal from "./_components/AuditLogDetailModal";
 import LoginHistoryDetailModal from "./_components/LoginHistoryDetailModal";
 import AuditLogTable from "./_components/AuditLogTable";
@@ -42,7 +42,7 @@ export default function AuditLogsPage() {
   useEffect(() => {
     auditPagination.goToPage(1);
     loginPagination.goToPage(1);
-  }, [debouncedSearch, filterAction]);
+  }, [debouncedSearch, filterAction, auditPagination, loginPagination]);
 
   // Query Params
   const auditQueryParams = useMemo(() => {
@@ -89,13 +89,13 @@ export default function AuditLogsPage() {
     if (auditQueryResult?.meta) {
       auditPagination.setPaginationMeta(auditQueryResult.meta);
     }
-  }, [auditQueryResult, auditPagination.setPaginationMeta]);
+  }, [auditQueryResult, auditPagination]);
 
   useEffect(() => {
     if (loginQueryResult?.meta) {
       loginPagination.setPaginationMeta(loginQueryResult.meta);
     }
-  }, [loginQueryResult, loginPagination.setPaginationMeta]);
+  }, [loginQueryResult, loginPagination]);
 
   const logs = auditQueryResult?.data || [];
   const loginHistories = loginQueryResult?.data || [];
@@ -127,10 +127,8 @@ export default function AuditLogsPage() {
         />
 
         {/* Stat Widgets */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <StatCard title="Total Jejak Log" value={`${currentTotal} Rekaman`} icon={Activity} />
-          <StatCard title="Tipe Riwayat" value={activeTab === "audit" ? "Audit Database" : "Sesi Akun"} icon={History} />
-          <StatCard title="Proteksi Log" value="Enkripsi Aktif" icon={Shield} />
+        <div className="grid grid-cols-1 gap-4">
+          <StatCard title="Total Jejak Log" value={`${currentTotal} Logs`} icon={Activity} />
         </div>
 
         {/* Tab Switcher */}

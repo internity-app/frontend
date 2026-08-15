@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import React, { useEffect, useRef } from "react";
@@ -16,14 +17,13 @@ import { useAlertModal } from "@/hooks";
 import { toast } from "@/lib/toast";
 import { getStorageUrl } from "@/lib/utils";
 import { APP_CONFIG } from "@/config/appConfig";
-import { Role } from "@/types";
+import { Role, UpdateProfilePayload } from "@/types";
 import { useMasterSignatureQuery } from "@/hooks/queries/useSettingsQueries";
 import {
   useUpdateProfileMutation,
   useUploadSignatureMutation,
   useDeleteSignatureMutation,
 } from "@/hooks/mutations/useSettingsMutations";
-import { useUpdateUserMutation } from "@/hooks/mutations/useUserMutations";
 import {
   User as UserIcon,
   Settings,
@@ -44,7 +44,6 @@ import {
 
 export default function PengaturanPage() {
   const { user, refreshProfile } = useAuth();
-  const updateUserMutation = useUpdateUserMutation();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -83,7 +82,7 @@ export default function PengaturanPage() {
 
   const onSubmit = async (data: UserSettingsProfileInput) => {
     try {
-      const payload: Record<string, unknown> = {
+      const payload: UpdateProfilePayload = {
         phone_number: data.phone_number || null,
       };
 
@@ -161,9 +160,8 @@ export default function PengaturanPage() {
       reader.onloadend = async () => {
         const base64Data = reader.result as string;
         if (user?.id) {
-          await updateUserMutation.mutateAsync({
-            id: user.id,
-            payload: { avatar: base64Data },
+          await updateProfileMutation.mutateAsync({
+            avatar: base64Data,
           });
         }
         await refreshProfile();

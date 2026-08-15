@@ -3,14 +3,15 @@ import { AxiosError } from "axios";
 import { userService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
-import { ApiErrorResponse } from "@/types";
+import { SchoolUserPayload, UserPayload, ApiErrorResponse } from "@/types";
 
 export function useCreateSchoolUserMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, AxiosError<ApiErrorResponse>, Record<string, unknown>>({
-    mutationFn: async (payload: Record<string, unknown>) => {
-      const res = await userService.createUser(payload);
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, SchoolUserPayload>({
+    mutationFn: async (payload: SchoolUserPayload) => {
+      // userService.createUser still expects UserPayload, so we cast it safely since SchoolUserPayload extends it
+      const res = await userService.createUser(payload as unknown as UserPayload);
       return res.data;
     },
     onSuccess: () => {
@@ -24,9 +25,9 @@ export function useCreateSchoolUserMutation() {
 export function useUpdateSchoolUserMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, AxiosError<ApiErrorResponse>, { id: number | string; payload: Record<string, unknown> }>({
-    mutationFn: async ({ id, payload }: { id: number | string; payload: Record<string, unknown> }) => {
-      const res = await userService.updateUser(id, payload);
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, { id: number | string; payload: SchoolUserPayload }>({
+    mutationFn: async ({ id, payload }: { id: number | string; payload: SchoolUserPayload }) => {
+      const res = await userService.updateUser(id, payload as unknown as UserPayload);
       return res.data;
     },
     onSuccess: (_, variables) => {

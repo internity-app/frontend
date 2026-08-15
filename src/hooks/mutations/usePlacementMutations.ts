@@ -1,14 +1,15 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { AxiosError } from "axios";
 import { placementService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
-import { InternshipPlacement } from "@/types";
+import { ApiErrorResponse, StorePlacementPayload, UpdatePlacementPayload } from "@/types";
 
 export function useCreatePlacementMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, Error, Partial<InternshipPlacement> & Record<string, unknown>>({
-    mutationFn: async (payload: Partial<InternshipPlacement> & Record<string, unknown>) => {
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, StorePlacementPayload>({
+    mutationFn: async (payload: StorePlacementPayload) => {
       const res = await placementService.createPlacement(payload);
       return res.data;
     },
@@ -22,8 +23,8 @@ export function useCreatePlacementMutation() {
 export function useUpdatePlacementMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, Error, { id: number | string; payload: Record<string, unknown> }>({
-    mutationFn: async ({ id, payload }: { id: number | string; payload: Record<string, unknown> }) => {
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, { id: number | string; payload: UpdatePlacementPayload }>({
+    mutationFn: async ({ id, payload }: { id: number | string; payload: UpdatePlacementPayload }) => {
       const res = await placementService.updatePlacement(id, payload);
       return res.data;
     },
@@ -38,7 +39,7 @@ export function useUpdatePlacementMutation() {
 export function useDeletePlacementMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, Error, number | string>({
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id: number | string) => {
       const res = await placementService.deletePlacement(id);
       return res.data;

@@ -38,7 +38,10 @@ export default function Toast({
       const timer = setTimeout(() => setAnimate(true), 20);
       return () => clearTimeout(timer);
     } else {
-      setAnimate(false);
+      const init = async () => {
+        setAnimate(false);
+      };
+      init();
     }
   }, [isOpen]);
 

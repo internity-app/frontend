@@ -9,7 +9,7 @@ export function useUpdateProfileMutation() {
   const queryClient = useQueryClient();
 
   return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, UpdateProfilePayload>({
-    mutationFn: (data) => userService.updateProfile(data as Record<string, unknown>),
+    mutationFn: (data) => userService.updateProfile(data),
     onSuccess: () => {
       toast.success("Profil berhasil diperbarui.");
       queryClient.invalidateQueries({ queryKey: queryKeys.profile() });

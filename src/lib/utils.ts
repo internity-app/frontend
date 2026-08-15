@@ -24,7 +24,7 @@ export function getStorageUrl(path?: string | null): string {
         return path;
       }
     }
-  } catch (e) {
+  } catch {
     // Ignore error
   }
 
@@ -49,6 +49,20 @@ export function formatDate(dateString?: string | null): string {
     year: "numeric"
   });
 }
+
+/**
+ * Helper terpusat untuk memformat tanggal ke format lokal Indonesia lengkap dengan hari (misal: Senin, 12 Jan 2026).
+ */
+export function formatDateWithDay(dateString?: string | null): string {
+  if (!dateString) return "-";
+  return new Date(dateString).toLocaleDateString("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  });
+}
+
 
 /**
  * Alias helper untuk tanggal bergabung pengguna (created_at).

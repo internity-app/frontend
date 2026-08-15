@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { questionnaireFormSchema, QuestionnaireFormInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
@@ -21,7 +21,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { useCreateCompanyQuestionnaireMutation } from "@/hooks/mutations/useCompanyQuestionnaireMutations";
 
 export default function CreateCompanyQuestionnairePage() {
-  const { isLoading: authLoading, hasPermission } = useAuth();
+  const { hasPermission } = useAuth();
   const router = useRouter();
   const createQuestionnaireMutation = useCreateCompanyQuestionnaireMutation();
 
@@ -34,7 +34,6 @@ export default function CreateCompanyQuestionnairePage() {
     control,
     handleSubmit,
     setValue,
-    watch,
     formState: { errors },
   } = useForm<QuestionnaireFormInput>({
     resolver: zodResolver(questionnaireFormSchema),
@@ -42,7 +41,7 @@ export default function CreateCompanyQuestionnairePage() {
       company_id: "",
       title: "",
       is_active: true,
-      questions: [{ question_text: "", type: "Essay", options: [""], is_required: true }],
+      questions: [{ question: "", question_type: "Essay", options: [""], is_required: true }],
     },
   });
 
@@ -51,9 +50,8 @@ export default function CreateCompanyQuestionnairePage() {
     name: "questions",
   });
 
-  const selectedCompanyId = watch("company_id");
-  const watchQuestions = watch("questions") || [];
-  const isFormValid = watchQuestions.length > 0 && selectedCompanyId !== "";
+  const selectedCompanyId = useWatch({ control, name: "company_id" });
+  const watchQuestions = useWatch({ control, name: "questions" }) || [];
 
   const fetchCompanyOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
     const res = await companyService.getCompanies({ search: query, per_page });
@@ -86,7 +84,7 @@ export default function CreateCompanyQuestionnairePage() {
   const onSubmit = async (data: QuestionnaireFormInput) => {
     for (let i = 0; i < data.questions.length; i++) {
       const q = data.questions[i];
-      if (q.type === "Options") {
+      if (q.question_type === "Options") {
         const validOpts = (q.options || []).filter((o) => o.trim().length > 0);
         if (validOpts.length < 2) {
           toast.info(`Pertanyaan #${i + 1} bertipe Pilihan Ganda harus memiliki minimal 2 pilihan opsi.`);
@@ -100,9 +98,9 @@ export default function CreateCompanyQuestionnairePage() {
       title: data.title.trim(),
       is_active: data.is_active,
       questions: data.questions.map((q, index) => ({
-        question_text: q.question_text.trim(),
-        type: q.type,
-        options: q.type === "Options" ? (q.options || []).filter((o) => o.trim().length > 0) : null,
+        question: q.question.trim(),
+        question_type: q.question_type,
+        options: q.question_type === "Options" ? (q.options || []).filter((o) => o.trim().length > 0) : null,
         is_required: Boolean(q.is_required),
         display_order: index + 1,
       })),
@@ -192,7 +190,7 @@ export default function CreateCompanyQuestionnairePage() {
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => append({ question_text: "", type: "Essay", options: [""], is_required: true })}
+                onClick={() => append({ question: "", question_type: "Essay", options: [""], is_required: true })}
                 className="flex items-center gap-1.5 shrink-0"
               >
                 <Plus size={14} />
@@ -202,7 +200,7 @@ export default function CreateCompanyQuestionnairePage() {
 
             <div className="space-y-6">
               {fields.map((field, qIndex) => {
-                const currentType = watchQuestions[qIndex]?.type || "Essay";
+                const currentType = watchQuestions[qIndex]?.question_type || "Essay";
                 const currentOptions = watchQuestions[qIndex]?.options || [""];
 
                 return (
@@ -236,8 +234,8 @@ export default function CreateCompanyQuestionnairePage() {
                         </label>
                         <Input
                           placeholder="Tuliskan butir pertanyaan..."
-                          {...register(`questions.${qIndex}.question_text`)}
-                          error={errors.questions?.[qIndex]?.question_text?.message}
+                          {...register(`questions.${qIndex}.question`)}
+                          error={errors.questions?.[qIndex]?.question?.message}
                         />
                       </div>
 
@@ -249,7 +247,7 @@ export default function CreateCompanyQuestionnairePage() {
                           value={currentType}
                           onChange={(e) => {
                             const val = e.target.value as "Essay" | "Options" | "Scale";
-                            setValue(`questions.${qIndex}.type`, val);
+                            setValue(`questions.${qIndex}.question_type`, val);
                           }}
                           options={QUESTION_TYPE_OPTIONS}
                         />

@@ -16,10 +16,10 @@ import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 import Badge from "@/components/ui/Badge";
 
-import { Building2, PlusCircle, Globe, Users2, BookmarkCheck } from "lucide-react";
+import { Building2, PlusCircle, Globe, BookmarkCheck, UserCog } from "lucide-react";
 import { CompaniesTableComponent } from "./_components/CompaniesTableComponent";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { Company, CompanyBranch, User, QueryParams } from "@/types";
+import { Company, CompanyBranch, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState, useAlertModal } from "@/hooks";
 import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
@@ -336,7 +336,7 @@ export default function CompaniesPage() {
               <div className="grid grid-cols-2 gap-y-3.5 gap-x-4 text-sm">
                 <div>
                   <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Email Kantor Pusat</span>
-                  <span className="font-semibold text-navy font-mono truncate block" title={selectedCompanyDetail.email}>
+                  <span className="font-semibold text-navy font-mono truncate block" title={selectedCompanyDetail.email || undefined}>
                     {selectedCompanyDetail.email || "-"}
                   </span>
                 </div>
@@ -360,7 +360,7 @@ export default function CompaniesPage() {
                 <div>
                   <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Kuota Penerimaan</span>
                   <span className="font-bold text-navy text-sm block mt-0.5">
-                    {selectedCompanyDetail.student_quota} Siswa ({selectedCompanyDetail.quota_remaining ?? selectedCompanyDetail.student_quota} Tersisa)
+                    {selectedCompanyDetail.student_quota} Siswa
                   </span>
                 </div>
                 <div>
@@ -369,6 +369,23 @@ export default function CompaniesPage() {
                     <Badge variant={selectedCompanyDetail.partnership_status === "Active" ? "success" : selectedCompanyDetail.partnership_status === "Pending" ? "warning" : "neutral"}>
                       {getStatusLabel(selectedCompanyDetail.partnership_status)}
                     </Badge>
+                  </div>
+                </div>
+
+                <div className="col-span-2">
+                  <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Admin Utama Perusahaan</span>
+                  <div className="mt-1 p-3 bg-bg border border-border rounded-lg flex items-center gap-3">
+                    <div className="h-8 w-8 rounded-full bg-blue/10 text-blue flex items-center justify-center shrink-0">
+                      <UserCog size={16} />
+                    </div>
+                    {selectedCompanyDetail.admin_supervisor ? (
+                      <div>
+                        <div className="font-bold text-navy text-sm">{selectedCompanyDetail.admin_supervisor.full_name || selectedCompanyDetail.admin_supervisor.username || "Admin"}</div>
+                        <div className="text-xs text-text-muted font-mono">{selectedCompanyDetail.admin_supervisor.email || "-"}</div>
+                      </div>
+                    ) : (
+                      <span className="text-sm text-text-muted italic">Belum ada admin utama</span>
+                    )}
                   </div>
                 </div>
 
@@ -386,19 +403,7 @@ export default function CompaniesPage() {
                   </div>
                 )}
 
-                {selectedCompanyDetail.supervisors && selectedCompanyDetail.supervisors.length > 0 && (
-                  <div className="col-span-2 border-t border-border pt-3">
-                    <span className="block text-xs font-bold text-text-muted uppercase tracking-wider mb-1.5">Pembimbing Lapangan (DUDI) ({selectedCompanyDetail.supervisors.length})</span>
-                    <div className="space-y-1.5 max-h-32 overflow-y-auto pr-1">
-                      {selectedCompanyDetail.supervisors.map((s: User) => (
-                        <div key={s.id} className="p-2 bg-bg border border-border rounded flex justify-between items-center text-xs">
-                          <span className="font-bold text-navy">{s.full_name || "Pembimbing"}</span>
-                          <span className="text-text-muted font-mono">{s.position || "Staff"}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+
               </div>
 
               <div className="flex items-center justify-end pt-4 border-t border-border">

@@ -14,7 +14,6 @@ interface WeeklyDetailModalProps {
   onClose: () => void;
   selectedApproval: WeeklyApproval | null;
   getWeekDateRange: (placement: InternshipPlacement | undefined, weekNumber: number) => { text: string; start: string; end: string };
-  getStatusBadge: (status: string) => React.ReactNode;
   canValidate: boolean;
   handleOpenVerify: (app: WeeklyApproval) => void;
 }
@@ -24,7 +23,6 @@ export function WeeklyDetailModal({
   onClose,
   selectedApproval,
   getWeekDateRange,
-  getStatusBadge,
   canValidate,
   handleOpenVerify
 }: WeeklyDetailModalProps) {
@@ -107,15 +105,15 @@ export function WeeklyDetailModal({
                         <div className="flex justify-between items-center text-xs">
                           <span className="font-bold text-navy font-mono">{rep.report_date}</span>
                           <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold border ${
-                            rep.status === "Approved" || rep.report_status === "Approved" ? "bg-emerald-50 text-emerald-700 border-emerald-100" : "bg-blue-50 text-blue-700 border-blue-100"
+                            rep.report_status === "Approved" ? "bg-teal/10 text-teal" : "bg-amber/10 text-amber"
                           }`}>
-                            {rep.status || rep.report_status}
+                            {rep.report_status}
                           </span>
                         </div>
                         <p className="text-xs text-navy leading-relaxed font-medium">{rep.work_description}</p>
-                        {rep.tools && (
+                        {(rep.tools || rep.skills) && (
                           <div className="text-xs text-text-muted">
-                            <b>Tools:</b> {rep.tools} | <b>Skill:</b> {rep.skill_learned || "-"}
+                            <b>Tools:</b> {rep.tools || "-"} | <b>Skill:</b> {rep.skills || "-"}
                           </div>
                         )}
                       </div>

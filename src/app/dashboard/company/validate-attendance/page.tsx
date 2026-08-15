@@ -14,14 +14,13 @@ import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useModalState } from "@/hooks/useModalState";
-import AttendanceVerifyModal from "./components/AttendanceVerifyModal";
-import ForceCheckoutModal from "./components/ForceCheckoutModal";
-import ManualAttendanceModal from "./components/ManualAttendanceModal";
-import { AttendanceTableComponent } from "./components/AttendanceTableComponent";
+import AttendanceVerifyModal from "./_components/AttendanceVerifyModal";
+import ForceCheckoutModal from "./_components/ForceCheckoutModal";
+import ManualAttendanceModal from "./_components/ManualAttendanceModal";
+import { AttendanceTableComponent } from "./_components/AttendanceTableComponent";
 import { useValidateAttendanceQuery } from "@/hooks/queries/useValidateAttendanceQueries";
-import { useVerifyAttendanceMutation, useForceCheckoutMutation } from "@/hooks/mutations/useValidateAttendanceMutations";
-import { attendanceService } from "@/services";
-import { toast } from "@/lib/toast";
+import { useVerifyAttendanceMutation, useForceCheckoutMutation, useManualAttendanceMutation } from "@/hooks/mutations/useValidateAttendanceMutations";
+import { VerifyAttendanceFormData, ForceCheckoutFormData, ManualAttendanceFormData } from "@/schemas";
 import { usePagination } from "@/hooks";
 
 export default function ValidateAttendancePage() {
@@ -34,17 +33,12 @@ export default function ValidateAttendancePage() {
 
   // Modals & States using standard generic hooks
   const { isOpen: isVerifyModalOpen, setIsOpen: setIsVerifyModalOpen, selectedData: selectedAttendance, setSelectedData: setSelectedAttendance } = useModalState<Attendance>();
-  const [notes, setNotes] = useState<string>("");
-  const [isOvertime, setIsOvertime] = useState<boolean>(false);
-  const [verificationStatus, setVerificationStatus] = useState<string>("Approved");
 
   // Force Check-Out Modal State
   const { isOpen: isForceCheckoutOpen, setIsOpen: setIsForceCheckoutOpen, selectedData: selectedForceCheckoutAttendance, setSelectedData: setSelectedForceCheckoutAttendance } = useModalState<Attendance>();
-  const [forceCheckoutTime, setForceCheckoutTime] = useState<string>("17:05");
 
   // Manual Absen Modal State
   const { isOpen: isManualAbsenOpen, setIsOpen: setIsManualAbsenOpen } = useModalState<void>();
-  const [isStoringManual, setIsStoringManual] = useState<boolean>(false);
 
   // Pagination hook
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
@@ -71,6 +65,7 @@ export default function ValidateAttendancePage() {
   const { data: queryResult, isLoading } = useValidateAttendanceQuery(queryParams, canRead);
   const verifyAttendanceMutation = useVerifyAttendanceMutation();
   const forceCheckoutMutation = useForceCheckoutMutation();
+  const manualAttendanceMutation = useManualAttendanceMutation();
 
   const attendances: Attendance[] = (queryResult?.data as Attendance[]) || [];
 
@@ -82,21 +77,15 @@ export default function ValidateAttendancePage() {
 
   const handleOpenVerify = (attendance: Attendance) => {
     setSelectedAttendance(attendance);
-    setVerificationStatus(attendance.verification_status || "Approved");
-    setIsOvertime(!!attendance.is_overtime);
-    setNotes(attendance.notes ?? "");
     setIsVerifyModalOpen(true);
   };
 
-  const handleVerifySubmit = async (data: Record<string, unknown>) => {
+  const handleVerifySubmit = async (data: VerifyAttendanceFormData) => {
     if (!selectedAttendance) return;
     try {
       await verifyAttendanceMutation.mutateAsync({
         id: selectedAttendance.id,
-        data: {
-          verification_status: data.verification_status as string,
-          notes: (data.notes as string)?.trim() || undefined,
-        },
+        data,
       });
       setIsVerifyModalOpen(false);
       setSelectedAttendance(null);
@@ -107,18 +96,15 @@ export default function ValidateAttendancePage() {
 
   const handleOpenForceCheckout = (attendance: Attendance) => {
     setSelectedForceCheckoutAttendance(attendance);
-    setForceCheckoutTime("17:05");
     setIsForceCheckoutOpen(true);
   };
 
-  const handleForceCheckoutSubmit = async (data: Record<string, unknown>) => {
+  const handleForceCheckoutSubmit = async (data: ForceCheckoutFormData) => {
     if (!selectedForceCheckoutAttendance) return;
     try {
       await forceCheckoutMutation.mutateAsync({
         id: selectedForceCheckoutAttendance.id,
-        data: {
-          notes: (data.notes as string)?.trim() || undefined,
-        },
+        data,
       });
       setIsForceCheckoutOpen(false);
       setSelectedForceCheckoutAttendance(null);
@@ -127,21 +113,12 @@ export default function ValidateAttendancePage() {
     }
   };
 
-  const handleManualAbsenSubmit = async (data: { studentId: number, date: string }) => {
-    if (isStoringManual) return;
-    setIsStoringManual(true);
-
+  const handleManualAbsenSubmit = async (data: ManualAttendanceFormData) => {
     try {
-      await attendanceService.manualCheckin({
-        student_id: data.studentId,
-        date: data.date,
-      });
-      toast.success("Presensi manual berhasil disimpan.");
+      await manualAttendanceMutation.mutateAsync(data);
       setIsManualAbsenOpen(false);
     } catch (err: unknown) {
       console.error(err);
-    } finally {
-      setIsStoringManual(false);
     }
   };
 
@@ -231,9 +208,6 @@ export default function ValidateAttendancePage() {
           onClose={() => setIsVerifyModalOpen(false)}
           onSubmit={handleVerifySubmit}
           selectedAttendance={selectedAttendance}
-          verificationStatus={verificationStatus}
-          isOvertime={isOvertime}
-          notes={notes}
           isPending={verifyAttendanceMutation.isPending}
         />
 
@@ -242,8 +216,6 @@ export default function ValidateAttendancePage() {
           onClose={() => setIsForceCheckoutOpen(false)}
           onSubmit={handleForceCheckoutSubmit}
           selectedAttendance={selectedForceCheckoutAttendance}
-          forceCheckoutTime={forceCheckoutTime}
-          notes={notes}
           isPending={forceCheckoutMutation.isPending}
         />
 
@@ -252,7 +224,7 @@ export default function ValidateAttendancePage() {
           isOpen={isManualAbsenOpen}
           onClose={() => setIsManualAbsenOpen(false)}
           onSubmit={handleManualAbsenSubmit}
-          isStoringManual={isStoringManual}
+          isPending={manualAttendanceMutation.isPending}
         />
       </div>
     </PermissionGate>

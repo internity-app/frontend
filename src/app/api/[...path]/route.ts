@@ -56,7 +56,7 @@ async function handleProxy(req: NextRequest, paramsPromise: Promise<{ path: stri
       headers,
       body,
       redirect: "follow",
-      // @ts-ignore
+      // @ts-expect-error Route handlers explicitly bypass some types here
       duplex: "half",
     });
 
@@ -73,8 +73,8 @@ async function handleProxy(req: NextRequest, paramsPromise: Promise<{ path: stri
       const blob = await res.blob();
       return new NextResponse(blob, { status: res.status, headers: resHeaders });
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("BFF Proxy Error:", error);
-    return NextResponse.json({ message: error.message || "BFF Proxy Error" }, { status: 502 });
+    return NextResponse.json({ message: (error as Error).message || "BFF Proxy Error" }, { status: 502 });
   }
 }

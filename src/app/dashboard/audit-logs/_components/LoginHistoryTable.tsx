@@ -80,7 +80,7 @@ export default function LoginHistoryTable({
                       {history.ip_address || "-"}
                     </TableCell>
                     <TableCell className="text-text-muted font-mono text-xs">
-                      {formatTimestamp(history.login_at || history.created_at)}
+                      {formatTimestamp(history.login_at)}
                     </TableCell>
                     <TableCell>
                       {isActive ? (

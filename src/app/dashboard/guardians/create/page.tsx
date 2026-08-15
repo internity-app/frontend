@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import React from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { guardianProfileSchema, GuardianProfileInput } from "@/schemas";
 import { Users, Save } from "lucide-react";
@@ -35,7 +35,7 @@ export default function CreateGuardianPage() {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<GuardianProfileInput>({
     resolver: zodResolver(guardianProfileSchema),
@@ -50,6 +50,8 @@ export default function CreateGuardianPage() {
       is_active: true,
     },
   });
+
+  const watchedRelationship = useWatch({ control, name: "relationship" });
 
   const onSubmit = async (data: GuardianProfileInput) => {
     try {
@@ -137,7 +139,7 @@ export default function CreateGuardianPage() {
                 <Select
                   label="Hubungan Keluarga *"
                   id="relationship"
-                  value={watch("relationship") || "Orang Tua / Wali"}
+                  value={watchedRelationship || "Orang Tua / Wali"}
                   onChange={(e) => setValue("relationship", e.target.value)}
                   options={RELATIONSHIP_OPTIONS}
                   error={errors.relationship?.message}

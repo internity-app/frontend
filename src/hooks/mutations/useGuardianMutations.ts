@@ -3,13 +3,13 @@ import { AxiosError } from "axios";
 import { guardianService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
-import { CreateGuardianPayload, UpdateGuardianPayload, ApiErrorResponse } from "@/types";
+import { GuardianPayload, ApiErrorResponse } from "@/types";
 
 export function useCreateGuardianMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, AxiosError<ApiErrorResponse>, CreateGuardianPayload>({
-    mutationFn: async (payload: CreateGuardianPayload) => {
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, GuardianPayload>({
+    mutationFn: async (payload: GuardianPayload) => {
       const res = await guardianService.createGuardian(payload);
       return res.data;
     },
@@ -23,8 +23,8 @@ export function useCreateGuardianMutation() {
 export function useUpdateGuardianMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, AxiosError<ApiErrorResponse>, { id: number | string; payload: UpdateGuardianPayload }>({
-    mutationFn: async ({ id, payload }: { id: number | string; payload: UpdateGuardianPayload }) => {
+  return useMutation<unknown, AxiosError<ApiErrorResponse>, { id: number | string; payload: GuardianPayload }>({
+    mutationFn: async ({ id, payload }: { id: number | string; payload: GuardianPayload }) => {
       const res = await guardianService.updateGuardian(id, payload);
       return res.data;
     },

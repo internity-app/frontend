@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { ClipboardList, Loader2, FileText } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
@@ -13,7 +13,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import { Feedback } from "@/types";
 
 export default function FillIndustryFeedbackListPage() {
-  const { user, hasPermission, hasRoleType, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRoleType, isLoading: authLoading } = useAuth();
   const router = useRouter();
 
 
@@ -21,20 +21,13 @@ export default function FillIndustryFeedbackListPage() {
 
   const canAccess = hasPermission("feedbacks:read") || hasRoleType("company");
 
-  const [toast, setToast] = useState({ open: false, title: "", msg: "", type: "success" as "success" | "info" | "error" });
-
   const [feedbacks, setFeedbacks] = useState<Feedback[]>([]);
   const [isLoadingFeedbacks, setIsLoadingFeedbacks] = useState(true);
   const [searchFeedback, setSearchFeedback] = useState("");
 
 
 
-  useEffect(() => {
-    if (authLoading || !canAccess) return;
-    fetchFeedbacks();
-  }, [authLoading, canAccess]);
-
-  const fetchFeedbacks = async () => {
+  const fetchFeedbacks = useCallback(async () => {
     try {
       setIsLoadingFeedbacks(true);
       const res = await feedbackService.getCompanyFeedbackResponses();
@@ -46,7 +39,15 @@ export default function FillIndustryFeedbackListPage() {
     } finally {
       setIsLoadingFeedbacks(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (authLoading || !canAccess) return;
+    const init = async () => {
+      await fetchFeedbacks();
+    };
+    init();
+  }, [authLoading, canAccess, fetchFeedbacks]);
 
   const filteredFeedbacks = useMemo(() => {
     if (!searchFeedback.trim()) return feedbacks;

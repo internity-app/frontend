@@ -40,8 +40,6 @@ export default function CompanyProfilePage() {
     defaultValues: {
       name: "",
       email: "",
-      phone: "-",
-      address: "-",
       website: "",
     },
   });
@@ -50,8 +48,6 @@ export default function CompanyProfilePage() {
     if (company) {
       setValue("name", company.name ?? "");
       setValue("email", company.email ?? "");
-      setValue("phone", company.phone ?? "");
-      setValue("address", company.address ?? "");
       setValue("website", company.website ?? "");
     }
   }, [company, setValue]);
@@ -63,8 +59,6 @@ export default function CompanyProfilePage() {
       const payload = {
         name: data.name.trim(),
         email: data.email.trim(),
-        phone: data.phone.trim(),
-        address: data.address.trim(),
         website: data.website ? data.website.trim() : undefined,
       };
 
@@ -206,15 +200,6 @@ export default function CompanyProfilePage() {
                   />
 
                   <Input
-                    label="Nomor Telepon *"
-                    type="text"
-                    id="phone"
-                    {...register("phone")}
-                    error={errors.phone?.message}
-                    placeholder="e.g. 021-12345678"
-                  />
-
-                  <Input
                     label="Website Perusahaan (Opsional)"
                     type="text"
                     id="website"
@@ -222,16 +207,6 @@ export default function CompanyProfilePage() {
                     error={errors.website?.message}
                     placeholder="e.g. https://company.com"
                   />
-
-                  <div className="sm:col-span-2">
-                    <Input
-                      label="Alamat Lengkap *"
-                      id="address"
-                      {...register("address")}
-                      error={errors.address?.message}
-                      placeholder="Masukkan alamat lengkap perusahaan"
-                    />
-                  </div>
                 </div>
 
                 <div className="flex justify-end pt-4 border-t border-border">

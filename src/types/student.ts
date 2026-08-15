@@ -1,5 +1,5 @@
-import { User } from "./auth";
-import { ClassItem, Major } from "./school";
+import { User } from "./user";
+import { ClassItem } from "./school";
 
 export interface StudentGuardian {
   id: number;
@@ -14,7 +14,7 @@ export interface StudentGuardian {
 export interface Student {
   id: number;
   user_id: number;
-  student_number: string; // NIS / NISN
+  student_number: string;
   nis?: string;
   class_id?: number;
   guardian_id?: number | null;
@@ -22,43 +22,31 @@ export interface Student {
   created_at?: string;
   updated_at?: string;
 
-  // Flattened/legacy field fallbacks for compatibility
-  username?: string;
-  full_name?: string;
-  email?: string;
-  phone_number?: string;
-  major_id?: number;
-  major?: Major;
-
-  // Relations
-  user?: User;
-  class?: ClassItem;
-  guardian?: StudentGuardian;
-}
-
-export interface CreateStudentPayload {
+  // Root fields from API
   username: string;
   full_name: string;
   email: string;
-  phone_number?: string;
-  password?: string;
-  class_id: number;
-  student_number: string;
-  guardian_id?: number | null;
-  status?: string;
+  phone_number?: string | null;
+  is_active?: boolean;
+
+  // Relations
+  class?: ClassItem;
+  guardian?: StudentGuardian | null;
+  user?: User;
+  major_id?: number | null;
 }
 
-export interface UpdateStudentPayload {
+export interface StudentPayload {
   username?: string;
   full_name?: string;
   email?: string;
   phone_number?: string;
   password?: string;
-  gender?: "L" | "P" | string;
   class_id?: number;
   student_number?: string;
   guardian_id?: number | null;
   status?: string;
+  gender?: "L" | "P" | string;
 }
 
 export interface ImportBatchItem {

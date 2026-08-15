@@ -1,15 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
-import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
+
 import { userService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
-import { RoleAdmin, Role, PermissionItem, PaginatedMeta } from "@/types";
+import { RoleAdmin, Role, PermissionItem } from "@/types";
 
-export function useRolesQuery(params?: Record<string, unknown>) {
-  return usePaginatedQuery<RoleAdmin>(
-    queryKeys.roles(params),
-    () => userService.getRoles(params),
-    { placeholderData: (previousData) => previousData }
-  );
+export function useRolesQuery() {
+  return useQuery({
+    queryKey: queryKeys.roles(),
+    queryFn: async () => {
+      const res = await userService.getRoles();
+      return res.data;
+    },
+    placeholderData: (previousData) => previousData,
+  });
 }
 
 export function useRoleDetailQuery(id: number | string | null) {
@@ -30,16 +33,10 @@ export function useRoleDetailQuery(id: number | string | null) {
       try {
         const permRes = await userService.getRolePermissions(roleId);
         const permList = permRes.data?.data || [];
-        
-        const permissionIds = permList.map((p: number | string | { id: number }) => {
-          if (typeof p === "number") return p;
-          if (typeof p === "string") return Number(p) || 0;
-          return Number(p.id) || 0;
-        }).filter((val: number) => val > 0);
 
         return {
           ...targetRole,
-          permissions: permList as unknown as { id: number; code: string }[],
+          permissions: permList.map((id) => ({ id, code: "", action: "" })),
         };
       } catch {
         return targetRole;

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { classFormSchema, ClassFormInput } from "@/schemas";
 
@@ -48,7 +48,7 @@ export default function CreateClassPage() {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<ClassFormInput>({
     resolver: zodResolver(classFormSchema),
@@ -59,6 +59,8 @@ export default function CreateClassPage() {
       homeroom_teacher_id: "",
     },
   });
+
+  const homeroomTeacherId = useWatch({ control, name: "homeroom_teacher_id" });
 
 
   const fetchSupervisors = useCallback(async () => {
@@ -80,7 +82,11 @@ export default function CreateClassPage() {
   }, []);
 
   useEffect(() => {
-    fetchSupervisors();
+    const init = async () => {
+      await fetchSupervisors();
+    };
+    init();
+    
     userService
       .getRoles()
       .then((res: { data?: { data?: Role[] } }) => {
@@ -270,7 +276,7 @@ export default function CreateClassPage() {
 
               <AsyncSelect
                 placeholder="Ketik nama Wali Kelas..."
-                value={watch("homeroom_teacher_id") || ""}
+                value={homeroomTeacherId || ""}
                 initialLabel={homeroomTeacherLabel}
                 onChange={(val, opt) => {
                   setValue("homeroom_teacher_id", val);

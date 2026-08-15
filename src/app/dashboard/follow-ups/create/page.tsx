@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { followUpSchema, FollowUpInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
@@ -34,7 +34,7 @@ export default function CreateFollowUpPage() {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<FollowUpInput>({
     resolver: zodResolver(followUpSchema),
@@ -46,9 +46,10 @@ export default function CreateFollowUpPage() {
     },
   });
 
-  const placementId = watch("internship_placement_id");
-  const category = watch("category");
-  const status = watch("status");
+  const watchedValues = useWatch({ control });
+  const placementId = watchedValues.internship_placement_id;
+  const category = watchedValues.category;
+  const status = watchedValues.status;
 
   const fetchPlacementOptions = useCallback(async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
     const res = await placementService.getPlacements({ status: "Active", search: query, per_page });
@@ -93,7 +94,7 @@ export default function CreateFollowUpPage() {
               </label>
               <AsyncSelect
                 placeholder="Cari & pilih penempatan siswa..."
-                value={placementId}
+                value={placementId || ""}
                 initialLabel={placementLabel}
                 onChange={(val, opt) => {
                   setValue("internship_placement_id", val, { shouldValidate: true });

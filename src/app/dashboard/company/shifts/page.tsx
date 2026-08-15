@@ -16,7 +16,7 @@ import SearchInput from "@/components/ui/SearchInput";
 import { WorkSchedule, CompanyBranch, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState, useAlertModal } from "@/hooks";
-import { toast } from "@/lib/toast";
+
 
 import PermissionGate from "@/components/auth/PermissionGate";
 import { PlusCircle, ArrowLeft, Clock, ShieldAlert } from "lucide-react";
@@ -74,12 +74,13 @@ export default function CompanyShiftsPage() {
     !authLoading && (!isSchoolManagement || Boolean(companyId))
   );
 
-  const branches = branchesQueryResult?.data || [];
+  const branches = useMemo(() => branchesQueryResult?.data || [], [branchesQueryResult]);
 
   // Select first branch by default if not set
   useEffect(() => {
     if (branches.length > 0 && (selectedBranchId === "" || !branches.some((b: CompanyBranch) => b.id === selectedBranchId))) {
-      setSelectedBranchId(branches[0].id);
+      const t = setTimeout(() => setSelectedBranchId(branches[0].id), 0);
+      return () => clearTimeout(t);
     }
   }, [branches, selectedBranchId]);
 

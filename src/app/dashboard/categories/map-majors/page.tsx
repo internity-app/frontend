@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { GitFork, Tag, Check, BookOpen, Save, X, RefreshCw } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { mapMajorCategorySchema, MapMajorCategoryInput } from "@/schemas";
 
@@ -29,12 +29,12 @@ export default function MapMajorCategoryPage() {
   const { data: categoriesQueryResult, isLoading: isLoadingCategories } = useCategoriesQuery({ per_page: 100 });
   const mapMajorMutation = useMapMajorCategoriesMutation();
 
-  const allCategories = categoriesQueryResult?.data || [];
+  const allCategories = useMemo(() => categoriesQueryResult?.data || [], [categoriesQueryResult?.data]);
 
   const {
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<MapMajorCategoryInput>({
     resolver: zodResolver(mapMajorCategorySchema),
@@ -44,8 +44,8 @@ export default function MapMajorCategoryPage() {
     },
   });
 
-  const selectedMajorId = watch("major_id");
-  const selectedCategoryIds = watch("category_ids") || [];
+  const selectedMajorId = useWatch({ control, name: "major_id" });
+  const selectedCategoryIds = useWatch({ control, name: "category_ids" }) || [];
 
   const fetchMajorOptions = useCallback(async ({ search: searchQuery, per_page = 10 }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
     try {

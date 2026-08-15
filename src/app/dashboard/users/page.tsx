@@ -15,7 +15,6 @@ import StatCard from "@/components/ui/StatCard";
 import UserDetailModal from "./_components/UserDetailModal";
 import { UsersTableComponent } from "./_components/UsersTableComponent";
 import { User, Role } from "@/types";
-import { formatJoinedDate } from "@/lib/utils";
 import { TablePagination } from "@/components/ui/Table";
 import { Users, UserPlus, ShieldAlert } from "lucide-react";
 import { useUsersQuery, useAssignableRolesQuery } from "@/hooks/queries/useUserQueries";
@@ -93,6 +92,8 @@ export default function UsersPage() {
           await deleteUserMutation.mutateAsync(targetUser.id);
         } catch {
           // Handled by TanStack Query & Axios Interceptor
+        } finally {
+          closeAlert();
         }
       },
     });
@@ -177,7 +178,6 @@ export default function UsersPage() {
             onEdit={handleEditUser}
             onDelete={handleDeleteUser}
             onDetail={openDetailModal}
-            formatJoinedDate={formatJoinedDate}
           />
 
           <TablePagination

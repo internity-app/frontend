@@ -17,7 +17,7 @@ import { SchoolUsersTableComponent } from "./_components/SchoolUsersTableCompone
 import { User, Role, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useAlertModal, useModalState } from "@/hooks";
-import { formatJoinedDate } from "@/lib/utils";
+
 import { TablePagination } from "@/components/ui/Table";
 import { Building2, UserPlus, ShieldCheck, Users } from "lucide-react";
 import { useSchoolUsersQuery, useSchoolRolesQuery } from "@/hooks/queries/useSchoolUserQueries";
@@ -40,7 +40,6 @@ export default function SchoolUsersPage() {
 
   // Alert Modal
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
-  const [userToDelete, setUserToDelete] = useState<User | null>(null);
 
   // Reset to page 1 on search change
   useEffect(() => {
@@ -81,7 +80,6 @@ export default function SchoolUsersPage() {
   };
 
   const handleDeleteUser = (targetUser: User) => {
-    setUserToDelete(targetUser);
     showAlert({
       title: "Hapus Akun Staf Sekolah",
       message: `Apakah Anda yakin ingin menghapus akun staf '${targetUser.full_name}'? Tindakan ini akan menonaktifkan akses staf secara permanen.`,
@@ -96,7 +94,6 @@ export default function SchoolUsersPage() {
           // Handled by TanStack Query & Axios Interceptor
         } finally {
           closeAlert();
-          setUserToDelete(null);
         }
       },
     });
@@ -181,7 +178,6 @@ export default function SchoolUsersPage() {
             onEdit={handleEditUser}
             onDelete={handleDeleteUser}
             onDetail={detailModal.openView}
-            formatJoinedDate={formatJoinedDate}
           />
 
           <TablePagination

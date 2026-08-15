@@ -65,9 +65,8 @@ export function ValidateJournalTableComponent({
         ) : (
           journals.map((journal: DailyReport, index: number) => {
             const rowNumber = index + 1 + (currentPage - 1) * perPage;
-            const student = journal.internship_placement?.student;
-            const studentName = student?.full_name ?? "Siswa";
-            const studentNis = student?.student_number ?? "-";
+            const studentName = journal.student_name ?? "Siswa";
+            const studentNis = journal.nis ?? "-";
 
             return (
               <TableRow key={journal.id}>

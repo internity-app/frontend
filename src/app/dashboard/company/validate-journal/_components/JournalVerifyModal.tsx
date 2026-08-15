@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { journalValidationSchema, JournalValidationInput } from "@/schemas";
+import { journalValidationSchema, JournalValidationFormData } from "@/schemas";
 import Modal from "@/components/ui/Modal";
 import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
@@ -13,10 +13,8 @@ import { DailyReport } from "@/types";
 interface JournalVerifyModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (data: JournalValidationInput) => void;
+  onSubmit: (data: JournalValidationFormData) => void;
   selectedJournal: DailyReport | null;
-  reportStatus: string;
-  feedback: string;
   isPending: boolean;
 }
 
@@ -25,32 +23,35 @@ export function JournalVerifyModal({
   onClose,
   onSubmit,
   selectedJournal,
-  reportStatus,
-  feedback,
   isPending,
 }: JournalVerifyModalProps) {
   const {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
+    reset,
     formState: { errors },
-  } = useForm<JournalValidationInput>({
+  } = useForm<JournalValidationFormData>({
     resolver: zodResolver(journalValidationSchema),
     defaultValues: {
-      report_status: (reportStatus as "Approved" | "Revision" | "Rejected") || "Approved",
-      feedback: feedback,
+      report_status: "Approved",
+      feedback: "",
     },
   });
 
-  const statusVal = watch("report_status");
+  const statusVal = useWatch({ control, name: "report_status" });
 
   useEffect(() => {
-    if (isOpen) {
-      setValue("report_status", (reportStatus as "Approved" | "Revision" | "Rejected") || "Approved");
-      setValue("feedback", feedback);
+    if (isOpen && selectedJournal) {
+      reset({
+        report_status: (selectedJournal.report_status as "Approved" | "Revision" | "Rejected") || "Approved",
+        feedback: selectedJournal.feedback || "",
+      });
+    } else if (!isOpen) {
+      reset();
     }
-  }, [isOpen, reportStatus, feedback, setValue]);
+  }, [isOpen, selectedJournal, reset]);
 
   if (!isOpen || !selectedJournal) return null;
 
@@ -61,10 +62,10 @@ export function JournalVerifyModal({
           <div className="bg-bg border border-border rounded-lg p-3 space-y-1">
             <div className="text-sm font-semibold text-text-muted uppercase tracking-wide">Nama Siswa</div>
             <div className="text-base font-bold text-navy font-sans">
-              {selectedJournal.internship_placement?.student?.full_name ?? "Siswa"}
+              {selectedJournal.student_name ?? "Siswa"}
             </div>
             <div className="text-sm text-text-muted max-h-16 overflow-y-auto italic">
-              "{selectedJournal.work_description}"
+              &quot;{selectedJournal.work_description}&quot;
             </div>
           </div>
 

@@ -1,4 +1,4 @@
-import { User } from "./auth";
+import { User } from "./user";
 
 export interface AcademicYear {
   id: number;
@@ -68,12 +68,7 @@ export interface SchoolSupervisor {
   homeroom_class?: ClassModel;
 }
 
-export interface CreateAcademicYearPayload {
-  name: string;
-  is_active: boolean;
-}
-
-export interface UpdateAcademicYearPayload {
+export interface AcademicYearPayload {
   name: string;
   is_active: boolean;
 }
@@ -87,28 +82,14 @@ export interface InternshipPeriodPayload {
   description?: string;
 }
 
-export interface CreateMajorPayload {
+export interface MajorPayload {
   code: string;
   name: string;
   description?: string;
   head_of_major_id?: number | null;
 }
 
-export interface UpdateMajorPayload {
-  code: string;
-  name: string;
-  description?: string;
-  head_of_major_id?: number | null;
-}
-
-export interface CreateClassPayload {
-  level: string | number;
-  name: string;
-  major_id: number;
-  homeroom_teacher_id?: number | null;
-}
-
-export interface UpdateClassPayload {
+export interface ClassPayload {
   level: string | number;
   name: string;
   major_id: number;

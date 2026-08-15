@@ -7,6 +7,7 @@ if (typeof window !== "undefined") {
 }
 
 let echoInstance: ReturnType<typeof createEchoInstance> | null = null;
+let currentToken: string | null = null;
 
 function createEchoInstance(activeToken: string) {
   return new Echo({
@@ -39,13 +40,19 @@ export const getEcho = (token?: string | null) => {
     return null;
   }
 
-  // If already instantiated, return it
-  if (echoInstance) {
+  // If already instantiated with the same token, return it
+  if (echoInstance && currentToken === activeToken) {
     return echoInstance;
+  }
+
+  // If token changed or disconnected, recreate
+  if (echoInstance) {
+    echoInstance.disconnect();
   }
 
   try {
     echoInstance = createEchoInstance(activeToken);
+    currentToken = activeToken;
     return echoInstance;
   } catch (err) {
     console.error("Laravel Echo connection error:", err);
@@ -57,5 +64,6 @@ export const disconnectEcho = () => {
   if (echoInstance) {
     echoInstance.disconnect();
     echoInstance = null;
+    currentToken = null;
   }
 };

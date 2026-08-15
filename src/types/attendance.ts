@@ -1,21 +1,29 @@
-import { Student } from "./student";
 import { InternshipPlacement } from "./placement";
 
 export interface Attendance {
   id: number;
-  student_id: number;
-  student?: Student;
   internship_placement_id: number;
-  internshipPlacement?: InternshipPlacement;
   internship_placement?: InternshipPlacement;
-  check_in_at?: string;
-  check_out_at?: string;
-  attendance_status: "Present" | "Late" | "Leave" | "Absent";
-  verification_status: "Pending" | "Approved" | "Rejected";
-  attendance_location?: string;
+  student_schedule_id?: number | null;
+  check_in_at?: string | null;
+  check_out_at?: string | null;
+  attendance_status: "Present" | "Late" | "Leave" | "Absent" | string;
+  proposed_status?: string | null;
+  attendance_location?: string | null;
+  verification_status: VerificationStatus | string;
+  is_mock_location?: boolean;
+  check_in_latitude?: string | null;
+  check_in_longitude?: string | null;
+  check_out_latitude?: string | null;
+  check_out_longitude?: string | null;
+  check_in_file_id?: number | null;
+  check_out_file_id?: number | null;
+  geofence_id?: number | null;
+  distance_meter?: number | null;
+  is_inside_geofence?: boolean | null;
   is_overtime: boolean;
-  notes?: string;
-  student_name?: string;
+  notes?: string | null;
+  created_at?: string;
 }
 
 export type AttendanceRecord = Attendance;
@@ -23,19 +31,36 @@ export type AttendanceRecord = Attendance;
 export interface DailyReport {
   id: number;
   internship_placement_id: number;
-  internshipPlacement?: InternshipPlacement;
-  internship_placement?: InternshipPlacement;
-  student?: { full_name?: string; student_number?: string; user?: { full_name?: string; username?: string } };
+  student_name: string | null;
+  nis: string | null;
+  class_name: string | null;
+  major_name: string | null;
+  company_name: string | null;
+  school_supervisor_name: string | null;
   report_date: string;
+  start_time: string | null;
+  end_time: string | null;
   work_description: string;
-  tools?: string;
-  skill_learned?: string;
-  skills?: string;
-  obstacles?: string;
-  solutions?: string;
-  report_status: "Pending" | "Approved" | "Rejected" | "Revision" | "Submitted" | string;
-  status?: string;
-  feedback?: string;
+  tools: string | null;
+  skills: string | null;
+  obstacles: string | null;
+  solutions: string | null;
+  report_status: "Approved" | "Revision" | "Rejected" | "Submitted" | "Pending" | string;
+  verified_by: number | null;
+  verified_at: string | null;
+  verifier: {
+    id: number;
+    full_name: string;
+  } | null;
+  feedback: string | null;
+  attachments: {
+    id: number;
+    file_path: string;
+    file_name: string;
+    file_size: number;
+  }[];
+  created_at: string;
+  updated_at: string;
 }
 
 export type VerificationStatus = "Pending" | "Approved" | "Rejected";
@@ -80,12 +105,15 @@ export interface Leave {
 export interface WeeklyApproval {
   id: number;
   internship_placement_id: number;
-  placement?: InternshipPlacement;
-  internship_placement?: InternshipPlacement;
+  internship_placement: InternshipPlacement;
   week_number: number;
-  school_status: string;
-  company_status: string;
-  created_at?: string;
+  school_status: "Approved" | "Pending" | "Rejected" | string;
+  company_status: "Approved" | "Pending" | "Rejected" | string;
+  school_signature_file_id: number | null;
+  company_signature_file_id: number | null;
+  approved_at: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface AttendanceReport {

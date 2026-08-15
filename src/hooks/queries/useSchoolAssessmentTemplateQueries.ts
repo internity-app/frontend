@@ -3,18 +3,18 @@ import { assessmentService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 
 import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
-import { AssessmentTemplate } from "@/types";
+import { SchoolAssessmentTemplate, QueryParams } from "@/types";
 
-export function useSchoolTemplatesQuery(params?: Record<string, unknown>, enabled = true) {
-  return usePaginatedQuery<AssessmentTemplate>(
-    queryKeys.schoolTemplates(params),
+export function useSchoolTemplatesQuery(params?: QueryParams, enabled = true) {
+  return usePaginatedQuery<SchoolAssessmentTemplate>(
+    queryKeys.schoolTemplates(params as Record<string, unknown>),
     () => assessmentService.getSchoolTemplates(params),
     { enabled, placeholderData: (previousData) => previousData }
   );
 }
 
 export function useSchoolTemplateDetailQuery(id: number | string | null, enabled = true) {
-  return useQuery<AssessmentTemplate | null>({
+  return useQuery<SchoolAssessmentTemplate | null>({
     queryKey: queryKeys.schoolTemplateDetail(id ?? ""),
     queryFn: async () => {
       if (!id) return null;

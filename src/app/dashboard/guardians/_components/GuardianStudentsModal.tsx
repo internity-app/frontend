@@ -47,7 +47,6 @@ export default function GuardianStudentsModal({
           <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
             {students.map((student) => {
               const name = student.full_name || "Siswa #" + student.id;
-              const email = student.user?.email || "-";
               const className = student.class?.name || "-";
 
               return (

@@ -4,7 +4,7 @@ import React from "react";
 import { Company } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Button from "@/components/ui/Button";
-import { Edit2, Eye, Trash2, Building2, ExternalLink, MapPin, Users, Building, ShieldCheck, Clock, Calendar, GraduationCap } from "lucide-react";
+import { Edit2, Eye, Trash2, Building2, ExternalLink, Users, Building, ShieldCheck, Clock, Calendar, GraduationCap } from "lucide-react";
 
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuth } from "@/context/AuthContext";
@@ -99,11 +99,6 @@ export function CompaniesTableComponent({
                       <span className="font-bold text-navy block truncate max-w-64" title={company.name}>
                         {company.name}
                       </span>
-                      {company.address && (
-                        <span className="text-xs text-text-muted flex items-center gap-1 truncate max-w-48">
-                          <MapPin size={11} className="shrink-0" /> {company.address}
-                        </span>
-                      )}
                     </div>
                   </div>
                 </TableCell>

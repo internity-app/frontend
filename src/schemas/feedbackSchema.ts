@@ -1,9 +1,10 @@
 import { z } from "zod";
 
 export const feedbackQuestionSchema = z.object({
-  question_text: z.string().min(1, "Teks pertanyaan wajib diisi"),
-  type: z.enum(["Options", "Essay", "Scale"]),
-  options: z.array(z.string()).optional(),
+  id: z.number().optional(),
+  question: z.string().min(1, "Teks pertanyaan wajib diisi"),
+  question_type: z.enum(["Options", "Essay", "Scale"]),
+  options: z.array(z.string()).nullable(),
   is_required: z.boolean(),
 });
 

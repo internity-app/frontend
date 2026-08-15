@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, use, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { placementSchema, PlacementInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
@@ -13,7 +13,7 @@ import AsyncSelect from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Modal from "@/components/ui/Modal";
 import { toast } from "@/lib/toast";
-import { Student, InternshipPeriod, Company, Role, AssessmentTemplate, User, AssignRolePayload, SchoolSupervisor } from "@/types";
+import { Student, InternshipPeriod, Company, Role, SchoolAssessmentTemplate, User, AssignRolePayload, SchoolSupervisor, UpdatePlacementPayload } from "@/types";
 import { MapPin, Save, X, Info, RefreshCw, PlusCircle, CheckCircle2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { academicService, companyService, assessmentService, userService } from "@/services";
@@ -52,17 +52,17 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<PlacementInput>({
     resolver: zodResolver(placementSchema),
     defaultValues: {
-      student_id: "",
-      internship_period_id: "",
+      student_id: "" as unknown as number,
+      internship_period_id: "" as unknown as number,
       placement_type: "Industry",
-      company_id: "",
-      school_supervisor_id: "",
-      school_assessment_template_id: "",
+      company_id: "" as unknown as number,
+      school_supervisor_id: "" as unknown as number,
+      school_assessment_template_id: "" as unknown as number,
       start_date: "",
       end_date: "",
       status: "",
@@ -70,20 +70,21 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
     },
   });
 
-  const placementType = watch("placement_type");
-  const studentId = watch("student_id");
-  const companyId = watch("company_id");
-  const schoolSupervisorId = watch("school_supervisor_id");
-  const assessmentTemplateId = watch("school_assessment_template_id");
+  const watchedValues = useWatch({ control });
+  const placementType = watchedValues.placement_type;
+  const studentId = watchedValues.student_id;
+  const companyId = watchedValues.company_id;
+  const schoolSupervisorId = watchedValues.school_supervisor_id;
+  const assessmentTemplateId = watchedValues.school_assessment_template_id;
 
 
   const { data: periodsData, isLoading: isLoadingPeriods } = useInternshipPeriodsQuery({ per_page: 100 });
   const { data: supervisorsData, isLoading: isLoadingSups } = useSupervisorsQuery({ per_page: 100 });
   const { data: usersData, isLoading: isLoadingUsers } = useUsersQuery({ per_page: 100 });
 
-  const allPeriods: InternshipPeriod[] = periodsData?.data || [];
-  const rawSupervisors: SchoolSupervisor[] = supervisorsData?.data || [];
-  const rawUsers: User[] = usersData?.data || [];
+  const allPeriods: InternshipPeriod[] = useMemo(() => periodsData?.data || [], [periodsData]);
+  const rawSupervisors: SchoolSupervisor[] = useMemo(() => supervisorsData?.data || [], [supervisorsData]);
+  const rawUsers: User[] = useMemo(() => usersData?.data || [], [usersData]);
 
   const allSupervisors = useMemo(() => {
     return rawSupervisors.map((s) => {
@@ -146,7 +147,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
   const fetchTemplateOptions = useCallback(async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
     const res = await assessmentService.getSchoolTemplates({ search: query, per_page });
     const list = res.data?.data || [];
-    return list.map((t: AssessmentTemplate) => ({
+    return list.map((t: SchoolAssessmentTemplate) => ({
       value: String(t.id),
       label: t.name,
     }));
@@ -186,21 +187,23 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
       const supervisorVal = placementDetail.school_supervisor?.id || placementDetail.school_supervisor_id;
       const templateVal = placementDetail.school_assessment_template?.id || placementDetail.school_assessment_template_id;
 
-      setValue("student_id", studentVal ? String(studentVal) : "");
-      setStudentLabel(placementDetail.student?.full_name || "");
-      setValue("internship_period_id", periodVal ? String(periodVal) : "");
-      setValue("placement_type", (placementDetail.placement_type as "Industry" | "Entrepreneurship") || "Industry");
-      setValue("company_id", companyVal ? String(companyVal) : "");
-      setCompanyLabel(placementDetail.company?.name || "");
-      setValue("school_supervisor_id", supervisorVal ? String(supervisorVal) : "");
-      const supervisorObj = placementDetail.school_supervisor as { full_name?: string; user?: { full_name?: string } } | null;
-      setSchoolSupervisorLabel(supervisorObj?.full_name || "");
-      setValue("school_assessment_template_id", templateVal ? String(templateVal) : "");
-      setAssessmentTemplateLabel(placementDetail.school_assessment_template?.name || "");
-      setValue("start_date", placementDetail.start_date || "");
-      setValue("end_date", placementDetail.end_date || "");
-      setValue("status", placementDetail.status || "");
-      setValue("notes", placementDetail.notes || "");
+      (async () => {
+        setValue("student_id", studentVal ? (studentVal as unknown as number) : ("" as unknown as number));
+        setStudentLabel(placementDetail.student?.full_name || "");
+        setValue("internship_period_id", periodVal ? (periodVal as unknown as number) : ("" as unknown as number));
+        setValue("placement_type", (placementDetail.placement_type as "Industry" | "Entrepreneurship") || "Industry");
+        setValue("company_id", companyVal ? (companyVal as unknown as number) : ("" as unknown as number));
+        setCompanyLabel(placementDetail.company?.name || "");
+        setValue("school_supervisor_id", supervisorVal ? (supervisorVal as unknown as number) : ("" as unknown as number));
+        const supervisorObj = placementDetail.school_supervisor as { full_name?: string; user?: { full_name?: string } } | null;
+        setSchoolSupervisorLabel(supervisorObj?.full_name || "");
+        setValue("school_assessment_template_id", templateVal ? (templateVal as unknown as number) : ("" as unknown as number));
+        setAssessmentTemplateLabel(placementDetail.school_assessment_template?.name || "");
+        setValue("start_date", placementDetail.start_date || "");
+        setValue("end_date", placementDetail.end_date || "");
+        setValue("status", placementDetail.status || "");
+        setValue("notes", placementDetail.notes || "");
+      })();
     }
   }, [placementDetail, setValue]);
 
@@ -211,13 +214,13 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
     }
 
     try {
-      const payload: Record<string, unknown> = {
-        student_id: parseInt(data.student_id),
-        internship_period_id: parseInt(data.internship_period_id),
+      const payload: UpdatePlacementPayload = {
+        student_id: data.student_id,
+        internship_period_id: data.internship_period_id,
         placement_type: data.placement_type,
-        company_id: data.placement_type === "Industry" && data.company_id ? parseInt(data.company_id) : null,
-        school_supervisor_id: parseInt(data.school_supervisor_id),
-        school_assessment_template_id: parseInt(data.school_assessment_template_id),
+        company_id: data.placement_type === "Industry" && data.company_id ? data.company_id : null,
+        school_supervisor_id: data.school_supervisor_id,
+        school_assessment_template_id: data.school_assessment_template_id,
         start_date: data.start_date,
         end_date: data.end_date,
         status: data.status,
@@ -259,7 +262,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
 
       await assignRoleMutation.mutateAsync({ id: Number(targetSupervisor.user_id), payload });
 
-      setValue("school_supervisor_id", String(targetSupervisor.id));
+      setValue("school_supervisor_id", targetSupervisor.id as unknown as number);
       setIsAssignRoleModalOpen(false);
       setSelectedUserToAssign("");
 
@@ -327,10 +330,10 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
                 <AsyncSelect
                   label="Siswa PKL *"
                   placeholder="Ketik nama atau NIS siswa..."
-                  value={studentId}
+                  value={studentId || ""}
                   initialLabel={studentLabel}
                   onChange={(val, opt) => {
-                    setValue("student_id", val);
+                    setValue("student_id", val as unknown as number);
                     setStudentLabel(opt?.label || "");
                   }}
                   fetchOptions={fetchStudentOptions}
@@ -377,7 +380,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
                     value={companyId || ""}
                     initialLabel={companyLabel}
                     onChange={(val, opt) => {
-                      setValue("company_id", val);
+                      setValue("company_id", val as unknown as number);
                       setCompanyLabel(opt?.label || "");
                     }}
                     fetchOptions={fetchCompanyOptions}
@@ -402,10 +405,10 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
                 </div>
                 <AsyncSelect
                   placeholder="Ketik nama Guru Pembimbing..."
-                  value={schoolSupervisorId}
+                  value={schoolSupervisorId || ""}
                   initialLabel={schoolSupervisorLabel}
                   onChange={(val, opt) => {
-                    setValue("school_supervisor_id", val);
+                    setValue("school_supervisor_id", val as unknown as number);
                     setSchoolSupervisorLabel(opt?.label || "");
                   }}
                   fetchOptions={fetchSupervisorOptions}
@@ -420,10 +423,10 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
                 <AsyncSelect
                   label="Template Penilaian Sidang (Sekolah) *"
                   placeholder="Ketik nama template penilaian..."
-                  value={assessmentTemplateId}
+                  value={assessmentTemplateId || ""}
                   initialLabel={assessmentTemplateLabel}
                   onChange={(val, opt) => {
-                    setValue("school_assessment_template_id", val);
+                    setValue("school_assessment_template_id", val as unknown as number);
                     setAssessmentTemplateLabel(opt?.label || "");
                   }}
                   fetchOptions={fetchTemplateOptions}
@@ -457,7 +460,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
                 </label>
                 <div className="h-10 rounded border border-border bg-bg px-3.5 py-2 text-sm text-navy font-semibold flex items-center cursor-not-allowed select-none">
                   {(() => {
-                    const statusVal = watch("status");
+                    const statusVal = watchedValues.status;
                     switch (statusVal) {
                       case "Draft": return "Draft";
                       case "Pending": return "Menunggu Persetujuan (Pending)";

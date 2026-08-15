@@ -3,7 +3,7 @@
 import React, { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { schoolUserFormSchema, SchoolUserFormInput } from "@/schemas";
 import SubpageHeader from "@/components/ui/SubpageHeader";
@@ -42,7 +42,7 @@ export default function CreateSchoolUserPage() {
   const { data: classesData, isLoading: isLoadingClasses } = useClassesQuery({ per_page: 100 });
   const { data: majorsData, isLoading: isLoadingMajors } = useMajorsQuery({ per_page: 100 });
 
-  const rolesList: Role[] = rolesData || [];
+  const rolesList: Role[] = useMemo(() => rolesData || [], [rolesData]);
   const classesList: ClassModel[] = classesData?.data || [];
   const majorsList: Major[] = majorsData?.data || [];
 
@@ -56,7 +56,7 @@ export default function CreateSchoolUserPage() {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<SchoolUserFormInput>({
     resolver: zodResolver(schoolUserFormSchema),
@@ -74,7 +74,10 @@ export default function CreateSchoolUserPage() {
     },
   });
 
-  const selectedRoleIds = watch("role_ids") || [];
+  const watchRoleIds = useWatch({ control, name: "role_ids" });
+  const selectedRoleIds = useMemo(() => watchRoleIds || [], [watchRoleIds]);
+  const selectedClassId = useWatch({ control, name: "selected_class_id" });
+  const selectedMajorId = useWatch({ control, name: "selected_major_id" });
 
   const selectedRoles = useMemo(() => {
     return schoolRoles.filter((r: Role) => selectedRoleIds.includes(r.id));
@@ -245,7 +248,7 @@ export default function CreateSchoolUserPage() {
                   {showClassField && (
                     <Select
                       label="Pilih Rombel Kelas Wali *"
-                      value={watch("selected_class_id") || ""}
+                      value={selectedClassId || ""}
                       onChange={(e) => setValue("selected_class_id", e.target.value)}
                       error={errors.selected_class_id?.message}
                       options={[
@@ -258,7 +261,7 @@ export default function CreateSchoolUserPage() {
                   {showMajorField && (
                     <Select
                       label="Pilih Jurusan Kaprog *"
-                      value={watch("selected_major_id") || ""}
+                      value={selectedMajorId || ""}
                       onChange={(e) => setValue("selected_major_id", e.target.value)}
                       error={errors.selected_major_id?.message}
                       options={[

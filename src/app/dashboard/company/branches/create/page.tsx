@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -49,12 +49,10 @@ export default function CreateCompanyBranchPage() {
       address: "",
       latitude: 0,
       longitude: 0,
-      radius_meters: 50,
-      is_active: true,
+      geofence_radius: 50,
+      holiday_policy: "AllHolidays",
     },
   });
-
-  const [holidayPolicy, setHolidayPolicy] = useState("AllHolidays");
 
 
   const onSubmit = async (data: CompanyBranchInput) => {
@@ -67,11 +65,11 @@ export default function CreateCompanyBranchPage() {
       const payload: Record<string, unknown> = {
         company_id: companyId,
         name: data.name.trim(),
-        address: data.address.trim(),
-        latitude: Number(data.latitude),
-        longitude: Number(data.longitude),
-        geofence_radius: Number(data.radius_meters),
-        holiday_policy: holidayPolicy,
+        address: data.address?.trim(),
+        latitude: data.latitude ? Number(data.latitude) : undefined,
+        longitude: data.longitude ? Number(data.longitude) : undefined,
+        geofence_radius: data.geofence_radius ? Number(data.geofence_radius) : undefined,
+        holiday_policy: data.holiday_policy,
       };
 
       await createBranchMutation.mutateAsync(payload);
@@ -169,21 +167,21 @@ export default function CreateCompanyBranchPage() {
               />
 
               <Input
-                label="Radius Geofence (Meter) *"
-                id="radius"
+                label="Radius Geofence (Meter)"
+                id="geofence_radius"
                 type="number"
-                min="10"
-                {...register("radius_meters")}
-                error={errors.radius_meters?.message}
+                min="1"
+                {...register("geofence_radius")}
+                error={errors.geofence_radius?.message}
                 placeholder="e.g. 50"
               />
 
               <div className="space-y-1.5 w-full">
                 <Select
                   label="Kebijakan Hari Libur Cabang *"
-                  id="holidayPolicy"
-                  value={holidayPolicy}
-                  onChange={(e) => setHolidayPolicy(e.target.value)}
+                  id="holiday_policy"
+                  {...register("holiday_policy")}
+                  error={errors.holiday_policy?.message}
                   options={HOLIDAY_POLICY_OPTIONS}
                 />
               </div>

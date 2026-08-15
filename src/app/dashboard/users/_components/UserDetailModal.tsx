@@ -2,8 +2,8 @@ import Image from "next/image";
 import Modal from "@/components/ui/Modal";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { User, Role } from "@/types";
-import { formatDate, getRoleCategory } from "@/lib/utils";
+import { User } from "@/types";
+import { getRoleCategory } from "@/lib/utils";
 
 interface UserDetailModalProps {
   user: User | null;
@@ -82,15 +82,10 @@ export default function UserDetailModal({ user, onClose }: UserDetailModalProps)
               )}
             </span>
           </div>
-          <div>
-            <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Tanggal Terdaftar</span>
-            <span className="font-semibold text-navy font-mono">{formatDate(user.created_at)}</span>
-          </div>
           <div className="col-span-2">
             <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Daftar Peran (Roles)</span>
             <div className="flex flex-wrap gap-1 mt-1">
-              {user.roles?.map((r: Role | string) => {
-                const rName = typeof r === "string" ? r : r.name;
+              {user.roles?.map((rName: string) => {
                 return (
                   <Badge key={rName} variant={getRoleBadgeVariant(rName)}>
                     {rName}

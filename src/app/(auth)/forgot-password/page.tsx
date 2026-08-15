@@ -2,6 +2,7 @@
 
 import React, { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { forgotPasswordSchema, ForgotPasswordInput } from "@/schemas";
@@ -145,7 +146,7 @@ export default function ForgotPasswordPage() {
       <div className="my-auto z-10 flex w-full max-w-5xl min-h-145 grid-cols-1 overflow-hidden rounded-lg border border-border/80 bg-white shadow-2xl md:grid md:grid-cols-2 justify-center">
         <div className="relative hidden flex-col justify-between bg-navy p-16 text-white md:flex overflow-hidden">
           <div className="z-10 flex items-center gap-3">
-            <img src="/InternityLogoWhiteBG.svg" alt="Logo" className="h-10 w-auto rounded-md" />
+            <Image src="/InternityLogoWhiteBG.svg" alt="Logo" width={40} height={40} className="h-10 w-auto rounded-md" />
             <span className="text-xl font-bold tracking-tight text-bg">Internity</span>
           </div>
 
@@ -180,7 +181,7 @@ export default function ForgotPasswordPage() {
               <p className="text-sm text-text-muted mt-1.5">Atur ulang kata sandi melalui tautan verifikasi email</p>
             </div>
 
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+            <form onSubmit={(e) => handleSubmit(onSubmit)(e)} className="space-y-6">
               <Input
                 label="Alamat Email Terdaftar"
                 type="email"

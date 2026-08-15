@@ -17,7 +17,6 @@ import { useAuth } from "@/context/AuthContext";
 
 import { usePagination, useDebounce, useAlertModal, useModalState } from "@/hooks";
 import { Student, QueryParams, Major, ClassModel } from "@/types";
-import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 import StudentTableComponent from "./_components/StudentTableComponent";
 import ImportStudentModal from "./_components/ImportStudentModal";
@@ -27,10 +26,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
 
 export default function StudentManagementPage() {
-  const { hasPermission } = useAuth();
-
-
-
+  const { hasPermission } = useAuth() 
   // Filters
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedMajorId, setSelectedMajorId] = useState<string>("");
@@ -39,15 +35,7 @@ export default function StudentManagementPage() {
   const debouncedSearch = useDebounce(searchQuery, 400);
 
   // Pagination hook
-  const {
-    currentPage,
-    perPage,
-    total,
-    lastPage,
-    goToPage,
-    setPerPage,
-    setPaginationMeta,
-  } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
+  const { currentPage, perPage, total, lastPage, goToPage, setPerPage, setPaginationMeta } = usePagination();
 
   // Reset to page 1 on search or filter change
   useEffect(() => {
@@ -58,7 +46,7 @@ export default function StudentManagementPage() {
   const importModal = useModalState();
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
-  const [studentToDelete, setStudentToDelete] = useState<Student | null>(null);
+
 
   const canRead = hasPermission("students:read");
   const canCreate = hasPermission("students:create");
@@ -93,7 +81,6 @@ export default function StudentManagementPage() {
   }, [studentsQueryResult, setPaginationMeta]);
 
   const handleDeleteRequest = (student: Student) => {
-    setStudentToDelete(student);
     const name = student.full_name || student.student_number;
     showAlert({
       title: "Konfirmasi Hapus Data Siswa",
@@ -109,7 +96,6 @@ export default function StudentManagementPage() {
           // Handled by TanStack Query & Axios Interceptor
         } finally {
           closeAlert();
-          setStudentToDelete(null);
         }
       },
     });

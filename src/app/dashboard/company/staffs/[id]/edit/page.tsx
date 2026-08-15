@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, use } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyStaffSchema, CompanyStaffInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
@@ -11,7 +11,7 @@ import Input from "@/components/ui/Input";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Users, Save, X, Building2, ShieldAlert, UserCheck, RefreshCw, UserPlus } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { CompanySupervisor } from "@/types";
+import { CompanySupervisor, CompanySupervisorPayload } from "@/types";
 import { toast } from "@/lib/toast";
 import { useCompanyBranchesQuery, useCompanyStaffDetailQuery } from "@/hooks/queries/useCompanyQueries";
 import { useUpdateCompanyStaffMutation } from "@/hooks/mutations/useCompanyMutations";
@@ -46,7 +46,7 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<CompanyStaffInput>({
     resolver: zodResolver(companyStaffSchema),
@@ -61,7 +61,8 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
     },
   });
 
-  const selectedBranchIds = watch("company_branch_ids") || [];
+  const watchedValues = useWatch({ control });
+  const selectedBranchIds = watchedValues.company_branch_ids || [];
 
   useEffect(() => {
     if (staffDetail) {
@@ -70,17 +71,19 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
       const userObj = data.user;
       const compIdToUse = data.company_id || compObj?.id || queryCompanyId || "";
 
-      setCompanyId(compIdToUse);
-      setCompanyName(compObj?.name || "");
-      setValue("position", data.position || "");
+      (async () => {
+        setCompanyId(compIdToUse);
+        setCompanyName(compObj?.name || "");
+        setValue("position", data.position || "");
 
-      if (userObj) {
-        setValue("full_name", userObj.full_name || "");
-        setValue("username", userObj.username || "");
-        setValue("email", userObj.email || "");
-        setValue("phone", userObj.phone_number || "");
-        setStaffName(userObj.full_name || userObj.username || "-");
-      }
+        if (userObj) {
+          setValue("full_name", userObj.full_name || "");
+          setValue("username", userObj.username || "");
+          setValue("email", userObj.email || "");
+          setValue("phone", userObj.phone_number || "");
+          setStaffName(userObj.full_name || userObj.username || "-");
+        }
+      })();
 
       const existingBranches = data.company_branches || [];
       if (Array.isArray(existingBranches)) {
@@ -93,7 +96,7 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
     if (!staffId) return;
 
     try {
-      const updatePayload: Record<string, unknown> = {
+      const updatePayload: Partial<CompanySupervisorPayload> = {
         full_name: data.full_name,
         username: data.username,
         email: data.email,

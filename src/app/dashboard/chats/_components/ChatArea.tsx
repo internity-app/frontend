@@ -1,16 +1,19 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
-import React, { useState, useRef } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Send, Paperclip, FileText, Download, X, MoreVertical, Edit2, Trash2, Loader2, MessageSquareOff, ChevronLeft } from "lucide-react";
+import React, { useState, useRef, useEffect } from "react";
+import { Send, Paperclip, FileText, Download, X, MoreVertical, Edit2, Trash2, Loader2, MessageSquareOff, ChevronLeft, CheckSquare } from "lucide-react";
 import { ChatRoom, ChatMessage, User } from "@/types";
-import { chatService } from "@/services";
-import { queryKeys } from "@/constants/queryKeys";
+import { useSendMessageMutation, useUpdateMessageMutation, useDeleteMessageMutation, useBatchDeleteMessagesMutation } from "@/hooks/mutations/useChatMutations";
 import { toast } from "@/lib/toast";
 import { getStorageUrl } from "@/lib/utils";
 import Button from "@/components/ui/Button";
 import { formatMessageDate, formatMessageTime, getRecipientInfo, renderRoleBadge } from "./chatUtils";
 import { APP_CONFIG } from "@/config/appConfig";
+import { AlertModalConfig } from "@/hooks/useAlertModal";
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { sendChatMessageSchema, SendChatMessageFormValues } from "@/schemas";
 
 interface ChatAreaProps {
   activeRoom: ChatRoom | null;
@@ -20,9 +23,9 @@ interface ChatAreaProps {
   isReadOnly: boolean;
   currentUser: User | null;
   messagesEndRef: React.RefObject<HTMLDivElement | null>;
-  isWsActive: boolean;
+
   onBack: () => void;
-  showAlert: (config: any) => void;
+  showAlert: (config: Omit<AlertModalConfig, "isOpen">) => void;
 }
 
 export default function ChatArea({
@@ -33,51 +36,72 @@ export default function ChatArea({
   isReadOnly,
   currentUser,
   messagesEndRef,
-  isWsActive,
+
   onBack,
   showAlert,
 }: ChatAreaProps) {
-  const queryClient = useQueryClient();
-  const [messageText, setMessageText] = useState("");
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  
   const [editingMessage, setEditingMessage] = useState<ChatMessage | null>(null);
   const [activeMenuId, setActiveMenuId] = useState<number | null>(null);
+  const previousRoomIdRef = useRef<number | null>(null);
+  const [isSelectionMode, setIsSelectionMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const sendMessageMutation = useMutation<unknown, Error, FormData>({
-    mutationFn: (data) => chatService.sendMessage(activeRoomId!, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.chatMessages(activeRoomId!) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
-    },
-    onError: () => {
-      toast.error("Gagal mengirim pesan.");
-    },
-  });
-
-  const updateMessageMutation = useMutation<unknown, Error, { id: number; message: string }>({
-    mutationFn: (data) => chatService.updateMessage(data.id, { message: data.message }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.chatMessages(activeRoomId!) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
-      setEditingMessage(null);
-    },
-    onError: () => {
-      toast.error("Gagal mengubah pesan.");
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    control,
+    reset,
+    formState: { errors },
+  } = useForm<SendChatMessageFormValues>({
+    resolver: zodResolver(sendChatMessageSchema),
+    defaultValues: {
+      message: "",
+      attachments: [],
     },
   });
 
-  const deleteMessageMutation = useMutation<unknown, Error, number>({
-    mutationFn: (id) => chatService.deleteMessage(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.chatMessages(activeRoomId!) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
-      setActiveMenuId(null);
-    },
-    onError: () => {
-      toast.error("Gagal menghapus pesan.");
-    },
+  const messageText = useWatch({ control, name: "message" }) || "";
+  const selectedFiles = useWatch({ control, name: "attachments" }) || [];
+
+  useEffect(() => {
+    if (activeRoomId !== previousRoomIdRef.current) {
+      if (messagesEndRef.current) {
+        messagesEndRef.current.scrollIntoView({ behavior: "instant" });
+      }
+      previousRoomIdRef.current = activeRoomId;
+    }
+  }, [messages, activeRoomId, messagesEndRef]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (!target.closest('.chat-menu-container')) {
+        setActiveMenuId(null);
+      }
+    };
+
+    if (activeMenuId !== null) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [activeMenuId]);
+
+  const batchDeleteMutation = useBatchDeleteMessagesMutation(activeRoomId, () => {
+    setIsSelectionMode(false);
+    setSelectedIds(new Set());
+    setActiveMenuId(null);
+  });
+
+  const sendMessageMutation = useSendMessageMutation(activeRoomId);
+
+  const updateMessageMutation = useUpdateMessageMutation(activeRoomId, () => {
+    setEditingMessage(null);
+  });
+
+  const deleteMessageMutation = useDeleteMessageMutation(activeRoomId, () => {
+    setActiveMenuId(null);
   });
 
   if (!activeRoom || !activeRoomId) {
@@ -108,43 +132,48 @@ export default function ChatArea({
         return true;
       });
       
-      setSelectedFiles(prev => {
-        const combined = [...prev, ...validFiles];
-        if (combined.length > 5) {
-          toast.error("Maksimal 5 file dapat dilampirkan sekaligus.");
-          return combined.slice(0, 5);
-        }
-        return combined;
-      });
+      const combined = [...selectedFiles, ...validFiles];
+      if (combined.length > 5) {
+        toast.error("Maksimal 5 file dapat dilampirkan sekaligus.");
+        setValue("attachments", combined.slice(0, 5), { shouldValidate: true });
+      } else {
+        setValue("attachments", combined, { shouldValidate: true });
+      }
     }
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const removeFile = (indexToRemove: number) => {
-    setSelectedFiles(prev => prev.filter((_, idx) => idx !== indexToRemove));
+    setValue("attachments", selectedFiles.filter((_, idx) => idx !== indexToRemove), { shouldValidate: true });
   };
 
-  const handleSend = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!messageText.trim() && selectedFiles.length === 0) return;
+  const onSubmit = (data: SendChatMessageFormValues) => {
+    const text = data.message || "";
+    const files = data.attachments || [];
+
+    if (!text.trim() && files.length === 0) return;
 
     if (editingMessage) {
-      updateMessageMutation.mutate({ id: editingMessage.id, message: messageText.trim() });
+      updateMessageMutation.mutate({ id: editingMessage.id, message: text.trim() });
     } else {
       const formData = new FormData();
-      if (messageText.trim()) formData.append("message", messageText.trim());
-      selectedFiles.forEach(file => {
+      if (text.trim()) formData.append("message", text.trim());
+      files.forEach(file => {
         formData.append("attachments[]", file);
       });
       
       sendMessageMutation.mutate(formData, {
         onSuccess: () => {
-          setMessageText("");
-          setSelectedFiles([]);
+          reset({ message: "", attachments: [] });
           if (fileInputRef.current) fileInputRef.current.value = "";
         }
       });
     }
+  };
+
+  const onFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    handleSubmit(onSubmit)(e);
   };
 
   const handleDelete = (id: number) => {
@@ -158,6 +187,30 @@ export default function ChatArea({
         deleteMessageMutation.mutate(id);
       }
     });
+  };
+
+  const handleBatchDelete = () => {
+    if (selectedIds.size === 0) return;
+    showAlert({
+      title: "Hapus Pesan Massal",
+      message: `Apakah Anda yakin ingin menghapus ${selectedIds.size} pesan yang dipilih?`,
+      variant: "danger",
+      showCancel: true,
+      confirmText: "Hapus",
+      onConfirm: () => {
+        batchDeleteMutation.mutate(Array.from(selectedIds));
+      }
+    });
+  };
+
+  const toggleSelection = (id: number) => {
+    const newSelected = new Set(selectedIds);
+    if (newSelected.has(id)) {
+      newSelected.delete(id);
+    } else {
+      newSelected.add(id);
+    }
+    setSelectedIds(newSelected);
   };
 
   const isSending = sendMessageMutation.isPending || updateMessageMutation.isPending;
@@ -174,19 +227,41 @@ export default function ChatArea({
             <h3 className="font-bold text-navy text-base md:text-lg truncate">{recipient.full_name}</h3>
             <div className="flex items-center gap-3 mt-0.5">
               <div className="hidden sm:block">{renderRoleBadge(recipient.role_type)}</div>
-              {/* <span className="flex items-center gap-1.5 text-[10px] md:text-xs text-text-muted font-medium"> */}
-                {/* <span className={`w-2 h-2 rounded-full ${isWsActive ? "bg-success" : "bg-warning"}`}></span> */}
-                {/* {isWsActive ? "Online (Real-time)" : "Connecting..."} */}
-              {/* </span> */}
+
             </div>
           </div>
         </div>
         {isReadOnly && (
-          <span className="text-[10px] md:text-xs font-bold text-rose-600 border border-rose-200 bg-rose-50 px-2 py-1 md:px-2.5 rounded-full uppercase shadow-sm tracking-wide">
+          <span className="text-[10px] md:text-xs font-bold text-danger border border-danger/20 bg-danger/5 px-2 py-1 md:px-2.5 rounded-full uppercase shadow-sm tracking-wide">
             Pantau
           </span>
         )}
       </div>
+
+      {isSelectionMode && (
+        <div className="bg-primary/5 border-b border-primary/20 px-4 py-2 flex items-center justify-between z-10 shadow-sm animate-in slide-in-from-top-2">
+          <div className="flex items-center gap-3 text-sm font-medium text-navy">
+            <button
+              onClick={() => {
+                setIsSelectionMode(false);
+                setSelectedIds(new Set());
+              }}
+              className="p-1 rounded-sm hover:bg-black/5 text-text-muted transition-colors"
+            >
+              <X size={18} />
+            </button>
+            <span>{selectedIds.size} pesan terpilih</span>
+          </div>
+          <button
+            onClick={handleBatchDelete}
+            disabled={selectedIds.size === 0 || batchDeleteMutation.isPending}
+            className="flex items-center gap-2 px-3 py-1.5 bg-danger text-white text-xs font-bold rounded-lg hover:bg-danger/90 disabled:opacity-50 transition"
+          >
+            {batchDeleteMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
+            Hapus Massal
+          </button>
+        </div>
+      )}
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6 custom-sidebar-scroll relative">
@@ -227,8 +302,19 @@ export default function ChatArea({
                     )}
 
                     <div className="flex items-center gap-2">
-                      {isMe && !isReadOnly && (
-                        <div className="relative">
+                      {isSelectionMode && isMe && (
+                        <div className="relative z-10 flex items-center h-full mr-2">
+                          <input
+                            type="checkbox"
+                            checked={selectedIds.has(msg.id)}
+                            onChange={() => toggleSelection(msg.id)}
+                            className="w-4 h-4 rounded-sm border-gray-300 text-primary focus:ring-primary focus:ring-2 cursor-pointer shadow-sm"
+                          />
+                        </div>
+                      )}
+
+                      {isMe && !isReadOnly && !isSelectionMode && (
+                        <div className="relative chat-menu-container">
                           <button
                             onClick={() => setActiveMenuId(activeMenuId === msg.id ? null : msg.id)}
                             className={`p-1.5 rounded-full text-text-muted hover:bg-white hover:text-navy hover:shadow-sm transition opacity-0 group-hover:opacity-100 ${activeMenuId === msg.id ? "opacity-100 bg-white shadow-sm" : ""}`}
@@ -242,7 +328,7 @@ export default function ChatArea({
                                 <button
                                   onClick={() => {
                                     setEditingMessage(msg);
-                                    setMessageText(msg.message || "");
+                                    setValue("message", msg.message || "");
                                     setActiveMenuId(null);
                                   }}
                                   className="w-full text-left px-3 py-2 text-sm text-navy hover:bg-bg flex items-center gap-2"
@@ -251,9 +337,19 @@ export default function ChatArea({
                                 </button>
                               )}
                               <button
+                                onClick={() => {
+                                  setIsSelectionMode(true);
+                                  toggleSelection(msg.id);
+                                  setActiveMenuId(null);
+                                }}
+                                className="w-full text-left px-3 py-2 text-sm text-navy hover:bg-bg flex items-center gap-2"
+                              >
+                                <CheckSquare size={14} /> Pilih
+                              </button>
+                              <button
                                 onClick={() => handleDelete(msg.id)}
                                 disabled={deleteMessageMutation.isPending}
-                                className="w-full text-left px-3 py-2 text-sm text-rose-600 hover:bg-rose-50 flex items-center gap-2 disabled:opacity-50"
+                                className="w-full text-left px-3 py-2 text-sm text-danger hover:bg-danger/5 flex items-center gap-2 disabled:opacity-50"
                               >
                                 {deleteMessageMutation.isPending && activeMenuId === msg.id ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />} Hapus
                               </button>
@@ -265,7 +361,7 @@ export default function ChatArea({
                       <div
                         className={`px-3 py-2 md:px-4 md:py-2.5 rounded-2xl shadow-sm text-sm leading-relaxed ${
                           isMe
-                            ? "bg-linear-to-br from-primary to-teal-600 text-white rounded-tr-sm border border-transparent"
+                            ? "bg-linear-to-br from-primary to-teal text-white rounded-tr-sm border border-transparent"
                             : "bg-white text-navy border border-border rounded-tl-sm"
                         }`}
                       >
@@ -319,11 +415,11 @@ export default function ChatArea({
       {!isReadOnly && (
         <div className="p-3 md:p-4 bg-white border-t border-border shrink-0 z-10 shadow-[0_-4px_15px_-5px_rgba(0,0,0,0.05)]">
           {editingMessage && (
-            <div className="mb-2 md:mb-3 px-3 py-2 bg-amber-50 border border-amber-200 rounded-lg flex items-center justify-between shadow-sm">
-              <span className="text-[11px] md:text-xs font-bold text-amber-800 flex items-center gap-2">
+            <div className="mb-2 md:mb-3 px-3 py-2 bg-amber/10 border border-amber/20 rounded-lg flex items-center justify-between shadow-sm">
+              <span className="text-[11px] md:text-xs font-bold text-amber flex items-center gap-2">
                 <Edit2 size={14} /> Mengedit pesan...
               </span>
-              <button onClick={() => { setEditingMessage(null); setMessageText(""); }} className="p-1 rounded-full text-amber-600 hover:bg-amber-100">
+              <button onClick={() => { setEditingMessage(null); setValue("message", ""); }} className="p-1 rounded-full text-amber hover:bg-amber/20">
                 <X size={14} />
               </button>
             </div>
@@ -337,15 +433,15 @@ export default function ChatArea({
                     <FileText size={14} className="text-primary shrink-0" />
                     <span className="truncate">{f.name}</span>
                   </span>
-                  <button type="button" onClick={() => removeFile(idx)} className="p-0.5 rounded-full text-text-muted hover:bg-white hover:text-rose-500 shadow-sm transition shrink-0">
-                    <X size={14} />
+                  <button type="button" onClick={() => removeFile(idx)} className="p-0.5 rounded-full text-text-muted hover:bg-white hover:text-danger shadow-sm transition shrink-0">
+                    <X size={12} />
                   </button>
                 </div>
               ))}
             </div>
           )}
 
-          <form onSubmit={handleSend} className="flex items-end gap-2 md:gap-3">
+          <form onSubmit={onFormSubmit} className="flex items-end gap-2 md:gap-3">
             <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.webp,.gif,.txt" multiple />
             
             {!editingMessage && (
@@ -361,8 +457,7 @@ export default function ChatArea({
 
             <div className="flex-1 bg-bg border border-border rounded-2xl overflow-hidden shadow-sm transition-all focus-within:ring-2 focus-within:ring-primary/30 focus-within:border-primary">
               <textarea
-                value={messageText}
-                onChange={(e) => setMessageText(e.target.value)}
+                {...register("message")}
                 maxLength={5000}
                 placeholder={editingMessage ? "Ubah pesan Anda..." : "Ketik pesan..."}
                 className="w-full max-h-32 min-h-10 md:min-h-11 p-2.5 md:p-3 bg-transparent text-sm resize-none focus:outline-none"
@@ -370,16 +465,17 @@ export default function ChatArea({
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
                     e.preventDefault();
-                    handleSend(e);
+                    onFormSubmit(e as unknown as React.FormEvent);
                   }
                 }}
               />
             </div>
+            {errors.message && <span className="absolute -top-6 right-4 text-xs font-bold text-danger bg-white px-2 py-0.5 rounded shadow-sm border border-danger/20">{errors.message.message}</span>}
 
             <Button
               type="submit"
               disabled={isSending || (!messageText.trim() && selectedFiles.length === 0)}
-              className="rounded-full w-10 h-10 md:w-12 md:h-12 flex items-center justify-center shadow-md bg-linear-to-r from-primary to-teal-500 hover:from-primary hover:to-teal-600 disabled:opacity-50 shrink-0"
+              className="rounded-full w-10 h-10 md:w-12 md:h-12 flex items-center justify-center shadow-md bg-linear-to-r from-primary to-teal hover:from-primary hover:to-teal disabled:opacity-50 shrink-0 text-white"
             >
               {isSending ? <Loader2 size={18} className="animate-spin text-white" /> : <Send size={18} className="text-white ml-0.5 md:ml-1" />}
             </Button>

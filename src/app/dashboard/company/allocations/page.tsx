@@ -8,7 +8,6 @@ import { useAuth } from "@/context/AuthContext";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
-import { toast } from "@/lib/toast";
 import { AllocationsTableComponent } from "./_components/AllocationsTableComponent";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination } from "@/hooks";
@@ -40,7 +39,6 @@ export default function CompanyAllocationsPage() {
 
   const canRead = hasPermission("mentor-allocations:read");
   const canUpdate = hasPermission("mentor-allocations:update");
-
 
   // Query params for allocations
   const allocationParams = useMemo(() => {

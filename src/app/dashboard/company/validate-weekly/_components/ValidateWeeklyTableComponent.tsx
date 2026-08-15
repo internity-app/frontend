@@ -73,7 +73,7 @@ export function ValidateWeeklyTableComponent({
           </TableRow>
         ) : (
           approvals.map((app: WeeklyApproval, index: number) => {
-            const placement = app.internship_placement || app.placement;
+            const placement = app.internship_placement;
             const dateRange = getWeekDateRange(placement, app.week_number);
             const rowNumber = index + 1 + (currentPage - 1) * perPage;
             const studentName = placement?.student?.full_name ?? "Siswa";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { UploadCloud, Download, CheckCircle2, AlertCircle, RefreshCw, FileText } from "lucide-react";
+import { UploadCloud, Download, CheckCircle2, RefreshCw, FileText } from "lucide-react";
 
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
@@ -30,14 +30,12 @@ export default function ImportStudentModal({
   const [isPolling, setIsPolling] = useState(false);
 
   // Reset state on modal close
-  useEffect(() => {
-    if (!isOpen) {
-      setSelectedFile(null);
-      setIsUploading(false);
-      setActiveBatch(null);
-      setIsPolling(false);
-    }
-  }, [isOpen]);
+  if (!isOpen && (selectedFile || isUploading || activeBatch || isPolling)) {
+    setSelectedFile(null);
+    setIsUploading(false);
+    setActiveBatch(null);
+    setIsPolling(false);
+  }
 
   // Polling effect for import status
   useEffect(() => {

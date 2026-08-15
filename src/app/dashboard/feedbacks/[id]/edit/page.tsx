@@ -2,7 +2,7 @@
 
 import React, { useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { feedbackFormSchema, FeedbackFormInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
@@ -40,7 +40,6 @@ export default function EditSchoolFeedbackPage() {
     control,
     handleSubmit,
     setValue,
-    watch,
     formState: { errors },
   } = useForm<FeedbackFormInput>({
     resolver: zodResolver(feedbackFormSchema),
@@ -57,7 +56,8 @@ export default function EditSchoolFeedbackPage() {
     name: "questions",
   });
 
-  const watchQuestions = watch("questions") || [];
+  const watchQuestions = useWatch({ control, name: "questions" }) || [];
+  const watchedTargetRole = useWatch({ control, name: "target_role" });
 
   useEffect(() => {
     if (feedbackDetail) {
@@ -69,7 +69,7 @@ export default function EditSchoolFeedbackPage() {
       const rawQuestions = data.questions || [];
       if (rawQuestions.length > 0) {
         const mappedQuestions = rawQuestions.map((q) => {
-          const rawType = (q.type || q.question_type || "Essay").toString();
+          const rawType = (q.question_type || "Essay").toString();
           const lowerType = rawType.toLowerCase();
           let resolvedType: "Options" | "Essay" | "Scale" = "Essay";
 
@@ -87,15 +87,15 @@ export default function EditSchoolFeedbackPage() {
           }
 
           return {
-            question_text: (q.question || q.question_text || "").trim(),
-            type: resolvedType,
+            question: (q.question || "").trim(),
+            question_type: resolvedType,
             options: parsedOptions,
             is_required: q.is_required !== false,
           };
         });
         setValue("questions", mappedQuestions);
       } else {
-        setValue("questions", [{ question_text: "", type: "Essay", options: [""], is_required: true }]);
+        setValue("questions", [{ question: "", question_type: "Essay", options: [""], is_required: true }]);
       }
     }
   }, [feedbackDetail, setValue]);
@@ -125,7 +125,7 @@ export default function EditSchoolFeedbackPage() {
   const onSubmit = async (data: FeedbackFormInput) => {
     for (let i = 0; i < data.questions.length; i++) {
       const q = data.questions[i];
-      if (q.type === "Options") {
+      if (q.question_type === "Options") {
         const validOpts = (q.options || []).filter((o) => o.trim() !== "");
         if (validOpts.length < 2) {
           toast.error(`Pertanyaan pilihan ganda #${i + 1} harus memiliki minimal 2 opsi pilihan.`);
@@ -139,9 +139,9 @@ export default function EditSchoolFeedbackPage() {
       target_role: data.target_role,
       is_active: Boolean(data.is_active),
       questions: data.questions.map((q, idx) => ({
-        question: q.question_text.trim(),
-        question_type: q.type,
-        options: q.type === "Options" ? (q.options || []).filter((o) => o.trim() !== "") : null,
+        question: q.question.trim(),
+        question_type: q.question_type,
+        options: q.question_type === "Options" ? (q.options || []).filter((o) => o.trim() !== "") : null,
         is_required: Boolean(q.is_required),
         display_order: idx + 1,
       })),
@@ -197,7 +197,7 @@ export default function EditSchoolFeedbackPage() {
                   Target Feedback Responden <span className="text-danger">*</span>
                 </label>
                 <Select
-                  value={watch("target_role")}
+                  value={watchedTargetRole}
                   onChange={(e) => setValue("target_role", e.target.value as FeedbackFormInput["target_role"], { shouldValidate: true })}
                   options={FEEDBACK_TARGET_ROLE_OPTIONS}
                 />
@@ -235,7 +235,7 @@ export default function EditSchoolFeedbackPage() {
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => append({ question_text: "", type: "Essay", options: [""], is_required: true })}
+                onClick={() => append({ question: "", question_type: "Essay", options: [""], is_required: true })}
                 className="flex items-center gap-1.5 shrink-0"
               >
                 <Plus size={14} />
@@ -245,7 +245,7 @@ export default function EditSchoolFeedbackPage() {
 
             <div className="space-y-6">
               {fields.map((field, qIndex) => {
-                const currentType = watchQuestions[qIndex]?.type || "Essay";
+                const currentType = watchQuestions[qIndex]?.question_type || "Essay";
                 const currentOptions = watchQuestions[qIndex]?.options || [""];
 
                 return (
@@ -279,8 +279,8 @@ export default function EditSchoolFeedbackPage() {
                         </label>
                         <Input
                           placeholder="Tuliskan butir pertanyaan..."
-                          {...register(`questions.${qIndex}.question_text`)}
-                          error={errors.questions?.[qIndex]?.question_text?.message}
+                          {...register(`questions.${qIndex}.question`)}
+                          error={errors.questions?.[qIndex]?.question?.message}
                         />
                       </div>
 
@@ -292,7 +292,7 @@ export default function EditSchoolFeedbackPage() {
                           value={currentType}
                           onChange={(e) => {
                             const val = e.target.value as "Essay" | "Options" | "Scale";
-                            setValue(`questions.${qIndex}.type`, val);
+                            setValue(`questions.${qIndex}.question_type`, val);
                           }}
                           options={QUESTION_TYPE_OPTIONS}
                         />

@@ -1,20 +1,17 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
-import { companyCertificateSchema, CompanyCertificateInput } from "@/schemas";
 import { placementService } from "@/services";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SearchInput from "@/components/ui/SearchInput";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
-import Input from "@/components/ui/Input";
-import AsyncSelect from "@/components/ui/AsyncSelect";
 import AlertModal from "@/components/ui/AlertModal";
 import { useAlertModal } from "@/hooks/useAlertModal";
-import { useModalState } from "@/hooks/useModalState";
+
 import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
 
@@ -22,14 +19,11 @@ import { Award, Plus, FileText, CheckCircle2, Building2, Trash2 } from "lucide-r
 import { Certificate, InternshipPlacement } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
-import { toast } from "@/lib/toast";
+
 
 import { CompanyCertificatesTableComponent } from "./_components/CompanyCertificatesTableComponent";
 import { useCompanyCertificatesQuery } from "@/hooks/queries/useCompanyCertificateQueries";
-import {
-  useCreateCompanyCertificateMutation,
-  useDeleteCompanyCertificateMutation,
-} from "@/hooks/mutations/useCompanyCertificateMutations";
+import { useDeleteCompanyCertificateMutation } from "@/hooks/mutations/useCompanyCertificateMutations";
 
 export default function CompanyCertificatesPage() {
   const { hasPermission } = useAuth();
@@ -51,9 +45,6 @@ export default function CompanyCertificatesPage() {
     setPage(1);
   }, [debouncedSearch, setPage]);
 
-  // Upload state
-  const [placementId, setPlacementId] = useState("");
-  const [placementLabel, setPlacementLabel] = useState("");
 
   const [selectedCert, setSelectedCert] = useState<Certificate | null>(null);
   const [placementsList, setPlacementsList] = useState<InternshipPlacement[]>([]);
@@ -67,10 +58,10 @@ export default function CompanyCertificatesPage() {
 
   // TanStack Queries & Mutations
   const { data: certsQueryResult, isLoading: isLoadingCerts } = useCompanyCertificatesQuery(queryParams, canRead);
-  const createCertificateMutation = useCreateCompanyCertificateMutation();
+
   const deleteCertificateMutation = useDeleteCompanyCertificateMutation();
 
-  const certsList: Certificate[] = certsQueryResult?.data || [];
+  const certsList: Certificate[] = useMemo(() => certsQueryResult?.data || [], [certsQueryResult?.data]);
 
   useEffect(() => {
     if (certsQueryResult?.meta) {
@@ -78,32 +69,19 @@ export default function CompanyCertificatesPage() {
     }
   }, [certsQueryResult, setPaginationMeta]);
 
-  // Fetch Placements Options (Siswa Magang Aktif)
-  const fetchPlacementOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
-    const res = await placementService.getPlacements({ status: "Active", search: query, per_page });
-    const list = res.data?.data || [];
-    return list.map((p: InternshipPlacement) => ({
-      value: String(p.id),
-      label: `${p.student?.full_name ?? "Siswa"} (NIS: ${p.student?.student_number ?? "-"}) — ${p.company?.name ?? "Perusahaan"}`,
-    }));
-  }, []);
-
-  const fetchPlacements = useCallback(async () => {
-    try {
-      const res = await placementService.getPlacements({ status: "Active", per_page: 50 });
-      setPlacementsList(res.data?.data || []);
-    } catch (err) {
-      console.error(err);
-    }
-  }, []);
-
   useEffect(() => {
+    let mounted = true;
+    const fetchPlacements = async () => {
+      try {
+        const res = await placementService.getPlacements({ status: "Active", per_page: 50 });
+        if (mounted) setPlacementsList(res.data?.data || []);
+      } catch (err) {
+        console.error(err);
+      }
+    };
     fetchPlacements();
-  }, [fetchPlacements]);
-
-  useEffect(() => {
-    fetchPlacements();
-  }, [fetchPlacements]);
+    return () => { mounted = false; };
+  }, []);
 
   // Handle Certificate Deletion
   const handleDeleteClick = (cert: Certificate | number) => {

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { academicService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
-import { Major, ClassModel, User, SchoolSupervisor, QueryParams } from "@/types";
+import { Major, ClassModel, SchoolSupervisor, QueryParams } from "@/types";
 
 export function useMajorsQuery(params?: QueryParams, enabled = true) {
   return usePaginatedQuery<Major>(

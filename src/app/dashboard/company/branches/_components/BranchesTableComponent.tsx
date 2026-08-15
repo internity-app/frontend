@@ -64,7 +64,7 @@ export function BranchesTableComponent({
                   <span>{branch.name}</span>
                 </div>
               </TableCell>
-              <TableCell className="text-text-muted max-w-xs truncate" title={branch.address}>
+              <TableCell className="text-text-muted max-w-xs truncate" title={branch.address || undefined}>
                 {branch.address || "-"}
               </TableCell>
               <TableCell className="font-mono text-xs text-text-muted">
@@ -76,7 +76,7 @@ export function BranchesTableComponent({
                 {branch.geofence_radius ? `${branch.geofence_radius} meter` : "-"}
               </TableCell>
               <TableCell className="text-text-muted text-xs">
-                {getHolidayPolicyLabel(branch.holiday_policy)}
+                {getHolidayPolicyLabel(branch.holiday_policy || "")}
               </TableCell>
               <TableCell>
                 <div className="flex items-center justify-center gap-1.5">

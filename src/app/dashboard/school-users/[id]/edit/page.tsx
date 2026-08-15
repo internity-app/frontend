@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, use } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { schoolUserFormSchema, SchoolUserFormInput } from "@/schemas";
 import SubpageHeader from "@/components/ui/SubpageHeader";
@@ -49,7 +49,7 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
   const { data: classesData, isLoading: isLoadingClasses } = useClassesQuery({ per_page: 100 });
   const { data: majorsData, isLoading: isLoadingMajors } = useMajorsQuery({ per_page: 100 });
 
-  const rolesList: Role[] = rolesData || [];
+  const rolesList: Role[] = useMemo(() => rolesData || [], [rolesData]);
   const classesList: ClassModel[] = classesData?.data || [];
   const majorsList: Major[] = majorsData?.data || [];
 
@@ -64,7 +64,7 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
     handleSubmit,
     setValue,
     reset,
-    watch,
+    control,
     formState: { errors },
   } = useForm<SchoolUserFormInput>({
     resolver: zodResolver(schoolUserFormSchema),
@@ -82,22 +82,19 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
     },
   });
 
-  const selectedRoleIds = watch("role_ids") || [];
+  const watchRoleIds = useWatch({ control, name: "role_ids" });
+  const selectedRoleIds = useMemo(() => watchRoleIds || [], [watchRoleIds]);
+  const selectedClassId = useWatch({ control, name: "selected_class_id" });
+  const selectedMajorId = useWatch({ control, name: "selected_major_id" });
 
   // Populate form state when user data & roles are available
   useEffect(() => {
     if (userData && schoolRoles.length > 0) {
       const userRolesRaw = userData.roles || [];
       const matchedRoleIds = userRolesRaw
-        .map((rItem: unknown) => {
-          if (typeof rItem === "string") {
-            const found = schoolRoles.find((r) => r.name.toLowerCase() === rItem.toLowerCase());
-            return found ? found.id : 0;
-          }
-          if (rItem && typeof rItem === "object" && "id" in rItem) {
-            return Number((rItem as { id: number }).id) || 0;
-          }
-          return 0;
+        .map((roleName: string) => {
+          const found = schoolRoles.find((r) => r.name.toLowerCase() === roleName.toLowerCase());
+          return found ? found.id : 0;
         })
         .filter((id: number) => id > 0);
 
@@ -292,7 +289,7 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
                   {showClassField && (
                     <Select
                       label="Pilih Rombel Kelas Wali *"
-                      value={watch("selected_class_id") || ""}
+                      value={selectedClassId || ""}
                       onChange={(e) => setValue("selected_class_id", e.target.value)}
                       error={errors.selected_class_id?.message}
                       options={[
@@ -305,7 +302,7 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
                   {showMajorField && (
                     <Select
                       label="Pilih Jurusan Kaprog *"
-                      value={watch("selected_major_id") || ""}
+                      value={selectedMajorId || ""}
                       onChange={(e) => setValue("selected_major_id", e.target.value)}
                       error={errors.selected_major_id?.message}
                       options={[

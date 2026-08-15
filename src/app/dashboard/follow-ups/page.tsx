@@ -38,7 +38,7 @@ export default function FollowUpsPage() {
   const router = useRouter();
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
-  const [followUpToDelete, setFollowUpToDelete] = useState<number | string | null>(null);
+
 
 
 
@@ -90,7 +90,7 @@ export default function FollowUpsPage() {
   );
 
   const handleDelete = (id: number, studentName: string) => {
-    setFollowUpToDelete(id);
+
     showAlert({
       title: "Konfirmasi Hapus Catatan Pembinaan",
       message: `Apakah Anda yakin ingin menghapus catatan pembinaan untuk "${studentName || "Siswa"}"? Tindakan ini permanen.`,
@@ -102,7 +102,7 @@ export default function FollowUpsPage() {
           if (selectedFollowUp?.id === id) setSelectedFollowUp(null);
         } finally {
           closeAlert();
-          setFollowUpToDelete(null);
+
         }
       },
     });

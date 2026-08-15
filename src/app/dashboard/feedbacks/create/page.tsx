@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React from "react";
 import { useRouter } from "next/navigation";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { feedbackFormSchema, FeedbackFormInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
@@ -24,8 +24,6 @@ export default function CreateSchoolFeedbackPage() {
 
   const createFeedbackMutation = useCreateFeedbackMutation();
 
-
-
   const canCreate = hasPermission("feedbacks:create");
 
   const {
@@ -33,7 +31,6 @@ export default function CreateSchoolFeedbackPage() {
     control,
     handleSubmit,
     setValue,
-    watch,
     formState: { errors },
   } = useForm<FeedbackFormInput>({
     resolver: zodResolver(feedbackFormSchema),
@@ -41,7 +38,7 @@ export default function CreateSchoolFeedbackPage() {
       title: "",
       target_role: "Student",
       is_active: true,
-      questions: [{ question_text: "", type: "Essay", options: [""], is_required: true }],
+      questions: [{ question: "", question_type: "Essay", options: [""], is_required: true }],
     },
   });
 
@@ -50,7 +47,8 @@ export default function CreateSchoolFeedbackPage() {
     name: "questions",
   });
 
-  const watchQuestions = watch("questions") || [];
+  const watchQuestions = useWatch({ control, name: "questions" }) || [];
+  const watchedTargetRole = useWatch({ control, name: "target_role" });
 
   const handleAddOption = (qIndex: number) => {
     const currentQuestions = [...watchQuestions];
@@ -77,7 +75,7 @@ export default function CreateSchoolFeedbackPage() {
   const onSubmit = async (data: FeedbackFormInput) => {
     for (let i = 0; i < data.questions.length; i++) {
       const q = data.questions[i];
-      if (q.type === "Options") {
+      if (q.question_type === "Options") {
         const validOpts = (q.options || []).filter((o) => o.trim() !== "");
         if (validOpts.length < 2) {
           toast.error(`Pertanyaan pilihan ganda #${i + 1} harus memiliki minimal 2 opsi pilihan.`);
@@ -91,9 +89,9 @@ export default function CreateSchoolFeedbackPage() {
       target_role: data.target_role,
       is_active: Boolean(data.is_active),
       questions: data.questions.map((q, idx) => ({
-        question: q.question_text.trim(),
-        question_type: q.type,
-        options: q.type === "Options" ? (q.options || []).filter((o) => o.trim() !== "") : null,
+        question: q.question.trim(),
+        question_type: q.question_type,
+        options: q.question_type === "Options" ? (q.options || []).filter((o) => o.trim() !== "") : null,
         is_required: Boolean(q.is_required),
         display_order: idx + 1,
       })),
@@ -140,7 +138,7 @@ export default function CreateSchoolFeedbackPage() {
                   Target Feedback Responden <span className="text-danger">*</span>
                 </label>
                 <Select
-                  value={watch("target_role")}
+                  value={watchedTargetRole}
                   onChange={(e) => setValue("target_role", e.target.value as FeedbackFormInput["target_role"], { shouldValidate: true })}
                   options={FEEDBACK_TARGET_ROLE_OPTIONS}
                 />
@@ -178,7 +176,7 @@ export default function CreateSchoolFeedbackPage() {
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => append({ question_text: "", type: "Essay", options: [""], is_required: true })}
+                onClick={() => append({ question: "", question_type: "Essay", options: [""], is_required: true })}
                 className="flex items-center gap-1.5 shrink-0"
               >
                 <Plus size={14} />
@@ -188,7 +186,7 @@ export default function CreateSchoolFeedbackPage() {
 
             <div className="space-y-6">
               {fields.map((field, qIndex) => {
-                const currentType = watchQuestions[qIndex]?.type || "Essay";
+                const currentType = watchQuestions[qIndex]?.question_type || "Essay";
                 const currentOptions = watchQuestions[qIndex]?.options || [""];
 
                 return (
@@ -222,8 +220,8 @@ export default function CreateSchoolFeedbackPage() {
                         </label>
                         <Input
                           placeholder="Tuliskan butir pertanyaan..."
-                          {...register(`questions.${qIndex}.question_text`)}
-                          error={errors.questions?.[qIndex]?.question_text?.message}
+                          {...register(`questions.${qIndex}.question`)}
+                          error={errors.questions?.[qIndex]?.question?.message}
                         />
                       </div>
 
@@ -235,7 +233,7 @@ export default function CreateSchoolFeedbackPage() {
                           value={currentType}
                           onChange={(e) => {
                             const val = e.target.value as "Essay" | "Options" | "Scale";
-                            setValue(`questions.${qIndex}.type`, val);
+                            setValue(`questions.${qIndex}.question_type`, val);
                           }}
                           options={QUESTION_TYPE_OPTIONS}
                         />

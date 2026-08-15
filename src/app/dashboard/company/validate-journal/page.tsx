@@ -18,6 +18,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import Modal from "@/components/ui/Modal";
 import { useValidateJournalQuery } from "@/hooks/queries/useValidateJournalQueries";
 import { useValidateDailyReportMutation } from "@/hooks/mutations/useValidateJournalMutations";
+import { JournalValidationFormData } from "@/schemas";
 
 export default function ValidateJournalPage() {
   const { hasPermission } = useAuth();
@@ -32,8 +33,6 @@ export default function ValidateJournalPage() {
 
   // States using custom useModalState hook
   const { isOpen: isDetailModalOpen, setIsOpen: setIsDetailModalOpen, selectedData: selectedJournal, setSelectedData: setSelectedJournal } = useModalState<DailyReport>();
-  const [feedback, setFeedback] = useState<string>("");
-  const [reportStatus, setReportStatus] = useState<string>("Approved");
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState<boolean>(false);
 
   // Set Header Title
@@ -71,8 +70,6 @@ export default function ValidateJournalPage() {
 
   const handleOpenVerify = (journal: DailyReport) => {
     setSelectedJournal(journal);
-    setReportStatus(journal.report_status || "Approved");
-    setFeedback(journal.feedback ?? "");
     setIsVerifyModalOpen(true);
   };
 
@@ -81,15 +78,12 @@ export default function ValidateJournalPage() {
     setIsDetailModalOpen(true);
   };
 
-  const handleVerifySubmit = async (data: { report_status: string; feedback?: string }) => {
+  const handleVerifySubmit = async (data: JournalValidationFormData) => {
     if (!selectedJournal) return;
     try {
       await validateDailyReportMutation.mutateAsync({
         id: selectedJournal.id,
-        data: {
-          report_status: data.report_status,
-          feedback: data.feedback?.trim() || undefined,
-        },
+        data,
       });
 
       setIsVerifyModalOpen(false);
@@ -196,7 +190,7 @@ export default function ValidateJournalPage() {
                 <div>
                   <span className="text-text-muted font-semibold uppercase block">Siswa</span>
                   <span className="font-bold text-navy block">
-                    {selectedJournal.internship_placement?.student?.full_name ?? "Siswa"}
+                    {selectedJournal.student_name ?? "Siswa"}
                   </span>
                 </div>
                 <div>
@@ -231,8 +225,6 @@ export default function ValidateJournalPage() {
             onClose={() => setIsVerifyModalOpen(false)}
             onSubmit={handleVerifySubmit}
             selectedJournal={selectedJournal}
-            reportStatus={reportStatus}
-            feedback={feedback}
             isPending={validateDailyReportMutation.isPending}
           />
         )}

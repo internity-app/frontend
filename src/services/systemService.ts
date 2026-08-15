@@ -1,9 +1,9 @@
 import { api } from "@/lib/api";
-import { Announcement, Feedback, FollowUp, AuditLog, PaginatedMeta, ImportBatchItem } from "@/types";
+import { Announcement, Feedback, FollowUp, AuditLog, LoginHistory, PaginatedMeta, ImportBatchItem, QueryParams, FeedbackPayload } from "@/types";
 
 export const systemService = {
   // Announcements (school-side)
-  getAnnouncements: async (params?: Record<string, unknown>) => {
+  getAnnouncements: async (params?: QueryParams) => {
     return await api.get<{ data: Announcement[]; meta?: PaginatedMeta }>("/v1/school/announcements", { params });
   },
 
@@ -28,15 +28,15 @@ export const systemService = {
   },
 
   // Feedbacks
-  getFeedbacks: async (params?: Record<string, unknown>) => {
+  getFeedbacks: async (params?: QueryParams) => {
     return await api.get<{ data: Feedback[]; meta?: PaginatedMeta }>("/v1/school/feedbacks", { params });
   },
 
-  createFeedback: async (data: Record<string, unknown>) => {
+  createFeedback: async (data: FeedbackPayload) => {
     return await api.post("/v1/school/feedbacks", data);
   },
 
-  updateFeedback: async (id: number | string, data: Record<string, unknown>) => {
+  updateFeedback: async (id: number | string, data: FeedbackPayload) => {
     return await api.put(`/v1/school/feedbacks/${id}`, data);
   },
 
@@ -45,7 +45,7 @@ export const systemService = {
   },
 
   // Follow Ups
-  getFollowUps: async (params?: Record<string, unknown>) => {
+  getFollowUps: async (params?: QueryParams) => {
     return await api.get<{ data: FollowUp[]; meta?: PaginatedMeta }>("/v1/school/follow-ups", { params });
   },
 
@@ -62,13 +62,13 @@ export const systemService = {
   },
 
   // Audit Logs
-  getAuditLogs: async (params?: Record<string, unknown>) => {
+  getAuditLogs: async (params?: QueryParams) => {
     return await api.get<{ data: AuditLog[]; meta?: PaginatedMeta }>("/v1/system/audit-logs", { params });
   },
 
   // Login Histories
-  getLoginHistories: async (params?: Record<string, unknown>) => {
-    return await api.get("/v1/system/login-histories", { params });
+  getLoginHistories: async (params?: QueryParams) => {
+    return await api.get<{ data: LoginHistory[]; meta?: PaginatedMeta }>("/v1/system/login-histories", { params });
   },
 
   // Export Status Polling
@@ -82,7 +82,7 @@ export const systemService = {
   },
 
   // Calendar Info
-  getCalendarInfo: async (params?: Record<string, unknown>) => {
+  getCalendarInfo: async (params?: QueryParams) => {
     return await api.get("/v1/system/calendar-info", { params });
   },
 

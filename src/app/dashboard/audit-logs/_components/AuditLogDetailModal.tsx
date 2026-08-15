@@ -33,7 +33,7 @@ export default function AuditLogDetailModal({
     return <Badge variant="neutral">{action || "-"}</Badge>;
   };
 
-  const executorName = selectedLog.user?.full_name || (selectedLog.user_id ? `User #${selectedLog.user_id}` : "-");
+  const executorName = selectedLog.user?.full_name ?? "-";
 
   return (
     <Modal

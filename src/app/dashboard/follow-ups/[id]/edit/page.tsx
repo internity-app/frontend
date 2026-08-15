@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { followUpSchema, FollowUpInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
@@ -38,7 +38,7 @@ export default function EditFollowUpPage() {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<FollowUpInput>({
     resolver: zodResolver(followUpSchema),
@@ -50,8 +50,9 @@ export default function EditFollowUpPage() {
     },
   });
 
-  const category = watch("category");
-  const status = watch("status");
+  const watchedValues = useWatch({ control });
+  const category = watchedValues.category;
+  const status = watchedValues.status;
 
   useEffect(() => {
     if (followUpDetail) {
@@ -64,7 +65,7 @@ export default function EditFollowUpPage() {
       const studentName = data.student_name || data.internship_placement?.student?.full_name || data.student?.full_name || "";
       const className = data.class_name || "";
       const companyName = data.company_name || data.internship_placement?.company?.name || "";
-      setStudentInfo([studentName, className, companyName].filter(Boolean).join(" — "));
+      (async () => setStudentInfo([studentName, className, companyName].filter(Boolean).join(" — ")))();
     }
   }, [followUpDetail, setValue]);
 

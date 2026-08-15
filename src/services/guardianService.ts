@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { Guardian, CreateGuardianPayload, UpdateGuardianPayload, Student, PaginatedMeta, QueryParams } from "@/types";
+import { Guardian, GuardianPayload, Student, PaginatedMeta, QueryParams } from "@/types";
 
 export const guardianService = {
   getGuardians: async (params?: QueryParams) => {
@@ -14,11 +14,11 @@ export const guardianService = {
     return await api.get<{ data: Student[] }>(`/v1/school/guardians/${id}/students`);
   },
 
-  createGuardian: async (data: CreateGuardianPayload) => {
+  createGuardian: async (data: GuardianPayload) => {
     return await api.post<{ data: Guardian }>("/v1/school/guardians", data);
   },
 
-  updateGuardian: async (id: number | string, data: UpdateGuardianPayload) => {
+  updateGuardian: async (id: number | string, data: GuardianPayload) => {
     return await api.put<{ data: Guardian }>(`/v1/school/guardians/${id}`, data);
   },
 

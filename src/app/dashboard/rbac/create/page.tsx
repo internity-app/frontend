@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -33,48 +33,38 @@ function groupPermissions(flatPermissions: PermissionItem[]): PermissionGroup[] 
 
   flatPermissions.forEach((permItem) => {
     if (!permItem) return;
-    const resource = (permItem.resource || {}) as Record<string, unknown>;
-    const moduleObj = (resource.module || { code: "other", name: "Lainnya" }) as Record<string, unknown>;
 
-    const groupKey = (moduleObj.code as string) || (permItem.module as string) || (permItem.group as string) || "other";
-    const groupLabel =
-      (moduleObj.name as string) ||
-      (permItem.module_name as string) ||
-      (permItem.group_label as string) ||
-      (permItem.code ? String(permItem.code).split(":")[0] : "Lainnya");
+    const moduleCode = permItem.resource?.module?.code ?? "other";
+    const moduleName = permItem.resource?.module?.name ?? "Lainnya";
+
+    const groupKey = moduleCode;
+    const groupLabel = moduleName.toUpperCase();
 
     if (!groupsMap[groupKey]) {
       groupsMap[groupKey] = {
         group: groupKey,
-        label: String(groupLabel).toUpperCase(),
+        label: groupLabel,
         modules: [],
       };
     }
 
-    const moduleKey =
-      (resource.code as string) ||
-      (permItem.resource_code as string) ||
-      (permItem.code ? String(permItem.code).split(":")[0] : "other_resource");
-    const moduleLabel =
-      (resource.name as string) ||
-      (permItem.resource_name as string) ||
-      (permItem.name as string) ||
-      (permItem.code ? String(permItem.code).split(":")[0] : "Resource Lainnya");
+    const resourceCode = permItem.resource?.code ?? "other_resource";
+    const resourceName = permItem.resource?.name ?? "Resource Lainnya";
 
-    let existingModule = groupsMap[groupKey].modules.find((m) => m.resource === moduleKey);
+    let existingModule = groupsMap[groupKey].modules.find((m) => m.resource === resourceCode);
     if (!existingModule) {
       existingModule = {
-        resource: moduleKey,
-        label: String(moduleLabel),
+        resource: resourceCode,
+        label: resourceName,
         actions: [],
       };
       groupsMap[groupKey].modules.push(existingModule);
     }
 
-    const rawAction = permItem.action ? String(permItem.action) : permItem.code ? String(permItem.code).split(":")[1] : "read";
+    const rawAction = permItem.action ?? "read";
     existingModule.actions.push({
-      id: Number(permItem.id),
-      code: String(permItem.code ?? ""),
+      id: permItem.id,
+      code: permItem.code,
       action: rawAction,
     });
   });
@@ -167,7 +157,6 @@ export default function CreateRolePage() {
         role_type: data.role_type || "school",
         description: data.description?.trim() || "",
         permission_ids: checkedPermissions,
-        permissions: checkedPermissions,
       });
 
       router.push("/dashboard/rbac");

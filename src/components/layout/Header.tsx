@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { Menu, User, ChevronDown, Settings, LogOut, Megaphone, MessageSquare, ArrowRight, Search } from "lucide-react";
+import { Menu, User, ChevronDown, Settings, LogOut, Megaphone, MessageSquare, ArrowRight } from "lucide-react";
 import { api } from "@/lib/api";
 import { MENU_CONFIG } from "@/constants/menuConfig";
 import React from "react";

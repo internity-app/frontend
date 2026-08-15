@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyStaffSchema, CompanyStaffInput } from "@/schemas";
 
@@ -14,7 +14,7 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { companyService } from "@/services";
 import { toast } from "@/lib/toast";
-import { Company, CompanyBranch } from "@/types";
+import { Company, CompanyBranch, CompanySupervisorPayload } from "@/types";
 import { Users, Save, X, Building2, UserPlus, UserCheck } from "lucide-react";
 import { useCreateCompanyStaffMutation } from "@/hooks/mutations/useCompanyMutations";
 
@@ -42,7 +42,7 @@ export default function CreateCompanyStaffPage() {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<CompanyStaffInput>({
     resolver: zodResolver(companyStaffSchema),
@@ -57,11 +57,12 @@ export default function CreateCompanyStaffPage() {
     },
   });
 
-  const selectedBranchIds = watch("company_branch_ids");
+  const watchedValues = useWatch({ control });
+  const selectedBranchIds = watchedValues.company_branch_ids;
 
   useEffect(() => {
     if (!selectedCompanyId) {
-      setBranches([]);
+      (async () => setBranches([]))();
       return;
     }
     let isMounted = true;
@@ -104,7 +105,7 @@ export default function CreateCompanyStaffPage() {
     }
 
     try {
-      const staffPayload: Record<string, unknown> = {
+      const staffPayload: CompanySupervisorPayload = {
         full_name: data.full_name,
         username: data.username,
         email: data.email,

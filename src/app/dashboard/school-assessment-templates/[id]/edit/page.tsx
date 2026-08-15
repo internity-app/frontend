@@ -2,7 +2,7 @@
 
 import React, { useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { schoolAssessmentTemplateSchema, SchoolAssessmentTemplateInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
@@ -14,7 +14,7 @@ import Button from "@/components/ui/Button";
 import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { Major, AssessmentTemplate } from "@/types";
+import { Major, SchoolAssessmentTemplate } from "@/types";
 import { Plus, Trash2, BookOpen, Loader2 } from "lucide-react";
 import { useSchoolTemplateDetailQuery } from "@/hooks/queries/useSchoolAssessmentTemplateQueries";
 import { useUpdateSchoolTemplateMutation } from "@/hooks/mutations/useSchoolAssessmentTemplateMutations";
@@ -41,7 +41,6 @@ export default function EditSchoolAssessmentTemplatePage() {
     control,
     handleSubmit,
     setValue,
-    watch,
     formState: { errors },
   } = useForm<SchoolAssessmentTemplateInput>({
     resolver: zodResolver(schoolAssessmentTemplateSchema),
@@ -57,12 +56,13 @@ export default function EditSchoolAssessmentTemplatePage() {
     name: "items",
   });
 
-  const watchItems = watch("items") || [];
+  const watchItems = useWatch({ control, name: "items" }) || [];
+  const watchedMajorId = useWatch({ control, name: "major_id" });
   const totalWeight = watchItems.reduce((acc, curr) => acc + (Number(curr.weight) || 0), 0);
 
   useEffect(() => {
     if (templateDetail) {
-      const template = templateDetail as AssessmentTemplate;
+      const template = templateDetail as SchoolAssessmentTemplate;
       setValue("name", template.name || "");
       setValue("major_id", template.major?.id ? String(template.major.id) : "");
       
@@ -142,7 +142,7 @@ export default function EditSchoolAssessmentTemplatePage() {
                   Khusus Untuk Jurusan <span className="text-danger">*</span>
                 </label>
                 <Select
-                  value={watch("major_id")}
+                  value={watchedMajorId || ""}
                   onChange={(e) => setValue("major_id", e.target.value, { shouldValidate: true })}
                   disabled={isMajorsLoading}
                   options={[

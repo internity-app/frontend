@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
@@ -25,7 +26,9 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("sidebar_collapsed");
       if (saved === "true") {
-        setIsCollapsed(true);
+        (async () => {
+          setIsCollapsed(true);
+        })();
       }
     }
   }, []);
@@ -83,7 +86,10 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     // Automatically expand the menu group that contains the current active pathname
     const activeGroup = visibleMenuItems.find(item => item.subItems?.some((sub: SubMenuItem) => pathname === sub.href));
     if (activeGroup) {
-      setOpenMenus({ [activeGroup.name]: true });
+      const init = async () => {
+        setOpenMenus({ [activeGroup.name]: true });
+      };
+      init();
     }
   }, [pathname, visibleMenuItems]);
 
@@ -130,9 +136,11 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         <div className={`flex flex-col items-center justify-center border-b border-white/10 px-4 relative transition-all duration-300 shrink-0 ${
           isCollapsed ? "py-4 md:py-6" : "py-2"
         }`}>
-          <img 
+          <Image 
             src="/InternityLogoWhiteBG.svg" 
             alt="Logo Internity" 
+            width={96}
+            height={96}
             className={`w-auto transition-all duration-300 ${
               isCollapsed ? "h-12 md:h-8 group-hover/sidebar:md:h-20" : "h-24"
             }`} 

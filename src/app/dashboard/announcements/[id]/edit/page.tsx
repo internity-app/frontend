@@ -3,7 +3,7 @@
 import React, { useEffect, useState, use } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { announcementSchema, AnnouncementInput } from "@/schemas";
 import SubpageHeader from "@/components/ui/SubpageHeader";
@@ -46,7 +46,7 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
     handleSubmit,
     setValue,
     reset,
-    watch,
+    control,
     formState: { errors },
   } = useForm<AnnouncementInput>({
     resolver: zodResolver(announcementSchema),
@@ -59,8 +59,8 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
     },
   });
 
-  const contentType = watch("type");
-  const watchTargetType = watch("target_type");
+  const contentType = useWatch({ control, name: "type" });
+  const watchTargetType = useWatch({ control, name: "target_type" });
 
   const formatDateTimeLocal = (isoString?: string) => {
     if (!isoString) return "";
@@ -77,7 +77,7 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
 
       if (targetAnnouncement.majors && targetAnnouncement.majors.length > 0) {
         const ids = targetAnnouncement.majors.map((m) => m.id);
-        setSelectedMajorIds(ids);
+        (async () => setSelectedMajorIds(ids))();
       }
 
       reset({
@@ -91,9 +91,9 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
       if (targetAnnouncement.attachment) {
         const att = targetAnnouncement.attachment;
         if (typeof att === "string") {
-          setExistingAttachmentPath(att);
+          (async () => setExistingAttachmentPath(att))();
         } else if (typeof att === "object" && att.file_path) {
-          setExistingAttachmentPath(att.file_path);
+          (async () => setExistingAttachmentPath(att.file_path || null))();
         }
       }
     }

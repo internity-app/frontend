@@ -116,8 +116,8 @@ export default function PlacementsPage() {
         if (!targetRole?.id) return [];
 
         const [usersRes, supervisorsRes] = await Promise.all([
-          userService.getUsers({ role_id: targetRole.id, search: query, per_page: 20 }),
-          academicService.getSupervisors({ per_page: 20 }),
+          userService.getUsers({ role_id: targetRole.id, search: query, per_page }),
+          academicService.getSupervisors({ per_page: 100 }),
         ]);
 
         const usersList: User[] = usersRes.data?.data || [];

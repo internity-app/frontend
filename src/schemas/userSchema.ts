@@ -26,7 +26,6 @@ export const userAccountSchema = z.object({
   is_active: z.boolean().optional(),
   // Role specific profiles
   student_number: z.string().optional(),
-  gender: z.enum(["L", "P"]).optional().or(z.literal("")),
   major_id: z.string().optional(),
   class_id: z.string().optional(),
   nip: z.string().optional(),
@@ -84,7 +83,6 @@ export const studentProfileSchema = z.object({
   email: z.string().email("Format email tidak valid"),
   full_name: z.string().min(1, "Nama lengkap siswa wajib diisi"),
   student_number: z.string().min(1, "NIS / Nomor Induk Siswa wajib diisi"),
-  gender: z.enum(["L", "P"], { required_error: "Pilih jenis kelamin" }),
   phone_number: z.string().optional(),
   password: z.string().optional().refine((val) => !val || val.length === 0 || val.length >= 6, {
     message: "Password minimal 6 karakter",

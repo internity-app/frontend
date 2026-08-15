@@ -95,7 +95,8 @@ api.interceptors.response.use(
     if (data && data.data !== undefined) {
       if (Array.isArray(data.data)) {
         // Pattern 1: { data: [], current_page: 1 } OR { status: "success", data: [], meta: {} }
-        const { data: arrayData, status, message, ...rest } = data;
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { data: arrayData, status: _status, message: _message, ...rest } = data;
         response.data = {
           data: arrayData,
           ...rest,
@@ -108,7 +109,8 @@ api.interceptors.response.use(
         // Pattern 2: { status: "success", data: { data: [], meta: {} } }
         const nestedData = data.data as Record<string, unknown>;
         const { data: arrayData, ...nestedRest } = nestedData;
-        const { data: _rootData, status, message, ...rootRest } = data;
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { data: _rootData, status: _status2, message: _message2, ...rootRest } = data;
         response.data = {
           data: arrayData,
           ...rootRest,

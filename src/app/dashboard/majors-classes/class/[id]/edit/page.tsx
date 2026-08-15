@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, use } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { classFormSchema, ClassFormInput } from "@/schemas";
 
@@ -16,7 +16,7 @@ import Modal from "@/components/ui/Modal";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { academicService, userService } from "@/services";
 import { toast } from "@/lib/toast";
-import { Major, Role, User, ClassModel, SchoolSupervisor, AssignRolePayload } from "@/types";
+import { Major, Role, User, SchoolSupervisor, AssignRolePayload } from "@/types";
 import { GraduationCap, Save, X, RefreshCw, PlusCircle, CheckCircle2 } from "lucide-react";
 import { useClassDetailQuery, useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
 import { useUpdateClassMutation } from "@/hooks/mutations/useMajorClassMutations";
@@ -31,7 +31,9 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
   const { hasPermission } = useAuth();
   const router = useRouter();
 
-  const [homeroomTeacherLabel, setHomeroomTeacherLabel] = useState("");
+  const [homeroomTeacherLabelState, setHomeroomTeacherLabel] = useState("");
+  const { data: targetClass, isLoading: isClassLoading } = useClassDetailQuery(classId);
+  const homeroomTeacherLabel = homeroomTeacherLabelState || targetClass?.homeroom_teacher?.full_name || "";
 
   // Quick Assign Role Modal state
   const [isAssignRoleModalOpen, setIsAssignRoleModalOpen] = useState(false);
@@ -39,8 +41,6 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
   const [rolesList, setRolesList] = useState<Role[]>([]);
 
   const canUpdate = hasPermission("classes:update");
-
-  const { data: targetClass, isLoading: isClassLoading } = useClassDetailQuery(classId);
   const { data: majorsQueryResult } = useMajorsQuery({ per_page: 50 });
   const updateClassMutation = useUpdateClassMutation();
   const assignRoleMutation = useAssignRoleMutation();
@@ -51,7 +51,7 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<ClassFormInput>({
     resolver: zodResolver(classFormSchema),
@@ -62,6 +62,8 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
       homeroom_teacher_id: "",
     },
   });
+
+  const homeroomTeacherId = useWatch({ control, name: "homeroom_teacher_id" });
 
 
   const [supervisors, setSupervisors] = useState<SchoolSupervisor[]>([]);
@@ -85,7 +87,11 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
   }, []);
 
   useEffect(() => {
-    fetchSupervisors();
+    const init = async () => {
+      await fetchSupervisors();
+    };
+    init();
+
     userService
       .getRoles()
       .then((res: { data?: { data?: Role[] } }) => {
@@ -105,7 +111,6 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
       const teacherObj = targetClass.homeroom_teacher;
       const teacherVal = teacherObj?.id ? String(teacherObj.id) : targetClass.homeroom_teacher_id ? String(targetClass.homeroom_teacher_id) : "";
       setValue("homeroom_teacher_id", teacherVal);
-      setHomeroomTeacherLabel(teacherObj?.full_name || "");
     }
   }, [targetClass, setValue]);
 
@@ -303,7 +308,7 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
 
               <AsyncSelect
                 placeholder="Ketik nama Wali Kelas..."
-                value={watch("homeroom_teacher_id") || ""}
+                value={homeroomTeacherId || ""}
                 initialLabel={homeroomTeacherLabel}
                 onChange={(val, opt) => {
                   setValue("homeroom_teacher_id", val);

@@ -12,3 +12,6 @@ export * from "./announcementSchema";
 export * from "./followUpSchema";
 export * from "./assessmentValidationSchema";
 export * from "./certificateSchema";
+export * from "./chatSchema";
+export * from "./attendanceSchema";
+export * from "./journalSchema";

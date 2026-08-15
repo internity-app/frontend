@@ -3,7 +3,7 @@
 import { useEffect, use } from "react";
 import { useRouter } from "next/navigation";
 import { Calendar, Save, RefreshCw } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { academicYearSchema, AcademicYearInput } from "@/schemas";
 
@@ -32,7 +32,7 @@ export default function EditAcademicYearPage({ params }: { params: Promise<{ id:
     handleSubmit,
     setValue,
     reset,
-    watch,
+    control,
     formState: { errors },
   } = useForm<AcademicYearInput>({
     resolver: zodResolver(academicYearSchema),
@@ -41,6 +41,8 @@ export default function EditAcademicYearPage({ params }: { params: Promise<{ id:
       is_active: false,
     },
   });
+
+  const watchedIsActive = useWatch({ control, name: "is_active" });
 
   useEffect(() => {
     if (academicYear) {
@@ -98,7 +100,7 @@ export default function EditAcademicYearPage({ params }: { params: Promise<{ id:
               <Checkbox
                 id="is_active"
                 label="Setel sebagai Tahun Ajaran Aktif"
-                checked={watch("is_active")}
+                checked={watchedIsActive}
                 onChange={(e) => setValue("is_active", e.target.checked)}
               />
             </div>

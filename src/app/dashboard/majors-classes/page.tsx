@@ -85,21 +85,27 @@ export default function MajorClassPage() {
     return p;
   }, [majorsPage, majorsPerPage, majorsDebouncedSearch]);
 
+  const { data: majorsQueryResult, isLoading: isMajorsLoading } = useMajorsQuery(majorsQueryParams, canRead);
+  const filteredMajors = useMemo(() => majorsQueryResult?.data || [], [majorsQueryResult?.data]);
+
+  // Compute active major ID safely without causing cascading renders
+  const activeMajorId = useMemo(() => {
+    if (!filteredMajors.length) return null;
+    if (selectedMajorId && filteredMajors.some((m) => m.id === selectedMajorId)) {
+      return selectedMajorId;
+    }
+    return filteredMajors[0].id;
+  }, [filteredMajors, selectedMajorId]);
+
   const classesQueryParams = useMemo(() => {
     const p: QueryParams = { page: classesPage, per_page: classesPerPage };
     if (classesDebouncedSearch.trim()) p.search = classesDebouncedSearch.trim();
-    if (selectedMajorId) p.major_id = selectedMajorId;
+    if (activeMajorId) p.major_id = activeMajorId;
     return p;
-  }, [classesPage, classesPerPage, classesDebouncedSearch, selectedMajorId]);
+  }, [classesPage, classesPerPage, classesDebouncedSearch, activeMajorId]);
 
-  const { data: majorsQueryResult, isLoading: isMajorsLoading } = useMajorsQuery(majorsQueryParams, canRead);
   const { data: classesQueryResult, isLoading: isClassesLoading } = useClassesQuery(classesQueryParams);
-
-  const deleteMajorMutation = useDeleteMajorMutation();
-  const deleteClassMutation = useDeleteClassMutation();
-
-  const filteredMajors = majorsQueryResult?.data || [];
-  const filteredClasses = classesQueryResult?.data || [];
+  const filteredClasses = useMemo(() => classesQueryResult?.data || [], [classesQueryResult?.data]);
 
   useEffect(() => {
     if (majorsQueryResult?.meta) {
@@ -113,17 +119,8 @@ export default function MajorClassPage() {
     }
   }, [classesQueryResult, setClassesPaginationMeta]);
 
-  // Auto-select ID jurusan pertama jika belum ada yang terpilih
-  useEffect(() => {
-    if (filteredMajors && filteredMajors.length > 0) {
-      const exists = filteredMajors.some((m: Major) => m.id === selectedMajorId);
-      if (!exists || selectedMajorId === null) {
-        setSelectedMajorId(filteredMajors[0].id);
-      }
-    } else {
-      setSelectedMajorId(null);
-    }
-  }, [filteredMajors, selectedMajorId]);
+  const deleteMajorMutation = useDeleteMajorMutation();
+  const deleteClassMutation = useDeleteClassMutation();
 
   const handleOpenMajorCreate = () => {
     router.push("/dashboard/majors-classes/create");
@@ -238,7 +235,6 @@ export default function MajorClassPage() {
             <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
               <MajorsTable
                 majors={filteredMajors}
-                allClassesList={filteredClasses}
                 isLoading={isMajorsLoading}
                 canUpdate={canUpdate}
                 canDelete={canDelete}

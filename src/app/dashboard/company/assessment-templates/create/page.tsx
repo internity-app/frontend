@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyAssessmentTemplateSchema, CompanyAssessmentTemplateInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
@@ -34,7 +34,6 @@ export default function CreateCompanyAssessmentTemplatePage() {
     control,
     handleSubmit,
     setValue,
-    watch,
     formState: { errors },
   } = useForm<CompanyAssessmentTemplateInput>({
     resolver: zodResolver(companyAssessmentTemplateSchema),
@@ -54,8 +53,8 @@ export default function CreateCompanyAssessmentTemplatePage() {
     name: "items",
   });
 
-  const watchItems = watch("items") || [];
-  const selectedCompanyId = watch("company_id");
+  const watchItems = useWatch({ control, name: "items" }) || [];
+  const selectedCompanyId = useWatch({ control, name: "company_id" });
   const totalWeight = watchItems.reduce((acc: number, curr: { weight: number }) => acc + (Number(curr.weight) || 0), 0);
 
 

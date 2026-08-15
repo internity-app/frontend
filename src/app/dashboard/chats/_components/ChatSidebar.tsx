@@ -5,6 +5,7 @@ import { MessageSquare, Plus, Search, Users, User as UserIcon } from "lucide-rea
 import { ChatRoom, User } from "@/types";
 import { getRecipientInfo, formatMessageTime, renderRoleBadge } from "./chatUtils";
 import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
 
 interface ChatSidebarProps {
   rooms: ChatRoom[];
@@ -49,16 +50,14 @@ export default function ChatSidebar({
       </div>
 
       <div className="p-3">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-          <input
-            type="text"
-            placeholder="Cari pesan..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2.5 bg-white border border-border rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition shadow-sm"
-          />
-        </div>
+        <Input
+          type="text"
+          placeholder="Cari pesan..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          icon={<Search size={16} className="text-text-muted" />}
+          className="rounded-full bg-white shadow-sm"
+        />
       </div>
 
       <div className="flex-1 overflow-y-auto custom-sidebar-scroll px-3 pb-4 space-y-1.5">
@@ -85,7 +84,7 @@ export default function ChatSidebar({
                   isActive ? "bg-white shadow-md border border-primary/20 ring-1 ring-primary/10" : "hover:bg-white/60 border border-transparent hover:shadow-sm"
                 }`}
               >
-                <div className={`w-11 h-11 rounded-full shrink-0 flex items-center justify-center text-white font-bold text-lg shadow-sm ${isGroup ? "bg-linear-to-br from-amber-400 to-orange-500" : "bg-linear-to-br from-primary to-teal-600"}`}>
+                <div className={`w-11 h-11 rounded-full shrink-0 flex items-center justify-center text-white font-bold text-lg shadow-sm ${isGroup ? "bg-linear-to-br from-amber to-amber/80" : "bg-linear-to-br from-primary to-teal"}`}>
                   {isGroup ? <Users size={18} /> : <UserIcon size={18} />}
                 </div>
                 

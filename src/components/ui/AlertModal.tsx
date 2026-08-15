@@ -62,8 +62,11 @@ export default function AlertModal({
       const timer = setTimeout(() => setAnimate(true), 10);
       return () => clearTimeout(timer);
     } else {
-      document.body.style.overflow = "unset";
-      setAnimate(false);
+      const init = async () => {
+        document.body.style.overflow = "unset";
+        setAnimate(false);
+      };
+      init();
     }
   }, [isOpen]);
 

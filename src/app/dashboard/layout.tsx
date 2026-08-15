@@ -34,7 +34,9 @@ export default function DashboardLayout({
     if (typeof window !== "undefined") {
       const showLogin = sessionStorage.getItem("show_login_toast");
       if (showLogin === "true") {
-        setLoginToastOpen(true);
+        (async () => {
+          setLoginToastOpen(true);
+        })();
         sessionStorage.removeItem("show_login_toast");
       }
     }

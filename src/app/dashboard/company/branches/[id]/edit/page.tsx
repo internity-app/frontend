@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, use } from "react";
+import React, { useEffect, use } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -38,7 +38,6 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
             user?.company_supervisor?.company_id
         ) || undefined;
 
-  const [holidayPolicy, setHolidayPolicy] = useState("AllHolidays");
   const canUpdate = hasPermission("company-branches:update");
 
   const { data: branchDetail, isLoading } = useCompanyBranchDetailQuery(branchId, !authLoading);
@@ -56,8 +55,8 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
       address: "",
       latitude: 0,
       longitude: 0,
-      radius_meters: 50,
-      is_active: true,
+      geofence_radius: 50,
+      holiday_policy: "AllHolidays",
     },
   });
 
@@ -69,12 +68,12 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
       setValue("latitude", branchDetail.latitude ? Number(branchDetail.latitude) : 0);
       setValue("longitude", branchDetail.longitude ? Number(branchDetail.longitude) : 0);
       setValue(
-        "radius_meters",
+        "geofence_radius",
         branchDetail.geofence_radius !== null && branchDetail.geofence_radius !== undefined
           ? Number(branchDetail.geofence_radius)
           : 50
       );
-      setHolidayPolicy(branchDetail.holiday_policy ?? "AllHolidays");
+      setValue("holiday_policy", branchDetail.holiday_policy ?? "AllHolidays");
     }
   }, [branchDetail, setValue]);
 
@@ -85,11 +84,11 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
       const payload: Record<string, unknown> = {
         company_id: companyId,
         name: data.name.trim(),
-        address: data.address.trim(),
-        latitude: Number(data.latitude),
-        longitude: Number(data.longitude),
-        geofence_radius: Number(data.radius_meters),
-        holiday_policy: holidayPolicy,
+        address: data.address?.trim(),
+        latitude: data.latitude ? Number(data.latitude) : undefined,
+        longitude: data.longitude ? Number(data.longitude) : undefined,
+        geofence_radius: data.geofence_radius ? Number(data.geofence_radius) : undefined,
+        holiday_policy: data.holiday_policy,
       };
 
       await updateBranchMutation.mutateAsync({
@@ -200,21 +199,21 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
               />
 
               <Input
-                label="Radius Geofence (Meter) *"
-                id="radius"
+                label="Radius Geofence (Meter)"
+                id="geofence_radius"
                 type="number"
-                min="10"
-                {...register("radius_meters")}
-                error={errors.radius_meters?.message}
+                min="1"
+                {...register("geofence_radius")}
+                error={errors.geofence_radius?.message}
                 placeholder="e.g. 50"
               />
 
               <div className="space-y-1.5 w-full">
                 <Select
-                  id="holidayPolicy"
+                  id="holiday_policy"
                   label="Kebijakan Hari Libur Cabang *"
-                  value={holidayPolicy}
-                  onChange={(e) => setHolidayPolicy(e.target.value)}
+                  {...register("holiday_policy")}
+                  error={errors.holiday_policy?.message}
                   options={HOLIDAY_POLICY_OPTIONS}
                 />
               </div>

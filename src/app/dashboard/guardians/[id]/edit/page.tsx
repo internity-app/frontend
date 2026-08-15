@@ -2,7 +2,7 @@
 
 import React, { useEffect, use } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { guardianProfileSchema, GuardianProfileInput } from "@/schemas";
 import { Users, Save, RefreshCw } from "lucide-react";
@@ -40,7 +40,7 @@ export default function EditGuardianPage({ params }: { params: Promise<{ id: str
     handleSubmit,
     setValue,
     reset,
-    watch,
+    control,
     formState: { errors },
   } = useForm<GuardianProfileInput>({
     resolver: zodResolver(guardianProfileSchema),
@@ -54,6 +54,8 @@ export default function EditGuardianPage({ params }: { params: Promise<{ id: str
       address: "",
     },
   });
+
+  const watchedRelationship = useWatch({ control, name: "relationship" });
 
   useEffect(() => {
     if (guardianData) {
@@ -170,7 +172,7 @@ export default function EditGuardianPage({ params }: { params: Promise<{ id: str
                 <Select
                   label="Hubungan Keluarga *"
                   id="relationship"
-                  value={watch("relationship") || "Orang Tua / Wali"}
+                  value={watchedRelationship || "Orang Tua / Wali"}
                   onChange={(e) => setValue("relationship", e.target.value)}
                   options={RELATIONSHIP_OPTIONS}
                   error={errors.relationship?.message}

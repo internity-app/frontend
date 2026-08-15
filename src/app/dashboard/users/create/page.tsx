@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { userAccountSchema, UserAccountInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
@@ -22,6 +22,7 @@ import Textarea from "@/components/ui/Textarea";
 import { useCreateUserMutation } from "@/hooks/mutations/useUserMutations";
 import { useAssignableRolesQuery } from "@/hooks/queries/useRbacQueries";
 import { useClassesQuery, useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useQuery } from "@tanstack/react-query";
 
 const getRoleCategory = (role: Role): string => {
   const type = role.role_type?.toLowerCase();
@@ -48,15 +49,14 @@ export default function CreateUserPage() {
 
   const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([]);
   const [companyLabel, setCompanyLabel] = useState("");
-  const [companyBranchesList, setCompanyBranchesList] = useState<CompanyBranch[]>([]);
   const [guardianLabel, setGuardianLabel] = useState("");
 
 
   const {
     register,
+    control,
     handleSubmit,
     setValue,
-    watch,
     formState: { errors },
   } = useForm<UserAccountInput>({
     resolver: zodResolver(userAccountSchema),
@@ -114,7 +114,7 @@ export default function CreateUserPage() {
       return list.map((c: Company) => ({
         value: String(c.id),
         label: c.name,
-        sublabel: c.address || undefined,
+        sublabel: undefined,
       }));
     } catch {
       return [];
@@ -138,30 +138,16 @@ export default function CreateUserPage() {
     }
   }, []);
 
-  const companyIdValue = watch("company_id");
+  const companyIdValue = useWatch({ control, name: "company_id" });
+  const currentBranchIds = useWatch({ control, name: "company_branch_ids" }) || [];
+  const guardianIdValue = useWatch({ control, name: "guardian_id" });
 
-  useEffect(() => {
-    if (!companyIdValue) {
-      setCompanyBranchesList([]);
-      setValue("company_branch_ids", []);
-      return;
-    }
-    let isMounted = true;
-    const fetchBranches = async () => {
-      try {
-        const res = await companyService.getBranches({ company_id: companyIdValue });
-        if (isMounted) {
-          setCompanyBranchesList(res.data?.data || []);
-        }
-      } catch (err) {
-        console.error("Gagal memuat cabang perusahaan:", err);
-      }
-    };
-    fetchBranches();
-    return () => {
-      isMounted = false;
-    };
-  }, [companyIdValue, setValue]);
+  const { data: companyBranchesRes } = useQuery({
+    queryKey: ["companyBranches", companyIdValue],
+    queryFn: () => companyService.getBranches({ company_id: Number(companyIdValue) }),
+    enabled: !!companyIdValue,
+  });
+  const companyBranchesList = companyBranchesRes?.data?.data || [];
 
   const createUserMutation = useCreateUserMutation();
 
@@ -371,10 +357,11 @@ export default function CreateUserPage() {
                           <AsyncSelect
                             label="Pilih Perusahaan *"
                             placeholder="Cari & pilih perusahaan..."
-                            value={watch("company_id") || ""}
+                            value={companyIdValue || ""}
                             initialLabel={companyLabel}
                             onChange={(val, opt) => {
                               setValue("company_id", val);
+                              setValue("company_branch_ids", []);
                               if (opt) setCompanyLabel(opt.label);
                             }}
                             fetchOptions={fetchCompaniesOptions}
@@ -400,7 +387,6 @@ export default function CreateUserPage() {
                             ) : (
                               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 max-h-40 overflow-y-auto border border-border rounded-lg p-3 bg-bg">
                                 {companyBranchesList.map((branch: CompanyBranch) => {
-                                  const currentBranchIds = watch("company_branch_ids") || [];
                                   const isChecked = currentBranchIds.includes(branch.id);
                                   return (
                                     <Checkbox
@@ -431,7 +417,7 @@ export default function CreateUserPage() {
                           <AsyncSelect
                             label="Pilih Orang Tua / Wali"
                             placeholder="Cari nama wali murid..."
-                            value={watch("guardian_id") || ""}
+                            value={guardianIdValue || ""}
                             initialLabel={guardianLabel}
                             onChange={(val, opt) => {
                               setValue("guardian_id", val);

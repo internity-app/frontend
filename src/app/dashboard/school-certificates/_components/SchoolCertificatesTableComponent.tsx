@@ -10,8 +10,6 @@ import { User, Eye, CheckCircle2, AlertCircle, ShieldCheck } from "lucide-react"
 interface SchoolCertificatesTableComponentProps {
   certificates: Certificate[];
   isLoading: boolean;
-  canDelete?: boolean;
-  onDelete?: (id: number) => void;
   onDetail: (cert: Certificate) => void;
   onSign?: (id: number) => void;
   isSignPending?: boolean;
@@ -20,8 +18,6 @@ interface SchoolCertificatesTableComponentProps {
 export function SchoolCertificatesTableComponent({
   certificates,
   isLoading,
-  canDelete = false,
-  onDelete,
   onDetail,
   onSign,
   isSignPending = false,

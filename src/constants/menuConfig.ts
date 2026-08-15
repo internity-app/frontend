@@ -1,6 +1,6 @@
 import { 
   LayoutDashboard, BookOpen, Award, Megaphone, ClipboardList, 
-  Settings, ShieldCheck, Users, Building2, UserCheck 
+  ShieldCheck, Users, Building2, UserCheck 
 } from "lucide-react";
 import React from "react";
 
@@ -179,7 +179,7 @@ export const MENU_CONFIG: MenuItem[] = [
       },
       {
         name: "Penilaian Siswa Sidang PKL",
-        href: "/dashboard/assessments/defense",
+        href: "/dashboard/school/assessments",
         show: (isSA, checkRole, checkPerm) => isSA || checkPerm("sidang-assessments:read"),
       },
       {

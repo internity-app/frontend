@@ -44,7 +44,7 @@ export default function LoginHistoryDetailModal({
           </div>
           <div>
             <span className="block font-bold text-navy uppercase tracking-wider text-[10px]">Waktu Login</span>
-            <span className="font-semibold text-navy block mt-1 font-mono">{formatTimestamp(selectedLoginHistory.login_at || selectedLoginHistory.created_at)}</span>
+            <span className="font-semibold text-navy block mt-1 font-mono">{formatTimestamp(selectedLoginHistory.login_at)}</span>
           </div>
           <div>
             <span className="block font-bold text-navy uppercase tracking-wider text-[10px]">Alamat IP</span>

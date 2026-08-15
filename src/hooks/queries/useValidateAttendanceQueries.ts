@@ -1,11 +1,12 @@
 import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { queryKeys } from "@/constants/queryKeys";
 import { attendanceService } from "@/services";
-import { Attendance } from "@/types";
-export function useValidateAttendanceQuery(params?: Record<string, unknown>, enabled = true) {
-  return usePaginatedQuery<Attendance>(
+import { AttendanceRecord, QueryParams } from "@/types";
+
+export function useValidateAttendanceQuery(params?: QueryParams, enabled = true) {
+  return usePaginatedQuery<AttendanceRecord>(
     queryKeys.validateAttendance(params),
-    () => attendanceService.getAttendanceValidationList(params),
+    () => attendanceService.getAttendances(params),
     { enabled, placeholderData: (previousData) => previousData }
   );
 }

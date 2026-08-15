@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { announcementSchema, AnnouncementInput } from "@/schemas";
 import { useAuth } from "@/context/AuthContext";
@@ -38,7 +38,7 @@ export default function CreateAnnouncementPage() {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<AnnouncementInput>({
     resolver: zodResolver(announcementSchema),
@@ -51,8 +51,8 @@ export default function CreateAnnouncementPage() {
     },
   });
 
-  const contentType = watch("type");
-  const watchTargetType = watch("target_type");
+  const contentType = useWatch({ control, name: "type" });
+  const watchTargetType = useWatch({ control, name: "target_type" });
 
   const onSubmit = async (data: AnnouncementInput) => {
     try {

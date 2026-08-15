@@ -1,7 +1,7 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useRef, useMemo } from "react";
-import { User } from "@/types";
+import React, { createContext, useContext, useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { User, LoginPayload, LoginResponse } from "@/types";
 import { api, ensureTokenRefreshed } from "@/lib/api";
 import { clearAccessToken, getAccessToken } from "@/lib/authToken";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -25,6 +25,13 @@ interface AuthContextType {
 interface RoleEntry {
   roleType: string;
   permissionCodes: string[];
+}
+
+interface RoleResponse {
+  id: number;
+  name: string;
+  role_type: string;
+  permissions?: { code: string; [key: string]: unknown }[];
 }
 
 // ---------------------------------------------------------------------------
@@ -75,11 +82,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const token = getAccessToken();
       if (!token) return new Map();
       const res = await api.get("/v1/system/roles");
-      const roles: any[] = res.data?.data || res.data || [];
+      const roles: RoleResponse[] = res.data?.data || res.data || [];
 
       const map = new Map<string, RoleEntry>();
       for (const role of roles) {
-        const codes: string[] = (role.permissions || []).map((p: any) => p.code).filter(Boolean);
+        const codes: string[] = (role.permissions || []).map((p) => p.code).filter(Boolean);
         map.set(role.name.toLowerCase(), { roleType: role.role_type, permissionCodes: codes });
       }
 
@@ -178,7 +185,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // ---------- Refresh profile ----------
 
-  const refreshProfile = async () => {
+  const refreshProfile = useCallback(async () => {
     try {
       const userRes = await api.get("/v1/user");
 
@@ -192,19 +199,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (err) {
       console.error("Failed to refresh profile:", err);
     }
-  };
+  }, []);
 
   // ---------- Login ----------
 
-  const login = async (identifier: string, password: string, rememberMe = false) => {
+  const login = useCallback(async (identifier: string, password: string, rememberMe = false) => {
     // Reset cached role map on fresh login
     roleMapRef.current = null;
 
-    await api.post("/v1/auth/login", {
+    const payload: LoginPayload = {
       login: identifier,
       password,
       remember_me: rememberMe,
-    });
+    };
+
+    await api.post<LoginResponse>("/v1/auth/login", payload);
 
     const profileRes = await api.get("/v1/user");
 
@@ -221,13 +230,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       userData.permissions = resolvePermissions(roleNames, map);
     }
     setUser(userData);
-  };
+  }, []);
 
   // ---------- Logout ----------
 
   const isLoggingOutRef = useRef(false);
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     if (isLoggingOutRef.current) return;
     isLoggingOutRef.current = true;
     setIsLoading(true);
@@ -250,25 +259,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     isLoggingOutRef.current = false;
     setIsLoading(false);
-  };
+  }, []);
 
   // ---------- RBAC helpers ----------
 
-  const hasPermission = (permission: string): boolean => {
+  const hasRole = useCallback((roleName: string): boolean => {
+    if (!user || !user.roles || user.roles.length === 0) return false;
+    const target = roleName.toLowerCase();
+    return (user.roles as unknown[]).some((r) => getRoleName(r).toLowerCase() === target);
+  }, [user]);
+
+  const hasPermission = useCallback((permission: string): boolean => {
     if (!user) return false;
     if (hasRole("Super Admin")) return true;
     return (user.permissions || []).some(
       (p) => p.toLowerCase() === permission.toLowerCase()
     );
-  };
+  }, [user, hasRole]);
 
-  const hasRole = (roleName: string): boolean => {
-    if (!user || !user.roles || user.roles.length === 0) return false;
-    const target = roleName.toLowerCase();
-    return (user.roles as unknown[]).some((r) => getRoleName(r).toLowerCase() === target);
-  };
-
-  const hasRoleType = (roleType: string): boolean => {
+  const hasRoleType = useCallback((roleType: string): boolean => {
     if (!user || !user.roles || user.roles.length === 0) return false;
     if (!roleMapRef.current) return false;
 
@@ -279,7 +288,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const entry = roleMapRef.current!.get(name.toLowerCase());
       return entry?.roleType.toLowerCase() === target;
     });
-  };
+  }, [user]);
 
   // ---------- Memoised context value ----------
 
@@ -295,7 +304,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       hasRoleType,
       refreshProfile,
     }),
-    [user, isLoading],
+    [user, isLoading, login, logout, hasPermission, hasRole, hasRoleType, refreshProfile],
   );
 
   return (

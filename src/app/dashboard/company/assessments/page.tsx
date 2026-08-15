@@ -12,10 +12,11 @@ import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { CheckCircle2, Award, Plus, Layers } from "lucide-react";
-import { AssessmentTemplate, CompanyAssessment } from "@/types";
+import { CompanyAssessmentTemplate, CompanyAssessment } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
-import { useCompanyAssessmentsQuery, useCompanyTemplatesQuery } from "@/hooks/queries/useCompanyAssessmentQueries";
+import { useCompanyAssessmentsQuery } from "@/hooks/queries/useCompanyAssessmentQueries";
+import { useCompanyTemplatesQuery } from "@/hooks/queries/useCompanyAssessmentTemplateQueries";
 
 import { CompanyAssessmentsTableComponent } from "./_components/CompanyAssessmentsTableComponent";
 import { CompanyAssessmentDetailModal } from "./_components/CompanyAssessmentDetailModal";
@@ -50,7 +51,7 @@ export default function CompanyAssessmentsPage() {
   const { data: templatesQueryResult, isLoading: isLoadingTemplates } = useCompanyTemplatesQuery({ page: 1, per_page: 50 }, canRead);
 
   const assessmentsList: CompanyAssessment[] = queryResult?.data || [];
-  const templatesList: AssessmentTemplate[] = templatesQueryResult?.data || [];
+  const templatesList: CompanyAssessmentTemplate[] = templatesQueryResult?.data || [];
 
   useEffect(() => {
     if (queryResult?.meta) {

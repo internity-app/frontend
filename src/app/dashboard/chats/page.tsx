@@ -1,16 +1,19 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthContext";
-import { chatService } from "@/services/chatService";
 import { queryKeys } from "@/constants/queryKeys";
+import { useChatRoomsQuery, useChatMessagesQuery } from "@/hooks/queries/useChatQueries";
 import { getEcho } from "@/lib/echo";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { getAccessToken } from "@/lib/authToken";
-import { ChatRoom, ChatMessage } from "@/types";
+
 import AlertModal from "@/components/ui/AlertModal";
 import { useAlertModal } from "@/hooks/useAlertModal";
+
+const CHAT_ROOMS_PER_PAGE = 50;
+const CHAT_MESSAGES_PER_PAGE = 100;
 
 import ChatSidebar from "./_components/ChatSidebar";
 import ChatArea from "./_components/ChatArea";
@@ -39,32 +42,8 @@ export default function ChatsPage() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Queries
-  const { data: rooms = [], isLoading: isLoadingRooms } = useQuery<ChatRoom[]>({
-    queryKey: queryKeys.chats({ per_page: 50 }),
-    queryFn: async () => {
-      const res = await chatService.getRooms({ params: { page: 1, per_page: 50 } });
-      const raw = res.data;
-      if (Array.isArray(raw)) return raw;
-      if (raw && Array.isArray(raw.data)) return raw.data;
-      return [];
-    },
-    enabled: !authLoading && !!currentUser,
-    refetchInterval: 10000, // Selalu polling tiap 10 detik untuk mendeteksi chat baru
-  });
-
-  const { data: messages = [], isLoading: isLoadingMessages } = useQuery<ChatMessage[]>({
-    queryKey: queryKeys.chatMessages(activeRoomId || 0, { per_page: 100 }),
-    queryFn: async () => {
-      if (!activeRoomId) return [];
-      const res = await chatService.getRoomMessages(activeRoomId, { params: { page: 1, per_page: 100 } });
-      const raw = res.data;
-      if (Array.isArray(raw)) return raw;
-      if (raw && Array.isArray(raw.data)) return raw.data;
-      return [];
-    },
-    enabled: !!activeRoomId,
-    refetchInterval: isWsActive ? false : 5000,
-  });
+  const { data: rooms = [], isLoading: isLoadingRooms } = useChatRoomsQuery(CHAT_ROOMS_PER_PAGE, !authLoading && !!currentUser);
+  const { data: messages = [], isLoading: isLoadingMessages } = useChatMessagesQuery(activeRoomId, CHAT_MESSAGES_PER_PAGE, isWsActive);
 
   // WebSocket Setup
   useEffect(() => {
@@ -75,7 +54,7 @@ export default function ChatsPage() {
       const pusher = echo.connector.pusher;
       
       // Initial state
-      setIsWsActive(pusher.connection.state === "connected");
+      (async () => setIsWsActive(pusher.connection.state === "connected"))();
       
       // Listeners
       const handleConnected = () => setIsWsActive(true);
@@ -93,7 +72,7 @@ export default function ChatsPage() {
         pusher.connection.unbind("failed", handleDisconnected);
       };
     } else {
-      setIsWsActive(false);
+      (async () => setIsWsActive(false))();
     }
   }, []);
 
@@ -110,6 +89,11 @@ export default function ChatsPage() {
         // Invalidate message list if this room is the active one (handled gracefully by React Query if active)
         queryClient.invalidateQueries({ queryKey: queryKeys.chatMessages(room.id) });
         // Always invalidate the room list so sidebar updates latest message and order
+        queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
+      });
+
+      channel.listen(".App.Events.MessagesBatchDeleted", () => {
+        queryClient.invalidateQueries({ queryKey: queryKeys.chatMessages(room.id) });
         queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
       });
 
@@ -167,7 +151,7 @@ export default function ChatsPage() {
             isReadOnly={isReadOnly}
             currentUser={currentUser}
             messagesEndRef={messagesEndRef}
-            isWsActive={isWsActive}
+
             onBack={() => setSidebarOpen(true)}
             showAlert={showAlert}
           />

@@ -51,7 +51,6 @@ export default function CompanyBranchesPage() {
   const canUpdate = hasPermission("company-branches:update");
   const canDelete = hasPermission("company-branches:delete");
 
-
   // Reset to page 1 on search change
   useEffect(() => {
     setCurrentPage(1);
@@ -288,7 +287,7 @@ export default function CompanyBranchesPage() {
                 </div>
                 <div className="space-y-1">
                   <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Kebijakan Hari Libur</span>
-                  <span className="text-navy block">{getHolidayPolicyLabel(selectedBranchDetail.holiday_policy)}</span>
+                  <span className="text-navy block">{getHolidayPolicyLabel(selectedBranchDetail.holiday_policy || "")}</span>
                 </div>
               </div>
 

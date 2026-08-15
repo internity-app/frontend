@@ -118,9 +118,9 @@ export default function QuestionnaireDetailPage() {
             return (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {questionList.map((q: CompanyQuestionnaireQuestion, idx: number) => {
-                  const qText = q.question_text || q.question || "-";
+                  const qText = q.question || "-";
                   
-                  const rawType = (q.question_type || q.type || "Essay").toString();
+                  const rawType = (q.question_type || "Essay").toString();
                   const lowerType = rawType.toLowerCase();
                   let typeLabel = "Essay";
                   let isOptions = false;

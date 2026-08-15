@@ -1,6 +1,6 @@
 "use client";
 
-import { AssessmentTemplate } from "@/types";
+import { SchoolAssessmentTemplate } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Button from "@/components/ui/Button";
 import { Edit2, Trash2, Layers, Percent } from "lucide-react";
@@ -8,12 +8,12 @@ import { Edit2, Trash2, Layers, Percent } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 interface SchoolTemplatesTableComponentProps {
-  templates: AssessmentTemplate[];
+  templates: SchoolAssessmentTemplate[];
   isLoading: boolean;
   canUpdate: boolean;
   canDelete: boolean;
-  onEdit: (tpl: AssessmentTemplate) => void;
-  onDelete: (tpl: AssessmentTemplate) => void;
+  onEdit: (tpl: SchoolAssessmentTemplate) => void;
+  onDelete: (tpl: SchoolAssessmentTemplate) => void;
 }
 
 export function SchoolTemplatesTableComponent({
@@ -49,7 +49,7 @@ export function SchoolTemplatesTableComponent({
             </TableCell>
           </TableRow>
         ) : (
-          templates.map((tpl: AssessmentTemplate) => (
+          templates.map((tpl: SchoolAssessmentTemplate) => (
             <TableRow key={tpl.id}>
               <TableCell className="font-bold text-navy">
                 <div className="flex items-center gap-2">

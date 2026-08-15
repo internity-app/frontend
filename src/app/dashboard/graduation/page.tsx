@@ -14,8 +14,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import PageHeader from "@/components/ui/PageHeader";
 
 import { GraduationTableComponent } from "./_components/GraduationTableComponent";
-import { certificateService } from "@/services";
-import { InternshipPlacement, Certificate } from "@/types";
+import { InternshipPlacement } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState, useDebounce } from "@/hooks";
 import { useGraduationPlacementsQuery } from "@/hooks/queries/useGraduationQueries";
@@ -63,7 +62,7 @@ export default function KelulusanPage() {
   const { data: placementsQueryResult, isLoading: isLoadingPlacements } = useGraduationPlacementsQuery(queryParams);
   const finalizeGraduationMutation = useFinalizeGraduationMutation();
 
-  const placements: InternshipPlacement[] = placementsQueryResult?.data || [];
+  const placements: InternshipPlacement[] = useMemo(() => placementsQueryResult?.data || [], [placementsQueryResult?.data]);
 
   useEffect(() => {
     if (placementsQueryResult?.meta) {

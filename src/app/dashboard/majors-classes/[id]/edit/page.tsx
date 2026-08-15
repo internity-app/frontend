@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, use } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, Save, PlusCircle, CheckCircle2, RefreshCw } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { majorFormSchema, MajorFormInput } from "@/schemas";
 
@@ -38,7 +38,8 @@ export default function EditMajorPage({ params }: { params: Promise<{ id: string
   const updateMajorMutation = useUpdateMajorMutation();
   const assignRoleMutation = useAssignRoleMutation();
 
-  const [headOfMajorLabel, setHeadOfMajorLabel] = useState("");
+  const [headOfMajorLabelState, setHeadOfMajorLabel] = useState("");
+  const headOfMajorLabel = headOfMajorLabelState || majorData?.head_of_major?.full_name || "";
 
   // Quick Assign Role Modal state
   const [isAssignRoleModalOpen, setIsAssignRoleModalOpen] = useState(false);
@@ -50,7 +51,7 @@ export default function EditMajorPage({ params }: { params: Promise<{ id: string
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<MajorFormInput>({
     resolver: zodResolver(majorFormSchema),
@@ -61,6 +62,8 @@ export default function EditMajorPage({ params }: { params: Promise<{ id: string
       head_of_major_id: "",
     },
   });
+
+  const headOfMajorId = useWatch({ control, name: "head_of_major_id" });
 
   const fetchSupervisors = useCallback(async () => {
     try {
@@ -81,7 +84,11 @@ export default function EditMajorPage({ params }: { params: Promise<{ id: string
   }, []);
 
   useEffect(() => {
-    fetchSupervisors();
+    const init = async () => {
+      await fetchSupervisors();
+    };
+    init();
+
     userService
       .getRoles()
       .then((res: { data?: { data?: Role[] } }) => {
@@ -96,11 +103,8 @@ export default function EditMajorPage({ params }: { params: Promise<{ id: string
       setValue("code", majorData.code ?? "");
       setValue("name", majorData.name ?? "");
       setValue("description", majorData.description ?? "");
-      const headId = majorData.head_of_major_id;
-      const headIdStr = headId ? String(headId) : "";
+      const headIdStr = majorData.head_of_major?.id ? String(majorData.head_of_major.id) : majorData.head_of_major_id ? String(majorData.head_of_major_id) : "";
       setValue("head_of_major_id", headIdStr);
-
-      setHeadOfMajorLabel(majorData.head_of_major?.full_name || "");
     }
   }, [majorData, setValue]);
 
@@ -271,7 +275,7 @@ export default function EditMajorPage({ params }: { params: Promise<{ id: string
 
               <AsyncSelect
                 placeholder="Ketik nama Kaprog..."
-                value={watch("head_of_major_id") || ""}
+                value={headOfMajorId || ""}
                 initialLabel={headOfMajorLabel}
                 onChange={(val, opt) => {
                   setValue("head_of_major_id", val);

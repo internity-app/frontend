@@ -1,21 +1,21 @@
 import { api } from "@/lib/api";
-import { InternshipPlacement, PaginatedMeta } from "@/types";
+import { InternshipPlacement, PaginatedMeta, UpdateAllocationPayload, QueryParams, StorePlacementPayload, UpdatePlacementPayload } from "@/types";
 
 export const placementService = {
   // School Placements (school-side management)
-  getPlacements: async (params?: Record<string, unknown>) => {
+  getPlacements: async (params?: QueryParams) => {
     return await api.get<{ data: InternshipPlacement[]; meta?: PaginatedMeta }>("/v1/school/placements", { params });
   },
 
   getPlacementById: async (id: number | string) => {
-    return await api.get<{ data: InternshipPlacement }>(`/v1/school/placements/${id}`);
+    return await api.get<InternshipPlacement>(`/v1/school/placements/${id}`);
   },
 
-  createPlacement: async (data: Partial<InternshipPlacement>) => {
+  createPlacement: async (data: StorePlacementPayload) => {
     return await api.post("/v1/school/placements", data);
   },
 
-  updatePlacement: async (id: number | string, data: Record<string, unknown>) => {
+  updatePlacement: async (id: number | string, data: UpdatePlacementPayload) => {
     return await api.put(`/v1/school/placements/${id}`, data);
   },
 
@@ -24,11 +24,11 @@ export const placementService = {
   },
 
   // Allocations & Mentor Assignment (company-side)
-  getAllocations: async (params?: Record<string, unknown>) => {
+  getAllocations: async (params?: QueryParams) => {
     return await api.get<{ data: InternshipPlacement[]; meta?: PaginatedMeta }>("/v1/company/allocations", { params });
   },
 
-  updateAllocation: async (id: number | string, data: Record<string, unknown>) => {
+  updateAllocation: async (id: number | string, data: UpdateAllocationPayload) => {
     return await api.put(`/v1/company/allocations/${id}`, data);
   },
 

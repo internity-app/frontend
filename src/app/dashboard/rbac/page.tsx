@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import PageHeader from "@/components/ui/PageHeader";
@@ -12,8 +11,7 @@ import { Shield, Users, Plus, KeyRound } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { RbacTableComponent } from "./_components/RbacTableComponent";
 import { RoleAdmin } from "@/types";
-import { usePagination, useAlertModal } from "@/hooks";
-import { TablePagination } from "@/components/ui/Table";
+import { useAlertModal } from "@/hooks";
 import { useRolesQuery } from "@/hooks/queries/useRbacQueries";
 import { useDeleteRoleMutation } from "@/hooks/mutations/useRbacMutations";
 
@@ -28,23 +26,11 @@ export default function RbacPage() {
   const canUpdate = hasPermission("rbac:update");
   const canDelete = hasPermission("rbac:delete");
 
-  // State Paginasi Terpusat
-  const { currentPage: page, perPage, total, lastPage, goToPage, setPerPage, setPaginationMeta } = usePagination();
-
-
-  const queryParams = useMemo(() => ({ page, per_page: perPage }), [page, perPage]);
-
   // TanStack Queries & Mutations
-  const { data: rolesQueryResult, isLoading: isLoadingRoles } = useRolesQuery(queryParams);
+  const { data: rolesQueryResult, isLoading: isLoadingRoles } = useRolesQuery();
   const deleteRoleMutation = useDeleteRoleMutation();
 
   const roles: RoleAdmin[] = rolesQueryResult?.data || [];
-
-  useEffect(() => {
-    if (rolesQueryResult?.meta) {
-      setPaginationMeta(rolesQueryResult.meta);
-    }
-  }, [rolesQueryResult, setPaginationMeta]);
 
   // Aksi hapus peran pengguna
   const handleDeleteRole = (role: RoleAdmin) => {
@@ -106,7 +92,7 @@ export default function RbacPage() {
 
         {/* Stat Widgets */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <StatCard title="Total Peran" value={`${total || roles.length} Peran`} icon={Shield} />
+          <StatCard title="Total Peran" value={`${roles.length} Peran`} icon={Shield} />
           <StatCard title="Modul Sistem" value="36 Modul" icon={KeyRound} />
           <StatCard title="Proteksi Sesi" value="Aktif (RBAC)" icon={Users} />
         </div>
@@ -117,20 +103,8 @@ export default function RbacPage() {
             isLoading={isLoadingRoles}
             canUpdate={canUpdate}
             canDelete={canDelete}
-            currentPage={page}
-            perPage={perPage}
             onEdit={(role) => router.push(`/dashboard/rbac/${role.id}`)}
             onDelete={handleDeleteRole}
-          />
-          <TablePagination
-            current_page={page}
-            last_page={lastPage}
-            total={total || roles.length}
-            per_page={perPage}
-            dataCount={roles.length}
-            onPageChange={goToPage}
-            onPerPageChange={setPerPage}
-            isLoading={isLoadingRoles}
           />
         </div>
       </div>

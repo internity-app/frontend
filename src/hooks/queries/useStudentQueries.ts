@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { studentService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
-import { Student, QueryParams, DailyReport, Attendance } from "@/types";
+import { Student, QueryParams, DailyReport, Attendance, StudentMonthlySchedule } from "@/types";
 
 export function useStudentsQuery(params?: QueryParams) {
   return usePaginatedQuery<Student>(
@@ -24,18 +24,30 @@ export function useStudentDetailQuery(id: number | string | null) {
   });
 }
 
-export function useStudentDailyReportsQuery(params?: Record<string, unknown>, enabled = true) {
+export function useStudentDailyReportsQuery(params?: QueryParams, enabled = true) {
   return usePaginatedQuery<DailyReport>(
-    [...queryKeys.students(params), "daily-reports"],
+    [...queryKeys.students(params as Record<string, unknown>), "daily-reports"],
     () => studentService.getDailyReports(params),
     { enabled, placeholderData: (previousData) => previousData }
   );
 }
 
-export function useStudentAttendancesQuery(params?: Record<string, unknown>, enabled = true) {
+export function useStudentAttendancesQuery(params?: QueryParams, enabled = true) {
   return usePaginatedQuery<Attendance>(
-    [...queryKeys.students(params), "attendances"],
+    [...queryKeys.students(params as Record<string, unknown>), "attendances"],
     () => studentService.getAttendances(params),
     { enabled, placeholderData: (previousData) => previousData }
   );
 }
+
+export function useStudentMonthlySchedulesQuery(params?: QueryParams, enabled = true) {
+  return useQuery<StudentMonthlySchedule | null>({
+    queryKey: [...queryKeys.schedules(), "monthly", params],
+    queryFn: async () => {
+      const res = await studentService.getMonthlySchedules(params);
+      return res.data || null;
+    },
+    enabled,
+  });
+}
+

@@ -5,7 +5,7 @@ import { FollowUp } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { User, Eye, Edit3, Trash2, CheckCircle2, AlertCircle } from "lucide-react";
+import { User, Eye, Edit2, Trash2, CheckCircle2, AlertCircle } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 interface FollowUpsTableComponentProps {
@@ -59,7 +59,7 @@ export function FollowUpsTableComponent({
           </TableRow>
         ) : (
           followUps.map((item) => {
-            const studentName = item.student_name || item.internship_placement?.student?.full_name || item.student?.full_name || "Siswa PKL";
+            const studentName = item.student_name || "Siswa PKL";
             const notesText = item.content || "-";
             const categoryText = categoryLabels[item.category] || item.category;
             const statusVal = item.status;
@@ -114,7 +114,7 @@ export function FollowUpsTableComponent({
                         title="Edit Catatan"
                         className="cursor-pointer"
                       >
-                        <Edit3 size={13} className="text-amber" />
+                        <Edit2 size={13} className="text-amber" />
                       </Button>
                     </PermissionGate>
 

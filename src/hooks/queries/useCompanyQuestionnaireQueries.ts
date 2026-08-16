@@ -2,8 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { questionnaireService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
-import { CompanyQuestionnaire } from "@/types";
-export function useCompanyQuestionnairesQuery(params?: Record<string, unknown>, enabled = true) {
+import { CompanyQuestionnaire, QueryParams } from "@/types";
+export function useCompanyQuestionnairesQuery(params?: QueryParams, enabled = true) {
   return usePaginatedQuery<CompanyQuestionnaire>(
     queryKeys.companyQuestionnaires(params),
     () => questionnaireService.getQuestionnaires(params),

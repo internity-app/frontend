@@ -1,95 +1,141 @@
 import { systemService } from "@/services/systemService";
 import { toast } from "@/lib/toast";
+import { ExportResponse } from "@/types";
+import { AxiosResponse, AxiosResponseHeaders, RawAxiosResponseHeaders } from "axios";
 
-export interface ExportJobOptions {
+export interface AsyncExportJobOptions {
   /** Function returning the initial export trigger request promise */
-  triggerExport: () => Promise<unknown>;
+  triggerExport: () => Promise<AxiosResponse<ExportResponse>>;
   /** Polling interval in ms (default: 1500ms) */
   pollIntervalMs?: number;
   /** Timeout limit in ms (default: 60000ms = 60s) */
   timeoutMs?: number;
-  /** Custom success toast message */
+}
+
+export interface SyncExportJobOptions {
+  /** Function returning the synchronous blob request promise */
+  triggerExport: () => Promise<AxiosResponse<Blob>>;
+  /** Default filename if content-disposition header is missing */
+  defaultFilename?: string;
+  /** Custom success toast message (fallback if backend doesn't provide one) */
   successMessage?: string;
 }
 
 /**
  * Handles asynchronous background export job execution and status polling.
- * 1. Calls triggerExport() to start the export job in Laravel Queue.
- * 2. Extracts batch ID from HTTP 202 response.
- * 3. Polls GET /v1/system/exports/{id} until status is 'completed' or 'failed'.
- * 4. Triggers automatic browser file download once ready.
+ * MUST be used for endpoints that return a Job Batch ID.
  */
-export async function handleAsyncExport(options: ExportJobOptions): Promise<void> {
+export async function handleAsyncExport(options: AsyncExportJobOptions): Promise<void> {
   const {
     triggerExport,
     pollIntervalMs = 1500,
     timeoutMs = 60000,
-    successMessage = "Berkas rekapitulasi berhasil diunduh.",
   } = options;
 
-  // 1. Trigger export job
   const res = await triggerExport();
+  const rawData = res.data;
+  const initialMessage = rawData.message;
 
-  let rawData = (res as Record<string, unknown>)?.data ?? res;
-
-  // Fallback if rawData is a Blob (due to legacy header config)
-  if (rawData instanceof Blob) {
-    try {
-      const text = await rawData.text();
-      rawData = JSON.parse(text);
-    } catch {
-      // ignore
-    }
-  }
-
-  const typedRawData = rawData as Record<string, unknown> | undefined;
-  const typedRawDataData = typedRawData?.data as Record<string, unknown> | undefined;
-  const typedRawDataDataData = typedRawDataData?.data as Record<string, unknown> | undefined;
-
-  // Extract batch ID across any envelope format
-  const batchId =
-    typedRawData?.id ??
-    typedRawDataData?.id ??
-    typedRawDataDataData?.id;
+  // Identify batch ID safely
+  const batchId = rawData.data?.id;
 
   if (!batchId) {
     console.error("Export response payload:", res);
     throw new Error("Gagal memulai proses ekspor: Batch ID tidak ditemukan dari server.");
   }
 
-  const validBatchId = batchId as string | number;
+  // Show toast from backend that job has started
+  if (initialMessage) {
+    toast.success(initialMessage);
+  }
 
-  // 2. Poll export status
   const startTime = Date.now();
 
   while (Date.now() - startTime < timeoutMs) {
     await new Promise((r) => setTimeout(r, pollIntervalMs));
 
-    const statusRes = await systemService.getExportStatus(validBatchId);
-    const statusData = (statusRes.data as Record<string, unknown>)?.data || statusRes.data;
+    const statusRes = await systemService.getExportStatus(batchId);
+    
+    const statusData = statusRes.data.data;
+    const pollingMessage = statusRes.data.message;
 
-    const status = (statusData as Record<string, unknown>)?.status;
-    const downloadUrl = (statusData as Record<string, unknown>)?.download_url as string | undefined;
-    const errorMessage = (statusData as Record<string, unknown>)?.error_message as string | undefined;
-
-    if (status === "completed" && downloadUrl) {
-      // 3. Trigger browser file download
+    if (statusData && statusData.status === "completed" && statusData.download_url) {
       const link = document.createElement("a");
-      link.href = downloadUrl;
+      link.href = statusData.download_url;
       link.target = "_blank";
       link.setAttribute("download", "");
       document.body.appendChild(link);
       link.click();
       link.remove();
 
-      toast.success(successMessage);
+      // Show final success message if polling provides one
+      if (pollingMessage) {
+        toast.success(pollingMessage);
+      } else {
+         toast.success("Berkas berhasil diekspor.");
+      }
       return;
     }
 
-    if (status === "failed") {
-      throw new Error(errorMessage || "Proses ekspor gagal di server.");
+    if (statusData && statusData.status === "failed") {
+      throw new Error(statusData.error_message || "Proses ekspor gagal di server.");
     }
   }
 
   throw new Error("Waktu proses ekspor habis (timeout). Silakan coba beberapa saat lagi.");
+}
+
+/**
+ * Handles synchronous export requests that directly return a Blob binary stream.
+ * MUST be used for endpoints that return raw files instantly (and axios MUST pass responseType: "blob").
+ */
+export async function handleSyncExport(options: SyncExportJobOptions): Promise<void> {
+  const { triggerExport, defaultFilename = "export-file", successMessage = "Berkas berhasil diunduh." } = options;
+
+  let res;
+  try {
+    res = await triggerExport();
+  } catch (err: unknown) {
+    const axiosErr = err as { response?: { data?: unknown } };
+    if (axiosErr.response?.data instanceof Blob) {
+      try {
+        const text = await axiosErr.response.data.text();
+        const parsed = JSON.parse(text);
+        if (parsed?.message) {
+          throw new Error(parsed.message);
+        }
+      } catch (e) {
+        // If parsing fails or we already threw the exact message, just let it fall through
+        if ((e as Error).message && (e as Error).message !== "Unexpected end of JSON input") {
+          throw e;
+        }
+      }
+    }
+    throw err;
+  }
+  
+  const blobData = res.data;
+
+  if (!(blobData instanceof Blob)) {
+    console.error("Expected Blob, but got:", blobData);
+    throw new Error("Format respons tidak valid. Gagal mengunduh berkas.");
+  }
+
+  const url = window.URL.createObjectURL(blobData);
+  const link = document.createElement("a");
+  link.href = url;
+  link.target = "_blank";
+
+  // Try to extract filename from response headers if possible, otherwise use a generic name
+  const headers = res.headers as AxiosResponseHeaders | RawAxiosResponseHeaders | undefined;
+  const contentDisposition = headers ? (headers['content-disposition'] as string | undefined) : undefined;
+  const filename = contentDisposition?.split("filename=")[1]?.replace(/"/g, "") || defaultFilename;
+  
+  link.setAttribute("download", filename);
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(url);
+  
+  toast.success(successMessage);
 }

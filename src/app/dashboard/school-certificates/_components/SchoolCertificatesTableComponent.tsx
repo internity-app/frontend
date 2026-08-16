@@ -1,16 +1,16 @@
 "use client";
 
 import React from "react";
-import { Certificate } from "@/types";
+import { SchoolCertificate } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { User, Eye, CheckCircle2, AlertCircle, ShieldCheck } from "lucide-react";
 
 interface SchoolCertificatesTableComponentProps {
-  certificates: Certificate[];
+  certificates: SchoolCertificate[];
   isLoading: boolean;
-  onDetail: (cert: Certificate) => void;
+  onDetail: (cert: SchoolCertificate) => void;
   onSign?: (id: number) => void;
   isSignPending?: boolean;
 }
@@ -47,7 +47,7 @@ export function SchoolCertificatesTableComponent({
             </TableCell>
           </TableRow>
         ) : (
-          certificates.map((cert: Certificate) => {
+          certificates.map((cert: SchoolCertificate) => {
             const student = cert.internship_placement?.student;
             const studentName = student?.user?.full_name ?? "Siswa PKL";
             const studentNis = student?.student_number ?? "-";

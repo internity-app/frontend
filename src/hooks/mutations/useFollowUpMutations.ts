@@ -2,11 +2,14 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { followUpService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
+import { ApiErrorResponse, FollowUp, StoreFollowUpPayload, UpdateFollowUpPayload } from "@/types";
+import { AxiosError } from "axios";
+
 export function useCreateFollowUpMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, Error, Record<string, unknown>>({
-    mutationFn: async (payload: Record<string, unknown>) => {
+  return useMutation<FollowUp, AxiosError<ApiErrorResponse>, StoreFollowUpPayload>({
+    mutationFn: async (payload: StoreFollowUpPayload) => {
       const res = await followUpService.createSchoolFollowUp(payload);
       return res.data;
     },
@@ -20,8 +23,8 @@ export function useCreateFollowUpMutation() {
 export function useUpdateFollowUpMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, Error, { id: number | string; payload: Record<string, unknown> }>({
-    mutationFn: async ({ id, payload }: { id: number | string; payload: Record<string, unknown> }) => {
+  return useMutation<FollowUp, AxiosError<ApiErrorResponse>, { id: number | string; payload: UpdateFollowUpPayload }>({
+    mutationFn: async ({ id, payload }: { id: number | string; payload: UpdateFollowUpPayload }) => {
       const res = await followUpService.updateSchoolFollowUp(id, payload);
       return res.data;
     },
@@ -36,7 +39,7 @@ export function useUpdateFollowUpMutation() {
 export function useDeleteFollowUpMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, Error, number | string>({
+  return useMutation<null, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id: number | string) => {
       const res = await followUpService.deleteSchoolFollowUp(id);
       return res.data;

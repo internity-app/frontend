@@ -13,13 +13,15 @@ import AlertModal from "@/components/ui/AlertModal";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { FeedbacksTableComponent } from "./_components/FeedbacksTableComponent";
-import { Feedback } from "@/types";
+import { Feedback, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE, FEEDBACK_TARGET_ROLE_OPTIONS } from "@/constants";
 import { usePagination, useDebounce, useAlertModal } from "@/hooks";
 import { useFeedbacksQuery } from "@/hooks/queries/useFeedbackQueries";
 import { useDeleteFeedbackMutation } from "@/hooks/mutations/useFeedbackMutations";
+import { handleSyncExport } from "@/lib/export";
+import { feedbackService } from "@/services/feedbackService";
 
-import { Plus, FileText, CheckCircle2 } from "lucide-react";
+import { Plus, FileText, CheckCircle2, Download, RefreshCw } from "lucide-react";
 
 export default function SchoolFeedbacksPage() {
   const { hasPermission } = useAuth();
@@ -46,7 +48,7 @@ export default function SchoolFeedbacksPage() {
   }, [debouncedSearch, targetRoleFilter, setPage]);
 
   const queryParams = useMemo(() => {
-    const p: Record<string, unknown> = { page, per_page: perPage };
+    const p: QueryParams = { page, per_page: perPage };
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
     if (targetRoleFilter) p.target_role = targetRoleFilter;
     return p;
@@ -89,6 +91,22 @@ export default function SchoolFeedbacksPage() {
     }
   };
 
+  const [isExporting, setIsExporting] = useState(false);
+
+  const handleExport = async () => {
+    setIsExporting(true);
+    try {
+      await handleSyncExport({
+        triggerExport: () => feedbackService.exportFeedbacksReport(queryParams),
+        successMessage: "Data balasan feedback berhasil diekspor.",
+      });
+    } catch {
+      // Error handled by helper and global interceptor
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200">
@@ -111,16 +129,27 @@ export default function SchoolFeedbacksPage() {
           subtitle="Kelola instrumen survei umpan balik pelaksanaan PKL untuk Siswa, Pembimbing Sekolah, dan Perusahaan Mitra."
           icon={FileText}
           action={
-            <PermissionGate canAccess={canCreate}>
+            <div className="flex flex-wrap items-center gap-2">
               <Button
-                variant="solid"
-                onClick={() => router.push("/dashboard/feedbacks/create")}
+                variant="outline"
+                onClick={handleExport}
+                disabled={isExporting || feedbacks.length === 0}
                 className="flex items-center gap-1.5 shrink-0"
               >
-                <Plus size={16} />
-                Buat Feedback Baru
+                {isExporting ? <RefreshCw size={16} className="animate-spin" /> : <Download size={16} />}
+                Export Kuesioner
               </Button>
-            </PermissionGate>
+              <PermissionGate canAccess={canCreate}>
+                <Button
+                  variant="solid"
+                  onClick={() => router.push("/dashboard/feedbacks/create")}
+                  className="flex items-center gap-1.5 shrink-0"
+                >
+                  <Plus size={16} />
+                  Buat Feedback Baru
+                </Button>
+              </PermissionGate>
+            </div>
           }
         />
 

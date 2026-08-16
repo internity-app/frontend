@@ -19,6 +19,8 @@ import { DEFAULT_PAGE_SIZE } from "@/constants";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { journalService } from "@/services";
 import { handleAsyncExport } from "@/lib/export";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 import { useJournalReportQuery } from "@/hooks/queries/useReportQueries";
 import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
 import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
@@ -101,10 +103,11 @@ export default function JournalReportPage() {
 
       await handleAsyncExport({
         triggerExport: () => journalService.exportJournalReport(params),
-        successMessage: `Berkas rekapitulasi jurnal (${format.toUpperCase()}) berhasil diunduh.`,
+
       });
     } catch (err: unknown) {
       console.error("Export Gagal:", err);
+      toast.error(getErrorMessage(err));
     } finally {
       setIsExporting(false);
     }

@@ -15,7 +15,7 @@ import StatCard from "@/components/ui/StatCard";
 import { TablePagination } from "@/components/ui/Table";
 import { Calendar, CalendarCheck2, Clock, PlusCircle } from "lucide-react";
 import { AcademicYearTable, InternshipPeriodTable } from "./_components/AcademicYearsTables";
-import { AcademicYear, InternshipPeriod } from "@/types";
+import { AcademicYear, InternshipPeriod, QueryParams } from "@/types";
 import { usePagination, useAlertModal, useModalState } from "@/hooks";
 import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
 import { useDeleteAcademicYearMutation, useDeleteInternshipPeriodMutation } from "@/hooks/mutations/useAcademicMutations";
@@ -60,13 +60,13 @@ export default function AcademicYearPage() {
 
   // Query Params
   const yearsQueryParams = useMemo(() => {
-    const p: Record<string, unknown> = { page: yearsPagination.currentPage, per_page: yearsPagination.perPage };
+    const p: QueryParams = { page: yearsPagination.currentPage, per_page: yearsPagination.perPage };
     if (yearsDebouncedSearch.trim()) p.search = yearsDebouncedSearch.trim();
     return p;
   }, [yearsPagination.currentPage, yearsPagination.perPage, yearsDebouncedSearch]);
 
   const periodsQueryParams = useMemo(() => {
-    const p: Record<string, unknown> = { page: periodsPagination.currentPage, per_page: periodsPagination.perPage };
+    const p: QueryParams = { page: periodsPagination.currentPage, per_page: periodsPagination.perPage };
     if (periodsDebouncedSearch.trim()) p.search = periodsDebouncedSearch.trim();
     return p;
   }, [periodsPagination.currentPage, periodsPagination.perPage, periodsDebouncedSearch]);

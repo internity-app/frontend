@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 
@@ -18,8 +17,6 @@ export default function GradeSummaryDetailPage() {
   const { hasPermission } = useAuth();
 
   const canRead = hasPermission("final-scores:read");
-
-
 
   const { data: report, isLoading: isLoadingReport } = useAssessmentReportQuery(id, canRead);
   const { data: placementResult, isLoading: isLoadingPlacement } = usePlacementDetailQuery(id, canRead);
@@ -77,7 +74,7 @@ export default function GradeSummaryDetailPage() {
                 </div>
                 <div>
                   <p className="text-xs text-text-muted">NIS / NISN</p>
-                  <p className="font-mono text-navy">{placement?.student?.student_number || placement?.student?.nis || "-"}</p>
+                  <p className="font-mono text-navy">{placement?.student?.student_number || "-"}</p>
                 </div>
                 <div>
                   <p className="text-xs text-text-muted">Kelas / Jurusan</p>
@@ -92,6 +89,12 @@ export default function GradeSummaryDetailPage() {
                 <div>
                   <p className="text-xs text-text-muted">Perusahaan Mitra</p>
                   <p className="font-medium text-navy text-base">{placement?.company?.name || "-"}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-text-muted">Periode PKL</p>
+                  <p className="font-medium text-navy">
+                    {placement?.start_date || "?"} s.d. {placement?.actual_end_date || placement?.end_date || "?"}
+                  </p>
                 </div>
                 <div>
                   <p className="text-xs text-text-muted">Status</p>

@@ -9,6 +9,8 @@ import { studentService, systemService } from "@/services";
 import { ImportBatchItem } from "@/types";
 import { useImportStudentsMutation } from "@/hooks/mutations/useStudentMutations";
 import { toast } from "@/lib/toast";
+import { handleSyncExport } from "@/lib/export";
+import { getErrorMessage } from "@/lib/utils";
 
 interface ImportStudentModalProps {
   isOpen: boolean;
@@ -56,7 +58,15 @@ export default function ImportStudentModal({
               toast.success("Proses impor data siswa selesai sepenuhnya!");
               onSuccess?.();
             } else {
-              toast.error("Terjadi kegagalan saat memproses data impor massal.");
+              // Determine error message from the only error in error_logs or a generic one
+              let errMsg = "Terjadi kegagalan saat memproses data impor massal.";
+              if (batchData.error_logs && batchData.error_logs.length > 0 && batchData.total_rows === 0) {
+                // Usually if total_rows is 0, it means it failed at reading the file entirely.
+                errMsg = batchData.error_logs[0].error;
+              } else if (batchData.success_count > 0) {
+                errMsg = `Proses impor selesai dengan ${batchData.failed_count} data gagal.`;
+              }
+              toast.error(errMsg);
             }
           }
         }
@@ -74,18 +84,13 @@ export default function ImportStudentModal({
   const handleDownloadTemplate = async () => {
     try {
       setIsDownloadingTemplate(true);
-      const res = await studentService.downloadImportTemplate();
-      const blob = new Blob([res.data], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "student_import_template.xlsx";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.URL.revokeObjectURL(url);
-    } catch {
-      toast.error("Gagal mengunduh template Excel. Silakan coba lagi.");
+      await handleSyncExport({
+        triggerExport: () => studentService.downloadImportTemplate(),
+        defaultFilename: "student_import_template.xlsx",
+        successMessage: "Template impor berhasil diunduh."
+      });
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, "Gagal mengunduh template Excel. Silakan coba lagi."));
     } finally {
       setIsDownloadingTemplate(false);
     }
@@ -164,7 +169,9 @@ export default function ImportStudentModal({
                 {isPolling && <RefreshCw size={14} className="animate-spin text-teal" />}
                 Status Impor: <span className="font-mono text-teal">{activeBatch.status}</span>
               </span>
-              <span className="text-xs text-text-muted font-mono">{activeBatch.filename}</span>
+              <span className="text-xs text-text-muted font-mono" title={activeBatch.file_path || "File"}>
+                {activeBatch.file_path ? activeBatch.file_path.split("/").pop() : "File"}
+              </span>
             </div>
 
             <div className="space-y-2">
@@ -185,11 +192,11 @@ export default function ImportStudentModal({
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="rounded bg-teal/10 p-2.5 border border-teal/20">
                 <span className="block font-medium text-teal">Berhasil Diimpor</span>
-                <span className="text-lg font-bold font-mono text-teal">{activeBatch.successful_rows} Siswa</span>
+                <span className="text-lg font-bold font-mono text-teal">{activeBatch.success_count} Siswa</span>
               </div>
               <div className="rounded bg-danger/10 p-2.5 border border-danger/20">
                 <span className="block font-medium text-danger">Gagal / Error</span>
-                <span className="text-lg font-bold font-mono text-danger">{activeBatch.failed_rows} Baris</span>
+                <span className="text-lg font-bold font-mono text-danger">{activeBatch.failed_count} Baris</span>
               </div>
             </div>
 
@@ -197,6 +204,35 @@ export default function ImportStudentModal({
               <div className="flex items-center gap-2 text-xs font-bold text-teal pt-2">
                 <CheckCircle2 size={16} />
                 Proses impor data siswa selesai sepenuhnya!
+              </div>
+            )}
+
+            {activeBatch.error_logs && activeBatch.error_logs.length > 0 && (
+              <div className="space-y-2 pt-2">
+                <span className="text-xs font-bold text-danger">Log Gagal (Maksimal 10 Baris Tampil):</span>
+                <div className="max-h-40 overflow-y-auto rounded border border-danger/20 bg-danger/5 text-xs text-danger">
+                  <table className="w-full text-left">
+                    <thead className="bg-danger/10 sticky top-0">
+                      <tr>
+                        <th className="p-2 font-medium w-16">Baris</th>
+                        <th className="p-2 font-medium">Alasan Gagal</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {activeBatch.error_logs.slice(0, 10).map((log, idx) => (
+                        <tr key={idx} className="border-t border-danger/10">
+                          <td className="p-2 font-mono align-top">#{log.row}</td>
+                          <td className="p-2 align-top">{log.error}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  {activeBatch.error_logs.length > 10 && (
+                    <div className="p-2 text-center border-t border-danger/10 italic opacity-75">
+                      ...dan {activeBatch.error_logs.length - 10} baris lainnya gagal.
+                    </div>
+                  )}
+                </div>
               </div>
             )}
           </div>

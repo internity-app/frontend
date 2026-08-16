@@ -18,11 +18,12 @@ import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { Plus, MessageSquareWarning, CheckCircle2, AlertCircle } from "lucide-react";
-import { FollowUp } from "@/types";
+import { FollowUp, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce, useModalState } from "@/hooks";
 import { useFollowUpsQuery } from "@/hooks/queries/useFollowUpQueries";
 import { useDeleteFollowUpMutation } from "@/hooks/mutations/useFollowUpMutations";
+import { usePlacementDetailQuery } from "@/hooks/queries/usePlacementQueries";
 
 import { FollowUpsTableComponent } from "./_components/FollowUpsTableComponent";
 
@@ -61,7 +62,7 @@ export default function FollowUpsPage() {
   }, [debouncedSearch, categoryFilter, statusFilter, setPage]);
 
   const queryParams = useMemo(() => {
-    const p: Record<string, unknown> = { page, per_page: perPage };
+    const p: QueryParams = { page, per_page: perPage };
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
     if (categoryFilter) p.category = categoryFilter;
     if (statusFilter) p.status = statusFilter;
@@ -70,6 +71,11 @@ export default function FollowUpsPage() {
 
   const { data: followUpsQueryResult, isLoading } = useFollowUpsQuery(queryParams, canRead);
   const deleteFollowUpMutation = useDeleteFollowUpMutation();
+
+  const { data: placementDetail, isLoading: isLoadingPlacement } = usePlacementDetailQuery(
+    selectedFollowUp?.internship_placement_id || null,
+    !!selectedFollowUp && canRead
+  );
 
   const followUps = useMemo(() => followUpsQueryResult?.data || [], [followUpsQueryResult]);
 
@@ -173,7 +179,6 @@ export default function FollowUpsPage() {
               options={[
                 { value: "", label: "Semua Status Pembinaan" },
                 { value: "Pending", label: "Menunggu Follow-up" },
-                { value: "In_Progress", label: "Dalam Proses" },
                 { value: "Completed", label: "Selesai / Tuntas" },
               ]}
             />
@@ -213,9 +218,9 @@ export default function FollowUpsPage() {
             <div className="space-y-4 text-sm text-navy">
               <div className="border-b border-border pb-3">
                 <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Nama Siswa / Pembimbing</span>
-                <h3 className="text-base font-bold text-navy mt-0.5">{selectedFollowUp.student_name || selectedFollowUp.internship_placement?.student?.full_name || "Siswa PKL"}</h3>
+                <h3 className="text-base font-bold text-navy mt-0.5">{selectedFollowUp.student_name || "Siswa PKL"}</h3>
                 <span className="text-xs text-text-muted font-mono">
-                  Oleh: {selectedFollowUp.creator_name || selectedFollowUp.supervisor?.full_name || "Guru Pembimbing"}
+                  Oleh: {selectedFollowUp.creator_name || "Guru Pembimbing"}
                 </span>
               </div>
 
@@ -232,13 +237,11 @@ export default function FollowUpsPage() {
                     variant={
                       selectedFollowUp.status === "Completed"
                         ? "success"
-                        : selectedFollowUp.status === "In_Progress"
-                        ? "warning"
                         : "danger"
                     }
                     className="mt-1 font-semibold"
                   >
-                    {selectedFollowUp.status === "Completed" ? "Selesai" : selectedFollowUp.status === "In_Progress" ? "Dalam Proses" : "Menunggu"}
+                    {selectedFollowUp.status === "Completed" ? "Selesai" : "Menunggu"}
                   </Badge>
                 </div>
               </div>
@@ -250,14 +253,20 @@ export default function FollowUpsPage() {
                 </p>
               </div>
 
-              {selectedFollowUp.follow_up_plan && (
+              {/* Tampilkan durasi penempatan jika ada */}
+              {isLoadingPlacement ? (
+                <div className="border-t border-border pt-3 flex items-center gap-2 text-sm text-text-muted">
+                  <div className="animate-spin h-3 w-3 border-2 border-text-muted border-t-transparent rounded-full"></div>
+                  Memuat data periode PKL...
+                </div>
+              ) : placementDetail ? (
                 <div className="border-t border-border pt-3">
-                  <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Rencana Tindak Lanjut / Solusi</span>
-                  <p className="mt-1 p-3 bg-blue/5 rounded border border-blue/20 text-sm text-navy whitespace-pre-line leading-relaxed font-medium">
-                    {selectedFollowUp.follow_up_plan}
+                  <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Periode Penempatan PKL</span>
+                  <p className="mt-1 text-sm font-medium text-navy">
+                    {placementDetail.start_date || "?"} s.d. {placementDetail.actual_end_date || placementDetail.end_date || "?"}
                   </p>
                 </div>
-              )}
+              ) : null}
 
               <div className="pt-4 border-t border-border flex justify-end">
                 <Button variant="outline" onClick={() => setSelectedFollowUp(null)}>

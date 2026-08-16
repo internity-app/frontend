@@ -1,3 +1,5 @@
+import { QueryParams } from "@/types";
+
 export const queryKeys = {
   // Auth & Settings
   profile: () => ["auth", "profile"] as const,
@@ -50,11 +52,12 @@ export const queryKeys = {
   guardianStudents: (id: number | string) => ["guardian-students", id] as const,
   placements: (params?: Record<string, unknown>) => params ? (["placements", params] as const) : (["placements"] as const),
   placementDetail: (id: number | string) => ["placements", id] as const,
+  recommendedCompanies: (params?: Record<string, unknown>) => params ? (["recommended-companies", params] as const) : (["recommended-companies"] as const),
 
   // Announcements & Follow Ups
   announcements: (params?: Record<string, unknown>) => params ? (["announcements", params] as const) : (["announcements"] as const),
   announcementDetail: (id: number | string) => ["announcements", id] as const,
-  followUps: (params?: Record<string, unknown>) => params ? (["follow-ups", params] as const) : (["follow-ups"] as const),
+  followUps: (params?: QueryParams) => params ? (["follow-ups", params] as const) : (["follow-ups"] as const),
   followUpDetail: (id: number | string) => ["follow-ups", id] as const,
 
   // Templates & Questionnaires & Feedbacks
@@ -62,7 +65,11 @@ export const queryKeys = {
   schoolTemplateDetail: (id: number | string) => ["school-templates", id] as const,
   companyTemplates: (params?: Record<string, unknown>) => params ? (["company-templates", params] as const) : (["company-templates"] as const),
   companyTemplateDetail: (id: number | string) => ["company-templates", id] as const,
-  companyQuestionnaires: (params?: Record<string, unknown>) => params ? (["company-questionnaires", params] as const) : (["company-questionnaires"] as const),
+  companyQuestionnaires: (params?: QueryParams) => params ? (["company-questionnaires", params] as const) : (["company-questionnaires"] as const),
+
+  // Geofences
+  geofences: (params?: QueryParams) => params ? (["geofences", params] as const) : (["geofences"] as const),
+  geofenceDetail: (id: number | string) => ["geofences", id] as const,
   companyQuestionnaireDetail: (id: number | string) => ["company-questionnaires", id] as const,
   feedbacks: (params?: Record<string, unknown>) => params ? (["feedbacks", params] as const) : (["feedbacks"] as const),
   feedbackDetail: (id: number | string) => ["feedbacks", id] as const,
@@ -83,11 +90,15 @@ export const queryKeys = {
   attendanceReport: (params?: Record<string, unknown>) => params ? (["reports", "attendance", params] as const) : (["reports", "attendance"] as const),
   journalReport: (params?: Record<string, unknown>) => params ? (["reports", "journal", params] as const) : (["reports", "journal"] as const),
   gradeSummary: (params?: Record<string, unknown>) => params ? (["grade-summary", params] as const) : (["grade-summary"] as const),
+  gradeRules: (params?: QueryParams) => params ? (["grade-rules", params] as const) : (["grade-rules"] as const),
+  gradeRuleDetail: (id: number | string) => ["grade-rules", id] as const,
   graduation: (params?: Record<string, unknown>) => params ? (["graduation", params] as const) : (["graduation"] as const),
   chats: (params?: Record<string, unknown>) => params ? (["chats", params] as const) : (["chats"] as const),
   chatMessages: (roomId: number | string, params?: Record<string, unknown>) => params ? (["chat-messages", roomId, params] as const) : (["chat-messages", roomId] as const),
-  auditLogs: (params?: Record<string, unknown>) => params ? (["audit-logs", params] as const) : (["audit-logs"] as const),
-  loginHistories: (params?: Record<string, unknown>) => params ? (["login-histories", params] as const) : (["login-histories"] as const),
+  auditLogs: (params?: QueryParams) => params ? (["audit-logs", params] as const) : (["audit-logs"] as const),
+  loginHistories: (params?: QueryParams) => params ? (["login-histories", params] as const) : (["login-histories"] as const),
+
+  dashboard: () => ["dashboard"] as const,
   assessmentReport: (id: number | string) => ["assessmentReport", id] as const,
   holidays: (year?: number) => year ? (["system", "holidays", year] as const) : (["system", "holidays"] as const),
   feedbackReports: (params?: Record<string, unknown>) => params ? (["feedbackReports", params] as const) : (["feedbackReports"] as const),

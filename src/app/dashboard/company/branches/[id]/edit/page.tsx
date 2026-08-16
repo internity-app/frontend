@@ -81,7 +81,7 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
     if (!branchId) return;
 
     try {
-      const payload: Record<string, unknown> = {
+      const payload: Record<string, string | number | boolean | null | undefined | string[]> = {
         company_id: companyId,
         name: data.name.trim(),
         address: data.address?.trim(),

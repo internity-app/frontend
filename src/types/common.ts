@@ -48,4 +48,26 @@ export interface FileEntry {
   original_name?: string;
 }
 
-export type QueryParams = Record<string, unknown>;
+export interface QueryParams {
+  page?: number;
+  per_page?: number;
+  search?: string;
+  format?: string;
+  status?: string;
+  category?: string;
+  company_id?: number | string;
+  internship_period_id?: number | string;
+  school_supervisor_id?: number | string;
+  role_id?: number | string;
+  major_id?: number | string;
+  date?: string;
+  start_date?: string;
+  end_date?: string;
+  user_id?: number | string;
+  type?: string;
+  target_role?: string;
+  class_id?: number | string;
+  report_status?: string;
+  role_type?: string;
+  [key: string]: string | number | boolean | string[] | null | undefined;
+}

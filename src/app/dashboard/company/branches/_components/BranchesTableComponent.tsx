@@ -15,6 +15,7 @@ interface BranchesTableComponentProps {
   onEdit: (branchId: number) => void;
   onDelete: (branch: CompanyBranch) => void;
   onDetail: (branch: CompanyBranch) => void;
+  onGeofence: (branchId: number) => void;
   getHolidayPolicyLabel: (policy: string) => string;
 }
 
@@ -26,6 +27,7 @@ export function BranchesTableComponent({
   onEdit,
   onDelete,
   onDetail,
+  onGeofence,
   getHolidayPolicyLabel,
 }: BranchesTableComponentProps) {
   return (
@@ -34,8 +36,8 @@ export function BranchesTableComponent({
         <TableRow>
           <TableHead>Nama Kantor Cabang</TableHead>
           <TableHead>Alamat Lengkap</TableHead>
-          <TableHead>Koordinat Geofence</TableHead>
-          <TableHead>Radius Presensi</TableHead>
+          <TableHead>Koordinat Geofence (Legacy)</TableHead>
+          <TableHead>Radius Presensi (Legacy)</TableHead>
           <TableHead>Aturan Hari Libur</TableHead>
           <TableHead className="text-center">Aksi</TableHead>
         </TableRow>
@@ -83,8 +85,16 @@ export function BranchesTableComponent({
                   <Button
                     variant="ghost"
                     size="icon-sm"
+                    onClick={() => onGeofence(branch.id)}
+                    title="Kelola Titik Geofence"
+                  >
+                    <MapPin size={13} className="text-teal" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
                     onClick={() => onDetail(branch)}
-                    title="Detail Kantor & Geofence"
+                    title="Detail Kantor"
                   >
                     <Eye size={13} className="text-blue" />
                   </Button>

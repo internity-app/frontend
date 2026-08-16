@@ -90,7 +90,7 @@ export default function CreateShiftPage() {
     }
 
     try {
-      const payload: Record<string, unknown> = {
+      const payload: Record<string, string | number | boolean | null | undefined | string[]> = {
         company_branch_id: Number(data.company_branch_id),
         name: data.name.trim(),
         check_in_start: data.check_in_start,

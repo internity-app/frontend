@@ -14,19 +14,16 @@ import { Loader2, ClipboardList, Download } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { academicService, assessmentService } from "@/services";
 import { GradeSummaryTableComponent } from "./_components/GradeSummaryTableComponent";
-import { Major, ClassModel } from "@/types";
+import { Major, ClassModel, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
-import { handleAsyncExport } from "@/lib/export";
+import { handleSyncExport } from "@/lib/export";
 import { getErrorMessage } from "@/lib/utils";
 import { useGradeSummaryQuery } from "@/hooks/queries/useGradeSummaryQueries";
 import Select from "@/components/ui/Select";
 
 export default function RekapNilaiPage() {
   const { hasPermission } = useAuth();
-
-
-
 
   const canRead = hasPermission("final-scores:read");
   const canExport = hasPermission("final-scores:export");
@@ -57,7 +54,7 @@ export default function RekapNilaiPage() {
   }, []);
 
   const fetchClassOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
-    const params: Record<string, unknown> = { search: query, per_page };
+    const params: QueryParams = { search: query, per_page };
     if (selectedMajorId) params.major_id = selectedMajorId;
     const res = await academicService.getClasses(params);
     const list = res.data?.data || [];
@@ -68,7 +65,7 @@ export default function RekapNilaiPage() {
   }, [selectedMajorId]);
 
   const queryParams = useMemo(() => {
-    const p: Record<string, unknown> = { page, per_page: perPage };
+    const p: QueryParams = { page, per_page: perPage };
     if (selectedMajorId) p.major_id = selectedMajorId;
     if (selectedClassId) p.class_id = selectedClassId;
     if (statusFilter) p.status = statusFilter;
@@ -94,12 +91,12 @@ export default function RekapNilaiPage() {
       setIsExportingFormat(format);
       toast.info(`Proses ekspor ${format.toUpperCase()} dimulai di latar belakang...`);
 
-      const params: Record<string, unknown> = { format };
+      const params: QueryParams = { format };
       if (selectedMajorId) params.major_id = selectedMajorId;
       if (selectedClassId) params.class_id = selectedClassId;
       if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
 
-      await handleAsyncExport({
+      await handleSyncExport({
         triggerExport: () => assessmentService.exportAssessmentsReport(params),
         successMessage: `Berkas rekap nilai (${format.toUpperCase()}) berhasil diunduh.`,
       });

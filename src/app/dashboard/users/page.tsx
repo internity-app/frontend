@@ -14,7 +14,7 @@ import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 import UserDetailModal from "./_components/UserDetailModal";
 import { UsersTableComponent } from "./_components/UsersTableComponent";
-import { User, Role } from "@/types";
+import { User, Role, QueryParams } from "@/types";
 import { TablePagination } from "@/components/ui/Table";
 import { Users, UserPlus, ShieldAlert } from "lucide-react";
 import { useUsersQuery, useAssignableRolesQuery } from "@/hooks/queries/useUserQueries";
@@ -56,7 +56,7 @@ export default function UsersPage() {
 
   // Query Params
   const queryParams = useMemo(() => {
-    const p: Record<string, unknown> = { page: currentPage, per_page: perPage };
+    const p: QueryParams = { page: currentPage, per_page: perPage };
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
     if (filterRoleId) p.role_id = filterRoleId;
     return p;

@@ -109,7 +109,7 @@ export default function CreateMajorPage() {
         ]);
 
         const usersList = (usersRes.data?.data || usersRes.data || []) as User[];
-        const supervisorsList = (supervisorsRes.data?.data || supervisorsRes.data || []) as unknown as Record<string, unknown>[];
+        const supervisorsList = (supervisorsRes.data?.data || supervisorsRes.data || []) as SchoolSupervisor[];
 
         return usersList
           .map((u: User) => {

@@ -48,7 +48,7 @@ export const MENU_CONFIG: MenuItem[] = [
       {
         name: "Template Penilaian Sidang",
         href: "/dashboard/school-assessment-templates",
-        show: (isSA, checkRole, checkPerm) => isSA || checkPerm("school-assessment-templates:read"),
+        show: (isSA, checkRole, checkPerm, checkRoleType) => isSA || checkPerm("school-assessment-templates:read") && !!(checkRoleType && checkRoleType("school")),
       },
       {
         name: "Template Penilaian Industri",
@@ -64,6 +64,11 @@ export const MENU_CONFIG: MenuItem[] = [
         name: "Feedback Sekolah",
         href: "/dashboard/feedbacks",
         show: (isSA, checkRole, checkPerm) => isSA || checkPerm("feedbacks:read"),
+      },
+      {
+        name: "Aturan & Bobot Nilai",
+        href: "/dashboard/grade-rules",
+        show: (isSA, checkRoleType, checkPerm) => isSA || checkRoleType("school") && checkPerm("assessment-templates:read"),
       }
     ]
   },
@@ -175,12 +180,12 @@ export const MENU_CONFIG: MenuItem[] = [
       {
         name: "Penilaian Siswa PKL (Perusahaan)",
         href: "/dashboard/company/assessments",
-        show: (isSA, checkRole, checkPerm, checkRoleType) => isSA || !!(checkRoleType && checkRoleType("company")),
+        show: (isSA, checkRole, checkPerm) => isSA || checkPerm("industry-assessments:read"),
       },
       {
         name: "Penilaian Siswa Sidang PKL",
         href: "/dashboard/school/assessments",
-        show: (isSA, checkRole, checkPerm) => isSA || checkPerm("sidang-assessments:read"),
+        show: (isSA, checkRole, checkPerm, checkRoleType) => isSA || checkPerm("sidang-assessments:read") && !!(checkRoleType && checkRoleType("school")),
       },
       {
         name: "Sertifikat Kelulusan Siswa (Perusahaan)",
@@ -190,32 +195,32 @@ export const MENU_CONFIG: MenuItem[] = [
       {
         name: "Sertifikat Kelulusan (Sekolah)",
         href: "/dashboard/school-certificates",
-        show: (isSA, checkRole, checkPerm) => isSA || checkPerm("certificates:read"),
+        show: (isSA, checkRole, checkPerm, checkRoleType) => isSA || checkPerm("certificates:read") && !!(checkRoleType && checkRoleType("school")),
       },
       {
         name: "Rekap Nilai Akhir",
         href: "/dashboard/grade-summary",
-        show: (isSA, checkRole, checkPerm) => isSA || checkPerm("final-scores:read"),
+        show: (isSA, checkRole, checkPerm, checkRoleType) => isSA || checkPerm("final-scores:read") && !!(checkRoleType && checkRoleType("school")),
       },
       {
         name: "Kelulusan & Arsip",
         href: "/dashboard/graduation",
-        show: (isSA, checkRole, checkPerm) => isSA || checkPerm("alumni-archive:read"),
+        show: (isSA, checkRole, checkPerm, checkRoleType) => isSA || checkPerm("alumni-archive:read") && !!(checkRoleType && checkRoleType("school")),
       },
       {
         name: "Isi Feedback Industri",
         href: "/dashboard/feedbacks/fill-industry",
-        show: (isSA, checkRole) => checkRole("Pembimbing Industri"),
+        show: (isSA, checkRole, checkPerm, checkRoleType) => isSA || checkRole("Pembimbing Industri") && !!(checkRoleType && checkRoleType("company")),
       },
       {
         name: "Isi Feedback Pembimbing",
         href: "/dashboard/feedbacks/fill-supervisor",
-        show: (isSA, checkRole) => checkRole("Pembimbing Sekolah"),
+        show: (isSA, checkRole, checkPerm, checkRoleType) => isSA || checkRole("Pembimbing Sekolah") && !!(checkRoleType && checkRoleType("school")),
       },
       {
         name: "Catatan Pembinaan",
         href: "/dashboard/follow-ups",
-        show: (isSA, checkRole, checkPerm) => isSA || checkPerm("follow-ups:read"),
+        show: (isSA, checkRole, checkPerm, checkRoleType) => isSA || checkPerm("follow-ups:read") && !!(checkRoleType && checkRoleType("school")),
       },
     ]
   },

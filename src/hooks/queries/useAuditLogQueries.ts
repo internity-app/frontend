@@ -5,7 +5,7 @@ import { AuditLog, LoginHistory, QueryParams } from "@/types";
 
 export function useAuditLogsQuery(params?: QueryParams, enabled: boolean = true) {
   return usePaginatedQuery<AuditLog>(
-    queryKeys.auditLogs(params as Record<string, unknown>),
+    queryKeys.auditLogs(params),
     () => systemService.getAuditLogs(params),
     { enabled, placeholderData: (previousData) => previousData }
   );
@@ -13,7 +13,7 @@ export function useAuditLogsQuery(params?: QueryParams, enabled: boolean = true)
 
 export function useLoginHistoriesQuery(params?: QueryParams, enabled: boolean = true) {
   return usePaginatedQuery<LoginHistory>(
-    queryKeys.loginHistories(params as Record<string, unknown>),
+    queryKeys.loginHistories(params),
     () => systemService.getLoginHistories(params),
     { enabled, placeholderData: (previousData) => previousData }
   );

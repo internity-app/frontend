@@ -20,13 +20,12 @@ import { usePagination, useModalState, useDebounce } from "@/hooks";
 import { useGraduationPlacementsQuery } from "@/hooks/queries/useGraduationQueries";
 import { useFinalizeGraduationMutation } from "@/hooks/mutations/useGraduationMutations";
 import { useRouter } from "next/navigation";
+import { QueryParams } from "@/types";
 
 export default function KelulusanPage() {
   const { hasPermission } = useAuth();
 
   const router = useRouter();
-
-
 
   const canRead = hasPermission("alumni-archive:read");
   const canUpdate = hasPermission("alumni-archive:update");
@@ -42,7 +41,7 @@ export default function KelulusanPage() {
   const [placementToFinalize, setPlacementToFinalize] = useState<InternshipPlacement | null>(null);
 
   const handleSelectPlacement = useCallback((p: InternshipPlacement) => {
-    router.push(`/dashboard/grade-summary/${p.id}`);
+    router.push(`/dashboard/graduation/${p.id}`);
   }, [router]);
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
@@ -52,7 +51,7 @@ export default function KelulusanPage() {
   }, [debouncedSearch, statusFilter, setPage]);
 
   const queryParams = useMemo(() => {
-    const p: Record<string, unknown> = { page, per_page: perPage };
+    const p: QueryParams = { page, per_page: perPage };
     if (statusFilter) p.status = statusFilter;
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
     return p;

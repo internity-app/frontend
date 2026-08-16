@@ -2,9 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { followUpService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
-import { FollowUp } from "@/types";
+import { FollowUp, QueryParams } from "@/types";
 
-export function useFollowUpsQuery(params?: Record<string, unknown>, enabled = true) {
+export function useFollowUpsQuery(params?: QueryParams, enabled = true) {
   return usePaginatedQuery<FollowUp>(
     queryKeys.followUps(params),
     () => followUpService.getSchoolFollowUps(params),

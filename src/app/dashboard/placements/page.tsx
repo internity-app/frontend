@@ -14,11 +14,13 @@ import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 
 import PlacementDetailModal from "./_components/PlacementDetailModal";
+import ImportPlacementModal from "./_components/ImportPlacementModal";
 import { PlacementsTableComponent } from "./_components/PlacementsTableComponent";
 import { InternshipPlacement, Company, InternshipPeriod, QueryParams, SchoolSupervisor, Role, User } from "@/types";
-import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { DEFAULT_PAGE_SIZE, queryKeys } from "@/constants";
 import { usePagination, useModalState, useAlertModal } from "@/hooks";
-import { handleAsyncExport } from "@/lib/export";
+import { useQueryClient } from "@tanstack/react-query";
+import { handleSyncExport } from "@/lib/export";
 import { TablePagination } from "@/components/ui/Table";
 import { MapPin, PlusCircle, Download, Loader2, CheckCircle2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -28,6 +30,7 @@ import { useDeletePlacementMutation } from "@/hooks/mutations/usePlacementMutati
 export default function PlacementsPage() {
   const { hasPermission } = useAuth();
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   // Pagination & Filter States using custom usePagination hook
   const { currentPage, perPage, total, lastPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
@@ -46,6 +49,7 @@ export default function PlacementsPage() {
 
   // Detail Modal State using custom useModalState hook
   const { selectedData: selectedPlacementDetail, setSelectedData: setSelectedPlacementDetail, openView: openDetailModal } = useModalState<InternshipPlacement>();
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
 
   // Alert Modal Hook
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
@@ -74,6 +78,7 @@ export default function PlacementsPage() {
 
   const { data: placementsQueryResult, isLoading: isPlacementsLoading } = usePlacementsQuery(placementQueryParams);
   const deletePlacementMutation = useDeletePlacementMutation();
+
 
   const placementsList = placementsQueryResult?.data || [];
 
@@ -185,25 +190,44 @@ export default function PlacementsPage() {
           placement={selectedPlacementDetail}
           onClose={() => setSelectedPlacementDetail(null)}
         />
+        
+        <ImportPlacementModal
+          isOpen={isImportModalOpen}
+          onClose={() => setIsImportModalOpen(false)}
+          onSuccess={() => {
+            queryClient.invalidateQueries({ queryKey: queryKeys.placements() });
+          }}
+        />
 
         <PageHeader
           title="Penempatan Siswa PKL"
           subtitle="Kelola penempatan magang siswa ke perusahaan mitra dan alokasi guru pembimbing sekolah."
           icon={MapPin}
           action={
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <PermissionGate canAccess={canCreate}>
+                <Button
+                  variant="outline"
+                  size="md"
+                  onClick={() => setIsImportModalOpen(true)}
+                  className="flex items-center gap-1.5 shadow-sm text-xs border-dashed border-teal text-teal hover:bg-teal/10"
+                >
+                  <PlusCircle size={14} />
+                  Import Massal
+                </Button>
+              </PermissionGate>
               <Button
                 variant="solid"
                 size="md"
                 onClick={async () => {
                   try {
                     setIsExporting(true);
-                    const params: Record<string, unknown> = { format: "excel" };
+                    const params: QueryParams = { format: "excel" };
                     if (filterCompany) params.company_id = filterCompany;
                     if (filterStatus) params.status = filterStatus;
                     if (searchTerm.trim()) params.search = searchTerm.trim();
 
-                    await handleAsyncExport({
+                    await handleSyncExport({
                       triggerExport: () => placementService.exportPlacementsReport(params),
                       successMessage: "Data penempatan magang (Excel) berhasil diunduh.",
                     });
@@ -225,12 +249,12 @@ export default function PlacementsPage() {
                 onClick={async () => {
                   try {
                     setIsExporting(true);
-                    const params: Record<string, unknown> = { format: "pdf" };
+                    const params: QueryParams = { format: "pdf" };
                     if (filterCompany) params.company_id = filterCompany;
                     if (filterStatus) params.status = filterStatus;
                     if (searchTerm.trim()) params.search = searchTerm.trim();
 
-                    await handleAsyncExport({
+                    await handleSyncExport({
                       triggerExport: () => placementService.exportPlacementsReport(params),
                       successMessage: "Data penempatan magang (PDF) berhasil diunduh.",
                     });

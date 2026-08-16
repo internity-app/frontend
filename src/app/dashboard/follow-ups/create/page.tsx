@@ -133,7 +133,6 @@ export default function CreateFollowUpPage() {
                   error={errors.status?.message}
                   options={[
                     { value: "Pending", label: "Menunggu Follow-up" },
-                    { value: "In_Progress", label: "Dalam Proses" },
                     { value: "Completed", label: "Selesai / Tuntas" },
                   ]}
                 />

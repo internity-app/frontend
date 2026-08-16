@@ -7,7 +7,7 @@ import Input from "@/components/ui/Input";
 import Badge from "@/components/ui/Badge";
 import { ValidateJournalTableComponent } from "./_components/ValidateJournalTableComponent";
 import { JournalVerifyModal } from "./_components/JournalVerifyModal";
-import { DailyReport } from "@/types";
+import { DailyReport, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState } from "@/hooks";
 import SearchInput from "@/components/ui/SearchInput";
@@ -46,7 +46,7 @@ export default function ValidateJournalPage() {
   }, [debouncedSearch, startDate, endDate, setPage]);
 
   const queryParams = useMemo(() => {
-    const p: Record<string, unknown> = {
+    const p: QueryParams = {
       page,
       per_page: perPage,
       start_date: startDate,

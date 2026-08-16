@@ -16,9 +16,9 @@ import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { Award, Plus, FileText, CheckCircle2, Building2, Trash2 } from "lucide-react";
-import { Certificate, InternshipPlacement } from "@/types";
+import { CompanyCertificate, InternshipPlacement, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
-import { usePagination, useDebounce } from "@/hooks";
+import { usePagination, useDebounce, useModalState } from "@/hooks";
 
 
 import { CompanyCertificatesTableComponent } from "./_components/CompanyCertificatesTableComponent";
@@ -34,7 +34,7 @@ export default function CompanyCertificatesPage() {
   const canDelete = hasPermission("industry-certificates:delete");
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
-  const [certToDelete, setCertToDelete] = useState<Certificate | null>(null);
+  const [certToDelete, setCertToDelete] = useState<CompanyCertificate | null>(null);
 
   // Search & Pagination Hook
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
@@ -46,12 +46,12 @@ export default function CompanyCertificatesPage() {
   }, [debouncedSearch, setPage]);
 
 
-  const [selectedCert, setSelectedCert] = useState<Certificate | null>(null);
+  const detailModal = useModalState<CompanyCertificate>();
   const [placementsList, setPlacementsList] = useState<InternshipPlacement[]>([]);
 
   // Query parameters
   const queryParams = useMemo(() => {
-    const p: Record<string, unknown> = { page, per_page: perPage };
+    const p: QueryParams = { page, per_page: perPage };
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
     return p;
   }, [page, perPage, debouncedSearch]);
@@ -61,7 +61,7 @@ export default function CompanyCertificatesPage() {
 
   const deleteCertificateMutation = useDeleteCompanyCertificateMutation();
 
-  const certsList: Certificate[] = useMemo(() => certsQueryResult?.data || [], [certsQueryResult?.data]);
+  const certsList: CompanyCertificate[] = useMemo(() => certsQueryResult?.data || [], [certsQueryResult?.data]);
 
   useEffect(() => {
     if (certsQueryResult?.meta) {
@@ -84,7 +84,7 @@ export default function CompanyCertificatesPage() {
   }, []);
 
   // Handle Certificate Deletion
-  const handleDeleteClick = (cert: Certificate | number) => {
+  const handleDeleteClick = (cert: CompanyCertificate | number) => {
     const targetCert = typeof cert === "number" ? certsList.find((c) => c.id === cert) || null : cert;
     setCertToDelete(targetCert);
     showAlert({
@@ -100,7 +100,7 @@ export default function CompanyCertificatesPage() {
     if (!certToDelete) return;
     try {
       await deleteCertificateMutation.mutateAsync(certToDelete.id);
-      if (selectedCert?.id === certToDelete.id) setSelectedCert(null);
+      if (detailModal.selectedData?.id === certToDelete.id) detailModal.closeModal();
     } catch (err: unknown) {
       console.error("Failed to delete certificate:", err);
     } finally {
@@ -111,7 +111,7 @@ export default function CompanyCertificatesPage() {
 
   // Compute metrics
   const uploadedCount = useMemo(
-    () => certsList.filter((c) => (typeof c.file === "object" && c.file?.url) || c.pdf_path).length,
+    () => certsList.filter((c) => typeof c.file === "object" && c.file?.url).length,
     [certsList]
   );
 
@@ -189,7 +189,7 @@ export default function CompanyCertificatesPage() {
               const target = certsList.find((c) => c.id === id);
               if (target) handleDeleteClick(target);
             }}
-            onDetail={(cert) => setSelectedCert(cert)}
+            onDetail={(cert) => detailModal.openView(cert)}
           />
 
           <TablePagination
@@ -205,10 +205,10 @@ export default function CompanyCertificatesPage() {
         </div>
 
         {/* Modal: Detail Sertifikat Modal */}
-        {selectedCert && (
+        {detailModal.isOpen && detailModal.selectedData && (
           <Modal
-            isOpen={Boolean(selectedCert)}
-            onClose={() => setSelectedCert(null)}
+            isOpen={detailModal.isOpen}
+            onClose={detailModal.closeModal}
             title="Detail Sertifikat Industri"
             size="lg"
           >
@@ -216,16 +216,16 @@ export default function CompanyCertificatesPage() {
               <div className="p-4 rounded-lg bg-teal/10 border border-teal/20 flex items-center justify-between">
                 <div>
                   <h4 className="text-base font-bold text-navy">
-                    {selectedCert.internship_placement?.student.user?.full_name || "Siswa PKL"}
+                    {detailModal.selectedData.internship_placement?.student?.user?.full_name || "Siswa PKL"}
                   </h4>
                   <p className="text-xs text-text-muted font-mono">
-                    Nomor: {selectedCert.certificate_number || "Nomor Belum Diatur"}
+                    Nomor: {detailModal.selectedData.certificate_number || "Nomor Belum Diatur"}
                   </p>
                 </div>
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setSelectedCert(null)}
+                  onClick={detailModal.closeModal}
                 >
                   Tutup
                 </Button>
@@ -234,20 +234,20 @@ export default function CompanyCertificatesPage() {
               <div className="grid grid-cols-2 gap-4 text-xs">
                 <div className="p-3 bg-bg rounded-lg border border-border">
                   <span className="text-text-muted block">Tanggal Terbit:</span>
-                  <span className="font-bold text-navy">{selectedCert.issue_date || "-"}</span>
+                  <span className="font-bold text-navy">{detailModal.selectedData.issue_date || "-"}</span>
                 </div>
                 <div className="p-3 bg-bg rounded-lg border border-border">
                   <span className="text-text-muted block">Status File:</span>
                   <span className="font-bold text-teal">
-                    {(typeof selectedCert.file === "object" && selectedCert.file?.url) || selectedCert.pdf_path ? "File PDF Terunggah" : "Draf"}
+                    {typeof detailModal.selectedData.file === "object" && detailModal.selectedData.file?.url ? "File PDF Terunggah" : "Draf"}
                   </span>
                 </div>
               </div>
 
-              {((typeof selectedCert.file === "object" && selectedCert.file?.url) || selectedCert.pdf_path) && (
+              {typeof detailModal.selectedData.file === "object" && detailModal.selectedData.file?.url && (
                 <div className="pt-2">
                   <a
-                    href={String((typeof selectedCert.file === "object" && selectedCert.file?.url) || selectedCert.pdf_path || "")}
+                    href={String(detailModal.selectedData.file.url)}
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -263,7 +263,7 @@ export default function CompanyCertificatesPage() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => handleDeleteClick(selectedCert)}
+                    onClick={() => handleDeleteClick(detailModal.selectedData!)}
                     className="text-danger hover:bg-danger/10 flex items-center gap-1.5 cursor-pointer"
                   >
                     <Trash2 size={14} /> Hapus Sertifikat

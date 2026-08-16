@@ -8,7 +8,7 @@ import AlertModal from "@/components/ui/AlertModal";
 import { Check, X, Eye } from "lucide-react";
 import { useLeavesQuery } from "@/hooks/queries/useLeaveQueries";
 import { useVerifyLeaveMutation } from "@/hooks/mutations/useLeaveMutations";
-import { VerificationStatus, Leave } from "@/types";
+import { VerificationStatus, Leave, QueryParams } from "@/types";
 import { getStorageUrl } from "@/lib/utils";
 import { usePagination, useAlertModal, useModalState } from "@/hooks";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -23,7 +23,7 @@ export default function LeavesTableComponent() {
   const debouncedSearch = useDebounce(search, 400);
 
   const queryParams = React.useMemo(() => {
-    const params: Record<string, unknown> = {
+    const params: QueryParams = {
       page: currentPage,
       per_page: perPage,
     };

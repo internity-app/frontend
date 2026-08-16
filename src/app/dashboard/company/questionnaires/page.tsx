@@ -15,7 +15,7 @@ import { TablePagination } from "@/components/ui/Table";
 import { Plus, FileText, CheckCircle2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { QuestionnairesTableComponent } from "./_components/QuestionnairesTableComponent";
-import { CompanyQuestionnaire, Company } from "@/types";
+import { CompanyQuestionnaire, Company, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce, useAlertModal } from "@/hooks";
 import { useCompanyQuestionnairesQuery } from "@/hooks/queries/useCompanyQuestionnaireQueries";
@@ -44,7 +44,7 @@ export default function CompanyQuestionnairesPage() {
   }, [debouncedSearch, selectedCompanyId, setPage]);
 
   const queryParams = useMemo(() => {
-    const p: Record<string, unknown> = { page, per_page: perPage };
+    const p: QueryParams = { page, per_page: perPage };
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
     if (selectedCompanyId) p.company_id = selectedCompanyId;
     return p;

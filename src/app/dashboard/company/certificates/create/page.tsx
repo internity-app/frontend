@@ -11,7 +11,6 @@ import { placementService } from "@/services";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Button from "@/components/ui/Button";
-import Input from "@/components/ui/Input";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import PermissionGate from "@/components/auth/PermissionGate";
 
@@ -34,7 +33,6 @@ export default function CreateCompanyCertificatePage() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   const {
-    register,
     handleSubmit,
     setValue,
     formState: { errors },
@@ -42,8 +40,6 @@ export default function CreateCompanyCertificatePage() {
     resolver: zodResolver(companyCertificateSchema),
     defaultValues: {
       internship_placement_id: "",
-      certificate_number: "",
-      issue_date: "",
     },
   });
 
@@ -69,8 +65,6 @@ export default function CreateCompanyCertificatePage() {
     try {
       const formData = new FormData();
       formData.append("internship_placement_id", data.internship_placement_id || placementId);
-      if (data.certificate_number) formData.append("certificate_number", data.certificate_number);
-      if (data.issue_date) formData.append("issue_date", data.issue_date);
       // FIXED: Use "certificate_file" to match backend expectation instead of "file"
       formData.append("certificate_file", selectedFile);
 
@@ -107,20 +101,6 @@ export default function CreateCompanyCertificatePage() {
                 fetchOptions={fetchPlacementOptions}
                 error={errors.internship_placement_id?.message}
               />
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Input
-                  label="Nomor Sertifikat (Opsional)"
-                  placeholder="Contoh: CERT/IND/2026/001"
-                  {...register("certificate_number")}
-                />
-
-                <Input
-                  type="date"
-                  label="Tanggal Terbit (Opsional)"
-                  {...register("issue_date")}
-                />
-              </div>
 
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-navy">

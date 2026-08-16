@@ -3,8 +3,10 @@
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
+import { Download, Loader2 } from "lucide-react";
 
 import { InternshipPlacement } from "@/types";
+import { useExportDocumentationsMutation, useExportStudentSummaryMutation } from "@/hooks/mutations/usePlacementMutations";
 
 interface PlacementDetailModalProps {
   placement: InternshipPlacement | null;
@@ -12,6 +14,9 @@ interface PlacementDetailModalProps {
 }
 
 export default function PlacementDetailModal({ placement, onClose }: PlacementDetailModalProps) {
+  const exportDocMutation = useExportDocumentationsMutation();
+  const exportSummaryMutation = useExportStudentSummaryMutation();
+
   if (!placement) return null;
 
   const translateStatus = (status: string) => {
@@ -133,7 +138,31 @@ export default function PlacementDetailModal({ placement, onClose }: PlacementDe
           )}
         </div>
 
-        <div className="pt-4 border-t border-border flex justify-end">
+        <div className="pt-4 border-t border-border flex justify-between items-center flex-wrap gap-3">
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => exportDocMutation.mutateAsync({ internship_placement_id: placement.id })}
+              disabled={exportDocMutation.isPending}
+              className="flex items-center gap-1.5"
+            >
+              {exportDocMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+              Dokumentasi (ZIP)
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => exportSummaryMutation.mutateAsync(placement.student_id)}
+              disabled={exportSummaryMutation.isPending}
+              className="flex items-center gap-1.5"
+            >
+              {exportSummaryMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+              Laporan Nilai (PDF)
+            </Button>
+          </div>
           <Button
             type="button"
             variant="outline"

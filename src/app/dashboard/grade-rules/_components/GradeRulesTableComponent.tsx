@@ -1,0 +1,93 @@
+import { GradeRule } from "@/types";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
+import Button from "@/components/ui/Button";
+import { Edit2, Trash2 } from "lucide-react";
+import PermissionGate from "@/components/auth/PermissionGate";
+
+interface GradeRulesTableComponentProps {
+  rules: GradeRule[];
+  isLoading: boolean;
+  canUpdate: boolean;
+  canDelete: boolean;
+  onEdit: (rule: GradeRule) => void;
+  onDelete: (rule: GradeRule) => void;
+}
+
+export function GradeRulesTableComponent({
+  rules,
+  isLoading,
+  canUpdate,
+  canDelete,
+  onEdit,
+  onDelete,
+}: GradeRulesTableComponentProps) {
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Predikat</TableHead>
+          <TableHead>Rentang Nilai</TableHead>
+          <TableHead>Deskripsi</TableHead>
+          <TableHead className="text-center">Aksi</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {isLoading ? (
+          <TableRow>
+            <TableCell colSpan={4} className="text-center py-10 text-text-muted italic">
+              Memuat data aturan predikat...
+            </TableCell>
+          </TableRow>
+        ) : rules.length === 0 ? (
+          <TableRow>
+            <TableCell colSpan={4} className="text-center py-10 text-text-muted italic">
+              Belum ada aturan predikat yang terdaftar.
+            </TableCell>
+          </TableRow>
+        ) : (
+          rules.map((rule) => (
+            <TableRow key={rule.id}>
+              <TableCell className="font-bold text-navy">
+                {rule.predicate}
+              </TableCell>
+              <TableCell>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-sm bg-bg border border-border px-2 py-0.5 rounded text-navy">{rule.min_score}</span>
+                  <span className="text-text-muted text-xs">sampai</span>
+                  <span className="font-mono text-sm bg-bg border border-border px-2 py-0.5 rounded text-navy">{rule.max_score}</span>
+                </div>
+              </TableCell>
+              <TableCell className="text-text-muted text-sm max-w-sm truncate">
+                {rule.description || "-"}
+              </TableCell>
+              <TableCell>
+                <div className="flex items-center justify-center gap-1.5">
+                  <PermissionGate canAccess={canUpdate}>
+                    <Button
+                      variant="outline"
+                      size="icon-sm"
+                      onClick={() => onEdit(rule)}
+                      title="Edit Predikat"
+                    >
+                      <Edit2 size={13} className="text-amber" />
+                    </Button>
+                  </PermissionGate>
+                  <PermissionGate canAccess={canDelete}>
+                    <Button
+                      variant="danger"
+                      size="icon-sm"
+                      onClick={() => onDelete(rule)}
+                      title="Hapus Predikat"
+                    >
+                      <Trash2 size={13} />
+                    </Button>
+                  </PermissionGate>
+                </div>
+              </TableCell>
+            </TableRow>
+          ))
+        )}
+      </TableBody>
+    </Table>
+  );
+}

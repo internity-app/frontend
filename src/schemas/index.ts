@@ -15,3 +15,4 @@ export * from "./certificateSchema";
 export * from "./chatSchema";
 export * from "./attendanceSchema";
 export * from "./journalSchema";
+export * from "./gradeRuleSchema";

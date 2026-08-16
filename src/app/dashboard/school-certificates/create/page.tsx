@@ -29,7 +29,6 @@ export default function CreateSchoolCertificatePage() {
     resolver: zodResolver(generateCertificateSchema),
     defaultValues: {
       internship_placement_id: "",
-      placement_id: "",
     },
   });
 
@@ -50,8 +49,8 @@ export default function CreateSchoolCertificatePage() {
 
   const handleGenerateCertificate = async (data: GenerateCertificateInput) => {
     try {
-      const pid = Number(data.internship_placement_id || data.placement_id || generatePlacementId);
-      await generateCertificateMutation.mutateAsync({ internship_placement_id: pid, placement_id: pid });
+      const pid = String(data.internship_placement_id || generatePlacementId);
+      await generateCertificateMutation.mutateAsync({ internship_placement_id: pid });
       router.push("/dashboard/school-certificates");
     } catch (err: unknown) {
       console.error(err);
@@ -86,10 +85,9 @@ export default function CreateSchoolCertificatePage() {
                 setGeneratePlacementId(val);
                 setGeneratePlacementLabel(opt?.label || "");
                 setValue("internship_placement_id", val || "");
-                setValue("placement_id", val || "");
               }}
               fetchOptions={fetchPlacementOptions}
-              error={errors.internship_placement_id?.message || errors.placement_id?.message}
+              error={errors.internship_placement_id?.message}
             />
 
             <div className="flex justify-end gap-3 pt-6 border-t border-border">

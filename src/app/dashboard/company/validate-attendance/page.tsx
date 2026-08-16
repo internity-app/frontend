@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useDebounce } from "@/hooks/useDebounce";
-import { Attendance } from "@/types";
+import { Attendance, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import PageHeader from "@/components/ui/PageHeader";
 import SearchInput from "@/components/ui/SearchInput";
@@ -51,7 +51,7 @@ export default function ValidateAttendancePage() {
   }, [debouncedSearch, startDate, endDate, setPage]);
 
   const queryParams = useMemo(() => {
-    const p: Record<string, unknown> = {
+    const p: QueryParams = {
       page,
       per_page: perPage,
       start_date: startDate,

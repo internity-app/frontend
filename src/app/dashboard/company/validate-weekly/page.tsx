@@ -11,7 +11,7 @@ import { WeeklyVerifyModal } from "./_components/WeeklyVerifyModal";
 
 import Select from "@/components/ui/Select";
 import SearchInput from "@/components/ui/SearchInput";
-import { Major, ClassModel, InternshipPlacement, WeeklyApproval } from "@/types";
+import { Major, ClassModel, InternshipPlacement, WeeklyApproval, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { TablePagination } from "@/components/ui/Table";
 
@@ -62,7 +62,7 @@ export default function ValidateWeeklyPage() {
   const allClasses = useMemo(() => classesData?.data || [], [classesData]);
 
   const queryParams = useMemo(() => {
-    const p: Record<string, unknown> = {
+    const p: QueryParams = {
       page,
       per_page: perPage,
     };

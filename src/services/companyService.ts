@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { Company, CompanyBranch, WorkSchedule, PaginatedMeta, CompanyQuestionnaire, QueryParams, CompanySupervisor, CompanySupervisorPayload, StoreBranchCalendarOverridePayload } from "@/types";
+import { Company, CompanyBranch, WorkSchedule, PaginatedMeta, CompanyQuestionnaire, QueryParams, CompanySupervisor, CompanySupervisorPayload, StoreBranchCalendarOverridePayload, Geofence, GeofencePayload, BranchOverride } from "@/types";
 export const companyService = {
   // School Companies (school-side management)
   getCompanies: async (params?: QueryParams) => {
@@ -113,7 +113,7 @@ export const companyService = {
 
   // Branch Calendar Overrides
   getBranchCalendarOverrides: async (params?: QueryParams) => {
-    return await api.get<{ data: import("@/types").BranchOverride[]; meta?: PaginatedMeta }>("/v1/company/branch-calendar-overrides", { params });
+    return await api.get<{ data: BranchOverride[]; meta?: PaginatedMeta }>("/v1/company/branch-calendar-overrides", { params });
   },
 
   createBranchCalendarOverride: async (data: StoreBranchCalendarOverridePayload) => {
@@ -166,5 +166,26 @@ export const companyService = {
 
   getCompanyDailyReports: async (params?: QueryParams) => {
     return await api.get<{ data: unknown[]; meta?: PaginatedMeta }>("/v1/company/reports/daily-reports", { params });
+  },
+
+  // Geofences
+  getGeofences: async (params?: QueryParams) => {
+    return await api.get<{ data: Geofence[]; meta?: PaginatedMeta }>("/v1/company/geofences", { params });
+  },
+
+  getGeofenceById: async (id: number | string) => {
+    return await api.get<Geofence>(`/v1/company/geofences/${id}`);
+  },
+
+  createGeofence: async (data: GeofencePayload) => {
+    return await api.post<Geofence>("/v1/company/geofences", data);
+  },
+
+  updateGeofence: async (id: number | string, data: Partial<GeofencePayload>) => {
+    return await api.put<Geofence>(`/v1/company/geofences/${id}`, data);
+  },
+
+  deleteGeofence: async (id: number | string) => {
+    return await api.delete(`/v1/company/geofences/${id}`);
   },
 };

@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { AttendanceRecord, PaginatedResponse, QueryParams, ApiResponse, AttendanceReport } from "@/types";
+import { AttendanceRecord, PaginatedResponse, QueryParams, ApiResponse, AttendanceReport, ExportResponse } from "@/types";
 import { VerifyAttendanceFormData, ForceCheckoutFormData, ManualAttendanceFormData } from "@/schemas";
 
 export const attendanceService = {
@@ -24,6 +24,6 @@ export const attendanceService = {
   },
 
   exportAttendanceReport: async (params?: QueryParams) => {
-    return await api.get("/v1/school/reports/attendances/export", { params });
+    return await api.get<ExportResponse>("/v1/school/reports/attendance/export", { params });
   },
 };

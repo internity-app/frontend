@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { DailyReport, WeeklyApproval, PaginatedResponse, ApiResponse, QueryParams, JournalReport } from "@/types";
+import { DailyReport, WeeklyApproval, PaginatedResponse, ApiResponse, QueryParams, JournalReport, ExportResponse } from "@/types";
 import { JournalValidationFormData, WeeklyValidationFormData } from "@/schemas";
 
 export const journalService = {
@@ -28,6 +28,6 @@ export const journalService = {
   },
 
   exportJournalReport: async (params?: QueryParams) => {
-    return await api.get("/v1/school/reports/daily-reports/export", { params });
+    return await api.get<ExportResponse>("/v1/school/reports/daily-reports/export", { params });
   },
 };

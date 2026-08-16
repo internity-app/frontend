@@ -19,6 +19,8 @@ import { DEFAULT_PAGE_SIZE } from "@/constants";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { attendanceService } from "@/services";
 import { handleAsyncExport } from "@/lib/export";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 import { useAttendanceReportQuery } from "@/hooks/queries/useReportQueries";
 import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
 import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
@@ -98,10 +100,11 @@ export default function AttendanceReportPage() {
 
       await handleAsyncExport({
         triggerExport: () => attendanceService.exportAttendanceReport(params),
-        successMessage: `Berkas rekapitulasi kehadiran (${format.toUpperCase()}) berhasil diunduh.`,
+
       });
     } catch (err: unknown) {
       console.error("Export Gagal:", err);
+      toast.error(getErrorMessage(err));
     } finally {
       setIsExporting(false);
     }

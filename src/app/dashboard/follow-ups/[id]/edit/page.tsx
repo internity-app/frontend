@@ -62,9 +62,9 @@ export default function EditFollowUpPage() {
       setValue("content", data.content);
       setValue("status", data.status as "Pending" | "Completed");
 
-      const studentName = data.student_name || data.internship_placement?.student?.full_name || data.student?.full_name || "";
+      const studentName = data.student_name || "";
       const className = data.class_name || "";
-      const companyName = data.company_name || data.internship_placement?.company?.name || "";
+      const companyName = data.company_name || "";
       (async () => setStudentInfo([studentName, className, companyName].filter(Boolean).join(" — ")))();
     }
   }, [followUpDetail, setValue]);
@@ -142,7 +142,6 @@ export default function EditFollowUpPage() {
                   error={errors.status?.message}
                   options={[
                     { value: "Pending", label: "Menunggu Follow-up" },
-                    { value: "In_Progress", label: "Dalam Proses" },
                     { value: "Completed", label: "Selesai / Tuntas" },
                   ]}
                 />

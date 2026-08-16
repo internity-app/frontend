@@ -19,8 +19,10 @@ import { Student, InternshipPeriod, Company, Role, SchoolAssessmentTemplate, Use
 import { MapPin, Save, X, Info, PlusCircle, CheckCircle2, RefreshCw } from "lucide-react";
 import { useCreatePlacementMutation } from "@/hooks/mutations/usePlacementMutations";
 import { useInternshipPeriodsQuery, useSupervisorsQuery } from "@/hooks/queries/useAcademicQueries";
+import { useRecommendedCompaniesQuery } from "@/hooks/queries/usePlacementQueries";
 import { useUsersQuery } from "@/hooks/queries/useUserQueries";
 import { useAssignRoleMutation } from "@/hooks/mutations/useUserMutations";
+import Badge from "@/components/ui/Badge";
 
 export default function CreatePlacementPage() {
   const { hasPermission, isLoading: authLoading } = useAuth();
@@ -49,12 +51,12 @@ export default function CreatePlacementPage() {
   } = useForm<PlacementInput>({
     resolver: zodResolver(placementSchema),
     defaultValues: {
-      student_id: "" as unknown as number,
-      internship_period_id: "" as unknown as number,
+      student_id: 0,
+      internship_period_id: 0,
       placement_type: "Industry",
-      company_id: "" as unknown as number,
-      school_supervisor_id: "" as unknown as number,
-      school_assessment_template_id: "" as unknown as number,
+      company_id: 0,
+      school_supervisor_id: 0,
+      school_assessment_template_id: 0,
       start_date: "",
       end_date: "",
       status: "Pending",
@@ -73,10 +75,12 @@ export default function CreatePlacementPage() {
   const { data: periodsData, isLoading: isLoadingPeriods } = useInternshipPeriodsQuery({ per_page: 100 });
   const { data: supervisorsData, isLoading: isLoadingSups } = useSupervisorsQuery({ per_page: 100 });
   const { data: usersData, isLoading: isLoadingUsers } = useUsersQuery({ per_page: 100 });
+  const { data: recommendedCompaniesRes } = useRecommendedCompaniesQuery({ per_page: 5 }, placementType === "Industry");
 
   const allPeriods: InternshipPeriod[] = useMemo(() => periodsData?.data || [], [periodsData]);
   const rawSupervisors: SchoolSupervisor[] = useMemo(() => supervisorsData?.data || [], [supervisorsData]);
   const rawUsers: User[] = useMemo(() => usersData?.data || [], [usersData]);
+  const recommendedCompanies = useMemo(() => recommendedCompaniesRes?.data || [], [recommendedCompaniesRes]);
 
   const allSupervisors = useMemo(() => {
     return rawSupervisors.map((s) => {
@@ -130,8 +134,8 @@ export default function CreatePlacementPage() {
         let rList = rolesList;
         if (rList.length === 0) {
           const rRes = await userService.getRoles();
-          const rObj = rRes.data as Record<string, unknown>;
-          rList = (Array.isArray(rObj?.data) ? rObj.data : Array.isArray(rRes.data) ? rRes.data : []) as Role[];
+          const data = rRes.data as { data?: Role[] } | Role[];
+          rList = (Array.isArray(data) ? data : (data?.data || [])) as Role[];
         }
         const targetRole = rList.find((r) => r.name === "Pembimbing Sekolah" || r.name.toLowerCase().includes("pembimbing"));
         if (!targetRole?.id) return [];
@@ -227,7 +231,7 @@ export default function CreatePlacementPage() {
 
       await assignRoleMutation.mutateAsync({ id: Number(targetSupervisor.user_id), payload });
 
-      setValue("school_supervisor_id", targetSupervisor.id as unknown as number);
+      setValue("school_supervisor_id", targetSupervisor.id);
       setIsAssignRoleModalOpen(false);
       setSelectedUserToAssign("");
 
@@ -286,7 +290,7 @@ export default function CreatePlacementPage() {
                   value={studentId || ""}
                   initialLabel={studentLabel}
                   onChange={(val, opt) => {
-                    setValue("student_id", val as unknown as number);
+                    setValue("student_id", Number(val));
                     setStudentLabel(opt?.label || "");
                   }}
                   fetchOptions={fetchStudentOptions}
@@ -331,12 +335,33 @@ export default function CreatePlacementPage() {
                     value={companyId || ""}
                     initialLabel={companyLabel}
                       onChange={(val, opt) => {
-                        setValue("company_id", val as unknown as number);
+                        setValue("company_id", Number(val));
                         setCompanyLabel(opt?.label || "");
                     }}
                     fetchOptions={fetchCompanyOptions}
                     error={errors.company_id?.message}
                   />
+                  {recommendedCompanies.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-2 items-center">
+                      <span className="text-xs text-text-muted">Rekomendasi:</span>
+                      {recommendedCompanies.map((c) => (
+                        <div 
+                          key={c.id} 
+                          onClick={() => {
+                            setValue("company_id", Number(c.id));
+                            setCompanyLabel(c.name);
+                          }}
+                        >
+                          <Badge 
+                            variant="neutral" 
+                            className="cursor-pointer hover:bg-navy hover:text-white transition-colors"
+                          >
+                            {c.name}
+                          </Badge>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="hidden"></div>
@@ -359,7 +384,7 @@ export default function CreatePlacementPage() {
                   value={schoolSupervisorId || ""}
                   initialLabel={schoolSupervisorLabel}
                   onChange={(val, opt) => {
-                    setValue("school_supervisor_id", val as unknown as number);
+                    setValue("school_supervisor_id", Number(val));
                     setSchoolSupervisorLabel(opt?.label || "");
                   }}
                   fetchOptions={fetchSupervisorOptions}
@@ -377,7 +402,7 @@ export default function CreatePlacementPage() {
                   value={assessmentTemplateId || ""}
                   initialLabel={assessmentTemplateLabel}
                   onChange={(val, opt) => {
-                    setValue("school_assessment_template_id", val as unknown as number);
+                    setValue("school_assessment_template_id", Number(val));
                     setAssessmentTemplateLabel(opt?.label || "");
                   }}
                   fetchOptions={fetchTemplateOptions}

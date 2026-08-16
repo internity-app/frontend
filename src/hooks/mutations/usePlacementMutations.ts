@@ -1,9 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
-import { placementService } from "@/services";
+import { placementService } from "@/services/placementService";
+import { assessmentService } from "@/services/assessmentService";
 import { queryKeys } from "@/constants/queryKeys";
 import { toast } from "@/lib/toast";
-import { ApiErrorResponse, StorePlacementPayload, UpdatePlacementPayload } from "@/types";
+import { handleAsyncExport } from "@/lib/export";
+import { ApiErrorResponse, StorePlacementPayload, UpdatePlacementPayload, ImportBatchItem } from "@/types";
 
 export function useCreatePlacementMutation() {
   const queryClient = useQueryClient();
@@ -47,6 +49,38 @@ export function useDeletePlacementMutation() {
     onSuccess: async () => {
       toast.success("Penempatan siswa PKL berhasil dihapus");
       await queryClient.invalidateQueries({ queryKey: queryKeys.placements() });
+    },
+  });
+}
+
+export function useImportPlacementsMutation() {
+  return useMutation<{ data: ImportBatchItem }, AxiosError<ApiErrorResponse>, File>({
+    mutationFn: async (file: File) => {
+      const res = await placementService.importPlacements(file);
+      return res.data;
+    },
+    onSuccess: () => {
+      // Polling is handled by ImportPlacementModal
+    },
+  });
+}
+
+export function useExportDocumentationsMutation() {
+  return useMutation<void, AxiosError<ApiErrorResponse>, { internship_placement_id?: number | string; class_id?: number | string }>({
+    mutationFn: async (params) => {
+      await handleAsyncExport({
+        triggerExport: () => placementService.exportDocumentations(params),
+      });
+    },
+  });
+}
+
+export function useExportStudentSummaryMutation() {
+  return useMutation<void, AxiosError<ApiErrorResponse>, number | string>({
+    mutationFn: async (studentId) => {
+      await handleAsyncExport({
+        triggerExport: () => assessmentService.exportStudentSummary(studentId),
+      });
     },
   });
 }

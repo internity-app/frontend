@@ -11,7 +11,7 @@ import SearchInput from "@/components/ui/SearchInput";
 import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { CheckCircle2, Award, Plus, Layers } from "lucide-react";
-import { SchoolAssessment, SchoolAssessmentTemplate } from "@/types";
+import { SchoolAssessment, SchoolAssessmentTemplate, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
 import { useDefenseAssessmentsQuery } from "@/hooks/queries/useDefenseAssessmentQueries";
@@ -41,7 +41,7 @@ export default function SchoolSidangAssessmentsPage() {
   const [selectedAssessment, setSelectedAssessment] = useState<SchoolAssessment | null>(null);
 
   const queryParams = useMemo(() => {
-    const p: Record<string, unknown> = { page, per_page: perPage };
+    const p: QueryParams = { page, per_page: perPage };
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
     return p;
   }, [page, perPage, debouncedSearch]);

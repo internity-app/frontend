@@ -12,7 +12,10 @@ import {
   CompanyAssessmentTemplatePayload,
   SchoolAssessmentPayload,
   CompanyAssessmentPayload,
-  SubmitAssessmentPayload
+  SubmitAssessmentPayload,
+  ExportResponse,
+  GradeRule,
+  GradeRulePayload
 } from "@/types";
 
 export const assessmentService = {
@@ -99,7 +102,12 @@ export const assessmentService = {
 
   // Grade Summary
   exportAssessmentsReport: async (params?: QueryParams) => {
-    return await api.get("/v1/school/reports/assessments/export", { params, responseType: "blob" });
+    return await api.get<Blob>("/v1/school/reports/assessments/export", { params, responseType: "blob" });
+  },
+
+  exportStudentSummary: async (studentId: number | string) => {
+    
+    return await api.get<ExportResponse>(`/v1/school/reports/students/${studentId}`);
   },
 
   getGradeSummary: async (params?: QueryParams) => {
@@ -110,5 +118,26 @@ export const assessmentService = {
     return await api.get<AssessmentReport>("/v1/school/reports/assessments", {
       params: { internship_placement_id: internshipPlacementId },
     });
+  },
+
+  // Grade Rules
+  getGradeRules: async (params?: QueryParams) => {
+    return await api.get<{ data: GradeRule[]; meta?: PaginatedMeta }>("/v1/school/grade-rules", { params });
+  },
+
+  getGradeRuleById: async (id: number | string) => {
+    return await api.get<GradeRule>(`/v1/school/grade-rules/${id}`);
+  },
+
+  createGradeRule: async (data: GradeRulePayload) => {
+    return await api.post<GradeRule>("/v1/school/grade-rules", data);
+  },
+
+  updateGradeRule: async (id: number | string, data: Partial<GradeRulePayload>) => {
+    return await api.put<GradeRule>(`/v1/school/grade-rules/${id}`, data);
+  },
+
+  deleteGradeRule: async (id: number | string) => {
+    return await api.delete(`/v1/school/grade-rules/${id}`);
   },
 };

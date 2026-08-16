@@ -57,4 +57,8 @@ export const feedbackService = {
   getFeedbackReports: async (params?: Record<string, unknown>) => {
     return await api.get("/v1/school/reports/feedbacks", { params });
   },
+
+  exportFeedbacksReport: async (params?: Record<string, unknown>) => {
+    return await api.get<Blob>("/v1/school/reports/feedbacks/export", { params, responseType: "blob" });
+  },
 };

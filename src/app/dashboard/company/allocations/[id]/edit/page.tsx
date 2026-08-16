@@ -55,9 +55,9 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
   } = useForm<CompanyAllocationInput>({
     resolver: zodResolver(companyAllocationSchema),
     defaultValues: {
-      company_branch_id: "" as unknown as number,
-      company_supervisor_id: "" as unknown as number,
-      default_work_schedule_id: "" as unknown as number,
+      company_branch_id: 0,
+      company_supervisor_id: 0,
+      default_work_schedule_id: 0,
       status: "Active",
       status_reason: "Alokasi penempatan cabang dan pembimbing lapangan selesai dikonfigurasi.",
     },

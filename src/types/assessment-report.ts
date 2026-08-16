@@ -1,13 +1,7 @@
 import { SchoolAssessment } from "./school-assessment";
 import { CompanyAssessment } from "./company-assessment";
 
-export interface GradeRule {
-  id: number;
-  min_score: number;
-  max_score: number;
-  predicate: string;
-  description?: string;
-}
+
 
 export interface AssessmentRecap {
   internship_placement_id: number;

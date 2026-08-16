@@ -7,7 +7,7 @@ import Input from "@/components/ui/Input";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
-import { BranchOverride, StoreBranchCalendarOverridePayload } from "@/types";
+import { BranchOverride, StoreBranchCalendarOverridePayload, QueryParams } from "@/types";
 import { branchCalendarOverrideSchema, BranchCalendarOverrideInput } from "@/schemas";
 import { companyService } from "@/services";
 
@@ -75,7 +75,7 @@ export function BranchOverrideModal({ isOpen, onClose, data, onSubmit, isPending
   };
 
   const fetchBranches = async (params: { search: string; per_page?: number }) => {
-    const apiParams: Record<string, unknown> = { ...params, per_page: params.per_page || 20 };
+    const apiParams: QueryParams = { ...params, per_page: params.per_page || 20 };
     if (activeCompanyId) {
       apiParams.company_id = activeCompanyId;
     }

@@ -29,3 +29,66 @@ export interface Announcement {
   attachments?: FileEntry[];
   attachment?: AnnouncementAttachment | FileEntry | string | null;
 }
+
+export interface CompanyDashboardData {
+  role: "company";
+  active_students_count: number;
+  pending_verification: {
+    journals: number;
+    attendances: number;
+    leaves: number;
+  };
+}
+
+export interface SchoolDashboardData {
+  role: "school" | "admin" | "system";
+  placements_by_major: { major_id?: number; major_name: string; placement_count: number; count?: number }[];
+  overall_attendance_rate: number;
+  supervision: { assigned_placements: number } | null;
+}
+
+export interface StudentDashboardData {
+  role: "student" | "guardian";
+  student_name: string;
+  placement: {
+    id: number;
+    company_name: string;
+    branch_name: string;
+    start_date: string;
+    end_date: string;
+  } | null;
+  attendance_summary: {
+    present: number;
+    late: number;
+    compensation: number;
+    sick: number;
+    permission: number;
+    dispensation: number;
+    alfa: number;
+  } | null;
+  journal_summary: {
+    total_submitted: number;
+    approved: number;
+    pending: number;
+    revision: number;
+    rejected: number;
+  } | null;
+}
+
+export type DashboardData = CompanyDashboardData | SchoolDashboardData | StudentDashboardData;
+
+export interface ExportBatch {
+  id: number;
+  user_id?: number;
+  type?: string;
+  status: "pending" | "processing" | "completed" | "failed";
+  download_url: string | null;
+  error_message?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface ExportResponse {
+  data?: ExportBatch;
+  message?: string;
+}

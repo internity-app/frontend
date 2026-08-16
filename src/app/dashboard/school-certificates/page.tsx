@@ -16,7 +16,7 @@ import { FileText, Trash2, Plus, CheckCircle2, ShieldCheck, Award } from "lucide
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { SchoolCertificatesTableComponent } from "./_components/SchoolCertificatesTableComponent";
-import { Certificate } from "@/types";
+import { SchoolCertificate, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
 import { useSchoolCertificatesQuery } from "@/hooks/queries/useSchoolCertificateQueries";
@@ -48,13 +48,13 @@ export default function SertifikatPage() {
   }, [debouncedSearch, statusFilter, setPage]);
 
   // Selected Cert for Detail Modal
-  const [selectedCert, setSelectedCert] = useState<Certificate | null>(null);
-  const [certToDelete, setCertToDelete] = useState<Certificate | null>(null);
+  const [selectedCert, setSelectedCert] = useState<SchoolCertificate | null>(null);
+  const [certToDelete, setCertToDelete] = useState<SchoolCertificate | null>(null);
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
 
   const queryParams = useMemo(() => {
-    const p: Record<string, unknown> = { page, per_page: perPage };
+    const p: QueryParams = { page, per_page: perPage };
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
     if (statusFilter) p.status = statusFilter;
     return p;
@@ -65,7 +65,7 @@ export default function SertifikatPage() {
   const signCertificateMutation = useSignSchoolCertificateMutation();
   const deleteCertificateMutation = useDeleteSchoolCertificateMutation();
 
-  const certificates: Certificate[] = useMemo(() => certsQueryResult?.data || [], [certsQueryResult]);
+  const certificates: SchoolCertificate[] = useMemo(() => certsQueryResult?.data || [], [certsQueryResult]);
 
   useEffect(() => {
     if (certsQueryResult?.meta) {
@@ -92,7 +92,7 @@ export default function SertifikatPage() {
     }
   };
 
-  const handleDeleteCertificate = (cert: Certificate | number) => {
+  const handleDeleteCertificate = (cert: SchoolCertificate | number) => {
     const targetCert = typeof cert === "number" ? certificates.find((c) => c.id === cert) || null : cert;
     setCertToDelete(targetCert);
     showAlert({

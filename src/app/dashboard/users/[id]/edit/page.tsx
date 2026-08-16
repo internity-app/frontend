@@ -158,7 +158,7 @@ export default function EditUserPage() {
         if (profile.guardian_id) {
           setValue("guardian_id", String(profile.guardian_id));
           // Jika ada objek guardian bawaan dari API, gunakan namanya
-          const gName = (profile.guardian as Record<string, unknown>)?.full_name || profile.guardian_name || "";
+          const gName = (profile.guardian as Record<string, string | null>)?.full_name || profile.guardian_name || "";
           if (gName) setGuardianLabel(String(gName));
         }
 
@@ -170,7 +170,7 @@ export default function EditUserPage() {
         // Mitra Perusahaan
         if (profile.company_id) {
           setValue("company_id", String(profile.company_id));
-          const cName = (profile.company as Record<string, unknown>)?.name || profile.company_name || "";
+          const cName = (profile.company as Record<string, string | null>)?.name || profile.company_name || "";
           if (cName) setCompanyLabel(String(cName));
         }
 
@@ -225,7 +225,7 @@ export default function EditUserPage() {
     }
 
     try {
-      const payload: Record<string, unknown> = {
+      const payload: Record<string, string | number | boolean | null | undefined | string[] | number[]> = {
         username: data.username.trim(),
         full_name: data.full_name.trim(),
         email: data.email.trim(),

@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { Announcement, Feedback, FollowUp, AuditLog, LoginHistory, PaginatedMeta, ImportBatchItem, QueryParams, FeedbackPayload } from "@/types";
+import { Announcement, Feedback, FollowUp, AuditLog, LoginHistory, PaginatedMeta, ImportBatchItem, QueryParams, FeedbackPayload, ExportBatch, DashboardData } from "@/types";
 
 export const systemService = {
   // Announcements (school-side)
@@ -73,7 +73,7 @@ export const systemService = {
 
   // Export Status Polling
   getExportStatus: async (id: number | string) => {
-    return await api.get<{ data: { id: number; status: string; download_url: string | null; error_message?: string } }>(`/v1/system/exports/${id}`);
+    return await api.get<{ data: ExportBatch; message?: string }>(`/v1/system/exports/${id}`);
   },
 
   // Import Status Polling
@@ -103,7 +103,7 @@ export const systemService = {
   },
 
   // Dashboard
-  getDashboard: async () => {
-    return await api.get<{ data: Record<string, unknown> }>("/v1/dashboard");
+  getDashboardData: async () => {
+    return await api.get<{ data: DashboardData }>("/v1/dashboard");
   },
 };

@@ -1,3 +1,5 @@
+import { User } from "./user";
+
 export interface UpdateProfilePayload {
   username?: string;
   full_name?: string;
@@ -22,5 +24,5 @@ export interface LoginPayload {
 
 export interface LoginResponse {
   token: string;
-  user: import("./user").User;
+  user: User;
 }

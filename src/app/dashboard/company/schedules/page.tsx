@@ -76,7 +76,7 @@ export default function SchedulesPage() {
   }, [branches, selectedBranchId]);
 
   const branchQueryParams = useMemo(() => {
-    const p: Record<string, unknown> = {
+    const p: QueryParams = {
       page: branchPagination.currentPage,
       per_page: branchPagination.perPage,
     };
@@ -163,7 +163,7 @@ export default function SchedulesPage() {
 
   // Dropdown Fetchers
   const fetchPlacements = async (params: { search: string; per_page?: number }) => {
-    const apiParams: Record<string, unknown> = { ...params, per_page: params.per_page || 20 };
+    const apiParams: QueryParams = { ...params, per_page: params.per_page || 20 };
     if (activeCompanyId) {
       apiParams.company_id = activeCompanyId;
     }

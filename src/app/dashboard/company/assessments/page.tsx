@@ -12,7 +12,7 @@ import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { CheckCircle2, Award, Plus, Layers } from "lucide-react";
-import { CompanyAssessmentTemplate, CompanyAssessment } from "@/types";
+import { CompanyAssessmentTemplate, CompanyAssessment, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
 import { useCompanyAssessmentsQuery } from "@/hooks/queries/useCompanyAssessmentQueries";
@@ -42,7 +42,7 @@ export default function CompanyAssessmentsPage() {
   const [selectedAssessment, setSelectedAssessment] = useState<CompanyAssessment | null>(null);
 
   const queryParams = useMemo(() => {
-    const p: Record<string, unknown> = { page, per_page: perPage };
+    const p: QueryParams = { page, per_page: perPage };
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
     return p;
   }, [page, perPage, debouncedSearch]);

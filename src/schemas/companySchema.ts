@@ -125,3 +125,21 @@ export const studentScheduleOverrideSchema = z.object({
 
 export type StudentScheduleOverrideInput = z.infer<typeof studentScheduleOverrideSchema>;
 
+// ---------------------------------------------------------------------------
+// 9. Geofence Schema
+// ---------------------------------------------------------------------------
+export const geofenceSchema = z.object({
+  company_branch_id: z.coerce.number().min(1, "Pilih cabang perusahaan"),
+  name: z.string().max(100, "Nama maksimal 100 karakter").optional().nullable(),
+  latitude: z.coerce.number({ invalid_type_error: "Latitude harus berupa angka" })
+    .min(-90, "Latitude minimal -90")
+    .max(90, "Latitude maksimal 90"),
+  longitude: z.coerce.number({ invalid_type_error: "Longitude harus berupa angka" })
+    .min(-180, "Longitude minimal -180")
+    .max(180, "Longitude maksimal 180"),
+  radius_meter: z.coerce.number({ invalid_type_error: "Radius harus berupa angka" })
+    .min(1, "Radius minimal 1 meter"),
+  is_active: z.boolean().optional(),
+});
+
+export type GeofenceInput = z.infer<typeof geofenceSchema>;

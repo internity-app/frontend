@@ -1,6 +1,6 @@
 "use client";
 
-import { Certificate } from "@/types";
+import { CompanyCertificate } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -8,11 +8,11 @@ import { User, Eye, Trash2, CheckCircle2, Download } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 interface CompanyCertificatesTableComponentProps {
-  certificates: Certificate[];
+  certificates: CompanyCertificate[];
   isLoading: boolean;
   canDelete?: boolean;
   onDelete?: (id: number) => void;
-  onDetail?: (cert: Certificate) => void;
+  onDetail?: (cert: CompanyCertificate) => void;
 }
 
 export function CompanyCertificatesTableComponent({
@@ -53,7 +53,7 @@ export function CompanyCertificatesTableComponent({
             const studentNis = placement?.student?.student_number ?? "-";
             const studentClass = placement?.student?.class;
             const majorName = studentClass?.major?.name ?? "-";
-            const fileUrl = (typeof cert.file === "object" && cert.file?.url) ? cert.file.url : cert.pdf_path;
+            const fileUrl = typeof cert.file === "object" ? cert.file?.url : null;
 
             return (
               <TableRow key={cert.id}>

@@ -158,7 +158,7 @@ export default function CreateUserPage() {
     }
 
     try {
-      const payload: Record<string, unknown> = {
+      const payload: Record<string, string | number | boolean | null | undefined | string[] | number[]> = {
         username: data.username.trim(),
         full_name: data.full_name.trim(),
         email: data.email.trim(),

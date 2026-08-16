@@ -85,6 +85,10 @@ export default function CompanyBranchesPage() {
     router.push(isSchoolManagement ? `/dashboard/company/branches/${id}/edit?company_id=${companyId}` : `/dashboard/company/branches/${id}/edit`);
   };
 
+  const handleGeofence = (id: number) => {
+    router.push(isSchoolManagement ? `/dashboard/company/branches/${id}/geofences?company_id=${companyId}` : `/dashboard/company/branches/${id}/geofences`);
+  };
+
   const handleDeleteBranch = (targetBranch: CompanyBranch) => {
     setBranchToDelete(targetBranch);
     showAlert({
@@ -235,6 +239,7 @@ export default function CompanyBranchesPage() {
             onEdit={handleEditBranch}
             onDelete={handleDeleteBranch}
             onDetail={setSelectedBranchDetail}
+            onGeofence={handleGeofence}
             getHolidayPolicyLabel={getHolidayPolicyLabel}
           />
 

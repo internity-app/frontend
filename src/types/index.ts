@@ -12,6 +12,7 @@ export * from "./attendance";
 export * from "./school-assessment";
 export * from "./company-assessment";
 export * from "./assessment-report";
+export * from "./grade-rule";
 export * from "./evaluation";
 export * from "./certificate";
 export * from "./chat";

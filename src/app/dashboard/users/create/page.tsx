@@ -24,7 +24,7 @@ import { useAssignableRolesQuery } from "@/hooks/queries/useRbacQueries";
 import { useClassesQuery, useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
 import { useQuery } from "@tanstack/react-query";
 import { AxiosResponse, AxiosError } from "axios";
-import { ApiErrorResponse, PaginatedResponse } from "@/types";
+import { ApiErrorResponse } from "@/types";
 
 const getRoleCategory = (role: Role): string => {
   const type = role.role_type?.toLowerCase();

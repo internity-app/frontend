@@ -1,21 +1,23 @@
 "use client";
 
-import React, { useEffect, useState, use } from "react";
+import React, { useEffect, useState, use, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
+import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { Building2, Save, X, RefreshCw } from "lucide-react";
 import { toast } from "@/lib/toast";
 
-import { Company } from "@/types";
-import { useCompanyDetailQuery, useCompanyStaffsQuery } from "@/hooks/queries/useCompanyQueries";
+import { Company, CompanySupervisor } from "@/types";
+import { useCompanyDetailQuery } from "@/hooks/queries/useCompanyQueries";
 import { useUpdateCompanyMutation } from "@/hooks/mutations/useCompanyMutations";
+import { companyService } from "@/services";
 
 export default function EditCompanyPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -31,21 +33,29 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
   const [studentQuota, setStudentQuota] = useState(0);
   const [partnershipStatus, setPartnershipStatus] = useState("Active");
   const [adminSupervisorId, setAdminSupervisorId] = useState<string>("");
+  const [adminSupervisorLabel, setAdminSupervisorLabel] = useState<string>("Terpilih");
   const canUpdate = hasPermission("companies:update");
 
   const { data: companyDetail, isLoading: isDetailLoading } = useCompanyDetailQuery(companyId);
-  const { data: staffsData, isLoading: isStaffsLoading } = useCompanyStaffsQuery({ company_id: companyId, per_page: 100 }, Boolean(companyId));
   const updateCompanyMutation = useUpdateCompanyMutation();
 
-  const adminOptions = [
-    { value: "", label: "-- Belum ada Admin Utama --" },
-    ...(staffsData?.data
-      ?.filter(staff => staff.role?.name?.toLowerCase().includes("admin perusahaan"))
-      ?.map(staff => ({
-        value: String(staff.id),
-        label: staff.full_name || staff.username || "Unknown Admin",
-      })) || []),
-  ];
+  const fetchAdminOptions = useCallback(async ({ search: searchQuery, per_page = 20 }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
+    try {
+      const res = await companyService.getSchoolCompanySupervisors(companyId, {
+        search: searchQuery || undefined,
+        per_page,
+      });
+      const list = res.data?.data || [];
+      return list
+        .filter((staff: CompanySupervisor) => staff.role?.name?.toLowerCase().includes("admin perusahaan"))
+        .map((staff: CompanySupervisor) => ({
+          value: String(staff.id),
+          label: staff.full_name || staff.username || "Unknown Admin",
+        }));
+    } catch {
+      return [];
+    }
+  }, [companyId]);
 
 
   // Populate company detail on query load
@@ -59,6 +69,9 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
         setPartnershipStatus(companyDetail.partnership_status ?? "Active");
         if (companyDetail.admin_supervisor_id) {
           setAdminSupervisorId(String(companyDetail.admin_supervisor_id));
+          if (companyDetail.admin_supervisor) {
+            setAdminSupervisorLabel(companyDetail.admin_supervisor.full_name || companyDetail.admin_supervisor.username || "Terpilih");
+          }
         }
       }
     };
@@ -191,14 +204,16 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
               </h4>
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div className="space-y-1.5 sm:col-span-2">
-                  <label className="text-sm font-bold text-navy">
-                    Admin Utama Perusahaan
-                  </label>
-                  <Select
+                  <AsyncSelect
+                    label="Pilih Admin Utama Perusahaan (Opsional)"
+                    placeholder="Ketik untuk mencari admin..."
                     value={adminSupervisorId}
-                    onChange={(e) => setAdminSupervisorId(e.target.value)}
-                    options={adminOptions}
-                    disabled={isStaffsLoading}
+                    initialLabel={adminSupervisorLabel}
+                    onChange={(val, opt) => {
+                      setAdminSupervisorId(val);
+                      if (opt) setAdminSupervisorLabel(opt.label);
+                    }}
+                    fetchOptions={fetchAdminOptions}
                   />
                   <p className="text-xs text-text-muted mt-1">
                     Hanya staf yang memiliki peran &quot;Admin Perusahaan&quot; yang akan muncul di pilihan ini.

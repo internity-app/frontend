@@ -428,7 +428,7 @@ export default function ChatArea({
           {selectedFiles.length > 0 && !editingMessage && (
             <div className="mb-2 md:mb-3 flex flex-wrap gap-2">
               {selectedFiles.map((f, idx) => (
-                <div key={idx} className="px-3 py-1.5 bg-bg border border-border rounded-lg flex items-center justify-between gap-2 max-w-[200px] shadow-sm">
+                <div key={idx} className="px-3 py-1.5 bg-bg border border-border rounded-lg flex items-center justify-between gap-2 max-w-50 shadow-sm">
                   <span className="text-xs font-semibold text-navy truncate flex items-center gap-1.5">
                     <FileText size={14} className="text-primary shrink-0" />
                     <span className="truncate">{f.name}</span>

@@ -2,13 +2,13 @@
 
 import React, { useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { ShieldCheck, RefreshCw, Users, FileEdit, TrendingUp, Award, BookOpen, CheckCircle2, UserCheck } from "lucide-react";
 
-import { Users, ShieldCheck, FileEdit, TrendingUp, Award, BookOpen, CheckCircle2, UserCheck, RefreshCw } from "lucide-react";
 import StatCard from "@/components/ui/StatCard";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 
 import { useDashboardQuery } from "@/hooks/queries/useDashboardQueries";
-import { SchoolDashboardData, CompanyDashboardData, StudentDashboardData } from "@/types";
+import { SchoolDashboardData, CompanyDashboardData } from "@/types/system";
 
 export default function DashboardPage() {
   const { user, isLoading: authLoading } = useAuth();
@@ -24,7 +24,7 @@ export default function DashboardPage() {
   }
 
   const primaryRole = user?.roles && user.roles.length > 0
-    ? (typeof user.roles[0] === "string" ? user.roles[0] : ((user.roles[0] as unknown as Record<string, unknown>)?.name as string))
+    ? user.roles[0]
     : "Pengguna Dashboard";
 
   return (
@@ -50,9 +50,12 @@ export default function DashboardPage() {
       </div>
 
       {/* Role-based Analytics Panels */}
-      <SchoolAnalyticsPanel data={dashboardData as SchoolDashboardData} />
-      <CompanyAnalyticsPanel data={dashboardData as CompanyDashboardData} />
-      <StudentAnalyticsPanel data={dashboardData as StudentDashboardData} />
+      {dashboardData && (
+        <>
+          <SchoolAnalyticsPanel data={dashboardData as SchoolDashboardData} />
+          <CompanyAnalyticsPanel data={dashboardData as CompanyDashboardData} />
+        </>
+      )}
     </div>
   );
 }
@@ -63,12 +66,13 @@ function SchoolAnalyticsPanel({ data }: { data: SchoolDashboardData | null }) {
     placementsByMajor.reduce((acc, m) => acc + (m.placement_count || m.count || 0), 0),
   [placementsByMajor]);
 
-  // Handle all valid roles for school analytics including "system" or empty
-  if (!data || (data.role !== "school" && data.role !== "admin" && data.role !== "system" && data.role !== undefined)) return null;
+  if (!data || (data.role !== "school" && data.role !== "admin" && data.role !== "system")) return null;
+
+  const hasSupervision = data.supervision && data.supervision.assigned_placements !== undefined;
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className={`grid grid-cols-1 gap-5 sm:grid-cols-2 ${hasSupervision ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
         <StatCard 
           title="Tingkat Kehadiran Presensi" 
           value={`${data.overall_attendance_rate}%`} 
@@ -87,12 +91,12 @@ function SchoolAnalyticsPanel({ data }: { data: SchoolDashboardData | null }) {
           icon={BookOpen} 
           scopeNote="Jurusan Magang Aktif"
         />
-        {data.supervision !== null && data.supervision !== undefined && (
+        {data.supervision && data.supervision.assigned_placements !== undefined && (
           <StatCard 
-            title="Penempatan Dibimbing" 
+            title="Siswa Bimbingan" 
             value={`${data.supervision.assigned_placements} Siswa`} 
             icon={Users} 
-            scopeNote="Siswa Bimbingan Anda"
+            scopeNote="Penempatan yang Anda Bimbing"
           />
         )}
       </div>
@@ -178,41 +182,6 @@ function CompanyAnalyticsPanel({ data }: { data: CompanyDashboardData | null }) 
           value={`${pendingVerification.leaves} Pengajuan`} 
           icon={TrendingUp} 
           scopeNote="Verifikasi Cuti Pending"
-        />
-      </div>
-    </div>
-  );
-}
-
-function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | null }) {
-  if (!data || (data.role !== "student" && data.role !== "guardian")) return null;
-
-  return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard 
-          title="Hadir & Tepat Waktu" 
-          value={`${data.attendance_summary?.present || 0} Hari`} 
-          icon={CheckCircle2} 
-          scopeNote="Presensi Sah"
-        />
-        <StatCard 
-          title="Terlambat (Late)" 
-          value={`${data.attendance_summary?.late || 0} Hari`} 
-          icon={TrendingUp} 
-          scopeNote="Melewati Jam Masuk"
-        />
-        <StatCard 
-          title="Izin / Sakit" 
-          value={`${(data.attendance_summary?.permission || 0) + (data.attendance_summary?.sick || 0)} Hari`} 
-          icon={Users} 
-          scopeNote="Dengan Keterangan"
-        />
-        <StatCard 
-          title="Jurnal Disetujui" 
-          value={`${data.journal_summary?.approved || 0} Laporan`} 
-          icon={FileEdit} 
-          scopeNote={`Dari Total ${data.journal_summary?.total_submitted || 0}`}
         />
       </div>
     </div>

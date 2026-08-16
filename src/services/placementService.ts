@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { InternshipPlacement, PaginatedMeta, UpdateAllocationPayload, QueryParams, StorePlacementPayload, UpdatePlacementPayload, ExportResponse, Company } from "@/types";
+import { InternshipPlacement, PaginatedMeta, UpdateAllocationPayload, QueryParams, StorePlacementPayload, UpdatePlacementPayload, ExportResponse, Company, ImportBatchItem } from "@/types";
 
 export const placementService = {
   // School Placements (school-side management)
@@ -34,7 +34,7 @@ export const placementService = {
   importPlacements: async (file: File) => {
     const formData = new FormData();
     formData.append("file", file);
-    return await api.post("/v1/school/placements/import", formData, {
+    return await api.post<ImportBatchItem>("/v1/school/placements/import", formData, {
       headers: { "Content-Type": "multipart/form-data" },
     });
   },

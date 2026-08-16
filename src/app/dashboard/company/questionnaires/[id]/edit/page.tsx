@@ -157,8 +157,8 @@ export default function EditCompanyQuestionnairePage() {
     try {
       await updateQuestionnaireMutation.mutateAsync({ id, payload });
       router.push("/dashboard/company/questionnaires");
-    } catch (err: unknown) {
-      console.error("Gagal memperbarui kuesioner:", err);
+    } catch {
+      // handled
     }
   };
 

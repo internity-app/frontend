@@ -83,11 +83,10 @@ export function WeeklyVerifyModal({
         await signMutation.mutateAsync({ id: selectedApproval.id, data: payload });
       }
 
-      toast.success("Laporan mingguan berhasil ditandatangani dan disetujui.");
       onSuccess();
       onClose();
-    } catch (err: unknown) {
-      console.error(err);
+    } catch {
+      // handled
     }
   };
 

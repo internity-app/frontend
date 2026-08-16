@@ -73,8 +73,8 @@ export default function CreateCompanyStaffPage() {
         if (isMounted) {
           setBranches(list);
         }
-      } catch (err) {
-        console.error("Gagal mengambil daftar cabang:", err);
+      } catch {
+        // handled
       }
     };
     fetchBranches();
@@ -118,8 +118,8 @@ export default function CreateCompanyStaffPage() {
 
       await createStaffMutation.mutateAsync(staffPayload);
       router.push(`/dashboard/company/staffs${selectedCompanyId ? `?company_id=${selectedCompanyId}` : ""}`);
-    } catch (err: unknown) {
-      console.error("Gagal menambahkan staf pembimbing:", err);
+    } catch {
+      // handled
     }
   };
 

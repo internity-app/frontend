@@ -23,6 +23,8 @@ import { useCreateUserMutation } from "@/hooks/mutations/useUserMutations";
 import { useAssignableRolesQuery } from "@/hooks/queries/useRbacQueries";
 import { useClassesQuery, useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
 import { useQuery } from "@tanstack/react-query";
+import { AxiosResponse, AxiosError } from "axios";
+import { ApiErrorResponse, PaginatedResponse } from "@/types";
 
 const getRoleCategory = (role: Role): string => {
   const type = role.role_type?.toLowerCase();
@@ -93,17 +95,17 @@ export default function CreateUserPage() {
     selectedRoleTypes.includes("guardian");
   const isSchoolStaff = selectedRoleTypes.includes("school");
   const isCompanyStaff = selectedRoleTypes.includes("company");
+  const isCompanyAdmin = selectedRoleNames.some((name: string) => name.toLowerCase().includes("admin perusahaan"));
 
   const showNisField = isSiswa;
   const showNipField = isSchoolStaff;
-  const showClassField = isSiswa || selectedRoleNames.some((name: string) => name.toLowerCase().includes("wali kelas") || name.toLowerCase().includes("homeroom"));
+  const showClassField = isSiswa || selectedRoleNames.some((name: string) => name.toLowerCase().includes("wali kelas"));
   const showMajorField = selectedRoleNames.some((name: string) => {
     const n = name.toLowerCase();
-    return n.includes("kaprog") || n.includes("kaprodi") || n.includes("head of major") || n.includes("kepala program") || n.includes("ketua program");
+    return n.includes("kaprog") || n.includes("kaprodi");
   });
   const showCompanyField = isCompanyStaff;
 
-  // AsyncSelect Fetchers dengan per_page: 20
   const fetchCompaniesOptions = useCallback(async ({ search: searchQuery, per_page = 20 }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
     try {
       const res = await companyService.getCompanies({
@@ -142,7 +144,7 @@ export default function CreateUserPage() {
   const currentBranchIds = useWatch({ control, name: "company_branch_ids" }) || [];
   const guardianIdValue = useWatch({ control, name: "guardian_id" });
 
-  const { data: companyBranchesRes } = useQuery({
+  const { data: companyBranchesRes } = useQuery<AxiosResponse<{ data: CompanyBranch[] }>, AxiosError<ApiErrorResponse>>({
     queryKey: ["companyBranches", companyIdValue],
     queryFn: () => companyService.getBranches({ company_id: Number(companyIdValue) }),
     enabled: !!companyIdValue,
@@ -167,25 +169,25 @@ export default function CreateUserPage() {
         role_ids: selectedRoleIds,
       };
 
-      if (showNisField && data.student_number) payload.nis = data.student_number.trim();
-      if (showNipField && data.nip) payload.nip = data.nip.trim();
-      if (showClassField && data.class_id) payload.class_id = parseInt(data.class_id);
-      if (showMajorField && data.major_id) payload.major_id = parseInt(data.major_id);
+      if (showNisField) payload.nis = data.student_number ? data.student_number.trim() : null;
+      if (showNipField) payload.nip = data.nip ? data.nip.trim() : null;
+      if (showClassField) payload.class_id = data.class_id ? parseInt(data.class_id) : null;
+      if (showMajorField) payload.major_id = data.major_id ? parseInt(data.major_id) : null;
 
-      if (showCompanyField && data.company_id) {
-        payload.company_id = parseInt(data.company_id);
-        if (data.company_branch_ids && data.company_branch_ids.length > 0) {
-          payload.company_branch_ids = data.company_branch_ids;
-        }
-        if (data.position) payload.position = data.position.trim();
+      if (showCompanyField) {
+        payload.company_id = data.company_id ? parseInt(data.company_id) : null;
+        payload.company_branch_ids = data.company_branch_ids && data.company_branch_ids.length > 0 ? data.company_branch_ids : null;
+        payload.position = data.position ? data.position.trim() : null;
       }
 
-      if (isSiswa && data.guardian_id) payload.guardian_id = parseInt(data.guardian_id);
-      if (isSiswa && data.status) payload.status = data.status;
+      if (isSiswa) {
+        payload.guardian_id = data.guardian_id ? parseInt(data.guardian_id) : null;
+        payload.status = data.status || null;
+      }
 
       if (isOrangTua) {
-        if (data.relationship) payload.relationship = data.relationship;
-        if (data.address) payload.address = data.address;
+        payload.relationship = data.relationship || null;
+        payload.guardian_address = data.address || null;
       }
 
       await createUserMutation.mutateAsync(payload);
@@ -375,7 +377,7 @@ export default function CreateUserPage() {
                           placeholder="Contoh: Pembimbing Lapangan"
                         />
 
-                        {companyIdValue && (
+                        {companyIdValue && !isCompanyAdmin && (
                           <div className="col-span-1 sm:col-span-2 space-y-2">
                             <label className="block text-sm font-semibold uppercase tracking-wider text-navy">
                               Penugasan Cabang Kantor Perusahaan (Pilih Minimal Satu)

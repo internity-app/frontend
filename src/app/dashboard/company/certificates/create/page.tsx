@@ -70,8 +70,8 @@ export default function CreateCompanyCertificatePage() {
 
       await createCertificateMutation.mutateAsync(formData);
       router.push("/dashboard/company/certificates");
-    } catch (err: unknown) {
-      console.error(err);
+    } catch {
+      // handled
     }
   };
 

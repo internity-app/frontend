@@ -81,9 +81,26 @@ api.interceptors.request.use(
 );
 
 // Response Interceptor: Save token in memory, unwrap envelopes, handle blob errors & token refresh
-api.interceptors.response.use(
+  api.interceptors.response.use(
   (response) => {
     const data = response.data;
+
+    // Global toast for mutating endpoints success
+    if (['post', 'put', 'patch', 'delete'].includes(response.config.method?.toLowerCase() || '')) {
+      const isRefresh = response.config.url?.includes('/refresh');
+      if (data && data.status === "success" && data.message && !isRefresh && typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("api-toast", {
+            detail: {
+              title: "Berhasil",
+              message: data.message,
+              type: "success",
+              id: Math.random().toString()
+            }
+          })
+        );
+      }
+    }
 
     // Save token to memory if present in login/refresh response
     if (data && data.status === "success" && data.data && data.data.access_token) {
@@ -148,14 +165,17 @@ api.interceptors.response.use(
         errData.errorMessage = errData.message;
       }
       
-      // Global toast only for unexpected server errors (5xx) to avoid double-toast with page-level handlers
-      if (error.response.status >= 500 && errData.message && typeof window !== "undefined") {
+      // Global toast for API errors
+      if (errData.message && typeof window !== "undefined") {
+        // For 422 Validation errors, show a general warning or the error message
+        const isValidation = error.response.status === 422;
         window.dispatchEvent(
           new CustomEvent("api-toast", {
             detail: {
-              title: "Terjadi Kesalahan",
-              message: errData.message,
-              type: "error"
+              title: isValidation ? "Validasi Gagal" : "Terjadi Kesalahan",
+              message: isValidation ? "Mohon periksa kembali form anda." : errData.message,
+              type: isValidation ? "warning" : "error",
+              id: Math.random().toString()
             }
           })
         );

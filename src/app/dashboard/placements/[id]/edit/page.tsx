@@ -9,20 +9,21 @@ import { useAuth } from "@/context/AuthContext";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
-import AsyncSelect from "@/components/ui/AsyncSelect";
+import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Modal from "@/components/ui/Modal";
 import { toast } from "@/lib/toast";
 import { Student, InternshipPeriod, Company, Role, SchoolAssessmentTemplate, User, AssignRolePayload, SchoolSupervisor, UpdatePlacementPayload } from "@/types";
 import { MapPin, Save, X, Info, RefreshCw, PlusCircle, CheckCircle2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { usePlacementDetailQuery, useRecommendedCompaniesQuery } from "@/hooks/queries/usePlacementQueries";
+import { usePlacementDetailQuery } from "@/hooks/queries/usePlacementQueries";
 import { useUpdatePlacementMutation } from "@/hooks/mutations/usePlacementMutations";
 import { useInternshipPeriodsQuery, useSupervisorsQuery } from "@/hooks/queries/useAcademicQueries";
-import Badge from "@/components/ui/Badge";
 import { useUsersQuery } from "@/hooks/queries/useUserQueries";
 import { useAssignRoleMutation } from "@/hooks/mutations/useUserMutations";
 import { academicService, companyService, assessmentService, userService } from "@/services";
+import Badge from "@/components/ui/Badge";
+import { useRecommendedCompaniesQuery } from "@/hooks/queries/usePlacementQueries";
 
 export default function EditPlacementPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -32,6 +33,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
   const router = useRouter();
 
   const [studentLabel, setStudentLabel] = useState("");
+  const [selectedMajorId, setSelectedMajorId] = useState<number>();
   const [companyLabel, setCompanyLabel] = useState("");
   const [schoolSupervisorLabel, setSchoolSupervisorLabel] = useState("");
   const [assessmentTemplateLabel, setAssessmentTemplateLabel] = useState("");
@@ -82,7 +84,10 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
   const { data: periodsData, isLoading: isLoadingPeriods } = useInternshipPeriodsQuery({ per_page: 100 });
   const { data: supervisorsData, isLoading: isLoadingSups } = useSupervisorsQuery({ per_page: 100 });
   const { data: usersData, isLoading: isLoadingUsers } = useUsersQuery({ per_page: 100 });
-  const { data: recommendedCompaniesRes } = useRecommendedCompaniesQuery({ per_page: 5 }, placementType === "Industry");
+  const { data: recommendedCompaniesRes } = useRecommendedCompaniesQuery(
+    { per_page: 5, major_id: selectedMajorId || undefined },
+    placementType === "Industry" && !!selectedMajorId
+  );
 
   const allPeriods: InternshipPeriod[] = useMemo(() => periodsData?.data || [], [periodsData]);
   const rawSupervisors: SchoolSupervisor[] = useMemo(() => supervisorsData?.data || [], [supervisorsData]);
@@ -98,7 +103,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
 
   const isLoadingMetadata = isLoadingPeriods || isLoadingSups || isLoadingUsers;
 
-  const fetchStudentOptions = useCallback(async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
+  const fetchStudentOptions = useCallback(async ({ search: query, per_page = 20 }: { search: string, per_page?: number }): Promise<AsyncSelectOption<{ major_id?: number }>[]> => {
     const res = await academicService.getStudents({ search: query, per_page });
     const list = res.data?.data || [];
     return list.map((s: Student) => ({
@@ -194,6 +199,9 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
       (async () => {
         setValue("student_id", studentVal ? Number(studentVal) : 0);
         setStudentLabel(placementDetail.student?.full_name || "");
+        const majorId = placementDetail.student?.major_id || placementDetail.student?.class?.major_id || placementDetail.student?.class?.major?.id;
+        if (majorId) setSelectedMajorId(Number(majorId));
+        
         setValue("internship_period_id", periodVal ? Number(periodVal) : 0);
         setValue("placement_type", (placementDetail.placement_type as "Industry" | "Entrepreneurship") || "Industry");
         setValue("company_id", companyVal ? Number(companyVal) : 0);
@@ -331,18 +339,23 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="space-y-1.5">
-                <AsyncSelect
-                  label="Siswa PKL *"
-                  placeholder="Ketik nama atau NIS siswa..."
-                  value={studentId || ""}
-                  initialLabel={studentLabel}
-                  onChange={(val, opt) => {
-                    setValue("student_id", Number(val));
-                    setStudentLabel(opt?.label || "");
-                  }}
-                  fetchOptions={fetchStudentOptions}
-                  error={errors.student_id?.message}
-                />
+                  <AsyncSelect<{ major_id?: number }>
+                    label="Siswa PKL *"
+                    placeholder="Ketik nama atau NIS siswa..."
+                    value={studentId || ""}
+                    initialLabel={studentLabel}
+                    onChange={(val, opt) => {
+                      setValue("student_id", Number(val));
+                      setStudentLabel(opt?.label || "");
+                      if (opt?.raw?.major_id) {
+                        setSelectedMajorId(opt.raw.major_id);
+                      } else {
+                        setSelectedMajorId(undefined);
+                      }
+                    }}
+                    fetchOptions={fetchStudentOptions}
+                    error={errors.student_id?.message}
+                  />
               </div>
 
               <div>

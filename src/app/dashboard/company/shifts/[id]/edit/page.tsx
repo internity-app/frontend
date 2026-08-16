@@ -136,8 +136,8 @@ export default function EditShiftPage({ params }: { params: Promise<{ id: string
       });
 
       router.push(isSchoolManagement ? `/dashboard/company/shifts?company_id=${companyId}` : "/dashboard/company/shifts");
-    } catch (err: unknown) {
-      console.error("Gagal memperbarui shift:", err);
+    } catch {
+      // handled
     }
   };
 

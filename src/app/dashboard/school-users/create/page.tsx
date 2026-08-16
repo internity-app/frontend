@@ -115,9 +115,9 @@ export default function CreateSchoolUserPage() {
       role_ids: data.role_ids,
     };
 
-    if (data.nip) payload.nip = data.nip.trim();
-    if (showClassField && data.selected_class_id) payload.class_id = Number(data.selected_class_id);
-    if (showMajorField && data.selected_major_id) payload.major_id = Number(data.selected_major_id);
+    payload.nip = data.nip ? data.nip.trim() : null;
+    if (showClassField) payload.class_id = data.selected_class_id ? Number(data.selected_class_id) : null;
+    if (showMajorField) payload.major_id = data.selected_major_id ? Number(data.selected_major_id) : null;
 
     try {
       await createSchoolUserMutation.mutateAsync(payload);

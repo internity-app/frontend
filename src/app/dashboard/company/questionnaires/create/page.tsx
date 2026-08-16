@@ -109,8 +109,8 @@ export default function CreateCompanyQuestionnairePage() {
     try {
       await createQuestionnaireMutation.mutateAsync(payload);
       router.push("/dashboard/company/questionnaires");
-    } catch (err: unknown) {
-      console.error("Gagal membuat kuesioner:", err);
+    } catch {
+      // handled
     }
   };
 

@@ -74,8 +74,8 @@ export default function CreateCompanyBranchPage() {
 
       await createBranchMutation.mutateAsync(payload);
       router.push(isSchoolManagement ? `/dashboard/company/branches?company_id=${companyId}` : "/dashboard/company/branches");
-    } catch (err: unknown) {
-      console.error("Gagal mendaftarkan cabang:", err);
+    } catch {
+      // Error handled by global interceptor
     }
   };
 

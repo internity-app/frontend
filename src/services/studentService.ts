@@ -62,7 +62,7 @@ export const studentService = {
   importStudents: async (file: File) => {
     const formData = new FormData();
     formData.append("file", file);
-    return await api.post<{ data: ImportBatchItem }>("/v1/school/students/import", formData, {
+    return await api.post<ImportBatchItem>("/v1/school/students/import", formData, {
       headers: { "Content-Type": "multipart/form-data" },
     });
   },

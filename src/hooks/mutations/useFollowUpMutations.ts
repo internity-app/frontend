@@ -1,20 +1,17 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { followUpService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
-import { toast } from "@/lib/toast";
 import { ApiErrorResponse, FollowUp, StoreFollowUpPayload, UpdateFollowUpPayload } from "@/types";
-import { AxiosError } from "axios";
+import { AxiosError, AxiosResponse } from "axios";
 
 export function useCreateFollowUpMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<FollowUp, AxiosError<ApiErrorResponse>, StoreFollowUpPayload>({
+  return useMutation<AxiosResponse<FollowUp>, AxiosError<ApiErrorResponse>, StoreFollowUpPayload>({
     mutationFn: async (payload: StoreFollowUpPayload) => {
-      const res = await followUpService.createSchoolFollowUp(payload);
-      return res.data;
+      return await followUpService.createSchoolFollowUp(payload);
     },
     onSuccess: async () => {
-      toast.success("Catatan pembinaan berhasil ditambahkan");
       await queryClient.invalidateQueries({ queryKey: queryKeys.followUps() });
     },
   });
@@ -23,13 +20,11 @@ export function useCreateFollowUpMutation() {
 export function useUpdateFollowUpMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<FollowUp, AxiosError<ApiErrorResponse>, { id: number | string; payload: UpdateFollowUpPayload }>({
+  return useMutation<AxiosResponse<FollowUp>, AxiosError<ApiErrorResponse>, { id: number | string; payload: UpdateFollowUpPayload }>({
     mutationFn: async ({ id, payload }: { id: number | string; payload: UpdateFollowUpPayload }) => {
-      const res = await followUpService.updateSchoolFollowUp(id, payload);
-      return res.data;
+      return await followUpService.updateSchoolFollowUp(id, payload);
     },
     onSuccess: async (_, variables) => {
-      toast.success("Catatan pembinaan berhasil diperbarui");
       await queryClient.invalidateQueries({ queryKey: queryKeys.followUps() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.followUpDetail(variables.id) });
     },
@@ -39,13 +34,11 @@ export function useUpdateFollowUpMutation() {
 export function useDeleteFollowUpMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<null, AxiosError<ApiErrorResponse>, number | string>({
+  return useMutation<AxiosResponse<null>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id: number | string) => {
-      const res = await followUpService.deleteSchoolFollowUp(id);
-      return res.data;
+      return await followUpService.deleteSchoolFollowUp(id);
     },
     onSuccess: async () => {
-      toast.success("Catatan pembinaan berhasil dihapus");
       await queryClient.invalidateQueries({ queryKey: queryKeys.followUps() });
     },
   });

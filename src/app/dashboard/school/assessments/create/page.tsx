@@ -88,7 +88,6 @@ export default function CreateDefenseAssessmentPage() {
       }
     } catch (err) {
       console.error("Gagal memuat template sidang penempatan:", err);
-      toast.error("Gagal memuat rubrik penilaian sidang untuk siswa yang dipilih.");
     } finally {
       setIsLoadingTemplate(false);
     }

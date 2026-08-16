@@ -2,7 +2,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { userService } from "@/services";
 import { CreateRolePayload, UpdateRolePayload, RoleAdmin } from "@/types";
 import { queryKeys } from "@/constants/queryKeys";
-import { toast } from "@/lib/toast";
 import { AxiosResponse, AxiosError } from "axios";
 import { ApiErrorResponse } from "@/types";
 
@@ -33,7 +32,6 @@ export function useCreateRoleMutation() {
       return createRes;
     },
     onSuccess: async () => {
-      toast.success("Peran otorisasi baru berhasil dibuat.");
       await queryClient.invalidateQueries({ queryKey: queryKeys.roles() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.users() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.permissions() });
@@ -53,7 +51,6 @@ export function useUpdateRoleMutation() {
       return userService.updateRole(id, fullPayload);
     },
     onSuccess: async (_, variables) => {
-      toast.success("Peran otorisasi berhasil diperbarui.");
       await queryClient.invalidateQueries({ queryKey: queryKeys.roles() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.roleDetail(Number(variables.id)) });
       await queryClient.invalidateQueries({ queryKey: queryKeys.users() });
@@ -68,7 +65,6 @@ export function useDeleteRoleMutation() {
   return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: (id) => userService.deleteRole(id),
     onSuccess: async () => {
-      toast.success("Peran otorisasi berhasil dihapus.");
       await queryClient.invalidateQueries({ queryKey: queryKeys.roles() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.users() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.permissions() });

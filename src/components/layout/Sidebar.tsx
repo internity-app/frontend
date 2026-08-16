@@ -141,6 +141,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             alt="Logo Internity" 
             width={96}
             height={96}
+            priority={true}
             className={`w-auto transition-all duration-300 ${
               isCollapsed ? "h-12 md:h-8 group-hover/sidebar:md:h-20" : "h-24"
             }`} 

@@ -112,8 +112,8 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
       });
 
       router.push(`/dashboard/company/staffs${companyId ? `?company_id=${companyId}` : ""}`);
-    } catch (err: unknown) {
-      console.error("Gagal memperbarui data staf:", err);
+    } catch {
+      // handled
     }
   };
 

@@ -54,11 +54,21 @@ export interface UserPayload {
   full_name?: string;
   email?: string;
   password?: string;
-  phone_number?: string;
+  password_confirmation?: string;
+  phone_number?: string | null;
   roles?: string[] | number[];
   role_ids?: number[];
   company_id?: number | null;
-  position?: string;
+  company_branch_ids?: number[] | null;
+  position?: string | null;
   is_active?: boolean;
   avatar?: string | null;
+  nis?: string | null;
+  nip?: string | null;
+  class_id?: number | string | null;
+  major_id?: number | string | null;
+  guardian_id?: number | null;
+  status?: string | null;
+  relationship?: string | null;
+  address?: string | null;
 }

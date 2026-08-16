@@ -10,7 +10,6 @@ import { ImportBatchItem } from "@/types";
 import { useImportStudentsMutation } from "@/hooks/mutations/useStudentMutations";
 import { toast } from "@/lib/toast";
 import { handleSyncExport } from "@/lib/export";
-import { getErrorMessage } from "@/lib/utils";
 
 interface ImportStudentModalProps {
   isOpen: boolean;
@@ -55,18 +54,15 @@ export default function ImportStudentModal({
           if (batchData.status === "completed" || batchData.status === "failed") {
             setIsPolling(false);
             if (batchData.status === "completed") {
-              toast.success("Proses impor data siswa selesai sepenuhnya!");
               onSuccess?.();
             } else {
-              // Determine error message from the only error in error_logs or a generic one
-              let errMsg = "Terjadi kegagalan saat memproses data impor massal.";
-              if (batchData.error_logs && batchData.error_logs.length > 0 && batchData.total_rows === 0) {
-                // Usually if total_rows is 0, it means it failed at reading the file entirely.
-                errMsg = batchData.error_logs[0].error;
-              } else if (batchData.success_count > 0) {
-                errMsg = `Proses impor selesai dengan ${batchData.failed_count} data gagal.`;
+              if (batchData.status === "failed" || (batchData.status === "completed" && batchData.failed_count > 0)) {
+                if (batchData.error_logs && batchData.error_logs.length > 0 && batchData.total_rows === 0) {
+                  // Usually if total_rows is 0, it means it failed at reading the file entirely.
+                } else if (batchData.success_count > 0) {
+                  // Partial success
+                }
               }
-              toast.error(errMsg);
             }
           }
         }
@@ -90,7 +86,7 @@ export default function ImportStudentModal({
         successMessage: "Template impor berhasil diunduh."
       });
     } catch (err: unknown) {
-      toast.error(getErrorMessage(err, "Gagal mengunduh template Excel. Silakan coba lagi."));
+      console.error(err);
     } finally {
       setIsDownloadingTemplate(false);
     }

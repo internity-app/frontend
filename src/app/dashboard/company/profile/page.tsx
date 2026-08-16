@@ -66,8 +66,8 @@ export default function CompanyProfilePage() {
         id: companyId as number | string,
         payload,
       });
-    } catch (err: unknown) {
-      console.error("Gagal memperbarui profil perusahaan:", err);
+    } catch {
+      // handled
     }
   };
 

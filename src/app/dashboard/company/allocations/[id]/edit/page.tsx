@@ -100,8 +100,8 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
       });
 
       router.push(isSchoolManagement ? `/dashboard/company/allocations?company_id=${companyId}` : "/dashboard/company/allocations");
-    } catch (err: unknown) {
-      console.error(err);
+    } catch {
+      // Error handled by global interceptor
     }
   };
 

@@ -9,7 +9,6 @@ import Button from "@/components/ui/Button";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import SearchInput from "@/components/ui/SearchInput";
 import { TablePagination } from "@/components/ui/Table";
-import { toast } from "@/lib/toast";
 import { Loader2, ClipboardList, Download } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { academicService, assessmentService } from "@/services";
@@ -18,7 +17,7 @@ import { Major, ClassModel, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
 import { handleSyncExport } from "@/lib/export";
-import { getErrorMessage } from "@/lib/utils";
+
 import { useGradeSummaryQuery } from "@/hooks/queries/useGradeSummaryQueries";
 import Select from "@/components/ui/Select";
 
@@ -89,7 +88,6 @@ export default function RekapNilaiPage() {
   const handleExportAssessmentBackend = async (format: "excel" | "pdf") => {
     try {
       setIsExportingFormat(format);
-      toast.info(`Proses ekspor ${format.toUpperCase()} dimulai di latar belakang...`);
 
       const params: QueryParams = { format };
       if (selectedMajorId) params.major_id = selectedMajorId;
@@ -102,7 +100,6 @@ export default function RekapNilaiPage() {
       });
     } catch (err: unknown) {
       console.error(err);
-      toast.error(getErrorMessage(err));
     } finally {
       setIsExportingFormat(null);
     }

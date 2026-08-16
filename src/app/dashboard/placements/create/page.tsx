@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
-import AsyncSelect from "@/components/ui/AsyncSelect";
+import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Modal from "@/components/ui/Modal";
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -19,16 +19,19 @@ import { Student, InternshipPeriod, Company, Role, SchoolAssessmentTemplate, Use
 import { MapPin, Save, X, Info, PlusCircle, CheckCircle2, RefreshCw } from "lucide-react";
 import { useCreatePlacementMutation } from "@/hooks/mutations/usePlacementMutations";
 import { useInternshipPeriodsQuery, useSupervisorsQuery } from "@/hooks/queries/useAcademicQueries";
-import { useRecommendedCompaniesQuery } from "@/hooks/queries/usePlacementQueries";
+
 import { useUsersQuery } from "@/hooks/queries/useUserQueries";
 import { useAssignRoleMutation } from "@/hooks/mutations/useUserMutations";
+
 import Badge from "@/components/ui/Badge";
+import { useRecommendedCompaniesQuery } from "@/hooks/queries/usePlacementQueries";
 
 export default function CreatePlacementPage() {
   const { hasPermission, isLoading: authLoading } = useAuth();
   const router = useRouter();
 
   const [studentLabel, setStudentLabel] = useState("");
+  const [selectedMajorId, setSelectedMajorId] = useState<number>();
   const [companyLabel, setCompanyLabel] = useState("");
   const [schoolSupervisorLabel, setSchoolSupervisorLabel] = useState("");
   const [assessmentTemplateLabel, setAssessmentTemplateLabel] = useState("");
@@ -75,7 +78,10 @@ export default function CreatePlacementPage() {
   const { data: periodsData, isLoading: isLoadingPeriods } = useInternshipPeriodsQuery({ per_page: 100 });
   const { data: supervisorsData, isLoading: isLoadingSups } = useSupervisorsQuery({ per_page: 100 });
   const { data: usersData, isLoading: isLoadingUsers } = useUsersQuery({ per_page: 100 });
-  const { data: recommendedCompaniesRes } = useRecommendedCompaniesQuery({ per_page: 5 }, placementType === "Industry");
+  const { data: recommendedCompaniesRes } = useRecommendedCompaniesQuery(
+    { per_page: 5, major_id: selectedMajorId || undefined },
+    placementType === "Industry" && !!selectedMajorId
+  );
 
   const allPeriods: InternshipPeriod[] = useMemo(() => periodsData?.data || [], [periodsData]);
   const rawSupervisors: SchoolSupervisor[] = useMemo(() => supervisorsData?.data || [], [supervisorsData]);
@@ -107,7 +113,7 @@ export default function CreatePlacementPage() {
     }
   }, [isAssignRoleModalOpen, rolesList.length]);
 
-  const fetchStudentOptions = useCallback(async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
+  const fetchStudentOptions = useCallback(async ({ search: query, per_page = 20 }: { search: string, per_page?: number }): Promise<AsyncSelectOption<{ major_id?: number }>[]> => {
     const res = await academicService.getStudents({ search: query, per_page });
     const list = res.data?.data || [];
     return list.map((s: Student) => ({
@@ -284,34 +290,39 @@ export default function CreatePlacementPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="space-y-1.5">
-                <AsyncSelect
-                  label="Siswa PKL *"
-                  placeholder="Ketik nama atau NIS siswa..."
-                  value={studentId || ""}
-                  initialLabel={studentLabel}
-                  onChange={(val, opt) => {
-                    setValue("student_id", Number(val));
-                    setStudentLabel(opt?.label || "");
-                  }}
-                  fetchOptions={fetchStudentOptions}
-                  error={errors.student_id?.message}
-                />
+                  <AsyncSelect<{ major_id?: number }>
+                    label="Siswa *"
+                    placeholder="Ketik untuk mencari siswa..."
+                    value={studentId || ""}
+                    initialLabel={studentLabel}
+                    onChange={(val, opt) => {
+                      setValue("student_id", Number(val));
+                      setStudentLabel(opt?.label || "");
+                      if (opt?.raw?.major_id) {
+                        setSelectedMajorId(opt.raw.major_id);
+                      } else {
+                        setSelectedMajorId(undefined);
+                      }
+                    }}
+                    fetchOptions={fetchStudentOptions}
+                    error={errors.student_id?.message}
+                  />
               </div>
 
               <div>
-                <Select
-                  label="Periode Pelaksanaan PKL *"
-                  id="internship_period_id"
-                  {...register("internship_period_id")}
-                  error={errors.internship_period_id?.message}
-                  options={[
-                    { value: "", label: "Pilih Periode" },
-                    ...allPeriods.filter(p => p.is_active).map((p: InternshipPeriod) => ({
-                      value: String(p.id),
-                      label: p.name,
-                    })),
-                  ]}
-                />
+                  <Select
+                    label="Periode Pelaksanaan PKL *"
+                    id="internship_period_id"
+                    {...register("internship_period_id")}
+                    error={errors.internship_period_id?.message}
+                    options={[
+                      { value: 0, label: "Pilih Periode" },
+                      ...allPeriods.filter(p => p.is_active).map((p: InternshipPeriod) => ({
+                        value: String(p.id),
+                        label: p.name,
+                      })),
+                    ]}
+                  />
               </div>
 
               <div>
@@ -544,3 +555,4 @@ export default function CreatePlacementPage() {
     </PermissionGate>
   );
 }
+

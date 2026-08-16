@@ -16,8 +16,9 @@ import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 import Badge from "@/components/ui/Badge";
 
-import { Building2, PlusCircle, Globe, BookmarkCheck, UserCog } from "lucide-react";
+import { Building2, PlusCircle, Globe, BookmarkCheck, UserCog, UserPlus } from "lucide-react";
 import { CompaniesTableComponent } from "./_components/CompaniesTableComponent";
+import { CreateCompanyAdminModal } from "./_components/CreateCompanyAdminModal";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { Company, CompanyBranch, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
@@ -56,6 +57,8 @@ export default function CompaniesPage() {
     company: null,
     quota: 0,
   });
+
+  const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
 
   const canRead = hasPermission("companies:read");
   const canCreate = hasPermission("companies:create");
@@ -228,15 +231,26 @@ export default function CompaniesPage() {
           icon={Building2}
           action={
             <PermissionGate canAccess={canCreate}>
-              <Button
-                variant="solid"
-                size="md"
-                onClick={() => router.push("/dashboard/companies/create")}
-                className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
-              >
-                <PlusCircle size={14} />
-                Registrasi Mitra Perusahaan
-              </Button>
+              <div className="flex flex-col sm:flex-row items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="md"
+                  onClick={() => setIsAdminModalOpen(true)}
+                  className="flex items-center gap-1.5 shrink-0 w-full sm:w-auto shadow-sm"
+                >
+                  <UserPlus size={14} className="text-teal" />
+                  Buat Akun Admin
+                </Button>
+                <Button
+                  variant="solid"
+                  size="md"
+                  onClick={() => router.push("/dashboard/companies/create")}
+                  className="flex items-center gap-1.5 shrink-0 w-full sm:w-auto shadow-sm"
+                >
+                  <PlusCircle size={14} />
+                  Registrasi Mitra Perusahaan
+                </Button>
+              </div>
             </PermissionGate>
           }
         />
@@ -418,6 +432,11 @@ export default function CompaniesPage() {
             </div>
           )}
         </Modal>
+
+        <CreateCompanyAdminModal
+          isOpen={isAdminModalOpen}
+          onClose={() => setIsAdminModalOpen(false)}
+        />
       </div>
     </PermissionGate>
   );

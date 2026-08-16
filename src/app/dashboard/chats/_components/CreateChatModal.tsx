@@ -4,7 +4,8 @@
 import React, { useState, useEffect } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { User as UserIcon, Loader2, Users, CheckSquare, Square, X } from "lucide-react";
-import { User } from "@/types";
+import { AxiosResponse, AxiosError } from "axios";
+import { User, ApiErrorResponse } from "@/types";
 import { chatService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import Modal from "@/components/ui/Modal";
@@ -40,7 +41,7 @@ export default function CreateChatModal({
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
 
   // Mutations
-  const createPrivateMutation = useMutation<{ data: { data?: { id: number }; id?: number } }, Error, number>({
+  const createPrivateMutation = useMutation<AxiosResponse<{ data?: { id: number }; id?: number }>, AxiosError<ApiErrorResponse>, number>({
     mutationFn: (recipientId) => chatService.createPrivateRoom({ recipient_id: recipientId }),
     onSuccess: (res) => {
       const room = res.data?.data || res.data;
@@ -50,10 +51,9 @@ export default function CreateChatModal({
         handleClose();
       }
     },
-    onError: () => toast.error("Gagal memulai percakapan pribadi."),
   });
 
-  const createGroupMutation = useMutation<{ data: { data?: { id: number }; id?: number } }, Error, { name: string; member_ids: number[] }>({
+  const createGroupMutation = useMutation<AxiosResponse<{ data?: { id: number }; id?: number }>, AxiosError<ApiErrorResponse>, { name: string; member_ids: number[] }>({
     mutationFn: (data) => chatService.createGroupRoom(data),
     onSuccess: (res) => {
       const room = res.data?.data || res.data;
@@ -63,7 +63,6 @@ export default function CreateChatModal({
         handleClose();
       }
     },
-    onError: () => toast.error("Gagal membuat obrolan grup."),
   });
 
   const handleClose = () => {
@@ -93,9 +92,7 @@ export default function CreateChatModal({
         // Logika filtering dihilangkan seutuhnya karena backend (ChatService->searchContacts) sudah menangani otorisasi & relasi (Student, Mentor, dll).
         setContacts(allUsers);
       } catch (err: unknown) {
-        if ((err as { response?: { status?: number } })?.response?.status === 422) {
-          toast.info("Pencarian kontak tidak valid.");
-        }
+        console.error("Gagal mencari kontak", err);
       } finally {
         setIsLoading(false);
       }

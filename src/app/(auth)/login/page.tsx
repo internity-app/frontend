@@ -186,7 +186,7 @@ export default function LoginPage() {
       <div className="my-auto z-10 flex w-full max-w-5xl min-h-145 grid-cols-1 overflow-hidden rounded-lg border border-border/80 bg-white shadow-2xl md:grid md:grid-cols-2 justify-center">
         <div className="relative hidden flex-col justify-between bg-navy p-16 text-white md:flex overflow-hidden">
           <div className="z-10 flex items-center gap-3">
-            <Image src="/InternityLogoWhiteBG.svg" alt="Logo" width={40} height={40} className="h-10 w-auto rounded-md" />
+            <Image src="/InternityLogoWhiteBG.svg" alt="Logo" width={40} height={40} className="h-10 w-auto rounded-md" priority />
             <span className="text-xl font-bold tracking-tight text-bg">Internity</span>
           </div>
 

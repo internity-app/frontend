@@ -1,21 +1,18 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/queryKeys";
 import { certificateService } from "@/services";
-import { toast } from "@/lib/toast";
-import { AxiosError } from "axios";
+import { AxiosError, AxiosResponse } from "axios";
 import { CompanyCertificate, ApiResponse, ApiErrorResponse } from "@/types";
 
 export function useCreateCompanyCertificateMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<ApiResponse<CompanyCertificate>, AxiosError<ApiErrorResponse>, FormData>({
+  return useMutation<AxiosResponse<ApiResponse<CompanyCertificate>>, AxiosError<ApiErrorResponse>, FormData>({
     mutationFn: async (payload) => {
-      const res = await certificateService.createCompanyCertificate(payload);
-      return res.data;
+      return await certificateService.createCompanyCertificate(payload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.companyCertificates() });
-      toast.success("Sertifikat perusahaan berhasil diunggah.");
     },
   });
 }
@@ -23,14 +20,12 @@ export function useCreateCompanyCertificateMutation() {
 export function useDeleteCompanyCertificateMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<ApiResponse<unknown>, AxiosError<ApiErrorResponse>, number | string>({
+  return useMutation<AxiosResponse<ApiResponse<unknown>>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id) => {
-      const res = await certificateService.deleteCompanyCertificate(id);
-      return res.data;
+      return await certificateService.deleteCompanyCertificate(id);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.companyCertificates() });
-      toast.success("Sertifikat berhasil dihapus.");
     },
   });
 }

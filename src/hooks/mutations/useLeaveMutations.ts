@@ -1,10 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/queryKeys";
 import { leaveService } from "@/services";
-import { toast } from "@/lib/toast";
 import { ApiErrorResponse, ApiResponse } from "@/types";
 import { Leave } from "@/types/attendance";
-import { AxiosError } from "axios";
+import { AxiosError, AxiosResponse } from "axios";
 
 interface VerifyLeavePayload {
   id: number | string;
@@ -14,11 +13,11 @@ interface VerifyLeavePayload {
 export const useVerifyLeaveMutation = () => {
   const queryClient = useQueryClient();
 
-  return useMutation<ApiResponse<Leave>, AxiosError<ApiErrorResponse>, VerifyLeavePayload>({
-    mutationFn: (data) =>
-      leaveService.verifyLeave(data.id, { status: data.status }).then(res => res.data as ApiResponse<Leave>),
+  return useMutation<AxiosResponse<ApiResponse<Leave>>, AxiosError<ApiErrorResponse>, VerifyLeavePayload>({
+    mutationFn: async (data) => {
+      return await leaveService.verifyLeave(data.id, { status: data.status });
+    },
     onSuccess: () => {
-      toast.success("Status pengajuan izin berhasil diperbarui.");
       queryClient.invalidateQueries({ queryKey: queryKeys.leaves() });
     }
   });

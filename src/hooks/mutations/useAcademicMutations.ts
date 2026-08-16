@@ -1,20 +1,17 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { academicService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
-import { toast } from "@/lib/toast";
 import { AcademicYearPayload, InternshipPeriodPayload, ApiErrorResponse } from "@/types";
-import { AxiosError } from "axios";
+import { AxiosError, AxiosResponse } from "axios";
 
 export function useCreateAcademicYearMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, AxiosError<ApiErrorResponse>, AcademicYearPayload>({
+  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, AcademicYearPayload>({
     mutationFn: async (payload) => {
-      const res = await academicService.createAcademicYear(payload);
-      return res.data;
+      return await academicService.createAcademicYear(payload);
     },
     onSuccess: async () => {
-      toast.success("Tahun ajaran baru berhasil ditambahkan.");
       await queryClient.invalidateQueries({ queryKey: queryKeys.academicYears() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.periods() });
     },
@@ -24,13 +21,11 @@ export function useCreateAcademicYearMutation() {
 export function useUpdateAcademicYearMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, AxiosError<ApiErrorResponse>, { id: number | string; payload: AcademicYearPayload }>({
+  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, { id: number | string; payload: AcademicYearPayload }>({
     mutationFn: async ({ id, payload }) => {
-      const res = await academicService.updateAcademicYear(id, payload);
-      return res.data;
+      return await academicService.updateAcademicYear(id, payload);
     },
     onSuccess: async (_, variables) => {
-      toast.success("Tahun ajaran berhasil diperbarui.");
       await queryClient.invalidateQueries({ queryKey: queryKeys.academicYears() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.academicYearDetail(variables.id) });
       await queryClient.invalidateQueries({ queryKey: queryKeys.periods() });
@@ -41,13 +36,11 @@ export function useUpdateAcademicYearMutation() {
 export function useDeleteAcademicYearMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, AxiosError<ApiErrorResponse>, number | string>({
+  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id) => {
-      const res = await academicService.deleteAcademicYear(id);
-      return res.data;
+      return await academicService.deleteAcademicYear(id);
     },
     onSuccess: async () => {
-      toast.success("Tahun ajaran berhasil dihapus.");
       await queryClient.invalidateQueries({ queryKey: queryKeys.academicYears() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.periods() });
     },
@@ -57,13 +50,11 @@ export function useDeleteAcademicYearMutation() {
 export function useCreateInternshipPeriodMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, AxiosError<ApiErrorResponse>, InternshipPeriodPayload>({
+  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, InternshipPeriodPayload>({
     mutationFn: async (payload) => {
-      const res = await academicService.createInternshipPeriod(payload);
-      return res.data;
+      return await academicService.createInternshipPeriod(payload);
     },
     onSuccess: async () => {
-      toast.success("Periode PKL baru berhasil ditambahkan.");
       await queryClient.invalidateQueries({ queryKey: queryKeys.periods() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.academicYears() });
     },
@@ -73,13 +64,11 @@ export function useCreateInternshipPeriodMutation() {
 export function useUpdateInternshipPeriodMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, AxiosError<ApiErrorResponse>, { id: number | string; payload: InternshipPeriodPayload }>({
+  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, { id: number | string; payload: InternshipPeriodPayload }>({
     mutationFn: async ({ id, payload }) => {
-      const res = await academicService.updateInternshipPeriod(id, payload);
-      return res.data;
+      return await academicService.updateInternshipPeriod(id, payload);
     },
     onSuccess: async (_, variables) => {
-      toast.success("Periode PKL berhasil diperbarui.");
       await queryClient.invalidateQueries({ queryKey: queryKeys.periods() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.periodDetail(variables.id) });
       await queryClient.invalidateQueries({ queryKey: queryKeys.academicYears() });
@@ -90,13 +79,11 @@ export function useUpdateInternshipPeriodMutation() {
 export function useDeleteInternshipPeriodMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, AxiosError<ApiErrorResponse>, number | string>({
+  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id) => {
-      const res = await academicService.deleteInternshipPeriod(id);
-      return res.data;
+      return await academicService.deleteInternshipPeriod(id);
     },
     onSuccess: async () => {
-      toast.success("Periode PKL berhasil dihapus.");
       await queryClient.invalidateQueries({ queryKey: queryKeys.periods() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.academicYears() });
     },

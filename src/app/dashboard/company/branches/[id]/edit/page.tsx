@@ -97,8 +97,8 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
       });
 
       router.push(isSchoolManagement ? `/dashboard/company/branches?company_id=${companyId}` : "/dashboard/company/branches");
-    } catch (err: unknown) {
-      console.error("Gagal memperbarui cabang:", err);
+    } catch {
+      // Error handled by global interceptor
     }
   };
 

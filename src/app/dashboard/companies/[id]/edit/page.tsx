@@ -76,8 +76,8 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
       });
 
       router.push("/dashboard/companies");
-    } catch (err: unknown) {
-      console.error("Gagal memperbarui perusahaan:", err);
+    } catch {
+      // Global interceptor will handle error
     }
   };
 

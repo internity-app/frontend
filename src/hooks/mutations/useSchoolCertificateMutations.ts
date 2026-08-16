@@ -1,22 +1,19 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { certificateService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
-import { toast } from "@/lib/toast";
-import { AxiosError } from "axios";
+import { AxiosResponse, AxiosError } from "axios";
 import { SchoolCertificate, ApiErrorResponse } from "@/types";
 import { GenerateCertificateInput } from "@/schemas";
 
 export function useGenerateSchoolCertificateMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<SchoolCertificate, AxiosError<ApiErrorResponse>, GenerateCertificateInput>({
+  return useMutation<AxiosResponse<SchoolCertificate>, AxiosError<ApiErrorResponse>, GenerateCertificateInput>({
     mutationFn: async (payload: GenerateCertificateInput) => {
-      const res = await certificateService.generateCertificate(payload);
-      return res.data;
+      return await certificateService.generateCertificate(payload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.schoolCertificates() });
-      toast.success("Sertifikat kelulusan sekolah berhasil diterbitkan.");
     },
   });
 }
@@ -24,14 +21,12 @@ export function useGenerateSchoolCertificateMutation() {
 export function useSignSchoolCertificateMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<SchoolCertificate, AxiosError<ApiErrorResponse>, number | string>({
+  return useMutation<AxiosResponse<SchoolCertificate>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id: number | string) => {
-      const res = await certificateService.signSchoolCertificate(id);
-      return res.data;
+      return await certificateService.signSchoolCertificate(id);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.schoolCertificates() });
-      toast.success("Sertifikat berhasil ditandatangani secara digital.");
     },
   });
 }
@@ -39,14 +34,12 @@ export function useSignSchoolCertificateMutation() {
 export function useDeleteSchoolCertificateMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<unknown, AxiosError<ApiErrorResponse>, number | string>({
+  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id: number | string) => {
-      const res = await certificateService.deleteSchoolCertificate(id);
-      return res.data;
+      return await certificateService.deleteSchoolCertificate(id);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.schoolCertificates() });
-      toast.success("Sertifikat sekolah berhasil dihapus.");
     },
   });
 }

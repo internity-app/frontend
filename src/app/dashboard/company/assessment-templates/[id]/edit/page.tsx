@@ -85,8 +85,7 @@ export default function EditCompanyAssessmentTemplatePage() {
         label: c.name,
         sublabel: c.email || undefined,
       }));
-    } catch (err) {
-      console.error("Gagal memuat opsi perusahaan:", err);
+    } catch {
       return [];
     }
   }, []);
@@ -109,8 +108,8 @@ export default function EditCompanyAssessmentTemplatePage() {
     try {
       await updateCompanyTemplateMutation.mutateAsync({ id: templateId, payload });
       router.push("/dashboard/company/assessment-templates");
-    } catch (err: unknown) {
-      console.error("Gagal memperbarui template penilaian:", err);
+    } catch {
+      // Error handled by global interceptor
     }
   };
 

@@ -71,8 +71,8 @@ export default function EditGeofencePage({ params }: { params: Promise<{ id: str
         payload: data,
       });
       router.push(isSchoolManagement ? `/dashboard/company/branches/${branchId}/geofences?company_id=${queryCompanyId}` : `/dashboard/company/branches/${branchId}/geofences`);
-    } catch (error: unknown) {
-      console.error("Gagal mengedit geofence", error);
+    } catch {
+      // Error handled by global interceptor
     }
   };
 
@@ -89,8 +89,7 @@ export default function EditGeofencePage({ params }: { params: Promise<{ id: str
         setValue("longitude", position.coords.longitude, { shouldValidate: true, shouldDirty: true });
         toast.success("Koordinat berhasil didapatkan.");
       },
-      (error) => {
-        console.error(error);
+      () => {
         toast.error("Gagal mendapatkan lokasi. Pastikan izin lokasi diberikan.");
       },
       { enableHighAccuracy: true }

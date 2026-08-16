@@ -2,21 +2,18 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { companyService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { Geofence, GeofencePayload, ApiErrorResponse } from "@/types";
-import { toast } from "@/lib/toast";
-import { AxiosError } from "axios";
+import { AxiosError, AxiosResponse } from "axios";
 
 export function useCreateGeofenceMutation() {
   const queryClient = useQueryClient();
   
-  return useMutation<Geofence, AxiosError<ApiErrorResponse>, GeofencePayload>({
+  return useMutation<AxiosResponse<Geofence>, AxiosError<ApiErrorResponse>, GeofencePayload>({
     mutationFn: async (payload) => {
-      const res = await companyService.createGeofence(payload);
-      return res.data as Geofence;
+      return await companyService.createGeofence(payload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.geofences() });
       queryClient.invalidateQueries({ queryKey: queryKeys.branches() });
-      toast.success("Area presensi (Geofence) berhasil ditambahkan.");
     },
   });
 }
@@ -24,16 +21,14 @@ export function useCreateGeofenceMutation() {
 export function useUpdateGeofenceMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<Geofence, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<GeofencePayload> }>({
+  return useMutation<AxiosResponse<Geofence>, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<GeofencePayload> }>({
     mutationFn: async ({ id, payload }) => {
-      const res = await companyService.updateGeofence(id, payload);
-      return res.data as Geofence;
+      return await companyService.updateGeofence(id, payload);
     },
-    onSuccess: (data, variables) => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.geofences() });
       queryClient.invalidateQueries({ queryKey: queryKeys.geofenceDetail(variables.id) });
       queryClient.invalidateQueries({ queryKey: queryKeys.branches() });
-      toast.success("Area presensi (Geofence) berhasil diperbarui.");
     },
   });
 }
@@ -41,14 +36,13 @@ export function useUpdateGeofenceMutation() {
 export function useDeleteGeofenceMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<void, AxiosError<ApiErrorResponse>, number | string>({
+  return useMutation<AxiosResponse<void>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id) => {
-      await companyService.deleteGeofence(id);
+      return await companyService.deleteGeofence(id);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.geofences() });
       queryClient.invalidateQueries({ queryKey: queryKeys.branches() });
-      toast.success("Area presensi (Geofence) berhasil dihapus.");
     },
   });
 }

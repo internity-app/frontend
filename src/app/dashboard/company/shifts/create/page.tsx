@@ -110,8 +110,8 @@ export default function CreateShiftPage() {
 
       await createShiftMutation.mutateAsync(payload);
       router.push(isSchoolManagement ? `/dashboard/company/shifts?company_id=${companyId}` : "/dashboard/company/shifts");
-    } catch (err: unknown) {
-      console.error("Gagal mendaftarkan shift:", err);
+    } catch {
+      // handled
     }
   };
 

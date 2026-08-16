@@ -24,6 +24,18 @@ export function useCompanyDetailQuery(id: number | string | null, enabled: boole
   });
 }
 
+export function useSchoolCompanySupervisorsQuery(companyId: number | string | null, enabled: boolean = true) {
+  return useQuery<CompanySupervisor[]>({
+    queryKey: ["schoolCompanySupervisors", companyId],
+    queryFn: async () => {
+      if (!companyId) return [];
+      const res = await companyService.getSchoolCompanySupervisors(companyId);
+      return res.data?.data || [];
+    },
+    enabled: Boolean(companyId) && enabled,
+  });
+}
+
 export function useCompanyBranchesQuery(params?: QueryParams, enabled: boolean = true) {
   return usePaginatedQuery<CompanyBranch>(
     queryKeys.branches(params as Record<string, unknown>),

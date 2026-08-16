@@ -26,6 +26,11 @@ export const companyService = {
     return await api.delete(`/v1/school/companies/${id}`);
   },
 
+  getSchoolCompanySupervisors: async (id: number | string) => {
+    // using existing API to get all supervisors for the company, per_page 100 to get them all
+    return await api.get<{ data: CompanySupervisor[] }>(`/v1/company/supervisors`, { params: { company_id: id, per_page: 100 } });
+  },
+
   // Company Branches (company-side)
   getBranches: async (params?: QueryParams) => {
     return await api.get<{ data: CompanyBranch[]; meta?: PaginatedMeta }>("/v1/company/branches", { params });

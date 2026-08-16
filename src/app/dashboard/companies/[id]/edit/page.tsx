@@ -14,7 +14,7 @@ import { Building2, Save, X, RefreshCw } from "lucide-react";
 import { toast } from "@/lib/toast";
 
 import { Company } from "@/types";
-import { useCompanyDetailQuery } from "@/hooks/queries/useCompanyQueries";
+import { useCompanyDetailQuery, useCompanyStaffsQuery } from "@/hooks/queries/useCompanyQueries";
 import { useUpdateCompanyMutation } from "@/hooks/mutations/useCompanyMutations";
 
 export default function EditCompanyPage({ params }: { params: Promise<{ id: string }> }) {
@@ -30,10 +30,22 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
   const [website, setWebsite] = useState("");
   const [studentQuota, setStudentQuota] = useState(0);
   const [partnershipStatus, setPartnershipStatus] = useState("Active");
+  const [adminSupervisorId, setAdminSupervisorId] = useState<string>("");
   const canUpdate = hasPermission("companies:update");
 
   const { data: companyDetail, isLoading: isDetailLoading } = useCompanyDetailQuery(companyId);
+  const { data: staffsData, isLoading: isStaffsLoading } = useCompanyStaffsQuery({ company_id: companyId, per_page: 100 }, Boolean(companyId));
   const updateCompanyMutation = useUpdateCompanyMutation();
+
+  const adminOptions = [
+    { value: "", label: "-- Belum ada Admin Utama --" },
+    ...(staffsData?.data
+      ?.filter(staff => staff.role?.name?.toLowerCase().includes("admin perusahaan"))
+      ?.map(staff => ({
+        value: String(staff.id),
+        label: staff.full_name || staff.username || "Unknown Admin",
+      })) || []),
+  ];
 
 
   // Populate company detail on query load
@@ -45,6 +57,9 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
         setWebsite(companyDetail.website ?? "");
         setStudentQuota(companyDetail.student_quota ?? 0);
         setPartnershipStatus(companyDetail.partnership_status ?? "Active");
+        if (companyDetail.admin_supervisor_id) {
+          setAdminSupervisorId(String(companyDetail.admin_supervisor_id));
+        }
       }
     };
     init();
@@ -72,6 +87,7 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
           website: website.trim() || undefined,
           student_quota: studentQuota,
           partnership_status: partnershipStatus,
+          admin_supervisor_id: adminSupervisorId ? Number(adminSupervisorId) : null,
         } as Partial<Company>,
       });
 
@@ -165,6 +181,28 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
                       { value: "Suspended", label: "Suspended" }
                     ]}
                   />
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-4 pt-4 border-t border-border">
+              <h4 className="text-sm font-bold text-navy uppercase tracking-wider pb-2 border-b border-border">
+                Pengaturan Admin Perusahaan
+              </h4>
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div className="space-y-1.5 sm:col-span-2">
+                  <label className="text-sm font-bold text-navy">
+                    Admin Utama Perusahaan
+                  </label>
+                  <Select
+                    value={adminSupervisorId}
+                    onChange={(e) => setAdminSupervisorId(e.target.value)}
+                    options={adminOptions}
+                    disabled={isStaffsLoading}
+                  />
+                  <p className="text-xs text-text-muted mt-1">
+                    Hanya staf yang memiliki peran &quot;Admin Perusahaan&quot; yang akan muncul di pilihan ini.
+                  </p>
                 </div>
               </div>
             </div>

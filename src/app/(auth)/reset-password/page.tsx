@@ -235,8 +235,8 @@ export default function ResetPasswordPage() {
         }}
       ></div>
 
-      <div className="absolute -top-40 -left-40 -z-20 h-125 w-125 rounded-full bg-blue-300/40 blur-[100px]"></div>
-      <div className="absolute -bottom-40 -right-40 -z-20 h-125 w-125 rounded-full bg-blue-400/20 blur-[100px]"></div>
+      <div className="absolute -top-40 -left-40 -z-20 h-125 w-125 rounded-full bg-blue/40 blur-[100px]"></div>
+      <div className="absolute -bottom-40 -right-40 -z-20 h-125 w-125 rounded-full bg-primary/20 blur-[100px]"></div>
 
       <div className="absolute top-16 left-12 -z-10 -rotate-12 text-border hidden md:block">
         <MapPin size={72} strokeWidth={1} />

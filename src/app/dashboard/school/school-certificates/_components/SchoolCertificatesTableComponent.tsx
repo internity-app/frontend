@@ -61,7 +61,7 @@ export function SchoolCertificatesTableComponent({
               >
                 <TableCell className="font-bold text-navy">
                   <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-full bg-blue-50 text-blue-600 shrink-0">
+                    <div className="p-1.5 rounded-full bg-info/10 text-info shrink-0">
                       <User size={16} />
                     </div>
                     <div>

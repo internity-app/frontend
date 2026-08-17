@@ -55,7 +55,7 @@ export function StudentSchedulesCalendar({ data, isLoading, onEdit, canUpdate }:
       
       <div className="grid grid-cols-7 bg-white">
         {emptyCellsBefore.map((_, i) => (
-          <div key={`empty-${i}`} className="min-h-[100px] border-r border-b border-border bg-gray-50/50"></div>
+          <div key={`empty-${i}`} className="min-h-[100px] border-r border-b border-border bg-bg/50"></div>
         ))}
         
         {data.map((dayItem) => {
@@ -107,7 +107,7 @@ export function StudentSchedulesCalendar({ data, isLoading, onEdit, canUpdate }:
         
         {/* Fill the remaining cells to complete the grid if needed */}
         {Array.from({ length: (7 - ((data.length + emptyCellsBefore.length) % 7)) % 7 }).map((_, i) => (
-          <div key={`empty-end-${i}`} className="min-h-[100px] border-r border-b border-border bg-gray-50/50"></div>
+          <div key={`empty-end-${i}`} className="min-h-[100px] border-r border-b border-border bg-bg/50"></div>
         ))}
       </div>
     </div>

@@ -225,7 +225,7 @@ export default function SertifikatPage() {
             size="lg"
           >
             <div className="space-y-5 pt-1">
-              <div className="p-4 rounded-lg bg-blue-50/60 border border-blue-100 flex items-center justify-between">
+              <div className="p-4 rounded-lg bg-info/5 border border-info/20 flex items-center justify-between">
                 <div>
                   <h4 className="text-base font-bold text-navy">
                     {selectedCert.internship_placement?.student?.user?.full_name ?? "Siswa PKL"}
@@ -296,7 +296,7 @@ export default function SertifikatPage() {
                     variant="ghost"
                     size="sm"
                     onClick={() => handleDeleteCertificate(selectedCert)}
-                    className="text-red-600 hover:bg-red-50 flex items-center gap-1.5 cursor-pointer"
+                    className="text-danger hover:bg-danger/10 flex items-center gap-1.5 cursor-pointer"
                   >
                     <Trash2 size={14} /> Batalkan & Hapus Sertifikat
                   </Button>

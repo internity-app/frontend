@@ -48,7 +48,6 @@ export default function StudentManagementPage() {
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
 
-
   const canRead = hasPermission("students:read");
   const canCreate = hasPermission("students:create");
   const canImport = hasPermission("students:import");

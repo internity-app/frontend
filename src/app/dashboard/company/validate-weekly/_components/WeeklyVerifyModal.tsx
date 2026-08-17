@@ -160,8 +160,8 @@ export function WeeklyVerifyModal({
             </div>
 
             {useMasterSignature ? (
-              <div className="flex items-start gap-2 bg-blue-50 text-blue-800 text-xs p-3 rounded-md">
-                <ShieldCheck size={16} className="shrink-0 mt-0.5 text-blue-600" />
+              <div className="flex items-start gap-2 bg-info/10 text-info text-xs p-3 rounded-md">
+                <ShieldCheck size={16} className="shrink-0 mt-0.5 text-info" />
                 <p>
                   Sistem akan secara otomatis menempelkan tanda tangan digital yang tersimpan pada profil akun Anda
                   sebagai paraf persetujuan.

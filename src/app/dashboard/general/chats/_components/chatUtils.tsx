@@ -36,34 +36,34 @@ export const renderRoleBadge = (roleType: string | null) => {
   switch (roleType.toLowerCase()) {
     case "siswa":
     case "student":
-      colorClass = "bg-blue-50 text-blue-800 border-blue-200";
+      colorClass = "bg-info/10 text-info border-info/20";
       displayName = "Siswa";
       break;
     case "pembimbing perusahaan":
     case "mentor":
     case "admin perusahaan":
     case "company":
-      colorClass = "bg-emerald-50 text-emerald-800 border-emerald-200";
+      colorClass = "bg-success/10 text-success border-success/20";
       displayName = "Industri";
       break;
     case "pembimbing sekolah":
     case "guru pembimbing":
     case "school":
-      colorClass = "bg-indigo-50 text-indigo-800 border-indigo-200";
+      colorClass = "bg-primary/10 text-primary border-primary/20";
       displayName = "Guru";
       break;
     case "wali kelas":
     case "guardian":
-      colorClass = "bg-purple-50 text-purple-800 border-purple-200";
+      colorClass = "bg-purple-500/10 text-purple-600 border-purple-500/20";
       displayName = "Wali Kelas";
       break;
     case "super admin":
     case "admin":
-      colorClass = "bg-rose-50 text-rose-800 border-rose-200";
+      colorClass = "bg-danger/10 text-danger border-danger/20";
       displayName = "Admin";
       break;
     case "group":
-      colorClass = "bg-amber-50 text-amber-800 border-amber-200";
+      colorClass = "bg-warning/10 text-warning border-warning/20";
       displayName = "Grup";
       break;
   }

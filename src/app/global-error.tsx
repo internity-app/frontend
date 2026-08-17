@@ -18,7 +18,7 @@ export default function GlobalError({
     <html lang="id">
       <body className="bg-bg font-sans text-navy antialiased min-h-screen flex items-center justify-center p-6">
         <div className="rounded-2xl border border-border bg-white p-8 shadow-sm max-w-md w-full text-center space-y-4">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-600 border border-red-100">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-danger/10 text-danger border border-danger/20">
             <AlertTriangle size={28} />
           </div>
           <div className="space-y-1.5">

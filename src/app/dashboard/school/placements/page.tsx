@@ -60,8 +60,10 @@ export default function PlacementsPage() {
   const canCreate = hasPermission("placements:create");
   const canUpdate = hasPermission("placements:update");
   const canDelete = hasPermission("placements:delete");
+  const canExport = hasPermission("placements:export");
+  const canImport = hasPermission("placements:import");
 
-
+  // Reset to page 1 on search change
   useEffect(() => {
     setCurrentPage(1);
   }, [debouncedSearch, filterPeriod, filterCompany, filterSupervisor, filterStatus, setCurrentPage]);
@@ -79,7 +81,6 @@ export default function PlacementsPage() {
 
   const { data: placementsQueryResult, isLoading: isPlacementsLoading } = usePlacementsQuery(placementQueryParams);
   const deletePlacementMutation = useDeletePlacementMutation();
-
 
   const placementsList = placementsQueryResult?.data || [];
 
@@ -206,7 +207,7 @@ export default function PlacementsPage() {
           icon={MapPin}
           action={
             <div className="flex flex-wrap items-center gap-2">
-              <PermissionGate canAccess={canCreate}>
+              <PermissionGate canAccess={canImport}>
                 <Button
                   variant="outline"
                   size="md"
@@ -217,60 +218,62 @@ export default function PlacementsPage() {
                   Import Massal
                 </Button>
               </PermissionGate>
-              <Button
-                variant="solid"
-                size="md"
-                onClick={async () => {
-                  try {
-                    setIsExporting(true);
-                    const params: QueryParams = { format: "excel" };
-                    if (filterCompany) params.company_id = filterCompany;
-                    if (filterStatus) params.status = filterStatus;
-                    if (searchTerm.trim()) params.search = searchTerm.trim();
+              <PermissionGate canAccess={canExport}>
+                <Button
+                  variant="solid"
+                  size="md"
+                  onClick={async () => {
+                    try {
+                      setIsExporting(true);
+                      const params: QueryParams = { format: "excel" };
+                      if (filterCompany) params.company_id = filterCompany;
+                      if (filterStatus) params.status = filterStatus;
+                      if (searchTerm.trim()) params.search = searchTerm.trim();
 
-                    await handleSyncExport({
-                      triggerExport: () => placementService.exportPlacementsReport(params),
-                      successMessage: "Data penempatan magang (Excel) berhasil diunduh.",
-                    });
-                  } catch (err: unknown) {
-                    console.error(err);
-                  } finally {
-                    setIsExporting(false);
-                  }
-                }}
-                disabled={isExporting || isPlacementsLoading}
-                className="flex items-center gap-2 shadow-sm bg-emerald-700 hover:bg-emerald-600 border-none"
-              >
-                {isExporting ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
-                Ekspor Excel
-              </Button>
-              <Button
-                variant="outline"
-                size="md"
-                onClick={async () => {
-                  try {
-                    setIsExporting(true);
-                    const params: QueryParams = { format: "pdf" };
-                    if (filterCompany) params.company_id = filterCompany;
-                    if (filterStatus) params.status = filterStatus;
-                    if (searchTerm.trim()) params.search = searchTerm.trim();
+                      await handleSyncExport({
+                        triggerExport: () => placementService.exportPlacementsReport(params),
+                        successMessage: "Data penempatan magang (Excel) berhasil diunduh.",
+                      });
+                    } catch (err: unknown) {
+                      console.error(err);
+                    } finally {
+                      setIsExporting(false);
+                    }
+                  }}
+                  disabled={isExporting || isPlacementsLoading}
+                  className="flex items-center gap-2 shadow-sm bg-success hover:bg-success/90 border-none"
+                >
+                  {isExporting ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+                  Ekspor Excel
+                </Button>
+                <Button
+                  variant="outline"
+                  size="md"
+                  onClick={async () => {
+                    try {
+                      setIsExporting(true);
+                      const params: QueryParams = { format: "pdf" };
+                      if (filterCompany) params.company_id = filterCompany;
+                      if (filterStatus) params.status = filterStatus;
+                      if (searchTerm.trim()) params.search = searchTerm.trim();
 
-                    await handleSyncExport({
-                      triggerExport: () => placementService.exportPlacementsReport(params),
-                      successMessage: "Data penempatan magang (PDF) berhasil diunduh.",
-                    });
-                  } catch (err: unknown) {
-                    console.error(err);
-                  } finally {
-                    setIsExporting(false);
-                  }
-                }}
-                disabled={isExporting || isPlacementsLoading}
-                className="flex items-center gap-2 shadow-sm"
-              >
-                {isExporting ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
-                Ekspor PDF
-              </Button>
+                      await handleSyncExport({
+                        triggerExport: () => placementService.exportPlacementsReport(params),
+                        successMessage: "Data penempatan magang (PDF) berhasil diunduh.",
+                      });
+                    } catch (err: unknown) {
+                      console.error(err);
+                    } finally {
+                      setIsExporting(false);
+                    }
+                  }}
+                  disabled={isExporting || isPlacementsLoading}
+                  className="flex items-center gap-2 shadow-sm"
+                >
+                  {isExporting ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+                  Ekspor PDF
+                </Button>
+              </PermissionGate>
               <PermissionGate canAccess={canCreate}>
                 <Button
                   variant="solid"

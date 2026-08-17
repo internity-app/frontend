@@ -53,32 +53,6 @@ export const MENU_CONFIG: MenuItem[] = [
     ]
   },
   {
-    name: "Kelola Pengguna",
-    icon: Users,
-    subItems: [
-      {
-        name: "Manajemen Sistem",
-        href: "/dashboard/system/users",
-        show: (isSA) => isSA,
-      },
-      {
-        name: "Manajemen Sekolah",
-        href: "/dashboard/school/school-users",
-        show: (isSA, checkRole, checkPerm) => isSA || checkPerm("school-users:read"),
-      },
-      {
-        name: "Manajemen Siswa PKL",
-        href: "/dashboard/school/students",
-        show: (isSA, checkRole, checkPerm) => isSA || checkPerm("students:read"),
-      },
-      {
-        name: "Data Wali Murid",
-        href: "/dashboard/school/guardians",
-        show: (isSA, checkRole, checkPerm) => isSA || checkPerm("guardians:read"),
-      }
-    ]
-  },
-  {
     name: "Kemitraan & Penempatan",
     icon: Building2,
     subItems: [
@@ -204,7 +178,7 @@ export const MENU_CONFIG: MenuItem[] = [
         show: (isSA, checkRole, checkPerm, checkRoleType) => isSA || !!(checkRoleType && checkRoleType("company")) || checkPerm("company-questionnaires:read"),
       },
       {
-        name: "Penilaian Sekolah",
+        name: "Penilaian Siswa PKL (Sekolah)",
         href: "/dashboard/school/assessments",
         show: (isSA, checkRole, checkPerm, checkRoleType) => isSA || (checkPerm("sidang-assessments:read") && !!(checkRoleType && checkRoleType("school"))),
       },
@@ -235,16 +209,6 @@ export const MENU_CONFIG: MenuItem[] = [
     icon: GraduationCap,
     subItems: [
       {
-        name: "Rekap Nilai Akhir",
-        href: "/dashboard/school/grade-summary",
-        show: (isSA, checkRole, checkPerm, checkRoleType) => isSA || (checkPerm("final-scores:read") && !!(checkRoleType && checkRoleType("school"))),
-      },
-      {
-        name: "Kelulusan & Arsip",
-        href: "/dashboard/school/graduation",
-        show: (isSA, checkRole, checkPerm, checkRoleType) => isSA || (checkPerm("alumni-archive:read") && !!(checkRoleType && checkRoleType("school"))),
-      },
-      {
         name: "Sertifikat Kelulusan (Sekolah)",
         href: "/dashboard/school/school-certificates",
         show: (isSA, checkRole, checkPerm, checkRoleType) => isSA || (checkPerm("certificates:read") && !!(checkRoleType && checkRoleType("school"))),
@@ -253,6 +217,16 @@ export const MENU_CONFIG: MenuItem[] = [
         name: "Sertifikat Siswa (Perusahaan)",
         href: "/dashboard/company/certificates",
         show: (isSA, checkRole, checkPerm) => isSA || checkPerm("industry-certificates:read"),
+      },
+      {
+        name: "Rekap Nilai Akhir",
+        href: "/dashboard/school/grade-summary",
+        show: (isSA, checkRole, checkPerm, checkRoleType) => isSA || (checkPerm("final-scores:read") && !!(checkRoleType && checkRoleType("school"))),
+      },
+      {
+        name: "Kelulusan & Arsip",
+        href: "/dashboard/school/graduation",
+        show: (isSA, checkRole, checkPerm, checkRoleType) => isSA || (checkPerm("alumni-archive:read") && !!(checkRoleType && checkRoleType("school"))),
       },
     ]
   },
@@ -264,6 +238,32 @@ export const MENU_CONFIG: MenuItem[] = [
         name: "Kelola Pengumuman",
         href: "/dashboard/general/announcements",
         show: (isSA, checkRole) => isSA || checkRole("Kepala Sekolah") || checkRole("Hubin") || checkRole("Kaprog/Kaprodi"),
+      }
+    ]
+  },
+  {
+    name: "Kelola Pengguna",
+    icon: Users,
+    subItems: [
+      {
+        name: "Manajemen Sistem",
+        href: "/dashboard/system/users",
+        show: (isSA) => isSA,
+      },
+      {
+        name: "Manajemen Sekolah",
+        href: "/dashboard/school/school-users",
+        show: (isSA, checkRole, checkPerm) => isSA || checkPerm("school-users:read"),
+      },
+      {
+        name: "Manajemen Siswa PKL",
+        href: "/dashboard/school/students",
+        show: (isSA, checkRole, checkPerm) => isSA || checkPerm("students:read"),
+      },
+      {
+        name: "Data Wali Murid",
+        href: "/dashboard/school/guardians",
+        show: (isSA, checkRole, checkPerm) => isSA || checkPerm("guardians:read"),
       }
     ]
   },

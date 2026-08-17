@@ -177,7 +177,7 @@ export default function CreateChatModal({
               return (
                 <span key={id} className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/10 text-primary text-xs font-bold rounded-full">
                   {u ? u.full_name : `User #${id}`}
-                  <X size={14} className="cursor-pointer hover:text-red-500" onClick={() => toggleSelection(id)} />
+                  <X size={14} className="cursor-pointer hover:text-danger" onClick={() => toggleSelection(id)} />
                 </span>
               );
             })}

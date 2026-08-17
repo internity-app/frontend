@@ -26,8 +26,6 @@ import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
 export default function CategoryManagementPage() {
   const { hasPermission } = useAuthStore();
 
-
-
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearch = useDebounce(searchQuery, 400);
 
@@ -112,19 +110,19 @@ export default function CategoryManagementPage() {
           icon={Tag}
           action={
             <div className="flex flex-wrap items-center gap-2.5">
-              <Link href="/dashboard/school/categories/map-majors">
-                <Button variant="outline" size="md" className="gap-2 border-border text-navy bg-white">
-                  <GitFork size={16} className="text-teal" />
-                  Pemetaan Jurusan
-                </Button>
-              </Link>
-              <Link href="/dashboard/school/categories/map-companies">
-                <Button variant="outline" size="md" className="gap-2 border-border text-navy bg-white">
-                  <Building2 size={16} className="text-teal" />
-                  Pemetaan Perusahaan
-                </Button>
-              </Link>
               <PermissionGate canAccess={canCreate}>
+                <Link href="/dashboard/school/categories/map-majors">
+                  <Button variant="outline" size="md" className="gap-2 border-border text-navy bg-white">
+                    <GitFork size={16} className="text-teal" />
+                    Pemetaan Jurusan
+                  </Button>
+                </Link>
+                <Link href="/dashboard/school/categories/map-companies">
+                  <Button variant="outline" size="md" className="gap-2 border-border text-navy bg-white">
+                    <Building2 size={16} className="text-teal" />
+                    Pemetaan Perusahaan
+                  </Button>
+                </Link>
                 <Link href="/dashboard/school/categories/create">
                   <Button variant="solid" size="md" className="gap-2">
                     <Plus size={16} />

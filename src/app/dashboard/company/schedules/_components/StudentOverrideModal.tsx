@@ -77,7 +77,7 @@ export function StudentOverrideModal({ isOpen, onClose, placementId, data, onSub
 
         <div>
           <label className="block text-sm font-bold text-navy mb-1">Tanggal</label>
-          <Input type="text" value={data?.date || ""} disabled className="bg-gray-50" />
+          <Input type="text" value={data?.date || ""} disabled className="bg-bg" />
         </div>
 
         <Controller

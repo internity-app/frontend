@@ -120,7 +120,7 @@ export default function RekapNilaiPage() {
                   size="md"
                   onClick={() => handleExportAssessmentBackend("excel")}
                   disabled={isCompiling || isExportingFormat !== null}
-                  className="flex items-center gap-2 shadow-sm bg-emerald-700 hover:bg-emerald-600 border-none cursor-pointer"
+                  className="flex items-center gap-2 shadow-sm bg-success hover:bg-success/90 border-none cursor-pointer"
                 >
                   {isExportingFormat === "excel" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
                   Ekspor Excel

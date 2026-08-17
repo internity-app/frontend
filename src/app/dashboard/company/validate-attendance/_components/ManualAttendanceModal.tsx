@@ -125,7 +125,7 @@ export default function ManualAttendanceModal({
 
             {/* Selected Student Preview Badge Card */}
             {selectedStudentMeta && (
-              <div className="p-3.5 border border-teal/30 bg-teal-50/40 rounded-lg flex items-center gap-3 animate-in fade-in duration-200">
+              <div className="p-3.5 border border-teal/30 bg-teal/5 rounded-lg flex items-center gap-3 animate-in fade-in duration-200">
                 <CheckCircle2 size={20} className="text-teal shrink-0" />
                 <div className="min-w-0 flex-1">
                   <div className="text-xs font-bold text-teal uppercase tracking-wider">Siswa Terpilih</div>

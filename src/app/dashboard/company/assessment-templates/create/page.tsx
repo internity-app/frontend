@@ -159,7 +159,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
                 <div
                   className={`text-xs font-bold px-3 py-1.5 rounded-full border ${
                     totalWeight === 100
-                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                      ? "bg-success/10 text-success border-success/20"
                       : "bg-danger/10 text-danger border-danger/20 animate-pulse"
                   }`}
                 >

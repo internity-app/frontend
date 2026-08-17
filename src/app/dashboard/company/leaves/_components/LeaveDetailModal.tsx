@@ -90,7 +90,7 @@ export default function LeaveDetailModal({ isOpen, onClose, leaveId }: LeaveDeta
 
           <div className="space-y-2">
             <span className="text-xs text-text-muted block">Alasan / Keterangan</span>
-            <div className="bg-gray-50 rounded-lg p-3 text-sm text-navy whitespace-pre-wrap border border-gray-100">
+            <div className="bg-bg rounded-lg p-3 text-sm text-navy whitespace-pre-wrap border border-border">
               {leave.reason}
             </div>
           </div>

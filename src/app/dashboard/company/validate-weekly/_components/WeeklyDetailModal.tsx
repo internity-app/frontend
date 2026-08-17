@@ -63,7 +63,7 @@ export function WeeklyDetailModal({
           {/* Info Card */}
           <div className="p-4 border border-border rounded-lg bg-bg flex flex-wrap gap-4 items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-full bg-blue-100 text-blue-600">
+              <div className="p-2.5 rounded-full bg-info/10 text-info">
                 <User size={22} />
               </div>
               <div>
@@ -141,9 +141,9 @@ export function WeeklyDetailModal({
                           </span>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                          <span className={`inline-flex items-center rounded px-2 py-0.5 text-xs font-bold border ${
-                            att.attendance_status === "Present" ? "bg-emerald-50 text-emerald-700 border-emerald-100" : "bg-red-50 text-red-700 border-red-100"
-                          }`}>
+                            <span className={`inline-flex items-center rounded px-2 py-0.5 text-xs font-bold border ${
+                              att.attendance_status === "Present" ? "bg-success/10 text-success border-success/20" : "bg-danger/10 text-danger border-danger/20"
+                            }`}>
                             {att.attendance_status}
                           </span>
                         </div>

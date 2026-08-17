@@ -9,7 +9,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import Badge from "@/components/ui/Badge";
-import { Key, Save, RefreshCw, Info } from "lucide-react";
+import { Key, Save, RefreshCw, Check, Info } from "lucide-react";
 import { useRoleDetailQuery, usePermissionsQuery } from "@/hooks/queries/useRbacQueries";
 import { useUpdateRoleMutation } from "@/hooks/mutations/useRbacMutations";
 import { useDebounce } from "@/hooks";
@@ -21,6 +21,7 @@ const MATRIX_ACTIONS = [
   { key: "D", label: "Delete" },
   { key: "A", label: "Approve" },
   { key: "E", label: "Export" },
+  { key: "I", label: "Import" },
 ];
 
 function groupPermissions(flatPermissions: PermissionItem[]): PermissionGroup[] {
@@ -236,7 +237,7 @@ export default function RoleDetailPage() {
 
                     <div className="hidden md:grid md:grid-cols-12 items-center px-4 py-2.5 text-xs font-bold text-text-muted uppercase tracking-wider border-b border-border bg-bg/50">
                       <div className="col-span-5">Fungsionalitas / Modul</div>
-                      <div className="col-span-7 grid grid-cols-6 text-center gap-2">
+                      <div className="col-span-7 grid grid-cols-7 text-center gap-2">
                         {MATRIX_ACTIONS.map((act) => (
                           <Button
                             key={act.key}
@@ -278,7 +279,7 @@ export default function RoleDetailPage() {
                               </Button>
                             </div>
 
-                            <div className="col-span-12 md:col-span-7 w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 text-center">
+                            <div className="col-span-12 md:col-span-7 w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-7 gap-2 text-center">
                               {MATRIX_ACTIONS.map((act) => {
                                 const matchedAction = module.actions.find(
                                   (a) => a.action && a.action.toLowerCase() === act.label.toLowerCase()
@@ -299,26 +300,26 @@ export default function RoleDetailPage() {
 
                                 return (
                                   <Button
-                                    key={act.key}
-                                    type="button"
-                                    variant={isChecked ? "solid" : "outline"}
-                                    size="sm"
-                                    disabled={role?.name === "Super Admin"}
-                                    onClick={() => handleCheckboxChange(matchedAction.id)}
-                                    className={`h-8 flex items-center justify-center gap-2 px-2.5 py-1.5 shadow-none border ${
-                                      isChecked ? "bg-navy border-navy text-white" : "bg-white border-border text-navy hover:bg-bg"
-                                    }`}
-                                    title={`Toggle izin ${act.label}`}
-                                  >
-                                    <span className={`md:hidden ${isChecked ? "text-white" : "text-text-muted"} font-semibold`}>
-                                      {act.label}
-                                    </span>
-                                    {isChecked || role?.name === "Super Admin" ? (
-                                      <span>✓</span>
-                                    ) : (
-                                      <span className="hidden md:block text-text-muted/40">—</span>
-                                    )}
-                                  </Button>
+                                      key={act.key}
+                                      type="button"
+                                      variant={isChecked ? "solid" : "outline"}
+                                      size="sm"
+                                      onClick={() => handleCheckboxChange(matchedAction.id)}
+                                      className={`h-8 flex items-center justify-center gap-2 px-2.5 py-1.5 shadow-sm border transition-all ${
+                                        isChecked 
+                                          ? "bg-success border-success text-white hover:bg-success/90 hover:border-success/90" 
+                                          : "bg-white border-border text-text-muted hover:border-success/80 hover:text-success hover:bg-success/10"
+                                      }`}
+                                      title={`Toggle izin ${act.label}`} >
+                                      <span className={`md:hidden ${isChecked ? "text-white" : "text-text-muted"} font-semibold`}>
+                                        {act.label}
+                                      </span>
+                                      {isChecked ? (
+                                        <Check size={16} strokeWidth={3} className="text-white" />
+                                      ) : (
+                                        <span className="hidden md:block text-text-muted">—</span>
+                                      )}
+                                    </Button>
                                 );
                               })}
                             </div>

@@ -215,7 +215,7 @@ export default function ChatArea({
   const isSending = sendMessageMutation.isPending || updateMessageMutation.isPending;
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#f8fafc] relative w-full">
+    <div className="flex-1 flex flex-col h-full bg-bg relative w-full">
       <AlertModal
         isOpen={alertConfig.isOpen}
         onClose={closeAlert}
@@ -317,7 +317,7 @@ export default function ChatArea({
                             type="checkbox"
                             checked={selectedIds.has(msg.id)}
                             onChange={() => toggleSelection(msg.id)}
-                            className="w-4 h-4 rounded-sm border-gray-300 text-primary focus:ring-primary focus:ring-2 cursor-pointer shadow-sm"
+                            className="w-4 h-4 rounded-sm border-border text-primary focus:ring-primary focus:ring-2 cursor-pointer shadow-sm"
                           />
                         </div>
                       )}
@@ -457,7 +457,7 @@ export default function ChatArea({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="p-2.5 md:p-3 bg-bg hover:bg-gray-200 text-navy rounded-full transition shadow-sm shrink-0"
+                className="p-2.5 md:p-3 bg-bg hover:bg-border/50 text-navy rounded-full transition shadow-sm shrink-0"
                 title="Lampirkan berkas"
               >
                 <Paperclip size={18} className="md:w-5 md:h-5" />

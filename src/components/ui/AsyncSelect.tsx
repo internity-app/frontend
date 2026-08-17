@@ -233,8 +233,8 @@ export default function AsyncSelect<T = unknown>({
                     onClick={() => handleSelect(opt)}
                     className={`px-3 py-2.5 rounded-md text-sm transition cursor-pointer flex items-center justify-between ${
                       isSelected
-                        ? "bg-teal-50 border-l-4 border-teal text-navy font-bold shadow-2xs"
-                        : "hover:bg-teal-50/40 text-navy hover:text-navy"
+                        ? "bg-teal/10 border-l-4 border-teal text-navy font-bold shadow-2xs"
+                        : "hover:bg-teal/5 text-navy hover:text-navy"
                     }`}
                   >
                     <div className="flex flex-col min-w-0 pr-2">

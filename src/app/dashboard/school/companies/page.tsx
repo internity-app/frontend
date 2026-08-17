@@ -67,7 +67,6 @@ export default function CompaniesPage() {
   const canUpdate = hasPermission("companies:update");
   const canDelete = hasPermission("companies:delete");
 
-
   // Reset to page 1 on search change
   useEffect(() => {
     setCurrentPage(1);
@@ -144,8 +143,6 @@ export default function CompaniesPage() {
       console.error("Gagal memperbarui kuota perusahaan:", err);
     }
   };
-
-
 
   // Calculate sum of student quotas loaded on the current page
   const activeCompaniesCount = companiesList.filter((c: Company) => c.partnership_status === "Active").length;

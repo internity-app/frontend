@@ -18,7 +18,7 @@ export default function ErrorBoundary({
   return (
     <div className="flex min-h-[70vh] flex-col items-center justify-center p-6 text-center">
       <div className="rounded-2xl border border-border bg-white p-8 shadow-sm max-w-md w-full space-y-4">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-600 border border-red-100">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-danger/10 text-danger border border-danger/20">
           <AlertTriangle size={28} />
         </div>
         <div className="space-y-1.5">

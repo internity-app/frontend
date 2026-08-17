@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { ShieldCheck, RefreshCw, Users, FileEdit, TrendingUp, Award, BookOpen, CheckCircle2, UserCheck } from "lucide-react";
 
 import StatCard from "@/components/ui/StatCard";
@@ -11,7 +11,7 @@ import { useDashboardQuery } from "@/hooks/queries/useDashboardQueries";
 import { SchoolDashboardData, CompanyDashboardData } from "@/types/system";
 
 export default function DashboardPage() {
-  const { user, isLoading: authLoading } = useAuth();
+  const { user, isLoading: authLoading } = useAuthStore();
   const { data: dashboardData, isLoading: isDashboardLoading } = useDashboardQuery(!authLoading);
 
   if (authLoading || isDashboardLoading) {

@@ -2,7 +2,7 @@
 
 import React from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -17,7 +17,7 @@ import { useAcademicYearsQuery } from "@/hooks/queries/useAcademicQueries";
 import { useCreateInternshipPeriodMutation } from "@/hooks/mutations/useAcademicMutations";
 
 export default function CreatePeriodPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const router = useRouter();
   const canCreate = hasPermission("academic-years:create");
 

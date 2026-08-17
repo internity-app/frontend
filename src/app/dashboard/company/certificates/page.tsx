@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { useRouter } from "next/navigation";
 import { placementService } from "@/services";
 import PageHeader from "@/components/ui/PageHeader";
@@ -26,7 +26,7 @@ import { useCompanyCertificatesQuery } from "@/hooks/queries/useCompanyCertifica
 import { useDeleteCompanyCertificateMutation } from "@/hooks/mutations/useCompanyCertificateMutations";
 
 export default function CompanyCertificatesPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const router = useRouter();
 
   const canRead = hasPermission("industry-certificates:read");

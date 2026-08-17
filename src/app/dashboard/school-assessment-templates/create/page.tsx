@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { schoolAssessmentTemplateSchema, SchoolAssessmentTemplateInput } from "@/schemas";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -19,7 +19,7 @@ import { useCreateSchoolTemplateMutation } from "@/hooks/mutations/useSchoolAsse
 import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
 
 export default function CreateSchoolAssessmentTemplatePage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const router = useRouter();
 
   const createSchoolTemplateMutation = useCreateSchoolTemplateMutation();

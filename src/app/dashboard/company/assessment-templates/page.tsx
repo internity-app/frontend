@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import { companyService } from "@/services";
 
@@ -23,7 +23,7 @@ import { useCompanyTemplatesQuery } from "@/hooks/queries/useCompanyAssessmentTe
 import { useDeleteCompanyTemplateMutation } from "@/hooks/mutations/useCompanyAssessmentTemplateMutations";
 
 export default function CompanyAssessmentTemplatesPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const router = useRouter();
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();

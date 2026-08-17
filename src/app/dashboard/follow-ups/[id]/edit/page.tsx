@@ -5,7 +5,7 @@ import { useRouter, useParams } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { followUpSchema, FollowUpInput } from "@/schemas";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
@@ -18,7 +18,7 @@ import { useFollowUpDetailQuery } from "@/hooks/queries/useFollowUpQueries";
 import { useUpdateFollowUpMutation } from "@/hooks/mutations/useFollowUpMutations";
 
 export default function EditFollowUpPage() {
-  const { isLoading: authLoading, hasPermission } = useAuth();
+  const { isLoading: authLoading, hasPermission } = useAuthStore();
   const router = useRouter();
   const params = useParams();
   const id = Number(params.id);

@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { Award, Loader2 } from "lucide-react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -23,7 +23,7 @@ import { useCreateCompanyAssessmentMutation } from "@/hooks/mutations/useCompany
 
 export default function CreateCompanyAssessmentPage() {
   const router = useRouter();
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
 
 
   const canCreate = hasPermission("industry-assessments:create");

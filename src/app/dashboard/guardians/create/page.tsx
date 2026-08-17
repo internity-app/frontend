@@ -13,7 +13,7 @@ import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { useCreateGuardianMutation } from "@/hooks/mutations/useGuardianMutations";
 
 const RELATIONSHIP_OPTIONS = [
@@ -25,7 +25,7 @@ const RELATIONSHIP_OPTIONS = [
 
 export default function CreateGuardianPage() {
   const router = useRouter();
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const canCreate = hasPermission("guardians:create");
 
 

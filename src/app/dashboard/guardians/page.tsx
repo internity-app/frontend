@@ -11,7 +11,7 @@ import AlertModal from "@/components/ui/AlertModal";
 import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { usePagination, useDebounce, useAlertModal, useModalState } from "@/hooks";
 import { Guardian, QueryParams } from "@/types";
 
@@ -21,7 +21,7 @@ import { useGuardiansQuery } from "@/hooks/queries/useGuardianQueries";
 import { useDeleteGuardianMutation } from "@/hooks/mutations/useGuardianMutations";
 
 export default function GuardianManagementPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
 
 
   const [searchQuery, setSearchQuery] = useState("");

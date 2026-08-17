@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
@@ -27,7 +27,7 @@ import {
 import { useRouter } from "next/navigation";
 
 export default function SertifikatPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
 
   const router = useRouter();
 

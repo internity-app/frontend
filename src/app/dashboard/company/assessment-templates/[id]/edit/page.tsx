@@ -5,7 +5,7 @@ import { useRouter, useParams } from "next/navigation";
 import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyAssessmentTemplateSchema, CompanyAssessmentTemplateInput } from "@/schemas";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 
 import Input from "@/components/ui/Input";
@@ -21,7 +21,7 @@ import { useCompanyTemplateDetailQuery } from "@/hooks/queries/useCompanyAssessm
 import { useUpdateCompanyTemplateMutation } from "@/hooks/mutations/useCompanyAssessmentTemplateMutations";
 
 export default function EditCompanyAssessmentTemplatePage() {
-  const { hasPermission, isLoading: authLoading } = useAuth();
+  const { hasPermission, isLoading: authLoading } = useAuthStore();
 
   const router = useRouter();
   const params = useParams();

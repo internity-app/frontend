@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { ClipboardList, Loader2, FileText } from "lucide-react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import { feedbackService } from "@/services";
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -13,7 +13,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import { Feedback } from "@/types";
 
 export default function FillIndustryFeedbackListPage() {
-  const { hasPermission, hasRoleType, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRoleType, isLoading: authLoading } = useAuthStore();
   const router = useRouter();
 
 

@@ -13,7 +13,7 @@ import Button from "@/components/ui/Button";
 import Checkbox from "@/components/ui/Checkbox";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { useAcademicYearDetailQuery } from "@/hooks/queries/useAcademicQueries";
 import { useUpdateAcademicYearMutation } from "@/hooks/mutations/useAcademicMutations";
 
@@ -21,7 +21,7 @@ export default function EditAcademicYearPage({ params }: { params: Promise<{ id:
   const resolvedParams = use(params);
   const yearId = resolvedParams.id;
   const router = useRouter();
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const canUpdate = hasPermission("academic-years:update");
 
   const { data: academicYear, isLoading } = useAcademicYearDetailQuery(yearId);

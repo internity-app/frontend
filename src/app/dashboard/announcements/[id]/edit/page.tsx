@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, use } from "react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -26,7 +26,7 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
   const resolvedParams = use(params);
   const announcementId = resolvedParams.id;
 
-  const { hasPermission, isLoading: authLoading } = useAuth();
+  const { hasPermission, isLoading: authLoading } = useAuthStore();
   const router = useRouter();
 
   const [attachmentFile, setAttachmentFile] = useState<File | null>(null);

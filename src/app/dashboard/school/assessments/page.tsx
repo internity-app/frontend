@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import Button from "@/components/ui/Button";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
@@ -22,7 +22,7 @@ import { DefenseAssessmentDetailModal } from "./_components/DefenseAssessmentDet
 
 export default function SchoolSidangAssessmentsPage() {
   const router = useRouter();
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
 
   const canRead = hasPermission("sidang-assessments:read");
   const canCreate = hasPermission("sidang-assessments:create");

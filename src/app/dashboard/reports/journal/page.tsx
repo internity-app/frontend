@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import { FileText, Download, Loader2 } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
@@ -25,7 +25,7 @@ import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
 import { JournalReport, QueryParams } from "@/types";
 
 export default function JournalReportPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
 
   // Filter States
   const [startDate, setStartDate] = useState("");

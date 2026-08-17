@@ -6,7 +6,7 @@ import { Send, Loader2, User as UserIcon, Building2, FileText } from "lucide-rea
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { fillFeedbackFormSchema, FillFeedbackFormInput } from "@/schemas";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import { placementService } from "@/services";
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -25,7 +25,7 @@ export default function FillSupervisorFeedbackDetailPage() {
   const router = useRouter();
   const params = useParams();
   const feedbackId = Number(params.id);
-  const { hasPermission, hasRole, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRole, isLoading: authLoading } = useAuthStore();
 
 
 

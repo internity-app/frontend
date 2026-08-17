@@ -7,7 +7,7 @@ import Button from "@/components/ui/Button";
 import { Edit2, Eye, Trash2, Building2, ExternalLink, Users, Building, ShieldCheck, Clock, Calendar, GraduationCap } from "lucide-react";
 
 import PermissionGate from "@/components/auth/PermissionGate";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 interface CompaniesTableComponentProps {
   companies: Company[];
@@ -48,7 +48,7 @@ export function CompaniesTableComponent({
   onManageQuota,
   getCompanyStatusBadge,
 }: CompaniesTableComponentProps) {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
 
   return (
     <Table>

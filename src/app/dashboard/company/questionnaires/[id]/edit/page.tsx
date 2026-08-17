@@ -5,7 +5,7 @@ import { useRouter, useParams } from "next/navigation";
 import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { questionnaireFormSchema, QuestionnaireFormInput } from "@/schemas";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { companyService } from "@/services";
 
 import Button from "@/components/ui/Button";
@@ -22,7 +22,7 @@ import { useCompanyQuestionnaireDetailQuery } from "@/hooks/queries/useCompanyQu
 import { useUpdateCompanyQuestionnaireMutation } from "@/hooks/mutations/useCompanyQuestionnaireMutations";
 
 export default function EditCompanyQuestionnairePage() {
-  const { isLoading: authLoading, hasPermission } = useAuth();
+  const { isLoading: authLoading, hasPermission } = useAuthStore();
   const router = useRouter();
   const params = useParams();
   const id = params?.id as string;

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -22,7 +22,7 @@ import { useCompanyBranchesQuery } from "@/hooks/queries/useCompanyQueries";
 import { useDeleteCompanyBranchMutation } from "@/hooks/mutations/useCompanyMutations";
 
 export default function CompanyBranchesPage() {
-  const { hasPermission, hasRoleType, isLoading: authLoading, user } = useAuth();
+  const { hasPermission, hasRoleType, isLoading: authLoading, user } = useAuthStore();
 
   const router = useRouter();
   const searchParams = useSearchParams();

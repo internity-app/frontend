@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyAllocationSchema, CompanyAllocationInput } from "@/schemas";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
@@ -22,7 +22,7 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
   const resolvedParams = use(params);
   const placementId = resolvedParams.id ? Number(resolvedParams.id) : null;
 
-  const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRole, user, isLoading: authLoading } = useAuthStore();
 
   const router = useRouter();
   const searchParams = useSearchParams();

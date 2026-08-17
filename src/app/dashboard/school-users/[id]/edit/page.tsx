@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, use } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -38,7 +38,7 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
   const resolvedParams = use(params);
   const userId = resolvedParams.id;
   const router = useRouter();
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
 
   const canUpdate = hasPermission("school-users:update");
 

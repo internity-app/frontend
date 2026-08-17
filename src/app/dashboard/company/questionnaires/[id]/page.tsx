@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { questionnaireService } from "@/services";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
@@ -14,7 +14,7 @@ import { CompanyQuestionnaire, CompanyQuestionnaireQuestion } from "@/types";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function QuestionnaireDetailPage() {
-  const { isLoading: authLoading, hasPermission } = useAuth();
+  const { isLoading: authLoading, hasPermission } = useAuthStore();
   const params = useParams();
   const id = Number(params.id);
 

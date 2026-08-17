@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyBranchSchema, CompanyBranchInput } from "@/schemas";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import Input from "@/components/ui/Input";
 import Textarea from "@/components/ui/Textarea";
@@ -22,7 +22,7 @@ import { useUpdateCompanyBranchMutation } from "@/hooks/mutations/useCompanyMuta
 export default function EditCompanyBranchPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
   const branchId = resolvedParams.id;
-  const { hasPermission, hasRole, hasRoleType, user, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRole, hasRoleType, user, isLoading: authLoading } = useAuthStore();
 
   const router = useRouter();
   const searchParams = useSearchParams();

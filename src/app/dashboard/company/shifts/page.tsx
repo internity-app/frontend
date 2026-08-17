@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import PageHeader from "@/components/ui/PageHeader";
@@ -24,7 +24,7 @@ import { useCompanyBranchesQuery, useCompanyShiftsQuery } from "@/hooks/queries/
 import { useDeleteCompanyShiftMutation } from "@/hooks/mutations/useCompanyMutations";
 
 export default function CompanyShiftsPage() {
-  const { hasPermission, hasRoleType, isLoading: authLoading, user } = useAuth();
+  const { hasPermission, hasRoleType, isLoading: authLoading, user } = useAuthStore();
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");

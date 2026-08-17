@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo } from "react";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import Button from "@/components/ui/Button";
@@ -30,7 +30,7 @@ import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { placementService } from "@/services";
 
 export default function SchedulesPage() {
-  const { hasPermission, hasRoleType, isLoading: authLoading, user } = useAuth();
+  const { hasPermission, hasRoleType, isLoading: authLoading, user } = useAuthStore();
   
   const router = useRouter();
   const searchParams = useSearchParams();

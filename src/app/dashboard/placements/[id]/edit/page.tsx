@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { placementSchema, PlacementInput } from "@/schemas";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
@@ -29,7 +29,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
   const resolvedParams = use(params);
   const id = resolvedParams.id ? Number(resolvedParams.id) : 0;
 
-  const { hasPermission, isLoading: authLoading } = useAuth();
+  const { hasPermission, isLoading: authLoading } = useAuthStore();
   const router = useRouter();
 
   const [studentLabel, setStudentLabel] = useState("");

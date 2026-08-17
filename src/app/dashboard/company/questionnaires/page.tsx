@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { companyService } from "@/services";
 
 import PageHeader from "@/components/ui/PageHeader";
@@ -22,7 +22,7 @@ import { useCompanyQuestionnairesQuery } from "@/hooks/queries/useCompanyQuestio
 import { useDeleteCompanyQuestionnaireMutation } from "@/hooks/mutations/useCompanyQuestionnaireMutations";
 
 export default function CompanyQuestionnairesPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const router = useRouter();
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [questionnaireToDelete, setQuestionnaireToDelete] = useState<CompanyQuestionnaire | null>(null);

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { Menu, User, ChevronDown, Settings, LogOut, Megaphone, MessageSquare, ArrowRight } from "lucide-react";
 import { api } from "@/lib/api";
 import { MENU_CONFIG } from "@/constants/menuConfig";
@@ -24,7 +24,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
   const [announcementsOpen, setAnnouncementsOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
 
-  const { user, logout, hasPermission, hasRole } = useAuth();
+  const { user, logout, hasPermission, hasRole } = useAuthStore();
   const pathname = usePathname();
 
   // Find breadcrumb based on pathname

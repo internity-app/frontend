@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import PermissionGate from "@/components/auth/PermissionGate";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
@@ -18,7 +18,7 @@ import AlertModal from "@/components/ui/AlertModal";
 import { useDebounce } from "@/hooks/useDebounce";
 
 export default function GradeRulesPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   
   const canRead = hasPermission("assessment-templates:read");
   const canCreate = hasPermission("assessment-templates:create");

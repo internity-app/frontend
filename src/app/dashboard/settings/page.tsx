@@ -5,7 +5,7 @@ import React, { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { userSettingsProfileSchema, UserSettingsProfileInput } from "@/schemas";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
@@ -43,7 +43,7 @@ import {
 } from "lucide-react";
 
 export default function PengaturanPage() {
-  const { user, refreshProfile } = useAuth();
+  const { user, refreshProfile } = useAuthStore();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 

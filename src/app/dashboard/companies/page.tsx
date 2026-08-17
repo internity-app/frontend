@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -16,18 +16,19 @@ import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 import Badge from "@/components/ui/Badge";
 
-import { Building2, PlusCircle, Globe, BookmarkCheck, UserCog, UserPlus } from "lucide-react";
+import { Building2, PlusCircle, BookmarkCheck, UserPlus } from "lucide-react";
 import { CompaniesTableComponent } from "./_components/CompaniesTableComponent";
 import { CreateCompanyAdminModal } from "./_components/CreateCompanyAdminModal";
+import { CompanyDetailModal } from "./_components/CompanyDetailModal";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { Company, CompanyBranch, QueryParams } from "@/types";
+import { Company, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState, useAlertModal } from "@/hooks";
 import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
 import { useDeleteCompanyMutation, useUpdateCompanyMutation } from "@/hooks/mutations/useCompanyMutations";
 
 export default function CompaniesPage() {
-  const { hasPermission, hasRole, hasRoleType } = useAuth();
+  const { hasPermission, hasRole, hasRoleType } = useAuthStore();
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -143,11 +144,7 @@ export default function CompaniesPage() {
     }
   };
 
-  const getStatusLabel = (status?: string) => {
-    const st = status || "Pending";
-    if (st === "Active") return "Perusahaan Aktif";
-    return st;
-  };
+
 
   // Calculate sum of student quotas loaded on the current page
   const activeCompaniesCount = companiesList.filter((c: Company) => c.partnership_status === "Active").length;
@@ -169,12 +166,10 @@ export default function CompaniesPage() {
         />
 
         {/* Modal Quick Update Kuota */}
-        <Modal
-          isOpen={quotaModal.isOpen}
+        <Modal isOpen={quotaModal.isOpen}
           onClose={() => setQuotaModal({ isOpen: false, company: null, quota: 0 })}
           title="Update Kuota Penerimaan"
-          size="md"
-        >
+          size="md">
           <div className="space-y-1.5 pb-2 text-sm text-text-muted">
             Atur kapasitas kuota penempatan siswa PKL untuk <span className="font-semibold text-navy">{quotaModal.company?.name}</span>.
           </div>
@@ -333,105 +328,10 @@ export default function CompaniesPage() {
           />
         </div>
 
-        {/* Detail Mitra Perusahaan Modal */}
-        <Modal
-          isOpen={selectedCompanyDetail !== null}
-          onClose={() => setSelectedCompanyDetail(null)}
-          title="Detail Mitra Industri"
-          size="lg"
-        >
-          {selectedCompanyDetail && (
-            <div className="space-y-4 max-h-[70vh] overflow-y-auto">
-              <div className="border-b border-border pb-3">
-                <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Nama Perusahaan</span>
-                <h3 className="text-lg font-bold text-navy">{selectedCompanyDetail.name}</h3>
-              </div>
-
-              <div className="grid grid-cols-2 gap-y-3.5 gap-x-4 text-sm">
-                <div>
-                  <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Email Kantor Pusat</span>
-                  <span className="font-semibold text-navy font-mono truncate block" title={selectedCompanyDetail.email || undefined}>
-                    {selectedCompanyDetail.email || "-"}
-                  </span>
-                </div>
-                <div>
-                  <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Situs Web Resmi</span>
-                  {selectedCompanyDetail.website ? (
-                    <a
-                      href={selectedCompanyDetail.website.startsWith("http") ? selectedCompanyDetail.website : `https://${selectedCompanyDetail.website}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold text-navy hover:underline flex items-center gap-1 mt-0.5"
-                    >
-                      <Globe size={13} className="text-text-muted" />
-                      {selectedCompanyDetail.website}
-                    </a>
-                  ) : (
-                    <span className="text-text-muted italic mt-0.5 block">-</span>
-                  )}
-                </div>
-
-                <div>
-                  <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Kuota Penerimaan</span>
-                  <span className="font-bold text-navy text-sm block mt-0.5">
-                    {selectedCompanyDetail.student_quota} Siswa
-                  </span>
-                </div>
-                <div>
-                  <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Status Kemitraan</span>
-                  <div className="mt-1">
-                    <Badge variant={selectedCompanyDetail.partnership_status === "Active" ? "success" : selectedCompanyDetail.partnership_status === "Pending" ? "warning" : "neutral"}>
-                      {getStatusLabel(selectedCompanyDetail.partnership_status)}
-                    </Badge>
-                  </div>
-                </div>
-
-                <div className="col-span-2">
-                  <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Admin Utama Perusahaan</span>
-                  <div className="mt-1 p-3 bg-bg border border-border rounded-lg flex items-center gap-3">
-                    <div className="h-8 w-8 rounded-full bg-blue/10 text-blue flex items-center justify-center shrink-0">
-                      <UserCog size={16} />
-                    </div>
-                    {selectedCompanyDetail.admin_supervisor ? (
-                      <div>
-                        <div className="font-bold text-navy text-sm">{selectedCompanyDetail.admin_supervisor.full_name || selectedCompanyDetail.admin_supervisor.username || "Admin"}</div>
-                        <div className="text-xs text-text-muted font-mono">{selectedCompanyDetail.admin_supervisor.email || "-"}</div>
-                      </div>
-                    ) : (
-                      <span className="text-sm text-text-muted italic">Belum ada admin utama</span>
-                    )}
-                  </div>
-                </div>
-
-                {selectedCompanyDetail.branches && selectedCompanyDetail.branches.length > 0 && (
-                  <div className="col-span-2 border-t border-border pt-3">
-                    <span className="block text-xs font-bold text-text-muted uppercase tracking-wider mb-1.5">Cabang Perusahaan ({selectedCompanyDetail.branches.length})</span>
-                    <div className="space-y-1.5 max-h-32 overflow-y-auto pr-1">
-                      {selectedCompanyDetail.branches.map((b: CompanyBranch) => (
-                        <div key={b.id} className="p-2 bg-bg border border-border rounded flex justify-between items-center text-xs">
-                          <span className="font-bold text-navy">{b.name}</span>
-                          <span className="text-text-muted font-mono">{b.address || "Tidak ada detail alamat"}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-
-              </div>
-
-              <div className="flex items-center justify-end pt-4 border-t border-border">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setSelectedCompanyDetail(null)}
-                >
-                  Tutup
-                </Button>
-              </div>
-            </div>
-          )}
-        </Modal>
+        <CompanyDetailModal 
+          companyId={selectedCompanyDetail ? Number(selectedCompanyDetail.id) : null} 
+          onClose={() => setSelectedCompanyDetail(null)} 
+        />
 
         <CreateCompanyAdminModal
           isOpen={isAdminModalOpen}

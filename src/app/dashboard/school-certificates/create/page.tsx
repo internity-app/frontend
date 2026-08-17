@@ -10,14 +10,14 @@ import AsyncSelect from "@/components/ui/AsyncSelect";
 import { Plus, Award } from "lucide-react";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { placementService } from "@/services";
 import { InternshipPlacement } from "@/types";
 import { useGenerateSchoolCertificateMutation } from "@/hooks/mutations/useSchoolCertificateMutations";
 
 export default function CreateSchoolCertificatePage() {
   const router = useRouter();
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   
   const canCreate = hasPermission("certificates:create");
 

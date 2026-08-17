@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { feedbackFormSchema, FeedbackFormInput } from "@/schemas";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 
 import Button from "@/components/ui/Button";
@@ -19,7 +19,7 @@ import { Plus, Trash2, FileText, HelpCircle } from "lucide-react";
 import { useCreateFeedbackMutation } from "@/hooks/mutations/useFeedbackMutations";
 
 export default function CreateSchoolFeedbackPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const router = useRouter();
 
   const createFeedbackMutation = useCreateFeedbackMutation();

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, use, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -22,7 +22,7 @@ import { companyService } from "@/services";
 export default function EditCompanyPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
   const companyId = resolvedParams.id;
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
 
   const router = useRouter();
 

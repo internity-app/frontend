@@ -4,7 +4,7 @@ import React from "react";
 import { ClipboardCheck, User, FileText, RefreshCw } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import { WeeklyApproval, InternshipPlacement, DailyReport, Attendance } from "@/types";
 import { useStudentDailyReportsQuery, useStudentAttendancesQuery } from "@/hooks/queries/useStudentQueries";
@@ -26,7 +26,7 @@ export function WeeklyDetailModal({
   canValidate,
   handleOpenVerify
 }: WeeklyDetailModalProps) {
-  const { hasRoleType } = useAuth();
+  const { hasRoleType } = useAuthStore();
   const isSchool = hasRoleType("school");
   const isCompany = hasRoleType("company");
 

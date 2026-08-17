@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import { useRouter } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -24,7 +24,7 @@ import { useSchoolUsersQuery, useSchoolRolesQuery } from "@/hooks/queries/useSch
 import { useDeleteSchoolUserMutation } from "@/hooks/mutations/useSchoolUserMutations";
 
 export default function SchoolUsersPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
 
   const router = useRouter();
 

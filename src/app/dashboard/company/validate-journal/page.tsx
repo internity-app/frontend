@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { useDebounce } from "@/hooks/useDebounce";
 import Input from "@/components/ui/Input";
 import Badge from "@/components/ui/Badge";
@@ -21,7 +21,7 @@ import { useValidateDailyReportMutation } from "@/hooks/mutations/useValidateJou
 import { JournalValidationFormData } from "@/schemas";
 
 export default function ValidateJournalPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
 
   // Filters State using custom usePagination hook
   const [startDate, setStartDate] = useState<string>(new Date().toISOString().split("T")[0]);

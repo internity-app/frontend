@@ -5,10 +5,10 @@ import PageHeader from "@/components/ui/PageHeader";
 import { ClipboardList, ShieldAlert } from "lucide-react";
 import LeavesTableComponent from "./_components/LeavesTableComponent";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 export default function CompanyLeavesPage() {
-  const { hasRoleType, isLoading: authLoading, user } = useAuth();
+  const { hasRoleType, isLoading: authLoading, user } = useAuthStore();
   
   const linkedCompanyId = user?.company_id || user?.profile?.company_id || user?.company_supervisor?.company_id;
   const isCompanyRole = hasRoleType("company");

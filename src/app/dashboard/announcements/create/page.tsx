@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { announcementSchema, AnnouncementInput } from "@/schemas";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Megaphone, Save, RefreshCw } from "lucide-react";
 import Button from "@/components/ui/Button";
@@ -21,7 +21,7 @@ import { useCreateAnnouncementMutation } from "@/hooks/mutations/useAnnouncement
 import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
 
 export default function CreateAnnouncementPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const router = useRouter();
 
   const [attachmentFile, setAttachmentFile] = useState<File | null>(null);

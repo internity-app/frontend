@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import { useRouter } from "next/navigation";
 import { useDebounce, usePagination, useAlertModal, useModalState } from "@/hooks";
@@ -21,7 +21,7 @@ import { useUsersQuery, useAssignableRolesQuery } from "@/hooks/queries/useUserQ
 import { useDeleteUserMutation } from "@/hooks/mutations/useUserMutations";
 
 export default function UsersPage() {
-  const { hasRole } = useAuth();
+  const { hasRole } = useAuthStore();
 
   const router = useRouter();
 

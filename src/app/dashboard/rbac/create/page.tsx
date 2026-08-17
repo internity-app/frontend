@@ -7,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { rbacRoleSchema, RbacRoleInput } from "@/schemas";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { PermissionGroup, PermissionItem } from "@/types";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -73,7 +73,7 @@ function groupPermissions(flatPermissions: PermissionItem[]): PermissionGroup[] 
 }
 
 export default function CreateRolePage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const router = useRouter();
 
 

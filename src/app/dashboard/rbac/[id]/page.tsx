@@ -5,7 +5,7 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useParams, useRouter } from "next/navigation";
 import { PermissionGroup, PermissionItem, RoleAdmin } from "@/types";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import Badge from "@/components/ui/Badge";
@@ -70,7 +70,7 @@ function groupPermissions(flatPermissions: PermissionItem[]): PermissionGroup[] 
 }
 
 export default function RoleDetailPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const params = useParams();
   const router = useRouter();
 

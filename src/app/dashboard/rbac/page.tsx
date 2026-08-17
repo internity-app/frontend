@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import StatCard from "@/components/ui/StatCard";
@@ -16,7 +16,7 @@ import { useRolesQuery } from "@/hooks/queries/useRbacQueries";
 import { useDeleteRoleMutation } from "@/hooks/mutations/useRbacMutations";
 
 export default function RbacPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const router = useRouter();
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();

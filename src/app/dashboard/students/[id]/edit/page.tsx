@@ -14,7 +14,7 @@ import AsyncSelect from "@/components/ui/AsyncSelect";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import { guardianService } from "@/services";
 import { ClassItem, Guardian, Major } from "@/types";
@@ -28,7 +28,7 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
   const studentId = resolvedParams.id;
   const router = useRouter();
 
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const canUpdate = hasPermission("students:update");
 
 

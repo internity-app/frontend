@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { AuditLog, LoginHistory, QueryParams } from "@/types";
 import PageHeader from "@/components/ui/PageHeader";
 import SearchInput from "@/components/ui/SearchInput";
@@ -19,7 +19,7 @@ import { useAuditLogsQuery, useLoginHistoriesQuery } from "@/hooks/queries/useAu
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 export default function AuditLogsPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const canRead = hasPermission("audit-logs:read");
 
   // Tab State: "audit" atau "login"

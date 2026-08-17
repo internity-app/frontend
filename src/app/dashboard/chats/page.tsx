@@ -1,27 +1,21 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useRef } from "react";
-import { useQueryClient } from "@tanstack/react-query";
-import { useAuth } from "@/context/AuthContext";
-import { queryKeys } from "@/constants/queryKeys";
+import React, { useMemo } from "react";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { useChatRoomsQuery, useChatMessagesQuery } from "@/hooks/queries/useChatQueries";
-import { getEcho } from "@/lib/echo";
+import { useChatWebSocket } from "@/hooks/useChatWebSocket";
+import { useChatStore } from "@/stores/useChatStore";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { getAccessToken } from "@/lib/authToken";
-
-import AlertModal from "@/components/ui/AlertModal";
-import { useAlertModal } from "@/hooks/useAlertModal";
-
-const CHAT_ROOMS_PER_PAGE = 50;
-const CHAT_MESSAGES_PER_PAGE = 100;
 
 import ChatSidebar from "./_components/ChatSidebar";
 import ChatArea from "./_components/ChatArea";
 import CreateChatModal from "./_components/CreateChatModal";
 
+const CHAT_ROOMS_PER_PAGE = 50;
+const CHAT_MESSAGES_PER_PAGE = 100;
+
 export default function ChatsPage() {
-  const { user: currentUser, hasRole, hasPermission, isLoading: authLoading } = useAuth();
-  const queryClient = useQueryClient();
+  const { user: currentUser, hasRole, hasPermission, isLoading: authLoading } = useAuthStore();
   
   const isAllowed = useMemo(() => {
     if (!currentUser) return false;
@@ -33,84 +27,20 @@ export default function ChatsPage() {
     return !hasPermission("chat-messenger:create");
   }, [hasRole, hasPermission]);
 
-  const { alertConfig, showAlert, closeAlert } = useAlertModal();
-
-  const [activeRoomId, setActiveRoomId] = useState<number | null>(null);
-  const [isWsActive, setIsWsActive] = useState(false);
-  const [isNewChatModalOpen, setIsNewChatModalOpen] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  // Global Chat State
+  const activeRoomId = useChatStore((state) => state.activeRoomId);
+  const isWsActive = useChatStore((state) => state.isWsActive);
+  const sidebarOpen = useChatStore((state) => state.sidebarOpen);
+  const isNewChatModalOpen = useChatStore((state) => state.isNewChatModalOpen);
+  const setIsNewChatModalOpen = useChatStore((state) => state.setIsNewChatModalOpen);
+  const setActiveRoomId = useChatStore((state) => state.setActiveRoomId);
 
   // Queries
   const { data: rooms = [], isLoading: isLoadingRooms } = useChatRoomsQuery(CHAT_ROOMS_PER_PAGE, !authLoading && !!currentUser);
   const { data: messages = [], isLoading: isLoadingMessages } = useChatMessagesQuery(activeRoomId, CHAT_MESSAGES_PER_PAGE, isWsActive);
 
-  // WebSocket Setup
-  useEffect(() => {
-    const token = getAccessToken();
-    const echo = getEcho(token);
-    
-    if (echo && echo.connector && echo.connector.pusher) {
-      const pusher = echo.connector.pusher;
-      
-      // Initial state
-      (async () => setIsWsActive(pusher.connection.state === "connected"))();
-      
-      // Listeners
-      const handleConnected = () => setIsWsActive(true);
-      const handleDisconnected = () => setIsWsActive(false);
-      
-      pusher.connection.bind("connected", handleConnected);
-      pusher.connection.bind("disconnected", handleDisconnected);
-      pusher.connection.bind("unavailable", handleDisconnected);
-      pusher.connection.bind("failed", handleDisconnected);
-      
-      return () => {
-        pusher.connection.unbind("connected", handleConnected);
-        pusher.connection.unbind("disconnected", handleDisconnected);
-        pusher.connection.unbind("unavailable", handleDisconnected);
-        pusher.connection.unbind("failed", handleDisconnected);
-      };
-    } else {
-      (async () => setIsWsActive(false))();
-    }
-  }, []);
-
-  useEffect(() => {
-    const token = getAccessToken();
-    const echo = getEcho(token);
-    if (!echo || rooms.length === 0) return;
-
-    const subscriptions = rooms.map((room) => {
-      const channelName = `chat.room.${room.id}`;
-      const channel = echo.private(channelName);
-      
-      channel.listen(".App.Events.MessageSent", () => {
-        // Invalidate message list if this room is the active one (handled gracefully by React Query if active)
-        queryClient.invalidateQueries({ queryKey: queryKeys.chatMessages(room.id) });
-        // Always invalidate the room list so sidebar updates latest message and order
-        queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
-      });
-
-      channel.listen(".App.Events.MessagesBatchDeleted", () => {
-        queryClient.invalidateQueries({ queryKey: queryKeys.chatMessages(room.id) });
-        queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
-      });
-
-      return { name: channelName, channel };
-    });
-
-    return () => {
-      subscriptions.forEach(({ name }) => {
-        if (echo) echo.leave(name);
-      });
-    };
-  }, [rooms, queryClient]);
-
-  // Auto scroll
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, activeRoomId]);
+  // Initialize WebSocket logic
+  useChatWebSocket(rooms);
 
   const activeRoom = useMemo(() => {
     return rooms.find((r) => r.id === activeRoomId) || null;
@@ -120,13 +50,6 @@ export default function ChatsPage() {
     return [...messages].reverse();
   }, [messages]);
 
-  const handleRoomSelect = (id: number | null) => {
-    setActiveRoomId(id);
-    if (id !== null && window.innerWidth < 768) {
-      setSidebarOpen(false);
-    }
-  };
-
   return (
     <PermissionGate canAccess={isAllowed}>
       <div className="flex h-[calc(100vh-120px)] w-full overflow-hidden rounded-2xl bg-white shadow-sm border border-border relative">
@@ -134,7 +57,7 @@ export default function ChatsPage() {
           <ChatSidebar
             rooms={rooms}
             activeRoomId={activeRoomId}
-            setActiveRoomId={handleRoomSelect}
+            setActiveRoomId={setActiveRoomId}
             isLoadingRooms={isLoadingRooms}
             isReadOnly={isReadOnly}
             currentUser={currentUser}
@@ -150,34 +73,20 @@ export default function ChatsPage() {
             isLoadingMessages={isLoadingMessages}
             isReadOnly={isReadOnly}
             currentUser={currentUser}
-            messagesEndRef={messagesEndRef}
-
-            onBack={() => setSidebarOpen(true)}
-            showAlert={showAlert}
           />
         </div>
       </div>
-
-      <CreateChatModal
-        isOpen={isNewChatModalOpen}
-        onClose={() => setIsNewChatModalOpen(false)}
-        onChatCreated={(roomId) => {
-          queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
-          handleRoomSelect(roomId);
-        }}
-      />
-
-      <AlertModal
-        isOpen={alertConfig.isOpen}
-        onClose={closeAlert}
-        title={alertConfig.title}
-        message={alertConfig.message}
-        type={alertConfig.variant === "danger" ? "error" : alertConfig.variant}
-        showCancel={alertConfig.showCancel}
-        cancelText={alertConfig.cancelText}
-        confirmText={alertConfig.confirmText}
-        onConfirm={alertConfig.onConfirm}
-      />
+      
+      {!isReadOnly && currentUser && (
+        <CreateChatModal
+          isOpen={isNewChatModalOpen}
+          onClose={() => setIsNewChatModalOpen(false)}
+          onChatCreated={(roomId) => {
+            setActiveRoomId(roomId);
+            setIsNewChatModalOpen(false);
+          }}
+        />
+      )}
     </PermissionGate>
   );
 }

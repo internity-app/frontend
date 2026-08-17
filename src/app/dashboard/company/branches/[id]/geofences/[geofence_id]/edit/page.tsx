@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -17,7 +17,7 @@ import { useCompanyBranchDetailQuery } from "@/hooks/queries/useCompanyQueries";
 import { toast } from "@/lib/toast";
 
 export default function EditGeofencePage({ params }: { params: Promise<{ id: string; geofence_id: string }> }) {
-  const { hasPermission, hasRoleType, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRoleType, isLoading: authLoading } = useAuthStore();
   const router = useRouter();
   const searchParams = useSearchParams();
   const resolvedParams = use(params);

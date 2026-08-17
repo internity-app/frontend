@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import PermissionGate from "@/components/auth/PermissionGate";
 import SubpageHeader from "@/components/ui/SubpageHeader";
@@ -14,7 +14,7 @@ export default function GraduationArchiveDetailPage() {
   const params = useParams();
   const id = params.id as string;
 
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
 
   const canRead = hasPermission("alumni-archive:read");
 

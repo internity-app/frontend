@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import Select from "@/components/ui/Select";
 import SearchInput from "@/components/ui/SearchInput";
@@ -23,7 +23,7 @@ import { useRouter } from "next/navigation";
 import { QueryParams } from "@/types";
 
 export default function KelulusanPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
 
   const router = useRouter();
 

@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
@@ -17,7 +17,7 @@ import { QueryParams } from "@/types";
 import { useCompanyAllocationsQuery } from "@/hooks/queries/useCompanyQueries";
 
 export default function CompanyAllocationsPage() {
-  const { hasPermission, hasRoleType, isLoading: authLoading, user } = useAuth();
+  const { hasPermission, hasRoleType, isLoading: authLoading, user } = useAuthStore();
 
   const router = useRouter();
   const searchParams = useSearchParams();

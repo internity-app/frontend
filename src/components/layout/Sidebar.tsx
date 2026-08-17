@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 
 import { usePathname } from "next/navigation";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { Settings, LogOut, X, Pin, PinOff, ChevronDown, ChevronUp } from "lucide-react";
 import { MENU_CONFIG, MenuItem, SubMenuItem } from "@/constants/menuConfig";
 
@@ -16,7 +16,7 @@ interface SidebarProps {
 
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
-  const { hasPermission, hasRole, hasRoleType, logout } = useAuth();
+  const { user, roleMap, hasPermission, hasRole, hasRoleType, logout } = useAuthStore();
 
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({});
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -80,7 +80,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     });
 
     return computed;
-  }, [isSuperAdmin, hasRole, hasPermission, hasRoleType]);
+  }, [isSuperAdmin, hasRole, hasPermission, hasRoleType, user, roleMap]);
 
   useEffect(() => {
     // Automatically expand the menu group that contains the current active pathname

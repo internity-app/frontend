@@ -3,7 +3,7 @@
 import React, { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { Award, Loader2, AlertCircle } from "lucide-react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import AsyncSelect from "@/components/ui/AsyncSelect";
@@ -18,7 +18,7 @@ import { useCreateDefenseAssessmentMutation } from "@/hooks/mutations/useDefense
 
 export default function CreateDefenseAssessmentPage() {
   const router = useRouter();
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const createDefenseAssessmentMutation = useCreateDefenseAssessmentMutation();
 
   const canCreate = hasPermission("sidang-assessments:create");

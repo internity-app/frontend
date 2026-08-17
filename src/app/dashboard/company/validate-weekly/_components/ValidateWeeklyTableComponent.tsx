@@ -5,7 +5,7 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { Eye, PenTool, CheckCircle2, Clock, Info } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 interface ValidateWeeklyTableComponentProps {
   approvals: WeeklyApproval[];
@@ -28,7 +28,7 @@ export function ValidateWeeklyTableComponent({
   onVerify,
   onDetail,
 }: ValidateWeeklyTableComponentProps) {
-  const { hasRoleType } = useAuth();
+  const { hasRoleType } = useAuthStore();
   const isSchool = hasRoleType("school");
   const isCompany = hasRoleType("company");
 

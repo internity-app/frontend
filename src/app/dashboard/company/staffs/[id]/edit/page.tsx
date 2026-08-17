@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyStaffSchema, CompanyStaffInput } from "@/schemas";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import SubpageHeader from "@/components/ui/SubpageHeader";
@@ -20,7 +20,7 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
   const resolvedParams = use(params);
   const staffId = resolvedParams.id;
 
-  const { hasPermission, hasRole, hasRoleType, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRole, hasRoleType, isLoading: authLoading } = useAuthStore();
   const isSchoolManagement = hasRole("Super Admin") || hasRoleType("school");
   const router = useRouter();
   const searchParams = useSearchParams();

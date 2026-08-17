@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
@@ -24,7 +24,7 @@ import { feedbackService } from "@/services/feedbackService";
 import { Plus, FileText, CheckCircle2, Download, RefreshCw } from "lucide-react";
 
 export default function SchoolFeedbacksPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const router = useRouter();
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();

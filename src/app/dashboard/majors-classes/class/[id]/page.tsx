@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo, use } from "react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { useRouter } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -21,7 +21,7 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
   const resolvedParams = use(params);
   const classId = resolvedParams.id;
 
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const router = useRouter();
 
   // Search and Pagination States for Students Table using usePagination

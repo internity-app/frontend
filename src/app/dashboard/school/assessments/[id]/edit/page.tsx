@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Award, Loader2, AlertCircle } from "lucide-react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Input from "@/components/ui/Input";
@@ -20,7 +20,7 @@ export default function EditDefenseAssessmentPage() {
   const router = useRouter();
   const params = useParams();
   const id = Number(params.id);
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const updateDefenseAssessmentMutation = useUpdateDefenseAssessmentMutation();
   const { data: assessmentData, isLoading: isLoadingDetail } = useDefenseAssessmentDetailQuery(id);
 

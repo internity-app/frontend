@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import { useDebounce } from "@/hooks/useDebounce";
 
@@ -26,7 +26,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/queryKeys";
 
 export default function ValidateWeeklyPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
 
   const queryClient = useQueryClient();
 

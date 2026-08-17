@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { questionnaireFormSchema, QuestionnaireFormInput } from "@/schemas";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { companyService } from "@/services";
 
 import Button from "@/components/ui/Button";
@@ -21,7 +21,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { useCreateCompanyQuestionnaireMutation } from "@/hooks/mutations/useCompanyQuestionnaireMutations";
 
 export default function CreateCompanyQuestionnairePage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const router = useRouter();
   const createQuestionnaireMutation = useCreateCompanyQuestionnaireMutation();
 

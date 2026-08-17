@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { followUpSchema, FollowUpInput } from "@/schemas";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import { placementService } from "@/services";
 import Button from "@/components/ui/Button";
@@ -19,7 +19,7 @@ import { InternshipPlacement } from "@/types";
 import { useCreateFollowUpMutation } from "@/hooks/mutations/useFollowUpMutations";
 
 export default function CreateFollowUpPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const router = useRouter();
 
   const createFollowUpMutation = useCreateFollowUpMutation();

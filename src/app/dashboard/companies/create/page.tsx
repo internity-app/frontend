@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -18,7 +18,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { useCreateCompanyMutation } from "@/hooks/mutations/useCompanyMutations";
 
 export default function CreateCompanyPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
 
   const router = useRouter();
 

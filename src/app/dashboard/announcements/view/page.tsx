@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { Megaphone, Calendar, FileText, Eye } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
@@ -18,7 +18,7 @@ import { useAnnouncementsQuery } from "@/hooks/queries/useAnnouncementQueries";
 import { getStorageUrl } from "@/lib/utils";
 
 export default function ViewAnnouncementsPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const canRead = hasPermission("announcements:read");
 
   // Search & Filters State using custom usePagination hook

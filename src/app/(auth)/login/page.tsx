@@ -7,11 +7,10 @@ import Image from "next/image";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, LoginInput } from "@/schemas";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import AlertModal from "@/components/ui/AlertModal";
-import Toast from "@/components/ui/Toast";
 import { MapPin, BookOpen, Calendar, FileCheck, Landmark, Lock, User as UserIcon } from "lucide-react";
 
 interface ApiError {
@@ -26,7 +25,7 @@ interface ApiError {
 }
 
 export default function LoginPage() {
-  const { login, isAuthenticated, isLoading: authLoading } = useAuth();
+  const { login, isAuthenticated, isLoading: authLoading } = useAuthStore();
   const router = useRouter();
 
   // React Hook Form + Zod Integration
@@ -56,22 +55,21 @@ export default function LoginPage() {
   const [alertTitle, setAlertTitle] = useState("");
   const [alertMessage, setAlertMessage] = useState("");
 
-  const [toastOpen, setToastOpen] = useState(false);
-  const [toastTitle, setToastTitle] = useState("");
-  const [toastMessage, setToastMessage] = useState("");
-  const [toastType, setToastType] = useState<"success" | "info" | "error">("success");
-
   useEffect(() => {
     if (typeof window !== "undefined") {
-      const showLogout = sessionStorage.getItem("show_logout_toast");
-      if (showLogout === "true") {
-        (async () => {
-          setToastTitle("Berhasil Keluar");
-          setToastMessage("Anda telah berhasil keluar dari sistem Portal PKL.");
-          setToastType("success");
-          setToastOpen(true);
-        })();
-        sessionStorage.removeItem("show_logout_toast");
+      const logoutMessage = sessionStorage.getItem("logout_message");
+      if (logoutMessage) {
+        window.dispatchEvent(
+          new CustomEvent("api-toast", {
+            detail: {
+              title: "Berhasil Keluar",
+              message: logoutMessage,
+              type: "success",
+              id: Math.random().toString(),
+            },
+          })
+        );
+        sessionStorage.removeItem("logout_message");
       }
 
       const successMsg = sessionStorage.getItem("alert_message_success");
@@ -97,7 +95,6 @@ export default function LoginPage() {
 
     try {
       await login(data.login, data.password, data.remember_me);
-      sessionStorage.setItem("show_login_toast", "true");
 
       const searchParams = new URLSearchParams(window.location.search);
       const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
@@ -111,26 +108,7 @@ export default function LoginPage() {
           "Akses Ditolak",
           "Siswa dan Orang Tua hanya diperbolehkan masuk melalui Aplikasi Mobile."
         );
-      } else if (err.response) {
-        const status = err.response.status;
-        const respData = err.response.data;
-
-        if (status === 422 && respData.errors?.login) {
-          triggerAlert(
-            "Gagal Masuk",
-            "Email/username atau kata sandi yang Anda masukkan salah. Silakan periksa kembali."
-          );
-        } else if (status === 403 && respData.message) {
-          triggerAlert("Akun Tidak Aktif", respData.message);
-        } else if (respData.message) {
-          triggerAlert("Gagal Masuk", respData.message);
-        } else {
-          triggerAlert(
-            "Gagal Masuk",
-            "Email/username atau kata sandi yang Anda masukkan salah. Silakan periksa kembali."
-          );
-        }
-      } else {
+      } else if (!err.response) {
         triggerAlert("Kesalahan Jaringan", "Tidak dapat terhubung ke server backend. Pastikan server aktif.");
       }
       setIsLoading(false);
@@ -145,15 +123,6 @@ export default function LoginPage() {
         title={alertTitle}
         message={alertMessage}
         type="error"
-      />
-
-      <Toast
-        isOpen={toastOpen}
-        title={toastTitle}
-        message={toastMessage}
-        type={toastType}
-        onClose={() => setToastOpen(false)}
-        duration={2000}
       />
 
       <div

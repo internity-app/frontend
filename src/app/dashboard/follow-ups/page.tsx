@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import { useAlertModal } from "@/hooks/useAlertModal";
 
@@ -35,7 +35,7 @@ const categoryLabels: Record<string, string> = {
 };
 
 export default function FollowUpsPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const router = useRouter();
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();

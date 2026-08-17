@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import Button from "@/components/ui/Button";
 import PageHeader from "@/components/ui/PageHeader";
@@ -22,7 +22,7 @@ import { CompanyAssessmentsTableComponent } from "./_components/CompanyAssessmen
 import { CompanyAssessmentDetailModal } from "./_components/CompanyAssessmentDetailModal";
 
 export default function CompanyAssessmentsPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
 
 
 

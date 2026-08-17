@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { useRouter } from "next/navigation";
 import { Megaphone, Plus, Info } from "lucide-react";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -19,7 +19,7 @@ import { useAnnouncementsQuery } from "@/hooks/queries/useAnnouncementQueries";
 import { useDeleteAnnouncementMutation } from "@/hooks/mutations/useAnnouncementMutations";
 
 export default function AnnouncementsPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const router = useRouter();
 
   // Search & Filters State using custom usePagination hook

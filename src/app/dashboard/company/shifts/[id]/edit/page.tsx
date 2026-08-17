@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyShiftSchema, CompanyShiftInput } from "@/schemas";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
@@ -20,7 +20,7 @@ import { useUpdateCompanyShiftMutation } from "@/hooks/mutations/useCompanyMutat
 export default function EditShiftPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
   const shiftId = resolvedParams.id;
-  const { hasPermission, hasRole, user, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRole, user, isLoading: authLoading } = useAuthStore();
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");

@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo } from "react";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { useRouter } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 
@@ -22,7 +22,7 @@ import { useDeleteAcademicYearMutation, useDeleteInternshipPeriodMutation } from
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 export default function AcademicYearPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const router = useRouter();
 
   // Tab State: "year" (Tahun Ajaran) atau "period" (Periode PKL)

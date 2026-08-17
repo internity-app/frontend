@@ -4,7 +4,7 @@ import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { placementSchema, PlacementInput } from "@/schemas";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -27,7 +27,7 @@ import Badge from "@/components/ui/Badge";
 import { useRecommendedCompaniesQuery } from "@/hooks/queries/usePlacementQueries";
 
 export default function CreatePlacementPage() {
-  const { hasPermission, isLoading: authLoading } = useAuth();
+  const { hasPermission, isLoading: authLoading } = useAuthStore();
   const router = useRouter();
 
   const [studentLabel, setStudentLabel] = useState("");

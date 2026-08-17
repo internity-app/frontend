@@ -12,7 +12,7 @@ import StatCard from "@/components/ui/StatCard";
 import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import { usePagination, useDebounce, useAlertModal } from "@/hooks";
 import { Category, QueryParams } from "@/types";
@@ -24,7 +24,7 @@ import { useDeleteCategoryMutation } from "@/hooks/mutations/useCategoryMutation
 import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
 
 export default function CategoryManagementPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
 
 
 

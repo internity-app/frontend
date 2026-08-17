@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useMemo } from "react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { useDebounce } from "@/hooks/useDebounce";
 import { Attendance, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
@@ -24,7 +24,7 @@ import { VerifyAttendanceFormData, ForceCheckoutFormData, ManualAttendanceFormDa
 import { usePagination } from "@/hooks";
 
 export default function ValidateAttendancePage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
 
   const [startDate, setStartDate] = useState<string>(new Date().toISOString().split("T")[0]);
   const [endDate, setEndDate] = useState<string>(new Date().toISOString().split("T")[0]);

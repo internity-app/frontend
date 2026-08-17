@@ -6,7 +6,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { classFormSchema, ClassFormInput } from "@/schemas";
 
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
@@ -28,7 +28,7 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
   const resolvedParams = use(params);
   const classId = Number(resolvedParams.id || 0);
 
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const router = useRouter();
 
   const [homeroomTeacherLabelState, setHomeroomTeacherLabel] = useState("");

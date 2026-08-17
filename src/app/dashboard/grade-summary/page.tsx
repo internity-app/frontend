@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
@@ -22,7 +22,7 @@ import { useGradeSummaryQuery } from "@/hooks/queries/useGradeSummaryQueries";
 import Select from "@/components/ui/Select";
 
 export default function RekapNilaiPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
 
   const canRead = hasPermission("final-scores:read");
   const canExport = hasPermission("final-scores:export");

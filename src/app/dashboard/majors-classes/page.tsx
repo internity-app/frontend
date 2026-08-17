@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { useRouter } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -21,7 +21,7 @@ import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQu
 import { useDeleteMajorMutation, useDeleteClassMutation } from "@/hooks/mutations/useMajorClassMutations";
 
 export default function MajorClassPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const router = useRouter();
 
   // Selection State: ID Jurusan yang sedang diklik/dipilih

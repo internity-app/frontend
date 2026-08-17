@@ -1,18 +1,8 @@
 import { QueryClient, QueryCache, MutationCache } from "@tanstack/react-query";
-import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/utils";
 
 export const queryClient = new QueryClient({
-  queryCache: new QueryCache({
-    onError: (error) => {
-      toast.error(getErrorMessage(error));
-    },
-  }),
-  mutationCache: new MutationCache({
-    onError: (error) => {
-      toast.error(getErrorMessage(error));
-    },
-  }),
+  queryCache: new QueryCache(),
+  mutationCache: new MutationCache(),
   defaultOptions: {
     queries: {
       staleTime: 1000 * 60 * 5, // 5 menit data dianggap segar

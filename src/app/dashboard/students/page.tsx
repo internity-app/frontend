@@ -13,7 +13,7 @@ import AlertModal from "@/components/ui/AlertModal";
 import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import { usePagination, useDebounce, useAlertModal, useModalState } from "@/hooks";
 import { Student, QueryParams, Major, ClassModel } from "@/types";
@@ -26,7 +26,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
 
 export default function StudentManagementPage() {
-  const { hasPermission } = useAuth() 
+  const { hasPermission } = useAuthStore() 
   // Filters
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedMajorId, setSelectedMajorId] = useState<string>("");

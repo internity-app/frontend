@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useParams } from "next/navigation";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 
 import Button from "@/components/ui/Button";
@@ -16,7 +16,7 @@ import { useFeedbackDetailQuery, useFeedbackReportsQuery } from "@/hooks/queries
 import { FileText, HelpCircle, Users, CheckCircle2, Edit3, Loader2 } from "lucide-react";
 
 export default function SchoolFeedbackDetailPage() {
-  const { isLoading: authLoading, hasPermission } = useAuth();
+  const { isLoading: authLoading, hasPermission } = useAuthStore();
   const router = useRouter();
 
   const params = useParams();

@@ -3,10 +3,9 @@
 import React, { useState, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import Sidebar from "@/components/layout/Sidebar";
 import Header from "@/components/layout/Header";
-import Toast from "@/components/ui/Toast";
 import { Loader2, MessageSquare } from "lucide-react";
 
 export default function DashboardLayout({
@@ -17,10 +16,7 @@ export default function DashboardLayout({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
-  const { isAuthenticated, isLoading, hasPermission } = useAuth();
-
-  // Success Login Toast state
-  const [loginToastOpen, setLoginToastOpen] = useState(false);
+  const { isAuthenticated, isLoading, hasPermission } = useAuthStore();
 
   // Authentication Route Gating
   useEffect(() => {
@@ -28,19 +24,6 @@ export default function DashboardLayout({
       router.push("/login");
     }
   }, [isLoading, isAuthenticated, router]);
-
-  // Check for success login toast on mount
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const showLogin = sessionStorage.getItem("show_login_toast");
-      if (showLogin === "true") {
-        (async () => {
-          setLoginToastOpen(true);
-        })();
-        sessionStorage.removeItem("show_login_toast");
-      }
-    }
-  }, []);
 
   const canAccessChat = hasPermission("chat-messenger:read");
 
@@ -64,16 +47,6 @@ export default function DashboardLayout({
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-bg font-sans relative">
-      {/* Success Login Toast Notification */}
-      <Toast
-        isOpen={loginToastOpen}
-        title="Login Berhasil"
-        message="Selamat datang kembali di Portal PKL Internity."
-        type="success"
-        onClose={() => setLoginToastOpen(false)}
-        duration={2000}
-      />
-
       {/* Sidebar Panel */}
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 

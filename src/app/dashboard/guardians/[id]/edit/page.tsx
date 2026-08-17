@@ -13,7 +13,7 @@ import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { useGuardianDetailQuery } from "@/hooks/queries/useGuardianQueries";
 import { useUpdateGuardianMutation } from "@/hooks/mutations/useGuardianMutations";
 
@@ -28,7 +28,7 @@ export default function EditGuardianPage({ params }: { params: Promise<{ id: str
   const resolvedParams = use(params);
   const guardianId = resolvedParams.id;
   const router = useRouter();
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const canUpdate = hasPermission("guardians:update");
 
 

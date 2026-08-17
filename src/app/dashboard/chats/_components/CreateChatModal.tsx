@@ -13,7 +13,7 @@ import SearchInput from "@/components/ui/SearchInput";
 import Button from "@/components/ui/Button";
 import { toast } from "@/lib/toast";
 import { renderRoleBadge } from "./chatUtils";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { useDebounce } from "@/hooks/useDebounce";
 
 interface CreateChatModalProps {
@@ -27,7 +27,7 @@ export default function CreateChatModal({
   onClose,
   onChatCreated,
 }: CreateChatModalProps) {
-  const { user: currentUser } = useAuth();
+  const { user: currentUser } = useAuthStore();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<"private" | "group">("private");
   const [search, setSearch] = useState("");

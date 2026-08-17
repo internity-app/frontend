@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyProfileSchema, CompanyProfileInput } from "@/schemas";
@@ -16,7 +16,7 @@ import { useCompanyDetailQuery } from "@/hooks/queries/useCompanyQueries";
 import { useUpdateCompanyMutation } from "@/hooks/mutations/useCompanyMutations";
 
 export default function CompanyProfilePage() {
-  const { user, hasPermission, isLoading: authLoading } = useAuth();
+  const { user, hasPermission, isLoading: authLoading } = useAuthStore();
 
   const companyId = user?.company_id || user?.profile?.company_id || user?.company_supervisor?.company_id;
 

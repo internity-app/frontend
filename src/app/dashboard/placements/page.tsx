@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { academicService, companyService, placementService, userService } from "@/services";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { useRouter } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import PageHeader from "@/components/ui/PageHeader";
@@ -28,7 +28,7 @@ import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
 import { useDeletePlacementMutation } from "@/hooks/mutations/usePlacementMutations";
 
 export default function PlacementsPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const router = useRouter();
   const queryClient = useQueryClient();
 

@@ -6,7 +6,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { classFormSchema, ClassFormInput } from "@/schemas";
 
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
@@ -25,7 +25,7 @@ import { useAssignRoleMutation } from "@/hooks/mutations/useUserMutations";
 
 
 export default function CreateClassPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const router = useRouter();
 
   const [homeroomTeacherLabel, setHomeroomTeacherLabel] = useState("");

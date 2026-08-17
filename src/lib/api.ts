@@ -1,5 +1,6 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 import { getAccessToken, setAccessToken, clearAccessToken } from "./authToken";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { ApiErrorResponse } from "@/types";
 
 const API_URL = "/api";
@@ -41,6 +42,7 @@ export async function ensureTokenRefreshed(): Promise<void> {
       const newToken = refreshRes.data?.access_token || refreshRes.data?.data?.access_token;
       if (newToken) {
         setAccessToken(newToken);
+        useAuthStore.getState().setAccessToken(newToken);
       }
     } finally {
       refreshPromise = null;
@@ -158,29 +160,34 @@ api.interceptors.request.use(
       }
     }
 
-    // Normalize Error Envelope so component catch blocks easily extract error message
-    if (error.response?.data && typeof error.response.data === "object") {
-      const errData = error.response.data as { status?: string; message?: string; errorMessage?: string };
-      if (errData.status === "error" && errData.message && !errData.errorMessage) {
-        errData.errorMessage = errData.message;
+      // Normalize Error Envelope so component catch blocks easily extract error message
+      if (error.response?.data && typeof error.response.data === "object") {
+        const errData = error.response.data as { status?: string; message?: string; errorMessage?: string };
+        if (errData.status === "error" && errData.message && !errData.errorMessage) {
+          errData.errorMessage = errData.message;
+        }
+        
+        // Global toast for API errors
+        if (errData.message && typeof window !== "undefined") {
+          const is401 = error.response.status === 401;
+          const isLogin = originalRequest?.url?.includes("/login");
+          
+          if (!is401 || isLogin) {
+            // Use the message provided by the backend directly
+            const isValidation = error.response.status === 422;
+            window.dispatchEvent(
+              new CustomEvent("api-toast", {
+                detail: {
+                  title: isValidation ? "Validasi Gagal" : "Terjadi Kesalahan",
+                  message: errData.message,
+                  type: isValidation ? "warning" : "error",
+                  id: Math.random().toString()
+                }
+              })
+            );
+          }
+        }
       }
-      
-      // Global toast for API errors
-      if (errData.message && typeof window !== "undefined") {
-        // For 422 Validation errors, show a general warning or the error message
-        const isValidation = error.response.status === 422;
-        window.dispatchEvent(
-          new CustomEvent("api-toast", {
-            detail: {
-              title: isValidation ? "Validasi Gagal" : "Terjadi Kesalahan",
-              message: isValidation ? "Mohon periksa kembali form anda." : errData.message,
-              type: isValidation ? "warning" : "error",
-              id: Math.random().toString()
-            }
-          })
-        );
-      }
-    }
 
     // Token expiration and auto-refresh logic
     if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
@@ -207,17 +214,7 @@ api.interceptors.request.use(
           })
           .catch((refreshErr) => {
             processQueue(refreshErr);
-            clearAccessToken();
-            if (typeof window !== "undefined") {
-              document.cookie = "internity_refresh_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;";
-              if (
-                window.location.pathname !== "/login" &&
-                window.location.pathname !== "/login/" &&
-                window.location.pathname !== "/"
-              ) {
-                window.location.href = "/login";
-              }
-            }
+            useAuthStore.getState().logout(true);
           });
       }
 
@@ -227,3 +224,4 @@ api.interceptors.request.use(
     return Promise.reject(error);
   }
 );
+

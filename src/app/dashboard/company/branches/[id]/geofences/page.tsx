@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo, use } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import PageHeader from "@/components/ui/PageHeader";
@@ -20,7 +20,7 @@ import { useDeleteGeofenceMutation } from "@/hooks/mutations/useGeofenceMutation
 import { useCompanyBranchDetailQuery } from "@/hooks/queries/useCompanyQueries";
 
 export default function GeofencesPage({ params }: { params: Promise<{ id: string }> }) {
-  const { hasPermission, hasRoleType, isLoading: authLoading } = useAuth();
+  const { hasPermission, hasRoleType, isLoading: authLoading } = useAuthStore();
   const router = useRouter();
   const searchParams = useSearchParams();
   const resolvedParams = use(params);

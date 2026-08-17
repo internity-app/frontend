@@ -2,6 +2,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import AlertModal from "@/components/ui/AlertModal";
 import { Send, Paperclip, FileText, Download, X, MoreVertical, Edit2, Trash2, Loader2, MessageSquareOff, ChevronLeft, CheckSquare } from "lucide-react";
 import { ChatRoom, ChatMessage, User } from "@/types";
 import { useSendMessageMutation, useUpdateMessageMutation, useDeleteMessageMutation, useBatchDeleteMessagesMutation } from "@/hooks/mutations/useChatMutations";
@@ -10,7 +11,8 @@ import { getStorageUrl } from "@/lib/utils";
 import Button from "@/components/ui/Button";
 import { formatMessageDate, formatMessageTime, getRecipientInfo, renderRoleBadge } from "./chatUtils";
 import { APP_CONFIG } from "@/config/appConfig";
-import { AlertModalConfig } from "@/hooks/useAlertModal";
+import { useAlertModal } from "@/hooks/useAlertModal";
+import { useChatStore } from "@/stores/useChatStore";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { sendChatMessageSchema, SendChatMessageFormValues } from "@/schemas";
@@ -22,10 +24,6 @@ interface ChatAreaProps {
   isLoadingMessages: boolean;
   isReadOnly: boolean;
   currentUser: User | null;
-  messagesEndRef: React.RefObject<HTMLDivElement | null>;
-
-  onBack: () => void;
-  showAlert: (config: Omit<AlertModalConfig, "isOpen">) => void;
 }
 
 export default function ChatArea({
@@ -35,10 +33,6 @@ export default function ChatArea({
   isLoadingMessages,
   isReadOnly,
   currentUser,
-  messagesEndRef,
-
-  onBack,
-  showAlert,
 }: ChatAreaProps) {
   const [editingMessage, setEditingMessage] = useState<ChatMessage | null>(null);
   const [activeMenuId, setActiveMenuId] = useState<number | null>(null);
@@ -46,6 +40,11 @@ export default function ChatArea({
   const [isSelectionMode, setIsSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const fileInputRef = useRef<HTMLInputElement>(null);
+  
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const { alertConfig, showAlert, closeAlert } = useAlertModal();
+  const setActiveRoomId = useChatStore((state) => state.setActiveRoomId);
+  const onBack = () => setActiveRoomId(null);
 
   const {
     register,
@@ -217,6 +216,16 @@ export default function ChatArea({
 
   return (
     <div className="flex-1 flex flex-col h-full bg-[#f8fafc] relative w-full">
+      <AlertModal
+        isOpen={alertConfig.isOpen}
+        onClose={closeAlert}
+        title={alertConfig.title}
+        message={alertConfig.message}
+        type={alertConfig.variant === "danger" ? "error" : alertConfig.variant}
+        showCancel={alertConfig.showCancel}
+        confirmText={alertConfig.confirmText}
+        onConfirm={alertConfig.onConfirm}
+      />
       {/* Header */}
       <div className="px-4 py-3 md:px-6 md:py-4 border-b border-border bg-white shadow-sm z-10 flex justify-between items-center shrink-0">
         <div className="flex items-center gap-3 md:gap-4">

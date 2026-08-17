@@ -2,7 +2,7 @@
 
 import { useEffect, use } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -19,7 +19,7 @@ import { useUpdateInternshipPeriodMutation } from "@/hooks/mutations/useAcademic
 export default function EditPeriodPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
   const periodId = resolvedParams.id;
-  const { hasPermission } = useAuth();
+  const { hasPermission } = useAuthStore();
   const router = useRouter();
   const canUpdate = hasPermission("academic-years:update");
 

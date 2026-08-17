@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyBranchSchema, CompanyBranchInput } from "@/schemas";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
@@ -19,7 +19,7 @@ import { HOLIDAY_POLICY_OPTIONS } from "@/constants";
 import { useCreateCompanyBranchMutation } from "@/hooks/mutations/useCompanyMutations";
 
 export default function CreateCompanyBranchPage() {
-  const { user, hasRole, hasRoleType, hasPermission, isLoading: authLoading } = useAuth();
+  const { user, hasRole, hasRoleType, hasPermission, isLoading: authLoading } = useAuthStore();
 
   const router = useRouter();
   const searchParams = useSearchParams();

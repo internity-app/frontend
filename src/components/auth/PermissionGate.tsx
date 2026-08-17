@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/context/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { Loader2 } from "lucide-react";
 
 interface PermissionGateProps {
@@ -22,7 +22,7 @@ export default function PermissionGate({
   redirectTo,
   children,
 }: PermissionGateProps) {
-  const { isLoading, hasPermission, hasRole, hasRoleType } = useAuth();
+  const { user, roleMap, isLoading, hasPermission, hasRole, hasRoleType } = useAuthStore();
   const router = useRouter();
 
   const isSuperAdmin = hasRole("Super Admin");

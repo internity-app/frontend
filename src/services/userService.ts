@@ -20,7 +20,13 @@ export const userService = {
   },
 
   // Profile Management (self)
-  updateProfile: async (data: UpdateProfilePayload) => {
+  updateProfile: async (data: UpdateProfilePayload | FormData) => {
+    if (data instanceof FormData) {
+      data.append("_method", "PUT");
+      return await api.post("/v1/auth/profile", data, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+    }
     return await api.put("/v1/auth/profile", data);
   },
 

@@ -11,7 +11,7 @@ export * from "./chatService";
 export * from "./feedbackService";
 export * from "./followUpService";
 export * from "./questionnaireService";
-export * from "./studentService";
+export * from "./monitoringService";
 export * from "./guardianService";
 export * from "./categoryService";
 export * from "./leaveService";

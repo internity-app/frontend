@@ -7,7 +7,7 @@ import Modal from "@/components/ui/Modal";
 import { useAuthStore } from "@/stores/useAuthStore";
 
 import { WeeklyApproval, InternshipPlacement, DailyReport, Attendance } from "@/types";
-import { useStudentDailyReportsQuery, useStudentAttendancesQuery } from "@/hooks/queries/useStudentQueries";
+import { useMonitoringDailyReportsQuery, useMonitoringAttendancesQuery } from "@/hooks/queries/useMonitoringQueries";
 
 interface WeeklyDetailModalProps {
   isOpen: boolean;
@@ -34,12 +34,12 @@ export function WeeklyDetailModal({
   const dateRange = selectedApproval ? getWeekDateRange(placement, selectedApproval.week_number) : { start: "", end: "", text: "-" };
   const studentId = placement?.student?.id;
 
-  const { data: reportsData, isLoading: isLoadingReports } = useStudentDailyReportsQuery(
+  const { data: reportsData, isLoading: isLoadingReports } = useMonitoringDailyReportsQuery(
     { student_id: studentId, start_date: dateRange.start, end_date: dateRange.end, per_page: 10 },
     isOpen && Boolean(selectedApproval) && Boolean(studentId) && Boolean(dateRange.start)
   );
 
-  const { data: attendancesData, isLoading: isLoadingAttendances } = useStudentAttendancesQuery(
+  const { data: attendancesData, isLoading: isLoadingAttendances } = useMonitoringAttendancesQuery(
     { student_id: studentId, start_date: dateRange.start, end_date: dateRange.end, per_page: 10 },
     isOpen && Boolean(selectedApproval) && Boolean(studentId) && Boolean(dateRange.start)
   );

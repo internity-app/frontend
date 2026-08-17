@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { journalService, studentService } from "@/services";
+import { journalService, monitoringService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { ApiResponse, ApiErrorResponse, DailyReport, WeeklyApproval } from "@/types";
 import { AxiosResponse, AxiosError } from "axios";
@@ -38,7 +38,7 @@ export function useSignWeeklyApprovalMutation() {
 
   return useMutation<AxiosResponse<ApiResponse<WeeklyApproval>>, AxiosError<ApiErrorResponse>, { id: number | string; data: WeeklyValidationFormData | Partial<WeeklyValidationFormData> | FormData }>({
     mutationFn: async ({ id, data }) => {
-      return await studentService.signWeeklyApproval(id, data);
+      return await monitoringService.signWeeklyApproval(id, data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.validate() });

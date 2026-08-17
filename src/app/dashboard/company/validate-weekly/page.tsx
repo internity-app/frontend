@@ -1,12 +1,13 @@
 "use client";
+import dynamic from "next/dynamic";
 
 import React, { useState, useEffect, useMemo } from "react";
 import { useAuthStore } from "@/stores/useAuthStore";
 
 import { useDebounce } from "@/hooks/useDebounce";
 
-import { WeeklyDetailModal } from "./_components/WeeklyDetailModal";
-import { WeeklyVerifyModal } from "./_components/WeeklyVerifyModal";
+const WeeklyDetailModal = dynamic(() => import("./_components/WeeklyDetailModal").then(mod => mod.WeeklyDetailModal), { ssr: false });
+const WeeklyVerifyModal = dynamic(() => import("./_components/WeeklyVerifyModal").then(mod => mod.WeeklyVerifyModal), { ssr: false });
 
 
 import Select from "@/components/ui/Select";
@@ -48,7 +49,7 @@ export default function ValidateWeeklyPage() {
 
   // Permissions check
   const canRead = hasPermission("weekly-approvals:read");
-  const canValidate = hasPermission("weekly-approvals:update");
+  const canValidate = hasPermission("weekly-approvals:approve");
 
   useEffect(() => {
     setPage(1);

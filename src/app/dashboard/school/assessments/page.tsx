@@ -1,4 +1,5 @@
 "use client";
+import dynamic from "next/dynamic";
 
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
@@ -18,7 +19,7 @@ import { useDefenseAssessmentsQuery } from "@/hooks/queries/useDefenseAssessment
 import { useSchoolTemplatesQuery } from "@/hooks/queries/useSchoolAssessmentTemplateQueries";
 
 import { DefenseAssessmentsTableComponent } from "./_components/DefenseAssessmentsTableComponent";
-import { DefenseAssessmentDetailModal } from "./_components/DefenseAssessmentDetailModal";
+const DefenseAssessmentDetailModal = dynamic(() => import("./_components/DefenseAssessmentDetailModal").then(mod => mod.DefenseAssessmentDetailModal), { ssr: false });
 
 export default function SchoolSidangAssessmentsPage() {
   const router = useRouter();
@@ -68,7 +69,7 @@ export default function SchoolSidangAssessmentsPage() {
       <div className="space-y-6 animate-in fade-in duration-200">
         {/* Page Header */}
         <PageHeader
-          title="Penilaian Sidang & Ujian Laporan PKL"
+          title="Penilaian Sekolah"
           subtitle="Input nilai komprehensif presentasi, laporan ilmiah, dan hasil tanya jawab sidang PKL oleh penguji sekolah."
           icon={Award}
           action={

@@ -37,13 +37,13 @@ export function DefenseAssessmentsTableComponent({
         {isLoading ? (
           <TableRow>
             <TableCell colSpan={5} className="text-center py-8 text-text-muted text-xs">
-              Memuat data penilaian sidang...
+              Memuat data penilaian sekolah...
             </TableCell>
           </TableRow>
         ) : assessments.length === 0 ? (
           <TableRow>
             <TableCell colSpan={5} className="text-center py-8 text-text-muted text-xs">
-              Belum ada penilaian sidang yang dibuat.
+              Belum ada penilaian sekolah yang dibuat.
             </TableCell>
           </TableRow>
         ) : (

@@ -16,7 +16,9 @@ interface SidebarProps {
 
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
-  const { user, roleMap, hasPermission, hasRole, hasRoleType, logout } = useAuthStore();
+  const { hasPermission, hasRole, hasRoleType, logout } = useAuthStore();
+  const user = useAuthStore((state) => state.user);
+  const roleMap = useAuthStore((state) => state.roleMap);
 
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({});
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -80,6 +82,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     });
 
     return computed;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isSuperAdmin, hasRole, hasPermission, hasRoleType, user, roleMap]);
 
   useEffect(() => {
@@ -277,9 +280,9 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         {/* Sidebar Footer (Settings & Logout) */}
         <div className="border-t border-white/10 px-3 py-4 space-y-1.5 shrink-0 bg-navy">
           <Link
-            href="/dashboard/settings"
+            href="/dashboard/system/settings"
             className={`flex items-center gap-3 rounded-sm px-4 py-3.5 text-sm font-medium transition ${
-              pathname === "/dashboard/settings"
+              pathname === "/dashboard/system/settings"
                 ? "bg-teal/15 text-white font-bold border-l-4 border-teal"
                 : "text-white/65 hover:bg-white/5 hover:text-white"
             }`}

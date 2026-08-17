@@ -22,7 +22,9 @@ export default function PermissionGate({
   redirectTo,
   children,
 }: PermissionGateProps) {
-  const { user, roleMap, isLoading, hasPermission, hasRole, hasRoleType } = useAuthStore();
+  const { isLoading, hasPermission, hasRole, hasRoleType } = useAuthStore();
+  useAuthStore((state) => state.user);
+  useAuthStore((state) => state.roleMap);
   const router = useRouter();
 
   const isSuperAdmin = hasRole("Super Admin");

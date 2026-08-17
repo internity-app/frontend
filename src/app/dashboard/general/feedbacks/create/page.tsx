@@ -1,0 +1,314 @@
+"use client";
+
+import React from "react";
+import { useRouter } from "next/navigation";
+import { useForm, useFieldArray, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { feedbackFormSchema, FeedbackFormInput } from "@/schemas";
+import { useAuthStore } from "@/stores/useAuthStore";
+
+
+import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
+import Select from "@/components/ui/Select";
+import { toast } from "@/lib/toast";
+import SubpageHeader from "@/components/ui/SubpageHeader";
+import PermissionGate from "@/components/auth/PermissionGate";
+import { QUESTION_TYPE_OPTIONS, FEEDBACK_TARGET_ROLE_OPTIONS } from "@/constants";
+import { Plus, Trash2, FileText, HelpCircle } from "lucide-react";
+import { useCreateFeedbackMutation } from "@/hooks/mutations/useFeedbackMutations";
+
+export default function CreateSchoolFeedbackPage() {
+  const { hasPermission } = useAuthStore();
+  const router = useRouter();
+
+  const createFeedbackMutation = useCreateFeedbackMutation();
+
+  const canCreate = hasPermission("feedbacks:create");
+
+  const {
+    register,
+    control,
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm<FeedbackFormInput>({
+    resolver: zodResolver(feedbackFormSchema),
+    defaultValues: {
+      title: "",
+      target_role: "Student",
+      is_active: true,
+      questions: [{ question: "", question_type: "Essay", options: [""], is_required: true }],
+    },
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: "questions",
+  });
+
+  const watchQuestions = useWatch({ control, name: "questions" }) || [];
+  const watchedTargetRole = useWatch({ control, name: "target_role" });
+
+  const handleAddOption = (qIndex: number) => {
+    const currentQuestions = [...watchQuestions];
+    const currentOpts = currentQuestions[qIndex]?.options || [];
+    currentQuestions[qIndex].options = [...currentOpts, ""];
+    setValue("questions", currentQuestions);
+  };
+
+  const handleOptionChange = (qIndex: number, optIndex: number, value: string) => {
+    const currentQuestions = [...watchQuestions];
+    const currentOpts = [...(currentQuestions[qIndex]?.options || [])];
+    currentOpts[optIndex] = value;
+    currentQuestions[qIndex].options = currentOpts;
+    setValue("questions", currentQuestions);
+  };
+
+  const handleRemoveOption = (qIndex: number, optIndex: number) => {
+    const currentQuestions = [...watchQuestions];
+    const currentOpts = (currentQuestions[qIndex]?.options || []).filter((_, i) => i !== optIndex);
+    currentQuestions[qIndex].options = currentOpts.length > 0 ? currentOpts : [""];
+    setValue("questions", currentQuestions);
+  };
+
+  const onSubmit = async (data: FeedbackFormInput) => {
+    for (let i = 0; i < data.questions.length; i++) {
+      const q = data.questions[i];
+      if (q.question_type === "Options") {
+        const validOpts = (q.options || []).filter((o) => o.trim() !== "");
+        if (validOpts.length < 2) {
+          toast.error(`Pertanyaan pilihan ganda #${i + 1} harus memiliki minimal 2 opsi pilihan.`);
+          return;
+        }
+      }
+    }
+
+    const payload = {
+      title: data.title.trim(),
+      target_role: data.target_role,
+      is_active: Boolean(data.is_active),
+      questions: data.questions.map((q, idx) => ({
+        question: q.question.trim(),
+        question_type: q.question_type,
+        options: q.question_type === "Options" ? (q.options || []).filter((o) => o.trim() !== "") : null,
+        is_required: Boolean(q.is_required),
+        display_order: idx + 1,
+      })),
+    };
+
+    try {
+      await createFeedbackMutation.mutateAsync(payload);
+      router.push("/dashboard/general/feedbacks");
+    } catch {
+      // Handled by TanStack Query & Axios Interceptor
+    }
+  };
+
+  return (
+    <PermissionGate canAccess={canCreate} redirectTo="/dashboard/general/feedbacks">
+      <div className="space-y-6 w-full pb-12 animate-in fade-in duration-200">
+        <SubpageHeader
+          title="Buat Kuesioner Feedback Baru"
+          subtitle="Susun formulir survei evaluasi umpan balik untuk Siswa, Pembimbing Sekolah, atau Perusahaan Mitra."
+          backUrl="/dashboard/general/feedbacks"
+          icon={FileText}
+        />
+
+        <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
+            <h3 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
+              Informasi Umum Feedback
+            </h3>
+
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label className="block text-sm font-semibold text-navy">
+                  Judul Formulir Feedback <span className="text-danger">*</span>
+                </label>
+                <Input
+                  placeholder="Misal: Survei Kepuasan Pelaksanaan PKL Gelombang 1 2026"
+                  {...register("title")}
+                  error={errors.title?.message}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-sm font-semibold text-navy">
+                  Target Feedback Responden <span className="text-danger">*</span>
+                </label>
+                <Select
+                  value={watchedTargetRole}
+                  onChange={(e) => setValue("target_role", e.target.value as FeedbackFormInput["target_role"], { shouldValidate: true })}
+                  options={FEEDBACK_TARGET_ROLE_OPTIONS}
+                />
+                {errors.target_role && (
+                  <p className="text-xs text-danger font-medium mt-1">{errors.target_role.message}</p>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 pt-2">
+              <input
+                type="checkbox"
+                id="is_active"
+                className="w-4 h-4 rounded border-border text-navy focus:ring-navy cursor-pointer"
+                {...register("is_active")}
+              />
+              <label htmlFor="is_active" className="text-sm font-semibold text-navy cursor-pointer select-none">
+                Aktifkan formulir ini (Dapat diisi langsung oleh responden)
+              </label>
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-3">
+              <div>
+                <h3 className="text-sm font-bold text-navy uppercase tracking-wider">
+                  Daftar Pertanyaan Feedback
+                </h3>
+                <p className="text-xs text-text-muted mt-0.5">
+                  Tambahkan pertanyaan evaluasi (Essay, Pilihan Ganda, atau Skala Likert).
+                </p>
+              </div>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => append({ question: "", question_type: "Essay", options: [""], is_required: true })}
+                className="flex items-center gap-1.5 shrink-0"
+              >
+                <Plus size={14} />
+                Tambah Pertanyaan
+              </Button>
+            </div>
+
+            <div className="space-y-6">
+              {fields.map((field, qIndex) => {
+                const currentType = watchQuestions[qIndex]?.question_type || "Essay";
+                const currentOptions = watchQuestions[qIndex]?.options || [""];
+
+                return (
+                  <div key={field.id} className="p-5 rounded-lg border border-border bg-bg space-y-4 relative group">
+                    <div className="flex items-center justify-between border-b border-border pb-2">
+                      <span className="text-xs font-bold text-navy uppercase tracking-wider flex items-center gap-1.5">
+                        <HelpCircle size={14} /> Pertanyaan #{qIndex + 1}
+                      </span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          if (fields.length <= 1) {
+                            toast.info("Formulir feedback minimal harus memiliki 1 pertanyaan.");
+                            return;
+                          }
+                          remove(qIndex);
+                        }}
+                        className="text-danger hover:bg-danger/10 p-1.5"
+                        title="Hapus Pertanyaan"
+                      >
+                        <Trash2 size={16} />
+                      </Button>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                      <div className="sm:col-span-2 space-y-1.5">
+                        <label className="block text-xs font-semibold text-navy">
+                          Teks Pertanyaan <span className="text-danger">*</span>
+                        </label>
+                        <Input
+                          placeholder="Tuliskan butir pertanyaan..."
+                          {...register(`questions.${qIndex}.question`)}
+                          error={errors.questions?.[qIndex]?.question?.message}
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label className="block text-xs font-semibold text-navy">
+                          Tipe Jawaban <span className="text-danger">*</span>
+                        </label>
+                        <Select
+                          value={currentType}
+                          onChange={(e) => {
+                            const val = e.target.value as "Essay" | "Options" | "Scale";
+                            setValue(`questions.${qIndex}.question_type`, val);
+                          }}
+                          options={QUESTION_TYPE_OPTIONS}
+                        />
+                      </div>
+                    </div>
+
+                    {currentType === "Options" && (
+                      <div className="pl-4 border-l-2 border-navy/30 space-y-3 pt-2">
+                        <label className="block text-xs font-bold text-navy uppercase tracking-wider">
+                          Opsi Pilihan Ganda (Minimal 2 Opsi)
+                        </label>
+                        {currentOptions.map((optVal, optIdx) => (
+                          <div key={optIdx} className="flex items-center gap-2">
+                            <Input
+                              placeholder={`Pilihan Opsi ${optIdx + 1}`}
+                              value={optVal}
+                              onChange={(e) => handleOptionChange(qIndex, optIdx, e.target.value)}
+                            />
+                            {currentOptions.length > 2 && (
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleRemoveOption(qIndex, optIdx)}
+                                className="text-danger hover:bg-danger/10 p-1.5"
+                              >
+                                <Trash2 size={14} />
+                              </Button>
+                            )}
+                          </div>
+                        ))}
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleAddOption(qIndex)}
+                          className="text-xs text-navy hover:bg-navy/5 font-semibold"
+                        >
+                          + Tambah Opsi Pilihan
+                        </Button>
+                      </div>
+                    )}
+
+                    <div className="flex items-center gap-2 pt-1">
+                      <input
+                        type="checkbox"
+                        id={`required_${qIndex}`}
+                        className="w-4 h-4 rounded border-border text-navy focus:ring-navy cursor-pointer"
+                        {...register(`questions.${qIndex}.is_required`)}
+                      />
+                      <label htmlFor={`required_${qIndex}`} className="text-xs font-semibold text-navy cursor-pointer select-none">
+                        Wajib Diisi oleh responden
+                      </label>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-end gap-3 pt-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => router.push("/dashboard/general/feedbacks")}
+              disabled={createFeedbackMutation.isPending}
+            >
+              Batal
+            </Button>
+            <Button type="submit" variant="solid" isLoading={createFeedbackMutation.isPending}>
+              Simpan Feedback Sekolah
+            </Button>
+          </div>
+        </form>
+      </div>
+    </PermissionGate>
+  );
+}

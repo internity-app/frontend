@@ -1,4 +1,5 @@
 "use client";
+import dynamic from "next/dynamic";
 
 import React, { useState, useEffect, useMemo } from "react";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -6,7 +7,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import Input from "@/components/ui/Input";
 import Badge from "@/components/ui/Badge";
 import { ValidateJournalTableComponent } from "./_components/ValidateJournalTableComponent";
-import { JournalVerifyModal } from "./_components/JournalVerifyModal";
+const JournalVerifyModal = dynamic(() => import("./_components/JournalVerifyModal").then(mod => mod.JournalVerifyModal), { ssr: false });
 import { DailyReport, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState } from "@/hooks";
@@ -39,7 +40,7 @@ export default function ValidateJournalPage() {
 
   // Permissions check
   const canRead = hasPermission("validate-daily-reports:read");
-  const canValidate = hasPermission("validate-daily-reports:update");
+  const canValidate = hasPermission("validate-daily-reports:approve");
 
   useEffect(() => {
     setPage(1);

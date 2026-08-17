@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 // ---------------------------------------------------------------------------
-// 1. Defense Assessment Schema (Penilaian Sidang PKL Sekolah)
+// 1. Defense Assessment Schema (Penilaian Sekolah PKL Sekolah)
 // ---------------------------------------------------------------------------
 export const defenseAssessmentSchema = z.object({
   internship_placement_id: z.number().min(1, "Penempatan siswa wajib ada"),

@@ -34,10 +34,10 @@ export async function handleAsyncExport(options: AsyncExportJobOptions): Promise
 
   const res = await triggerExport();
   const rawData = res.data;
-  const initialMessage = rawData.message;
+  const initialMessage = rawData.message || "Proses ekspor sedang berjalan di latar belakang.";
 
-  // Identify batch ID safely
-  const batchId = rawData.data?.id;
+  // Identify batch ID safely (Interceptor unwraps data.data into response.data)
+  const batchId = rawData?.id || rawData?.data?.id;
 
   if (!batchId) {
     console.error("Export response payload:", res);
@@ -56,8 +56,9 @@ export async function handleAsyncExport(options: AsyncExportJobOptions): Promise
 
     const statusRes = await systemService.getExportStatus(batchId);
     
-    const statusData = statusRes.data.data;
-    const pollingMessage = statusRes.data.message;
+    // Interceptor unwraps data.data to response.data
+    const statusData = statusRes.data?.status ? statusRes.data : statusRes.data?.data || statusRes.data;
+    const pollingMessage = statusRes.data?.message;
 
     if (statusData && statusData.status === "completed" && statusData.download_url) {
       const link = document.createElement("a");

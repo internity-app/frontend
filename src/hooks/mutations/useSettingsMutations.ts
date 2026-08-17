@@ -7,7 +7,7 @@ import { ApiErrorResponse, UpdateProfilePayload } from "@/types";
 export function useUpdateProfileMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, UpdateProfilePayload>({
+  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, UpdateProfilePayload | FormData>({
     mutationFn: (data) => userService.updateProfile(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.profile() });

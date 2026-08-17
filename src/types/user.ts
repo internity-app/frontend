@@ -44,7 +44,6 @@ export interface User {
   signature_file_id?: number | null;
   created_at?: string;
   last_login_at?: string | null;
-  student?: Record<string, unknown> | null;
   guardian?: Record<string, unknown> | null;
   user?: User;
 }

@@ -19,6 +19,7 @@ export interface Announcement {
   target_type?: string;
   is_active?: boolean;
   published_at?: string;
+  expires_at?: string | null;
   created_at?: string;
   updated_at?: string;
   created_by?: number;
@@ -91,4 +92,8 @@ export interface ExportBatch {
 export interface ExportResponse {
   data?: ExportBatch;
   message?: string;
+  id?: number;
+  status?: string;
+  download_url?: string;
+  error_message?: string;
 }

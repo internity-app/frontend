@@ -1,4 +1,5 @@
 "use client";
+import dynamic from "next/dynamic";
 
 import { useEffect, useState, useMemo } from "react";
 import PageHeader from "@/components/ui/PageHeader";
@@ -14,18 +15,18 @@ import Select from "@/components/ui/Select";
 import { Calendar, UserCheck, PlusCircle, ShieldAlert, ArrowLeft } from "lucide-react";
 import { BranchOverridesTable } from "./_components/BranchOverridesTable";
 import { StudentSchedulesCalendar } from "./_components/StudentSchedulesCalendar";
-import { BranchOverrideModal } from "./_components/BranchOverrideModal";
-import { StudentOverrideModal } from "./_components/StudentOverrideModal";
+const BranchOverrideModal = dynamic(() => import("./_components/BranchOverrideModal").then(mod => mod.BranchOverrideModal), { ssr: false });
+const StudentOverrideModal = dynamic(() => import("./_components/StudentOverrideModal").then(mod => mod.StudentOverrideModal), { ssr: false });
 import { BranchOverride, ScheduleDay, InternshipPlacement, CompanyBranch, QueryParams, StoreBranchCalendarOverridePayload, StoreStudentOverridePayload } from "@/types";
 import { usePagination, useAlertModal, useModalState } from "@/hooks";
 import { useCompanyBranchOverridesQuery, useCompanyBranchesQuery } from "@/hooks/queries/useCompanyQueries";
-import { useStudentMonthlySchedulesQuery } from "@/hooks/queries/useStudentQueries";
+import { useMonitoringMonthlySchedulesQuery } from "@/hooks/queries/useMonitoringQueries";
 import {
   useCreateCompanyBranchOverrideMutation,
   useUpdateCompanyBranchOverrideMutation,
   useDeleteCompanyBranchOverrideMutation,
 } from "@/hooks/mutations/useCompanyMutations";
-import { useOverrideStudentScheduleMutation } from "@/hooks/mutations/useStudentMutations";
+import { useOverrideStudentScheduleMutation } from "@/hooks/mutations/useMonitoringMutations";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { placementService } from "@/services";
 
@@ -116,17 +117,17 @@ export default function SchedulesPage() {
   }, [selectedPlacementId, selectedYear, selectedMonth]);
 
   const { data: studentQueryResult, isLoading: isStudentLoading } =
-    useStudentMonthlySchedulesQuery(studentQueryParams, !!selectedPlacementId);
+    useMonitoringMonthlySchedulesQuery(studentQueryParams, !!selectedPlacementId);
   const studentDays = studentQueryResult?.days || [];
 
   // Mutations (Student)
   const overrideStudentMutation = useOverrideStudentScheduleMutation();
 
   // Permissions
-  const canRead = hasPermission("schedules:read");
-  const canCreate = hasPermission("schedules:create");
-  const canUpdate = hasPermission("schedules:update");
-  const canDelete = hasPermission("schedules:delete");
+  const canRead = hasPermission("schedules-override:read");
+  const canCreate = hasPermission("schedules-override:create");
+  const canUpdate = hasPermission("schedules-override:update");
+  const canDelete = hasPermission("schedules-override:delete");
 
   // Handlers (Branch)
   const handleDeleteBranch = (item: BranchOverride) => {
@@ -194,7 +195,7 @@ export default function SchedulesPage() {
               <Button
                 variant="solid"
                 size="sm"
-                onClick={() => router.push("/dashboard/companies")}
+                onClick={() => router.push("/dashboard/school/companies")}
               >
                 Kembali ke Kelola Perusahaan
               </Button>
@@ -266,7 +267,7 @@ export default function SchedulesPage() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => router.push("/dashboard/companies")}
+              onClick={() => router.push("/dashboard/school/companies")}
               className="flex items-center gap-1.5"
             >
               <ArrowLeft size={14} />

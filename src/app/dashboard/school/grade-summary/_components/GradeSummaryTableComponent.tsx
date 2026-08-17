@@ -1,0 +1,89 @@
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
+import Badge from "@/components/ui/Badge";
+import Button from "@/components/ui/Button";
+import { InternshipPlacement } from "@/types";
+import { Eye, CheckCircle2, Archive } from "lucide-react";
+import Link from "next/link";
+
+interface GradeSummaryTableComponentProps {
+  placements: InternshipPlacement[];
+  isLoading?: boolean;
+  page?: number;
+  perPage?: number;
+}
+
+export function GradeSummaryTableComponent({
+  placements,
+  isLoading = false,
+  page = 1,
+  perPage = 10,
+}: GradeSummaryTableComponentProps) {
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead className="w-12 text-center">NO</TableHead>
+          <TableHead>SISWA & NIS</TableHead>
+          <TableHead>JURUSAN & KELAS</TableHead>
+          <TableHead>PERUSAHAAN MITRA</TableHead>
+          <TableHead>STATUS</TableHead>
+          <TableHead className="text-center">AKSI</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {isLoading ? (
+          <TableRow>
+            <TableCell colSpan={6} className="text-center py-10 text-text-muted text-xs">
+              Memuat data penempatan siswa...
+            </TableCell>
+          </TableRow>
+        ) : placements.length === 0 ? (
+          <TableRow>
+            <TableCell colSpan={6} className="text-center py-10 text-text-muted text-xs">
+              Tidak ada data penempatan yang sesuai filter.
+            </TableCell>
+          </TableRow>
+        ) : (
+          placements.map((p, idx) => {
+            const isCompleted = p.status === "Completed" || p.status === "Finalized";
+
+            return (
+              <TableRow key={p.id || idx}>
+                <TableCell className="font-semibold text-text-muted text-center text-xs">{idx + 1 + (page - 1) * perPage}</TableCell>
+                <TableCell>
+                  <p className="font-bold text-navy text-xs">{p.student?.full_name || "Siswa PKL"}</p>
+                  <p className="text-xs text-text-muted font-mono">NIS: {p.student?.student_number || "-"}</p>
+                </TableCell>
+                <TableCell className="text-xs">
+                  <p className="font-medium text-navy">{p.student?.class?.name || "-"}</p>
+                  <p className="text-xs text-text-muted">{p.student?.class?.major?.name || "-"}</p>
+                </TableCell>
+                <TableCell className="text-xs text-navy">{p.company?.name || "-"}</TableCell>
+                <TableCell className="text-xs">
+                  {isCompleted ? (
+                    <Badge variant="neutral" className="inline-flex items-center gap-1">
+                      <Archive size={12} /> Selesai
+                    </Badge>
+                  ) : (
+                    <Badge variant="success" className="inline-flex items-center gap-1">
+                      <CheckCircle2 size={12} /> Aktif
+                    </Badge>
+                  )}
+                </TableCell>
+                <TableCell className="text-center">
+                  <div className="flex justify-center">
+                    <Link href={`/dashboard/school/grade-summary/${p.id}`}>
+                      <Button variant="ghost" size="icon-sm" title="Lihat Detail">
+                        <Eye size={14} className="text-blue" />
+                      </Button>
+                    </Link>
+                  </div>
+                </TableCell>
+              </TableRow>
+            );
+          })
+        )}
+      </TableBody>
+    </Table>
+  );
+}

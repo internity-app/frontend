@@ -1,4 +1,5 @@
 "use client";
+import dynamic from "next/dynamic";
 
 import React, { useState, useEffect } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TablePagination } from "@/components/ui/Table";
@@ -13,10 +14,14 @@ import { getStorageUrl } from "@/lib/utils";
 import { usePagination, useAlertModal, useModalState } from "@/hooks";
 import { useDebounce } from "@/hooks/useDebounce";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
-import LeaveDetailModal from "./LeaveDetailModal";
+import { useAuthStore } from "@/stores/useAuthStore";
+import PermissionGate from "@/components/auth/PermissionGate";
+const LeaveDetailModal = dynamic(() => import("./LeaveDetailModal"), { ssr: false });
 import SearchInput from "@/components/ui/SearchInput";
 
 export default function LeavesTableComponent() {
+  const { hasPermission } = useAuthStore();
+  const canApprove = hasPermission("leaves:approve");
   const { currentPage, perPage, total, lastPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   
   const [search, setSearch] = useState("");
@@ -201,7 +206,7 @@ export default function LeavesTableComponent() {
                         <Eye size={14} className="text-navy" />
                       </Button>
                       {(leave.school_approval_status === "Pending") && (
-                        <>
+                        <PermissionGate canAccess={canApprove}>
                           <Button
                             variant="ghost"
                             size="icon-sm"
@@ -218,7 +223,7 @@ export default function LeavesTableComponent() {
                           >
                             <X size={14} className="text-danger" />
                           </Button>
-                        </>
+                        </PermissionGate>
                       )}
                     </div>
                   </TableCell>

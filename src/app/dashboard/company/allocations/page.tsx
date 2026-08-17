@@ -82,7 +82,7 @@ export default function CompanyAllocationsPage() {
               <Button
                 variant="solid"
                 size="sm"
-                onClick={() => router.push("/dashboard/companies")}
+                onClick={() => router.push("/dashboard/school/companies")}
               >
                 Kembali ke Kelola Perusahaan
               </Button>
@@ -118,7 +118,7 @@ export default function CompanyAllocationsPage() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => router.push("/dashboard/companies")}
+              onClick={() => router.push("/dashboard/school/companies")}
               className="flex items-center gap-1.5"
             >
               <ArrowLeft size={14} />

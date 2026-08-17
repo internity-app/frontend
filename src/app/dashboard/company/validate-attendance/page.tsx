@@ -1,4 +1,5 @@
 "use client";
+import dynamic from "next/dynamic";
 
 import React, { useEffect, useState, useMemo } from "react";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -14,9 +15,9 @@ import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useModalState } from "@/hooks/useModalState";
-import AttendanceVerifyModal from "./_components/AttendanceVerifyModal";
-import ForceCheckoutModal from "./_components/ForceCheckoutModal";
-import ManualAttendanceModal from "./_components/ManualAttendanceModal";
+const AttendanceVerifyModal = dynamic(() => import("./_components/AttendanceVerifyModal"), { ssr: false });
+const ForceCheckoutModal = dynamic(() => import("./_components/ForceCheckoutModal"), { ssr: false });
+const ManualAttendanceModal = dynamic(() => import("./_components/ManualAttendanceModal"), { ssr: false });
 import { AttendanceTableComponent } from "./_components/AttendanceTableComponent";
 import { useValidateAttendanceQuery } from "@/hooks/queries/useValidateAttendanceQueries";
 import { useVerifyAttendanceMutation, useForceCheckoutMutation, useManualAttendanceMutation } from "@/hooks/mutations/useValidateAttendanceMutations";
@@ -44,7 +45,7 @@ export default function ValidateAttendancePage() {
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
   const canRead = hasPermission("validate-attendances:read");
-  const canValidate = hasPermission("validate-attendances:update");
+  const canValidate = hasPermission("validate-attendances:approve");
 
   useEffect(() => {
     setPage(1);

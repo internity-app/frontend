@@ -13,6 +13,7 @@ export const announcementSchema = z.object({
   }),
   content: z.string().min(1, "Isi pengumuman wajib diisi"),
   published_at: z.string().optional(),
+  expires_at: z.string().nullable().optional(),
 });
 
 export type AnnouncementInput = z.infer<typeof announcementSchema>;

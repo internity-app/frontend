@@ -1,4 +1,5 @@
 "use client";
+import dynamic from "next/dynamic";
 
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
@@ -19,7 +20,7 @@ import { useCompanyAssessmentsQuery } from "@/hooks/queries/useCompanyAssessment
 import { useCompanyTemplatesQuery } from "@/hooks/queries/useCompanyAssessmentTemplateQueries";
 
 import { CompanyAssessmentsTableComponent } from "./_components/CompanyAssessmentsTableComponent";
-import { CompanyAssessmentDetailModal } from "./_components/CompanyAssessmentDetailModal";
+const CompanyAssessmentDetailModal = dynamic(() => import("./_components/CompanyAssessmentDetailModal").then(mod => mod.CompanyAssessmentDetailModal), { ssr: false });
 
 export default function CompanyAssessmentsPage() {
   const { hasPermission } = useAuthStore();

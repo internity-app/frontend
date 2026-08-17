@@ -114,7 +114,7 @@ export default function CreateDefenseAssessmentPage() {
       return;
     }
     if (!selectedTemplate) {
-      toast.info("Siswa belum memiliki rubrik penilaian sidang.");
+      toast.info("Siswa belum memiliki rubrik penilaian sekolah.");
       return;
     }
 
@@ -141,7 +141,7 @@ export default function CreateDefenseAssessmentPage() {
     <PermissionGate canAccess={canCreate} redirectTo="/dashboard/school/assessments">
       <div className="space-y-6 w-full pb-12 animate-in fade-in duration-200">
         <SubpageHeader
-          title="Input Penilaian Sidang & Ujian Laporan PKL"
+          title="Input Penilaian Sekolah"
           subtitle="Isi rubrik penilaian penguji sekolah berdasarkan performa presentasi & tanya jawab siswa."
           backUrl="/dashboard/school/assessments"
           icon={Award}
@@ -174,7 +174,7 @@ export default function CreateDefenseAssessmentPage() {
           {isLoadingTemplate ? (
             <div className="rounded-lg border border-border bg-white p-12 text-center text-text-muted flex flex-col items-center justify-center gap-2">
               <Loader2 size={24} className="animate-spin text-navy" />
-              <span className="text-xs font-medium">Memuat rubrik penilaian sidang untuk siswa ini...</span>
+              <span className="text-xs font-medium">Memuat rubrik penilaian sekolah untuk siswa ini...</span>
             </div>
           ) : selectedTemplate ? (
             <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
@@ -184,7 +184,7 @@ export default function CreateDefenseAssessmentPage() {
                     {selectedTemplate.name}
                   </h3>
                   <p className="text-xs text-text-muted mt-0.5">
-                    Isi nilai rentang 0 - 100 untuk setiap aspek penilaian sidang di bawah ini.
+                    Isi nilai rentang 0 - 100 untuk setiap aspek penilaian sekolah di bawah ini.
                   </p>
                 </div>
 
@@ -243,7 +243,7 @@ export default function CreateDefenseAssessmentPage() {
             <div className="rounded-lg border border-amber/20 bg-amber/10 p-6 text-amber flex items-start gap-3">
               <AlertCircle size={20} className="shrink-0 mt-0.5 text-amber" />
               <div>
-                <h4 className="text-sm font-bold">Rubrik Penilaian Sidang Belum Ditentukan</h4>
+                <h4 className="text-sm font-bold">Rubrik Penilaian Sekolah Belum Ditentukan</h4>
                 <p className="text-xs mt-1 text-amber">
                   Siswa yang Anda pilih belum di-assign Template Rubrik Sidang pada data Plotting Penempatan PKL.
                   Silakan atur template penilaian di menu Plotting Penempatan terlebih dahulu.
@@ -267,7 +267,7 @@ export default function CreateDefenseAssessmentPage() {
               isLoading={createDefenseAssessmentMutation.isPending}
               disabled={!selectedTemplate}
             >
-              Simpan Penilaian Sidang
+              Simpan Penilaian Sekolah
             </Button>
           </div>
         </form>

@@ -27,7 +27,7 @@ export default function DashboardLayout({
 
   const canAccessChat = hasPermission("chat-messenger:read");
 
-  const isChatPage = pathname === "/dashboard/chats";
+  const isChatPage = pathname === "/dashboard/general/chats";
   const showChatWidget = !isChatPage && canAccessChat;
 
   // Show fullscreen loading while validating auth session
@@ -68,7 +68,7 @@ export default function DashboardLayout({
       {/* Floating Chat Widget Bubble */}
       {showChatWidget && (
         <Link
-          href="/dashboard/chats"
+          href="/dashboard/general/chats"
           className="fixed bottom-6 right-6 z-40 flex items-center gap-2 rounded-full border border-border bg-white p-4 text-text-muted shadow-xl hover:bg-navy hover:text-white hover:border-navy hover:scale-105 active:scale-95 transition-all duration-300 group cursor-pointer"
           title="Buka Konsultasi Chat"
         >

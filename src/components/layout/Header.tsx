@@ -53,7 +53,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
       }
     }
 
-    if (pathname.startsWith("/dashboard/settings")) {
+    if (pathname.startsWith("/dashboard/system/settings")) {
       return [{ name: "Pengaturan" }];
     }
 
@@ -206,7 +206,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
 
                 <div className="pt-2 border-t border-border">
                   <Link
-                    href="/dashboard/chats"
+                    href="/dashboard/general/chats"
                     onClick={() => setChatOpen(false)}
                     className="flex w-full items-center justify-center gap-2 rounded-lg bg-navy px-4 py-2.5 text-xs font-bold text-white hover:bg-navy/90 transition cursor-pointer"
                   >
@@ -272,7 +272,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
                     recentAnnouncements.map((item: Announcement) => (
                       <Link
                         key={item.id}
-                        href="/dashboard/announcements/view"
+                        href="/dashboard/general/announcements/view"
                         onClick={() => setAnnouncementsOpen(false)}
                         className="block p-2.5 rounded-lg border border-border hover:border-border hover:bg-bg transition space-y-1 group cursor-pointer"
                       >
@@ -302,7 +302,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
 
                 <div className="pt-2 border-t border-border">
                   <Link
-                    href="/dashboard/announcements/view"
+                    href="/dashboard/general/announcements/view"
                     onClick={() => setAnnouncementsOpen(false)}
                     className="flex w-full items-center justify-center gap-2 rounded-lg bg-navy px-4 py-2.5 text-xs font-bold text-white hover:bg-navy/90 transition cursor-pointer"
                   >
@@ -364,7 +364,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
 
           <div className="space-y-0.5">
             <Link
-              href="/dashboard/settings"
+              href="/dashboard/system/settings"
               onClick={() => setDropdownOpen(false)}
               className="flex items-center gap-2.5 rounded-md px-3 py-2 text-xs md:text-base font-medium text-text-muted hover:bg-bg hover:text-navy transition cursor-pointer"
             >

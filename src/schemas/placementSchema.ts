@@ -11,7 +11,7 @@ export const placementSchema = z.object({
   }),
   company_id: z.coerce.number().optional().nullable(),
   school_supervisor_id: z.coerce.number().min(1, "Guru Pembimbing Sekolah wajib dipilih"),
-  school_assessment_template_id: z.coerce.number().min(1, "Template Penilaian Sidang wajib dipilih"),
+  school_assessment_template_id: z.coerce.number().min(1, "Template Penilaian Sekolah wajib dipilih"),
   start_date: z.string().min(1, "Tanggal Mulai PKL wajib diisi"),
   end_date: z.string().min(1, "Tanggal Selesai PKL wajib diisi"),
   status: z.string().optional().nullable(),

@@ -17,7 +17,8 @@ import StatCard from "@/components/ui/StatCard";
 const PlacementDetailModal = dynamic(() => import("./_components/PlacementDetailModal"), { ssr: false });
 const ImportPlacementModal = dynamic(() => import("./_components/ImportPlacementModal"), { ssr: false });
 import { PlacementsTableComponent } from "./_components/PlacementsTableComponent";
-import { InternshipPlacement, Company, InternshipPeriod, QueryParams, SchoolSupervisor, Role, User } from "@/types";
+import { InternshipPlacement, Company, InternshipPeriod, QueryParams, SchoolSupervisor, Role, User, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE, queryKeys } from "@/constants";
 import { usePagination, useModalState, useAlertModal } from "@/hooks";
 import { useQueryClient } from "@tanstack/react-query";
@@ -49,7 +50,7 @@ export default function PlacementsPage() {
   const debouncedSearch = useDebounce(searchTerm, 400);
 
   // Detail Modal State using custom useModalState hook
-  const { selectedData: selectedPlacementDetail, setSelectedData: setSelectedPlacementDetail, openView: openDetailModal } = useModalState<InternshipPlacement>();
+  const { selectedData: selectedPlacementDetailId, setSelectedData: setSelectedPlacementDetailId, openView: openDetailModal } = useModalState<number>();
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
 
   // Alert Modal Hook
@@ -61,7 +62,7 @@ export default function PlacementsPage() {
   const canUpdate = hasPermission("placements:update");
   const canDelete = hasPermission("placements:delete");
   const canExport = hasPermission("placements:export");
-  const canImport = hasPermission("placements:import");
+  
 
   // Reset to page 1 on search change
   useEffect(() => {
@@ -79,7 +80,7 @@ export default function PlacementsPage() {
     return p;
   }, [currentPage, perPage, debouncedSearch, filterPeriod, filterCompany, filterSupervisor, filterStatus]);
 
-  const { data: placementsQueryResult, isLoading: isPlacementsLoading } = usePlacementsQuery(placementQueryParams);
+  const { data: placementsQueryResult, isLoading: isPlacementsLoading, error: placementsError } = usePlacementsQuery(placementQueryParams);
   const deletePlacementMutation = useDeletePlacementMutation();
 
   const placementsList = placementsQueryResult?.data || [];
@@ -189,8 +190,8 @@ export default function PlacementsPage() {
         />
 
         <PlacementDetailModal
-          placement={selectedPlacementDetail}
-          onClose={() => setSelectedPlacementDetail(null)}
+          placementId={selectedPlacementDetailId}
+          onClose={() => setSelectedPlacementDetailId(null)}
         />
         
         <ImportPlacementModal
@@ -207,7 +208,7 @@ export default function PlacementsPage() {
           icon={MapPin}
           action={
             <div className="flex flex-wrap items-center gap-2">
-              <PermissionGate canAccess={canImport}>
+              <PermissionGate canAccess={canCreate}>
                 <Button
                   variant="outline"
                   size="md"
@@ -376,13 +377,14 @@ export default function PlacementsPage() {
           <PlacementsTableComponent
             placements={placementsList}
             isLoading={isPlacementsLoading}
+            error={placementsError as AxiosError<ApiErrorResponse> | null}
             canUpdate={canUpdate}
             canDelete={canDelete}
             currentPage={currentPage}
             perPage={perPage}
             onEdit={(p) => router.push(`/dashboard/school/placements/${p.id}/edit`)}
             onDelete={(id) => handleDeleteRequest(id)}
-            onDetail={(p) => openDetailModal(p)}
+            onDetail={(p) => openDetailModal(p.id)}
           />
 
           <TablePagination

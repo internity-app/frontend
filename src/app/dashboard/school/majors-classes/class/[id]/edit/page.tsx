@@ -102,17 +102,17 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
   }, [fetchSupervisors]);
 
   useEffect(() => {
-    if (targetClass) {
+    if (targetClass && majors.length > 0) {
       setValue("level", String(targetClass.level ?? ""));
       setValue("name", targetClass.name ?? "");
       const mId = targetClass.major?.id ? String(targetClass.major.id) : targetClass.major_id ? String(targetClass.major_id) : "";
-      setValue("major_id", mId);
+      setValue("major_id", mId, { shouldValidate: true });
       
       const teacherObj = targetClass.homeroom_teacher;
       const teacherVal = teacherObj?.id ? String(teacherObj.id) : targetClass.homeroom_teacher_id ? String(targetClass.homeroom_teacher_id) : "";
       setValue("homeroom_teacher_id", teacherVal);
     }
-  }, [targetClass, setValue]);
+  }, [targetClass, majors.length, setValue]);
 
   const fetchTeacherOptions = useCallback(
     async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {

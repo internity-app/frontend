@@ -6,7 +6,8 @@ import { Edit2, Trash2, Users as UsersIcon, Phone, MapPin } from "lucide-react";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { Guardian } from "@/types";
+import { AxiosError } from "axios";
+import { Guardian, ApiErrorResponse } from "@/types";
 
 interface GuardianTableComponentProps {
   guardians: Guardian[];
@@ -14,6 +15,7 @@ interface GuardianTableComponentProps {
   onViewStudents: (guardian: Guardian) => void;
   onDeleteClick: (guardian: Guardian) => void;
   hasPermission: (perm: string) => boolean;
+  error?: AxiosError<ApiErrorResponse> | null;
 }
 
 export default function GuardianTableComponent({
@@ -22,18 +24,10 @@ export default function GuardianTableComponent({
   onViewStudents,
   onDeleteClick,
   hasPermission,
+  error,
 }: GuardianTableComponentProps) {
   const canEdit = hasPermission("guardians:update");
   const canDelete = hasPermission("guardians:delete");
-
-  if (isLoading) {
-    return (
-      <div className="p-8 text-center text-text-muted">
-        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-teal border-t-transparent mb-2"></div>
-        <p className="text-xs font-semibold">Memuat data wali murid...</p>
-      </div>
-    );
-  }
 
   return (
     <div className="overflow-x-auto">
@@ -49,7 +43,20 @@ export default function GuardianTableComponent({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {guardians.length === 0 ? (
+          {isLoading ? (
+            <TableRow>
+              <TableCell colSpan={6} className="py-8 text-center text-text-muted">
+                <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-teal border-t-transparent mb-2"></div>
+                <p className="text-xs font-semibold">Memuat data wali murid...</p>
+              </TableCell>
+            </TableRow>
+          ) : error ? (
+            <TableRow>
+              <TableCell colSpan={6} className="text-center py-8 text-danger text-xs font-medium">
+                {error.response?.data?.message || error.message || "Gagal memuat data."}
+              </TableCell>
+            </TableRow>
+          ) : guardians.length === 0 ? (
             <TableRow>
               <TableCell colSpan={6} className="py-8 text-center text-text-muted italic text-sm">
                 Belum ada data wali murid terdaftar.

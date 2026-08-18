@@ -1,4 +1,5 @@
-import { Attendance } from "@/types";
+import { Attendance, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -13,6 +14,7 @@ interface AttendanceTableComponentProps {
   itemsPerPage: number;
   onOpenVerify: (attendance: Attendance) => void;
   onOpenForceCheckout: (attendance: Attendance) => void;
+  error?: AxiosError<ApiErrorResponse> | null;
 }
 
 export function AttendanceTableComponent({
@@ -23,6 +25,7 @@ export function AttendanceTableComponent({
   itemsPerPage,
   onOpenVerify,
   onOpenForceCheckout,
+  error,
 }: AttendanceTableComponentProps) {
   const formatTime = (timeStr?: string | null) => {
     if (!timeStr) return "-";
@@ -71,7 +74,13 @@ export function AttendanceTableComponent({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {items.length === 0 && !isLoading ? (
+        {error ? (
+          <TableRow>
+            <TableCell colSpan={6} className="text-center py-8 text-danger text-xs font-medium">
+              {error.response?.data?.message || error.message || "Gagal memuat data."}
+            </TableCell>
+          </TableRow>
+        ) : items.length === 0 && !isLoading ? (
           <TableRow>
             <TableCell colSpan={6} className="py-16 text-center text-text-muted italic">
               <div className="flex flex-col items-center justify-center space-y-2">

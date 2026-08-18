@@ -1,68 +1,47 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React from "react";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import { Loader2, User } from "lucide-react";
-import { SchoolAssessment } from "@/types";
-import { assessmentService } from "@/services";
+import { useDefenseAssessmentDetailQuery } from "@/hooks/queries/useDefenseAssessmentQueries";
 
 interface DefenseAssessmentDetailModalProps {
-  assessment: SchoolAssessment | null;
+  assessmentId: number | null;
   onClose: () => void;
 }
 
 export function DefenseAssessmentDetailModal({
-  assessment,
+  assessmentId,
   onClose,
 }: DefenseAssessmentDetailModalProps) {
-  const [detailData, setDetailData] = useState<SchoolAssessment | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const { data: detailData, isLoading } = useDefenseAssessmentDetailQuery(assessmentId);
 
-  const [prevAssessmentId, setPrevAssessmentId] = useState<number | undefined | null>(undefined);
+  if (!assessmentId) return null;
 
-  if (assessment?.id !== prevAssessmentId) {
-    setPrevAssessmentId(assessment?.id);
-    if (!assessment) {
-      setDetailData(null);
-    }
+  if (isLoading) {
+    return (
+      <Modal isOpen={!!assessmentId} onClose={onClose} title="Rincian Evaluasi Nilai Sidang Sekolah" size="lg">
+        <div className="flex items-center justify-center p-8">
+          <Loader2 className="animate-spin text-teal h-8 w-8" />
+        </div>
+      </Modal>
+    );
   }
 
-  useEffect(() => {
-    if (!assessment) {
-      return;
-    }
+  if (!detailData) return null;
 
-    const fetchDetail = async () => {
-      try {
-        setIsLoading(true);
-        const res = await assessmentService.getSchoolAssessmentById(assessment.id);
-        const fetched = res.data;
-        setDetailData(fetched);
-      } catch (err) {
-        console.error(err);
-        setDetailData(assessment);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchDetail();
-  }, [assessment]);
-
-  if (!assessment) return null;
-
-  const studentData = assessment.internship_placement?.student;
+  const studentData = detailData.internship_placement?.student;
   const studentName = studentData?.full_name || "Siswa PKL";
   const studentNis = studentData?.student_number || "-";
-  const templateName = assessment.school_assessment_template?.name || "Rubrik Sidang Sekolah";
+  const templateName = detailData.school_assessment_template?.name || "Rubrik Sidang Sekolah";
 
-  const scoresList = detailData?.scores || assessment.scores || [];
+  const scoresList = detailData.scores || [];
 
   return (
     <Modal
-      isOpen={Boolean(assessment)}
+      isOpen={!!assessmentId}
       onClose={onClose}
       title="Rincian Evaluasi Nilai Sidang Sekolah"
       size="lg"
@@ -79,17 +58,13 @@ export function DefenseAssessmentDetailModal({
           </div>
           <div className="ml-auto">
             <Badge variant="success">
-              Total Skor: {Number(assessment.total_score || 0).toFixed(1)} / 100
+              Total Skor: {Number(detailData.total_score || 0).toFixed(1)} / 100
             </Badge>
           </div>
         </div>
 
         {/* Scores List */}
-        {isLoading ? (
-          <div className="flex items-center justify-center py-8 text-text-muted text-xs">
-            <Loader2 className="animate-spin mr-2 h-5 w-5" /> Memuat rincian skor aspek...
-          </div>
-        ) : scoresList.length === 0 ? (
+        {scoresList.length === 0 ? (
           <div className="text-center py-6 text-text-muted text-xs">
             Rincian skor aspek belum tersedia.
           </div>
@@ -132,10 +107,10 @@ export function DefenseAssessmentDetailModal({
           </div>
         )}
 
-        {(detailData?.notes || assessment.notes) && (
+        {(detailData?.notes) && (
           <div className="p-3 bg-amber/10 border border-amber/20 rounded-lg text-xs mt-4">
             <span className="font-bold text-amber block mb-1">Catatan Kesimpulan:</span>
-            <p className="text-amber/90 leading-relaxed">{detailData?.notes || assessment.notes}</p>
+            <p className="text-amber/90 leading-relaxed">{detailData?.notes}</p>
           </div>
         )}
 

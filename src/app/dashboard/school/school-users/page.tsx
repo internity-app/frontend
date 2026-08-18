@@ -15,7 +15,8 @@ import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 const SchoolUserDetailModal = dynamic(() => import("./_components/SchoolUserDetailModal"), { ssr: false });
 import { SchoolUsersTableComponent } from "./_components/SchoolUsersTableComponent";
-import { User, Role, QueryParams } from "@/types";
+import { User, Role, QueryParams, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useAlertModal, useModalState } from "@/hooks";
 
@@ -37,7 +38,7 @@ export default function SchoolUsersPage() {
   const debouncedSearch = useDebounce(searchTerm, 400);
 
   // Detail Modal State via useModalState
-  const detailModal = useModalState<User>();
+  const detailModal = useModalState<number>();
 
   // Alert Modal
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
@@ -64,7 +65,7 @@ export default function SchoolUsersPage() {
     return p;
   }, [currentPage, perPage, debouncedSearch, filterRoleId]);
 
-  const { data: usersQueryResult, isLoading: isUsersLoading } = useSchoolUsersQuery(queryParams);
+  const { data: usersQueryResult, isLoading: isUsersLoading, error: usersError } = useSchoolUsersQuery(queryParams);
   const { data: schoolRolesData = [] } = useSchoolRolesQuery();
   const deleteSchoolUserMutation = useDeleteSchoolUserMutation();
 
@@ -172,13 +173,14 @@ export default function SchoolUsersPage() {
           <SchoolUsersTableComponent
             users={usersList}
             isLoading={isUsersLoading}
+            error={usersError as AxiosError<ApiErrorResponse> | null}
             canUpdate={canUpdate}
             canDelete={canDelete}
             currentPage={currentPage}
             perPage={perPage}
             onEdit={handleEditUser}
             onDelete={handleDeleteUser}
-            onDetail={detailModal.openView}
+            onDetail={(user) => detailModal.openView(user.id)}
           />
 
           <TablePagination
@@ -195,7 +197,7 @@ export default function SchoolUsersPage() {
 
         {/* User Detail Modal */}
         <SchoolUserDetailModal
-          user={detailModal.selectedData}
+          userId={detailModal.selectedData}
           onClose={detailModal.closeModal}
         />
       </div>

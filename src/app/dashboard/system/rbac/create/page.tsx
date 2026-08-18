@@ -24,7 +24,7 @@ const MATRIX_ACTIONS = [
   { key: "D", label: "Delete" },
   { key: "A", label: "Approve" },
   { key: "E", label: "Export" },
-  { key: "I", label: "Import" },
+    { key: "M", label: "Manage-All" },
 ];
 
 function groupPermissions(flatPermissions: PermissionItem[]): PermissionGroup[] {

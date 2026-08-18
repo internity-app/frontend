@@ -1,18 +1,21 @@
 "use client";
 
 import Modal from "@/components/ui/Modal";
-import { Layers, User } from "lucide-react";
+import { Layers, User, Loader2 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { Major } from "@/types";
+import { useMajorDetailQuery } from "@/hooks/queries/useMajorClassQueries";
 
 interface MajorDetailModalProps {
   isOpen: boolean;
   onClose: () => void;
-  detailMajor: Major | null;
+  majorId: number | null;
 }
 
-export function MajorDetailModal({ isOpen, onClose, detailMajor }: MajorDetailModalProps) {
-  if (!isOpen || !detailMajor) return null;
+export function MajorDetailModal({ isOpen, onClose, majorId }: MajorDetailModalProps) {
+  const { data: detailMajor, isLoading } = useMajorDetailQuery(majorId);
+
+  if (!isOpen || !majorId) return null;
 
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return "-";
@@ -24,17 +27,22 @@ export function MajorDetailModal({ isOpen, onClose, detailMajor }: MajorDetailMo
     });
   };
 
-  const headOfMajorName = detailMajor.head_of_major?.full_name;
-  const headOfMajorNip = detailMajor.head_of_major?.employee_number;
+  const headOfMajorName = detailMajor?.head_of_major?.full_name;
+  const headOfMajorNip = detailMajor?.head_of_major?.employee_number;
 
   return (
     <Modal
-      isOpen={isOpen && !!detailMajor}
+      isOpen={isOpen && !!majorId}
       onClose={onClose}
       title="Detail Program Keahlian"
       size="md"
     >
-      <div className="space-y-4">
+      {isLoading || !detailMajor ? (
+        <div className="flex justify-center items-center py-8">
+          <Loader2 className="w-6 h-6 animate-spin text-teal" />
+        </div>
+      ) : (
+        <div className="space-y-4">
         <div className="flex items-center gap-3 pb-3 border-b border-border">
           <div className="p-2.5 rounded-full bg-teal/10 text-teal shrink-0">
             <Layers size={20} />
@@ -74,7 +82,8 @@ export function MajorDetailModal({ isOpen, onClose, detailMajor }: MajorDetailMo
             </div>
           </div>
         </div>
-      </div>
+        </div>
+      )}
       <div className="flex items-center justify-end mt-6 pt-4 border-t border-border gap-2">
         <Button variant="outline" size="sm" onClick={onClose} className="cursor-pointer">
           Tutup

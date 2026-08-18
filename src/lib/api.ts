@@ -169,22 +169,25 @@ api.interceptors.request.use(
         
         // Global toast for API errors
         if (errData.message && typeof window !== "undefined") {
+          const isGetRequest = originalRequest?.method?.toLowerCase() === "get";
           const is401 = error.response.status === 401;
           const isLogin = originalRequest?.url?.includes("/login");
           
           if (!is401 || isLogin) {
-            // Use the message provided by the backend directly
-            const isValidation = error.response.status === 422;
-            window.dispatchEvent(
-              new CustomEvent("api-toast", {
-                detail: {
-                  title: isValidation ? "Validasi Gagal" : "Terjadi Kesalahan",
-                  message: errData.message,
-                  type: isValidation ? "warning" : "error",
-                  id: Math.random().toString()
-                }
-              })
-            );
+            if (!isGetRequest) {
+              // Use the message provided by the backend directly
+              const isValidation = error.response.status === 422;
+              window.dispatchEvent(
+                new CustomEvent("api-toast", {
+                  detail: {
+                    title: isValidation ? "Validasi Gagal" : "Terjadi Kesalahan",
+                    message: errData.message,
+                    type: isValidation ? "warning" : "error",
+                    id: Math.random().toString()
+                  }
+                })
+              );
+            }
           }
         }
       }

@@ -19,8 +19,14 @@ import { useCreateSchoolTemplateMutation } from "@/hooks/mutations/useSchoolAsse
 import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
 
 export default function CreateSchoolAssessmentTemplatePage() {
-  const { hasPermission } = useAuthStore();
+  const { hasPermission, user } = useAuthStore();
   const router = useRouter();
+
+  const isKaprog = user?.roles?.some(role => 
+    typeof role === 'string' && (role.toLowerCase().includes("kaprog") || role.toLowerCase().includes("keprodi"))
+  ) ?? false;
+
+  const userMajorId = user?.profile?.major_id;
 
   const createSchoolTemplateMutation = useCreateSchoolTemplateMutation();
 
@@ -40,7 +46,7 @@ export default function CreateSchoolAssessmentTemplatePage() {
     resolver: zodResolver(schoolAssessmentTemplateSchema),
     defaultValues: {
       name: "",
-      major_id: "",
+      major_id: isKaprog && userMajorId ? String(userMajorId) : "",
       items: [
         { component_name: "Presentasi & Pemaparan Laporan", weight: 30 },
         { component_name: "Penguasaan Materi & Tanya Jawab", weight: 40 },
@@ -110,26 +116,28 @@ export default function CreateSchoolAssessmentTemplatePage() {
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-navy">
-                  Khusus Untuk Jurusan <span className="text-danger">*</span>
-                </label>
-                <Select
-                  value={watchedMajorId || ""}
-                  onChange={(e) => setValue("major_id", e.target.value, { shouldValidate: true })}
-                  disabled={isMajorsLoading}
-                  options={[
-                    { value: "", label: "-- Pilih Jurusan Sekolah --" },
-                    ...majorsList.map((m) => ({
-                      value: String(m.id),
-                      label: m.code ? `${m.name} (${m.code})` : m.name,
-                    })),
-                  ]}
-                />
-                {errors.major_id && (
-                  <p className="text-xs text-danger mt-1 font-medium">{errors.major_id.message}</p>
-                )}
-              </div>
+              {!isKaprog && (
+                <div className="space-y-1.5">
+                  <label className="block text-sm font-semibold text-navy">
+                    Khusus Untuk Jurusan <span className="text-danger">*</span>
+                  </label>
+                  <Select
+                    value={watchedMajorId || ""}
+                    onChange={(e) => setValue("major_id", e.target.value, { shouldValidate: true })}
+                    disabled={isMajorsLoading}
+                    options={[
+                      { value: "", label: "-- Pilih Jurusan Sekolah --" },
+                      ...majorsList.map((m) => ({
+                        value: String(m.id),
+                        label: m.code ? `${m.name} (${m.code})` : m.name,
+                      })),
+                    ]}
+                  />
+                  {errors.major_id && (
+                    <p className="text-xs text-danger mt-1 font-medium">{errors.major_id.message}</p>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 

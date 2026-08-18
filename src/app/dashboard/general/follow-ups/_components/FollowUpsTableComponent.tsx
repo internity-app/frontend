@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { FollowUp } from "@/types";
+import { AxiosError } from "axios";
+import { FollowUp, ApiErrorResponse } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -11,6 +12,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 interface FollowUpsTableComponentProps {
   followUps: FollowUp[];
   isLoading: boolean;
+  error?: AxiosError<ApiErrorResponse> | null;
   canUpdate: boolean;
   canDelete: boolean;
   onEdit: (item: FollowUp) => void;
@@ -28,6 +30,7 @@ const categoryLabels: Record<string, string> = {
 export function FollowUpsTableComponent({
   followUps,
   isLoading,
+  error,
   canUpdate,
   canDelete,
   onEdit,
@@ -49,6 +52,12 @@ export function FollowUpsTableComponent({
           <TableRow>
             <TableCell colSpan={4} className="text-center py-8 text-text-muted text-xs">
               Memuat daftar catatan pembinaan...
+            </TableCell>
+          </TableRow>
+        ) : error ? (
+          <TableRow>
+            <TableCell colSpan={4} className="text-center py-8 text-danger text-xs font-medium">
+              {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : followUps.length === 0 ? (

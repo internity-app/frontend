@@ -15,7 +15,8 @@ import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 const UserDetailModal = dynamic(() => import("./_components/UserDetailModal"), { ssr: false });
 import { UsersTableComponent } from "./_components/UsersTableComponent";
-import { User, Role, QueryParams } from "@/types";
+import { User, Role, QueryParams, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { TablePagination } from "@/components/ui/Table";
 import { Users, UserPlus, ShieldAlert } from "lucide-react";
 import { useUsersQuery, useAssignableRolesQuery } from "@/hooks/queries/useUserQueries";
@@ -38,10 +39,10 @@ export default function UsersPage() {
 
   // Detail Modal State using custom useModalState hook
   const {
-    selectedData: selectedUserDetail,
+    selectedData: selectedUserDetailId,
     openView: openDetailModal,
     closeModal: closeDetailModal,
-  } = useModalState<User>();
+  } = useModalState<number>();
 
   // Reset to page 1 on search change
   useEffect(() => {
@@ -64,7 +65,7 @@ export default function UsersPage() {
   }, [currentPage, perPage, debouncedSearch, filterRoleId]);
 
   // TanStack Queries & Mutations
-  const { data: usersQueryResult, isLoading: isUsersLoading } = useUsersQuery(queryParams);
+  const { data: usersQueryResult, isLoading: isUsersLoading, error: usersError } = useUsersQuery(queryParams);
   const { data: roles = [] } = useAssignableRolesQuery();
   const deleteUserMutation = useDeleteUserMutation();
 
@@ -172,13 +173,14 @@ export default function UsersPage() {
           <UsersTableComponent
             users={usersList}
             isLoading={isUsersLoading}
+            error={usersError as AxiosError<ApiErrorResponse> | null}
             canUpdate={canUpdate}
             canDelete={canDelete}
             currentPage={currentPage}
             perPage={perPage}
             onEdit={handleEditUser}
             onDelete={handleDeleteUser}
-            onDetail={openDetailModal}
+            onDetail={(user) => openDetailModal(user.id)}
           />
 
           <TablePagination
@@ -195,7 +197,7 @@ export default function UsersPage() {
 
         {/* User Detail Modal */}
         <UserDetailModal
-          user={selectedUserDetail}
+          userId={selectedUserDetailId}
           onClose={closeDetailModal}
         />
       </div>

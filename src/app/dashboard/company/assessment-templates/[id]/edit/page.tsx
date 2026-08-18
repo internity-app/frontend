@@ -21,11 +21,13 @@ import { useCompanyTemplateDetailQuery } from "@/hooks/queries/useCompanyAssessm
 import { useUpdateCompanyTemplateMutation } from "@/hooks/mutations/useCompanyAssessmentTemplateMutations";
 
 export default function EditCompanyAssessmentTemplatePage() {
-  const { hasPermission, isLoading: authLoading } = useAuthStore();
+  const { hasPermission, isLoading: authLoading, user } = useAuthStore();
 
   const router = useRouter();
   const params = useParams();
   const templateId = Number(params.id);
+
+  const isCompany = user?.profile?.type === "company" || !!user?.company_id;
 
   const canUpdate = hasPermission("company-assessment-templates:update");
 
@@ -71,7 +73,7 @@ export default function EditCompanyAssessmentTemplatePage() {
           component_name: c.component_name || "",
           weight: Number(c.weight) || 0,
         }));
-        setValue("items", mapped);
+        setValue("items", mapped, { shouldValidate: true });
       }
     }
   }, [templateDetail, setValue]);
@@ -115,9 +117,11 @@ export default function EditCompanyAssessmentTemplatePage() {
 
   if (isTemplateLoading || authLoading) {
     return (
-      <div className="flex h-[50vh] flex-col items-center justify-center text-text-muted gap-2">
-        <Loader2 size={24} className="animate-spin text-text-muted" />
-        <span className="text-xs font-medium">Memuat data template penilaian industri...</span>
+      <div className="flex h-[60vh] items-center justify-center">
+        <div className="flex flex-col items-center justify-center gap-3 text-text-muted">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="text-sm">Memuat data template penilaian...</p>
+        </div>
       </div>
     );
   }
@@ -150,24 +154,26 @@ export default function EditCompanyAssessmentTemplatePage() {
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-navy">
-                  Perusahaan <span className="text-danger">*</span>
-                </label>
-                <AsyncSelect
-                  placeholder="Cari & pilih perusahaan..."
-                  value={selectedCompanyId}
-                  initialLabel={selectedCompanyLabel}
-                  onChange={(val, opt) => {
-                    setValue("company_id", val, { shouldValidate: true });
-                    setSelectedCompanyLabel(opt?.label || "");
-                  }}
-                  fetchOptions={fetchCompanyOptions}
-                />
-                {errors.company_id && (
-                  <p className="text-xs text-danger mt-1 font-medium">{errors.company_id.message}</p>
-                )}
-              </div>
+              {!isCompany && (
+                <div className="space-y-1.5">
+                  <label className="block text-sm font-semibold text-navy">
+                    Perusahaan <span className="text-danger">*</span>
+                  </label>
+                  <AsyncSelect
+                    placeholder="Cari & pilih perusahaan..."
+                    value={selectedCompanyId}
+                    initialLabel={selectedCompanyLabel}
+                    onChange={(val, opt) => {
+                      setValue("company_id", val, { shouldValidate: true });
+                      setSelectedCompanyLabel(opt?.label || "");
+                    }}
+                    fetchOptions={fetchCompanyOptions}
+                  />
+                  {errors.company_id && (
+                    <p className="text-xs text-danger mt-1 font-medium">{errors.company_id.message}</p>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 

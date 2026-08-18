@@ -16,9 +16,10 @@ import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { Award, Plus, FileText, CheckCircle2, Building2, Trash2 } from "lucide-react";
-import { CompanyCertificate, InternshipPlacement, QueryParams } from "@/types";
+import { CompanyCertificate, InternshipPlacement, QueryParams, ApiErrorResponse } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce, useModalState } from "@/hooks";
+import { AxiosError } from "axios";
 
 
 import { CompanyCertificatesTableComponent } from "./_components/CompanyCertificatesTableComponent";
@@ -57,7 +58,7 @@ export default function CompanyCertificatesPage() {
   }, [page, perPage, debouncedSearch]);
 
   // TanStack Queries & Mutations
-  const { data: certsQueryResult, isLoading: isLoadingCerts } = useCompanyCertificatesQuery(queryParams, canRead);
+  const { data: certsQueryResult, isLoading: isLoadingCerts, error: certsQueryError } = useCompanyCertificatesQuery(queryParams, canRead);
 
   const deleteCertificateMutation = useDeleteCompanyCertificateMutation();
 
@@ -184,6 +185,7 @@ export default function CompanyCertificatesPage() {
           <CompanyCertificatesTableComponent
             certificates={certsList}
             isLoading={isLoadingCerts}
+            error={certsQueryError as AxiosError<ApiErrorResponse> | null}
             canDelete={canDelete}
             onDelete={(id) => {
               const target = certsList.find((c) => c.id === id);

@@ -10,7 +10,8 @@ import { toast } from "@/lib/toast";
 import { Shield, Users, Plus, KeyRound } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { RbacTableComponent } from "./_components/RbacTableComponent";
-import { RoleAdmin } from "@/types";
+import { RoleAdmin, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { useAlertModal } from "@/hooks";
 import { useRolesQuery } from "@/hooks/queries/useRbacQueries";
 import { useDeleteRoleMutation } from "@/hooks/mutations/useRbacMutations";
@@ -27,7 +28,7 @@ export default function RbacPage() {
   const canDelete = hasPermission("rbac:delete");
 
   // TanStack Queries & Mutations
-  const { data: rolesQueryResult, isLoading: isLoadingRoles } = useRolesQuery();
+  const { data: rolesQueryResult, isLoading: isLoadingRoles, error: rolesError } = useRolesQuery();
   const deleteRoleMutation = useDeleteRoleMutation();
 
   const roles: RoleAdmin[] = rolesQueryResult?.data || [];
@@ -101,6 +102,7 @@ export default function RbacPage() {
           <RbacTableComponent
             roles={roles}
             isLoading={isLoadingRoles}
+            error={rolesError as AxiosError<ApiErrorResponse> | null}
             canUpdate={canUpdate}
             canDelete={canDelete}
             onEdit={(role) => router.push(`/dashboard/system/rbac/${role.id}`)}

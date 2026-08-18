@@ -15,7 +15,8 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuthStore } from "@/stores/useAuthStore";
 
 import { usePagination, useDebounce, useAlertModal } from "@/hooks";
-import { Category, QueryParams } from "@/types";
+import { AxiosError } from "axios";
+import { Category, QueryParams, ApiErrorResponse } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 import CategoryTableComponent from "./_components/CategoryTableComponent";
@@ -55,7 +56,7 @@ export default function CategoryManagementPage() {
     return p;
   }, [currentPage, perPage, debouncedSearch]);
 
-  const { data: categoriesQueryResult, isLoading } = useCategoriesQuery(queryParams);
+  const { data: categoriesQueryResult, isLoading, error } = useCategoriesQuery(queryParams);
   const { data: majorsQueryResult } = useMajorsQuery();
   const deleteCategoryMutation = useDeleteCategoryMutation();
 
@@ -162,6 +163,7 @@ export default function CategoryManagementPage() {
           <CategoryTableComponent
             categories={categories}
             isLoading={isLoading}
+            error={error as AxiosError<ApiErrorResponse> | null}
             onDeleteClick={handleDeleteRequest}
             hasPermission={hasPermission}
           />

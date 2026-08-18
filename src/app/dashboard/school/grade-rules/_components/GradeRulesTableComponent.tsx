@@ -1,4 +1,5 @@
-import { GradeRule } from "@/types";
+import { AxiosError } from "axios";
+import { GradeRule, ApiErrorResponse } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Button from "@/components/ui/Button";
 import { Edit2, Trash2 } from "lucide-react";
@@ -11,6 +12,7 @@ interface GradeRulesTableComponentProps {
   canDelete: boolean;
   onEdit: (rule: GradeRule) => void;
   onDelete: (rule: GradeRule) => void;
+  error?: AxiosError<ApiErrorResponse> | null;
 }
 
 export function GradeRulesTableComponent({
@@ -20,6 +22,7 @@ export function GradeRulesTableComponent({
   canDelete,
   onEdit,
   onDelete,
+  error,
 }: GradeRulesTableComponentProps) {
   return (
     <Table>
@@ -36,6 +39,12 @@ export function GradeRulesTableComponent({
           <TableRow>
             <TableCell colSpan={4} className="text-center py-10 text-text-muted italic">
               Memuat data aturan predikat...
+            </TableCell>
+          </TableRow>
+        ) : error ? (
+          <TableRow>
+            <TableCell colSpan={4} className="text-center py-8 text-danger text-xs font-medium">
+              {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : rules.length === 0 ? (

@@ -9,7 +9,8 @@ import AlertModal from "@/components/ui/AlertModal";
 import { Check, X, Eye } from "lucide-react";
 import { useLeavesQuery } from "@/hooks/queries/useLeaveQueries";
 import { useVerifyLeaveMutation } from "@/hooks/mutations/useLeaveMutations";
-import { VerificationStatus, Leave, QueryParams } from "@/types";
+import { AxiosError } from "axios";
+import { VerificationStatus, Leave, QueryParams, ApiErrorResponse } from "@/types";
 import { getStorageUrl } from "@/lib/utils";
 import { usePagination, useAlertModal, useModalState } from "@/hooks";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -38,7 +39,8 @@ export default function LeavesTableComponent() {
     return params;
   }, [currentPage, perPage, debouncedSearch]);
 
-  const { data, isLoading } = useLeavesQuery(queryParams);
+  const { data, isLoading, error } = useLeavesQuery(queryParams);
+  const axiosError = error as AxiosError<ApiErrorResponse> | null;
   const verifyMutation = useVerifyLeaveMutation();
 
   useEffect(() => {
@@ -142,6 +144,12 @@ export default function LeavesTableComponent() {
               <TableRow>
                 <TableCell colSpan={8} className="h-32 text-center text-text-muted">
                   Memuat data...
+                </TableCell>
+              </TableRow>
+            ) : axiosError ? (
+              <TableRow>
+                <TableCell colSpan={8} className="text-center py-8 text-danger text-xs font-medium">
+                  {axiosError.response?.data?.message || axiosError.message || "Gagal memuat data."}
                 </TableCell>
               </TableRow>
             ) : leaves.length === 0 ? (

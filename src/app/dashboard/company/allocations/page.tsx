@@ -13,7 +13,8 @@ import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination } from "@/hooks";
 import { TablePagination } from "@/components/ui/Table";
 import { UserCheck, ArrowLeft, ShieldAlert } from "lucide-react";
-import { QueryParams } from "@/types";
+import { QueryParams, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { useCompanyAllocationsQuery } from "@/hooks/queries/useCompanyQueries";
 
 export default function CompanyAllocationsPage() {
@@ -51,7 +52,7 @@ export default function CompanyAllocationsPage() {
     return p;
   }, [currentPage, perPage, statusFilter, companyId]);
 
-  const { data: allocationsQueryResult, isLoading: isAllocationsLoading } = useCompanyAllocationsQuery(
+  const { data: allocationsQueryResult, isLoading: isAllocationsLoading, error } = useCompanyAllocationsQuery(
     allocationParams,
     !authLoading && (!isSchoolManagement || Boolean(companyId))
   );
@@ -169,6 +170,7 @@ export default function CompanyAllocationsPage() {
           <AllocationsTableComponent
             allocations={allocationsList}
             isLoading={isAllocationsLoading}
+            error={error as AxiosError<ApiErrorResponse> | null}
             canUpdate={canUpdate}
             onAllocate={(alloc) => handleAllocate(alloc.id)}
             getPlacementStatusBadge={(status) => (

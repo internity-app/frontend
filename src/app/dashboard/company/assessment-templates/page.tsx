@@ -16,14 +16,15 @@ import AlertModal from "@/components/ui/AlertModal";
 import { Plus, Layers, Building2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { AssessmentTemplatesTableComponent as CompanyAssessmentTemplatesTableComponent } from "./_components/AssessmentTemplatesTableComponent";
-import { CompanyAssessmentTemplate, Company, QueryParams } from "@/types";
+import { CompanyAssessmentTemplate, Company, QueryParams, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce, useAlertModal } from "@/hooks";
 import { useCompanyTemplatesQuery } from "@/hooks/queries/useCompanyAssessmentTemplateQueries";
 import { useDeleteCompanyTemplateMutation } from "@/hooks/mutations/useCompanyAssessmentTemplateMutations";
 
 export default function CompanyAssessmentTemplatesPage() {
-  const { hasPermission } = useAuthStore();
+  const { hasPermission, user } = useAuthStore();
   const router = useRouter();
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
@@ -53,7 +54,7 @@ export default function CompanyAssessmentTemplatesPage() {
     return p;
   }, [page, perPage, debouncedSearch, selectedCompanyId]);
 
-  const { data: templatesQueryResult, isLoading } = useCompanyTemplatesQuery(queryParams, canRead);
+  const { data: templatesQueryResult, isLoading, error } = useCompanyTemplatesQuery(queryParams, canRead);
   const deleteCompanyTemplateMutation = useDeleteCompanyTemplateMutation();
 
   const templatesList = useMemo(() => templatesQueryResult?.data || [], [templatesQueryResult?.data]);
@@ -151,16 +152,18 @@ export default function CompanyAssessmentTemplatesPage() {
               onChange={setSearch}
             />
 
-            <AsyncSelect
-              placeholder="Filter Berdasarkan Industri..."
-              value={selectedCompanyId}
-              initialLabel={selectedCompanyLabel}
-              onChange={(val, opt) => {
-                setSelectedCompanyId(val);
-                setSelectedCompanyLabel(opt?.label || "");
-              }}
-              fetchOptions={fetchCompanyOptions}
-            />
+            {user?.profile?.type !== "company" && !user?.company_id && (
+              <AsyncSelect
+                placeholder="Filter Berdasarkan Industri..."
+                value={selectedCompanyId}
+                initialLabel={selectedCompanyLabel}
+                onChange={(val, opt) => {
+                  setSelectedCompanyId(val);
+                  setSelectedCompanyLabel(opt?.label || "");
+                }}
+                fetchOptions={fetchCompanyOptions}
+              />
+            )}
           </div>
         </div>
 
@@ -169,6 +172,7 @@ export default function CompanyAssessmentTemplatesPage() {
           <CompanyAssessmentTemplatesTableComponent
             templates={templatesList}
             isLoading={isLoading}
+            error={error as AxiosError<ApiErrorResponse> | null}
             canUpdate={canUpdate}
             canDelete={canDelete}
             onEdit={(item) => router.push(`/dashboard/company/assessment-templates/${item.id}/edit`)}

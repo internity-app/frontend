@@ -1,6 +1,7 @@
 "use client";
 
-import { Announcement } from "@/types";
+import { Announcement, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -17,6 +18,7 @@ interface AnnouncementsTableComponentProps {
   onEdit: (item: Announcement) => void;
   onDelete: (id: number | string) => void;
   onDetail: (item: Announcement) => void;
+  error?: AxiosError<ApiErrorResponse> | null;
 }
 
 export function AnnouncementsTableComponent({
@@ -29,6 +31,7 @@ export function AnnouncementsTableComponent({
   onEdit,
   onDelete,
   onDetail,
+  error,
 }: AnnouncementsTableComponentProps) {
   if (isLoading) {
     return (
@@ -53,7 +56,13 @@ export function AnnouncementsTableComponent({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {announcements.length === 0 ? (
+        {error ? (
+          <TableRow>
+            <TableCell colSpan={7} className="text-center py-8 text-danger text-xs font-medium">
+              {error.response?.data?.message || error.message || "Gagal memuat data."}
+            </TableCell>
+          </TableRow>
+        ) : announcements.length === 0 ? (
           <TableRow>
             <TableCell colSpan={7} className="py-16 text-center text-text-muted italic">
               <div className="flex flex-col items-center justify-center space-y-2">

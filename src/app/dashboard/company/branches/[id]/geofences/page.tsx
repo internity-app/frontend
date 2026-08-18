@@ -11,7 +11,8 @@ import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import { ArrowLeft, MapPin, PlusCircle } from "lucide-react";
 import { GeofencesTableComponent } from "./_components/GeofencesTableComponent";
-import { Geofence, QueryParams } from "@/types";
+import { Geofence, QueryParams, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useAlertModal } from "@/hooks";
 import { TablePagination } from "@/components/ui/Table";
@@ -58,7 +59,7 @@ export default function GeofencesPage({ params }: { params: Promise<{ id: string
 
   const { data: branchDetail } = useCompanyBranchDetailQuery(branchId, !authLoading);
   
-  const { data: geofencesQueryResult, isLoading: isGeofencesLoading } = useGeofencesQuery(
+  const { data: geofencesQueryResult, isLoading: isGeofencesLoading, error } = useGeofencesQuery(
     queryParams,
     !authLoading
   );
@@ -162,6 +163,7 @@ export default function GeofencesPage({ params }: { params: Promise<{ id: string
           <GeofencesTableComponent
             geofences={geofencesList}
             isLoading={isGeofencesLoading}
+            error={error as AxiosError<ApiErrorResponse> | null}
             canUpdate={canUpdate}
             canDelete={canDelete}
             onEdit={handleEditGeofence}

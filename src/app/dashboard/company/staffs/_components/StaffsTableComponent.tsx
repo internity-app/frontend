@@ -5,10 +5,13 @@ import Button from "@/components/ui/Button";
 import { Edit2, Trash2, UserCheck, Building2, MapPin } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { CompanySupervisor } from "@/types";
+import { AxiosError } from "axios";
+import { CompanySupervisor, ApiErrorResponse } from "@/types";
 
 interface StaffsTableComponentProps {
   staffs: CompanySupervisor[];
+  isLoading?: boolean;
+  error?: AxiosError<ApiErrorResponse> | null;
   canUpdate: boolean;
   canDelete: boolean;
   showCompanyColumn?: boolean;
@@ -18,6 +21,8 @@ interface StaffsTableComponentProps {
 
 export function StaffsTableComponent({
   staffs,
+  isLoading,
+  error,
   canUpdate,
   canDelete,
   showCompanyColumn = false,
@@ -39,8 +44,27 @@ export function StaffsTableComponent({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {staffs.map((staff, idx) => {
-          const id = staff.id || idx;
+        {isLoading ? (
+          <TableRow>
+            <TableCell colSpan={showCompanyColumn ? 8 : 7} className="text-center py-8 text-text-muted text-xs">
+              Memuat data staf pembimbing...
+            </TableCell>
+          </TableRow>
+        ) : error ? (
+          <TableRow>
+            <TableCell colSpan={showCompanyColumn ? 8 : 7} className="text-center py-8 text-danger text-xs font-medium">
+              {error.response?.data?.message || error.message || "Gagal memuat data."}
+            </TableCell>
+          </TableRow>
+        ) : staffs.length === 0 ? (
+          <TableRow>
+            <TableCell colSpan={showCompanyColumn ? 8 : 7} className="text-center py-8 text-text-muted text-xs">
+              Belum ada data staf pembimbing.
+            </TableCell>
+          </TableRow>
+        ) : (
+          staffs.map((staff, idx) => {
+            const id = staff.id || idx;
           const name = staff.full_name || staff.username || "-";
           const email = staff.email || "-";
           const position = staff.position || "-";
@@ -106,7 +130,8 @@ export function StaffsTableComponent({
               </TableCell>
             </TableRow>
           );
-        })}
+        })
+      )}
       </TableBody>
     </Table>
   );

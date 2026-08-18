@@ -13,7 +13,8 @@ import AlertModal from "@/components/ui/AlertModal";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { FeedbacksTableComponent } from "./_components/FeedbacksTableComponent";
-import { Feedback, QueryParams } from "@/types";
+import { Feedback, QueryParams, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE, FEEDBACK_TARGET_ROLE_OPTIONS } from "@/constants";
 import { usePagination, useDebounce, useAlertModal } from "@/hooks";
 import { useFeedbacksQuery } from "@/hooks/queries/useFeedbackQueries";
@@ -54,7 +55,7 @@ export default function SchoolFeedbacksPage() {
     return p;
   }, [page, perPage, debouncedSearch, targetRoleFilter]);
 
-  const { data: feedbacksQueryResult, isLoading } = useFeedbacksQuery(queryParams, canRead);
+  const { data: feedbacksQueryResult, isLoading, error } = useFeedbacksQuery(queryParams, canRead);
   const deleteFeedbackMutation = useDeleteFeedbackMutation();
 
   const feedbacks: Feedback[] = feedbacksQueryResult?.data || [];
@@ -189,6 +190,7 @@ export default function SchoolFeedbacksPage() {
             onEdit={(item) => router.push(`/dashboard/general/feedbacks/${item.id}/edit`)}
             onDelete={(item) => handleDeleteRequest(item)}
             onDetail={(item) => router.push(`/dashboard/general/feedbacks/${item.id}`)}
+            error={error as AxiosError<ApiErrorResponse> | null}
           />
 
           <TablePagination

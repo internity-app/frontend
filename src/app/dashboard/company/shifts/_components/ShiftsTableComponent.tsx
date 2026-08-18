@@ -1,6 +1,7 @@
 "use client";
 
-import { WorkSchedule } from "@/types";
+import { AxiosError } from "axios";
+import { WorkSchedule, ApiErrorResponse } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -11,6 +12,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 interface ShiftsTableComponentProps {
   shifts: WorkSchedule[];
   isLoading: boolean;
+  error?: AxiosError<ApiErrorResponse> | null;
   canUpdate: boolean;
   canDelete: boolean;
   onEdit: (id: number) => void;
@@ -24,6 +26,7 @@ interface ShiftsTableComponentProps {
 export function ShiftsTableComponent({
   shifts,
   isLoading,
+  error,
   canUpdate,
   canDelete,
   onEdit,
@@ -52,6 +55,12 @@ export function ShiftsTableComponent({
           <TableRow>
             <TableCell colSpan={8} className="text-center py-10 text-text-muted italic">
               Memuat data shift kerja...
+            </TableCell>
+          </TableRow>
+        ) : error ? (
+          <TableRow>
+            <TableCell colSpan={8} className="text-center py-8 text-danger text-xs font-medium">
+              {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : shifts.length === 0 ? (

@@ -1,4 +1,5 @@
-import { Geofence } from "@/types";
+import { Geofence, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Button from "@/components/ui/Button";
 import { Edit2, Trash2, MapPin } from "lucide-react";
@@ -7,6 +8,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 interface GeofencesTableComponentProps {
   geofences: Geofence[];
   isLoading: boolean;
+  error?: AxiosError<ApiErrorResponse> | null;
   canUpdate: boolean;
   canDelete: boolean;
   onEdit: (id: number) => void;
@@ -16,6 +18,7 @@ interface GeofencesTableComponentProps {
 export function GeofencesTableComponent({
   geofences,
   isLoading,
+  error,
   canUpdate,
   canDelete,
   onEdit,
@@ -38,6 +41,12 @@ export function GeofencesTableComponent({
           <TableRow>
             <TableCell colSpan={6} className="text-center py-10 text-text-muted italic">
               Memuat data titik geofence...
+            </TableCell>
+          </TableRow>
+        ) : error ? (
+          <TableRow>
+            <TableCell colSpan={6} className="text-center py-8 text-danger text-xs font-medium">
+              {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : geofences.length === 0 ? (

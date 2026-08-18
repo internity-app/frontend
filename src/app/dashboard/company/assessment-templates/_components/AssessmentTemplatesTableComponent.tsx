@@ -1,6 +1,7 @@
 "use client";
 
-import { CompanyAssessmentTemplate } from "@/types";
+import { CompanyAssessmentTemplate, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -11,6 +12,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 interface AssessmentTemplatesTableComponentProps {
   templates: CompanyAssessmentTemplate[];
   isLoading: boolean;
+  error?: AxiosError<ApiErrorResponse> | null;
   canUpdate: boolean;
   canDelete: boolean;
   onEdit: (tpl: CompanyAssessmentTemplate) => void;
@@ -20,6 +22,7 @@ interface AssessmentTemplatesTableComponentProps {
 export function AssessmentTemplatesTableComponent({
   templates,
   isLoading,
+  error,
   canUpdate,
   canDelete,
   onEdit,
@@ -41,6 +44,12 @@ export function AssessmentTemplatesTableComponent({
           <TableRow>
             <TableCell colSpan={5} className="text-center py-8 text-text-muted text-xs">
               Memuat data template...
+            </TableCell>
+          </TableRow>
+        ) : error ? (
+          <TableRow>
+            <TableCell colSpan={5} className="text-center py-8 text-danger text-xs font-medium">
+              {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : templates.length === 0 ? (

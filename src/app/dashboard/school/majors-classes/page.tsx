@@ -57,10 +57,10 @@ export default function MajorClassPage() {
   // Modal State untuk Detail Jurusan
   const {
     isOpen: isDetailModalOpen,
-    selectedData: detailMajor,
+    selectedData: detailMajorId,
     openView: handleOpenMajorDetail,
     closeModal: handleCloseMajorDetail,
-  } = useModalState<Major>();
+  } = useModalState<number>();
 
   // Alert Modal Hook
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
@@ -243,7 +243,7 @@ export default function MajorClassPage() {
                 onSelectMajor={(id) => setSelectedMajorId(id)}
                 onEdit={handleOpenMajorEdit}
                 onDelete={handleDeleteMajorClick}
-                onDetail={handleOpenMajorDetail}
+                onDetail={(major) => handleOpenMajorDetail(major.id)}
               />
 
               <TablePagination
@@ -319,7 +319,7 @@ export default function MajorClassPage() {
         <MajorDetailModal
           isOpen={isDetailModalOpen}
           onClose={handleCloseMajorDetail}
-          detailMajor={detailMajor}
+          majorId={detailMajorId}
         />
       </div>
     </PermissionGate>

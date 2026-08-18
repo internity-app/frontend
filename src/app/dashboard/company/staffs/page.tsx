@@ -14,7 +14,8 @@ import { StaffsTableComponent } from "./_components/StaffsTableComponent";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useAlertModal } from "@/hooks";
 import { useDebounce } from "@/hooks/useDebounce";
-import { QueryParams, CompanySupervisor } from "@/types";
+import { QueryParams, CompanySupervisor, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { useCompanyStaffsQuery } from "@/hooks/queries/useCompanyQueries";
 import { useDeleteCompanyStaffMutation } from "@/hooks/mutations/useCompanyMutations";
 
@@ -67,7 +68,7 @@ export default function StaffListPage() {
     return p;
   }, [currentPage, perPage, debouncedSearch, effectiveCompanyId]);
 
-  const { data: staffsQueryResult, isLoading } = useCompanyStaffsQuery(
+  const { data: staffsQueryResult, isLoading, error: staffsQueryError } = useCompanyStaffsQuery(
     staffParams,
     !authLoading && (!isSchoolManagement || Boolean(effectiveCompanyId))
   );
@@ -213,47 +214,29 @@ export default function StaffListPage() {
 
         {/* Table Section */}
         <div className="rounded-lg border border-border bg-white shadow-sm overflow-hidden">
-          {isLoading ? (
-            <div className="p-8 text-center text-text-muted text-sm">
-              Memuat daftar staf pembimbing...
-            </div>
-          ) : staffs.length === 0 ? (
-            <div className="p-12 text-center text-text-muted">
-              <Users className="mx-auto h-12 w-12 text-border mb-3" />
-              <p className="font-semibold text-base text-navy">Belum Ada Staf Pembimbing</p>
-              <p className="text-sm text-text-muted mt-1">
-                {effectiveCompanyId
-                  ? "Tidak ada data staf pembimbing terdaftar untuk perusahaan ini."
-                  : "Belum ada data staf pembimbing perusahaan dalam sistem."}
-              </p>
-            </div>
-          ) : (
-            <>
-              <StaffsTableComponent
-                staffs={staffs}
-                canUpdate={canUpdate}
-                canDelete={canDelete}
-                showCompanyColumn={isSchoolManagement && !effectiveCompanyId}
-                onEdit={(staff) => {
-                  router.push(`/dashboard/company/staffs/${staff.id}/edit${effectiveCompanyId ? `?company_id=${effectiveCompanyId}` : ""}`);
-                }}
-                onDelete={(id) => handleDeleteRequest(id)}
-              />
+          <StaffsTableComponent
+            staffs={staffs}
+            isLoading={isLoading}
+            error={staffsQueryError as AxiosError<ApiErrorResponse> | null}
+            canUpdate={canUpdate}
+            canDelete={canDelete}
+            showCompanyColumn={isSchoolManagement && !effectiveCompanyId}
+            onEdit={(staff) => {
+              router.push(`/dashboard/company/staffs/${staff.id}/edit${effectiveCompanyId ? `?company_id=${effectiveCompanyId}` : ""}`);
+            }}
+            onDelete={(id) => handleDeleteRequest(id)}
+          />
 
-              {staffs.length > 0 && (
-                <TablePagination
-                  current_page={currentPage}
-                  last_page={lastPage}
-                  total={total}
-                  per_page={perPage}
-                  dataCount={staffs.length}
-                  onPageChange={goToPage}
-                  onPerPageChange={setPerPage}
-                  isLoading={isLoading}
-                />
-              )}
-            </>
-          )}
+          <TablePagination
+            current_page={currentPage}
+            last_page={lastPage}
+            total={total}
+            per_page={perPage}
+            dataCount={staffs.length}
+            onPageChange={goToPage}
+            onPerPageChange={setPerPage}
+            isLoading={isLoading}
+          />
         </div>
       </div>
     </PermissionGate>

@@ -16,7 +16,8 @@ import { FileText, Trash2, Plus, CheckCircle2, ShieldCheck, Award } from "lucide
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { SchoolCertificatesTableComponent } from "./_components/SchoolCertificatesTableComponent";
-import { SchoolCertificate, QueryParams } from "@/types";
+import { SchoolCertificate, QueryParams, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
 import { useSchoolCertificatesQuery } from "@/hooks/queries/useSchoolCertificateQueries";
@@ -61,7 +62,7 @@ export default function SertifikatPage() {
   }, [page, perPage, debouncedSearch, statusFilter]);
 
   // TanStack Queries & Mutations
-  const { data: certsQueryResult, isLoading: isLoadingCerts } = useSchoolCertificatesQuery(queryParams, canRead);
+  const { data: certsQueryResult, isLoading: isLoadingCerts, error: certsError } = useSchoolCertificatesQuery(queryParams, canRead);
   const signCertificateMutation = useSignSchoolCertificateMutation();
   const deleteCertificateMutation = useDeleteSchoolCertificateMutation();
 
@@ -197,6 +198,7 @@ export default function SertifikatPage() {
           <SchoolCertificatesTableComponent
             certificates={certificates}
             isLoading={isLoadingCerts}
+            error={certsError as AxiosError<ApiErrorResponse> | null}
             onDetail={(cert) => setSelectedCert(cert)}
             onSign={(id) => handleSignCertificate(id)}
             isSignPending={signCertificateMutation.isPending}

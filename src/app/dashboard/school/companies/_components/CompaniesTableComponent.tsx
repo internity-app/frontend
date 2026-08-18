@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { Company } from "@/types";
+import { AxiosError } from "axios";
+import { Company, ApiErrorResponse } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Button from "@/components/ui/Button";
 import { Edit2, Eye, Trash2, Building2, ExternalLink, Users, Building, ShieldCheck, Clock, Calendar, GraduationCap } from "lucide-react";
@@ -12,6 +13,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 interface CompaniesTableComponentProps {
   companies: Company[];
   isLoading: boolean;
+  error?: AxiosError<ApiErrorResponse> | null;
   canUpdate: boolean;
   canDelete: boolean;
   isSchoolManagement: boolean;
@@ -32,6 +34,7 @@ interface CompaniesTableComponentProps {
 export function CompaniesTableComponent({
   companies,
   isLoading,
+  error,
   canUpdate,
   canDelete,
   isSchoolManagement,
@@ -71,6 +74,12 @@ export function CompaniesTableComponent({
           <TableRow>
             <TableCell colSpan={isSchoolManagement ? 8 : 7} className="py-20 text-center text-text-muted italic">
               Memuat data perusahaan...
+            </TableCell>
+          </TableRow>
+        ) : error ? (
+          <TableRow>
+            <TableCell colSpan={isSchoolManagement ? 8 : 7} className="text-center py-8 text-danger text-xs font-medium">
+              {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : companies.length === 0 ? (

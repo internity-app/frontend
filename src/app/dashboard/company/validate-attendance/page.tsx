@@ -4,7 +4,8 @@ import dynamic from "next/dynamic";
 import React, { useEffect, useState, useMemo } from "react";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useDebounce } from "@/hooks/useDebounce";
-import { Attendance, QueryParams } from "@/types";
+import { Attendance, QueryParams, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import PageHeader from "@/components/ui/PageHeader";
 import SearchInput from "@/components/ui/SearchInput";
@@ -63,7 +64,7 @@ export default function ValidateAttendancePage() {
   }, [page, perPage, startDate, endDate, debouncedSearch]);
 
   // TanStack Query & Mutations
-  const { data: queryResult, isLoading } = useValidateAttendanceQuery(queryParams, canRead);
+  const { data: queryResult, isLoading, error } = useValidateAttendanceQuery(queryParams, canRead);
   const verifyAttendanceMutation = useVerifyAttendanceMutation();
   const forceCheckoutMutation = useForceCheckoutMutation();
   const manualAttendanceMutation = useManualAttendanceMutation();
@@ -189,6 +190,7 @@ export default function ValidateAttendancePage() {
             itemsPerPage={perPage}
             onOpenVerify={handleOpenVerify}
             onOpenForceCheckout={handleOpenForceCheckout}
+            error={error as AxiosError<ApiErrorResponse> | null}
           />
 
           <TablePagination

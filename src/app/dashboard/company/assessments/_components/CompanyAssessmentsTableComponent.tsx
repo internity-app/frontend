@@ -4,17 +4,20 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { User, Eye } from "lucide-react";
-import { CompanyAssessment } from "@/types";
+import { CompanyAssessment, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 
 interface CompanyAssessmentsTableComponentProps {
   assessments: CompanyAssessment[];
   isLoading: boolean;
+  error?: AxiosError<ApiErrorResponse> | null;
   onDetail: (assessment: CompanyAssessment) => void;
 }
 
 export function CompanyAssessmentsTableComponent({
   assessments,
   isLoading,
+  error,
   onDetail,
 }: CompanyAssessmentsTableComponentProps) {
   return (
@@ -33,6 +36,12 @@ export function CompanyAssessmentsTableComponent({
           <TableRow>
             <TableCell colSpan={5} className="text-center py-8 text-text-muted text-xs">
               Memuat data penilaian industri...
+            </TableCell>
+          </TableRow>
+        ) : error ? (
+          <TableRow>
+            <TableCell colSpan={5} className="text-center py-8 text-danger text-xs font-medium">
+              {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : assessments.length === 0 ? (

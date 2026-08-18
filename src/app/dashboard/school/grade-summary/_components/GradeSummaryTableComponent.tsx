@@ -1,7 +1,8 @@
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { InternshipPlacement } from "@/types";
+import { AxiosError } from "axios";
+import { InternshipPlacement, ApiErrorResponse } from "@/types";
 import { Eye, CheckCircle2, Archive } from "lucide-react";
 import Link from "next/link";
 
@@ -10,6 +11,7 @@ interface GradeSummaryTableComponentProps {
   isLoading?: boolean;
   page?: number;
   perPage?: number;
+  error?: AxiosError<ApiErrorResponse> | null;
 }
 
 export function GradeSummaryTableComponent({
@@ -17,6 +19,7 @@ export function GradeSummaryTableComponent({
   isLoading = false,
   page = 1,
   perPage = 10,
+  error,
 }: GradeSummaryTableComponentProps) {
   return (
     <Table>
@@ -35,6 +38,12 @@ export function GradeSummaryTableComponent({
           <TableRow>
             <TableCell colSpan={6} className="text-center py-10 text-text-muted text-xs">
               Memuat data penempatan siswa...
+            </TableCell>
+          </TableRow>
+        ) : error ? (
+          <TableRow>
+            <TableCell colSpan={6} className="text-center py-8 text-danger text-xs font-medium">
+              {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : placements.length === 0 ? (

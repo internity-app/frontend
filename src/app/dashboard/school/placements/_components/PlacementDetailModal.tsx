@@ -5,19 +5,20 @@ import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import { Download, Loader2 } from "lucide-react";
 
-import { InternshipPlacement } from "@/types";
 import { useExportDocumentationsMutation, useExportStudentSummaryMutation } from "@/hooks/mutations/usePlacementMutations";
+import { usePlacementDetailQuery } from "@/hooks/queries/usePlacementQueries";
 
 interface PlacementDetailModalProps {
-  placement: InternshipPlacement | null;
+  placementId: number | null;
   onClose: () => void;
 }
 
-export default function PlacementDetailModal({ placement, onClose }: PlacementDetailModalProps) {
+export default function PlacementDetailModal({ placementId, onClose }: PlacementDetailModalProps) {
   const exportDocMutation = useExportDocumentationsMutation();
   const exportSummaryMutation = useExportStudentSummaryMutation();
+  const { data: placement, isLoading } = usePlacementDetailQuery(placementId);
 
-  if (!placement) return null;
+  if (!placementId) return null;
 
   const translateStatus = (status: string) => {
     switch (status) {
@@ -40,12 +41,18 @@ export default function PlacementDetailModal({ placement, onClose }: PlacementDe
 
   return (
     <Modal
-      isOpen={!!placement}
+      isOpen={!!placementId}
       onClose={onClose}
       title="Detail Penempatan Siswa"
     >
       <div className="space-y-4">
-        <div className="border-b border-border pb-4">
+        {isLoading || !placement ? (
+          <div className="flex justify-center items-center py-8">
+            <Loader2 className="w-6 h-6 animate-spin text-teal" />
+          </div>
+        ) : (
+          <>
+            <div className="border-b border-border pb-4">
           <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Nama Siswa / NIS</span>
           <h3 className="text-lg font-bold text-navy">{placement.student?.full_name || "Siswa"}</h3>
           <span className="text-sm text-text-muted font-mono">NIS: {placement.student?.student_number}</span>
@@ -170,8 +177,10 @@ export default function PlacementDetailModal({ placement, onClose }: PlacementDe
             className="cursor-pointer"
           >
             Tutup
-          </Button>
-        </div>
+            </Button>
+          </div>
+        </>
+        )}
       </div>
     </Modal>
   );

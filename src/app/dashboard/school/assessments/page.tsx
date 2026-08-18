@@ -12,7 +12,8 @@ import SearchInput from "@/components/ui/SearchInput";
 import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { CheckCircle2, Award, Plus, Layers } from "lucide-react";
-import { SchoolAssessment, SchoolAssessmentTemplate, QueryParams } from "@/types";
+import { AxiosError } from "axios";
+import { SchoolAssessment, SchoolAssessmentTemplate, QueryParams, ApiErrorResponse } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
 import { useDefenseAssessmentsQuery } from "@/hooks/queries/useDefenseAssessmentQueries";
@@ -39,7 +40,7 @@ export default function SchoolSidangAssessmentsPage() {
   }, [debouncedSearch, setPage]);
 
   // Selected assessment for score detail modal
-  const [selectedAssessment, setSelectedAssessment] = useState<SchoolAssessment | null>(null);
+  const [selectedAssessmentId, setSelectedAssessmentId] = useState<number | null>(null);
 
   const queryParams = useMemo(() => {
     const p: QueryParams = { page, per_page: perPage };
@@ -47,7 +48,7 @@ export default function SchoolSidangAssessmentsPage() {
     return p;
   }, [page, perPage, debouncedSearch]);
 
-  const { data: assessmentsQueryResult, isLoading: isLoadingAssessments } = useDefenseAssessmentsQuery(queryParams, canRead);
+  const { data: assessmentsQueryResult, isLoading: isLoadingAssessments, error } = useDefenseAssessmentsQuery(queryParams, canRead);
   const { data: templatesQueryResult } = useSchoolTemplatesQuery({ per_page: 100 }, canRead);
 
   const assessmentsList: SchoolAssessment[] = assessmentsQueryResult?.data || [];
@@ -107,8 +108,9 @@ export default function SchoolSidangAssessmentsPage() {
           <DefenseAssessmentsTableComponent
             assessments={assessmentsList}
             isLoading={isLoadingAssessments}
+            error={error as AxiosError<ApiErrorResponse> | null}
             canUpdate={canUpdate}
-            onDetail={(item) => setSelectedAssessment(item)}
+            onDetail={(item) => setSelectedAssessmentId(item.id)}
             onEdit={(item) => router.push(`/dashboard/school/assessments/${item.id}/edit`)}
           />
 
@@ -125,10 +127,10 @@ export default function SchoolSidangAssessmentsPage() {
         </div>
 
         {/* Score Detail Modal */}
-        {selectedAssessment && (
+        {selectedAssessmentId && (
           <DefenseAssessmentDetailModal
-            assessment={selectedAssessment}
-            onClose={() => setSelectedAssessment(null)}
+            assessmentId={selectedAssessmentId}
+            onClose={() => setSelectedAssessmentId(null)}
           />
         )}
       </div>

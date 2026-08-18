@@ -1,7 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { User } from "@/types";
+import { User, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -12,6 +13,7 @@ import { getRoleCategory } from "@/lib/utils";
 interface UsersTableComponentProps {
   users: User[];
   isLoading: boolean;
+  error?: AxiosError<ApiErrorResponse> | null;
   canUpdate: boolean;
   canDelete: boolean;
   currentPage: number;
@@ -54,6 +56,7 @@ function getInitials(name: string): string {
 export function UsersTableComponent({
   users,
   isLoading,
+  error = null,
   canUpdate,
   canDelete,
   currentPage,
@@ -79,6 +82,12 @@ export function UsersTableComponent({
           <TableRow>
             <TableCell colSpan={6} className="py-20 text-center text-text-muted italic">
               Memuat data pengguna...
+            </TableCell>
+          </TableRow>
+        ) : error ? (
+          <TableRow>
+            <TableCell colSpan={6} className="text-center py-8 text-danger text-xs font-medium">
+              {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : users.length === 0 ? (

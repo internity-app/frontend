@@ -30,7 +30,7 @@ export default function AcademicYearPage() {
   const [activeTab, setActiveTab] = useState<"year" | "period">("year");
 
   // Detail Modal State using useModalState hook
-  const detailModal = useModalState<{ type: "year"; data: AcademicYear } | { type: "period"; data: InternshipPeriod }>();
+  const detailModal = useModalState<{ type: "year" | "period"; id: number }>();
 
   // Custom usePagination hooks
   const yearsPagination = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
@@ -228,7 +228,7 @@ export default function AcademicYearPage() {
                 canDelete={canDelete}
                 onEdit={handleOpenYearEdit}
                 onDelete={(year) => handleDeleteYearClick(year)}
-                onDetail={(year) => detailModal.openView({ type: "year", data: year })}
+                onDetail={(year) => detailModal.openView({ type: "year", id: year.id })}
               />
 
               <TablePagination
@@ -282,7 +282,7 @@ export default function AcademicYearPage() {
                 canDelete={canDelete}
                 onEdit={(period) => router.push(`/dashboard/school/academic-years/period/${period.id}/edit`)}
                 onDelete={(period) => handleDeletePeriodClick(period)}
-                onDetail={(period) => detailModal.openView({ type: "period", data: period })}
+                onDetail={(period) => detailModal.openView({ type: "period", id: period.id })}
               />
 
               <TablePagination

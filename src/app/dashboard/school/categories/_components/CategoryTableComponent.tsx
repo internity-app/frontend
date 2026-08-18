@@ -7,11 +7,13 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { Category } from "@/types";
+import { AxiosError } from "axios";
+import { Category, ApiErrorResponse } from "@/types";
 
 interface CategoryTableComponentProps {
   categories: Category[];
   isLoading: boolean;
+  error?: AxiosError<ApiErrorResponse> | null;
   onDeleteClick: (category: Category) => void;
   hasPermission: (perm: string) => boolean;
 }
@@ -19,6 +21,7 @@ interface CategoryTableComponentProps {
 export default function CategoryTableComponent({
   categories,
   isLoading,
+  error,
   onDeleteClick,
   hasPermission,
 }: CategoryTableComponentProps) {
@@ -42,6 +45,12 @@ export default function CategoryTableComponent({
           <TableRow>
             <TableCell colSpan={6} className="py-8 text-center text-text-muted text-xs font-semibold">
               Memuat data kategori master...
+            </TableCell>
+          </TableRow>
+        ) : error ? (
+          <TableRow>
+            <TableCell colSpan={6} className="text-center py-8 text-danger text-xs font-medium">
+              {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : categories.length === 0 ? (

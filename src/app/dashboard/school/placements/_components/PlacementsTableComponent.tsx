@@ -1,5 +1,6 @@
 
-import { InternshipPlacement } from "@/types";
+import { InternshipPlacement, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -9,6 +10,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 interface PlacementsTableComponentProps {
   placements: InternshipPlacement[];
   isLoading?: boolean;
+  error?: AxiosError<ApiErrorResponse> | null;
   canUpdate: boolean;
   canDelete: boolean;
   currentPage: number;
@@ -21,6 +23,7 @@ interface PlacementsTableComponentProps {
 export function PlacementsTableComponent({
   placements,
   isLoading = false,
+  error = null,
   canUpdate,
   canDelete,
   currentPage,
@@ -61,7 +64,13 @@ export function PlacementsTableComponent({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {placements.length === 0 && !isLoading ? (
+        {error ? (
+          <TableRow>
+            <TableCell colSpan={9} className="text-center py-8 text-danger text-xs font-medium">
+              {error.response?.data?.message || error.message || "Gagal memuat data."}
+            </TableCell>
+          </TableRow>
+        ) : placements.length === 0 && !isLoading ? (
           <TableRow>
             <TableCell colSpan={9} className="py-20 text-center text-text-muted italic">
               <div className="flex flex-col items-center justify-center space-y-2">

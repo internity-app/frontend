@@ -10,7 +10,8 @@ import SearchInput from "@/components/ui/SearchInput";
 import { PlusCircle, Calculator } from "lucide-react";
 import { GradeRulesTableComponent } from "./_components/GradeRulesTableComponent";
 const GradeRuleModal = dynamic(() => import("./_components/GradeRuleModal").then(mod => mod.GradeRuleModal), { ssr: false });
-import { GradeRule, QueryParams } from "@/types";
+import { GradeRule, QueryParams, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { usePagination, useAlertModal, useModalState } from "@/hooks";
 import { TablePagination } from "@/components/ui/Table";
 import { useGradeRulesQuery } from "@/hooks/queries/useGradeRuleQueries";
@@ -51,7 +52,7 @@ export default function GradeRulesPage() {
     return p;
   }, [currentPage, perPage, debouncedSearch]);
 
-  const { data: rulesQueryResult, isLoading } = useGradeRulesQuery(queryParams, canRead);
+  const { data: rulesQueryResult, isLoading, error } = useGradeRulesQuery(queryParams, canRead);
   const deleteMutation = useDeleteGradeRuleMutation();
 
   const rulesList = rulesQueryResult?.data || [];
@@ -144,6 +145,7 @@ export default function GradeRulesPage() {
             canDelete={canDelete}
             onEdit={openEdit}
             onDelete={handleDelete}
+            error={error as AxiosError<ApiErrorResponse> | null}
           />
           <TablePagination
             current_page={currentPage}

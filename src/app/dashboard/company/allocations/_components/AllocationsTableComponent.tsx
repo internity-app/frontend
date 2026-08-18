@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { InternshipPlacement } from "@/types";
+import { InternshipPlacement, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 
 import Button from "@/components/ui/Button";
@@ -12,6 +13,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 interface AllocationsTableComponentProps {
   allocations: InternshipPlacement[];
   isLoading: boolean;
+  error?: AxiosError<ApiErrorResponse> | null;
   canUpdate: boolean;
   onAllocate: (placement: InternshipPlacement) => void;
   getPlacementStatusBadge: (status?: string) => React.ReactNode;
@@ -20,6 +22,7 @@ interface AllocationsTableComponentProps {
 export function AllocationsTableComponent({
   allocations,
   isLoading,
+  error,
   canUpdate,
   onAllocate,
   getPlacementStatusBadge,
@@ -42,6 +45,12 @@ export function AllocationsTableComponent({
           <TableRow>
             <TableCell colSpan={7} className="text-center py-10 text-text-muted italic">
               Memuat data alokasi siswa...
+            </TableCell>
+          </TableRow>
+        ) : error ? (
+          <TableRow>
+            <TableCell colSpan={7} className="text-center py-8 text-danger text-xs font-medium">
+              {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : allocations.length === 0 ? (

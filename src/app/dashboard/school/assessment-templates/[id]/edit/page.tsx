@@ -21,11 +21,15 @@ import { useUpdateSchoolTemplateMutation } from "@/hooks/mutations/useSchoolAsse
 import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
 
 export default function EditSchoolAssessmentTemplatePage() {
-  const { hasPermission, isLoading: authLoading } = useAuthStore();
+  const { hasPermission, isLoading: authLoading, user } = useAuthStore();
 
   const router = useRouter();
   const params = useParams();
   const templateId = Number(params.id);
+
+  const isKaprog = user?.roles?.some(role => 
+    typeof role === 'string' && (role.toLowerCase().includes("kaprog") || role.toLowerCase().includes("keprodi"))
+  ) ?? false;
 
   const canUpdate = hasPermission("school-assessment-templates:update");
 
@@ -72,7 +76,7 @@ export default function EditSchoolAssessmentTemplatePage() {
           component_name: c.component_name || "",
           weight: Number(c.weight) || 0,
         }));
-        setValue("items", mapped);
+        setValue("items", mapped, { shouldValidate: true });
       }
     }
   }, [templateDetail, setValue]);
@@ -96,15 +100,17 @@ export default function EditSchoolAssessmentTemplatePage() {
       await updateSchoolTemplateMutation.mutateAsync({ id: templateId, payload });
       router.push("/dashboard/school/assessment-templates");
     } catch (err: unknown) {
-      console.error("Gagal memperbarui template penilaian:", err);
+      console.error("Gagal mengupdate template penilaian:", err);
     }
   };
 
-  if (isTemplateLoading || isMajorsLoading || authLoading) {
+  if (isTemplateLoading || authLoading) {
     return (
-      <div className="flex h-[50vh] flex-col items-center justify-center text-text-muted gap-2">
-        <Loader2 size={24} className="animate-spin text-text-muted" />
-        <span className="text-xs font-medium">Memuat data template penilaian sekolah...</span>
+      <div className="flex h-[60vh] items-center justify-center">
+        <div className="flex flex-col items-center justify-center gap-3 text-text-muted">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="text-sm">Memuat data template penilaian...</p>
+        </div>
       </div>
     );
   }
@@ -114,7 +120,7 @@ export default function EditSchoolAssessmentTemplatePage() {
       <div className="space-y-6 w-full pb-12 animate-in fade-in duration-200">
         <SubpageHeader
           title="Edit Template Penilaian Sekolah"
-          subtitle="Perbarui master format aspek penilaian sekolah sekolah untuk jurusan ini."
+          subtitle="Ubah master format aspek penilaian sekolah untuk jurusan tertentu."
           backUrl="/dashboard/school/assessment-templates"
           icon={BookOpen}
         />
@@ -137,26 +143,28 @@ export default function EditSchoolAssessmentTemplatePage() {
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-navy">
-                  Khusus Untuk Jurusan <span className="text-danger">*</span>
-                </label>
-                <Select
-                  value={watchedMajorId || ""}
-                  onChange={(e) => setValue("major_id", e.target.value, { shouldValidate: true })}
-                  disabled={isMajorsLoading}
-                  options={[
-                    { value: "", label: "-- Pilih Jurusan Sekolah --" },
-                    ...majorsList.map((m) => ({
-                      value: String(m.id),
-                      label: m.code ? `${m.name} (${m.code})` : m.name,
-                    })),
-                  ]}
-                />
-                {errors.major_id && (
-                  <p className="text-xs text-danger mt-1 font-medium">{errors.major_id.message}</p>
-                )}
-              </div>
+              {!isKaprog && (
+                <div className="space-y-1.5">
+                  <label className="block text-sm font-semibold text-navy">
+                    Khusus Untuk Jurusan <span className="text-danger">*</span>
+                  </label>
+                  <Select
+                    value={watchedMajorId || ""}
+                    onChange={(e) => setValue("major_id", e.target.value, { shouldValidate: true })}
+                    disabled={isMajorsLoading}
+                    options={[
+                      { value: "", label: "-- Pilih Jurusan Sekolah --" },
+                      ...majorsList.map((m) => ({
+                        value: String(m.id),
+                        label: m.code ? `${m.name} (${m.code})` : m.name,
+                      })),
+                    ]}
+                  />
+                  {errors.major_id && (
+                    <p className="text-xs text-danger mt-1 font-medium">{errors.major_id.message}</p>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 

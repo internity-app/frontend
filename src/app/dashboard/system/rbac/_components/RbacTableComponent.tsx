@@ -1,4 +1,5 @@
-import { RoleAdmin } from "@/types";
+import { RoleAdmin, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -8,6 +9,7 @@ import { Shield, GraduationCap, Briefcase, User, Users, Edit2, Trash2, Info } fr
 interface RbacTableComponentProps {
   roles: RoleAdmin[];
   isLoading: boolean;
+  error?: AxiosError<ApiErrorResponse> | null;
   canUpdate?: boolean;
   canDelete: boolean;
   onEdit: (role: RoleAdmin) => void;
@@ -19,6 +21,7 @@ type BadgeVariant = "danger" | "info" | "success" | "warning" | "neutral";
 export function RbacTableComponent({
   roles,
   isLoading,
+  error = null,
   canUpdate = true,
   canDelete,
   onEdit,
@@ -86,6 +89,12 @@ export function RbacTableComponent({
           <TableRow>
             <TableCell colSpan={6} className="py-20 text-center text-text-muted italic">
               Memuat data peran pengguna...
+            </TableCell>
+          </TableRow>
+        ) : error ? (
+          <TableRow>
+            <TableCell colSpan={6} className="text-center py-8 text-danger text-xs font-medium">
+              {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : roles.length === 0 ? (

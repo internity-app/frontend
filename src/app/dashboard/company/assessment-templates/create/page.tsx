@@ -20,12 +20,15 @@ import { Plus, Trash2, Layers } from "lucide-react";
 import { useCreateCompanyTemplateMutation } from "@/hooks/mutations/useCompanyAssessmentTemplateMutations";
 
 export default function CreateCompanyAssessmentTemplatePage() {
-  const { hasPermission } = useAuthStore();
+  const { hasPermission, user } = useAuthStore();
 
   const router = useRouter();
   const createCompanyTemplateMutation = useCreateCompanyTemplateMutation();
 
   const canCreate = hasPermission("company-assessment-templates:create");
+
+  const isCompany = user?.profile?.type === "company" || !!user?.company_id;
+  const userCompanyId = user?.company_id;
 
   const [selectedCompanyLabel, setSelectedCompanyLabel] = useState("");
 
@@ -39,7 +42,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
     resolver: zodResolver(companyAssessmentTemplateSchema),
     defaultValues: {
       name: "",
-      company_id: "",
+      company_id: isCompany && userCompanyId ? String(userCompanyId) : "",
       items: [
         { component_name: "Kedisiplinan & Kehadiran", weight: 30 },
         { component_name: "Hasil Kerja & Kualitas Tugas", weight: 40 },
@@ -123,24 +126,26 @@ export default function CreateCompanyAssessmentTemplatePage() {
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-navy">
-                  Perusahaan <span className="text-danger">*</span>
-                </label>
-                <AsyncSelect
-                  placeholder="Cari & pilih perusahaan..."
-                  value={selectedCompanyId}
-                  initialLabel={selectedCompanyLabel}
-                  onChange={(val, opt) => {
-                    setValue("company_id", val, { shouldValidate: true });
-                    setSelectedCompanyLabel(opt?.label || "");
-                  }}
-                  fetchOptions={fetchCompanyOptions}
-                />
-                {errors.company_id && (
-                  <p className="text-xs text-danger mt-1 font-medium">{errors.company_id.message}</p>
-                )}
-              </div>
+              {!isCompany && (
+                <div className="space-y-1.5">
+                  <label className="block text-sm font-semibold text-navy">
+                    Perusahaan <span className="text-danger">*</span>
+                  </label>
+                  <AsyncSelect
+                    placeholder="Cari & pilih perusahaan..."
+                    value={selectedCompanyId}
+                    initialLabel={selectedCompanyLabel}
+                    onChange={(val, opt) => {
+                      setValue("company_id", val, { shouldValidate: true });
+                      setSelectedCompanyLabel(opt?.label || "");
+                    }}
+                    fetchOptions={fetchCompanyOptions}
+                  />
+                  {errors.company_id && (
+                    <p className="text-xs text-danger mt-1 font-medium">{errors.company_id.message}</p>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 

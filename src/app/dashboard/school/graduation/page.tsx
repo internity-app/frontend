@@ -14,13 +14,13 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import PageHeader from "@/components/ui/PageHeader";
 
 import { GraduationTableComponent } from "./_components/GraduationTableComponent";
-import { InternshipPlacement } from "@/types";
+import { InternshipPlacement, QueryParams, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState, useDebounce } from "@/hooks";
 import { useGraduationPlacementsQuery } from "@/hooks/queries/useGraduationQueries";
 import { useFinalizeGraduationMutation } from "@/hooks/mutations/useGraduationMutations";
 import { useRouter } from "next/navigation";
-import { QueryParams } from "@/types";
 
 export default function KelulusanPage() {
   const { hasPermission } = useAuthStore();
@@ -58,7 +58,7 @@ export default function KelulusanPage() {
   }, [page, perPage, statusFilter, debouncedSearch]);
 
   // TanStack Query & Mutation
-  const { data: placementsQueryResult, isLoading: isLoadingPlacements } = useGraduationPlacementsQuery(queryParams);
+  const { data: placementsQueryResult, isLoading: isLoadingPlacements, error } = useGraduationPlacementsQuery(queryParams);
   const finalizeGraduationMutation = useFinalizeGraduationMutation();
 
   const placements: InternshipPlacement[] = useMemo(() => placementsQueryResult?.data || [], [placementsQueryResult?.data]);
@@ -172,6 +172,7 @@ export default function KelulusanPage() {
             onSelectPlacement={handleSelectPlacement}
             onTriggerFinalize={handleTriggerFinalize}
             canUpdate={canUpdate}
+            error={error as AxiosError<ApiErrorResponse> | null}
           />
 
           <TablePagination

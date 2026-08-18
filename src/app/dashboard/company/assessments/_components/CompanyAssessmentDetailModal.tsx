@@ -1,68 +1,34 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import { Loader2, User } from "lucide-react";
-import { CompanyAssessment } from "@/types";
-import { assessmentService } from "@/services";
+import { useCompanyAssessmentDetailQuery } from "@/hooks/queries/useCompanyAssessmentQueries";
 
 interface CompanyAssessmentDetailModalProps {
-  assessment: CompanyAssessment | null;
+  assessmentId: number | null;
   onClose: () => void;
 }
 
 export function CompanyAssessmentDetailModal({
-  assessment,
+  assessmentId,
   onClose,
 }: CompanyAssessmentDetailModalProps) {
-  const [detailData, setDetailData] = useState<CompanyAssessment | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const { data: assessment, isLoading } = useCompanyAssessmentDetailQuery(assessmentId);
 
-  const [prevAssessmentId, setPrevAssessmentId] = useState<number | undefined | null>(undefined);
+  if (!assessmentId) return null;
 
-  if (assessment?.id !== prevAssessmentId) {
-    setPrevAssessmentId(assessment?.id);
-    if (!assessment) {
-      setDetailData(null);
-    }
-  }
-
-  useEffect(() => {
-    if (!assessment) {
-      return;
-    }
-
-    const fetchDetail = async () => {
-      try {
-        setIsLoading(true);
-        const res = await assessmentService.getCompanyAssessmentById(assessment.id);
-        const fetched = res.data;
-        setDetailData(fetched);
-      } catch (err) {
-        console.error(err);
-        setDetailData(assessment);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchDetail();
-  }, [assessment]);
-
-  if (!assessment) return null;
-
-  const studentData = assessment.internship_placement?.student;
+  const studentData = assessment?.internship_placement?.student;
   const studentName = studentData?.full_name ?? "Siswa PKL";
   const studentNis = studentData?.student_number ?? "-";
-  const templateName = assessment.company_assessment_template?.name ?? "-";
+  const templateName = assessment?.company_assessment_template?.name ?? "-";
 
-  const scoresList = detailData?.scores ?? assessment.scores ?? [];
+  const scoresList = assessment?.scores ?? [];
 
   return (
     <Modal
-      isOpen={Boolean(assessment)}
+      isOpen={Boolean(assessmentId)}
       onClose={onClose}
       title="Rincian Evaluasi Nilai Industri"
       size="lg"
@@ -79,7 +45,7 @@ export function CompanyAssessmentDetailModal({
           </div>
           <div className="ml-auto">
             <Badge variant="success">
-              Total Skor: {Number(assessment.total_score || 0).toFixed(1)} / 100
+              Total Skor: {Number(assessment?.total_score || 0).toFixed(1)} / 100
             </Badge>
           </div>
         </div>

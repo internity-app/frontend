@@ -8,7 +8,8 @@ import Input from "@/components/ui/Input";
 import Badge from "@/components/ui/Badge";
 import { ValidateJournalTableComponent } from "./_components/ValidateJournalTableComponent";
 const JournalVerifyModal = dynamic(() => import("./_components/JournalVerifyModal").then(mod => mod.JournalVerifyModal), { ssr: false });
-import { DailyReport, QueryParams } from "@/types";
+import { DailyReport, QueryParams, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState } from "@/hooks";
 import SearchInput from "@/components/ui/SearchInput";
@@ -58,7 +59,7 @@ export default function ValidateJournalPage() {
   }, [page, perPage, startDate, endDate, debouncedSearch]);
 
   // TanStack Query & Mutations
-  const { data: queryResult, isLoading: isReportLoading } = useValidateJournalQuery(queryParams, canRead);
+  const { data: queryResult, isLoading: isReportLoading, error } = useValidateJournalQuery(queryParams, canRead);
   const validateDailyReportMutation = useValidateDailyReportMutation();
 
   const journals: DailyReport[] = queryResult?.data || [];
@@ -165,6 +166,7 @@ export default function ValidateJournalPage() {
             selectedDate={`${startDate} s/d ${endDate}`}
             onVerify={handleOpenVerify}
             onDetail={handleOpenDetail}
+            error={error as AxiosError<ApiErrorResponse> | null}
           />
 
           <TablePagination

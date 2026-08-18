@@ -22,7 +22,8 @@ import { CompaniesTableComponent } from "./_components/CompaniesTableComponent";
 const CreateCompanyAdminModal = dynamic(() => import("./_components/CreateCompanyAdminModal").then(mod => mod.CreateCompanyAdminModal), { ssr: false });
 const CompanyDetailModal = dynamic(() => import("./_components/CompanyDetailModal").then(mod => mod.CompanyDetailModal), { ssr: false });
 import PermissionGate from "@/components/auth/PermissionGate";
-import { Company, QueryParams } from "@/types";
+import { AxiosError } from "axios";
+import { Company, QueryParams, ApiErrorResponse } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState, useAlertModal } from "@/hooks";
 import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
@@ -82,7 +83,7 @@ export default function CompaniesPage() {
     return p;
   }, [currentPage, perPage, debouncedSearch, filterStatus]);
 
-  const { data: companiesQueryResult, isLoading: isCompaniesLoading } = useCompaniesQuery(queryParams);
+  const { data: companiesQueryResult, isLoading: isCompaniesLoading, error } = useCompaniesQuery(queryParams);
   const deleteCompanyMutation = useDeleteCompanyMutation();
   const updateCompanyMutation = useUpdateCompanyMutation();
 
@@ -293,6 +294,7 @@ export default function CompaniesPage() {
           <CompaniesTableComponent
             companies={companiesList}
             isLoading={isCompaniesLoading}
+            error={error as AxiosError<ApiErrorResponse> | null}
             canUpdate={canUpdate}
             canDelete={canDelete}
             isSchoolManagement={isSchoolManagement}

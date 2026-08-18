@@ -13,7 +13,8 @@ import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { CheckCircle2, Award, Plus, Layers } from "lucide-react";
-import { CompanyAssessmentTemplate, CompanyAssessment, QueryParams } from "@/types";
+import { CompanyAssessmentTemplate, CompanyAssessment, QueryParams, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
 import { useCompanyAssessmentsQuery } from "@/hooks/queries/useCompanyAssessmentQueries";
@@ -23,7 +24,7 @@ import { CompanyAssessmentsTableComponent } from "./_components/CompanyAssessmen
 const CompanyAssessmentDetailModal = dynamic(() => import("./_components/CompanyAssessmentDetailModal").then(mod => mod.CompanyAssessmentDetailModal), { ssr: false });
 
 export default function CompanyAssessmentsPage() {
-  const { hasPermission } = useAuthStore();
+  const { hasPermission, hasRoleType } = useAuthStore();
 
 
 
@@ -40,7 +41,7 @@ export default function CompanyAssessmentsPage() {
   }, [debouncedSearch, setPage]);
 
   // Selected assessment for score detail modal
-  const [selectedAssessment, setSelectedAssessment] = useState<CompanyAssessment | null>(null);
+  const [selectedAssessmentId, setSelectedAssessmentId] = useState<number | null>(null);
 
   const queryParams = useMemo(() => {
     const p: QueryParams = { page, per_page: perPage };
@@ -48,7 +49,7 @@ export default function CompanyAssessmentsPage() {
     return p;
   }, [page, perPage, debouncedSearch]);
 
-  const { data: queryResult, isLoading: isLoadingAssessments } = useCompanyAssessmentsQuery(queryParams, canRead);
+  const { data: queryResult, isLoading: isLoadingAssessments, error } = useCompanyAssessmentsQuery(queryParams, canRead);
   const { data: templatesQueryResult, isLoading: isLoadingTemplates } = useCompanyTemplatesQuery({ page: 1, per_page: 50 }, canRead);
 
   const assessmentsList: CompanyAssessment[] = queryResult?.data || [];
@@ -105,7 +106,7 @@ export default function CompanyAssessmentsPage() {
         </div>
 
         {/* Banner Jika Belum Ada Template Rubrik */}
-        {!isLoadingTemplates && templatesList.length === 0 && (
+        {!isLoadingTemplates && templatesList.length === 0 && !hasRoleType("school") && (
           <div className="p-4 rounded-lg bg-amber/10 border border-amber/20 flex items-start gap-3 text-amber">
             <Award size={20} className="text-amber shrink-0 mt-0.5" />
             <div className="text-xs space-y-1">
@@ -135,7 +136,8 @@ export default function CompanyAssessmentsPage() {
           <CompanyAssessmentsTableComponent
             assessments={assessmentsList}
             isLoading={isLoadingAssessments}
-            onDetail={(item) => setSelectedAssessment(item)}
+            error={error as AxiosError<ApiErrorResponse> | null}
+            onDetail={(item) => setSelectedAssessmentId(item.id)}
           />
 
           <TablePagination
@@ -151,10 +153,10 @@ export default function CompanyAssessmentsPage() {
         </div>
 
         {/* Rincian Skor Detail Modal */}
-        {selectedAssessment && (
+        {selectedAssessmentId && (
           <CompanyAssessmentDetailModal
-            assessment={selectedAssessment}
-            onClose={() => setSelectedAssessment(null)}
+            assessmentId={selectedAssessmentId}
+            onClose={() => setSelectedAssessmentId(null)}
           />
         )}
       </div>

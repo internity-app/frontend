@@ -1,5 +1,5 @@
-
-import { DailyReport } from "@/types";
+import { DailyReport, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -15,6 +15,7 @@ interface ValidateJournalTableComponentProps {
   selectedDate: string;
   onVerify: (journal: DailyReport) => void;
   onDetail: (journal: DailyReport) => void;
+  error?: AxiosError<ApiErrorResponse> | null;
 }
 
 export function ValidateJournalTableComponent({
@@ -26,6 +27,7 @@ export function ValidateJournalTableComponent({
   selectedDate,
   onVerify,
   onDetail,
+  error,
 }: ValidateJournalTableComponentProps) {
   const getStatusBadge = (status?: string) => {
     if (!status || status === "Pending") {
@@ -53,7 +55,13 @@ export function ValidateJournalTableComponent({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {journals.length === 0 && !isLoading ? (
+        {error ? (
+          <TableRow>
+            <TableCell colSpan={6} className="text-center py-8 text-danger text-xs font-medium">
+              {error.response?.data?.message || error.message || "Gagal memuat data."}
+            </TableCell>
+          </TableRow>
+        ) : journals.length === 0 && !isLoading ? (
           <TableRow>
             <TableCell colSpan={6} className="py-20 text-center text-text-muted italic text-sm md:text-base">
               <div className="flex flex-col items-center justify-center space-y-2">

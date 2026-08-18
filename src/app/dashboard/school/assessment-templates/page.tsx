@@ -13,7 +13,8 @@ import AlertModal from "@/components/ui/AlertModal";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { SchoolTemplatesTableComponent } from "./_components/SchoolTemplatesTableComponent";
-import { Major, SchoolAssessmentTemplate, QueryParams } from "@/types";
+import { AxiosError } from "axios";
+import { Major, SchoolAssessmentTemplate, QueryParams, ApiErrorResponse } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce, useAlertModal } from "@/hooks";
 import { useSchoolTemplatesQuery } from "@/hooks/queries/useSchoolAssessmentTemplateQueries";
@@ -23,8 +24,12 @@ import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
 import { Plus, Layers, BookOpen } from "lucide-react";
 
 export default function SchoolAssessmentTemplatesPage() {
-  const { hasPermission } = useAuthStore();
+  const { hasPermission, user } = useAuthStore();
   const router = useRouter();
+
+  const isKaprog = user?.roles?.some(role => 
+    typeof role === 'string' && (role.toLowerCase().includes("kaprog") || role.toLowerCase().includes("keprodi"))
+  ) ?? false;
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [templateToDelete, setTemplateToDelete] = useState<SchoolAssessmentTemplate | null>(null);
@@ -58,7 +63,7 @@ export default function SchoolAssessmentTemplatesPage() {
     return p;
   }, [page, perPage, debouncedSearch, selectedMajorFilter]);
 
-  const { data: templatesQueryResult, isLoading } = useSchoolTemplatesQuery(queryParams, canRead);
+  const { data: templatesQueryResult, isLoading, error } = useSchoolTemplatesQuery(queryParams, canRead);
   const deleteSchoolTemplateMutation = useDeleteSchoolTemplateMutation();
 
   const templatesList: SchoolAssessmentTemplate[] = templatesQueryResult?.data || [];
@@ -146,17 +151,19 @@ export default function SchoolAssessmentTemplatesPage() {
               onChange={setSearch}
             />
 
-            <Select
-              value={selectedMajorFilter}
-              onChange={(e) => setSelectedMajorFilter(e.target.value)}
-              options={[
-                { value: "", label: "Semua Jurusan (Umum)" },
-                ...majorsList.map((m: Major) => ({
-                  value: String(m.id),
-                  label: m.code ? `${m.name} (${m.code})` : m.name,
-                })),
-              ]}
-            />
+            {!isKaprog && (
+              <Select
+                value={selectedMajorFilter}
+                onChange={(e) => setSelectedMajorFilter(e.target.value)}
+                options={[
+                  { value: "", label: "Semua Jurusan (Umum)" },
+                  ...majorsList.map((m: Major) => ({
+                    value: String(m.id),
+                    label: m.code ? `${m.name} (${m.code})` : m.name,
+                  })),
+                ]}
+              />
+            )}
           </div>
         </div>
 
@@ -165,6 +172,7 @@ export default function SchoolAssessmentTemplatesPage() {
           <SchoolTemplatesTableComponent
             templates={templatesList}
             isLoading={isLoading}
+            error={error as AxiosError<ApiErrorResponse> | null}
             canUpdate={canUpdate}
             canDelete={canDelete}
             onEdit={(item) => router.push(`/dashboard/school/assessment-templates/${item.id}/edit`)}

@@ -1,6 +1,7 @@
 "use client";
 
-import { SchoolAssessmentTemplate } from "@/types";
+import { SchoolAssessmentTemplate, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Button from "@/components/ui/Button";
 import { Edit2, Trash2, Layers, Percent } from "lucide-react";
@@ -10,6 +11,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 interface SchoolTemplatesTableComponentProps {
   templates: SchoolAssessmentTemplate[];
   isLoading: boolean;
+  error?: AxiosError<ApiErrorResponse> | null;
   canUpdate: boolean;
   canDelete: boolean;
   onEdit: (tpl: SchoolAssessmentTemplate) => void;
@@ -19,6 +21,7 @@ interface SchoolTemplatesTableComponentProps {
 export function SchoolTemplatesTableComponent({
   templates,
   isLoading,
+  error,
   canUpdate,
   canDelete,
   onEdit,
@@ -40,6 +43,12 @@ export function SchoolTemplatesTableComponent({
           <TableRow>
             <TableCell colSpan={5} className="text-center py-8 text-text-muted text-xs">
               Memuat data template...
+            </TableCell>
+          </TableRow>
+        ) : error ? (
+          <TableRow>
+            <TableCell colSpan={5} className="text-center py-8 text-danger text-xs font-medium">
+              {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : templates.length === 0 ? (

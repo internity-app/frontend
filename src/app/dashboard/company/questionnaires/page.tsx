@@ -15,8 +15,9 @@ import { TablePagination } from "@/components/ui/Table";
 import { Plus, FileText, CheckCircle2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { QuestionnairesTableComponent } from "./_components/QuestionnairesTableComponent";
-import { CompanyQuestionnaire, Company, QueryParams } from "@/types";
+import { CompanyQuestionnaire, Company, QueryParams, ApiErrorResponse } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { AxiosError } from "axios";
 import { usePagination, useDebounce, useAlertModal } from "@/hooks";
 import { useCompanyQuestionnairesQuery } from "@/hooks/queries/useCompanyQuestionnaireQueries";
 import { useDeleteCompanyQuestionnaireMutation } from "@/hooks/mutations/useCompanyQuestionnaireMutations";
@@ -50,7 +51,7 @@ export default function CompanyQuestionnairesPage() {
     return p;
   }, [page, perPage, debouncedSearch, selectedCompanyId]);
 
-  const { data: questionnairesQueryResult, isLoading } = useCompanyQuestionnairesQuery(queryParams, canRead);
+  const { data: questionnairesQueryResult, isLoading, error: questionnairesQueryError } = useCompanyQuestionnairesQuery(queryParams, canRead);
   const deleteQuestionnaireMutation = useDeleteCompanyQuestionnaireMutation();
 
   const questionnairesList: CompanyQuestionnaire[] = questionnairesQueryResult?.data || [];
@@ -167,6 +168,7 @@ export default function CompanyQuestionnairesPage() {
           <QuestionnairesTableComponent
             questionnaires={questionnairesList}
             isLoading={isLoading}
+            error={questionnairesQueryError as AxiosError<ApiErrorResponse> | null}
             canUpdate={canUpdate}
             canDelete={canDelete}
             onEdit={(item) => router.push(`/dashboard/company/questionnaires/${item.id}/edit`)}

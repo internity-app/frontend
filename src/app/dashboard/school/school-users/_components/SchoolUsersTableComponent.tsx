@@ -1,7 +1,8 @@
 "use client";
 
 import { Edit2, Trash2, ShieldCheck, Mail, Phone, Eye } from "lucide-react";
-import { User } from "@/types";
+import { User, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -10,6 +11,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@
 interface SchoolUsersTableComponentProps {
   users: User[];
   isLoading: boolean;
+  error?: AxiosError<ApiErrorResponse> | null;
   canUpdate: boolean;
   canDelete: boolean;
   currentPage: number;
@@ -22,6 +24,7 @@ interface SchoolUsersTableComponentProps {
 export function SchoolUsersTableComponent({
   users,
   isLoading,
+  error = null,
   canUpdate,
   canDelete,
   currentPage,
@@ -30,25 +33,6 @@ export function SchoolUsersTableComponent({
   onDelete,
   onDetail,
 }: SchoolUsersTableComponentProps) {
-  if (isLoading) {
-    return (
-      <div className="p-8 text-center text-text-muted">
-        <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-teal mb-2"></div>
-        <p className="text-xs font-medium">Memuat data staf sekolah...</p>
-      </div>
-    );
-  }
-
-  if (users.length === 0) {
-    return (
-      <div className="p-12 text-center text-text-muted space-y-2">
-        <ShieldCheck size={36} className="mx-auto text-text-muted/60" />
-        <p className="text-sm font-semibold text-navy">Tidak Ada Data Staf Sekolah</p>
-        <p className="text-xs">Belum ada pengguna sekolah yang terdaftar atau sesuai dengan filter pencarian.</p>
-      </div>
-    );
-  }
-
   return (
     <Table>
       <TableHeader>
@@ -62,7 +46,29 @@ export function SchoolUsersTableComponent({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {users.map((user: User, index: number) => {
+        {isLoading ? (
+          <TableRow>
+            <TableCell colSpan={6} className="text-center py-8 text-text-muted">
+              <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-teal mb-2"></div>
+              <p className="text-xs font-medium">Memuat data staf sekolah...</p>
+            </TableCell>
+          </TableRow>
+        ) : error ? (
+          <TableRow>
+            <TableCell colSpan={6} className="text-center py-8 text-danger text-xs font-medium">
+              {error.response?.data?.message || error.message || "Gagal memuat data."}
+            </TableCell>
+          </TableRow>
+        ) : users.length === 0 ? (
+          <TableRow>
+            <TableCell colSpan={6} className="text-center py-12 text-text-muted">
+              <ShieldCheck size={36} className="mx-auto text-text-muted/60 mb-2" />
+              <p className="text-sm font-semibold text-navy">Tidak Ada Data Staf Sekolah</p>
+              <p className="text-xs">Belum ada pengguna sekolah yang terdaftar atau sesuai dengan filter pencarian.</p>
+            </TableCell>
+          </TableRow>
+        ) : (
+          users.map((user: User, index: number) => {
           const rowNumber = (currentPage - 1) * perPage + index + 1;
           const roles = user.roles || [];
           const nip = (user.profile?.nip as string) || "";
@@ -168,7 +174,8 @@ export function SchoolUsersTableComponent({
               </TableCell>
             </TableRow>
           );
-        })}
+        })
+      )}
       </TableBody>
     </Table>
   );

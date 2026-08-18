@@ -1,5 +1,5 @@
-
-import { WeeklyApproval, InternshipPlacement } from "@/types";
+import { WeeklyApproval, InternshipPlacement, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -16,6 +16,7 @@ interface ValidateWeeklyTableComponentProps {
   getWeekDateRange: (placement: InternshipPlacement | undefined, weekNumber: number) => { text: string };
   onVerify: (approval: WeeklyApproval) => void;
   onDetail: (approval: WeeklyApproval) => void;
+  error?: AxiosError<ApiErrorResponse> | null;
 }
 
 export function ValidateWeeklyTableComponent({
@@ -27,6 +28,7 @@ export function ValidateWeeklyTableComponent({
   getWeekDateRange,
   onVerify,
   onDetail,
+  error,
 }: ValidateWeeklyTableComponentProps) {
   const { hasRoleType } = useAuthStore();
   const isSchool = hasRoleType("school");
@@ -62,7 +64,13 @@ export function ValidateWeeklyTableComponent({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {approvals.length === 0 && !isLoading ? (
+        {error ? (
+          <TableRow>
+            <TableCell colSpan={8} className="text-center py-8 text-danger text-xs font-medium">
+              {error.response?.data?.message || error.message || "Gagal memuat data."}
+            </TableCell>
+          </TableRow>
+        ) : approvals.length === 0 && !isLoading ? (
           <TableRow>
             <TableCell colSpan={8} className="py-20 text-center text-text-muted italic text-sm md:text-base font-semibold">
               <div className="flex flex-col items-center justify-center space-y-2">

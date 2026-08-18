@@ -1,6 +1,7 @@
 "use client";
 
-import { CompanyCertificate } from "@/types";
+import { AxiosError } from "axios";
+import { CompanyCertificate, ApiErrorResponse } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -10,6 +11,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 interface CompanyCertificatesTableComponentProps {
   certificates: CompanyCertificate[];
   isLoading: boolean;
+  error?: AxiosError<ApiErrorResponse> | null;
   canDelete?: boolean;
   onDelete?: (id: number) => void;
   onDetail?: (cert: CompanyCertificate) => void;
@@ -18,6 +20,7 @@ interface CompanyCertificatesTableComponentProps {
 export function CompanyCertificatesTableComponent({
   certificates,
   isLoading,
+  error,
   canDelete = false,
   onDelete,
   onDetail,
@@ -38,6 +41,12 @@ export function CompanyCertificatesTableComponent({
           <TableRow>
             <TableCell colSpan={5} className="text-center py-8 text-text-muted text-xs">
               Memuat daftar sertifikat perusahaan...
+            </TableCell>
+          </TableRow>
+        ) : error ? (
+          <TableRow>
+            <TableCell colSpan={5} className="text-center py-8 text-danger text-xs font-medium">
+              {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : certificates.length === 0 ? (

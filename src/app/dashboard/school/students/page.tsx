@@ -17,7 +17,8 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuthStore } from "@/stores/useAuthStore";
 
 import { usePagination, useDebounce, useAlertModal, useModalState } from "@/hooks";
-import { Student, QueryParams, Major, ClassModel } from "@/types";
+import { Student, QueryParams, Major, ClassModel, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 
 import StudentTableComponent from "./_components/StudentTableComponent";
 const ImportStudentModal = dynamic(() => import("./_components/ImportStudentModal"), { ssr: false });
@@ -50,8 +51,7 @@ export default function StudentManagementPage() {
 
   const canRead = hasPermission("students:read");
   const canCreate = hasPermission("students:create");
-  const canImport = hasPermission("students:import");
-
+  
   const queryParams = useMemo(() => {
     const p: QueryParams = {
       page: currentPage,
@@ -64,7 +64,7 @@ export default function StudentManagementPage() {
     return p;
   }, [currentPage, perPage, debouncedSearch, selectedMajorId, selectedClassId, selectedStatus]);
 
-  const { data: studentsQueryResult, isLoading } = useMonitoringStudentsQuery(queryParams);
+  const { data: studentsQueryResult, isLoading, error } = useMonitoringStudentsQuery(queryParams);
   const { data: majorsQueryResult } = useMajorsQuery({ per_page: 50 });
   const { data: classesQueryResult } = useClassesQuery({ per_page: 50 });
   const deleteStudentMutation = useDeleteMonitoringStudentMutation();
@@ -156,7 +156,7 @@ export default function StudentManagementPage() {
           icon={Users}
           action={
             <div className="flex items-center gap-2.5">
-              <PermissionGate canAccess={canImport}>
+              <PermissionGate canAccess={canCreate}>
                 <Button variant="secondary" size="md" onClick={importModal.openCreate} className="gap-2 shadow-2xs">
                   <Upload size={16} />
                   Impor Excel
@@ -203,6 +203,7 @@ export default function StudentManagementPage() {
           <StudentTableComponent
             students={students}
             isLoading={isLoading}
+            error={error as AxiosError<ApiErrorResponse> | null}
             onDeleteClick={handleDeleteRequest}
             hasPermission={hasPermission}
           />

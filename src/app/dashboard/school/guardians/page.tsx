@@ -14,7 +14,8 @@ import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuthStore } from "@/stores/useAuthStore";
 import { usePagination, useDebounce, useAlertModal, useModalState } from "@/hooks";
-import { Guardian, QueryParams } from "@/types";
+import { Guardian, QueryParams, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 
 import GuardianTableComponent from "./_components/GuardianTableComponent";
 const GuardianStudentsModal = dynamic(() => import("./_components/GuardianStudentsModal"), { ssr: false });
@@ -66,7 +67,7 @@ export default function GuardianManagementPage() {
     return p;
   }, [currentPage, perPage, debouncedSearch]);
 
-  const { data: guardiansQueryResult, isLoading } = useGuardiansQuery(queryParams);
+  const { data: guardiansQueryResult, isLoading, error } = useGuardiansQuery(queryParams);
   const deleteGuardianMutation = useDeleteGuardianMutation();
 
   const guardians = guardiansQueryResult?.data || [];
@@ -147,6 +148,7 @@ export default function GuardianManagementPage() {
             onViewStudents={openStudentsModal}
             onDeleteClick={handleDeleteRequest}
             hasPermission={hasPermission}
+            error={error as AxiosError<ApiErrorResponse> | null}
           />
           <TablePagination
             current_page={currentPage}

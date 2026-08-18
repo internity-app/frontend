@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { InternshipPlacement } from "@/types";
+import { AxiosError } from "axios";
+import { InternshipPlacement, ApiErrorResponse } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -15,6 +16,7 @@ interface GraduationTableComponentProps {
   onSelectPlacement: (placement: InternshipPlacement) => void;
   onTriggerFinalize: (placement: InternshipPlacement) => void;
   canUpdate?: boolean;
+  error?: AxiosError<ApiErrorResponse> | null;
 }
 
 export function GraduationTableComponent({
@@ -24,6 +26,7 @@ export function GraduationTableComponent({
   onSelectPlacement,
   onTriggerFinalize,
   canUpdate = false,
+  error,
 }: GraduationTableComponentProps) {
   return (
     <Table>
@@ -40,6 +43,12 @@ export function GraduationTableComponent({
           <TableRow>
             <TableCell colSpan={4} className="text-center py-8 text-text-muted text-xs">
               Memuat data penempatan siswa...
+            </TableCell>
+          </TableRow>
+        ) : error ? (
+          <TableRow>
+            <TableCell colSpan={4} className="text-center py-8 text-danger text-xs font-medium">
+              {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : placements.length === 0 ? (

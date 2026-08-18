@@ -1,6 +1,7 @@
 "use client";
 
-import { CompanyBranch } from "@/types";
+import { CompanyBranch, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Button from "@/components/ui/Button";
 import { Edit2, Eye, Trash2, MapPin } from "lucide-react";
@@ -10,6 +11,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 interface BranchesTableComponentProps {
   branches: CompanyBranch[];
   isLoading: boolean;
+  error?: AxiosError<ApiErrorResponse> | null;
   canUpdate: boolean;
   canDelete: boolean;
   onEdit: (branchId: number) => void;
@@ -22,6 +24,7 @@ interface BranchesTableComponentProps {
 export function BranchesTableComponent({
   branches,
   isLoading,
+  error,
   canUpdate,
   canDelete,
   onEdit,
@@ -47,6 +50,12 @@ export function BranchesTableComponent({
           <TableRow>
             <TableCell colSpan={6} className="text-center py-10 text-text-muted italic">
               Memuat data kantor cabang...
+            </TableCell>
+          </TableRow>
+        ) : error ? (
+          <TableRow>
+            <TableCell colSpan={6} className="text-center py-8 text-danger text-xs font-medium">
+              {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : branches.length === 0 ? (

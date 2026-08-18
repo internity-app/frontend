@@ -13,7 +13,8 @@ import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import { ArrowLeft, Building2, PlusCircle, MapPin, ShieldAlert } from "lucide-react";
 import { BranchesTableComponent } from "./_components/BranchesTableComponent";
-import { CompanyBranch, QueryParams } from "@/types";
+import { CompanyBranch, QueryParams, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState, useAlertModal } from "@/hooks";
 
@@ -66,7 +67,7 @@ export default function CompanyBranchesPage() {
     return p;
   }, [currentPage, perPage, debouncedSearch, companyId]);
 
-  const { data: branchesQueryResult, isLoading: isBranchesLoading } = useCompanyBranchesQuery(
+  const { data: branchesQueryResult, isLoading: isBranchesLoading, error } = useCompanyBranchesQuery(
     queryParams,
     !authLoading && (!isSchoolManagement || Boolean(companyId))
   );
@@ -234,6 +235,7 @@ export default function CompanyBranchesPage() {
           <BranchesTableComponent
             branches={branchesList}
             isLoading={isBranchesLoading}
+            error={error as AxiosError<ApiErrorResponse> | null}
             canUpdate={canUpdate}
             canDelete={canDelete}
             onEdit={handleEditBranch}

@@ -5,11 +5,13 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { User, Eye, Edit2 } from "lucide-react";
-import { SchoolAssessment } from "@/types";
+import { AxiosError } from "axios";
+import { SchoolAssessment, ApiErrorResponse } from "@/types";
 
 interface DefenseAssessmentsTableComponentProps {
   assessments: SchoolAssessment[];
   isLoading: boolean;
+  error?: AxiosError<ApiErrorResponse> | null;
   canUpdate?: boolean;
   onDetail: (assessment: SchoolAssessment) => void;
   onEdit?: (assessment: SchoolAssessment) => void;
@@ -18,6 +20,7 @@ interface DefenseAssessmentsTableComponentProps {
 export function DefenseAssessmentsTableComponent({
   assessments,
   isLoading,
+  error,
   canUpdate,
   onDetail,
   onEdit,
@@ -38,6 +41,12 @@ export function DefenseAssessmentsTableComponent({
           <TableRow>
             <TableCell colSpan={5} className="text-center py-8 text-text-muted text-xs">
               Memuat data penilaian sekolah...
+            </TableCell>
+          </TableRow>
+        ) : error ? (
+          <TableRow>
+            <TableCell colSpan={5} className="text-center py-8 text-danger text-xs font-medium">
+              {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : assessments.length === 0 ? (

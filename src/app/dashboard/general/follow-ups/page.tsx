@@ -18,7 +18,8 @@ import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { Plus, MessageSquareWarning, CheckCircle2, AlertCircle } from "lucide-react";
-import { FollowUp, QueryParams } from "@/types";
+import { AxiosError } from "axios";
+import { FollowUp, QueryParams, ApiErrorResponse } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce, useModalState } from "@/hooks";
 import { useFollowUpsQuery } from "@/hooks/queries/useFollowUpQueries";
@@ -69,7 +70,7 @@ export default function FollowUpsPage() {
     return p;
   }, [page, perPage, debouncedSearch, categoryFilter, statusFilter]);
 
-  const { data: followUpsQueryResult, isLoading } = useFollowUpsQuery(queryParams, canRead);
+  const { data: followUpsQueryResult, isLoading, error } = useFollowUpsQuery(queryParams, canRead);
   const deleteFollowUpMutation = useDeleteFollowUpMutation();
 
   const { data: placementDetail, isLoading: isLoadingPlacement } = usePlacementDetailQuery(
@@ -190,6 +191,7 @@ export default function FollowUpsPage() {
           <FollowUpsTableComponent
             followUps={followUps}
             isLoading={isLoading}
+            error={error as AxiosError<ApiErrorResponse> | null}
             canUpdate={canUpdate}
             canDelete={canDelete}
             onDetail={(f) => setSelectedFollowUp(f)}

@@ -13,7 +13,8 @@ import { Loader2, ClipboardList, Download } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { academicService, assessmentService } from "@/services";
 import { GradeSummaryTableComponent } from "./_components/GradeSummaryTableComponent";
-import { Major, ClassModel, QueryParams } from "@/types";
+import { Major, ClassModel, QueryParams, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
 import { handleSyncExport } from "@/lib/export";
@@ -73,7 +74,7 @@ export default function RekapNilaiPage() {
   }, [page, perPage, selectedMajorId, selectedClassId, statusFilter, debouncedSearch]);
 
   // TanStack Query
-  const { data: queryResult, isLoading: isCompiling } = useGradeSummaryQuery(queryParams);
+  const { data: queryResult, isLoading: isCompiling, error } = useGradeSummaryQuery(queryParams);
 
   const placements = queryResult?.data || [];
 
@@ -210,6 +211,7 @@ export default function RekapNilaiPage() {
             isLoading={isCompiling}
             page={page}
             perPage={perPage}
+            error={error as AxiosError<ApiErrorResponse> | null}
           />
 
           <TablePagination

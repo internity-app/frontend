@@ -14,7 +14,8 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { AnnouncementsTableComponent } from "./_components/AnnouncementsTableComponent";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useAlertModal } from "@/hooks";
-import { QueryParams } from "@/types";
+import { QueryParams, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { useAnnouncementsQuery } from "@/hooks/queries/useAnnouncementQueries";
 import { useDeleteAnnouncementMutation } from "@/hooks/mutations/useAnnouncementMutations";
 
@@ -48,7 +49,7 @@ export default function AnnouncementsPage() {
     return p;
   }, [page, perPage, filterType, debouncedSearch]);
 
-  const { data: announcementsQueryResult, isLoading: isQueryLoading } = useAnnouncementsQuery(announcementParams, canRead);
+  const { data: announcementsQueryResult, isLoading: isQueryLoading, error } = useAnnouncementsQuery(announcementParams, canRead);
   const deleteAnnouncementMutation = useDeleteAnnouncementMutation();
 
   const announcements = announcementsQueryResult?.data || [];
@@ -176,6 +177,7 @@ export default function AnnouncementsPage() {
             onEdit={(item) => router.push(`/dashboard/general/announcements/${item.id}/edit`)}
             onDelete={(id) => handleDeleteRequest(id)}
             onDetail={(item) => router.push(`/dashboard/general/announcements/view?id=${item.id}`)}
+            error={error as AxiosError<ApiErrorResponse> | null}
           />
 
           <TablePagination

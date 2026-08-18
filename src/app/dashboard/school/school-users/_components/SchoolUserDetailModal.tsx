@@ -4,14 +4,29 @@ import Modal from "@/components/ui/Modal";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { User } from "@/types";
-import { Mail, Phone, Shield } from "lucide-react";
+import { Loader2, Mail, Phone, Shield } from "lucide-react";
+import { useSchoolUserDetailQuery } from "@/hooks/queries/useSchoolUserQueries";
 
 interface SchoolUserDetailModalProps {
-  user: User | null;
+  userId: number | null;
   onClose: () => void;
 }
 
-export default function SchoolUserDetailModal({ user, onClose }: SchoolUserDetailModalProps) {
+export default function SchoolUserDetailModal({ userId, onClose }: SchoolUserDetailModalProps) {
+  const { data: user, isLoading } = useSchoolUserDetailQuery(userId, !!userId);
+
+  if (!userId) return null;
+
+  if (isLoading) {
+    return (
+      <Modal isOpen={!!userId} onClose={onClose} title="Detail Staf Sekolah" size="lg">
+        <div className="flex items-center justify-center p-8">
+          <Loader2 className="animate-spin text-teal h-8 w-8" />
+        </div>
+      </Modal>
+    );
+  }
+
   if (!user) return null;
 
   const roles = user.roles || [];
@@ -19,7 +34,7 @@ export default function SchoolUserDetailModal({ user, onClose }: SchoolUserDetai
 
   return (
     <Modal
-      isOpen={!!user}
+      isOpen={!!userId}
       onClose={onClose}
       title="Detail Staf Sekolah"
       size="lg"

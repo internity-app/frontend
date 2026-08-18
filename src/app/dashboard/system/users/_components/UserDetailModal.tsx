@@ -4,9 +4,11 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { User } from "@/types";
 import { getRoleCategory } from "@/lib/utils";
+import { Loader2 } from "lucide-react";
+import { useUserDetailQuery } from "@/hooks/queries/useUserQueries";
 
 interface UserDetailModalProps {
-  user: User | null;
+  userId: number | null;
   onClose: () => void;
 }
 
@@ -31,7 +33,21 @@ function getRoleBadgeVariant(roleName: string): BadgeVariant {
   }
 }
 
-export default function UserDetailModal({ user, onClose }: UserDetailModalProps) {
+export default function UserDetailModal({ userId, onClose }: UserDetailModalProps) {
+  const { data: user, isLoading } = useUserDetailQuery(userId);
+
+  if (!userId) return null;
+
+  if (isLoading) {
+    return (
+      <Modal isOpen={!!userId} onClose={onClose} title="Detail Pengguna Sistem" size="md">
+        <div className="flex items-center justify-center p-8">
+          <Loader2 className="animate-spin text-teal h-8 w-8" />
+        </div>
+      </Modal>
+    );
+  }
+
   if (!user) return null;
 
   const getInitials = (name: string) => {
@@ -43,7 +59,7 @@ export default function UserDetailModal({ user, onClose }: UserDetailModalProps)
 
   return (
     <Modal
-      isOpen={!!user}
+      isOpen={!!userId}
       onClose={onClose}
       title="Detail Pengguna Sistem"
       size="md"

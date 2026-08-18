@@ -8,11 +8,13 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { Student } from "@/types";
+import { Student, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 
 interface StudentTableComponentProps {
   students: Student[];
   isLoading: boolean;
+  error?: AxiosError<ApiErrorResponse> | null;
   onDeleteClick: (student: Student) => void;
   hasPermission: (perm: string) => boolean;
 }
@@ -20,6 +22,7 @@ interface StudentTableComponentProps {
 export default function StudentTableComponent({
   students,
   isLoading,
+  error = null,
   onDeleteClick,
   hasPermission,
 }: StudentTableComponentProps) {
@@ -41,15 +44,6 @@ export default function StudentTableComponent({
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="p-8 text-center text-text-muted">
-        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-teal border-t-transparent mb-2"></div>
-        <p className="text-xs font-semibold">Memuat data siswa...</p>
-      </div>
-    );
-  }
-
   return (
     <div className="overflow-x-auto">
       <Table>
@@ -65,7 +59,20 @@ export default function StudentTableComponent({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {students.length === 0 ? (
+          {isLoading ? (
+            <TableRow>
+              <TableCell colSpan={7} className="py-8 text-center text-text-muted">
+                <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-teal border-t-transparent mb-2"></div>
+                <p className="text-xs font-semibold">Memuat data siswa...</p>
+              </TableCell>
+            </TableRow>
+          ) : error ? (
+            <TableRow>
+              <TableCell colSpan={7} className="text-center py-8 text-danger text-xs font-medium">
+                {error.response?.data?.message || error.message || "Gagal memuat data."}
+              </TableCell>
+            </TableRow>
+          ) : students.length === 0 ? (
             <TableRow>
               <TableCell colSpan={7} className="py-8 text-center text-text-muted italic text-sm">
                 Belum ada data siswa terdaftar.

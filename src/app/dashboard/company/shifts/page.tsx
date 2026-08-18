@@ -13,8 +13,9 @@ import AlertModal from "@/components/ui/AlertModal";
 import Modal from "@/components/ui/Modal";
 import { ShiftsTableComponent } from "./_components/ShiftsTableComponent";
 import SearchInput from "@/components/ui/SearchInput";
-import { WorkSchedule, CompanyBranch, QueryParams } from "@/types";
+import { WorkSchedule, CompanyBranch, QueryParams, ApiErrorResponse } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { AxiosError } from "axios";
 import { usePagination, useModalState, useAlertModal } from "@/hooks";
 
 
@@ -96,7 +97,7 @@ export default function CompanyShiftsPage() {
     return p;
   }, [currentPage, perPage, companyId, selectedBranchId, debouncedSearch]);
 
-  const { data: shiftsQueryResult, isLoading: isShiftsLoading } = useCompanyShiftsQuery(
+  const { data: shiftsQueryResult, isLoading: isShiftsLoading, error: shiftsQueryError } = useCompanyShiftsQuery(
     shiftParams,
     !authLoading && !isBranchesLoading && (selectedBranchId !== "" || branches.length === 0)
   );
@@ -291,6 +292,7 @@ export default function CompanyShiftsPage() {
           <ShiftsTableComponent
             shifts={shiftsList}
             isLoading={isShiftsLoading}
+            error={shiftsQueryError as AxiosError<ApiErrorResponse> | null}
             canUpdate={canUpdate}
             canDelete={canDelete}
             onEdit={handleEditShift}

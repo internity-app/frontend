@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { SchoolCertificate } from "@/types";
+import { SchoolCertificate, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -10,6 +11,7 @@ import { User, Eye, CheckCircle2, AlertCircle, ShieldCheck } from "lucide-react"
 interface SchoolCertificatesTableComponentProps {
   certificates: SchoolCertificate[];
   isLoading: boolean;
+  error?: AxiosError<ApiErrorResponse> | null;
   onDetail: (cert: SchoolCertificate) => void;
   onSign?: (id: number) => void;
   isSignPending?: boolean;
@@ -18,6 +20,7 @@ interface SchoolCertificatesTableComponentProps {
 export function SchoolCertificatesTableComponent({
   certificates,
   isLoading,
+  error = null,
   onDetail,
   onSign,
   isSignPending = false,
@@ -38,6 +41,12 @@ export function SchoolCertificatesTableComponent({
           <TableRow>
             <TableCell colSpan={5} className="text-center py-8 text-text-muted text-xs">
               Memuat daftar sertifikat sekolah...
+            </TableCell>
+          </TableRow>
+        ) : error ? (
+          <TableRow>
+            <TableCell colSpan={5} className="text-center py-8 text-danger text-xs font-medium">
+              {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : certificates.length === 0 ? (

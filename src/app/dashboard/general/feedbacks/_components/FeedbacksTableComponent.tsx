@@ -1,6 +1,7 @@
 "use client";
 
-import { Feedback } from "@/types";
+import { Feedback, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -16,6 +17,7 @@ interface FeedbacksTableComponentProps {
   onEdit: (item: Feedback) => void;
   onDelete: (item: Feedback) => void;
   onDetail: (item: Feedback) => void;
+  error?: AxiosError<ApiErrorResponse> | null;
 }
 
 export function FeedbacksTableComponent({
@@ -26,6 +28,7 @@ export function FeedbacksTableComponent({
   onEdit,
   onDelete,
   onDetail,
+  error,
 }: FeedbacksTableComponentProps) {
   return (
     <Table>
@@ -42,6 +45,12 @@ export function FeedbacksTableComponent({
           <TableRow>
             <TableCell colSpan={5} className="text-center py-8 text-text-muted text-xs">
               Memuat data kuesioner feedback...
+            </TableCell>
+          </TableRow>
+        ) : error ? (
+          <TableRow>
+            <TableCell colSpan={5} className="text-center py-8 text-danger text-xs font-medium">
+              {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : feedbacks.length === 0 ? (

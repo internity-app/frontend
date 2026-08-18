@@ -12,7 +12,8 @@ const WeeklyVerifyModal = dynamic(() => import("./_components/WeeklyVerifyModal"
 
 import Select from "@/components/ui/Select";
 import SearchInput from "@/components/ui/SearchInput";
-import { Major, ClassModel, InternshipPlacement, WeeklyApproval, QueryParams } from "@/types";
+import { Major, ClassModel, InternshipPlacement, WeeklyApproval, QueryParams, ApiErrorResponse } from "@/types";
+import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { TablePagination } from "@/components/ui/Table";
 
@@ -76,7 +77,7 @@ export default function ValidateWeeklyPage() {
   }, [page, perPage, debouncedSearch, selectedClassId, selectedMajorId, schoolStatus, companyStatus]);
 
   // TanStack Query
-  const { data: queryResult, isLoading: isApprovalsLoading } = useValidateWeeklyQuery(queryParams, canRead);
+  const { data: queryResult, isLoading: isApprovalsLoading, error } = useValidateWeeklyQuery(queryParams, canRead);
 
   const approvalsList: WeeklyApproval[] = queryResult?.data || [];
 
@@ -225,6 +226,7 @@ export default function ValidateWeeklyPage() {
             getWeekDateRange={getWeekDateRange}
             onVerify={handleOpenVerify}
             onDetail={handleOpenDetail}
+            error={error as AxiosError<ApiErrorResponse> | null}
           />
 
           <TablePagination

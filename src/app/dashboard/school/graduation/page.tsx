@@ -141,8 +141,8 @@ export default function KelulusanPage() {
         </div>
 
         {/* Filter Bar */}
-        <div className="rounded-lg border border-border bg-white p-4 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-          <div className="w-full md:w-80">
+        <div className="rounded-lg border border-border bg-white p-4 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+          <div className="w-full">
             <SearchInput
               value={search}
               onChange={(val) => setSearch(val)}
@@ -150,7 +150,7 @@ export default function KelulusanPage() {
             />
           </div>
 
-          <div className="w-full md:w-56">
+          <div className="w-full">
             <Select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}

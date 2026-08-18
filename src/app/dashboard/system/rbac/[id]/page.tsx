@@ -289,7 +289,7 @@ export default function RoleDetailPage() {
                                   return (
                                     <div
                                       key={act.key}
-                                      className="hidden md:flex h-8 items-center justify-center text-text-muted/40 text-sm font-medium"
+                                      className="hidden md:flex h-8 items-center justify-center text-border text-sm font-medium"
                                     >
                                       —
                                     </div>
@@ -305,10 +305,10 @@ export default function RoleDetailPage() {
                                       variant={isChecked ? "solid" : "outline"}
                                       size="sm"
                                       onClick={() => handleCheckboxChange(matchedAction.id)}
-                                      className={`h-8 flex items-center justify-center gap-2 px-2.5 py-1.5 shadow-sm border transition-all ${
+                                      className={`group h-8 flex items-center justify-center gap-2 px-2.5 py-1.5 shadow-sm border transition-all ${
                                         isChecked 
                                           ? "bg-success border-success text-white hover:bg-success/90 hover:border-success/90" 
-                                          : "bg-white border-border text-text-muted hover:border-success/80 hover:text-success hover:bg-success/10"
+                                          : "bg-white border-border border-dashed text-text-muted hover:border-success hover:border-solid hover:text-success hover:bg-success/5"
                                       }`}
                                       title={`Toggle izin ${act.label}`} >
                                       <span className={`md:hidden ${isChecked ? "text-white" : "text-text-muted"} font-semibold`}>
@@ -317,7 +317,7 @@ export default function RoleDetailPage() {
                                       {isChecked ? (
                                         <Check size={16} strokeWidth={3} className="text-white" />
                                       ) : (
-                                        <span className="hidden md:block text-text-muted">—</span>
+                                        <div className="hidden md:block w-3.5 h-3.5 border-2 border-text-muted/40 rounded-[3px] transition-colors group-hover:border-success/70" />
                                       )}
                                     </Button>
                                 );

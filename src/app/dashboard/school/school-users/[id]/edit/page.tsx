@@ -226,7 +226,7 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
                 />
 
                 <Input
-                  label="NIP / NUPTK"
+                  label="NIP"
                   placeholder="Masukkan Nomor Induk Pegawai..."
                   {...register("nip")}
                   error={errors.nip?.message}

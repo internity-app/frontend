@@ -2,7 +2,6 @@ import Image from "next/image";
 import Modal from "@/components/ui/Modal";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { User } from "@/types";
 import { getRoleCategory } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
 import { useUserDetailQuery } from "@/hooks/queries/useUserQueries";

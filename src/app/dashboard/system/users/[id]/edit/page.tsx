@@ -333,6 +333,15 @@ export default function EditUserPage() {
                 placeholder="Minimal 6 karakter"
               />
 
+              <Input
+                label="Konfirmasi Kata Sandi"
+                type="password"
+                id="password_confirmation"
+                {...register("password_confirmation")}
+                error={errors.password_confirmation?.message}
+                placeholder="Ulangi kata sandi"
+              />
+
               <div>
                 <Select
                   label="Status Keaktifan Akun"

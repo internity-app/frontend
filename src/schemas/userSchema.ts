@@ -20,7 +20,8 @@ export const userAccountSchema = z.object({
   email: z.string().email("Format email tidak valid"),
   full_name: z.string().min(1, "Nama lengkap wajib diisi"),
   phone_number: z.string().optional(),
-  password: z.string().min(6, "Password minimal 6 karakter").optional().or(z.literal("")),
+  password: z.string().optional().refine((val) => !val || val.length === 0 || val.length >= 6, { message: "Password minimal 6 karakter" }),
+  password_confirmation: z.string().optional(),
   role_ids: z.array(z.union([z.string(), z.number()])).optional(),
   role_id: z.string().optional(),
   is_active: z.boolean().optional(),
@@ -38,6 +39,14 @@ export const userAccountSchema = z.object({
   guardian_id: z.string().optional(),
   status: z.string().optional(),
   relationship: z.string().optional(),
+}).refine((data) => {
+  if (data.password && data.password.length > 0) {
+    return data.password === data.password_confirmation;
+  }
+  return true;
+}, {
+  message: "Konfirmasi password tidak cocok",
+  path: ["password_confirmation"],
 });
 
 export type UserAccountInput = z.infer<typeof userAccountSchema>;
@@ -65,7 +74,8 @@ export const schoolUserAccountSchema = z.object({
   email: z.string().email("Format email tidak valid"),
   full_name: z.string().min(1, "Nama lengkap wajib diisi"),
   phone_number: z.string().optional(),
-  password: z.string().min(6, "Password minimal 6 karakter").optional().or(z.literal("")),
+  password: z.string().optional().refine((val) => !val || val.length === 0 || val.length >= 6, { message: "Password minimal 6 karakter" }),
+  password_confirmation: z.string().optional(),
   role_id: z.string().optional(),
   is_active: z.boolean().optional(),
   nip: z.string().optional(),
@@ -82,7 +92,7 @@ export const studentProfileSchema = z.object({
   username: z.string().min(3, "Username minimal 3 karakter"),
   email: z.string().email("Format email tidak valid"),
   full_name: z.string().min(1, "Nama lengkap siswa wajib diisi"),
-  student_number: z.string().min(1, "NIS / Nomor Induk Siswa wajib diisi"),
+  student_number: z.string().min(1, "NIS wajib diisi"),
   phone_number: z.string().optional(),
   password: z.string().optional().refine((val) => !val || val.length === 0 || val.length >= 6, {
     message: "Password minimal 6 karakter",
@@ -91,7 +101,16 @@ export const studentProfileSchema = z.object({
   class_id: z.string().min(1, "Pilih kelas siswa"),
   guardian_id: z.string().optional(),
   is_active: z.boolean().optional(),
-});
+    password_confirmation: z.string().optional(),
+  }).refine((data) => {
+    if (data.password && data.password.length > 0) {
+      return data.password === data.password_confirmation;
+    }
+    return true;
+  }, {
+    message: "Konfirmasi password tidak cocok",
+    path: ["password_confirmation"],
+  });
 
 export type StudentProfileInput = z.infer<typeof studentProfileSchema>;
 
@@ -109,7 +128,16 @@ export const guardianProfileSchema = z.object({
   relationship: z.string().optional(),
   address: z.string().optional(),
   is_active: z.boolean().optional(),
-});
+    password_confirmation: z.string().optional(),
+  }).refine((data) => {
+    if (data.password && data.password.length > 0) {
+      return data.password === data.password_confirmation;
+    }
+    return true;
+  }, {
+    message: "Konfirmasi password tidak cocok",
+    path: ["password_confirmation"],
+  });
 
 export type GuardianProfileInput = z.infer<typeof guardianProfileSchema>;
 

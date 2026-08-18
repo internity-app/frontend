@@ -185,7 +185,7 @@ export default function CreateSchoolUserPage() {
                 />
 
                 <Input
-                  label="NIP / NUPTK"
+                  label="NIP"
                   placeholder="Masukkan Nomor Induk Pegawai..."
                   {...register("nip")}
                   error={errors.nip?.message}

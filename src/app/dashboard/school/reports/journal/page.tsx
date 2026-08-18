@@ -160,7 +160,7 @@ export default function JournalReportPage() {
         <div className="bg-white border border-border p-5 rounded-lg shadow-sm space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <SearchInput
-              placeholder="Cari NIS / Nama siswa..."
+              placeholder="Cari NIS atau Nama siswa..."
               value={search}
               onChange={setSearch}
             />

@@ -50,7 +50,7 @@ export default function StudentTableComponent({
         <TableHeader>
           <TableRow>
             <TableHead className="w-12 text-center">No</TableHead>
-            <TableHead>NIS / NISN</TableHead>
+            <TableHead>NIS</TableHead>
             <TableHead>Nama Siswa & Email</TableHead>
             <TableHead>Kelas & Jurusan</TableHead>
             <TableHead>Orang Tua / Wali</TableHead>

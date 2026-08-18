@@ -261,6 +261,15 @@ export default function CreateUserPage() {
                 placeholder="Minimal 6 karakter"
               />
 
+              <Input
+                label="Konfirmasi Kata Sandi"
+                type="password"
+                id="password_confirmation"
+                {...register("password_confirmation")}
+                error={errors.password_confirmation?.message}
+                placeholder="Ulangi kata sandi"
+              />
+
               <div className="space-y-2 col-span-1 sm:col-span-2">
                 <label className="block text-sm font-semibold uppercase tracking-wider text-navy">
                   Pilih Peran Pengguna (Dapat Lebih dari Satu) <span className="text-danger">*</span>

@@ -136,6 +136,15 @@ export default function CreateGuardianPage() {
                   placeholder="Minimal 6 karakter"
                 />
 
+              <Input
+                label="Konfirmasi Kata Sandi"
+                type="password"
+                id="password_confirmation"
+                {...register("password_confirmation")}
+                error={errors.password_confirmation?.message}
+                placeholder="Ulangi kata sandi"
+              />
+
                 <Select
                   label="Hubungan Keluarga *"
                   id="relationship"

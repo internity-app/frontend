@@ -135,7 +135,7 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-12 text-center">No</TableHead>
-                  <TableHead>NIS / NISN</TableHead>
+                  <TableHead>NIS</TableHead>
                   <TableHead>Nama Siswa</TableHead>
                   <TableHead>Kontak Telepon</TableHead>
                   <TableHead>Email</TableHead>

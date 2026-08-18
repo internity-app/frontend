@@ -185,7 +185,7 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <Input
-                label="NIS / NISN Siswa *"
+                label="NIS Siswa *"
                 id="student_number"
                 {...register("student_number")}
                 error={errors.student_number?.message}
@@ -227,14 +227,25 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
                 placeholder="081234567890"
               />
 
-              <Input
-                label="Kata Sandi Baru (Kosongkan jika tidak diubah)"
-                type="password"
-                id="password"
-                {...register("password")}
-                error={errors.password?.message}
-                placeholder="Password baru minimal 6 karakter"
-              />
+              <div className="col-span-1 md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-5">
+                <Input
+                  label="Kata Sandi Baru (Kosongkan jika tidak diubah)"
+                  type="password"
+                  id="password"
+                  {...register("password")}
+                  error={errors.password?.message}
+                  placeholder="Password baru minimal 6 karakter"
+                />
+
+                <Input
+                  label="Konfirmasi Kata Sandi"
+                  type="password"
+                  id="password_confirmation"
+                  {...register("password_confirmation")}
+                  error={errors.password_confirmation?.message}
+                  placeholder="Ulangi kata sandi"
+                />
+              </div>
 
               <Select
                 label="Pilih Jurusan Siswa *"

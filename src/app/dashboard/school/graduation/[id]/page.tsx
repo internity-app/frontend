@@ -78,7 +78,7 @@ export default function GraduationArchiveDetailPage() {
                   <p className="font-medium text-navy text-base">{placement?.student?.full_name || "-"}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-text-muted">NIS / NISN</p>
+                  <p className="text-xs text-text-muted">NIS</p>
                   <p className="font-mono text-navy">{placement?.student?.student_number || "-"}</p>
                 </div>
                 <div>

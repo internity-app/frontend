@@ -3,7 +3,6 @@
 import Modal from "@/components/ui/Modal";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { User } from "@/types";
 import { Loader2, Mail, Phone, Shield } from "lucide-react";
 import { useSchoolUserDetailQuery } from "@/hooks/queries/useSchoolUserQueries";
 
@@ -78,7 +77,7 @@ export default function SchoolUserDetailModal({ userId, onClose }: SchoolUserDet
 
           <div className="space-y-1 rounded-md border border-border p-3 bg-bg">
             <span className="text-text-muted flex items-center gap-1 font-medium uppercase tracking-wider">
-              <Shield size={12} className="text-teal" /> NIP / Nomor Pegawai
+              <Shield size={12} className="text-teal" /> NIP
             </span>
             <span className="block font-semibold font-mono text-navy">
               {nip || "-"}

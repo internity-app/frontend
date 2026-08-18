@@ -3,7 +3,6 @@
 import Modal from "@/components/ui/Modal";
 import { Layers, User, Loader2 } from "lucide-react";
 import Button from "@/components/ui/Button";
-import { Major } from "@/types";
 import { useMajorDetailQuery } from "@/hooks/queries/useMajorClassQueries";
 
 interface MajorDetailModalProps {

@@ -45,7 +45,11 @@ export default function AttendanceVerifyModal({
 
   useEffect(() => {
     if (isOpen && selectedAttendance) {
-      setValue("verification_status", (selectedAttendance.verification_status as "Approved" | "Rejected") || "Approved");
+      let initialStatus = selectedAttendance.verification_status as "Approved" | "Rejected" | "Pending";
+      if (initialStatus === "Pending" || !initialStatus) {
+        initialStatus = "Approved";
+      }
+      setValue("verification_status", initialStatus as "Approved" | "Rejected");
       setValue("is_overtime", !!selectedAttendance.is_overtime);
       setValue("notes", selectedAttendance.notes || "");
     }

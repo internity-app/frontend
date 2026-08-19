@@ -1,6 +1,10 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
+import AsyncSelect from "@/components/ui/AsyncSelect";
+import { useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
+import { academicService } from "@/services";
+
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
 
@@ -51,6 +55,23 @@ export default function FollowUpsPage() {
 
   // Filters & State using custom usePagination hook
   const { currentPage: page, perPage, total, lastPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
+  const [filterPeriod, setFilterPeriod] = useState("");
+  const [filterPeriodLabel, setFilterPeriodLabel] = useState("");
+
+  const { data: periodsData } = useInternshipPeriodsQuery();
+  const activePeriod = periodsData?.data?.find((p: { id: number; name: string; is_active: boolean; academic_year?: { is_active: boolean; name: string } }) => p.is_active && p.academic_year?.is_active);
+  const effectiveFilterPeriod = filterPeriod || (activePeriod ? String(activePeriod.id) : "");
+  const effectiveFilterPeriodLabel = filterPeriodLabel || (activePeriod ? activePeriod.name : "");
+
+  const fetchPeriodOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
+    const res = await academicService.getInternshipPeriods({ search: query, per_page, active_academic_year: 1 });
+    const list = res.data?.data || [];
+    return list.map((p: { id: number; name: string; is_active: boolean; academic_year?: { is_active: boolean; name: string } }) => ({
+      value: String(p.id),
+      label: p.name,
+    }));
+  }, []);
+
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 400);
   const [categoryFilter, setCategoryFilter] = useState("");
@@ -60,15 +81,16 @@ export default function FollowUpsPage() {
 
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, categoryFilter, statusFilter, setPage]);
+  }, [debouncedSearch, categoryFilter, statusFilter, effectiveFilterPeriod, setPage]);
 
   const queryParams = useMemo(() => {
     const p: QueryParams = { page, per_page: perPage };
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
     if (categoryFilter) p.category = categoryFilter;
     if (statusFilter) p.status = statusFilter;
+    if (effectiveFilterPeriod) p.internship_period_id = effectiveFilterPeriod;
     return p;
-  }, [page, perPage, debouncedSearch, categoryFilter, statusFilter]);
+  }, [page, perPage, debouncedSearch, categoryFilter, statusFilter, effectiveFilterPeriod]);
 
   const { data: followUpsQueryResult, isLoading, error } = useFollowUpsQuery(queryParams, canRead);
   const deleteFollowUpMutation = useDeleteFollowUpMutation();
@@ -157,7 +179,19 @@ export default function FollowUpsPage() {
 
         {/* Search & Filter Bar */}
         <div className="bg-white border border-border p-4 rounded-lg shadow-sm">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+            <div className="w-full">
+              <AsyncSelect
+                placeholder="Periode PKL Aktif"
+                value={effectiveFilterPeriod}
+                initialLabel={effectiveFilterPeriodLabel}
+                onChange={(val, opt) => {
+                  setFilterPeriod(val);
+                  setFilterPeriodLabel(opt?.label || "");
+                }}
+                fetchOptions={fetchPeriodOptions}
+              />
+            </div>
             <SearchInput
               placeholder="Cari siswa atau perihal pembinaan..."
               value={search}

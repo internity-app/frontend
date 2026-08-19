@@ -17,7 +17,7 @@ import StatCard from "@/components/ui/StatCard";
 const PlacementDetailModal = dynamic(() => import("./_components/PlacementDetailModal"), { ssr: false });
 const ImportPlacementModal = dynamic(() => import("./_components/ImportPlacementModal"), { ssr: false });
 import { PlacementsTableComponent } from "./_components/PlacementsTableComponent";
-import { InternshipPlacement, Company, InternshipPeriod, QueryParams, SchoolSupervisor, Role, User, ApiErrorResponse } from "@/types";
+import { InternshipPlacement, Company, QueryParams, SchoolSupervisor, Role, User, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE, queryKeys } from "@/constants";
 import { usePagination, useModalState, useAlertModal } from "@/hooks";
@@ -27,6 +27,7 @@ import { TablePagination } from "@/components/ui/Table";
 import { MapPin, PlusCircle, Download, Loader2, CheckCircle2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
+import { useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
 import { useDeletePlacementMutation } from "@/hooks/mutations/usePlacementMutations";
 
 export default function PlacementsPage() {
@@ -39,6 +40,11 @@ export default function PlacementsPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterPeriod, setFilterPeriod] = useState("");
   const [filterPeriodLabel, setFilterPeriodLabel] = useState("");
+
+  const { data: periodsData } = useInternshipPeriodsQuery();
+  const activePeriod = periodsData?.data?.find((p: { id: number; name: string; is_active: boolean; academic_year?: { is_active: boolean; name: string } }) => p.is_active && p.academic_year?.is_active);
+  const effectiveFilterPeriod = filterPeriod || (activePeriod ? String(activePeriod.id) : "");
+  const effectiveFilterPeriodLabel = filterPeriodLabel || (activePeriod ? activePeriod.name : "");
   const [filterCompany, setFilterCompany] = useState("");
   const [filterCompanyLabel, setFilterCompanyLabel] = useState("");
   const [filterSupervisor, setFilterSupervisor] = useState("");
@@ -67,18 +73,18 @@ export default function PlacementsPage() {
   // Reset to page 1 on search change
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearch, filterPeriod, filterCompany, filterSupervisor, filterStatus, setCurrentPage]);
+  }, [debouncedSearch, effectiveFilterPeriod, filterCompany, filterSupervisor, filterStatus, setCurrentPage]);
 
   // Query parameters for placements
   const placementQueryParams = useMemo(() => {
     const p: QueryParams = { page: currentPage, per_page: perPage };
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
-    if (filterPeriod) p.internship_period_id = filterPeriod;
+    if (effectiveFilterPeriod) p.internship_period_id = effectiveFilterPeriod;
     if (filterCompany) p.company_id = filterCompany;
     if (filterSupervisor) p.school_supervisor_id = filterSupervisor;
     if (filterStatus) p.status = filterStatus;
     return p;
-  }, [currentPage, perPage, debouncedSearch, filterPeriod, filterCompany, filterSupervisor, filterStatus]);
+  }, [currentPage, perPage, debouncedSearch, effectiveFilterPeriod, filterCompany, filterSupervisor, filterStatus]);
 
   const { data: placementsQueryResult, isLoading: isPlacementsLoading, error: placementsError } = usePlacementsQuery(placementQueryParams);
   const deletePlacementMutation = useDeletePlacementMutation();
@@ -93,9 +99,9 @@ export default function PlacementsPage() {
 
   // Async option fetchers for Filter Bar
   const fetchPeriodOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
-    const res = await academicService.getInternshipPeriods({ search: query, per_page });
+    const res = await academicService.getInternshipPeriods({ search: query, per_page, active_academic_year: 1 });
     const list = res.data?.data || [];
-    return list.map((p: InternshipPeriod) => ({
+    return list.map((p: { id: number; name: string; is_active: boolean; academic_year?: { is_active: boolean; name: string } }) => ({
       value: String(p.id),
       label: p.name,
     }));
@@ -316,8 +322,8 @@ export default function PlacementsPage() {
             <div>
               <AsyncSelect
                 placeholder="Semua Periode PKL"
-                value={filterPeriod}
-                initialLabel={filterPeriodLabel}
+                value={effectiveFilterPeriod}
+                initialLabel={effectiveFilterPeriodLabel}
                 onChange={(val, opt) => {
                   setFilterPeriod(val);
                   setFilterPeriodLabel(opt?.label || "");

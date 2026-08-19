@@ -5,6 +5,7 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { Info, LogOut } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { formatTime } from "@/lib/utils";
 
 interface AttendanceTableComponentProps {
   items: Attendance[];
@@ -27,23 +28,6 @@ export function AttendanceTableComponent({
   onOpenForceCheckout,
   error,
 }: AttendanceTableComponentProps) {
-  const formatTime = (timeStr?: string | null) => {
-    if (!timeStr) return "-";
-    if (timeStr.includes("T")) {
-      const parts = timeStr.split("T");
-      if (parts[1]) {
-        return parts[1].substring(0, 5);
-      }
-    }
-    if (timeStr.includes(" ")) {
-      const parts = timeStr.split(" ");
-      if (parts[1]) {
-        return parts[1].substring(0, 5);
-      }
-    }
-    return timeStr.slice(0, 5);
-  };
-
   const getAttendanceStatusBadge = (status?: string | null) => {
     if (!status) return <Badge variant="neutral">Belum Presensi</Badge>;
     if (status === "Present" || status === "Hadir") return <Badge variant="success">Hadir</Badge>;

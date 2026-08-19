@@ -33,14 +33,12 @@ export default function StudentTableComponent({
     switch (status?.toLowerCase()) {
       case "active":
         return <Badge variant="success">Aktif</Badge>;
-      case "graduated":
-        return <Badge variant="info">Lulus</Badge>;
-      case "transferred":
-        return <Badge variant="warning">Pindah</Badge>;
-      case "dropped":
-        return <Badge variant="danger">Keluar</Badge>;
+      case "alumni":
+        return <Badge variant="info">Alumni</Badge>;
+      case "inactive":
+        return <Badge variant="neutral">Tidak Aktif</Badge>;
       default:
-        return <Badge variant="neutral">{status || "Aktif"}</Badge>;
+        return <Badge variant="neutral">{status || "Unknown"}</Badge>;
     }
   };
 

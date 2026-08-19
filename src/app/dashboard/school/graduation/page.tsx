@@ -19,8 +19,11 @@ import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState, useDebounce } from "@/hooks";
 import { useGraduationPlacementsQuery } from "@/hooks/queries/useGraduationQueries";
+import { useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
 import { useFinalizeGraduationMutation } from "@/hooks/mutations/useGraduationMutations";
 import { useRouter } from "next/navigation";
+import { academicService } from "@/services/academicService";
+import AsyncSelect from "@/components/ui/AsyncSelect";
 
 export default function KelulusanPage() {
   const { hasPermission } = useAuthStore();
@@ -35,6 +38,22 @@ export default function KelulusanPage() {
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 400);
   const [statusFilter, setStatusFilter] = useState("Active");
+  const [filterPeriod, setFilterPeriod] = useState("");
+  const [filterPeriodLabel, setFilterPeriodLabel] = useState("");
+
+  const { data: periodsData } = useInternshipPeriodsQuery();
+  const activePeriod = periodsData?.data?.find((p: { id: number; name: string; is_active: boolean; academic_year?: { is_active: boolean; name: string } }) => p.is_active && p.academic_year?.is_active);
+  const effectiveFilterPeriod = filterPeriod || (activePeriod ? String(activePeriod.id) : "");
+  const effectiveFilterPeriodLabel = filterPeriodLabel || (activePeriod ? activePeriod.name : "");
+
+  const fetchPeriodOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
+    const res = await academicService.getInternshipPeriods({ search: query, per_page, active_academic_year: 1 });
+    const list = res.data?.data || [];
+    return list.map((p: { id: number; name: string; academic_year?: { name: string } }) => ({
+      value: String(p.id),
+      label: p.name,
+    }));
+  }, []);
 
   // Selected placement modal state
   const { selectedData: selectedPlacement, setSelectedData: setSelectedPlacement } = useModalState<InternshipPlacement>();
@@ -48,14 +67,15 @@ export default function KelulusanPage() {
 
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, statusFilter, setPage]);
+  }, [debouncedSearch, statusFilter, effectiveFilterPeriod, setPage]);
 
   const queryParams = useMemo(() => {
     const p: QueryParams = { page, per_page: perPage };
     if (statusFilter) p.status = statusFilter;
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
+    if (effectiveFilterPeriod) p.internship_period_id = effectiveFilterPeriod;
     return p;
-  }, [page, perPage, statusFilter, debouncedSearch]);
+  }, [page, perPage, statusFilter, debouncedSearch, effectiveFilterPeriod]);
 
   // TanStack Query & Mutation
   const { data: placementsQueryResult, isLoading: isLoadingPlacements, error } = useGraduationPlacementsQuery(queryParams);
@@ -141,12 +161,25 @@ export default function KelulusanPage() {
         </div>
 
         {/* Filter Bar */}
-        <div className="rounded-lg border border-border bg-white p-4 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+        <div className="rounded-lg border border-border bg-white p-4 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
           <div className="w-full">
             <SearchInput
               value={search}
               onChange={(val) => setSearch(val)}
               placeholder="Cari nama siswa, NIS, atau perusahaan..."
+            />
+          </div>
+
+          <div className="w-full">
+            <AsyncSelect
+              placeholder="Semua Periode PKL"
+              value={effectiveFilterPeriod}
+              initialLabel={effectiveFilterPeriodLabel}
+              onChange={(val, opt) => {
+                setFilterPeriod(val as string);
+                setFilterPeriodLabel(opt?.label || "");
+              }}
+              fetchOptions={fetchPeriodOptions}
             />
           </div>
 

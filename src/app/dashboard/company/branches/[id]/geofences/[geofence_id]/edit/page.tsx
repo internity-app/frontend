@@ -139,7 +139,7 @@ export default function EditGeofencePage({ params }: { params: Promise<{ id: str
                   <Input
                     label="Latitude"
                     type="number"
-                    step="0.000000001"
+                    step="any"
                     placeholder="Contoh: -6.200000"
                     error={errors.latitude?.message}
                     {...register("latitude", { valueAsNumber: true })}
@@ -149,7 +149,7 @@ export default function EditGeofencePage({ params }: { params: Promise<{ id: str
                   <Input
                     label="Longitude"
                     type="number"
-                    step="0.000000001"
+                    step="any"
                     placeholder="Contoh: 106.816666"
                     error={errors.longitude?.message}
                     {...register("longitude", { valueAsNumber: true })}

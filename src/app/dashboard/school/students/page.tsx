@@ -105,7 +105,7 @@ export default function StudentManagementPage() {
     setSelectedMajorId(val);
     if (val && selectedClassId) {
       const targetClass = classList.find((c) => String(c.id) === selectedClassId);
-      const mId = targetClass?.major_id;
+      const mId = targetClass?.major?.id || targetClass?.major_id;
       if (mId && String(mId) !== val) {
         setSelectedClassId("");
       }
@@ -118,7 +118,7 @@ export default function StudentManagementPage() {
   ];
 
   const filteredClasses = selectedMajorId
-    ? classList.filter((c) => String(c.major_id) === selectedMajorId)
+    ? classList.filter((c) => String(c.major?.id || c.major_id) === selectedMajorId)
     : classList;
 
   const classOptions = [
@@ -128,10 +128,9 @@ export default function StudentManagementPage() {
 
   const statusOptions = [
     { value: "", label: "Semua Status" },
-    { value: "Active", label: "Aktif" },
-    { value: "Graduated", label: "Lulus" },
-    { value: "Transferred", label: "Pindah" },
-    { value: "Dropped", label: "Keluar" },
+    { value: "Active", label: "Aktif (Active)" },
+    { value: "Alumni", label: "Lulus (Alumni)" },
+    { value: "Inactive", label: "Tidak Aktif (Inactive)" },
   ];
 
   return (

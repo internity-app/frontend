@@ -63,6 +63,35 @@ export function formatDateWithDay(dateString?: string | null): string {
   });
 }
 
+/**
+ * Helper untuk memformat Waktu (Jam:Menit) menyesuaikan Timezone lokal.
+ */
+export function formatTime(dateString?: string | null): string {
+  if (!dateString) return "-";
+  // Menangani raw time (HH:mm:ss) dari DB tanpa timezone
+  if (dateString.match(/^\d{2}:\d{2}:\d{2}$/)) {
+    return dateString.substring(0, 5);
+  }
+  return new Date(dateString).toLocaleTimeString("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
+/**
+ * Helper untuk memformat Tanggal dan Waktu sekaligus.
+ */
+export function formatDateTime(dateString?: string | null): string {
+  if (!dateString) return "-";
+  return new Date(dateString).toLocaleString("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
 
 /**
  * Alias helper untuk tanggal bergabung pengguna (created_at).

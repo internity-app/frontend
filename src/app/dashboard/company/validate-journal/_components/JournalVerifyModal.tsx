@@ -44,8 +44,12 @@ export function JournalVerifyModal({
 
   useEffect(() => {
     if (isOpen && selectedJournal) {
+      let initialStatus = selectedJournal.report_status as "Approved" | "Revision" | "Rejected" | "Pending";
+      if (initialStatus === "Pending" || !initialStatus) {
+        initialStatus = "Approved";
+      }
       reset({
-        report_status: (selectedJournal.report_status as "Approved" | "Revision" | "Rejected") || "Approved",
+        report_status: initialStatus as "Approved" | "Revision" | "Rejected",
         feedback: selectedJournal.feedback || "",
       });
     } else if (!isOpen) {

@@ -1,7 +1,8 @@
 "use client";
 import dynamic from "next/dynamic";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
+import { useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -28,7 +29,7 @@ import {
 } from "@/hooks/mutations/useCompanyMutations";
 import { useOverrideStudentScheduleMutation } from "@/hooks/mutations/useMonitoringMutations";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
-import { placementService } from "@/services";
+import { placementService, academicService } from "@/services";
 
 export default function SchedulesPage() {
   const { hasPermission, hasRoleType, isLoading: authLoading, user } = useAuthStore();
@@ -46,6 +47,23 @@ export default function SchedulesPage() {
   // Tab State
   const [activeTab, setActiveTab] = useState<"branch" | "student">("branch");
 
+  const [filterPeriod, setFilterPeriod] = useState("");
+  const [filterPeriodLabel, setFilterPeriodLabel] = useState("");
+
+  const { data: periodsData } = useInternshipPeriodsQuery();
+  const activePeriod = periodsData?.data?.find((p: { id: number; name: string; is_active: boolean; academic_year?: { is_active: boolean; name: string } }) => p.is_active && p.academic_year?.is_active);
+  const effectiveFilterPeriod = filterPeriod || (activePeriod ? String(activePeriod.id) : "");
+  const effectiveFilterPeriodLabel = filterPeriodLabel || (activePeriod ? activePeriod.name : "");
+
+  const fetchPeriodOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
+    const res = await academicService.getInternshipPeriods({ search: query, per_page, active_academic_year: 1 });
+    const list = res.data?.data || [];
+    return list.map((p: { id: number; name: string; academic_year?: { name: string } }) => ({
+      value: String(p.id),
+      label: p.name,
+    }));
+  }, []);
+
   // Modals
   const branchModal = useModalState<BranchOverride | null>();
   const studentModal = useModalState<ScheduleDay | null>();
@@ -55,12 +73,12 @@ export default function SchedulesPage() {
   const branchPagination = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [selectedBranchId, setSelectedBranchId] = useState<number | "">("");
 
-  // Fetch branches for company filter
   const branchListParams = useMemo(() => {
     const p: QueryParams = {};
     if (activeCompanyId) p.company_id = activeCompanyId;
+    if (effectiveFilterPeriod) p.internship_period_id = effectiveFilterPeriod;
     return p;
-  }, [activeCompanyId]);
+  }, [activeCompanyId, effectiveFilterPeriod]);
 
   const { data: branchesQueryResult, isLoading: isBranchesLoading } = useCompanyBranchesQuery(
     branchListParams,
@@ -82,8 +100,13 @@ export default function SchedulesPage() {
       per_page: branchPagination.perPage,
     };
     if (selectedBranchId !== "") p.company_branch_id = selectedBranchId;
+    if (effectiveFilterPeriod) p.internship_period_id = effectiveFilterPeriod;
     return p;
-  }, [branchPagination.currentPage, branchPagination.perPage, selectedBranchId]);
+  }, [branchPagination.currentPage, branchPagination.perPage, selectedBranchId, effectiveFilterPeriod]);
+
+  useEffect(() => {
+    branchPagination.goToPage(1);
+  }, [selectedBranchId, effectiveFilterPeriod, branchPagination]);
 
   const { data: branchQueryResult, isLoading: isBranchLoading } =
     useCompanyBranchOverridesQuery(
@@ -96,6 +119,7 @@ export default function SchedulesPage() {
     if (branchQueryResult?.meta) {
       branchPagination.setPaginationMeta(branchQueryResult.meta);
     }
+     
   }, [branchQueryResult, branchPagination]);
 
   // Mutations (Branch)
@@ -167,6 +191,9 @@ export default function SchedulesPage() {
     const apiParams: QueryParams = { ...params, per_page: params.per_page || 20 };
     if (activeCompanyId) {
       apiParams.company_id = activeCompanyId;
+    }
+    if (effectiveFilterPeriod) {
+      apiParams.internship_period_id = effectiveFilterPeriod;
     }
     const res = await placementService.getAllocations(apiParams);
     return (res.data?.data || []).map((p: InternshipPlacement) => ({
@@ -298,23 +325,37 @@ export default function SchedulesPage() {
         />
 
         {/* Tab Switcher */}
-        <div className="bg-white p-1 rounded-lg border border-border flex max-w-md w-full shadow-sm gap-1">
-          <Button
-            variant={activeTab === "branch" ? "solid" : "ghost"}
-            className="flex-1 py-2 text-xs md:text-sm font-bold rounded-md flex items-center justify-center gap-2 cursor-pointer"
-            onClick={() => setActiveTab("branch")}
-          >
-            <Calendar size={16} />
-            1. Pengecualian Cabang
-          </Button>
-          <Button
-            variant={activeTab === "student" ? "solid" : "ghost"}
-            className="flex-1 py-2 text-xs md:text-sm font-bold rounded-md flex items-center justify-center gap-2 cursor-pointer"
-            onClick={() => setActiveTab("student")}
-          >
-            <UserCheck size={16} />
-            2. Jadwal Siswa
-          </Button>
+        <div className="flex flex-col sm:flex-row gap-4">
+          <div className="w-full sm:w-64 shrink-0">
+            <AsyncSelect
+              placeholder="Periode PKL Aktif"
+              value={effectiveFilterPeriod}
+              initialLabel={effectiveFilterPeriodLabel}
+              onChange={(val, opt) => {
+                setFilterPeriod(val as string);
+                setFilterPeriodLabel(opt?.label || "");
+              }}
+              fetchOptions={fetchPeriodOptions}
+            />
+          </div>
+          <div className="bg-white p-1 rounded-lg border border-border flex max-w-md w-full shadow-sm gap-1">
+            <Button
+              variant={activeTab === "branch" ? "solid" : "ghost"}
+              className="flex-1 py-2 text-xs md:text-sm font-bold rounded-md flex items-center justify-center gap-2 cursor-pointer"
+              onClick={() => setActiveTab("branch")}
+            >
+              <Calendar size={16} />
+              1. Pengecualian Cabang
+            </Button>
+            <Button
+              variant={activeTab === "student" ? "solid" : "ghost"}
+              className="flex-1 py-2 text-xs md:text-sm font-bold rounded-md flex items-center justify-center gap-2 cursor-pointer"
+              onClick={() => setActiveTab("student")}
+            >
+              <UserCheck size={16} />
+              2. Jadwal Siswa
+            </Button>
+          </div>
         </div>
 
         {activeTab === "branch" && (

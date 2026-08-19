@@ -58,6 +58,7 @@ export interface QueryParams {
   company_id?: number | string;
   internship_period_id?: number | string;
   school_supervisor_id?: number | string;
+  active_academic_year?: number | boolean;
   role_id?: number | string;
   major_id?: number | string;
   date?: string;

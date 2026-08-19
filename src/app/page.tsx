@@ -58,9 +58,9 @@ export default function Home() {
              }}>
         </div>
         
-        <main className="relative z-10 flex flex-col items-center text-center px-6 pt-[108px] pb-[120px] max-w-7xl mx-auto space-y-9">
-          <div className="space-y-4 max-w-[520px]">
-            <h1 className="text-[clamp(2rem,5vw,3.5rem)] font-[800] tracking-[-0.03em] leading-[1.15] text-navy mb-4">
+        <main className="relative z-10 flex flex-col items-center text-center px-6 pt-27 pb-30 max-w-7xl mx-auto space-y-9">
+          <div className="space-y-4 max-w-130">
+            <h1 className="text-[clamp(2rem,5vw,3.5rem)] font-extrabold tracking-[-0.03em] leading-[1.15] text-navy mb-4">
               Jurnal PKL <span className="text-primary">Digital</span>
             </h1>
 
@@ -73,19 +73,19 @@ export default function Home() {
             {isAuthenticated ? (
               <Link
                 href="/dashboard"
-                className="px-6 py-[14px] text-[15px] font-[700] bg-primary text-white rounded-[10px] hover:bg-primary-hover transition-all flex items-center gap-2"
+                className="px-6 py-3.5 text-[15px] font-bold bg-primary text-white rounded-[10px] hover:bg-primary-hover transition-all flex items-center gap-2"
               >
                 Masuk Dashboard <ArrowRight size={18} />
               </Link>
             ) : (
               <Link
                 href="/login"
-                className="px-6 py-[14px] text-[15px] font-[700] bg-primary text-white rounded-[10px] hover:bg-primary-hover transition-all flex items-center gap-2"
+                className="px-6 py-3.5 text-[15px] font-bold bg-primary text-white rounded-[10px] hover:bg-primary-hover transition-all flex items-center gap-2"
               >
                 Portal Login <ArrowRight size={18} />
               </Link>
             )}
-            <a href="#fitur" className="px-6 py-[14px] text-[15px] font-[700] rounded-[10px] border flex items-center gap-2 transition-all bg-white border-border text-text-muted hover:bg-bg">
+            <a href="#fitur" className="px-6 py-3.5 text-[15px] font-bold rounded-[10px] border flex items-center gap-2 transition-all bg-white border-border text-text-muted hover:bg-bg">
               <Book size={18} /> Pelajari Lebih Lanjut
             </a>
           </div>

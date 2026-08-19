@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useRouter } from "next/navigation";
-import { placementService } from "@/services";
+import { placementService, academicService } from "@/services";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SearchInput from "@/components/ui/SearchInput";
+import AsyncSelect from "@/components/ui/AsyncSelect";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import AlertModal from "@/components/ui/AlertModal";
@@ -25,6 +26,7 @@ import { AxiosError } from "axios";
 import { CompanyCertificatesTableComponent } from "./_components/CompanyCertificatesTableComponent";
 import { useCompanyCertificatesQuery } from "@/hooks/queries/useCompanyCertificateQueries";
 import { useDeleteCompanyCertificateMutation } from "@/hooks/mutations/useCompanyCertificateMutations";
+import { useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
 
 export default function CompanyCertificatesPage() {
   const { hasPermission } = useAuthStore();
@@ -41,10 +43,26 @@ export default function CompanyCertificatesPage() {
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 400);
+  const [filterPeriod, setFilterPeriod] = useState("");
+  const [filterPeriodLabel, setFilterPeriodLabel] = useState("");
+
+  const { data: periodsData } = useInternshipPeriodsQuery();
+  const activePeriod = periodsData?.data?.find((p: { id: number; name: string; is_active: boolean; academic_year?: { is_active: boolean; name: string } }) => p.is_active && p.academic_year?.is_active);
+  const effectiveFilterPeriod = filterPeriod || (activePeriod ? String(activePeriod.id) : "");
+  const effectiveFilterPeriodLabel = filterPeriodLabel || (activePeriod ? activePeriod.name : "");
+
+  const fetchPeriodOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
+    const res = await academicService.getInternshipPeriods({ search: query, per_page, active_academic_year: 1 });
+    const list = res.data?.data || [];
+    return list.map((p: { id: number; name: string; academic_year?: { name: string } }) => ({
+      value: String(p.id),
+      label: p.name,
+    }));
+  }, []);
 
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, setPage]);
+  }, [debouncedSearch, effectiveFilterPeriod, setPage]);
 
 
   const detailModal = useModalState<CompanyCertificate>();
@@ -54,8 +72,9 @@ export default function CompanyCertificatesPage() {
   const queryParams = useMemo(() => {
     const p: QueryParams = { page, per_page: perPage };
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
+    if (effectiveFilterPeriod) p.internship_period_id = effectiveFilterPeriod;
     return p;
-  }, [page, perPage, debouncedSearch]);
+  }, [page, perPage, debouncedSearch, effectiveFilterPeriod]);
 
   // TanStack Queries & Mutations
   const { data: certsQueryResult, isLoading: isLoadingCerts, error: certsQueryError } = useCompanyCertificatesQuery(queryParams, canRead);
@@ -170,7 +189,19 @@ export default function CompanyCertificatesPage() {
         </div>
 
         {/* Card Filter & Search */}
-        <div className="bg-white border border-border p-4 rounded-lg shadow-sm">
+        <div className="bg-white border border-border p-4 rounded-lg shadow-sm flex flex-col md:flex-row gap-4">
+          <div className="w-full md:w-64">
+            <AsyncSelect
+              placeholder="Periode PKL Aktif"
+              value={effectiveFilterPeriod}
+              initialLabel={effectiveFilterPeriodLabel}
+              onChange={(val, opt) => {
+                setFilterPeriod(val as string);
+                setFilterPeriodLabel(opt?.label || "");
+              }}
+              fetchOptions={fetchPeriodOptions}
+            />
+          </div>
           <div className="w-full md:w-80">
             <SearchInput
               value={search}

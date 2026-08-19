@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
+
 import { useAuthStore } from "@/stores/useAuthStore";
 
 import PageHeader from "@/components/ui/PageHeader";
@@ -28,6 +30,23 @@ export default function RekapNilaiPage() {
   const canRead = hasPermission("final-scores:read");
   const canExport = hasPermission("final-scores:export");
 
+  const [filterPeriod, setFilterPeriod] = useState("");
+  const [filterPeriodLabel, setFilterPeriodLabel] = useState("");
+
+  const { data: periodsData } = useInternshipPeriodsQuery();
+  const activePeriod = periodsData?.data?.find((p: { id: number; name: string; is_active: boolean; academic_year?: { is_active: boolean; name: string } }) => p.is_active && p.academic_year?.is_active);
+  const effectiveFilterPeriod = filterPeriod || (activePeriod ? String(activePeriod.id) : "");
+  const effectiveFilterPeriodLabel = filterPeriodLabel || (activePeriod ? activePeriod.name : "");
+
+  const fetchPeriodOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
+    const res = await academicService.getInternshipPeriods({ search: query, per_page, active_academic_year: 1 });
+    const list = res.data?.data || [];
+    return list.map((p: { id: number; name: string; is_active: boolean; academic_year?: { is_active: boolean; name: string } }) => ({
+      value: String(p.id),
+      label: p.name,
+    }));
+  }, []);
+
   const [selectedMajorId, setSelectedMajorId] = useState("");
   const [selectedMajorLabel, setSelectedMajorLabel] = useState("");
   const [selectedClassId, setSelectedClassId] = useState("");
@@ -41,7 +60,7 @@ export default function RekapNilaiPage() {
 
   useEffect(() => {
     setPage(1);
-  }, [selectedMajorId, selectedClassId, debouncedSearch, setPage]);
+  }, [selectedMajorId, selectedClassId, debouncedSearch, effectiveFilterPeriod, setPage]);
 
   // Async option fetchers for Filter Bar
   const fetchMajorOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
@@ -70,8 +89,9 @@ export default function RekapNilaiPage() {
     if (selectedClassId) p.class_id = selectedClassId;
     if (statusFilter) p.status = statusFilter;
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
+    if (effectiveFilterPeriod) p.internship_period_id = effectiveFilterPeriod;
     return p;
-  }, [page, perPage, selectedMajorId, selectedClassId, statusFilter, debouncedSearch]);
+  }, [page, perPage, selectedMajorId, selectedClassId, statusFilter, debouncedSearch, effectiveFilterPeriod]);
 
   // TanStack Query
   const { data: queryResult, isLoading: isCompiling, error } = useGradeSummaryQuery(queryParams);
@@ -141,7 +161,19 @@ export default function RekapNilaiPage() {
           }
         />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 bg-white border border-border rounded-lg p-4 shadow-sm">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-4 bg-white border border-border rounded-lg p-4 shadow-sm">
+          <div className="w-full">
+            <AsyncSelect
+              placeholder="Periode PKL Aktif"
+              value={effectiveFilterPeriod}
+              initialLabel={effectiveFilterPeriodLabel}
+              onChange={(val, opt) => {
+                setFilterPeriod(val);
+                setFilterPeriodLabel(opt?.label || "");
+              }}
+              fetchOptions={fetchPeriodOptions}
+            />
+          </div>
           <div>
             <SearchInput
               placeholder="Cari siswa, NIS, perusahaan..."

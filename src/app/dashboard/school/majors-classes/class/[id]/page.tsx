@@ -8,6 +8,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { usePagination } from "@/hooks";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
+import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Badge from "@/components/ui/Badge";
 import { Student, QueryParams } from "@/types";
@@ -27,12 +28,13 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
   // Search and Pagination States for Students Table using usePagination
   const { currentPage: studentsPage, perPage, setPerPage, setPaginationMeta, goToPage: setStudentsPage } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [studentsSearch, setStudentsSearch] = useState("");
+  const [studentsStatus, setStudentsStatus] = useState("Active");
   const studentsDebouncedSearch = useDebounce(studentsSearch, 400);
 
   // Reset to page 1 on search change
   useEffect(() => {
     setStudentsPage(1);
-  }, [studentsDebouncedSearch, setStudentsPage]);
+  }, [studentsDebouncedSearch, studentsStatus, setStudentsPage]);
 
   const canRead = hasPermission("classes:read");
 
@@ -44,8 +46,9 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
   const studentsQueryParams = useMemo(() => {
     const p: QueryParams = { page: studentsPage, per_page: perPage, class_id: classId };
     if (studentsDebouncedSearch.trim()) p.search = studentsDebouncedSearch.trim();
+    if (studentsStatus) p.status = studentsStatus;
     return p;
-  }, [studentsPage, perPage, classId, studentsDebouncedSearch]);
+  }, [studentsPage, perPage, classId, studentsDebouncedSearch, studentsStatus]);
 
   // 3. TanStack Query for Class Students using standardized useMonitoringStudentsQuery
   const { data: classStudentsResult, isLoading: isStudentsLoading } = useMonitoringStudentsQuery(studentsQueryParams);
@@ -121,12 +124,26 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
               <User size={16} className="text-teal" />
               Daftar Siswa Terdaftar ({classStudentsResult?.meta.total || studentsList.length})
             </h3>
-            <div className="w-full sm:w-72">
-              <SearchInput
-                placeholder="Cari siswa di kelas ini..."
-                value={studentsSearch}
-                onChange={setStudentsSearch}
-              />
+            <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+              <div className="w-full sm:w-48">
+                <Select
+                  options={[
+                    { value: "", label: "Semua Status" },
+                    { value: "Active", label: "Aktif (Active)" },
+                    { value: "Alumni", label: "Lulus (Alumni)" },
+                    { value: "Inactive", label: "Tidak Aktif (Inactive)" }
+                  ]}
+                  value={studentsStatus}
+                  onChange={(e) => setStudentsStatus(e.target.value)}
+                />
+              </div>
+              <div className="w-full sm:w-64">
+                <SearchInput
+                  placeholder="Cari siswa di kelas ini..."
+                  value={studentsSearch}
+                  onChange={setStudentsSearch}
+                />
+              </div>
             </div>
           </div>
 
@@ -139,18 +156,19 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
                   <TableHead>Nama Siswa</TableHead>
                   <TableHead>Kontak Telepon</TableHead>
                   <TableHead>Email</TableHead>
+                  <TableHead className="text-center">Status</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {isStudentsLoading ? (
                   <TableRow>
-                    <TableCell colSpan={5} className="text-center py-8 text-text-muted text-xs font-semibold">
+                    <TableCell colSpan={6} className="text-center py-8 text-text-muted text-xs font-semibold">
                       Memuat daftar siswa...
                     </TableCell>
                   </TableRow>
                 ) : studentsList.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={5} className="text-center py-12 text-text-muted text-xs italic">
+                    <TableCell colSpan={6} className="text-center py-12 text-text-muted text-xs italic">
                       <div className="flex flex-col items-center justify-center gap-2">
                         <Info size={24} className="text-text-muted/50" />
                         <span>Belum ada siswa terdaftar pada Rombel Kelas {targetClass.name}.</span>
@@ -180,6 +198,11 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
                           <Mail size={12} className="text-text-muted" />
                           {student.email || student.user?.email || "-"}
                         </div>
+                      </TableCell>
+                      <TableCell className="text-center">
+                        <Badge variant={student.status === "Active" ? "success" : student.status === "Alumni" ? "info" : "neutral"}>
+                          {student.status === "Active" ? "Aktif" : student.status === "Alumni" ? "Alumni" : student.status === "Inactive" ? "Tidak Aktif" : student.status || "Unknown"}
+                        </Badge>
                       </TableCell>
                     </TableRow>
                   ))

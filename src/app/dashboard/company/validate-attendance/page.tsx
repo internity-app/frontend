@@ -1,7 +1,10 @@
 "use client";
 import dynamic from "next/dynamic";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useCallback } from "react";
+import AsyncSelect from "@/components/ui/AsyncSelect";
+import { useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
+import { academicService } from "@/services";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useDebounce } from "@/hooks/useDebounce";
 import { Attendance, QueryParams, ApiErrorResponse } from "@/types";
@@ -33,6 +36,23 @@ export default function ValidateAttendancePage() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const debouncedSearch = useDebounce(searchQuery, 400);
 
+  const [filterPeriod, setFilterPeriod] = useState("");
+  const [filterPeriodLabel, setFilterPeriodLabel] = useState("");
+
+  const { data: periodsData } = useInternshipPeriodsQuery();
+  const activePeriod = periodsData?.data?.find((p: { id: number; name: string; is_active: boolean; academic_year?: { is_active: boolean; name: string } }) => p.is_active && p.academic_year?.is_active);
+  const effectiveFilterPeriod = filterPeriod || (activePeriod ? String(activePeriod.id) : "");
+  const effectiveFilterPeriodLabel = filterPeriodLabel || (activePeriod ? activePeriod.name : "");
+
+  const fetchPeriodOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
+    const res = await academicService.getInternshipPeriods({ search: query, per_page, active_academic_year: 1 });
+    const list = res.data?.data || [];
+    return list.map((p: { id: number; name: string; academic_year?: { name: string } }) => ({
+      value: String(p.id),
+      label: p.name,
+    }));
+  }, []);
+
   // Modals & States using standard generic hooks
   const { isOpen: isVerifyModalOpen, setIsOpen: setIsVerifyModalOpen, selectedData: selectedAttendance, setSelectedData: setSelectedAttendance } = useModalState<Attendance>();
 
@@ -50,7 +70,7 @@ export default function ValidateAttendancePage() {
 
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, startDate, endDate, setPage]);
+  }, [debouncedSearch, startDate, endDate, effectiveFilterPeriod, setPage]);
 
   const queryParams = useMemo(() => {
     const p: QueryParams = {
@@ -60,8 +80,9 @@ export default function ValidateAttendancePage() {
       end_date: endDate,
     };
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
+    if (effectiveFilterPeriod) p.internship_period_id = effectiveFilterPeriod;
     return p;
-  }, [page, perPage, startDate, endDate, debouncedSearch]);
+  }, [page, perPage, startDate, endDate, debouncedSearch, effectiveFilterPeriod]);
 
   // TanStack Query & Mutations
   const { data: queryResult, isLoading, error } = useValidateAttendanceQuery(queryParams, canRead);
@@ -145,7 +166,19 @@ export default function ValidateAttendancePage() {
         />
 
         {/* Filter and search panel */}
-        <div className="flex flex-col md:flex-row gap-4 bg-white border border-border p-4 rounded-lg shadow-sm">
+        <div className="flex flex-col md:flex-row flex-wrap gap-4 bg-white border border-border p-4 rounded-lg shadow-sm">
+          <div className="w-full md:w-64">
+            <AsyncSelect
+              placeholder="Periode PKL Aktif"
+              value={effectiveFilterPeriod}
+              initialLabel={effectiveFilterPeriodLabel}
+              onChange={(val, opt) => {
+                setFilterPeriod(val as string);
+                setFilterPeriodLabel(opt?.label || "");
+              }}
+              fetchOptions={fetchPeriodOptions}
+            />
+          </div>
           <div className="w-full md:w-48">
             <Input
               type="date"

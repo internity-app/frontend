@@ -8,6 +8,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 
 import { WeeklyApproval, InternshipPlacement, DailyReport, Attendance } from "@/types";
 import { useMonitoringDailyReportsQuery, useMonitoringAttendancesQuery } from "@/hooks/queries/useMonitoringQueries";
+import { formatDate, formatTime } from "@/lib/utils";
 
 interface WeeklyDetailModalProps {
   isOpen: boolean;
@@ -134,12 +135,12 @@ export function WeeklyDetailModal({
                   ) : (
                     attendances.map((att: Attendance) => (
                       <div key={att.id} className="p-3 border rounded bg-white shadow-sm flex items-center justify-between gap-4">
-                        <div className="min-w-0">
-                          <span className="font-bold text-navy font-mono text-xs block">{att.check_in_at ? att.check_in_at.split("T")[0] : "-"}</span>
-                          <span className="text-xs text-text-muted font-mono block">
-                            In: {att.check_in_at ? new Date(att.check_in_at).toLocaleTimeString("id-ID") : "-"} | Out: {att.check_out_at ? new Date(att.check_out_at).toLocaleTimeString("id-ID") : "-"}
-                          </span>
-                        </div>
+                          <div className="min-w-0">
+                            <span className="font-bold text-navy font-mono text-xs block">{formatDate(att.check_in_at)}</span>
+                            <span className="text-xs text-text-muted font-mono block">
+                              In: {formatTime(att.check_in_at)} | Out: {formatTime(att.check_out_at)}
+                            </span>
+                          </div>
                         <div className="flex items-center gap-2 shrink-0">
                             <span className={`inline-flex items-center rounded px-2 py-0.5 text-xs font-bold border ${
                               att.attendance_status === "Present" ? "bg-success/10 text-success border-success/20" : "bg-danger/10 text-danger border-danger/20"

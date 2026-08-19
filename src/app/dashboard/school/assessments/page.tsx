@@ -1,7 +1,11 @@
 "use client";
 import dynamic from "next/dynamic";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
+import AsyncSelect from "@/components/ui/AsyncSelect";
+import { useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
+import { academicService } from "@/services";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -32,12 +36,29 @@ export default function SchoolSidangAssessmentsPage() {
 
   // Search & Pagination Hook
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
+  const [filterPeriod, setFilterPeriod] = useState("");
+  const [filterPeriodLabel, setFilterPeriodLabel] = useState("");
+
+  const { data: periodsData } = useInternshipPeriodsQuery();
+  const activePeriod = periodsData?.data?.find((p: { id: number; name: string; is_active: boolean; academic_year?: { is_active: boolean; name: string } }) => p.is_active && p.academic_year?.is_active);
+  const effectiveFilterPeriod = filterPeriod || (activePeriod ? String(activePeriod.id) : "");
+  const effectiveFilterPeriodLabel = filterPeriodLabel || (activePeriod ? activePeriod.name : "");
+
+  const fetchPeriodOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
+    const res = await academicService.getInternshipPeriods({ search: query, per_page, active_academic_year: 1 });
+    const list = res.data?.data || [];
+    return list.map((p: { id: number; name: string; is_active: boolean; academic_year?: { is_active: boolean; name: string } }) => ({
+      value: String(p.id),
+      label: p.name,
+    }));
+  }, []);
+
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 400);
 
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, setPage]);
+  }, [debouncedSearch, effectiveFilterPeriod, setPage]);
 
   // Selected assessment for score detail modal
   const [selectedAssessmentId, setSelectedAssessmentId] = useState<number | null>(null);
@@ -45,8 +66,9 @@ export default function SchoolSidangAssessmentsPage() {
   const queryParams = useMemo(() => {
     const p: QueryParams = { page, per_page: perPage };
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
+    if (effectiveFilterPeriod) p.internship_period_id = effectiveFilterPeriod;
     return p;
-  }, [page, perPage, debouncedSearch]);
+  }, [page, perPage, debouncedSearch, effectiveFilterPeriod]);
 
   const { data: assessmentsQueryResult, isLoading: isLoadingAssessments, error } = useDefenseAssessmentsQuery(queryParams, canRead);
   const { data: templatesQueryResult } = useSchoolTemplatesQuery({ per_page: 100 }, canRead);
@@ -95,6 +117,18 @@ export default function SchoolSidangAssessmentsPage() {
         {/* Filter Bar */}
         <div className="bg-white border border-border p-4 rounded-lg shadow-sm">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="w-full sm:w-64">
+              <AsyncSelect
+                placeholder="Periode PKL Aktif"
+                value={effectiveFilterPeriod}
+                initialLabel={effectiveFilterPeriodLabel}
+                onChange={(val, opt) => {
+                  setFilterPeriod(val);
+                  setFilterPeriodLabel(opt?.label || "");
+                }}
+                fetchOptions={fetchPeriodOptions}
+              />
+            </div>
             <SearchInput
               placeholder="Cari nama siswa atau nomor induk..."
               value={search}

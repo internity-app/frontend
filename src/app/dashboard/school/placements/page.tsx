@@ -236,6 +236,7 @@ export default function PlacementsPage() {
                       if (filterCompany) params.company_id = filterCompany;
                       if (filterStatus) params.status = filterStatus;
                       if (searchTerm.trim()) params.search = searchTerm.trim();
+                      if (effectiveFilterPeriod) params.internship_period_id = effectiveFilterPeriod;
 
                       await handleSyncExport({
                         triggerExport: () => placementService.exportPlacementsReport(params),
@@ -257,14 +258,15 @@ export default function PlacementsPage() {
                   variant="outline"
                   size="md"
                   onClick={async () => {
-                    try {
-                      setIsExporting(true);
-                      const params: QueryParams = { format: "pdf" };
-                      if (filterCompany) params.company_id = filterCompany;
-                      if (filterStatus) params.status = filterStatus;
-                      if (searchTerm.trim()) params.search = searchTerm.trim();
+                      try {
+                        setIsExporting(true);
+                        const params: QueryParams = { format: "pdf" };
+                        if (filterCompany) params.company_id = filterCompany;
+                        if (filterStatus) params.status = filterStatus;
+                        if (searchTerm.trim()) params.search = searchTerm.trim();
+                        if (effectiveFilterPeriod) params.internship_period_id = effectiveFilterPeriod;
 
-                      await handleSyncExport({
+                        await handleSyncExport({
                         triggerExport: () => placementService.exportPlacementsReport(params),
                         successMessage: "Data penempatan magang (PDF) berhasil diunduh.",
                       });

@@ -114,6 +114,7 @@ export default function RekapNilaiPage() {
       if (selectedMajorId) params.major_id = selectedMajorId;
       if (selectedClassId) params.class_id = selectedClassId;
       if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
+      if (effectiveFilterPeriod) params.internship_period_id = effectiveFilterPeriod;
 
       await handleSyncExport({
         triggerExport: () => assessmentService.exportAssessmentsReport(params),

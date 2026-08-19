@@ -117,6 +117,7 @@ export default function AttendanceReportPage() {
       if (selectedClassId) params.class_id = selectedClassId;
       if (selectedMajorId) params.major_id = selectedMajorId;
       if (selectedCompanyId) params.company_id = selectedCompanyId;
+      if (effectiveFilterPeriod) params.internship_period_id = effectiveFilterPeriod;
 
       await handleAsyncExport({
         triggerExport: () => attendanceService.exportAttendanceReport(params),

@@ -10,7 +10,7 @@ import { api } from "@/lib/api";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import AlertModal from "@/components/ui/AlertModal";
-import { MapPin, BookOpen, Calendar, FileCheck, Landmark, Lock, Mail, ArrowLeft, RefreshCw } from "lucide-react";
+import { Lock, Mail, ArrowLeft, RefreshCw, FileCheck } from "lucide-react";
 
 interface ApiError {
   message?: string;
@@ -227,32 +227,21 @@ function ResetPasswordForm() {
 export default function ResetPasswordPage() {
   return (
     <div className="relative z-0 flex min-h-screen flex-col items-center justify-between bg-bg px-4 py-12 font-sans overflow-hidden">
+      {/* Modern Gradient Background */}
+      <div className="absolute inset-0 -z-30 bg-gradient-to-br from-zinc-50 via-white to-teal-50"></div>
+      
+      {/* Animated Glows */}
+      <div className="absolute top-[-20%] right-[-10%] -z-20 h-[600px] w-[600px] rounded-full bg-teal/10 blur-[120px] animate-pulse" style={{ animationDuration: '8s' }}></div>
+      <div className="absolute bottom-[-20%] left-[-10%] -z-20 h-[700px] w-[700px] rounded-full bg-primary/10 blur-[150px] animate-pulse" style={{ animationDuration: '12s' }}></div>
+      <div className="absolute top-[30%] left-[40%] -z-20 h-[500px] w-[500px] rounded-full bg-blue-400/5 blur-[100px] animate-pulse" style={{ animationDuration: '10s' }}></div>
+
       <div
-        className="absolute inset-0 -z-30 opacity-[0.8]"
+        className="absolute inset-0 -z-10 opacity-40 pointer-events-none"
         style={{
-          backgroundImage: "radial-gradient(#d4d4d8 1.5px, transparent 1.5px)",
-          backgroundSize: "24px 24px",
+          backgroundImage: "radial-gradient(#94a3b8 1px, transparent 1px)",
+          backgroundSize: "32px 32px",
         }}
       ></div>
-
-      <div className="absolute -top-40 -left-40 -z-20 h-125 w-125 rounded-full bg-blue/40 blur-[100px]"></div>
-      <div className="absolute -bottom-40 -right-40 -z-20 h-125 w-125 rounded-full bg-primary/20 blur-[100px]"></div>
-
-      <div className="absolute top-16 left-12 -z-10 -rotate-12 text-border hidden md:block">
-        <MapPin size={72} strokeWidth={1} />
-      </div>
-      <div className="absolute top-24 right-16 -z-10 rotate-12 text-border hidden md:block">
-        <BookOpen size={80} strokeWidth={1} />
-      </div>
-      <div className="absolute bottom-28 left-20 -z-10 -rotate-6 text-border hidden md:block">
-        <Calendar size={76} strokeWidth={1} />
-      </div>
-      <div className="absolute bottom-20 right-24 -z-10 rotate-45 text-border hidden md:block">
-        <FileCheck size={84} strokeWidth={1} />
-      </div>
-      <div className="absolute top-[45%] left-24 -z-10 rotate-12 text-border hidden md:block">
-        <Landmark size={68} strokeWidth={1} />
-      </div>
 
       <Suspense
         fallback={

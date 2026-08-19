@@ -105,16 +105,10 @@ Setiap halaman modul (`page.tsx`), sub-halaman (`create/page.tsx`, `edit/page.ts
 
 ### F. Wajib Menggunakan Toast Notification System (`src/lib/toast.ts`)
 - **Dilarang `alert()` Native**: Dilarang keras menggunakan `window.alert()` atau `console.log()` untuk umpan balik pengguna.
-- **Wajib Toast**: Seluruh notifikasi respon API (Sukses, Gagal, Peringatan, Informasi) **WAJIB 100% menggunakan `toast`**:
-  ```typescript
-  import { toast } from "@/lib/toast";
-
-  toast.success("Data berhasil disimpan");
-  toast.error(getErrorMessage(err));
-  ```
+- **Wajib Toast**: Seluruh notifikasi lokal UI (Sukses, Gagal, Peringatan) menggunakan `toast`. Namun, untuk **Respons API via useMutation**, *hardcoded strings* (`toast.success` atau `toast.error`) dilarang di dalam file `useMutation`. Pesan sukses/error dari backend API akan ditangani otomatis secara global oleh Query Client (kecuali jika ada error spesifik UI lokal).
 
 ### G. Wajib Menggunakan React Hook Form + Zod Schema Validation (`src/schemas/`)
-- **Dilarang Form Polos Tanpa Validasi & Dilarang Native `required`**: Seluruh form input dan modal di aplikasi (`(auth)` dan seluruh modul `dashboard`) **WAJIB 100% menggunakan React Hook Form (`useForm`)** dan **Zod Resolver (`zodResolver`)**. Dilarang keras menambahkan atribut native HTML `required` pada komponen `<Input>`, `<Select>`, `<AsyncSelect>`, atau `<Textarea>` karena validasi dikendalikan penuh oleh skema Zod.
+- **Dilarang Form Polos Tanpa Validasi & Dilarang Native `required`**: Seluruh form input dan modal di aplikasi (`(auth)` dan seluruh modul `dashboard`) **WAJIB 100% menggunakan React Hook Form (`useForm`)** dan **Zod Resolver (`zodResolver`)**. Dilarang keras menambahkan atribut native HTML `required` pada komponen `<Input>`, `<Select>`, `<AsyncSelect>`, atau `<Textarea>` karena validasi dikendalikan penuh oleh skema Zod. Termasuk penggabungan grid sejajar untuk kolom sandi dan konfirmasi sandi.
 - **Terpusat di Barrel Export**: Seluruh skema Zod terdefinisi secara modular di `src/schemas/` dan diekspor terpusat via `src/schemas/index.ts`:
   - `authSchema.ts`: `loginSchema`, `forgotPasswordSchema`, `resetPasswordSchema`
   - `userSchema.ts`: `userFormSchema`, `changePasswordSchema`, `profileFormSchema`
@@ -249,6 +243,8 @@ Berikut adalah daftar lengkap seluruh API Endpoint yang digunakan khusus untuk m
    - `page.tsx` memanggil `userService.getUsers(params)` dengan parameter `page`, `per_page`, `search`, dan `role`.
 2. **Sub-Komponen Tabel Modular**:
    - Memakai `<UsersTableComponent>` untuk merender baris pengguna, status akun, badge role, dan tombol aksi.
+3. **Standar Input UI & Grid (Create & Edit)**:
+   - Form registrasi dan pembaruan sandi diintegrasikan dalam *grid 2-kolom sejajar* secara presisi untuk mengelompokkan input *Kata Sandi* dan *Konfirmasi Kata Sandi* agar saling berdampingan.
    - Paginasi dikendalikan oleh `<TablePagination>` di bawah tabel.
 3. **Modal Dialog Tambah & Edit User**:
    - `useModalState` mengontrol pembukaan modal `UserFormModal.tsx`.
@@ -275,10 +271,13 @@ Berikut adalah daftar lengkap seluruh API Endpoint yang digunakan khusus untuk m
 #### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
 1. **Matrix Pemetaan Permission**:
    - `page.tsx` memuat daftar Peran dan Permission secara paralel via `Promise.all([getRoles(), getPermissions()])`.
+   - Menampilkan Grid Matrix yang memetakan Permission dari backend (`read`, `create`, `update`, `delete`, `export`, `manage-all`).
+   - Fitur Bypass Scoping dengan permission `manage-all` (seperti `users:manage-all`) diimplementasikan secara eksplisit dalam kolom matrix untuk memberikan akses data global tanpa batasan scope.
 2. **Sub-Komponen Modular Card/Table Role**:
    - Menampilkan card daftar role beserta badge `role_type` (school, company, student).
 3. **Modal Form Matrix Checkbox Permission**:
-   - Dalam `RoleFormModal.tsx`, daftar permission dikelompokkan berdasarkan grup modul dengan checkbox *Select All Per Group*.
+   - Dalam `RoleFormModal.tsx` dan halaman edit, daftar permission dikelompokkan berdasarkan grup modul dengan checkbox *Select All Per Group*.
+   - **Tampilan Interaktif**: Box checkbox kosong digunakan untuk state *unchecked* (`<div className="w-3.5 h-3.5 border-2 ... />`) alih-alih `—`, memastikan indikator interaktivitas yang jelas bagi pengguna.
 
 #### C. Panduan Pengembang, State Management & Penanganan Error
 - **State Management**: `selectedPermissions` disimpan sebagai `Set<number>` untuk akselerasi O(1) toggle.
@@ -713,6 +712,7 @@ Berikut adalah daftar lengkap seluruh API Endpoint yang digunakan khusus untuk m
 
 #### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
 1. **Generasi & Pemantauan Draf Sertifikat**:
+   - Tampilan *Header/Filter* (Search Input & Status Dropdown) disesuaikan secara proporsional menggunakan *grid full-width* berdampingan, tanpa pembatasan lebar mutlak statis (tidak ada *fixed width* manual).
    - Memakai `<SchoolCertificatesTableComponent>` untuk merender daftar sertifikat sekolah beserta status draf (`draft`) atau terverifikasi (`active`).
    - Tombol **Generate Draf Sertifikat** diklik untuk menerbitkan draf berkas bagi siswa yang telah menyelesaikan masa PKL.
 2. **Proses Penandatanganan Digital (Kepala Sekolah)**:
@@ -886,6 +886,7 @@ Berikut adalah daftar lengkap seluruh API Endpoint yang digunakan khusus untuk m
 
 #### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
 1. **Daftar Penempatan & Kelulusan**:
+   - Tampilan *Header/Filter* (Search Input & Status Dropdown) disesuaikan menggunakan *grid full-width* (kiri-kanan sejajar penuh) secara seragam dan harmonis tanpa batasan lebar absolut.
    - Memakai `<GraduationTableComponent>` dari folder `_components/` untuk merender daftar penempatan siswa magang beserta status PKL.
 2. **Panel Tinjauan Kelayakan Kelulusan Terarah**:
    - Ketika siswa diklik, sistem memanggil `certificateService.getSchoolCertificates({ internship_placement_id: selectedPlacement.id, per_page: 1 })` secara presisi untuk memverifikasi keabsahan TTD Kepala Sekolah (`status === "active"`).
@@ -906,19 +907,16 @@ Berikut adalah daftar lengkap seluruh API Endpoint yang digunakan khusus untuk m
 #### A. Integrasi API Endpoints
 | HTTP Method | API Endpoint Path | Handler Service | Query Params / Payload Body | Validasi & Otorisasi | Fungsi Utama |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/v1/school/students` | `studentService.getStudents` | `?page={N}&per_page={N}&search={S}&major_id={M}&class_id={C}&status={ST}` | `students:read` | Memuat daftar siswa terpaginasi dengan filter pencarian NISN/Nama, Jurusan (`major_id`), Kelas (`class_id`), dan Status |
+| `GET` | `/v1/school/students` | `studentService.getStudents` | `?page={N}&per_page={N}&search={S}&major_id={M}&class_id={C}&status={ST}` | `students:read` | Memuat daftar siswa terpaginasi dengan filter pencarian NIS/Nama, Jurusan (`major_id`), Kelas (`class_id`), dan Status |
 | `GET` | `/v1/school/students/{id}` | `studentService.getStudentById` | `{ id: number }` | `students:read` | Memuat detail data profil siswa, kelas, dan akun wali murid (mengembalikan struktur bertingkat `class.id` & `class.major.id`) |
 | `POST` | `/v1/school/students` | `studentService.createStudent` | `CreateStudentPayload` | `students:create` | Mendaftarkan akun & profil siswa baru secara eksplisit |
-| `PUT` | `/v1/school/students/{id}` | `studentService.updateStudent` | `UpdateStudentPayload` | `students:update` | Memperbarui profil, NISN, kelas, dan data orang tua siswa |
+| `PUT` | `/v1/school/students/{id}` | `studentService.updateStudent` | `UpdateStudentPayload` | `students:update` | Memperbarui profil, NIS, kelas, dan data orang tua siswa |
 | `DELETE` | `/v1/school/students/{id}` | `studentService.deleteStudent` | `{ id: number }` | `students:delete` | Menghapus akun & profil siswa dari sistem |
-| `GET` | `/v1/school/students/import-template` | `studentService.downloadImportTemplate` | N/A | `students:import` | Mengunduh berkas template Excel resmi (`student_import_template.xlsx`) |
-| `POST` | `/v1/school/students/import` | `studentService.importStudents` | `FormData { file: File }` | `students:import` | Mengunggah berkas Excel data siswa untuk diproses secara asinkron (Background Queue) |
-| `GET` | `/v1/system/imports/{id}` | `systemService.getImportStatus` | `{ id: number }` | `imports:read` | Polling progress status impor batch siswa (total, diproses, sukses, gagal) |
 
 #### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
 1. **Daftar & Filtering Siswa**: Menggunakan `<StudentTableComponent>` dan `<TablePagination>` untuk merender tabel data siswa (lengkap dengan Nama Kelas & Kode Jurusan). Filter pencarian ter-debounce via `useDebounce`, serta mendukung filter mandiri berdasar Jurusan (`major_id`) maupun Kelas (`class_id`).
-2. **Form Tambah & Edit Siswa**: Mengisi NIS/NISN, Username, Nama, Email, Password, Jurusan, Kelas, dan Wali Murid. Halaman Edit secara otomatis membaca objek bertingkat (`student.class.id` & `student.class.major.id`) sehingga Jurusan dan Kelas otomatis terpilih (*auto-selected*).
-3. **Impor Massal Excel/CSV**: User menekan tombol **Impor Excel**, mengunduh template format `student_import_template.xlsx`, lalu mengunggah berkas Excel. Modal `<ImportStudentModal>` melakukan polling progress status impor secara *real-time* via `systemService.getImportStatus(batchId)`.
+2. **Form Tambah & Edit Siswa**: Mengisi NIS, Username, Nama, Email, Password, Konfirmasi Kata Sandi, Jurusan, Kelas, dan Wali Murid. Tampilan dioptimalkan dengan grid responsif di mana Kata Sandi dan Konfirmasi Kata Sandi dibuat bersebelahan. Halaman Edit secara otomatis membaca objek bertingkat (`student.class.id` & `student.class.major.id`) sehingga Jurusan dan Kelas otomatis terpilih (*auto-selected*).
+3. **Impor Massal Excel/CSV**: Menggunakan tombol **Impor Excel** (yang diotorisasi melalui permission `canCreate`). Mengunduh template format `student_import_template.xlsx`, lalu mengunggah berkas Excel. Modal `<ImportStudentModal>` melakukan polling progress status impor secara *real-time* via `systemService.getImportStatus(batchId)`.
 
 ---
 
@@ -937,6 +935,7 @@ Berikut adalah daftar lengkap seluruh API Endpoint yang digunakan khusus untuk m
 #### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
 1. **Daftar Wali Murid**: Menggunakan `<GuardianTableComponent>` untuk merender data wali murid, kontak, alamat, dan jumlah anak bimbingan.
 2. **Lihat Anak Bimbingan**: Mengklik tombol jumlah siswa pada baris tabel membuka modal `<GuardianStudentsModal>` untuk menampilkan daftar anak terhubung.
+3. **Standar Input UI & Grid**: Pengisian elemen mandiri `Hubungan Keluarga` dikhususkan menempati *grid full-width* (`col-span-1 md:col-span-2`). Field *Kata Sandi* dan *Konfirmasi Kata Sandi* selalu digabungkan berpasangan dalam grid sejajar (*side-by-side*).
 
 ---
 
@@ -968,6 +967,7 @@ Berikut adalah daftar lengkap seluruh API Endpoint yang digunakan khusus untuk m
 #### B. Alur Kerja & Sub-Komponen Modular (Step-by-Step Flow)
 1. **Daftar Staf Sekolah**: Menggunakan `<SchoolUsersTableComponent>` dan `<TablePagination>` untuk merender daftar pengguna ber-role staf sekolah (Kepala Sekolah, Hubin, Kaprog, Wali Kelas, Pembimbing Sekolah).
 2. **Detail & Manajemen**: Mengklik tombol detail membuka modal `<SchoolUserDetailModal>` untuk menampilkan rincian akun dan tanggal bergabung.
+3. **Standar Input UI & Grid**: Pengisian dan edit `NIP` dikhususkan menempati *grid full-width* secara proporsional. Field *Kata Sandi* dan *Konfirmasi Kata Sandi* (bila diganti) diikat dalam sebuah *grid* 2-kolom sejajar. Identitas tunggal `NUPTK` tidak lagi digunakan dan sepenuhnya diseragamkan dengan *NIP*.
 
 ---
 

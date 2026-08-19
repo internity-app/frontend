@@ -332,7 +332,7 @@ export default function ChatArea({
                           </button>
                           
                           {activeMenuId === msg.id && (
-                            <div className="absolute right-0 top-full mt-1 bg-white border border-border rounded-lg shadow-lg py-1 w-32 z-20">
+                            <div className="absolute right-0 bottom-full mb-1 bg-white border border-border rounded-lg shadow-lg py-1 w-32 z-50">
                               {!msg.attachment && (
                                 <button
                                   onClick={() => {
@@ -450,7 +450,7 @@ export default function ChatArea({
             </div>
           )}
 
-          <form onSubmit={onFormSubmit} className="flex items-end gap-2 md:gap-3">
+          <form onSubmit={onFormSubmit} className="flex items-end gap-2 md:gap-3 relative">
             <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.webp,.gif,.txt" multiple />
             
             {!editingMessage && (
@@ -479,7 +479,13 @@ export default function ChatArea({
                 }}
               />
             </div>
-            {errors.message && <span className="absolute -top-6 right-4 text-xs font-bold text-danger bg-white px-2 py-0.5 rounded shadow-sm border border-danger/20">{errors.message.message}</span>}
+            {errors.message && (
+              <div className="absolute -top-10 left-12 right-16 z-50">
+                <span className="inline-block text-[11px] md:text-xs font-bold text-white bg-danger/90 backdrop-blur-sm px-3 py-1.5 rounded-lg shadow-lg border border-danger">
+                  {errors.message.message}
+                </span>
+              </div>
+            )}
 
             <Button
               type="submit"

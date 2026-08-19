@@ -150,9 +150,12 @@ Selalu pakai warna navy (`#06182B`) sebagai basis shadow dengan opacity rendah �
 ### Card
 - Bg putih, `radius-lg`, `shadow-sm`, padding 20–24px, border `1px solid #E6EAF0` (opsional, tipis).
 
-### Input / Form
+### Input / Form & Layouting
 - Bg putih, border `1px solid #E6EAF0`, `radius-sm`, height 40px.
 - Focus state: border `#0C49C9` + ring `2px rgba(12,73,201,0.15)`.
+- **Form Layout Constraint**: Elemen-elemen input tunggal yang tidak memiliki pasangan alamiah (seperti input 'NIP', 'Hubungan Keluarga') ditempatkan secara lebar-penuh (*full-width*) menggunakan struktur grid (`col-span-1 md:col-span-2`), memastikan keseimbangan visual dan mencegah form terlihat bolong/asimetris.
+- **Kata Sandi**: Input `Kata Sandi` dan `Konfirmasi Kata Sandi` wajib di-wrap di dalam satu grup *grid responsif* mandiri sehingga posisinya selalu sejajar (*side-by-side*) satu sama lain dan menghindari perpecahan baris.
+- **RBAC Matrix / Tabel Otorisasi**: Kotak centang / state *unchecked* untuk hak akses (seperti di form Create/Edit RBAC) wajib menggunakan elemen kotak kosong yang jelas (`<div className="w-3.5 h-3.5 border-2 ... />`) alih-alih hanya sebuah *em-dash* (`—`) untuk menunjukkan interaktivitas (bisa dicentang) secara lebih intuitif dan membedakannya dari opsi yang memang tidak tersedia (*unavailable*).
 
 ### Navigation (sidebar)
 - Item aktif: bg `rgba(15,131,137,0.15)` (teal transparan) + teks putih + indikator kiri teal solid `4px`.

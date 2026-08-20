@@ -26,8 +26,8 @@ import { handleSyncExport } from "@/lib/export";
 import { TablePagination } from "@/components/ui/Table";
 import { MapPin, PlusCircle, Download, Loader2, CheckCircle2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { useAcademicPeriodFilter } from "@/hooks/useAcademicPeriodFilter";
 import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
-import { useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
 import { useDeletePlacementMutation } from "@/hooks/mutations/usePlacementMutations";
 
 export default function PlacementsPage() {
@@ -38,13 +38,7 @@ export default function PlacementsPage() {
   // Pagination & Filter States using custom usePagination hook
   const { currentPage, perPage, total, lastPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [searchTerm, setSearchTerm] = useState("");
-  const [filterPeriod, setFilterPeriod] = useState("");
-  const [filterPeriodLabel, setFilterPeriodLabel] = useState("");
-
-  const { data: periodsData } = useInternshipPeriodsQuery();
-  const activePeriod = periodsData?.data?.find((p: { id: number; name: string; is_active: boolean; academic_year?: { is_active: boolean; name: string } }) => p.is_active && p.academic_year?.is_active);
-  const effectiveFilterPeriod = filterPeriod || (activePeriod ? String(activePeriod.id) : "");
-  const effectiveFilterPeriodLabel = filterPeriodLabel || (activePeriod ? activePeriod.name : "");
+    
   const [filterCompany, setFilterCompany] = useState("");
   const [filterCompanyLabel, setFilterCompanyLabel] = useState("");
   const [filterSupervisor, setFilterSupervisor] = useState("");
@@ -68,23 +62,24 @@ export default function PlacementsPage() {
   const canUpdate = hasPermission("placements:update");
   const canDelete = hasPermission("placements:delete");
   const canExport = hasPermission("placements:export");
+  const { selectedPeriodId, AcademicYearSelect, PeriodSelect } = useAcademicPeriodFilter();
   
 
   // Reset to page 1 on search change
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearch, effectiveFilterPeriod, filterCompany, filterSupervisor, filterStatus, setCurrentPage]);
+  }, [debouncedSearch, selectedPeriodId, filterCompany, filterSupervisor, filterStatus, setCurrentPage]);
 
   // Query parameters for placements
   const placementQueryParams = useMemo(() => {
     const p: QueryParams = { page: currentPage, per_page: perPage };
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
-    if (effectiveFilterPeriod) p.internship_period_id = effectiveFilterPeriod;
+    if (selectedPeriodId) p.internship_period_id = selectedPeriodId;
     if (filterCompany) p.company_id = filterCompany;
     if (filterSupervisor) p.school_supervisor_id = filterSupervisor;
     if (filterStatus) p.status = filterStatus;
     return p;
-  }, [currentPage, perPage, debouncedSearch, effectiveFilterPeriod, filterCompany, filterSupervisor, filterStatus]);
+  }, [currentPage, perPage, debouncedSearch, selectedPeriodId, filterCompany, filterSupervisor, filterStatus]);
 
   const { data: placementsQueryResult, isLoading: isPlacementsLoading, error: placementsError } = usePlacementsQuery(placementQueryParams);
   const deletePlacementMutation = useDeletePlacementMutation();
@@ -98,15 +93,7 @@ export default function PlacementsPage() {
   }, [placementsQueryResult, setPaginationMeta]);
 
   // Async option fetchers for Filter Bar
-  const fetchPeriodOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
-    const res = await academicService.getInternshipPeriods({ search: query, per_page, active_academic_year: 1 });
-    const list = res.data?.data || [];
-    return list.map((p: { id: number; name: string; is_active: boolean; academic_year?: { is_active: boolean; name: string } }) => ({
-      value: String(p.id),
-      label: p.name,
-    }));
-  }, []);
-
+  
   const fetchCompanyOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
     const res = await companyService.getSchoolCompanies({ search: query, per_page });
     const list = res.data?.data || [];
@@ -236,7 +223,7 @@ export default function PlacementsPage() {
                       if (filterCompany) params.company_id = filterCompany;
                       if (filterStatus) params.status = filterStatus;
                       if (searchTerm.trim()) params.search = searchTerm.trim();
-                      if (effectiveFilterPeriod) params.internship_period_id = effectiveFilterPeriod;
+                      if (selectedPeriodId) params.internship_period_id = selectedPeriodId;
 
                       await handleSyncExport({
                         triggerExport: () => placementService.exportPlacementsReport(params),
@@ -264,7 +251,7 @@ export default function PlacementsPage() {
                         if (filterCompany) params.company_id = filterCompany;
                         if (filterStatus) params.status = filterStatus;
                         if (searchTerm.trim()) params.search = searchTerm.trim();
-                        if (effectiveFilterPeriod) params.internship_period_id = effectiveFilterPeriod;
+                        if (selectedPeriodId) params.internship_period_id = selectedPeriodId;
 
                         await handleSyncExport({
                         triggerExport: () => placementService.exportPlacementsReport(params),
@@ -312,25 +299,16 @@ export default function PlacementsPage() {
         </div>
 
         <div className="bg-white border border-border p-4 rounded-lg shadow-sm space-y-3">
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
-            <div className="sm:col-span-2">
+          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 pt-1">
+            <div className="w-full">{AcademicYearSelect}</div>
+            <div className="w-full">{PeriodSelect}</div>
+          </div>
+          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 pt-1">
+            <div>
               <SearchInput
                 placeholder="Cari nama siswa atau perusahaan..."
                 value={searchTerm}
                 onChange={setSearchTerm}
-              />
-            </div>
-
-            <div>
-              <AsyncSelect
-                placeholder="Semua Periode PKL"
-                value={effectiveFilterPeriod}
-                initialLabel={effectiveFilterPeriodLabel}
-                onChange={(val, opt) => {
-                  setFilterPeriod(val);
-                  setFilterPeriodLabel(opt?.label || "");
-                }}
-                fetchOptions={fetchPeriodOptions}
               />
             </div>
 
@@ -348,7 +326,7 @@ export default function PlacementsPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 pt-1">
+          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 pt-1">
             <div>
               <Select
                 value={filterStatus}

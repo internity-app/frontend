@@ -1,10 +1,8 @@
 "use client";
 import dynamic from "next/dynamic";
 
-import React, { useState, useEffect, useMemo, useCallback } from "react";
-import AsyncSelect from "@/components/ui/AsyncSelect";
-import { useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
-import { academicService } from "@/services";
+import React, { useState, useEffect, useMemo, } from "react";
+import { useAcademicPeriodFilter } from "@/hooks/useAcademicPeriodFilter";
 import { useAuthStore } from "@/stores/useAuthStore";
 
 import { useDebounce } from "@/hooks/useDebounce";
@@ -31,6 +29,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/queryKeys";
 
 export default function ValidateWeeklyPage() {
+  const { selectedPeriodId, AcademicYearSelect, PeriodSelect } = useAcademicPeriodFilter();
   const { hasPermission } = useAuthStore();
 
   const queryClient = useQueryClient();
@@ -43,30 +42,11 @@ export default function ValidateWeeklyPage() {
   const [schoolStatus, setSchoolStatus] = useState("");
   const [companyStatus, setCompanyStatus] = useState("");
 
-  const [filterPeriod, setFilterPeriod] = useState("");
-  const [filterPeriodLabel, setFilterPeriodLabel] = useState("");
-
-  const { data: periodsData } = useInternshipPeriodsQuery();
-  const activePeriod = periodsData?.data?.find((p: { id: number; name: string; is_active: boolean; academic_year?: { is_active: boolean; name: string } }) => p.is_active && p.academic_year?.is_active);
-  const effectiveFilterPeriod = filterPeriod || (activePeriod ? String(activePeriod.id) : "");
-  const effectiveFilterPeriodLabel = filterPeriodLabel || (activePeriod ? activePeriod.name : "");
-
-  const fetchPeriodOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
-    const res = await academicService.getInternshipPeriods({ search: query, per_page, active_academic_year: 1 });
-    const list = res.data?.data || [];
-    return list.map((p: { id: number; name: string; academic_year?: { name: string } }) => ({
-      value: String(p.id),
-      label: p.name,
-    }));
-  }, []);
-
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
   // Modal States using custom useModalState hook
   const { isOpen: isDetailModalOpen, setIsOpen: setIsDetailModalOpen, selectedData: detailData, setSelectedData: setDetailData } = useModalState<WeeklyApproval>();
   const { isOpen: isVerifyModalOpen, setIsOpen: setIsVerifyModalOpen, selectedData: verifyData, setSelectedData: setVerifyData } = useModalState<WeeklyApproval>();
-
-
 
   // Permissions check
   const canRead = hasPermission("weekly-approvals:read");
@@ -74,7 +54,7 @@ export default function ValidateWeeklyPage() {
 
   useEffect(() => {
     setPage(1);
-  }, [selectedClassId, selectedMajorId, schoolStatus, companyStatus, debouncedSearch, effectiveFilterPeriod, setPage]);
+  }, [selectedClassId, selectedMajorId, schoolStatus, companyStatus, debouncedSearch, selectedPeriodId, setPage]);
 
   // Fetch metadata options using TanStack Query hooks
   const { data: majorsData } = useMajorsQuery({ per_page: 100 });
@@ -93,9 +73,9 @@ export default function ValidateWeeklyPage() {
     if (selectedMajorId) p.major_id = selectedMajorId;
     if (schoolStatus) p.school_status = schoolStatus;
     if (companyStatus) p.company_status = companyStatus;
-    if (effectiveFilterPeriod) p.internship_period_id = effectiveFilterPeriod;
+    if (selectedPeriodId) p.internship_period_id = selectedPeriodId;
     return p;
-  }, [page, perPage, debouncedSearch, selectedClassId, selectedMajorId, schoolStatus, companyStatus, effectiveFilterPeriod]);
+  }, [page, perPage, debouncedSearch, selectedClassId, selectedMajorId, schoolStatus, companyStatus, selectedPeriodId]);
 
   // TanStack Query
   const { data: queryResult, isLoading: isApprovalsLoading, error } = useValidateWeeklyQuery(queryParams, canRead);
@@ -139,8 +119,6 @@ export default function ValidateWeeklyPage() {
     };
   };
 
-
-
   const handleOpenDetail = (app: WeeklyApproval) => {
     setDetailData(app);
     setIsDetailModalOpen(true);
@@ -167,22 +145,20 @@ export default function ValidateWeeklyPage() {
         />
 
         {/* Filters Panel */}
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-4 bg-white border border-border p-4 rounded-lg shadow-sm">
-          {/* Periode PKL */}
-          <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-navy block">Periode PKL</label>
-            <AsyncSelect
-              placeholder="Periode PKL Aktif"
-              value={effectiveFilterPeriod}
-              initialLabel={effectiveFilterPeriodLabel}
-              onChange={(val, opt) => {
-                setFilterPeriod(val as string);
-                setFilterPeriodLabel(opt?.label || "");
-              }}
-              fetchOptions={fetchPeriodOptions}
-            />
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white border border-border p-4 rounded-lg shadow-sm">
+          {/* Tahun Ajaran */}
+            <div className="space-y-1.5">
+              <label className="text-sm font-semibold text-navy block">Tahun Ajaran</label>
+              {AcademicYearSelect}
+            </div>
 
+            {/* Periode PKL */}
+            <div className="space-y-1.5">
+              <label className="text-sm font-semibold text-navy block">Periode PKL</label>
+              {PeriodSelect}
+            </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-4 bg-white border border-border p-4 rounded-lg shadow-sm">
           {/* Search Student */}
           <div className="md:col-span-1 space-y-1.5">
             <label className="text-sm font-semibold text-navy block">Cari Siswa</label>

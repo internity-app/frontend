@@ -1,9 +1,7 @@
 "use client";
+import { useAcademicPeriodFilter } from "@/hooks/useAcademicPeriodFilter";
 
-import React, { useState, useEffect, useMemo, useCallback } from "react";
-import AsyncSelect from "@/components/ui/AsyncSelect";
-import { useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
-import { academicService } from "@/services";
+import React, { useState, useEffect, useMemo } from "react";
 
 import { useAuthStore } from "@/stores/useAuthStore";
 
@@ -44,22 +42,7 @@ export default function SertifikatPage() {
   // Pagination & Filter States using custom usePagination hook
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
-  const [filterPeriod, setFilterPeriod] = useState("");
-  const [filterPeriodLabel, setFilterPeriodLabel] = useState("");
-
-  const { data: periodsData } = useInternshipPeriodsQuery();
-  const activePeriod = periodsData?.data?.find((p: { id: number; name: string; is_active: boolean; academic_year?: { is_active: boolean; name: string } }) => p.is_active && p.academic_year?.is_active);
-  const effectiveFilterPeriod = filterPeriod || (activePeriod ? String(activePeriod.id) : "");
-  const effectiveFilterPeriodLabel = filterPeriodLabel || (activePeriod ? activePeriod.name : "");
-
-  const fetchPeriodOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
-    const res = await academicService.getInternshipPeriods({ search: query, per_page, active_academic_year: 1 });
-    const list = res.data?.data || [];
-    return list.map((p: { id: number; name: string; is_active: boolean; academic_year?: { is_active: boolean; name: string } }) => ({
-      value: String(p.id),
-      label: p.name,
-    }));
-  }, []);
+  const { selectedPeriodId, AcademicYearSelect, PeriodSelect } = useAcademicPeriodFilter();
 
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 400);
@@ -67,7 +50,7 @@ export default function SertifikatPage() {
 
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, statusFilter, effectiveFilterPeriod, setPage]);
+  }, [debouncedSearch, statusFilter, selectedPeriodId, setPage]);
 
   // Selected Cert for Detail Modal
   const [selectedCert, setSelectedCert] = useState<SchoolCertificate | null>(null);
@@ -79,9 +62,9 @@ export default function SertifikatPage() {
     const p: QueryParams = { page, per_page: perPage };
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
     if (statusFilter) p.status = statusFilter;
-    if (effectiveFilterPeriod) p.internship_period_id = effectiveFilterPeriod;
+    if (selectedPeriodId) p.internship_period_id = selectedPeriodId;
     return p;
-  }, [page, perPage, debouncedSearch, statusFilter, effectiveFilterPeriod]);
+  }, [page, perPage, debouncedSearch, statusFilter, selectedPeriodId]);
 
   // TanStack Queries & Mutations
   const { data: certsQueryResult, isLoading: isLoadingCerts, error: certsError } = useSchoolCertificatesQuery(queryParams, canRead);
@@ -193,19 +176,9 @@ export default function SertifikatPage() {
         </div>
 
         {/* Filters & Search */}
-        <div className="bg-white border border-border p-4 rounded-lg shadow-sm grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
-          <div className="w-full">
-            <AsyncSelect
-              placeholder="Periode PKL Aktif"
-              value={effectiveFilterPeriod}
-              initialLabel={effectiveFilterPeriodLabel}
-              onChange={(val, opt) => {
-                setFilterPeriod(val);
-                setFilterPeriodLabel(opt?.label || "");
-              }}
-              fetchOptions={fetchPeriodOptions}
-            />
-          </div>
+        <div className="bg-white border border-border p-4 rounded-lg shadow-sm grid grid-cols-1 md:grid-cols-4 gap-4 w-full">
+          <div className="w-full">{AcademicYearSelect}</div>
+            <div className="w-full">{PeriodSelect}</div>
           <div className="w-full">
             <SearchInput
               value={search}

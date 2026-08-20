@@ -1,7 +1,8 @@
 "use client";
+import { useAcademicPeriodFilter } from "@/hooks/useAcademicPeriodFilter";
 import dynamic from "next/dynamic";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TablePagination } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -19,9 +20,6 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import PermissionGate from "@/components/auth/PermissionGate";
 const LeaveDetailModal = dynamic(() => import("./LeaveDetailModal"), { ssr: false });
 import SearchInput from "@/components/ui/SearchInput";
-import AsyncSelect from "@/components/ui/AsyncSelect";
-import { useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
-import { academicService } from "@/services";
 
 export default function LeavesTableComponent() {
   const { hasPermission } = useAuthStore();
@@ -31,22 +29,7 @@ export default function LeavesTableComponent() {
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 400);
 
-  const [filterPeriod, setFilterPeriod] = useState("");
-  const [filterPeriodLabel, setFilterPeriodLabel] = useState("");
-
-  const { data: periodsData } = useInternshipPeriodsQuery();
-  const activePeriod = periodsData?.data?.find((p: { id: number; name: string; is_active: boolean; academic_year?: { is_active: boolean; name: string } }) => p.is_active && p.academic_year?.is_active);
-  const effectiveFilterPeriod = filterPeriod || (activePeriod ? String(activePeriod.id) : "");
-  const effectiveFilterPeriodLabel = filterPeriodLabel || (activePeriod ? activePeriod.name : "");
-
-  const fetchPeriodOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
-    const res = await academicService.getInternshipPeriods({ search: query, per_page, active_academic_year: 1 });
-    const list = res.data?.data || [];
-    return list.map((p: { id: number; name: string; academic_year?: { name: string } }) => ({
-      value: String(p.id),
-      label: p.name,
-    }));
-  }, []);
+  const { selectedPeriodId, AcademicYearSelect, PeriodSelect } = useAcademicPeriodFilter();
 
   const queryParams = React.useMemo(() => {
     const params: QueryParams = {
@@ -56,11 +39,11 @@ export default function LeavesTableComponent() {
     if (debouncedSearch.trim()) {
       params.search = debouncedSearch.trim();
     }
-    if (effectiveFilterPeriod) {
-      params.internship_period_id = effectiveFilterPeriod;
+    if (selectedPeriodId) {
+      params.internship_period_id = selectedPeriodId;
     }
     return params;
-  }, [currentPage, perPage, debouncedSearch, effectiveFilterPeriod]);
+  }, [currentPage, perPage, debouncedSearch, selectedPeriodId]);
 
   const { data, isLoading, error } = useLeavesQuery(queryParams);
   const errorTyped = error as AxiosError<ApiErrorResponse> | null;
@@ -68,7 +51,7 @@ export default function LeavesTableComponent() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearch, effectiveFilterPeriod, setCurrentPage]);
+  }, [debouncedSearch, selectedPeriodId, setCurrentPage]);
 
   const [selectedLeave, setSelectedLeave] = useState<Leave | null>(null);
   const [detailLeaveId, setDetailLeaveId] = useState<number | null>(null);
@@ -137,18 +120,8 @@ export default function LeavesTableComponent() {
           Daftar Pengajuan Izin / Dispensasi
         </h3>
         <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center w-full sm:w-auto">
-          <div className="w-full sm:w-64">
-            <AsyncSelect
-              placeholder="Periode PKL Aktif"
-              value={effectiveFilterPeriod}
-              initialLabel={effectiveFilterPeriodLabel}
-              onChange={(val, opt) => {
-                setFilterPeriod(val as string);
-                setFilterPeriodLabel(opt?.label || "");
-              }}
-              fetchOptions={fetchPeriodOptions}
-            />
-          </div>
+          <div className="w-full sm:w-64">{AcademicYearSelect}</div>
+              <div className="w-full sm:w-64">{PeriodSelect}</div>
           <div className="w-full sm:w-64">
             <SearchInput
               placeholder="Cari nama siswa..."

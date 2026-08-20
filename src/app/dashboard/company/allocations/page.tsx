@@ -1,10 +1,8 @@
 "use client";
+import { useAcademicPeriodFilter } from "@/hooks/useAcademicPeriodFilter";
 
-import { useEffect, useState, useMemo, useCallback } from "react";
+import { useEffect, useState, useMemo } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import AsyncSelect from "@/components/ui/AsyncSelect";
-import { useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
-import { academicService } from "@/services";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
 
@@ -35,27 +33,12 @@ export default function CompanyAllocationsPage() {
   // Pagination & Filter States using custom usePagination hook
   const { currentPage, perPage, total, lastPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [statusFilter, setStatusFilter] = useState("Pending");
-  const [filterPeriod, setFilterPeriod] = useState("");
-  const [filterPeriodLabel, setFilterPeriodLabel] = useState("");
-
-  const { data: periodsData } = useInternshipPeriodsQuery();
-  const activePeriod = periodsData?.data?.find((p: { id: number; name: string; is_active: boolean; academic_year?: { is_active: boolean; name: string } }) => p.is_active && p.academic_year?.is_active);
-  const effectiveFilterPeriod = filterPeriod || (activePeriod ? String(activePeriod.id) : "");
-  const effectiveFilterPeriodLabel = filterPeriodLabel || (activePeriod ? activePeriod.name : "");
-
-  const fetchPeriodOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
-    const res = await academicService.getInternshipPeriods({ search: query, per_page, active_academic_year: 1 });
-    const list = res.data?.data || [];
-    return list.map((p: { id: number; name: string; academic_year?: { name: string } }) => ({
-      value: String(p.id),
-      label: p.name,
-    }));
-  }, []);
+  const { selectedPeriodId, AcademicYearSelect, PeriodSelect } = useAcademicPeriodFilter();
 
   // Reset to page 1 on status change
   useEffect(() => {
     setCurrentPage(1);
-  }, [statusFilter, effectiveFilterPeriod, setCurrentPage]);
+  }, [statusFilter, selectedPeriodId, setCurrentPage]);
 
   const canRead = hasPermission("mentor-allocations:read");
   const canUpdate = hasPermission("mentor-allocations:update");
@@ -68,9 +51,9 @@ export default function CompanyAllocationsPage() {
     };
     if (statusFilter) p.status = statusFilter;
     if (companyId) p.company_id = companyId;
-    if (effectiveFilterPeriod) p.internship_period_id = effectiveFilterPeriod;
+    if (selectedPeriodId) p.internship_period_id = selectedPeriodId;
     return p;
-  }, [currentPage, perPage, statusFilter, companyId, effectiveFilterPeriod]);
+  }, [currentPage, perPage, statusFilter, companyId, selectedPeriodId]);
 
   const { data: allocationsQueryResult, isLoading: isAllocationsLoading, error } = useCompanyAllocationsQuery(
     allocationParams,
@@ -166,18 +149,8 @@ export default function CompanyAllocationsPage() {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3 items-center">
-              <div className="w-full sm:w-64">
-                <AsyncSelect
-                  placeholder="Periode PKL Aktif"
-                  value={effectiveFilterPeriod}
-                  initialLabel={effectiveFilterPeriodLabel}
-                  onChange={(val, opt) => {
-                    setFilterPeriod(val as string);
-                    setFilterPeriodLabel(opt?.label || "");
-                  }}
-                  fetchOptions={fetchPeriodOptions}
-                />
-              </div>
+              <div className="w-full sm:w-64">{AcademicYearSelect}</div>
+              <div className="w-full sm:w-64">{PeriodSelect}</div>
               <div className="flex flex-wrap gap-1.5">
               {[
                 { key: "Pending", label: "Menunggu Alokasi" },

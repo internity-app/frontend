@@ -1,8 +1,8 @@
 "use client";
 import dynamic from "next/dynamic";
 
-import { useEffect, useState, useMemo, useCallback } from "react";
-import { useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
+import { useEffect, useState, useMemo, } from "react";
+import { useAcademicPeriodFilter } from "@/hooks/useAcademicPeriodFilter";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -29,9 +29,10 @@ import {
 } from "@/hooks/mutations/useCompanyMutations";
 import { useOverrideStudentScheduleMutation } from "@/hooks/mutations/useMonitoringMutations";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
-import { placementService, academicService } from "@/services";
+import { placementService } from "@/services";
 
 export default function SchedulesPage() {
+  const { selectedPeriodId, AcademicYearSelect, PeriodSelect } = useAcademicPeriodFilter();
   const { hasPermission, hasRoleType, isLoading: authLoading, user } = useAuthStore();
   
   const router = useRouter();
@@ -47,23 +48,6 @@ export default function SchedulesPage() {
   // Tab State
   const [activeTab, setActiveTab] = useState<"branch" | "student">("branch");
 
-  const [filterPeriod, setFilterPeriod] = useState("");
-  const [filterPeriodLabel, setFilterPeriodLabel] = useState("");
-
-  const { data: periodsData } = useInternshipPeriodsQuery();
-  const activePeriod = periodsData?.data?.find((p: { id: number; name: string; is_active: boolean; academic_year?: { is_active: boolean; name: string } }) => p.is_active && p.academic_year?.is_active);
-  const effectiveFilterPeriod = filterPeriod || (activePeriod ? String(activePeriod.id) : "");
-  const effectiveFilterPeriodLabel = filterPeriodLabel || (activePeriod ? activePeriod.name : "");
-
-  const fetchPeriodOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
-    const res = await academicService.getInternshipPeriods({ search: query, per_page, active_academic_year: 1 });
-    const list = res.data?.data || [];
-    return list.map((p: { id: number; name: string; academic_year?: { name: string } }) => ({
-      value: String(p.id),
-      label: p.name,
-    }));
-  }, []);
-
   // Modals
   const branchModal = useModalState<BranchOverride | null>();
   const studentModal = useModalState<ScheduleDay | null>();
@@ -76,9 +60,9 @@ export default function SchedulesPage() {
   const branchListParams = useMemo(() => {
     const p: QueryParams = {};
     if (activeCompanyId) p.company_id = activeCompanyId;
-    if (effectiveFilterPeriod) p.internship_period_id = effectiveFilterPeriod;
+    if (selectedPeriodId) p.internship_period_id = selectedPeriodId;
     return p;
-  }, [activeCompanyId, effectiveFilterPeriod]);
+  }, [activeCompanyId, selectedPeriodId]);
 
   const { data: branchesQueryResult, isLoading: isBranchesLoading } = useCompanyBranchesQuery(
     branchListParams,
@@ -100,13 +84,13 @@ export default function SchedulesPage() {
       per_page: branchPagination.perPage,
     };
     if (selectedBranchId !== "") p.company_branch_id = selectedBranchId;
-    if (effectiveFilterPeriod) p.internship_period_id = effectiveFilterPeriod;
+    if (selectedPeriodId) p.internship_period_id = selectedPeriodId;
     return p;
-  }, [branchPagination.currentPage, branchPagination.perPage, selectedBranchId, effectiveFilterPeriod]);
+  }, [branchPagination.currentPage, branchPagination.perPage, selectedBranchId, selectedPeriodId]);
 
   useEffect(() => {
     branchPagination.goToPage(1);
-  }, [selectedBranchId, effectiveFilterPeriod, branchPagination]);
+  }, [selectedBranchId, selectedPeriodId, branchPagination]);
 
   const { data: branchQueryResult, isLoading: isBranchLoading } =
     useCompanyBranchOverridesQuery(
@@ -192,8 +176,8 @@ export default function SchedulesPage() {
     if (activeCompanyId) {
       apiParams.company_id = activeCompanyId;
     }
-    if (effectiveFilterPeriod) {
-      apiParams.internship_period_id = effectiveFilterPeriod;
+    if (selectedPeriodId) {
+      apiParams.internship_period_id = selectedPeriodId;
     }
     const res = await placementService.getAllocations(apiParams);
     return (res.data?.data || []).map((p: InternshipPlacement) => ({
@@ -325,19 +309,9 @@ export default function SchedulesPage() {
         />
 
         {/* Tab Switcher */}
-        <div className="flex flex-col sm:flex-row gap-4">
-          <div className="w-full sm:w-64 shrink-0">
-            <AsyncSelect
-              placeholder="Periode PKL Aktif"
-              value={effectiveFilterPeriod}
-              initialLabel={effectiveFilterPeriodLabel}
-              onChange={(val, opt) => {
-                setFilterPeriod(val as string);
-                setFilterPeriodLabel(opt?.label || "");
-              }}
-              fetchOptions={fetchPeriodOptions}
-            />
-          </div>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="w-full sm:w-48 shrink-0">{AcademicYearSelect}</div>
+          <div className="w-full sm:w-64 shrink-0">{PeriodSelect}</div>
           <div className="bg-white p-1 rounded-lg border border-border flex max-w-md w-full shadow-sm gap-1">
             <Button
               variant={activeTab === "branch" ? "solid" : "ghost"}

@@ -7,7 +7,7 @@ import { AxiosError, AxiosResponse } from "axios";
 export function useCheckInMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<{ data: AttendanceRecord }>, AxiosError<ApiErrorResponse>, FormData>({
+  return useMutation<AxiosResponse<AttendanceRecord>, AxiosError<ApiErrorResponse>, FormData>({
     mutationFn: (data) => attendanceService.checkIn(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.attendances() });
@@ -19,7 +19,7 @@ export function useCheckInMutation() {
 export function useCheckOutMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<{ data: AttendanceRecord }>, AxiosError<ApiErrorResponse>, FormData>({
+  return useMutation<AxiosResponse<AttendanceRecord>, AxiosError<ApiErrorResponse>, FormData>({
     mutationFn: (data) => attendanceService.checkOut(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.attendances() });

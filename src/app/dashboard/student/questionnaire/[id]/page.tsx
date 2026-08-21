@@ -12,7 +12,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { StudentDashboardData } from "@/types/system";
 import { Loader2, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { toast } from "@/lib/toast";
+
 
 export default function FillQuestionnairePage({ params }: { params: Promise<{ id: string }> }) {
   const { isLoading: authLoading, hasPermission, hasRoleType } = useAuthStore();
@@ -37,7 +37,7 @@ export default function FillQuestionnairePage({ params }: { params: Promise<{ id
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!placementId) {
-      toast.error("Data penempatan magang tidak ditemukan.");
+      
       return;
     }
     
@@ -49,7 +49,7 @@ export default function FillQuestionnairePage({ params }: { params: Promise<{ id
     });
 
     if (missingRequired) {
-      toast.error("Harap isi semua pertanyaan yang wajib.");
+      
       return;
     }
 
@@ -67,9 +67,9 @@ export default function FillQuestionnairePage({ params }: { params: Promise<{ id
       });
       
       setIsSuccess(true);
-      toast.success("Kuesioner berhasil dikirim.");
+      
     } catch {
-      toast.error("Gagal mengirim kuesioner.");
+      
     } finally {
       setIsSubmitting(false);
     }

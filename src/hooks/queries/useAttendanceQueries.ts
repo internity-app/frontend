@@ -18,7 +18,7 @@ export function useTodayAttendanceQuery(enabled = true) {
     queryKey: queryKeys.attendanceToday(),
     queryFn: async () => {
       const res = await attendanceService.getToday();
-      return res.data?.data || null;
+      return res.data || null;
     },
     enabled,
   });

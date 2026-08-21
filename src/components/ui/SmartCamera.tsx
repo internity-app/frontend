@@ -4,13 +4,15 @@ import React, { useEffect, useRef, useState } from "react";
 import { FaceLandmarker, FilesetResolver } from "@mediapipe/tasks-vision";
 import { Loader2, Camera, CheckCircle2, AlertCircle } from "lucide-react";
 import Button from "@/components/ui/Button";
+import { toast } from "@/lib/toast";
 
 interface SmartCameraProps {
   onCapture: (file: File, location: { lat: number; lng: number }) => void;
   isLoading?: boolean;
+  buttonText?: string;
 }
 
-export default function SmartCamera({ onCapture, isLoading = false }: SmartCameraProps) {
+export default function SmartCamera({ onCapture, isLoading = false, buttonText = "Ambil Foto & Absen" }: SmartCameraProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   
@@ -140,6 +142,22 @@ export default function SmartCamera({ onCapture, isLoading = false }: SmartCamer
   const handleCapture = () => {
     if (!videoRef.current || !canvasRef.current || !location) return;
     
+    if (!isReadyToCapture) {
+      if (isNoFace) {
+        toast.warning("Wajah tidak terdeteksi di kamera", "Peringatan");
+        return;
+      }
+      if (isTooManyFaces) {
+        toast.warning("Terdeteksi lebih dari 1 wajah", "Peringatan");
+        return;
+      }
+      if (!hasBlinked) {
+        toast.warning("Mohon berkedip terlebih dahulu untuk verifikasi", "Liveness Check");
+        return;
+      }
+      return;
+    }
+    
     const video = videoRef.current;
     const canvas = canvasRef.current;
     canvas.width = video.videoWidth;
@@ -221,19 +239,15 @@ export default function SmartCamera({ onCapture, isLoading = false }: SmartCamer
       
       <Button 
         onClick={handleCapture} 
-        disabled={!isReadyToCapture}
-        className={`w-full h-14 text-base rounded-xl transition-all duration-300 flex items-center justify-center gap-2 ${
-          isReadyToCapture 
-            ? "bg-navy hover:bg-navy/90 text-white shadow-md hover:shadow-lg" 
-            : "bg-slate-200 text-slate-400 cursor-not-allowed"
-        }`}
+        disabled={isLoading}
+        className="w-full h-14 text-base rounded-xl transition-all duration-300 flex items-center justify-center gap-2 bg-navy hover:bg-navy/90 text-white shadow-md hover:shadow-lg"
       >
         {isLoading ? (
           <Loader2 className="animate-spin" size={20} />
         ) : (
           <Camera size={20} />
         )}
-        {isLoading ? "Memproses..." : "Ambil Foto & Absen"}
+        {isLoading ? "Memproses..." : buttonText}
       </Button>
       
       <style dangerouslySetInnerHTML={{__html: `

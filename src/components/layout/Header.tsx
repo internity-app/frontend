@@ -119,7 +119,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
 
         <div className="hidden md:flex items-center gap-6 pl-2">
           <div className="animate-in slide-in-from-left-4 fade-in duration-300">
-            <h2 className="text-[15px] font-bold text-navy flex items-center gap-2 tracking-tight">
+            <h2 className="text-sm font-bold text-navy flex items-center gap-2 tracking-tight">
               {breadcrumbs.map((crumb, idx) => (
                 <React.Fragment key={idx}>
                   {idx > 0 && <span className="text-border font-medium mx-1">/</span>}

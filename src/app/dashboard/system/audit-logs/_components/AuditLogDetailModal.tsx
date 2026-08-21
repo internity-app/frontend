@@ -55,32 +55,32 @@ export default function AuditLogDetailModal({
 
         <div className="grid grid-cols-2 gap-4 text-xs">
           <div>
-            <span className="block font-bold text-navy uppercase tracking-wider text-[10px]">Aktivitas</span>
+            <span className="block font-bold text-navy uppercase tracking-wider text-xs">Aktivitas</span>
             <div className="mt-1">{getActionBadge(selectedLog.action)}</div>
           </div>
           <div>
-            <span className="block font-bold text-navy uppercase tracking-wider text-[10px]">Waktu Kejadian</span>
+            <span className="block font-bold text-navy uppercase tracking-wider text-xs">Waktu Kejadian</span>
             <span className="font-semibold text-navy block mt-1 font-mono">{formatTimestamp(selectedLog.created_at)}</span>
           </div>
           <div>
-            <span className="block font-bold text-navy uppercase tracking-wider text-[10px]">Pengguna Eksekutor</span>
+            <span className="block font-bold text-navy uppercase tracking-wider text-xs">Pengguna Eksekutor</span>
             <span className="font-semibold text-navy block mt-1">
               {executorName}
             </span>
           </div>
           <div>
-            <span className="block font-bold text-navy uppercase tracking-wider text-[10px]">Alamat IP</span>
+            <span className="block font-bold text-navy uppercase tracking-wider text-xs">Alamat IP</span>
             <span className="font-semibold text-navy block mt-1 font-mono">{selectedLog.ip_address || "-"}</span>
           </div>
           <div className="col-span-2">
-            <span className="block font-bold text-navy uppercase tracking-wider text-[10px]">User Agent</span>
+            <span className="block font-bold text-navy uppercase tracking-wider text-xs">User Agent</span>
             <span className="text-navy block mt-1 text-xs font-mono bg-bg p-2.5 border border-border rounded break-all">
               {selectedLog.user_agent || "-"}
             </span>
           </div>
           {Boolean(selectedLog.old_value) && Object.keys(selectedLog.old_value as object).length > 0 && (
             <div className="col-span-2">
-              <span className="block font-bold text-navy uppercase tracking-wider text-[10px] mb-1">Nilai Lama (Sebelum)</span>
+              <span className="block font-bold text-navy uppercase tracking-wider text-xs mb-1">Nilai Lama (Sebelum)</span>
               <pre className="text-xs font-mono bg-bg p-3 border border-border rounded max-h-40 overflow-y-auto text-navy">
                 {JSON.stringify(selectedLog.old_value, null, 2)}
               </pre>
@@ -88,7 +88,7 @@ export default function AuditLogDetailModal({
           )}
           {Boolean(selectedLog.new_value) && Object.keys(selectedLog.new_value as object).length > 0 && (
             <div className="col-span-2">
-              <span className="block font-bold text-navy uppercase tracking-wider text-[10px] mb-1">Nilai Baru (Sesudah)</span>
+              <span className="block font-bold text-navy uppercase tracking-wider text-xs mb-1">Nilai Baru (Sesudah)</span>
               <pre className="text-xs font-mono bg-bg p-3 border border-border rounded max-h-40 overflow-y-auto text-navy">
                 {JSON.stringify(selectedLog.new_value, null, 2)}
               </pre>

@@ -340,12 +340,12 @@ export default function JournalReportPage() {
                           </div>
                           <div className="grid grid-cols-2 gap-2">
                             <div>
-                              <span className="block text-[10px] font-semibold text-text-muted">Alat/Bahan:</span>
-                              <p className="text-[10px] text-text-muted line-clamp-2" title={tools}>{tools}</p>
+                              <span className="block text-xs font-semibold text-text-muted">Alat/Bahan:</span>
+                              <p className="text-xs text-text-muted line-clamp-2" title={tools}>{tools}</p>
                             </div>
                             <div>
-                              <span className="block text-[10px] font-semibold text-text-muted">Keahlian:</span>
-                              <p className="text-[10px] text-text-muted line-clamp-2" title={skills}>{skills}</p>
+                              <span className="block text-xs font-semibold text-text-muted">Keahlian:</span>
+                              <p className="text-xs text-text-muted line-clamp-2" title={skills}>{skills}</p>
                             </div>
                           </div>
                         </div>
@@ -367,8 +367,8 @@ export default function JournalReportPage() {
                           {getStatusBadge(status)}
                           {(status === "Approved" || status === "Rejected") && (
                             <div className="mt-1">
-                              <span className="block text-[10px] text-text-muted">Oleh: {verifierName}</span>
-                              <span className="block text-[10px] text-text-muted">{verifiedAt}</span>
+                              <span className="block text-xs text-text-muted">Oleh: {verifierName}</span>
+                              <span className="block text-xs text-text-muted">{verifiedAt}</span>
                             </div>
                           )}
                         </div>

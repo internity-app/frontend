@@ -74,7 +74,7 @@ export default function AttendanceDetailModal({ isOpen, onClose, attendance }: A
 
         <div className="bg-bg p-3 rounded-md border border-border">
           <p className="text-xs text-text-muted mb-2 flex items-center gap-1"><FileText size={12} /> Catatan Tambahan (Notes)</p>
-          <div className="text-sm text-navy bg-white p-3 rounded border border-border min-h-[60px]">
+          <div className="text-sm text-navy bg-white p-3 rounded border border-border min-h-15">
             {attendance.notes ? (
               <p className="whitespace-pre-wrap">{attendance.notes}</p>
             ) : (

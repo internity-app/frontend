@@ -126,7 +126,7 @@ export default function StudentAttendancePage() {
                     <div className="space-y-2">
                       <label className="text-sm font-semibold text-navy">Lokasi Absen</label>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <label className={`flex items-center justify-center gap-2 p-3 border border-border rounded-lg transition-colors has-[:checked]:bg-primary/5 has-[:checked]:border-primary ${isCheckedIn ? "opacity-70 cursor-not-allowed" : "cursor-pointer hover:bg-bg"}`}>
+                        <label className={`flex items-center justify-center gap-2 p-3 border border-border rounded-lg transition-colors has-checked:bg-primary/5 has-checked:border-primary ${isCheckedIn ? "opacity-70 cursor-not-allowed" : "cursor-pointer hover:bg-bg"}`}>
                           <input 
                             type="radio" 
                             value="Office" 
@@ -137,7 +137,7 @@ export default function StudentAttendancePage() {
                           />
                           <span className="text-sm font-medium">Kantor / Office</span>
                         </label>
-                        <label className={`flex items-center justify-center gap-2 p-3 border border-border rounded-lg transition-colors has-[:checked]:bg-primary/5 has-[:checked]:border-primary ${isCheckedIn ? "opacity-70 cursor-not-allowed" : "cursor-pointer hover:bg-bg"}`}>
+                        <label className={`flex items-center justify-center gap-2 p-3 border border-border rounded-lg transition-colors has-checked:bg-primary/5 has-checked:border-primary ${isCheckedIn ? "opacity-70 cursor-not-allowed" : "cursor-pointer hover:bg-bg"}`}>
                           <input 
                             type="radio" 
                             value="Field" 
@@ -148,7 +148,7 @@ export default function StudentAttendancePage() {
                           />
                           <span className="text-sm font-medium">Lapangan / Field</span>
                         </label>
-                        <label className={`flex items-center justify-center gap-2 p-3 border border-border rounded-lg transition-colors has-[:checked]:bg-primary/5 has-[:checked]:border-primary ${isCheckedIn ? "opacity-70 cursor-not-allowed" : "cursor-pointer hover:bg-bg"}`}>
+                        <label className={`flex items-center justify-center gap-2 p-3 border border-border rounded-lg transition-colors has-checked:bg-primary/5 has-checked:border-primary ${isCheckedIn ? "opacity-70 cursor-not-allowed" : "cursor-pointer hover:bg-bg"}`}>
                           <input 
                             type="radio" 
                             value="Remote" 
@@ -168,7 +168,7 @@ export default function StudentAttendancePage() {
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
                       placeholder="Contoh: Datang terlambat karena macet, atau Mengerjakan tugas X..."
-                      className="w-full rounded-md border border-border px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary min-h-[80px] resize-y"
+                      className="w-full rounded-md border border-border px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary min-h-20 resize-y"
                       disabled={isSubmitting}
                     />
                   </div>

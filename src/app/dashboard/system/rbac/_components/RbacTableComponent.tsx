@@ -136,7 +136,7 @@ export function RbacTableComponent({
                     <Badge variant="warning" className="font-bold">Akses Penuh</Badge>
                   ) : permissionsList.length > 0 ? (
                     <div className="flex items-center justify-center gap-1.5 flex-wrap">
-                      <span className="font-mono text-navy bg-bg border border-border px-1.5 py-0.5 rounded text-[10px] font-bold">
+                      <span className="font-mono text-navy bg-bg border border-border px-1.5 py-0.5 rounded text-xs font-bold">
                         {permissionsList.length} Hak Akses
                       </span>
                     </div>

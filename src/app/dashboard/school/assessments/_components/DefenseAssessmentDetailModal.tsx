@@ -87,11 +87,11 @@ export function DefenseAssessmentDetailModal({
                       {idx + 1}. {String(aspectName)}
                     </span>
                     {weight !== undefined && (
-                      <span className="block text-[11px] text-text-muted">Bobot: {String(weight)}%</span>
+                      <span className="block text-xs text-text-muted">Bobot: {String(weight)}%</span>
                     )}
                     {s.notes && (
                       <div className="mt-1.5 p-2 bg-white rounded border border-border/50 text-text-muted">
-                        <span className="font-semibold block text-[10px] uppercase tracking-wider mb-0.5">Catatan Penguji:</span>
+                        <span className="font-semibold block text-xs uppercase tracking-wider mb-0.5">Catatan Penguji:</span>
                         <p className="leading-relaxed">{s.notes}</p>
                       </div>
                     )}

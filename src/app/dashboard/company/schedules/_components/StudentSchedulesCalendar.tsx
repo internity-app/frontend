@@ -54,7 +54,7 @@ export function StudentSchedulesCalendar({ data, isLoading, onEdit, canUpdate }:
       
       <div className="grid grid-cols-7 bg-white">
         {emptyCellsBefore.map((_, i) => (
-          <div key={`empty-${i}`} className="min-h-[100px] border-r border-b border-border bg-bg/50"></div>
+          <div key={`empty-${i}`} className="min-h-25 border-r border-b border-border bg-bg/50"></div>
         ))}
         
         {data.map((dayItem) => {
@@ -67,7 +67,7 @@ export function StudentSchedulesCalendar({ data, isLoading, onEdit, canUpdate }:
           return (
             <div 
               key={dayItem.date} 
-              className={`min-h-[100px] border-r border-b border-border relative p-2 transition-colors
+              className={`min-h-25 border-r border-b border-border relative p-2 transition-colors
                 ${canUpdate ? "cursor-pointer hover:bg-teal/5" : ""} 
                 ${isHoliday ? "bg-danger/5" : ""}
                 ${hasOverride && !isHoliday ? "bg-amber/5" : ""}
@@ -80,21 +80,21 @@ export function StudentSchedulesCalendar({ data, isLoading, onEdit, canUpdate }:
                   {dayNum}
                 </span>
                 {hasOverride && (
-                  <Badge variant="warning" className="text-[9px] px-1.5 py-0.5">Ovr</Badge>
+                  <Badge variant="warning" className="text-xs px-1.5 py-0.5">Ovr</Badge>
                 )}
               </div>
               
               <div className="flex flex-col gap-1">
                 {isHoliday ? (
-                  <span className="text-[10px] font-semibold text-danger leading-tight">
+                  <span className="text-xs font-semibold text-danger leading-tight">
                     {dayItem.notes || "Libur"}
                   </span>
                 ) : (
                   <>
-                    <span className="text-[10px] font-bold text-teal leading-tight truncate">
+                    <span className="text-xs font-bold text-teal leading-tight truncate">
                       {dayItem.work_schedule?.name || "Shift Reguler"}
                     </span>
-                    <span className="text-[10px] text-text-muted font-mono leading-tight">
+                    <span className="text-xs text-text-muted font-mono leading-tight">
                       {dayItem.work_schedule?.check_in_start} - {dayItem.work_schedule?.check_out_end}
                     </span>
                   </>
@@ -105,7 +105,7 @@ export function StudentSchedulesCalendar({ data, isLoading, onEdit, canUpdate }:
         })}
         
         {Array.from({ length: (7 - ((data.length + emptyCellsBefore.length) % 7)) % 7 }).map((_, i) => (
-          <div key={`empty-end-${i}`} className="min-h-[100px] border-r border-b border-border bg-bg/50"></div>
+          <div key={`empty-end-${i}`} className="min-h-25 border-r border-b border-border bg-bg/50"></div>
         ))}
       </div>
     </div>

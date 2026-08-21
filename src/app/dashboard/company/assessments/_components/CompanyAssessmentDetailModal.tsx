@@ -78,7 +78,7 @@ export function CompanyAssessmentDetailModal({
                       {idx + 1}. {aspectName}
                     </span>
                     {weight !== undefined && weight !== null && (
-                      <span className="block text-[11px] text-text-muted">Bobot: {weight}%</span>
+                      <span className="block text-xs text-text-muted">Bobot: {weight}%</span>
                     )}
                   </div>
                   <span className="font-mono font-bold text-sm text-navy self-start pt-1">

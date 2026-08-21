@@ -228,7 +228,7 @@ export default function SmartCamera({ onCapture, isLoading = false, buttonText =
           </div>
         )}
         
-        <div className="absolute inset-0 border-[3px] border-dashed border-white/30 m-12 rounded-[100%] pointer-events-none transition-colors duration-300" 
+        <div className="absolute inset-0 border-4 border-dashed border-white/30 m-12 rounded-full pointer-events-none transition-colors duration-300" 
               style={{ 
                 borderColor: hasBlinked && !isTooManyFaces ? 'rgba(16, 185, 129, 0.6)' : 
                               isTooManyFaces ? 'rgba(239, 68, 68, 0.6)' : 

@@ -217,7 +217,7 @@ export default function ViewAnnouncementsPage() {
             <div className="space-y-4">
               <div className="space-y-2">
                   <div className="flex gap-3 items-center flex-wrap">
-                    <Badge variant={selectedAnnouncement.type === "vacancy" ? "success" : "neutral"} className="px-2 py-0.5 uppercase tracking-wider text-[10px]">
+                    <Badge variant={selectedAnnouncement.type === "vacancy" ? "success" : "neutral"} className="px-2 py-0.5 uppercase tracking-wider text-xs">
                       <span className="flex items-center gap-1">
                         {selectedAnnouncement.type === "vacancy" ? <Briefcase size={12} /> : <Megaphone size={12} />}
                         {selectedAnnouncement.type === "vacancy" ? "Lowongan DUDI" : "Pengumuman"}

@@ -36,7 +36,7 @@ export default function AttendanceTableComponent() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[180px]">Tanggal</TableHead>
+              <TableHead className="w-45">Tanggal</TableHead>
               <TableHead>Check-In</TableHead>
               <TableHead>Check-Out</TableHead>
               <TableHead>Status</TableHead>

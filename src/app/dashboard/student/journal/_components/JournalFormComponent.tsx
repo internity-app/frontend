@@ -128,11 +128,11 @@ export function JournalFormComponent({ initialData, placementId }: JournalFormCo
               <div>
                 <label className="block text-sm font-medium text-navy mb-2">Simpan Sebagai</label>
                 <div className="grid grid-cols-2 gap-3">
-                  <label className="flex items-center gap-2 p-3 border border-border rounded-lg cursor-pointer hover:bg-bg transition-colors has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
+                  <label className="flex items-center gap-2 p-3 border border-border rounded-lg cursor-pointer hover:bg-bg transition-colors has-checked:bg-primary/5 has-checked:border-primary">
                     <input type="radio" value="Draft" className="text-primary focus:ring-primary" {...register("report_status")} />
                     <span className="text-sm font-medium">Draft</span>
                   </label>
-                  <label className="flex items-center gap-2 p-3 border border-border rounded-lg cursor-pointer hover:bg-bg transition-colors has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
+                  <label className="flex items-center gap-2 p-3 border border-border rounded-lg cursor-pointer hover:bg-bg transition-colors has-checked:bg-primary/5 has-checked:border-primary">
                     <input type="radio" value="Submitted" className="text-primary focus:ring-primary" {...register("report_status")} />
                     <span className="text-sm font-medium">Selesai (Kirim)</span>
                   </label>
@@ -188,7 +188,7 @@ export function JournalFormComponent({ initialData, placementId }: JournalFormCo
           <Button type="button" variant="outline" onClick={() => router.push("/dashboard/student/journal")} disabled={isPending}>
             Batal
           </Button>
-          <Button type="submit" disabled={isPending} className="min-w-[120px]">
+          <Button type="submit" disabled={isPending} className="min-w-30">
             {isPending ? (
               <span className="flex items-center gap-2">
                 <Loader2 size={16} className="animate-spin" />

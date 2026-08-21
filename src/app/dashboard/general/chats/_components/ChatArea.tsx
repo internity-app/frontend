@@ -240,7 +240,7 @@ export default function ChatArea({
           </div>
         </div>
         {isReadOnly && (
-          <span className="text-[10px] md:text-xs font-bold text-danger border border-danger/20 bg-danger/5 px-2 py-1 md:px-2.5 rounded-full uppercase shadow-sm tracking-wide">
+          <span className="text-xs md:text-xs font-bold text-danger border border-danger/20 bg-danger/5 px-2 py-1 md:px-2.5 rounded-full uppercase shadow-sm tracking-wide">
             Pantau
           </span>
         )}
@@ -294,7 +294,7 @@ export default function ChatArea({
               <div key={msg.id} className="space-y-4">
                 {showDateHeader && (
                   <div className="flex justify-center sticky top-2 z-10">
-                    <span className="bg-white/80 backdrop-blur-sm border border-border shadow-sm px-4 py-1 rounded-full text-[10px] md:text-[11px] font-bold text-text-muted uppercase tracking-wider">
+                    <span className="bg-white/80 backdrop-blur-sm border border-border shadow-sm px-4 py-1 rounded-full text-xs md:text-xs font-bold text-text-muted uppercase tracking-wider">
                       {dateLabel}
                     </span>
                   </div>
@@ -303,7 +303,7 @@ export default function ChatArea({
                   <div className={`relative max-w-[85%] md:max-w-[75%] flex flex-col ${isMe ? "items-end" : "items-start"}`}>
                     
                     {!isMe && (
-                      <span className="text-[10px] md:text-xs font-bold text-text-muted mb-1 ml-1">
+                      <span className="text-xs md:text-xs font-bold text-text-muted mb-1 ml-1">
                         {msg.sender?.full_name}
                       </span>
                     )}
@@ -405,7 +405,7 @@ export default function ChatArea({
                       </div>
                     </div>
                     
-                    <span className={`text-[9px] md:text-[10px] font-mono mt-1 flex items-center gap-1.5 ${isMe ? "mr-1 text-text-muted" : "ml-1 text-text-muted"}`}>
+                    <span className={`text-xs md:text-xs font-mono mt-1 flex items-center gap-1.5 ${isMe ? "mr-1 text-text-muted" : "ml-1 text-text-muted"}`}>
                       {formatMessageTime(msg.created_at)}
                       {msg.is_edited && <span className="italic opacity-75">(Diedit)</span>}
                     </span>
@@ -422,7 +422,7 @@ export default function ChatArea({
         <div className="p-3 md:p-4 bg-white border-t border-border shrink-0 z-10 shadow-[0_-4px_15px_-5px_rgba(0,0,0,0.05)]">
           {editingMessage && (
             <div className="mb-2 md:mb-3 px-3 py-2 bg-amber/10 border border-amber/20 rounded-lg flex items-center justify-between shadow-sm">
-              <span className="text-[11px] md:text-xs font-bold text-amber flex items-center gap-2">
+              <span className="text-xs md:text-xs font-bold text-amber flex items-center gap-2">
                 <Edit2 size={14} /> Mengedit pesan...
               </span>
               <button onClick={() => { setEditingMessage(null); setValue("message", ""); }} className="p-1 rounded-full text-amber hover:bg-amber/20">
@@ -478,7 +478,7 @@ export default function ChatArea({
             </div>
             {errors.message && (
               <div className="absolute -top-10 left-12 right-16 z-50">
-                <span className="inline-block text-[11px] md:text-xs font-bold text-white bg-danger/90 backdrop-blur-sm px-3 py-1.5 rounded-lg shadow-lg border border-danger">
+                <span className="inline-block text-xs md:text-xs font-bold text-white bg-danger/90 backdrop-blur-sm px-3 py-1.5 rounded-lg shadow-lg border border-danger">
                   {errors.message.message}
                 </span>
               </div>

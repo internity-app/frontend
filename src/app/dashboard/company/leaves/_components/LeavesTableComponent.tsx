@@ -182,7 +182,7 @@ export default function LeavesTableComponent() {
                     <span className="text-sm font-medium">{leave.leave_type}</span>
                   </TableCell>
                   <TableCell>
-                    <div className="max-w-[200px] truncate" title={leave.reason}>
+                    <div className="max-w-50 truncate" title={leave.reason}>
                       {leave.reason}
                     </div>
                   </TableCell>

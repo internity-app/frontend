@@ -69,19 +69,19 @@ export default function Home() {
             {isAuthenticated ? (
               <Link
                 href="/dashboard"
-                className="px-6 py-3.5 text-[15px] font-bold bg-primary text-white rounded-[10px] hover:bg-primary-hover transition-all flex items-center gap-2"
+                className="px-6 py-3.5 text-sm font-bold bg-primary text-white rounded-xl hover:bg-primary-hover transition-all flex items-center gap-2"
               >
                 Masuk Dashboard <ArrowRight size={18} />
               </Link>
             ) : (
               <Link
                 href="/login"
-                className="px-6 py-3.5 text-[15px] font-bold bg-primary text-white rounded-[10px] hover:bg-primary-hover transition-all flex items-center gap-2"
+                className="px-6 py-3.5 text-sm font-bold bg-primary text-white rounded-xl hover:bg-primary-hover transition-all flex items-center gap-2"
               >
                 Portal Login <ArrowRight size={18} />
               </Link>
             )}
-            <a href="#fitur" className="px-6 py-3.5 text-[15px] font-bold rounded-[10px] border flex items-center gap-2 transition-all bg-white border-border text-text-muted hover:bg-bg">
+            <a href="#fitur" className="px-6 py-3.5 text-sm font-bold rounded-xl border flex items-center gap-2 transition-all bg-white border-border text-text-muted hover:bg-bg">
               <Book size={18} /> Pelajari Lebih Lanjut
             </a>
           </div>

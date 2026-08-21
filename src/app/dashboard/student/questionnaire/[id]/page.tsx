@@ -117,7 +117,7 @@ export default function FillQuestionnairePage({ params }: { params: Promise<{ id
                   {q.question_type === "Scale" ? (
                     <div className="flex items-center gap-4 flex-wrap">
                       {[1, 2, 3, 4, 5].map(score => (
-                        <label key={score} className="flex items-center gap-2 p-3 border border-border rounded-lg cursor-pointer hover:bg-bg transition-colors has-[:checked]:bg-primary/5 has-[:checked]:border-primary min-w-[60px] justify-center">
+                        <label key={score} className="flex items-center gap-2 p-3 border border-border rounded-lg cursor-pointer hover:bg-bg transition-colors has-checked:bg-primary/5 has-checked:border-primary min-w-15 justify-center">
                           <input 
                             type="radio" 
                             name={"q_" + (q.id || idx)} 
@@ -134,7 +134,7 @@ export default function FillQuestionnairePage({ params }: { params: Promise<{ id
                   ) : q.question_type === "Options" && q.options ? (
                     <div className="space-y-2">
                       {q.options.map(opt => (
-                        <label key={opt} className="flex items-center gap-3 p-3 border border-border rounded-lg cursor-pointer hover:bg-bg transition-colors has-[:checked]:bg-primary/5 has-[:checked]:border-primary">
+                        <label key={opt} className="flex items-center gap-3 p-3 border border-border rounded-lg cursor-pointer hover:bg-bg transition-colors has-checked:bg-primary/5 has-checked:border-primary">
                           <input 
                             type="radio" 
                             name={"q_" + (q.id || idx)} 
@@ -163,7 +163,7 @@ export default function FillQuestionnairePage({ params }: { params: Promise<{ id
               <Button type="button" variant="outline" onClick={() => router.push("/dashboard/student/questionnaire")} disabled={isSubmitting}>
                 Batal
               </Button>
-              <Button type="submit" disabled={isSubmitting || !questionnaire.questions?.length} className="min-w-[120px]">
+              <Button type="submit" disabled={isSubmitting || !questionnaire.questions?.length} className="min-w-30">
                 {isSubmitting ? (
                   <span className="flex items-center gap-2">
                     <Loader2 size={16} className="animate-spin" />

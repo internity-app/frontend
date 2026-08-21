@@ -68,7 +68,7 @@ export function AcademicDetailModal({ selectedDetail, onClose }: AcademicDetailM
           {selectedDetail.type === "year" && 'is_active' in data ? (
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <span className="block font-bold text-navy uppercase tracking-wider text-[10px]">Status Keaktifan</span>
+                <span className="block font-bold text-navy uppercase tracking-wider text-xs">Status Keaktifan</span>
                 <span className="mt-1 inline-flex items-center gap-1">
                   {data.is_active ? (
                     <Badge variant="success">
@@ -82,18 +82,18 @@ export function AcademicDetailModal({ selectedDetail, onClose }: AcademicDetailM
                 </span>
               </div>
               <div>
-                <span className="block font-bold text-navy uppercase tracking-wider text-[10px]">Tanggal Dibuat</span>
+                <span className="block font-bold text-navy uppercase tracking-wider text-xs">Tanggal Dibuat</span>
                 <span className="font-semibold text-navy block mt-1 font-mono">{formatDate(data.created_at)}</span>
               </div>
             </div>
           ) : isPeriod && 'academic_year' in data ? (
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <span className="block font-bold text-navy uppercase tracking-wider text-[10px]">Tahun Ajaran</span>
+                <span className="block font-bold text-navy uppercase tracking-wider text-xs">Tahun Ajaran</span>
                 <span className="font-semibold text-navy block mt-1 font-mono">{(data as InternshipPeriod).academic_year?.name || "-"}</span>
               </div>
               <div>
-                <span className="block font-bold text-navy uppercase tracking-wider text-[10px]">Status Periode</span>
+                <span className="block font-bold text-navy uppercase tracking-wider text-xs">Status Periode</span>
                 <span className="mt-1 inline-flex items-center gap-1">
                   {data.is_active ? (
                     <Badge variant="success">
@@ -107,11 +107,11 @@ export function AcademicDetailModal({ selectedDetail, onClose }: AcademicDetailM
                 </span>
               </div>
               <div>
-                <span className="block font-bold text-navy uppercase tracking-wider text-[10px]">Tanggal Mulai PKL</span>
+                <span className="block font-bold text-navy uppercase tracking-wider text-xs">Tanggal Mulai PKL</span>
                 <span className="font-semibold text-navy block mt-1 font-mono">{formatDate((data as InternshipPeriod).start_date)}</span>
               </div>
               <div>
-                <span className="block font-bold text-navy uppercase tracking-wider text-[10px]">Tanggal Selesai PKL</span>
+                <span className="block font-bold text-navy uppercase tracking-wider text-xs">Tanggal Selesai PKL</span>
                 <span className="font-semibold text-navy block mt-1 font-mono">{formatDate((data as InternshipPeriod).end_date)}</span>
               </div>
             </div>

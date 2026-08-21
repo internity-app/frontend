@@ -6,19 +6,22 @@ import { CompanyAssessmentTemplate, QueryParams } from "@/types";
 
 export function useCompanyTemplatesQuery(params?: QueryParams, enabled = true) {
   return usePaginatedQuery<CompanyAssessmentTemplate>(
-    queryKeys.companyTemplates(params as Record<string, unknown>),
+    queryKeys.companyTemplates(params as QueryParams),
     () => assessmentService.getCompanyTemplates(params),
-    { enabled, placeholderData: (previousData) => previousData }
+    { enabled, placeholderData: (previousData) => previousData },
   );
 }
 
-export function useCompanyTemplateDetailQuery(id: number | string | null, enabled = true) {
+export function useCompanyTemplateDetailQuery(
+  id: number | string | null,
+  enabled = true,
+) {
   return useQuery<CompanyAssessmentTemplate | null>({
     queryKey: queryKeys.companyTemplateDetail(id ?? ""),
     queryFn: async () => {
       if (!id) return null;
       const res = await assessmentService.getCompanyTemplateById(id);
-      return res.data;
+      return res.data || null;
     },
     enabled: enabled && Boolean(id),
   });

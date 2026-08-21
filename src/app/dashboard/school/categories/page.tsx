@@ -40,7 +40,6 @@ export default function CategoryManagementPage() {
     setPaginationMeta,
   } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
-  // Reset to page 1 on search change
   useEffect(() => {
     goToPage(1);
   }, [debouncedSearch, goToPage]);
@@ -82,7 +81,6 @@ export default function CategoryManagementPage() {
         try {
           await deleteCategoryMutation.mutateAsync(cat.id);
         } catch {
-          // Handled by TanStack Query & Axios Interceptor
         } finally {
           closeAlert();
         }
@@ -135,7 +133,6 @@ export default function CategoryManagementPage() {
           }
         />
 
-        {/* Stat Cards Grid */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <StatCard
             title="Total Kategori Sektor"
@@ -149,7 +146,6 @@ export default function CategoryManagementPage() {
           />
         </div>
 
-        {/* Search Filter */}
         <div className="bg-white border border-border rounded-lg p-4 shadow-sm w-full">
           <SearchInput
             placeholder="Cari kode atau nama kategori..."
@@ -158,7 +154,6 @@ export default function CategoryManagementPage() {
           />
         </div>
 
-        {/* Table Container */}
         <div className="bg-white border border-border rounded-lg shadow-sm overflow-hidden relative">
           <CategoryTableComponent
             categories={categories}

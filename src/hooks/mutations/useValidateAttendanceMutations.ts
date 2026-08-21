@@ -1,14 +1,14 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { attendanceService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
-import { ApiErrorResponse, ApiResponse, AttendanceRecord } from "@/types";
+import { ApiErrorResponse, AttendanceRecord } from "@/types";
 import { AxiosResponse, AxiosError } from "axios";
 import { VerifyAttendanceFormData, ForceCheckoutFormData, ManualAttendanceFormData } from "@/schemas";
 
 export function useVerifyAttendanceMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<ApiResponse<AttendanceRecord>>, AxiosError<ApiErrorResponse>, { id: number | string; data: VerifyAttendanceFormData }>({
+  return useMutation<AxiosResponse<{ data: AttendanceRecord }>, AxiosError<ApiErrorResponse>, { id: number | string; data: VerifyAttendanceFormData }>({
     mutationFn: async ({ id, data }) => {
       return await attendanceService.verifyAttendance(id, data);
     },
@@ -22,7 +22,7 @@ export function useVerifyAttendanceMutation() {
 export function useForceCheckoutMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<ApiResponse<AttendanceRecord>>, AxiosError<ApiErrorResponse>, { id: number | string; data: ForceCheckoutFormData }>({
+  return useMutation<AxiosResponse<{ data: AttendanceRecord }>, AxiosError<ApiErrorResponse>, { id: number | string; data: ForceCheckoutFormData }>({
     mutationFn: async ({ id, data }) => {
       return await attendanceService.forceCheckout(id, data);
     },
@@ -36,7 +36,7 @@ export function useForceCheckoutMutation() {
 export function useManualAttendanceMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<ApiResponse<AttendanceRecord>>, AxiosError<ApiErrorResponse>, ManualAttendanceFormData>({
+  return useMutation<AxiosResponse<{ data: AttendanceRecord }>, AxiosError<ApiErrorResponse>, ManualAttendanceFormData>({
     mutationFn: async (data) => {
       return await attendanceService.manualCheckin(data);
     },

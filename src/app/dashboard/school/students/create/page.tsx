@@ -94,7 +94,6 @@ export default function CreateStudentPage() {
 
       router.push("/dashboard/school/students");
     } catch {
-      // Handled by TanStack Query & Axios Interceptor
     }
   };
 

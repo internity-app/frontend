@@ -8,16 +8,15 @@ export function useAcademicPeriodFilter() {
   const [selectedPeriodId, setSelectedPeriodId] = useState<string>("");
   const [isInitializing, setIsInitializing] = useState(true);
 
-  const { data: yearsData, isLoading: isLoadingYears } = useAcademicYearsQuery({ per_page: 100 });
+  const { data: yearsData, isLoading: isLoadingYears } = useAcademicYearsQuery({ per_page: 50 });
   const { data: periodsData, isLoading: isLoadingPeriods, isFetching: isFetchingPeriods } = useInternshipPeriodsQuery({
     academic_year_id: selectedYearId || undefined,
-    per_page: 100,
+    per_page: 50,
   });
 
   const years = useMemo(() => yearsData?.data || [], [yearsData?.data]);
   const periods = useMemo(() => periodsData?.data || [], [periodsData?.data]);
 
-  // 1. Initialize Active Year on first load
   useEffect(() => {
     if (years.length > 0 && !selectedYearId && isInitializing) {
       const activeYear = years.find((y) => y.is_active);
@@ -25,24 +24,21 @@ export function useAcademicPeriodFilter() {
     }
   }, [years, selectedYearId, isInitializing]);
 
-  // 2. Initialize Active Period when periods for the selected year are loaded
   useEffect(() => {
     if (selectedYearId && periods.length > 0 && isInitializing) {
       const activePeriod = periods.find((p) => p.is_active);
       setSelectedPeriodId(activePeriod ? String(activePeriod.id) : String(periods[0].id));
       setIsInitializing(false);
     } else if (selectedYearId && periods.length === 0 && !isLoadingPeriods && !isFetchingPeriods) {
-       // If no periods for this year, clear selected period
        setSelectedPeriodId("");
        setIsInitializing(false);
     }
   }, [periods, selectedYearId, isInitializing, isLoadingPeriods, isFetchingPeriods]);
 
-  // 3. Handle Year Change
   const handleYearChange = useCallback((newYearId: string) => {
     setSelectedYearId(newYearId);
-    setSelectedPeriodId(""); // Reset period immediately
-    setIsInitializing(true); // Re-trigger period auto-selection when new periods arrive
+    setSelectedPeriodId("");
+    setIsInitializing(true);
   }, []);
 
   const yearOptions = useMemo(() => {

@@ -9,8 +9,8 @@ export interface UserProfile {
   major_name?: string | null;
   company_id?: number | null;
   company_name?: string | null;
-  company?: Record<string, unknown> | null;
-  guardian?: Record<string, unknown> | null;
+  company?: import("./company").Company | null;
+  guardian?: import("./guardian").Guardian | null;
   guardian_id?: number | null;
   guardian_name?: string | null;
   nis?: string | null;
@@ -35,16 +35,16 @@ export interface User {
   employee_number?: string;
   company_branches?: CompanyBranch[];
   company_id?: number | null;
-  company?: Record<string, unknown> | null;
+  company?: import("./company").Company | null;
   profile?: UserProfile | null;
-  signature?: Record<string, unknown>;
-  company_supervisor?: { company_id?: number | null; [key: string]: unknown } | null;
+  signature?: import("./common").FileEntry;
+  company_supervisor?: import("./companySupervisor").CompanySupervisor | null;
   company_supervisor_id?: number | null;
-  school_supervisor?: Record<string, unknown> | null;
+  school_supervisor?: import("./school").SchoolSupervisor | null;
   signature_file_id?: number | null;
   created_at?: string;
   last_login_at?: string | null;
-  guardian?: Record<string, unknown> | null;
+  guardian?: import("./guardian").Guardian | null;
   user?: User;
 }
 

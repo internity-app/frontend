@@ -3,18 +3,24 @@ import { systemService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { AuditLog, LoginHistory, QueryParams } from "@/types";
 
-export function useAuditLogsQuery(params?: QueryParams, enabled: boolean = true) {
+export function useAuditLogsQuery(
+  params?: QueryParams,
+  enabled: boolean = true,
+) {
   return usePaginatedQuery<AuditLog>(
     queryKeys.auditLogs(params),
     () => systemService.getAuditLogs(params),
-    { enabled, placeholderData: (previousData) => previousData }
+    { enabled, placeholderData: (previousData) => previousData },
   );
 }
 
-export function useLoginHistoriesQuery(params?: QueryParams, enabled: boolean = true) {
+export function useLoginHistoriesQuery(
+  params?: QueryParams,
+  enabled: boolean = true,
+) {
   return usePaginatedQuery<LoginHistory>(
     queryKeys.loginHistories(params),
     () => systemService.getLoginHistories(params),
-    { enabled, placeholderData: (previousData) => previousData }
+    { enabled, placeholderData: (previousData) => previousData },
   );
 }

@@ -11,6 +11,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import AlertModal from "@/components/ui/AlertModal";
+import { toast } from "@/lib/toast";
 import { Lock, User as UserIcon } from "lucide-react";
 
 interface ApiError {
@@ -28,7 +29,6 @@ export default function LoginPage() {
   const { login, isAuthenticated, isLoading: authLoading } = useAuthStore();
   const router = useRouter();
 
-  // React Hook Form + Zod Integration
   const {
     register,
     handleSubmit,
@@ -42,7 +42,6 @@ export default function LoginPage() {
     },
   });
 
-  // Auto-redirect jika sudah login
   useEffect(() => {
     if (!authLoading && isAuthenticated) {
       router.replace("/dashboard");
@@ -103,11 +102,8 @@ export default function LoginPage() {
       const err = error as ApiError;
       console.error("Login failed:", err);
 
-      if (err.message === "ROLE_RESTRICTED") {
-        triggerAlert(
-          "Akses Ditolak",
-          "Siswa dan Orang Tua hanya diperbolehkan masuk melalui Aplikasi Mobile."
-        );
+      if (err.response?.data?.message) {
+        toast.error(err.response.data.message);
       } else if (!err.response) {
         triggerAlert("Kesalahan Jaringan", "Tidak dapat terhubung ke server backend. Pastikan server aktif.");
       }
@@ -125,10 +121,8 @@ export default function LoginPage() {
         type="error"
       />
 
-      {/* Modern Gradient Background */}
       <div className="absolute inset-0 -z-30 bg-gradient-to-br from-zinc-50 via-white to-teal-50"></div>
       
-      {/* Animated Glows */}
       <div className="absolute top-[-20%] right-[-10%] -z-20 h-[600px] w-[600px] rounded-full bg-teal/10 blur-[120px] animate-pulse" style={{ animationDuration: '8s' }}></div>
       <div className="absolute bottom-[-20%] left-[-10%] -z-20 h-[700px] w-[700px] rounded-full bg-primary/10 blur-[150px] animate-pulse" style={{ animationDuration: '12s' }}></div>
       <div className="absolute top-[30%] left-[40%] -z-20 h-[500px] w-[500px] rounded-full bg-blue-400/5 blur-[100px] animate-pulse" style={{ animationDuration: '10s' }}></div>

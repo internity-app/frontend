@@ -9,6 +9,7 @@ import Textarea from "@/components/ui/Textarea";
 import { ScheduleDay, StoreStudentOverridePayload } from "@/types";
 import { studentScheduleOverrideSchema, StudentScheduleOverrideInput } from "@/schemas";
 import { companyService } from "@/services";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 interface Props {
   isOpen: boolean;
@@ -56,7 +57,7 @@ export function StudentOverrideModal({ isOpen, onClose, placementId, data, onSub
   };
 
   const fetchWorkSchedules = async (params: { search: string; per_page?: number }) => {
-    const res = await companyService.getShifts({ ...params, per_page: params.per_page || 20 });
+    const res = await companyService.getShifts({ ...params, per_page: params.per_page || DEFAULT_PAGE_SIZE });
     return (res.data?.data || []).map((s) => ({
       label: `${s.name} (${s.check_in_start}-${s.check_out_end})`,
       value: s.id.toString(),
@@ -71,7 +72,6 @@ export function StudentOverrideModal({ isOpen, onClose, placementId, data, onSub
       size="md"
     >
       <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-4">
-        {/* Hidden inputs to pass validation for placement and date */}
         <input type="hidden" {...control.register("internship_placement_id")} />
         <input type="hidden" {...control.register("schedule_date")} />
 

@@ -46,8 +46,8 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
   // TanStack Queries for Detail & Dropdowns
   const { data: userData, isLoading: isLoadingUser } = useSchoolUserDetailQuery(userId, canUpdate);
   const { data: rolesData, isLoading: isLoadingRoles } = useAssignableRolesQuery(canUpdate);
-  const { data: classesData, isLoading: isLoadingClasses } = useClassesQuery({ per_page: 100 });
-  const { data: majorsData, isLoading: isLoadingMajors } = useMajorsQuery({ per_page: 100 });
+  const { data: classesData, isLoading: isLoadingClasses } = useClassesQuery({ per_page: 50 });
+  const { data: majorsData, isLoading: isLoadingMajors } = useMajorsQuery({ per_page: 50 });
 
   const rolesList: Role[] = useMemo(() => rolesData || [], [rolesData]);
   const classesList: ClassModel[] = classesData?.data || [];

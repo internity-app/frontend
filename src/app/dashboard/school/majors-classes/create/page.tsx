@@ -22,7 +22,7 @@ import { toast } from "@/lib/toast";
 import { Role, User, SchoolSupervisor, AssignRolePayload } from "@/types";
 import { useCreateMajorMutation } from "@/hooks/mutations/useMajorClassMutations";
 import { useAssignRoleMutation } from "@/hooks/mutations/useUserMutations";
-
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 
 export default function CreateMajorPage() {
@@ -37,7 +37,6 @@ export default function CreateMajorPage() {
 
   const [headOfMajorLabel, setHeadOfMajorLabel] = useState("");
 
-  // Quick Assign Role Modal state
   const [isAssignRoleModalOpen, setIsAssignRoleModalOpen] = useState(false);
   const [selectedUserToAssign, setSelectedUserToAssign] = useState("");
   const [rolesList, setRolesList] = useState<Role[]>([]);
@@ -75,7 +74,6 @@ export default function CreateMajorPage() {
       });
       setSupervisors(mapped);
     } catch {
-      // Handled by TanStack Query & Axios Interceptor
     }
   }, []);
 
@@ -95,7 +93,7 @@ export default function CreateMajorPage() {
   }, [fetchSupervisors]);
 
   const fetchKaprogOptions = useCallback(
-    async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
+    async ({ search: query, per_page = DEFAULT_PAGE_SIZE }: { search: string, per_page?: number }) => {
       try {
         const rList = rolesList.length > 0 ? rolesList : (((await userService.getRoles()).data?.data || []) as Role[]);
         const targetRole = rList.find(
@@ -118,7 +116,7 @@ export default function CreateMajorPage() {
             return {
               value: String(s.id),
               label: u.full_name,
-              sublabel: `NIP: ${(s.employee_number as string) || "-"}`,
+              sublabel: `NIP: ${s.employee_number || "-"}`,
             };
           })
           .filter(Boolean) as { value: string; label: string; sublabel: string }[];
@@ -140,7 +138,6 @@ export default function CreateMajorPage() {
 
       router.push("/dashboard/school/majors-classes");
     } catch {
-      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
@@ -161,7 +158,7 @@ export default function CreateMajorPage() {
 
     try {
       const userRes = await userService.getUserById(targetSupervisor.user_id);
-      const userData = userRes.data;
+      const userData = userRes.data.data;
 
       const currentRoleNames: string[] = (userData.roles || [])
         .map((r: string | Role) => {
@@ -193,11 +190,10 @@ export default function CreateMajorPage() {
       await fetchSupervisors();
 
       setValue("head_of_major_id", String(targetSupervisor.id));
-      setHeadOfMajorLabel((targetSupervisor.full_name as string) || "Guru");
+      setHeadOfMajorLabel(targetSupervisor.full_name || "Guru");
       setIsAssignRoleModalOpen(false);
       setSelectedUserToAssign("");
     } catch {
-      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
@@ -218,54 +214,58 @@ export default function CreateMajorPage() {
 
         <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-            <Input
-              label="Kode Jurusan *"
-              {...register("code")}
-              error={errors.code?.message}
-              placeholder="Contoh: RPL, TKJ, AKL"
-            />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <Input
+                label="Kode Jurusan *"
+                {...register("code")}
+                error={errors.code?.message}
+                placeholder="Contoh: RPL, TKJ, AKL"
+              />
 
-            <Input
-              label="Nama Jurusan *"
-              {...register("name")}
-              error={errors.name?.message}
-              placeholder="Contoh: Rekayasa Perangkat Lunak"
-            />
+              <Input
+                label="Nama Jurusan *"
+                {...register("name")}
+                error={errors.name?.message}
+                placeholder="Contoh: Rekayasa Perangkat Lunak"
+              />
 
-            <div>
-              <div className="flex justify-between items-center mb-1">
-                <label className="block text-xs font-bold uppercase tracking-wider text-navy">
-                  Ketua Program Keahlian (Kaprog)
-                </label>
-                <button
-                  type="button"
-                  onClick={() => setIsAssignRoleModalOpen(true)}
-                  className="text-xs text-blue font-semibold flex items-center gap-1 hover:underline cursor-pointer"
-                >
-                  <PlusCircle size={12} />
-                  Tugaskan Role
-                </button>
+              <div className="col-span-1 md:col-span-2">
+                <div className="flex justify-between items-center mb-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-navy">
+                    Ketua Program Keahlian (Kaprog)
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setIsAssignRoleModalOpen(true)}
+                    className="text-xs text-blue font-semibold flex items-center gap-1 hover:underline cursor-pointer"
+                  >
+                    <PlusCircle size={12} />
+                    Tugaskan Role
+                  </button>
+                </div>
+
+                <AsyncSelect
+                  placeholder="Ketik nama Kaprog..."
+                  value={headOfMajorId || ""}
+                  initialLabel={headOfMajorLabel}
+                  onChange={(val, opt) => {
+                    setValue("head_of_major_id", val, { shouldValidate: true });
+                    setHeadOfMajorLabel(opt?.label || "");
+                  }}
+                  fetchOptions={fetchKaprogOptions}
+                />
               </div>
 
-              <AsyncSelect
-                placeholder="Ketik nama Kaprog..."
-                value={headOfMajorId || ""}
-                initialLabel={headOfMajorLabel}
-                onChange={(val, opt) => {
-                  setValue("head_of_major_id", val);
-                  setHeadOfMajorLabel(opt?.label || "");
-                }}
-                fetchOptions={fetchKaprogOptions}
-              />
+              <div className="col-span-1 md:col-span-2">
+                <Textarea
+                  label="Deskripsi Jurusan (Opsional)"
+                  {...register("description")}
+                  error={errors.description?.message}
+                  placeholder="Penjelasan singkat mengenai jurusan ini"
+                  rows={3}
+                />
+              </div>
             </div>
-
-            <Textarea
-              label="Deskripsi"
-              {...register("description")}
-              error={errors.description?.message}
-              placeholder="Deskripsi singkat mengenai jurusan ini..."
-              rows={3}
-            />
 
             <div className="flex justify-end gap-3 pt-4 border-t border-border">
               <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/school/majors-classes")} disabled={createMajorMutation.isPending}>

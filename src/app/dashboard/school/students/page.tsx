@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { Users, Plus, Upload } from "lucide-react";
+import { Users, Plus, Upload, RefreshCw } from "lucide-react";
 import { queryKeys } from "@/constants/queryKeys";
 
 import PageHeader from "@/components/ui/PageHeader";
@@ -29,22 +29,26 @@ import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQu
 
 export default function StudentManagementPage() {
   const { hasPermission } = useAuthStore() 
-  // Filters
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedMajorId, setSelectedMajorId] = useState<string>("");
   const [selectedClassId, setSelectedClassId] = useState<string>("");
   const [selectedStatus, setSelectedStatus] = useState<string>("");
   const debouncedSearch = useDebounce(searchQuery, 400);
 
-  // Pagination hook
   const { currentPage, perPage, total, lastPage, goToPage, setPerPage, setPaginationMeta } = usePagination();
 
-  // Reset to page 1 on search or filter change
   useEffect(() => {
     goToPage(1);
   }, [debouncedSearch, selectedMajorId, selectedClassId, selectedStatus, goToPage]);
 
-  // Modals
+  const hasActiveFilter = !!(searchQuery || selectedMajorId || selectedClassId || selectedStatus);
+  const handleResetFilter = () => {
+    setSearchQuery("");
+    setSelectedMajorId("");
+    setSelectedClassId("");
+    setSelectedStatus("");
+  };
+
   const importModal = useModalState();
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
@@ -93,7 +97,6 @@ export default function StudentManagementPage() {
         try {
           await deleteStudentMutation.mutateAsync(student.id);
         } catch {
-          // Handled by TanStack Query & Axios Interceptor
         } finally {
           closeAlert();
         }
@@ -173,32 +176,42 @@ export default function StudentManagementPage() {
           }
         />
 
-        {/* Filters */}
-        <div className="bg-white border border-border rounded-lg p-4 shadow-2xs grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <SearchInput
-            placeholder="Cari NIS, Nama Siswa, atau Email..."
-            value={searchQuery}
-            onChange={setSearchQuery}
-          />
-          <Select
-            options={majorOptions}
-            value={selectedMajorId}
-            onChange={(e) => handleMajorFilterChange(e.target.value)}
-          />
-          <Select
-            options={classOptions}
-            value={selectedClassId}
-            onChange={(e) => setSelectedClassId(e.target.value)}
-          />
-          <Select
-            options={statusOptions}
-            value={selectedStatus}
-            onChange={(e) => setSelectedStatus(e.target.value)}
-          />
+        <div className="bg-white border border-border p-4 rounded-lg shadow-sm mb-4 flex flex-col md:flex-row gap-4 md:items-center">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 flex-1">
+            <SearchInput
+              placeholder="Cari NIS, Nama Siswa, atau Email..."
+              value={searchQuery}
+              onChange={setSearchQuery}
+            />
+            <Select
+              options={majorOptions}
+              value={selectedMajorId}
+              onChange={(e) => handleMajorFilterChange(e.target.value)}
+            />
+            <Select
+              options={classOptions}
+              value={selectedClassId}
+              onChange={(e) => setSelectedClassId(e.target.value)}
+            />
+            <Select
+              options={statusOptions}
+              value={selectedStatus}
+              onChange={(e) => setSelectedStatus(e.target.value)}
+            />
+          </div>
+          {hasActiveFilter && (
+            <Button
+              variant="outline"
+              onClick={handleResetFilter}
+              className="shrink-0 w-full md:w-auto flex justify-center items-center h-10"
+            >
+              <RefreshCw size={14} className="mr-2" />
+              Reset Filter
+            </Button>
+          )}
         </div>
 
-        {/* Table Container */}
-        <div className="bg-white border border-border rounded-lg shadow-2xs overflow-hidden">
+        <div className="bg-white border border-border rounded-lg shadow-sm overflow-hidden">
           <StudentTableComponent
             students={students}
             isLoading={isLoading}
@@ -218,7 +231,6 @@ export default function StudentManagementPage() {
           />
         </div>
 
-        {/* Modal Impor Massal */}
         <ImportStudentModal
           isOpen={importModal.isOpen}
           onClose={importModal.closeModal}
@@ -232,3 +244,4 @@ export default function StudentManagementPage() {
     </PermissionGate>
   );
 }
+

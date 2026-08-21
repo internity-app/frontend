@@ -29,7 +29,6 @@ export default function PermissionGate({
 
   const isSuperAdmin = hasRole("Super Admin");
 
-  // Determine access rights
   let isAllowed = true;
 
   if (canAccess !== undefined) {

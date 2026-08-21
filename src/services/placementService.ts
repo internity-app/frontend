@@ -2,21 +2,20 @@ import { api } from "@/lib/api";
 import { InternshipPlacement, PaginatedMeta, UpdateAllocationPayload, QueryParams, StorePlacementPayload, UpdatePlacementPayload, ExportResponse, Company, ImportBatchItem } from "@/types";
 
 export const placementService = {
-  // School Placements (school-side management)
   getPlacements: async (params?: QueryParams) => {
     return await api.get<{ data: InternshipPlacement[]; meta?: PaginatedMeta }>("/v1/school/placements", { params });
   },
 
   getPlacementById: async (id: number | string) => {
-    return await api.get<InternshipPlacement>(`/v1/school/placements/${id}`);
+    return await api.get<{ data: InternshipPlacement }>(`/v1/school/placements/${id}`);
   },
 
   createPlacement: async (data: StorePlacementPayload) => {
-    return await api.post("/v1/school/placements", data);
+    return await api.post<{ data: InternshipPlacement }>("/v1/school/placements", data);
   },
 
   updatePlacement: async (id: number | string, data: UpdatePlacementPayload) => {
-    return await api.put(`/v1/school/placements/${id}`, data);
+    return await api.put<{ data: InternshipPlacement }>(`/v1/school/placements/${id}`, data);
   },
 
   deletePlacement: async (id: number | string) => {
@@ -28,7 +27,7 @@ export const placementService = {
   },
 
   downloadImportTemplate: async () => {
-    return await api.get("/v1/school/placements/import-template", { responseType: "blob" });
+    return await api.get<Blob>("/v1/school/placements/import-template", { responseType: "blob" });
   },
 
   importPlacements: async (file: File) => {
@@ -43,33 +42,30 @@ export const placementService = {
     return await api.get<ExportResponse>("/v1/school/reports/documentations/export", { params });
   },
 
-  // Allocations & Mentor Assignment (company-side)
   getAllocations: async (params?: QueryParams) => {
     return await api.get<{ data: InternshipPlacement[]; meta?: PaginatedMeta }>("/v1/company/allocations", { params });
   },
 
   updateAllocation: async (id: number | string, data: UpdateAllocationPayload) => {
-    return await api.put(`/v1/company/allocations/${id}`, data);
+    return await api.put<{ data: InternshipPlacement }>(`/v1/company/allocations/${id}`, data);
   },
 
-  // Graduation / Status Review
   getGraduations: async (params?: QueryParams) => {
     return await api.get<{ data: InternshipPlacement[]; meta?: PaginatedMeta }>("/v1/school/placements", { params });
   },
 
   updateGraduationStatus: async (id: number | string, data: { status: string; notes?: string }) => {
-    return await api.put(`/v1/school/placements/${id}`, data);
+    return await api.put<{ data: InternshipPlacement }>(`/v1/school/placements/${id}`, data);
   },
 
   finalizeGraduation: async (id: number | string) => {
-    return await api.post(`/v1/school/placements/${id}/finalize`);
+    return await api.post<{ data: InternshipPlacement }>(`/v1/school/placements/${id}/finalize`);
   },
 
-  // Reports
   exportPlacementsReport: async (params?: QueryParams) => {
     return await api.get<Blob>("/v1/school/reports/placements/export", { params, responseType: "blob" });
   },
   getPlacementsReport: async (params?: QueryParams) => {
-    return await api.get("/v1/school/reports/placements/export", { params });
+    return await api.get<ExportResponse>("/v1/school/reports/placements/export", { params });
   },
 };

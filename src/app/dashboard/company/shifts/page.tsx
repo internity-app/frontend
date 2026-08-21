@@ -35,19 +35,15 @@ export default function CompanyShiftsPage() {
   const linkedCompanyId = user?.company_id || user?.profile?.company_id || user?.company_supervisor?.company_id;
   const isCompanyRole = hasRoleType("company");
 
-  // Branch filter state
   const [selectedBranchId, setSelectedBranchId] = useState<number | "">("");
 
-  // Pagination & Filter States using custom usePagination hook
   const { currentPage, perPage, total, lastPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [searchTerm, setSearchTerm] = useState("");
 
   const debouncedSearch = useDebounce(searchTerm, 400);
 
-  // Detail Modal State using custom useModalState hook
   const { selectedData: selectedShiftDetail, setSelectedData: setSelectedShiftDetail } = useModalState<WorkSchedule>();
 
-  // Alert Modal Hook
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [shiftToDelete, setShiftToDelete] = useState<WorkSchedule | null>(null);
 
@@ -56,14 +52,10 @@ export default function CompanyShiftsPage() {
   const canUpdate = hasPermission("work-schedules:update");
   const canDelete = hasPermission("work-schedules:delete");
 
-  // Sync title
-
-  // Reset to page 1 on search change
   useEffect(() => {
     setCurrentPage(1);
   }, [debouncedSearch, setCurrentPage]);
 
-  // Fetch branches for company filter
   const branchParams = useMemo(() => {
     const p: QueryParams = {};
     if (companyId) p.company_id = companyId;
@@ -77,7 +69,6 @@ export default function CompanyShiftsPage() {
 
   const branches = useMemo(() => branchesQueryResult?.data || [], [branchesQueryResult]);
 
-  // Select first branch by default if not set
   useEffect(() => {
     if (branches.length > 0 && (selectedBranchId === "" || !branches.some((b: CompanyBranch) => b.id === selectedBranchId))) {
       const t = setTimeout(() => setSelectedBranchId(branches[0].id), 0);
@@ -85,7 +76,6 @@ export default function CompanyShiftsPage() {
     }
   }, [branches, selectedBranchId]);
 
-  // Query parameters for shifts
   const shiftParams = useMemo(() => {
     const p: QueryParams = {
       page: currentPage,
@@ -258,7 +248,6 @@ export default function CompanyShiftsPage() {
           }
         />
 
-        {/* SEARCH / FILTER CARD */}
         <div className="rounded-lg border border-border bg-white p-5 shadow-sm">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="w-full sm:max-w-md">
@@ -287,7 +276,6 @@ export default function CompanyShiftsPage() {
           </div>
         </div>
 
-        {/* CARD TABEL SHIFT */}
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <ShiftsTableComponent
             shifts={shiftsList}

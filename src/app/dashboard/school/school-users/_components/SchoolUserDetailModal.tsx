@@ -28,8 +28,8 @@ export default function SchoolUserDetailModal({ userId, onClose }: SchoolUserDet
 
   if (!user) return null;
 
-  const roles = user.roles || [];
-  const nip = (user.profile?.nip as string) || "";
+  const roles = user.roles;
+  const nip = user.profile?.nip;
 
   return (
     <Modal
@@ -39,14 +39,13 @@ export default function SchoolUserDetailModal({ userId, onClose }: SchoolUserDet
       size="lg"
     >
       <div className="space-y-6">
-        {/* User Basic Info Header */}
         <div className="flex items-center gap-4 border-b border-border pb-4">
           <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-teal/10 text-teal font-bold text-xl">
-            {user.full_name ? user.full_name.substring(0, 2).toUpperCase() : "ST"}
+            {user.full_name.substring(0, 2).toUpperCase()}
           </div>
           <div>
-            <h3 className="text-lg font-bold text-navy">{user.full_name || "Tanpa Nama"}</h3>
-            <p className="text-xs font-mono text-text-muted">@{user.username || "no_username"}</p>
+            <h3 className="text-lg font-bold text-navy">{user.full_name}</h3>
+            <p className="text-xs font-mono text-text-muted">@{user.username}</p>
             <div className="mt-1 flex flex-wrap gap-1.5">
               {roles.map((rName: string, idx: number) => {
                 return (
@@ -59,20 +58,19 @@ export default function SchoolUserDetailModal({ userId, onClose }: SchoolUserDet
           </div>
         </div>
 
-        {/* Info Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           <div className="space-y-1 rounded-md border border-border p-3 bg-bg">
             <span className="text-text-muted flex items-center gap-1 font-medium uppercase tracking-wider">
               <Mail size={12} className="text-teal" /> Email
             </span>
-            <span className="block font-semibold font-mono text-navy">{user.email || "-"}</span>
+            <span className="block font-semibold font-mono text-navy">{user.email}</span>
           </div>
 
           <div className="space-y-1 rounded-md border border-border p-3 bg-bg">
             <span className="text-text-muted flex items-center gap-1 font-medium uppercase tracking-wider">
               <Phone size={12} className="text-teal" /> Telepon
             </span>
-            <span className="block font-semibold font-mono text-navy">{user.phone_number || "-"}</span>
+            <span className="block font-semibold font-mono text-navy">{user.phone_number}</span>
           </div>
 
           <div className="space-y-1 rounded-md border border-border p-3 bg-bg">
@@ -80,14 +78,11 @@ export default function SchoolUserDetailModal({ userId, onClose }: SchoolUserDet
               <Shield size={12} className="text-teal" /> NIP
             </span>
             <span className="block font-semibold font-mono text-navy">
-              {nip || "-"}
+              {nip}
             </span>
           </div>
-
-
         </div>
 
-        {/* Footer Actions */}
         <div className="flex justify-end pt-2 border-t border-border">
           <Button variant="outline" size="sm" onClick={onClose}>
             Tutup

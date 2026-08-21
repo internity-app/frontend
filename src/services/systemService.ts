@@ -2,23 +2,22 @@ import { api } from "@/lib/api";
 import { Announcement, Feedback, FollowUp, AuditLog, LoginHistory, PaginatedMeta, ImportBatchItem, QueryParams, FeedbackPayload, DashboardData, ExportResponse } from "@/types";
 
 export const systemService = {
-  // Announcements (school-side)
   getAnnouncements: async (params?: QueryParams) => {
     return await api.get<{ data: Announcement[]; meta?: PaginatedMeta }>("/v1/school/announcements", { params });
   },
 
   getAnnouncementById: async (id: number | string) => {
-    return await api.get<Announcement>(`/v1/school/announcements/${id}`);
+    return await api.get<{ data: Announcement }>(`/v1/school/announcements/${id}`);
   },
 
   createAnnouncement: async (data: FormData) => {
-    return await api.post("/v1/school/announcements", data, {
+    return await api.post<{ data: Announcement }>("/v1/school/announcements", data, {
       headers: { "Content-Type": "multipart/form-data" },
     });
   },
 
   updateAnnouncement: async (id: number | string, data: FormData) => {
-    return await api.post(`/v1/school/announcements/${id}`, data, {
+    return await api.post<{ data: Announcement }>(`/v1/school/announcements/${id}`, data, {
       headers: { "Content-Type": "multipart/form-data" },
     });
   },
@@ -27,73 +26,64 @@ export const systemService = {
     return await api.delete(`/v1/school/announcements/${id}`);
   },
 
-  // Feedbacks
   getFeedbacks: async (params?: QueryParams) => {
     return await api.get<{ data: Feedback[]; meta?: PaginatedMeta }>("/v1/school/feedbacks", { params });
   },
 
   createFeedback: async (data: FeedbackPayload) => {
-    return await api.post("/v1/school/feedbacks", data);
+    return await api.post<{ data: Feedback }>("/v1/school/feedbacks", data);
   },
 
   updateFeedback: async (id: number | string, data: FeedbackPayload) => {
-    return await api.put(`/v1/school/feedbacks/${id}`, data);
+    return await api.put<{ data: Feedback }>(`/v1/school/feedbacks/${id}`, data);
   },
 
   deleteFeedback: async (id: number | string) => {
     return await api.delete(`/v1/school/feedbacks/${id}`);
   },
 
-  // Follow Ups
   getFollowUps: async (params?: QueryParams) => {
     return await api.get<{ data: FollowUp[]; meta?: PaginatedMeta }>("/v1/school/follow-ups", { params });
   },
 
-  createFollowUp: async (data: Record<string, unknown>) => {
-    return await api.post("/v1/school/follow-ups", data);
+  createFollowUp: async (data: unknown) => {
+    return await api.post<{ data: FollowUp }>("/v1/school/follow-ups", data);
   },
 
-  updateFollowUp: async (id: number | string, data: Record<string, unknown>) => {
-    return await api.put(`/v1/school/follow-ups/${id}`, data);
+  updateFollowUp: async (id: number | string, data: unknown) => {
+    return await api.put<{ data: FollowUp }>(`/v1/school/follow-ups/${id}`, data);
   },
 
   deleteFollowUp: async (id: number | string) => {
     return await api.delete(`/v1/school/follow-ups/${id}`);
   },
 
-  // Audit Logs
   getAuditLogs: async (params?: QueryParams) => {
     return await api.get<{ data: AuditLog[]; meta?: PaginatedMeta }>("/v1/system/audit-logs", { params });
   },
 
-  // Login Histories
   getLoginHistories: async (params?: QueryParams) => {
     return await api.get<{ data: LoginHistory[]; meta?: PaginatedMeta }>("/v1/system/login-histories", { params });
   },
 
-  // Export Status Polling
   getExportStatus: async (id: number | string) => {
     return await api.get<ExportResponse>(`/v1/system/exports/${id}`);
   },
 
-  // Import Status Polling
   getImportStatus: async (id: number | string) => {
     return await api.get<{ data: ImportBatchItem }>(`/v1/system/imports/${id}`);
   },
 
-  // Calendar Info
   getCalendarInfo: async (params?: QueryParams) => {
-    return await api.get("/v1/system/calendar-info", { params });
+    return await api.get<{ data: unknown }>("/v1/system/calendar-info", { params });
   },
 
-  // Signature / Settings
-  // Master Digital Signature
   getSignature: async () => {
     return await api.get<{ file_path: string }>("/v1/auth/signature");
   },
 
   uploadSignature: async (data: FormData) => {
-    return await api.post("/v1/auth/signature", data, {
+    return await api.post<{ file_path: string }>("/v1/auth/signature", data, {
       headers: { "Content-Type": "multipart/form-data" },
     });
   },
@@ -102,7 +92,6 @@ export const systemService = {
     return await api.delete("/v1/auth/signature");
   },
 
-  // Dashboard
   getDashboardData: async () => {
     return await api.get<{ data: DashboardData }>("/v1/dashboard");
   },

@@ -33,12 +33,11 @@ export function StudentSchedulesCalendar({ data, isLoading, onEdit, canUpdate }:
     );
   }
 
-  // Days of week header
   const daysOfWeek = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
   
   const firstDayStr = data[0].date;
   const firstDayObj = new Date(firstDayStr);
-  let startDayOfWeekIndex = firstDayObj.getDay(); // 0 is Sunday
+  let startDayOfWeekIndex = firstDayObj.getDay();
   startDayOfWeekIndex = startDayOfWeekIndex === 0 ? 6 : startDayOfWeekIndex - 1;
 
   const emptyCellsBefore = Array.from({ length: startDayOfWeekIndex });
@@ -105,7 +104,6 @@ export function StudentSchedulesCalendar({ data, isLoading, onEdit, canUpdate }:
           );
         })}
         
-        {/* Fill the remaining cells to complete the grid if needed */}
         {Array.from({ length: (7 - ((data.length + emptyCellsBefore.length) % 7)) % 7 }).map((_, i) => (
           <div key={`empty-end-${i}`} className="min-h-[100px] border-r border-b border-border bg-bg/50"></div>
         ))}

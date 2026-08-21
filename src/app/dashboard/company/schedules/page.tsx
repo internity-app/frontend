@@ -45,15 +45,12 @@ export default function SchedulesPage() {
   const isCompanyRole = hasRoleType("company");
   const activeCompanyId = companyId || linkedCompanyId;
 
-  // Tab State
   const [activeTab, setActiveTab] = useState<"branch" | "student">("branch");
 
-  // Modals
   const branchModal = useModalState<BranchOverride | null>();
   const studentModal = useModalState<ScheduleDay | null>();
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
 
-  // ----- TAB 1: Branch Overrides State -----
   const branchPagination = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [selectedBranchId, setSelectedBranchId] = useState<number | "">("");
 
@@ -106,12 +103,10 @@ export default function SchedulesPage() {
      
   }, [branchQueryResult, branchPagination]);
 
-  // Mutations (Branch)
   const createBranchMutation = useCreateCompanyBranchOverrideMutation();
   const updateBranchMutation = useUpdateCompanyBranchOverrideMutation();
   const deleteBranchMutation = useDeleteCompanyBranchOverrideMutation();
 
-  // ----- TAB 2: Student Schedules State -----
   const [selectedPlacementId, setSelectedPlacementId] = useState<number | null>(null);
   const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
   const [selectedMonth, setSelectedMonth] = useState<number>(new Date().getMonth() + 1);
@@ -128,16 +123,13 @@ export default function SchedulesPage() {
     useMonitoringMonthlySchedulesQuery(studentQueryParams, !!selectedPlacementId);
   const studentDays = studentQueryResult?.days || [];
 
-  // Mutations (Student)
   const overrideStudentMutation = useOverrideStudentScheduleMutation();
 
-  // Permissions
   const canRead = hasPermission("schedules-override:read");
   const canCreate = hasPermission("schedules-override:create");
   const canUpdate = hasPermission("schedules-override:update");
   const canDelete = hasPermission("schedules-override:delete");
 
-  // Handlers (Branch)
   const handleDeleteBranch = (item: BranchOverride) => {
     showAlert({
       title: "Hapus Pengecualian Cabang",
@@ -164,15 +156,13 @@ export default function SchedulesPage() {
     branchModal.closeModal();
   };
 
-  // Handlers (Student)
   const onStudentSubmit = async (data: StoreStudentOverridePayload) => {
     await overrideStudentMutation.mutateAsync(data);
     studentModal.closeModal();
   };
 
-  // Dropdown Fetchers
   const fetchPlacements = async (params: { search: string; per_page?: number }) => {
-    const apiParams: QueryParams = { ...params, per_page: params.per_page || 20 };
+    const apiParams: QueryParams = { ...params, per_page: params.per_page || DEFAULT_PAGE_SIZE };
     if (activeCompanyId) {
       apiParams.company_id = activeCompanyId;
     }
@@ -308,7 +298,6 @@ export default function SchedulesPage() {
           }
         />
 
-        {/* Tab Switcher */}
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="w-full sm:w-48 shrink-0">{AcademicYearSelect}</div>
           <div className="w-full sm:w-64 shrink-0">{PeriodSelect}</div>

@@ -1,4 +1,3 @@
-// Centralized Barrel Export for all Domain Types
 export * from "./common";
 export * from "./auth";
 export * from "./user";

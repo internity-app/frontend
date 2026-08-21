@@ -21,7 +21,7 @@ import { GraduationCap, Save, X, PlusCircle, CheckCircle2, RefreshCw } from "luc
 import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
 import { useCreateClassMutation } from "@/hooks/mutations/useMajorClassMutations";
 import { useAssignRoleMutation } from "@/hooks/mutations/useUserMutations";
-
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 
 export default function CreateClassPage() {
@@ -30,7 +30,6 @@ export default function CreateClassPage() {
 
   const [homeroomTeacherLabel, setHomeroomTeacherLabel] = useState("");
 
-  // Quick Assign Role Modal state
   const [isAssignRoleModalOpen, setIsAssignRoleModalOpen] = useState(false);
   const [selectedUserToAssign, setSelectedUserToAssign] = useState("");
   const [rolesList, setRolesList] = useState<Role[]>([]);
@@ -38,7 +37,7 @@ export default function CreateClassPage() {
 
   const canCreate = hasPermission("classes:create");
 
-  const { data: majorsQueryResult, isLoading: isMajorsLoading } = useMajorsQuery({ per_page: 50 });
+  const { data: majorsQueryResult, isLoading: isMajorsLoading } = useMajorsQuery({ per_page: DEFAULT_PAGE_SIZE });
   const createClassMutation = useCreateClassMutation();
   const assignRoleMutation = useAssignRoleMutation();
 
@@ -77,7 +76,6 @@ export default function CreateClassPage() {
       });
       setSupervisors(mapped);
     } catch {
-      // Handled by TanStack Query & Axios Interceptor
     }
   }, []);
 
@@ -97,7 +95,7 @@ export default function CreateClassPage() {
   }, [fetchSupervisors]);
 
   const fetchTeacherOptions = useCallback(
-    async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
+    async ({ search: query, per_page = DEFAULT_PAGE_SIZE }: { search: string, per_page?: number }) => {
       try {
         const rList = rolesList.length > 0 ? rolesList : (((await userService.getRoles()).data?.data || []) as Role[]);
         const targetRole = rList.find((r) => r.name === "Wali Kelas" || r.name.toLowerCase().includes("wali"));
@@ -118,7 +116,7 @@ export default function CreateClassPage() {
             return {
               value: String(s.id),
               label: u.full_name,
-              sublabel: `NIP: ${(s.employee_number as string) || "-"}`,
+              sublabel: `NIP: ${s.employee_number || "-"}`,
             };
           })
           .filter(Boolean) as { value: string; label: string; sublabel: string }[];
@@ -140,7 +138,6 @@ export default function CreateClassPage() {
 
       router.push("/dashboard/school/majors-classes");
     } catch {
-      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
@@ -161,7 +158,7 @@ export default function CreateClassPage() {
 
     try {
       const userRes = await userService.getUserById(targetSupervisor.user_id);
-      const userData = userRes.data;
+      const userData = userRes.data.data;
 
       const currentRoleNames: string[] = (userData.roles || [])
         .map((r: string | Role) => {
@@ -193,11 +190,10 @@ export default function CreateClassPage() {
       await fetchSupervisors();
 
       setValue("homeroom_teacher_id", String(targetSupervisor.id));
-      setHomeroomTeacherLabel((targetSupervisor.full_name as string) || "Guru");
+      setHomeroomTeacherLabel(targetSupervisor.full_name || "Guru");
       setIsAssignRoleModalOpen(false);
       setSelectedUserToAssign("");
     } catch {
-      // Handled by TanStack Query & Axios Interceptor
     }
   };
 

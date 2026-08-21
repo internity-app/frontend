@@ -1,10 +1,6 @@
 export * from "../config/appConfig";
 export * from "./queryKeys";
 
-// ---------------------------------------------------------------------------
-// Standardized Select Options
-// ---------------------------------------------------------------------------
-
 export const GENDER_OPTIONS = [
   { value: "L", label: "Laki-Laki" },
   { value: "P", label: "Perempuan" },

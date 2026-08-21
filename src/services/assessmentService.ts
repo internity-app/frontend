@@ -19,7 +19,6 @@ import {
 } from "@/types";
 
 export const assessmentService = {
-  // Company Assessment Templates
   getCompanyTemplates: async (params?: QueryParams) => {
     return await api.get<{ data: CompanyAssessmentTemplate[]; meta?: PaginatedMeta }>("/v1/company/assessment-templates", { params });
   },
@@ -37,10 +36,9 @@ export const assessmentService = {
   },
 
   deleteCompanyTemplate: async (id: number | string) => {
-    return await api.delete(`/v1/company/assessment-templates/${id}`);
+    return await api.delete<void>(`/v1/company/assessment-templates/${id}`);
   },
 
-  // School Assessment Templates
   getSchoolTemplates: async (params?: QueryParams) => {
     return await api.get<{ data: SchoolAssessmentTemplate[]; meta?: PaginatedMeta }>("/v1/school/assessment-templates", { params });
   },
@@ -58,10 +56,9 @@ export const assessmentService = {
   },
 
   deleteSchoolTemplate: async (id: number | string) => {
-    return await api.delete(`/v1/school/assessment-templates/${id}`);
+    return await api.delete<void>(`/v1/school/assessment-templates/${id}`);
   },
 
-  // School Assessments
   getSchoolAssessments: async (params?: QueryParams) => {
     return await api.get<{ data: SchoolAssessment[]; meta?: PaginatedMeta }>("/v1/school/assessments", { params });
   },
@@ -78,7 +75,6 @@ export const assessmentService = {
     return await api.put<SchoolAssessment>(`/v1/school/assessments/${id}`, data);
   },
 
-  // Company Assessments
   getCompanyAssessments: async (params?: QueryParams) => {
     return await api.get<{ data: CompanyAssessment[]; meta?: PaginatedMeta }>("/v1/company/assessments", { params });
   },
@@ -91,7 +87,6 @@ export const assessmentService = {
     return await api.post<CompanyAssessment>("/v1/company/assessments", data);
   },
 
-  // Generic Assessments
   getAssessments: async (params?: QueryParams) => {
     return await api.get<{ data: (SchoolAssessment | CompanyAssessment)[]; meta?: PaginatedMeta }>("/v1/school/assessments", { params });
   },
@@ -100,13 +95,11 @@ export const assessmentService = {
     return await api.post<AssessmentReport>("/v1/school/assessments", data);
   },
 
-  // Grade Summary
   exportAssessmentsReport: async (params?: QueryParams) => {
     return await api.get<Blob>("/v1/school/reports/assessments/export", { params, responseType: "blob" });
   },
 
   exportStudentSummary: async (studentId: number | string) => {
-    
     return await api.get<ExportResponse>(`/v1/school/reports/students/${studentId}`);
   },
 
@@ -120,7 +113,6 @@ export const assessmentService = {
     });
   },
 
-  // Grade Rules
   getGradeRules: async (params?: QueryParams) => {
     return await api.get<{ data: GradeRule[]; meta?: PaginatedMeta }>("/v1/school/grade-rules", { params });
   },
@@ -138,6 +130,6 @@ export const assessmentService = {
   },
 
   deleteGradeRule: async (id: number | string) => {
-    return await api.delete(`/v1/school/grade-rules/${id}`);
+    return await api.delete<void>(`/v1/school/grade-rules/${id}`);
   },
 };

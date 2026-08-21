@@ -6,7 +6,7 @@ import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyAssessmentTemplateSchema, CompanyAssessmentTemplateInput } from "@/schemas";
 import { useAuthStore } from "@/stores/useAuthStore";
-
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 import Input from "@/components/ui/Input";
 import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
@@ -61,7 +61,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
   const totalWeight = watchItems.reduce((acc: number, curr: { weight: number }) => acc + (Number(curr.weight) || 0), 0);
 
 
-  const fetchCompanyOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
+  const fetchCompanyOptions = useCallback(async ({ search: query, per_page = DEFAULT_PAGE_SIZE }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
     try {
       const res = await companyService.getCompanies({ per_page, search: query });
       const list = res.data?.data || [];
@@ -94,7 +94,6 @@ export default function CreateCompanyAssessmentTemplatePage() {
       await createCompanyTemplateMutation.mutateAsync(payload);
       router.push("/dashboard/company/assessment-templates");
     } catch {
-      // Error handled by global interceptor
     }
   };
 

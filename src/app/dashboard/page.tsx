@@ -1,14 +1,17 @@
 "use client";
 
 import React, { useMemo } from "react";
+import Link from "next/link";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { ShieldCheck, RefreshCw, Users, FileEdit, TrendingUp, Award, BookOpen, CheckCircle2, UserCheck } from "lucide-react";
+import { ShieldCheck, RefreshCw, Users, FileEdit, TrendingUp, Award, BookOpen, CheckCircle2, UserCheck, CalendarCheck, Clock, Building2, Camera, ClipboardList as IconClipboardList, PenTool } from "lucide-react";
 
 import StatCard from "@/components/ui/StatCard";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 
 import { useDashboardQuery } from "@/hooks/queries/useDashboardQueries";
-import { SchoolDashboardData, CompanyDashboardData } from "@/types/system";
+import { SchoolDashboardData, CompanyDashboardData, StudentDashboardData } from "@/types/system";
+import { useTodayAttendanceQuery } from "@/hooks/queries/useAttendanceQueries";
+import Badge from "@/components/ui/Badge";
 
 export default function DashboardPage() {
   const { user, isLoading: authLoading } = useAuthStore();
@@ -29,7 +32,6 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200 pb-10">
-      {/* Welcome Hero Card */}
       <div className="relative overflow-hidden rounded-lg bg-linear-to-r from-navy via-navy/95 to-primary p-6 md:p-8 text-white shadow-sm">
         <div className="relative z-5 max-w-2xl space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-white/10 border border-white/20 text-white text-xs font-semibold backdrop-blur-sm">
@@ -49,11 +51,11 @@ export default function DashboardPage() {
         <div className="absolute -right-32 -bottom-32 h-64 w-64 rounded-full bg-primary/20 blur-3xl pointer-events-none"></div>
       </div>
 
-      {/* Role-based Analytics Panels */}
       {dashboardData && (
         <>
           <SchoolAnalyticsPanel data={dashboardData as SchoolDashboardData} />
           <CompanyAnalyticsPanel data={dashboardData as CompanyDashboardData} />
+          <StudentAnalyticsPanel data={dashboardData as StudentDashboardData} />
         </>
       )}
     </div>
@@ -158,7 +160,22 @@ function CompanyAnalyticsPanel({ data }: { data: CompanyDashboardData | null }) 
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <Link href="/dashboard/student/attendance" className="bg-primary hover:bg-primary-hover text-white rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm">
+            <Camera size={24} />
+            <span className="font-semibold text-sm">Absen Hari Ini</span>
+          </Link>
+          <Link href="/dashboard/student/attendance/history" className="bg-white border border-border hover:bg-bg rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm text-navy">
+            <IconClipboardList size={24} className="text-primary" />
+            <span className="font-semibold text-sm">Riwayat Absen</span>
+          </Link>
+          <Link href="/dashboard/student/journal/create" className="bg-white border border-border hover:bg-bg rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm text-navy">
+            <PenTool size={24} className="text-primary" />
+            <span className="font-semibold text-sm">Tulis Jurnal Sekarang</span>
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard 
           title="Siswa PKL Aktif" 
           value={`${data.active_students_count || 0} Siswa`} 
@@ -187,3 +204,138 @@ function CompanyAnalyticsPanel({ data }: { data: CompanyDashboardData | null }) 
     </div>
   );
 }
+function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | null }) {
+  const { data: todayData, isLoading: isLoadingToday } = useTodayAttendanceQuery();
+
+  if (!data || (data.role !== 'student' && data.role !== 'guardian')) return null;
+
+  const att = data.attendance_summary || { present: 0, late: 0, sick: 0, permission: 0, alfa: 0 };
+  const jour = data.journal_summary || { total_submitted: 0, approved: 0, pending: 0, rejected: 0 };
+  const hasPlacement = !!data.placement;
+
+  const isCheckedIn = !!todayData?.attendance?.check_in_at;
+  const isCheckedOut = !!todayData?.attendance?.check_out_at;
+  const isHoliday = todayData?.attendance?.attendance_status === "Holiday";
+  const isOnLeave = ["Leave"].includes(todayData?.attendance?.attendance_status || "");
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {hasPlacement && (
+          <div className="bg-white border border-border rounded-lg p-5 shadow-sm space-y-4">
+            <div className="space-y-1 border-b border-border pb-3">
+              <h3 className="text-sm font-bold text-navy flex items-center gap-1.5">
+                <Building2 size={18} className="text-primary" />
+                Informasi Penempatan Magang
+              </h3>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <p className="text-xs text-text-muted mb-1 uppercase font-semibold">Perusahaan / Industri</p>
+                <p className="font-semibold text-navy">{data.placement?.company_name}</p>
+              </div>
+              <div>
+                <p className="text-xs text-text-muted mb-1 uppercase font-semibold">Lokasi Cabang</p>
+                <p className="font-semibold text-navy">{data.placement?.branch_name}</p>
+              </div>
+              <div>
+                <p className="text-xs text-text-muted mb-1 uppercase font-semibold">Tanggal Mulai</p>
+                <p className="font-semibold text-navy">{data.placement?.start_date}</p>
+              </div>
+              <div>
+                <p className="text-xs text-text-muted mb-1 uppercase font-semibold">Tanggal Berakhir</p>
+                <p className="font-semibold text-navy">{data.placement?.end_date}</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {hasPlacement && data.role === "student" && (
+          <div className="bg-white border border-border rounded-lg p-5 shadow-sm space-y-4 flex flex-col">
+            <h3 className="text-sm font-bold text-navy flex items-center gap-1.5 border-b border-border pb-3">
+              <CalendarCheck size={18} className="text-primary" />
+              Status Hari Ini
+            </h3>
+            {isLoadingToday ? (
+              <div className="flex-1 flex justify-center items-center"><RefreshCw className="animate-spin text-text-muted" /></div>
+            ) : (
+              <div className="space-y-3 text-sm flex-1">
+                <div className="flex justify-between border-b border-border pb-2">
+                  <span className="text-text-muted">Tipe Penempatan</span>
+                  <span className="font-medium text-navy">{todayData?.placement_type || "-"}</span>
+                </div>
+                <div className="flex justify-between border-b border-border pb-2">
+                  <span className="text-text-muted">Jam Masuk</span>
+                  <span className="font-medium text-navy">{todayData?.work_schedule?.check_in_start || "-"}</span>
+                </div>
+                <div className="flex justify-between border-b border-border pb-2">
+                  <span className="text-text-muted">Jam Pulang</span>
+                  <span className="font-medium text-navy">{todayData?.work_schedule?.check_out_start || "-"}</span>
+                </div>
+                <div className="flex justify-between pt-2">
+                  <span className="text-text-muted">Status Anda</span>
+                  {isCheckedOut ? (
+                    <Badge variant="success">Selesai</Badge>
+                  ) : isCheckedIn ? (
+                    <Badge variant="warning">Sedang Bekerja</Badge>
+                  ) : isHoliday ? (
+                    <Badge variant="neutral">Libur</Badge>
+                  ) : isOnLeave ? (
+                    <Badge variant="warning">Izin / Sakit</Badge>
+                  ) : (
+                    <Badge variant="danger">Belum Absen</Badge>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <Link href="/dashboard/student/attendance" className="bg-primary hover:bg-primary-hover text-white rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm">
+            <Camera size={24} />
+            <span className="font-semibold text-sm">Absen Hari Ini</span>
+          </Link>
+          <Link href="/dashboard/student/attendance/history" className="bg-white border border-border hover:bg-bg rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm text-navy">
+            <IconClipboardList size={24} className="text-primary" />
+            <span className="font-semibold text-sm">Riwayat Absen</span>
+          </Link>
+          <Link href="/dashboard/student/journal/create" className="bg-white border border-border hover:bg-bg rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm text-navy">
+            <PenTool size={24} className="text-primary" />
+            <span className="font-semibold text-sm">Tulis Jurnal Sekarang</span>
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard 
+          title="Kehadiran Tepat Waktu" 
+          value={`${att.present} Hari`} 
+          icon={CheckCircle2} 
+          scopeNote="Total Hadir (On Time)"
+        />
+        <StatCard 
+          title="Keterlambatan" 
+          value={`${att.late} Hari`} 
+          icon={Clock} 
+          scopeNote="Total Terlambat"
+        />
+        <StatCard 
+          title="Izin & Sakit" 
+          value={`${att.sick + att.permission} Hari`} 
+          icon={CalendarCheck} 
+          scopeNote="Sakit / Izin Resmi"
+        />
+        <StatCard 
+          title="Jurnal Disetujui" 
+          value={`${jour.approved} Jurnal`} 
+          icon={FileEdit} 
+          scopeNote={`Dari total ${jour.total_submitted} jurnal`}
+        />
+      </div>
+    </div>
+  );
+}
+
+
+

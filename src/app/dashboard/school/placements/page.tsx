@@ -24,7 +24,7 @@ import { usePagination, useModalState, useAlertModal } from "@/hooks";
 import { useQueryClient } from "@tanstack/react-query";
 import { handleSyncExport } from "@/lib/export";
 import { TablePagination } from "@/components/ui/Table";
-import { MapPin, PlusCircle, Download, Loader2, CheckCircle2 } from "lucide-react";
+import { MapPin, PlusCircle, Download, Loader2, CheckCircle2, RefreshCw } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAcademicPeriodFilter } from "@/hooks/useAcademicPeriodFilter";
 import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
@@ -35,7 +35,6 @@ export default function PlacementsPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  // Pagination & Filter States using custom usePagination hook
   const { currentPage, perPage, total, lastPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [searchTerm, setSearchTerm] = useState("");
     
@@ -49,11 +48,9 @@ export default function PlacementsPage() {
 
   const debouncedSearch = useDebounce(searchTerm, 400);
 
-  // Detail Modal State using custom useModalState hook
   const { selectedData: selectedPlacementDetailId, setSelectedData: setSelectedPlacementDetailId, openView: openDetailModal } = useModalState<number>();
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
 
-  // Alert Modal Hook
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [placementToDelete, setPlacementToDelete] = useState<number | string | null>(null);
 
@@ -65,12 +62,10 @@ export default function PlacementsPage() {
   const { selectedPeriodId, AcademicYearSelect, PeriodSelect } = useAcademicPeriodFilter();
   
 
-  // Reset to page 1 on search change
   useEffect(() => {
     setCurrentPage(1);
   }, [debouncedSearch, selectedPeriodId, filterCompany, filterSupervisor, filterStatus, setCurrentPage]);
 
-  // Query parameters for placements
   const placementQueryParams = useMemo(() => {
     const p: QueryParams = { page: currentPage, per_page: perPage };
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
@@ -84,6 +79,16 @@ export default function PlacementsPage() {
   const { data: placementsQueryResult, isLoading: isPlacementsLoading, error: placementsError } = usePlacementsQuery(placementQueryParams);
   const deletePlacementMutation = useDeletePlacementMutation();
 
+  const hasActiveFilter = !!(searchTerm || filterCompany || filterSupervisor || filterStatus);
+  const handleResetFilter = () => {
+    setSearchTerm("");
+    setFilterCompany("");
+    setFilterCompanyLabel("");
+    setFilterSupervisor("");
+    setFilterSupervisorLabel("");
+    setFilterStatus("");
+    setCurrentPage(1);
+  };
   const placementsList = placementsQueryResult?.data || [];
 
   useEffect(() => {
@@ -92,9 +97,8 @@ export default function PlacementsPage() {
     }
   }, [placementsQueryResult, setPaginationMeta]);
 
-  // Async option fetchers for Filter Bar
   
-  const fetchCompanyOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
+  const fetchCompanyOptions = useCallback(async ({ search: query, per_page = DEFAULT_PAGE_SIZE }: { search: string, per_page?: number }) => {
     const res = await companyService.getSchoolCompanies({ search: query, per_page });
     const list = res.data?.data || [];
     return list.map((c: Company) => ({
@@ -104,12 +108,12 @@ export default function PlacementsPage() {
   }, []);
 
   const fetchSupervisorOptions = useCallback(
-    async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
+    async ({ search: query, per_page = DEFAULT_PAGE_SIZE }: { search: string, per_page?: number }) => {
       try {
         let rList = rolesList;
         if (rList.length === 0) {
           const rRes = await userService.getRoles();
-          const rObj = rRes.data as Record<string, unknown>;
+          const rObj = rRes.data as { data?: Role[] };
           rList = (Array.isArray(rObj?.data) ? rObj.data : Array.isArray(rRes.data) ? rRes.data : []) as Role[];
           setRolesList(rList);
         }
@@ -136,7 +140,7 @@ export default function PlacementsPage() {
           })
           .filter(Boolean) as { value: string; label: string; sublabel: string }[];
       } catch (err) {
-        console.error("Gagal memuat opsi Pembimbing Sekolah:", err);
+        console.error(err);
         return [];
       }
     },
@@ -355,10 +359,17 @@ export default function PlacementsPage() {
                 fetchOptions={fetchSupervisorOptions}
               />
             </div>
+            {hasActiveFilter && (
+              <div className="flex justify-end pt-2">
+                <Button variant="outline" size="sm" onClick={handleResetFilter}>
+                  <RefreshCw size={14} className="mr-2" />
+                  Reset Filter
+                </Button>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Tabel Data */}
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <PlacementsTableComponent
             placements={placementsList}
@@ -388,3 +399,4 @@ export default function PlacementsPage() {
     </PermissionGate>
   );
 }
+

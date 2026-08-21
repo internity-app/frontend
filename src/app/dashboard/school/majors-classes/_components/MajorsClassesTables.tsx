@@ -57,7 +57,6 @@ export function MajorsTable({
           majors.map((major: Major) => {
             const codeStr = major.code || major.name.substring(0, 4).toUpperCase();
             
-            // Kepala jurusan dari relasi
             const headName = (major.head_of_major as { full_name?: string })?.full_name || "-";
             const isSelected = selectedMajorId === major.id;
 

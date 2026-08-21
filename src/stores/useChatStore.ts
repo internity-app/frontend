@@ -20,7 +20,6 @@ export const useChatStore = create<ChatState>((set) => ({
   
   setActiveRoomId: (id) => {
     set(() => {
-      // Auto close sidebar on mobile when a room is selected
       if (id !== null && typeof window !== "undefined" && window.innerWidth < 768) {
         return { activeRoomId: id, sidebarOpen: false };
       }

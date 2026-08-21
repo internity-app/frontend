@@ -38,7 +38,6 @@ export default function SchoolFeedbacksPage() {
   const canUpdate = hasPermission("feedbacks:update");
   const canDelete = hasPermission("feedbacks:delete");
 
-  // Filters & State using custom usePagination hook
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 400);
@@ -73,7 +72,7 @@ export default function SchoolFeedbacksPage() {
     setFeedbackToDelete(item);
     showAlert({
       title: "Konfirmasi Hapus Feedback",
-      message: `Apakah Anda yakin ingin menghapus formulir feedback "${item.title || "Feedback PKL"}"? Seluruh data pertanyaan dan tanggapan terkait akan terhapus secara permanen.`,
+      message: `Apakah Anda yakin ingin menghapus formulir feedback "${item.title}"? Seluruh data pertanyaan dan tanggapan terkait akan terhapus secara permanen.`,
       variant: "danger",
       confirmText: "Hapus Feedback",
       showCancel: true,
@@ -85,7 +84,6 @@ export default function SchoolFeedbacksPage() {
     try {
       await deleteFeedbackMutation.mutateAsync(feedbackToDelete.id);
     } catch {
-      // Handled by TanStack Query & Axios Interceptor
     } finally {
       closeAlert();
       setFeedbackToDelete(null);
@@ -102,7 +100,6 @@ export default function SchoolFeedbacksPage() {
         successMessage: "Data balasan feedback berhasil diekspor.",
       });
     } catch {
-      // Error handled by helper and global interceptor
     } finally {
       setIsExporting(false);
     }
@@ -124,7 +121,6 @@ export default function SchoolFeedbacksPage() {
           isLoading={deleteFeedbackMutation.isPending}
         />
 
-        {/* Page Header */}
         <PageHeader
           title="Kuesioner Feedback & Survei Kepuasan"
           subtitle="Kelola instrumen survei umpan balik pelaksanaan PKL untuk Siswa, Pembimbing Sekolah, dan Perusahaan Mitra."
@@ -154,13 +150,11 @@ export default function SchoolFeedbacksPage() {
           }
         />
 
-        {/* Stat Cards Grid */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <StatCard title="Total Formulir Feedback" value={totalFeedbacksCount} icon={FileText} />
           <StatCard title="Status Formulir Feedback Aktif" value={activeFeedbacksCount} icon={CheckCircle2} />
         </div>
 
-        {/* Filter Controls */}
         <div className="bg-white border border-border p-4 rounded-lg shadow-sm">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <SearchInput
@@ -180,7 +174,6 @@ export default function SchoolFeedbacksPage() {
           </div>
         </div>
 
-        {/* Data Table */}
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <FeedbacksTableComponent
             feedbacks={feedbacks}

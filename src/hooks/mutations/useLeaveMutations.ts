@@ -13,9 +13,35 @@ interface VerifyLeavePayload {
 export const useVerifyLeaveMutation = () => {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<ApiResponse<Leave>>, AxiosError<ApiErrorResponse>, VerifyLeavePayload>({
+  return useMutation<AxiosResponse<{ data: Leave }>, AxiosError<ApiErrorResponse>, VerifyLeavePayload>({
     mutationFn: async (data) => {
       return await leaveService.verifyLeave(data.id, { status: data.status });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.leaves() });
+    }
+  });
+};
+
+export const useCreateLeaveMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<AxiosResponse<ApiResponse<Leave>>, AxiosError<ApiErrorResponse>, FormData>({
+    mutationFn: async (data) => {
+      return await leaveService.createLeave(data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.leaves() });
+    }
+  });
+};
+
+export const useUpdateLeaveMutation = (id: number | string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation<AxiosResponse<ApiResponse<Leave>>, AxiosError<ApiErrorResponse>, FormData>({
+    mutationFn: async (data) => {
+      return await leaveService.updateLeave(id, data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.leaves() });

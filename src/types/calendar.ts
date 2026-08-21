@@ -20,7 +20,7 @@ export interface StudentMonthlySchedule {
 
 export interface StoreStudentOverridePayload {
   internship_placement_id: number;
-  schedule_date: string; // Y-m-d
+  schedule_date: string;
   work_schedule_id: number;
   notes?: string | null;
 }

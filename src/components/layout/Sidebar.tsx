@@ -17,13 +17,10 @@ interface SidebarProps {
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
   const { hasPermission, hasRole, hasRoleType, logout } = useAuthStore();
-  const user = useAuthStore((state) => state.user);
-  const roleMap = useAuthStore((state) => state.roleMap);
 
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({});
   const [isCollapsed, setIsCollapsed] = useState(false);
 
-  // Load collapsed state from localStorage on mount
   useEffect(() => {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("sidebar_collapsed");
@@ -47,11 +44,27 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
   const isSuperAdmin = hasRole("Super Admin");
 
-  // Saring dan ratakan menu secara reaktif
   const visibleMenuItems = useMemo<MenuItem[]>(() => {
     const computed: MenuItem[] = [];
 
     MENU_CONFIG.forEach(group => {
+      if (!isSuperAdmin) {
+        const isStudent = hasRoleType("student") || hasRole("Siswa");
+        const isGuardian = hasRoleType("guardian") || hasRole("Orang Tua") || hasRole("OrangTua");
+
+        if (isStudent) {
+          if (group.name !== "Dashboard" && group.name !== "Kegiatan PKL Siswa" && !group.href?.startsWith("/dashboard/student")) {
+            return;
+          }
+        }
+
+        if (isGuardian) {
+          if (group.name !== "Dashboard" && group.name !== "Pantau Anak" && !group.href?.startsWith("/dashboard/guardian")) {
+            return;
+          }
+        }
+      }
+
       if (group.show && !group.show(isSuperAdmin, hasRole, hasPermission, hasRoleType)) {
         return;
       }
@@ -82,11 +95,9 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     });
 
     return computed;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isSuperAdmin, hasRole, hasPermission, hasRoleType, user, roleMap]);
+  }, [isSuperAdmin, hasRole, hasPermission, hasRoleType]);
 
   useEffect(() => {
-    // Automatically expand the menu group that contains the current active pathname
     const activeGroup = visibleMenuItems.find(item => item.subItems?.some((sub: SubMenuItem) => pathname === sub.href));
     if (activeGroup) {
       const init = async () => {
@@ -110,7 +121,6 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
   return (
     <>
-      {/* Mobile Sidebar Overlay */}
       {isOpen && (
         <div 
           onClick={onClose}
@@ -118,14 +128,12 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         ></div>
       )}
 
-      {/* Spacer for desktop layout so absolute sidebar doesn't overlap and reflow layout */}
       <div 
         className={`hidden md:block shrink-0 transition-all duration-300 ease-in-out ${
           isCollapsed ? "w-20" : "w-72"
         }`}
       ></div>
 
-      {/* Sidebar Container */}
       <aside
         className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-navy transition-all duration-300 ease-in-out md:translate-x-0 overflow-hidden h-screen max-h-screen ${
           isOpen ? "translate-x-0" : "-translate-x-full"
@@ -135,7 +143,6 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             : "w-72 md:z-30 md:fixed md:left-0 md:top-0 md:bottom-0"
         }`}
       >
-        {/* Sidebar Header / Logo */}
         <div className={`flex flex-col items-center justify-center border-b border-white/10 px-4 relative transition-all duration-300 shrink-0 ${
           isCollapsed ? "py-4 md:py-6" : "py-2"
         }`}>
@@ -157,7 +164,6 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             Internity
           </span>
 
-          {/* Desktop Pin/Collapse Toggle Button */}
           <button 
             onClick={toggleCollapse}
             className={`hidden md:flex absolute top-4 right-4 rounded-sm p-1.5 text-white/60 hover:bg-white/10 cursor-pointer transition-opacity duration-300 ${
@@ -168,7 +174,6 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             {isCollapsed ? <PinOff size={16} /> : <Pin size={16} />}
           </button>
 
-          {/* Mobile Close Button */}
           <button 
             onClick={onClose}
             className="absolute top-4 right-4 rounded-sm p-1.5 text-white/60 hover:bg-white/10 md:hidden"
@@ -177,9 +182,18 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           </button>
         </div>
 
-        {/* Sidebar Navigation Links */}
         <nav className="flex-1 space-y-1.5 px-3 py-4 overflow-y-auto overflow-x-hidden custom-sidebar-scroll">
-          {visibleMenuItems.map((item: MenuItem) => {
+          {visibleMenuItems.map((item: MenuItem & { isTitle?: boolean }) => {
+            if (item.isTitle) {
+              return (
+                <div key={item.name} className="pt-4 pb-2">
+                  <span className={`px-4 text-xs font-bold text-white/50 uppercase tracking-wider ${isCollapsed ? "hidden md:hidden group-hover/sidebar:md:block" : "block"}`}>
+                    {item.name}
+                  </span>
+                </div>
+              );
+            }
+
             const Icon = item.icon;
 
             if (item.subItems) {
@@ -277,7 +291,6 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           })}
         </nav>
 
-        {/* Sidebar Footer (Settings & Logout) */}
         <div className="border-t border-white/10 px-3 py-4 space-y-1.5 shrink-0 bg-navy">
           <Link
             href="/dashboard/system/settings"

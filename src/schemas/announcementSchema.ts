@@ -1,8 +1,5 @@
 import { z } from "zod";
 
-// ---------------------------------------------------------------------------
-// Announcement Schema (Informasi & Lowongan PKL)
-// ---------------------------------------------------------------------------
 export const announcementSchema = z.object({
   title: z.string().min(1, "Judul pengumuman wajib diisi"),
   type: z.enum(["announcement", "vacancy"], {

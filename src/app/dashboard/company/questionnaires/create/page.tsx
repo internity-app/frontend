@@ -110,7 +110,6 @@ export default function CreateCompanyQuestionnairePage() {
       await createQuestionnaireMutation.mutateAsync(payload);
       router.push("/dashboard/company/questionnaires");
     } catch {
-      // handled
     }
   };
 

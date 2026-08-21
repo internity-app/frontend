@@ -19,7 +19,6 @@ export default function GlobalToastManager() {
           duration: customEvent.detail.duration || 3500,
         };
 
-        // Limit stack to max 5 toasts simultaneously
         setToasts((prev) => [newToast, ...prev.slice(0, 4)]);
       }
     };

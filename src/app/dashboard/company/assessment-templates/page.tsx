@@ -36,7 +36,6 @@ export default function CompanyAssessmentTemplatesPage() {
   const canUpdate = hasPermission("company-assessment-templates:update");
   const canDelete = hasPermission("company-assessment-templates:delete");
 
-  // Filters & State using custom usePagination hook
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 400);
@@ -118,7 +117,6 @@ export default function CompanyAssessmentTemplatesPage() {
           isLoading={deleteCompanyTemplateMutation.isPending}
         />
 
-        {/* Page Header */}
         <PageHeader
           title="Template Penilaian Industri"
           subtitle="Kelola template penilaian siswa pkl, termasuk kriteria dan aspek penilaian."
@@ -137,13 +135,11 @@ export default function CompanyAssessmentTemplatesPage() {
           }
         />
 
-        {/* Stat Cards Grid */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <StatCard title="Total Template Industri" value={`${totalTemplatesCount} Template`} icon={Layers} />
           <StatCard title="Total Perusahaan" value={`${totalCompaniesCount} Perusahaan`} icon={Building2} />
         </div>
 
-        {/* Filter Controls */}
         <div className="bg-white border border-border p-4 rounded-lg shadow-sm">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <SearchInput
@@ -167,7 +163,6 @@ export default function CompanyAssessmentTemplatesPage() {
           </div>
         </div>
 
-        {/* Data Table */}
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <CompanyAssessmentTemplatesTableComponent
             templates={templatesList}

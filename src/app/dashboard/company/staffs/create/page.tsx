@@ -17,6 +17,7 @@ import { toast } from "@/lib/toast";
 import { Company, CompanyBranch, CompanySupervisorPayload } from "@/types";
 import { Users, Save, X, Building2, UserPlus, UserCheck } from "lucide-react";
 import { useCreateCompanyStaffMutation } from "@/hooks/mutations/useCompanyMutations";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 export default function CreateCompanyStaffPage() {
   const { user, hasPermission, hasRole, isLoading: authLoading } = useAuthStore();
@@ -74,7 +75,6 @@ export default function CreateCompanyStaffPage() {
           setBranches(list);
         }
       } catch {
-        // handled
       }
     };
     fetchBranches();
@@ -83,7 +83,7 @@ export default function CreateCompanyStaffPage() {
     };
   }, [selectedCompanyId]);
 
-  const fetchCompanyOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
+  const fetchCompanyOptions = useCallback(async ({ search: query, per_page = DEFAULT_PAGE_SIZE }: { search: string, per_page?: number }) => {
     const res = await companyService.getSchoolCompanies({ search: query, per_page });
     const list = res.data?.data || [];
     return list.map((c: Company) => ({
@@ -119,7 +119,6 @@ export default function CreateCompanyStaffPage() {
       await createStaffMutation.mutateAsync(staffPayload);
       router.push(`/dashboard/company/staffs${selectedCompanyId ? `?company_id=${selectedCompanyId}` : ""}`);
     } catch {
-      // handled
     }
   };
 

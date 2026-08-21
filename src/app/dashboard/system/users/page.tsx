@@ -27,24 +27,20 @@ export default function UsersPage() {
 
   const router = useRouter();
 
-  // Pagination & Filter States using custom usePagination hook
   const { currentPage, perPage, total, lastPage, goToPage, setPerPage, setPaginationMeta } = usePagination();
   const [searchTerm, setSearchTerm] = useState("");
   const [filterRoleId, setFilterRoleId] = useState("");
 
   const debouncedSearch = useDebounce(searchTerm, 400);
 
-  // Alert Modal Hook
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
 
-  // Detail Modal State using custom useModalState hook
   const {
     selectedData: selectedUserDetailId,
     openView: openDetailModal,
     closeModal: closeDetailModal,
   } = useModalState<number>();
 
-  // Reset to page 1 on search change
   useEffect(() => {
     goToPage(1);
   }, [debouncedSearch, goToPage]);
@@ -56,7 +52,6 @@ export default function UsersPage() {
   const canDelete = isSuperAdmin;
 
 
-  // Query Params
   const queryParams = useMemo(() => {
     const p: QueryParams = { page: currentPage, per_page: perPage };
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
@@ -64,7 +59,6 @@ export default function UsersPage() {
     return p;
   }, [currentPage, perPage, debouncedSearch, filterRoleId]);
 
-  // TanStack Queries & Mutations
   const { data: usersQueryResult, isLoading: isUsersLoading, error: usersError } = useUsersQuery(queryParams);
   const { data: roles = [] } = useAssignableRolesQuery();
   const deleteUserMutation = useDeleteUserMutation();
@@ -93,7 +87,6 @@ export default function UsersPage() {
         try {
           await deleteUserMutation.mutateAsync(targetUser.id);
         } catch {
-          // Handled by TanStack Query & Axios Interceptor
         } finally {
           closeAlert();
         }
@@ -117,7 +110,6 @@ export default function UsersPage() {
           isLoading={deleteUserMutation.isPending}
         />
 
-        {/* Header Halaman */}
         <PageHeader
           title="Manajemen Users"
           subtitle="Kelola seluruh kredensial dan akun pengguna sistem secara terpusat (Khusus Super Admin)."
@@ -137,13 +129,11 @@ export default function UsersPage() {
           }
         />
 
-        {/* Grid Statistik Ringkas */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <StatCard title="Total Pengguna" value={total} icon={Users} />
           <StatCard title="Peran Terdefinisi" value={roles.length} icon={ShieldAlert} />
         </div>
 
-        {/* Panel Pencarian & Filter */}
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-white border border-border p-4 rounded-lg shadow-sm">
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 flex-1">
             <SearchInput
@@ -168,7 +158,6 @@ export default function UsersPage() {
           </div>
         </div>
 
-        {/* Card Table */}
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <UsersTableComponent
             users={usersList}
@@ -195,7 +184,6 @@ export default function UsersPage() {
           />
         </div>
 
-        {/* User Detail Modal */}
         <UserDetailModal
           userId={selectedUserDetailId}
           onClose={closeDetailModal}

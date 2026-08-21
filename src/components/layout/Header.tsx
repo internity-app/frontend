@@ -27,7 +27,6 @@ export default function Header({ onMenuToggle }: HeaderProps) {
   const { user, logout, hasPermission, hasRole } = useAuthStore();
   const pathname = usePathname();
 
-  // Find breadcrumb based on pathname
   const getBreadcrumbs = () => {
     if (!pathname || pathname === "/dashboard") {
       return [{ name: "Dashboard" }];
@@ -69,15 +68,12 @@ export default function Header({ onMenuToggle }: HeaderProps) {
     await logout();
   };
 
-  // Get active role name (backend returns string[], not Role[])
   const roleName = user?.roles && user.roles.length > 0
     ? (typeof user.roles[0] === "string" ? user.roles[0] : (user.roles[0] as { name: string }).name)
     : "Peran Pengguna";
 
-  // Check announcements read permission
   const canReadAnnouncements = hasPermission("announcements:read");
 
-  // Fetch recent announcements for dropdown preview
   const [recentAnnouncements, setRecentAnnouncements] = useState<Announcement[]>([]);
   const [isLoadingAnnouncements, setIsLoadingAnnouncements] = useState(false);
 
@@ -88,7 +84,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
     const fetchAnnouncements = async () => {
       try {
         setIsLoadingAnnouncements(true);
-        const res = await api.get("/v1/school/announcements", { params: { page: 1 } });
+        const res = await api.get<{ data: { data: Announcement[] } | Announcement[] }>("/v1/school/announcements", { params: { page: 1 } });
         if (!isMounted) return;
         const responseData = res.data?.data || res.data || {};
         const data = Array.isArray(responseData) ? responseData : (responseData.data || []);
@@ -113,7 +109,6 @@ export default function Header({ onMenuToggle }: HeaderProps) {
 
   return (
     <header className="relative z-30 flex h-20 items-center justify-between border-b border-border bg-white px-4 md:px-6 shadow-sm">
-      {/* Mobile Toggle & Page Title (styled as breadcrumbs) */}
       <div className="flex items-center gap-2.5 md:gap-4 overflow-hidden pr-2">
         <button
           onClick={onMenuToggle}
@@ -122,7 +117,6 @@ export default function Header({ onMenuToggle }: HeaderProps) {
           <Menu size={20} />
         </button>
 
-        {/* Desktop Left Side: Breadcrumbs & Search Shortcut */}
         <div className="hidden md:flex items-center gap-6 pl-2">
           <div className="animate-in slide-in-from-left-4 fade-in duration-300">
             <h2 className="text-[15px] font-bold text-navy flex items-center gap-2 tracking-tight">
@@ -140,7 +134,6 @@ export default function Header({ onMenuToggle }: HeaderProps) {
       </div>
 
       <div className="relative ml-auto flex items-center gap-2 sm:gap-3 shrink-0">
-        {/* Backdrop for click outside any open dropdown */}
         {(dropdownOpen || announcementsOpen || chatOpen) && (
           <div
             onClick={() => {
@@ -152,7 +145,6 @@ export default function Header({ onMenuToggle }: HeaderProps) {
           ></div>
         )}
 
-        {/* Konsultasi Chat Dropdown Popover */}
         {canAccessChat && (
           <div className="relative">
             <button
@@ -174,7 +166,6 @@ export default function Header({ onMenuToggle }: HeaderProps) {
               </span>
             </button>
 
-            {/* Chat Popover Panel (Responsive: Left-4 Right-4 on mobile, right-0 on desktop) */}
             {chatOpen && (
               <div className="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-20 sm:top-full mt-2 sm:w-80 md:w-96 origin-top-right rounded-xl border border-border bg-white p-4 shadow-xl z-9999 animate-in fade-in zoom-in-95 duration-150">
                 <div className="flex items-center justify-between pb-3 border-b border-border">
@@ -219,7 +210,6 @@ export default function Header({ onMenuToggle }: HeaderProps) {
           </div>
         )}
 
-        {/* Pengumuman & Lowongan Dropdown Popover */}
         {canReadAnnouncements && (
           <div className="relative">
             <button
@@ -241,7 +231,6 @@ export default function Header({ onMenuToggle }: HeaderProps) {
               </span>
             </button>
 
-            {/* Announcements Popover Panel (Responsive: Left-4 Right-4 on mobile, right-0 on desktop) */}
             {announcementsOpen && (
               <div className="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-20 sm:top-full mt-2 sm:w-80 md:w-96 origin-top-right rounded-xl border border-border bg-white p-4 shadow-xl z-9999 animate-in fade-in zoom-in-95 duration-150">
                 <div className="flex items-center justify-between pb-3 border-b border-border">
@@ -315,7 +304,6 @@ export default function Header({ onMenuToggle }: HeaderProps) {
           </div>
         )}
 
-        {/* User Profile Menu Button */}
         <button
           onClick={() => {
             setDropdownOpen(!dropdownOpen);
@@ -324,12 +312,10 @@ export default function Header({ onMenuToggle }: HeaderProps) {
           }}
           className="relative z-30 flex items-center gap-2 sm:gap-3 rounded-lg p-1.5 sm:p-2 hover:bg-bg transition border border-transparent hover:border-border cursor-pointer"
         >
-          {/* Avatar Icon */}
           <div className="flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full border border-border bg-bg text-text-muted shrink-0">
             <User size={22} className="md:size-6" />
           </div>
 
-          {/* User Details (Desktop only) */}
           <div className="hidden text-left md:block">
             <p className="text-sm font-bold text-navy leading-tight">
               {user?.full_name || "Pengguna"}
@@ -345,14 +331,12 @@ export default function Header({ onMenuToggle }: HeaderProps) {
           />
         </button>
 
-        {/* User Profile Dropdown Menu Overlay */}
         <div
           className={`absolute right-0 top-full mt-1.5 w-48 sm:w-52 origin-top-right rounded-lg border border-border bg-white p-1.5 shadow-xl transition-all duration-200 ease-out ${dropdownOpen
               ? "opacity-100 scale-100 translate-y-0 pointer-events-auto z-9999"
               : "opacity-0 scale-95 -translate-y-2 pointer-events-none -z-10"
             }`}
         >
-          {/* Header info (Mobile view helper) */}
           <div className="px-3 py-2 border-b border-border md:hidden">
             <p className="text-sm font-bold text-navy leading-tight truncate">
               {user?.full_name || "Pengguna"}

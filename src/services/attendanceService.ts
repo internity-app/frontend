@@ -1,10 +1,26 @@
 import { api } from "@/lib/api";
-import { AttendanceRecord, PaginatedResponse, QueryParams, ApiResponse, AttendanceReport, ExportResponse } from "@/types";
+import { AttendanceRecord, PaginatedResponse, QueryParams, ApiResponse, AttendanceReport, ExportResponse, TodayAttendanceResponse } from "@/types";
 import { VerifyAttendanceFormData, ForceCheckoutFormData, ManualAttendanceFormData } from "@/schemas";
 
 export const attendanceService = {
   getAttendances: async (params?: QueryParams) => {
     return await api.get<PaginatedResponse<AttendanceRecord>>("/v1/student/attendance", { params });
+  },
+
+  checkIn: async (data: FormData) => {
+    return await api.post<ApiResponse<AttendanceRecord>>("/v1/student/attendance/check-in", data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  },
+
+  checkOut: async (data: FormData) => {
+    return await api.post<ApiResponse<AttendanceRecord>>("/v1/student/attendance/check-out", data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  },
+
+  getToday: async () => {
+    return await api.get<ApiResponse<TodayAttendanceResponse>>("/v1/student/attendance/today");
   },
 
   verifyAttendance: async (id: number | string, data: VerifyAttendanceFormData) => {

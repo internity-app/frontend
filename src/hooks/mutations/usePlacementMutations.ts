@@ -52,7 +52,6 @@ export function useImportPlacementsMutation() {
       return await placementService.importPlacements(file);
     },
     onSuccess: () => {
-      // Polling is handled by ImportPlacementModal
     },
   });
 }

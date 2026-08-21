@@ -35,7 +35,6 @@ export function CreateCompanyAdminModal({ isOpen, onClose }: CreateCompanyAdminM
   const createUserMutation = useCreateUserMutation();
 
   const adminPerusahaanRole = useMemo(() => {
-    // If data is array of roles
     return Array.isArray(rolesRes) 
       ? rolesRes.find((r) => r.name === "Admin Perusahaan")
       : undefined;
@@ -95,7 +94,6 @@ export function CreateCompanyAdminModal({ isOpen, onClose }: CreateCompanyAdminM
       setCompanyLabel("");
       onClose();
     } catch {
-      // Error handled by mutation hook
     }
   };
 
@@ -113,7 +111,6 @@ export function CreateCompanyAdminModal({ isOpen, onClose }: CreateCompanyAdminM
       size="lg"
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        {/* Helper info alert */}
         <div className="bg-blue/10 border-l-4 border-blue p-3 text-sm text-blue rounded-r-md">
           Akun ini akan langsung ditetapkan sebagai Admin Perusahaan dan otomatis tertaut dengan perusahaan yang dipilih.
         </div>

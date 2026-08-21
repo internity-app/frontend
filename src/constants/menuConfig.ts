@@ -1,6 +1,6 @@
 import { 
   LayoutDashboard, BookOpen, Megaphone, ClipboardList, 
-  ShieldCheck, Users, Building2, UserCheck, Activity, GraduationCap
+  ShieldCheck, Users, Building2, UserCheck, Activity, GraduationCap, FileText
 } from "lucide-react";
 import React from "react";
 
@@ -16,6 +16,7 @@ export interface MenuItem {
   icon?: React.ComponentType<{ size?: number; className?: string }>;
   href?: string;
   badge?: string;
+  isTitle?: boolean;
   subItems?: SubMenuItem[];
   show?: (isSA: boolean, checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean, checkRoleType?: (roleType: string) => boolean) => boolean;
 }
@@ -282,5 +283,89 @@ export const MENU_CONFIG: MenuItem[] = [
         show: (isSA, checkRole, checkPerm) => isSA || checkPerm("audit-logs:read"),
       }
     ]
+  },
+  {
+    name: "Kegiatan PKL Siswa",
+    icon: LayoutDashboard,
+    isTitle: true,
+    show: (isSA, checkRole, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("student")),
+  },
+  {
+    name: "Absensi Muka",
+    href: "/dashboard/student/attendance",
+    icon: Activity,
+    show: (isSA, checkRole, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("student")) && checkPerm("attendances:read"),
+  },
+  {
+    name: "Riwayat Absensi",
+    href: "/dashboard/student/attendance/history",
+    icon: ClipboardList,
+    show: (isSA, checkRole, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("student")) && checkPerm("attendances:read"),
+  },
+  {
+    name: "Pengajuan Izin",
+    href: "/dashboard/student/leave",
+    icon: FileText,
+    show: (isSA, checkRole, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("student")) && checkPerm("leaves:read"),
+  },
+  {
+    name: "Jurnal Harian",
+    href: "/dashboard/student/journal",
+    icon: BookOpen,
+    show: (isSA, checkRole, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("student")) && checkPerm("daily-reports:read"),
+  },
+  {
+    name: "Laporan Mingguan",
+    href: "/dashboard/student/weekly-report",
+    icon: ClipboardList,
+    show: (isSA, checkRole, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("student")) && checkPerm("weekly-approvals:read"),
+  },
+  {
+    name: "Kuisioner / Feedback",
+    href: "/dashboard/student/questionnaire",
+    icon: ClipboardList,
+    show: (isSA, checkRole, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("student")) && checkPerm("questionnaires:read"),
+  },
+  {
+    name: "Nilai & Sertifikat",
+    href: "/dashboard/student/grades",
+    icon: GraduationCap,
+    show: (isSA, checkRole, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("student")) && checkPerm("certificates:read"),
+  },
+  {
+    name: "Pantau Anak",
+    icon: Users,
+    isTitle: true,
+    show: (isSA, checkRole, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("guardian")),
+  },
+  {
+    name: "Overview",
+    href: "/dashboard/guardian/overview",
+    icon: LayoutDashboard,
+    show: (isSA, checkRole, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("guardian")) && checkPerm("student-analytics:read"),
+  },
+  {
+    name: "Pantau Kehadiran",
+    href: "/dashboard/guardian/attendance",
+    icon: Activity,
+    show: (isSA, checkRole, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("guardian")) && checkPerm("attendances:read"),
+  },
+  {
+    name: "Pantau Izin",
+    href: "/dashboard/guardian/leave",
+    icon: FileText,
+    show: (isSA, checkRole, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("guardian")) && checkPerm("leaves:read"),
+  },
+  {
+    name: "Pantau Jurnal Harian",
+    href: "/dashboard/guardian/journal",
+    icon: BookOpen,
+    show: (isSA, checkRole, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("guardian")) && checkPerm("daily-reports:read"),
+  },
+  {
+    name: "Nilai & Sertifikat",
+    href: "/dashboard/guardian/grades",
+    icon: GraduationCap,
+    show: (isSA, checkRole, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("guardian")) && checkPerm("certificates:read"),
   }
 ];

@@ -170,3 +170,24 @@ export interface JournalReport {
   created_at: string;
   updated_at: string;
 }
+
+export interface TodayAttendanceResponse {
+  schedule_date: string;
+  placement_type: string;
+  geofences: {
+    id: number;
+    name: string;
+    latitude: number;
+    longitude: number;
+    radius_meter: number;
+  }[];
+  work_schedule: {
+    name: string;
+    check_in_start: string;
+    check_in_end: string;
+    check_out_start: string;
+    check_out_end: string;
+    late_after: string;
+  } | null;
+  attendance: AttendanceRecord | null;
+}

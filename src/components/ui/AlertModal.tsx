@@ -35,7 +35,6 @@ export default function AlertModal({
   const busy = isLoading || isSubmitting;
   const isConfirmingRef = useRef(false);
 
-  // Reset ref when modal opens/closes
   useEffect(() => {
     if (!isOpen) {
       isConfirmingRef.current = false;
@@ -55,7 +54,6 @@ export default function AlertModal({
     }
   };
 
-  // Synchronize animation state with isOpen
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
@@ -95,7 +93,6 @@ export default function AlertModal({
 
   return (
     <div className="fixed top-0 left-0 right-0 bottom-0 w-100% h-screen min-h-screen z-9999 flex items-center justify-center p-4">
-      {/* Backdrop overlay with smooth fade-in */}
       <div 
         onClick={onClose}
         className={`absolute top-0 left-0 right-0 bottom-0 w-screen h-screen bg-navy/40 backdrop-blur-sm transition-opacity duration-300 ${
@@ -103,7 +100,6 @@ export default function AlertModal({
         }`}
       ></div>
 
-      {/* SweetAlert-like Dialog Card with scale and slide-up transitions */}
       <div 
         className={`relative z-10 w-full max-w-sm overflow-hidden rounded-lg border border-border bg-white p-6 shadow-2xl transition-all duration-300 transform text-center ${
           animate 
@@ -112,12 +108,10 @@ export default function AlertModal({
         }`}
       >
         
-        {/* Type Icon */}
         <div className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full border ${colorClass}`}>
           {icon}
         </div>
 
-        {/* Title & Message */}
         <h3 className="mt-4 text-lg md:text-xl font-bold text-navy tracking-tight">
           {title}
         </h3>
@@ -125,7 +119,6 @@ export default function AlertModal({
           {message}
         </p>
 
-        {/* Action Buttons */}
         <div className="mt-6 flex justify-center gap-2">
           {showCancel && (
             <Button 

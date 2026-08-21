@@ -1,14 +1,7 @@
-/**
- * Menggabungkan nama-nama class Tailwind secara kondisional.
- * Berguna untuk memodifikasi style berdasarkan state di React.
- */
 export function cn(...classes: (string | undefined | null | boolean)[]) {
   return classes.filter(Boolean).join(" ");
 }
 
-/**
- * Helper untuk membangun URL file storage publik secara dinamis dari backend.
- */
 export function getStorageUrl(path?: string | null): string {
   if (!path) return "";
   
@@ -25,7 +18,6 @@ export function getStorageUrl(path?: string | null): string {
       }
     }
   } catch {
-    // Ignore error
   }
 
   cleanPath = cleanPath.startsWith("/") ? cleanPath.slice(1) : cleanPath;
@@ -38,9 +30,6 @@ export function getStorageUrl(path?: string | null): string {
   return `/${storagePath}`;
 }
 
-/**
- * Helper terpusat untuk memformat tanggal ke format lokal Indonesia (misal: 12 Jan 2026).
- */
 export function formatDate(dateString?: string | null): string {
   if (!dateString) return "-";
   return new Date(dateString).toLocaleDateString("id-ID", {
@@ -50,9 +39,6 @@ export function formatDate(dateString?: string | null): string {
   });
 }
 
-/**
- * Helper terpusat untuk memformat tanggal ke format lokal Indonesia lengkap dengan hari (misal: Senin, 12 Jan 2026).
- */
 export function formatDateWithDay(dateString?: string | null): string {
   if (!dateString) return "-";
   return new Date(dateString).toLocaleDateString("id-ID", {
@@ -63,12 +49,8 @@ export function formatDateWithDay(dateString?: string | null): string {
   });
 }
 
-/**
- * Helper untuk memformat Waktu (Jam:Menit) menyesuaikan Timezone lokal.
- */
 export function formatTime(dateString?: string | null): string {
   if (!dateString) return "-";
-  // Menangani raw time (HH:mm:ss) dari DB tanpa timezone
   if (dateString.match(/^\d{2}:\d{2}:\d{2}$/)) {
     return dateString.substring(0, 5);
   }
@@ -78,9 +60,6 @@ export function formatTime(dateString?: string | null): string {
   });
 }
 
-/**
- * Helper untuk memformat Tanggal dan Waktu sekaligus.
- */
 export function formatDateTime(dateString?: string | null): string {
   if (!dateString) return "-";
   return new Date(dateString).toLocaleString("id-ID", {
@@ -92,17 +71,10 @@ export function formatDateTime(dateString?: string | null): string {
   });
 }
 
-
-/**
- * Alias helper untuk tanggal bergabung pengguna (created_at).
- */
 export function formatJoinedDate(dateString?: string | null): string {
   return formatDate(dateString);
 }
 
-/**
- * Mendapatkan sapaan berdasarkan waktu lokal saat ini.
- */
 export function getTimeGreeting(): string {
   const hour = new Date().getHours();
   if (hour >= 5 && hour < 11) return "Pagi";
@@ -111,9 +83,6 @@ export function getTimeGreeting(): string {
   return "Malam";
 }
 
-/**
- * Helper terpusat untuk kategorisasi peran pengguna RBAC.
- */
 export function getRoleCategory(roleName: string): string {
   const name = roleName.toLowerCase();
   if (name === "siswa") return "siswa";
@@ -129,10 +98,6 @@ export function getRoleCategory(roleName: string): string {
   return name;
 }
 
-/**
- * Helper terpusat penyaring pesan error API dari backend Laravel.
- * Mengisolasi error mentah SQL/500 dan mengembalikan kalimat ramah pengguna.
- */
 export function getErrorMessage(err: unknown, fallbackMessage = "Terjadi kesalahan pada sistem."): string {
   if (!err) return fallbackMessage;
 
@@ -154,7 +119,6 @@ export function getErrorMessage(err: unknown, fallbackMessage = "Terjadi kesalah
 
   const responseData = anyErr.response?.data;
 
-  // 1. Validasi 422 Laravel Response
   if (responseData?.errors && typeof responseData.errors === "object") {
     const firstKey = Object.keys(responseData.errors)[0];
     if (firstKey && Array.isArray(responseData.errors[firstKey]) && responseData.errors[firstKey].length > 0) {
@@ -162,7 +126,6 @@ export function getErrorMessage(err: unknown, fallbackMessage = "Terjadi kesalah
     }
   }
 
-  // 2. Message string dari backend
   if (responseData?.message && typeof responseData.message === "string") {
     const msg = responseData.message;
     if (msg.includes("SQLSTATE") || msg.includes("Integrity constraint") || msg.includes("Exception in")) {
@@ -177,7 +140,6 @@ export function getErrorMessage(err: unknown, fallbackMessage = "Terjadi kesalah
     return msg;
   }
 
-  // 3. Fallback Error Message
   if (anyErr.message && typeof anyErr.message === "string") {
     if (anyErr.message === "Network Error") {
       return "Tidak dapat terhubung ke server. Periksa koneksi internet Anda.";

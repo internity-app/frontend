@@ -162,7 +162,6 @@ export default function CreateRolePage() {
 
       router.push("/dashboard/system/rbac");
     } catch {
-      // Handled by TanStack Query & Axios Interceptor
     }
   };
 

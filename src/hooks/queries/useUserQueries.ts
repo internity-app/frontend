@@ -6,9 +6,9 @@ import { User, Role, QueryParams } from "@/types";
 
 export function useUsersQuery(params?: QueryParams) {
   return usePaginatedQuery<User>(
-    queryKeys.users((params || {}) as Record<string, unknown>),
+    queryKeys.users((params || {}) as QueryParams),
     () => userService.getUsers(params),
-    { placeholderData: (previousData) => previousData }
+    { placeholderData: (previousData) => previousData },
   );
 }
 
@@ -19,7 +19,7 @@ export function useUserDetailQuery(id: number | string | null) {
     queryFn: async () => {
       if (!targetId) return null;
       const res = await userService.getUserById(targetId);
-      return res.data || null;
+      return res.data?.data || null;
     },
     enabled: Boolean(targetId),
   });

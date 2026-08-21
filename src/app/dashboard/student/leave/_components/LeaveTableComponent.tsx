@@ -1,0 +1,152 @@
+"use client";
+
+import React, { useMemo } from "react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TablePagination } from "@/components/ui/Table";
+import Badge from "@/components/ui/Badge";
+import { useQuery } from "@tanstack/react-query";
+import { queryKeys } from "@/constants/queryKeys";
+import { leaveService } from "@/services";
+import { Leave } from "@/types/attendance";
+import { usePagination } from "@/hooks/usePagination";
+
+import { FileText, Loader2, CheckCircle2, Clock, XCircle, Eye, Edit3 } from "lucide-react";
+import { formatDate } from "@/lib/utils";
+
+interface LeaveTableProps {
+  onView?: (leave: Leave) => void;
+  onEdit?: (leave: Leave) => void;
+}
+
+export default function LeaveTableComponent({ onView, onEdit }: LeaveTableProps = {}) {
+  const { currentPage, perPage, setPaginationMeta, goToPage, setPerPage } = usePagination();
+
+  const queryParams = useMemo(() => ({
+    page: currentPage,
+    per_page: perPage,
+  }), [currentPage, perPage]);
+
+  const { data, isLoading } = useQuery({
+    queryKey: queryKeys.leaves(queryParams),
+    queryFn: () => leaveService.getPaginatedLeaves(queryParams),
+  });
+
+  const leaves = data?.data?.data || [];
+  const meta = data?.data?.meta;
+
+  React.useEffect(() => {
+    if (meta) {
+      setPaginationMeta(meta);
+    }
+  }, [meta, setPaginationMeta]);
+
+  const getStatusBadge = (status?: string) => {
+    if (status === "Approved") return <Badge variant="success"><CheckCircle2 size={12} className="mr-1 inline" /> Disetujui</Badge>;
+    if (status === "Rejected") return <Badge variant="danger"><XCircle size={12} className="mr-1 inline" /> Ditolak</Badge>;
+    return <Badge variant="warning"><Clock size={12} className="mr-1 inline" /> Menunggu</Badge>;
+  };
+
+  const getLeaveTypeStr = (type: string) => {
+    if (type === "Sick") return "Sakit";
+    if (type === "Permission") return "Izin";
+    return "Lainnya";
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-lg border border-border bg-white shadow-sm overflow-hidden">
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-16 text-center">No</TableHead>
+                <TableHead>Tipe</TableHead>
+                <TableHead>Rentang Tanggal</TableHead>
+                <TableHead>Alasan</TableHead>
+                <TableHead>Bukti</TableHead>
+                <TableHead>Status Pembimbing</TableHead>
+                <TableHead>Status Industri</TableHead>
+                <TableHead className="text-center">Aksi</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="h-32 text-center">
+                    <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" />
+                    <p className="mt-2 text-sm text-text-muted">Memuat data izin...</p>
+                  </TableCell>
+                </TableRow>
+              ) : leaves.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="h-32 text-center text-text-muted">
+                    Tidak ada data pengajuan izin/sakit.
+                  </TableCell>
+                </TableRow>
+              ) : (
+                leaves.map((leave: Leave, idx: number) => (
+                  <TableRow key={leave.id}>
+                    <TableCell className="text-center text-text-muted">
+                      {(currentPage - 1) * perPage + idx + 1}
+                    </TableCell>
+                    <TableCell>
+                      <span className="font-semibold text-navy">{getLeaveTypeStr(leave.leave_type)}</span>
+                    </TableCell>
+                    <TableCell className="text-sm">
+                      <span className="font-medium text-navy">{formatDate(leave.start_date)}</span>
+                      <span className="text-text-muted mx-1">s/d</span>
+                      <span className="font-medium text-navy">{formatDate(leave.end_date)}</span>
+                    </TableCell>
+                    <TableCell>
+                      <p className="text-sm max-w-50 truncate text-navy" title={leave.reason}>{leave.reason}</p>
+                    </TableCell>
+                    <TableCell>
+                      {leave.attachment_url ? (
+                        <a href={leave.attachment_url} target="_blank" rel="noreferrer" className="text-primary hover:underline text-sm flex items-center gap-1">
+                          <FileText size={14} /> Lihat
+                        </a>
+                      ) : (
+                        <span className="text-text-muted text-sm">-</span>
+                      )}
+                    </TableCell>
+                    <TableCell>{getStatusBadge(leave.school_approval_status)}</TableCell>
+                    <TableCell>{getStatusBadge(leave.company_approval_status)}</TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        {onView && (
+                          <button onClick={() => onView(leave)} className="p-1.5 text-text-muted hover:text-primary hover:bg-bg rounded transition-colors" title="Lihat Detail">
+                            <Eye size={16} />
+                          </button>
+                        )}
+                        {onEdit && leave.school_approval_status !== "Approved" && leave.company_approval_status !== "Approved" && (
+                          <button onClick={() => onEdit(leave)} className="p-1.5 text-text-muted hover:text-warning hover:bg-bg rounded transition-colors" title="Edit">
+                            <Edit3 size={16} />
+                          </button>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
+        {!isLoading && leaves.length > 0 && (
+          <TablePagination
+            current_page={currentPage}
+            last_page={meta?.last_page || 1}
+            total={meta?.total || 0}
+            per_page={perPage}
+            dataCount={leaves.length}
+            onPageChange={goToPage}
+            onPerPageChange={setPerPage}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+
+
+
+

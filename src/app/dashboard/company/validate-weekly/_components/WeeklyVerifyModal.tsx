@@ -86,7 +86,6 @@ export function WeeklyVerifyModal({
       onSuccess();
       onClose();
     } catch {
-      // handled
     }
   };
 

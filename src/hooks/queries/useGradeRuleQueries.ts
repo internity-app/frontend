@@ -8,7 +8,7 @@ export function useGradeRulesQuery(params?: QueryParams, enabled = true) {
   return usePaginatedQuery<GradeRule>(
     queryKeys.gradeRules(params),
     () => assessmentService.getGradeRules(params),
-    { enabled, placeholderData: (previousData) => previousData }
+    { enabled, placeholderData: (previousData) => previousData },
   );
 }
 

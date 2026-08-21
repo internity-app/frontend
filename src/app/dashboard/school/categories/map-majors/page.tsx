@@ -6,6 +6,7 @@ import { GitFork, Tag, Check, BookOpen, Save, X, RefreshCw } from "lucide-react"
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { mapMajorCategorySchema, MapMajorCategoryInput } from "@/schemas";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Button from "@/components/ui/Button";
@@ -47,7 +48,7 @@ export default function MapMajorCategoryPage() {
   const selectedMajorId = useWatch({ control, name: "major_id" });
   const selectedCategoryIds = useWatch({ control, name: "category_ids" }) || [];
 
-  const fetchMajorOptions = useCallback(async ({ search: searchQuery, per_page = 10 }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
+  const fetchMajorOptions = useCallback(async ({ search: searchQuery, per_page = DEFAULT_PAGE_SIZE }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
     try {
       const res = await academicService.getMajors({ per_page, search: searchQuery });
       const data = res.data?.data || res.data || [];
@@ -90,7 +91,6 @@ export default function MapMajorCategoryPage() {
       });
       router.push("/dashboard/school/categories");
     } catch {
-      // Handled by TanStack Query & Axios Interceptor
     }
   };
 

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
- // Import needed SVG elements or icons if fallback needed, though we draw path directly.
 
 export default function LoadingScreen() {
   const [visible, setVisible] = useState<boolean>(false);
@@ -9,7 +8,6 @@ export default function LoadingScreen() {
   const svgRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
-    // Check if session storage has flag
     const hasSeen = sessionStorage.getItem("internity_seen_loading");
     if (!hasSeen) {
       const init = async () => {
@@ -18,12 +16,10 @@ export default function LoadingScreen() {
       };
       init();
 
-      // Slide up/fade out transition trigger
       const fadeTimer = setTimeout(() => {
         setFadeOut(true);
-      }, 2400); // Trigger slide-up transition near end of first drawing cycle
+      }, 2400);
 
-      // Completely unmount component from DOM after animation finishes
       const removeTimer = setTimeout(() => {
         setVisible(false);
       }, 3200);
@@ -37,7 +33,6 @@ export default function LoadingScreen() {
 
   useEffect(() => {
     if (visible && svgRef.current) {
-      // Auto calculate stroke lengths for trim path drawing effect
       const paths = svgRef.current.querySelectorAll<SVGPathElement>(".draw-outline, .mask-stroke");
       paths.forEach((path) => {
         const length = path.getTotalLength();
@@ -175,12 +170,10 @@ export default function LoadingScreen() {
               </mask>
             </defs>
 
-            {/* FILLS */}
             <path className="draw-fill p1" mask="url(#mask-p1)" d="M207.957 154.056C189.139 140.073 170.616 124.777 147.832 117.972C134.934 117.083 127.688 117.053 117.59 125.676C104.903 138.757 99.5871 147.801 99.375 165.991L99.6024 173.911C99.5927 182.837 99.613 191.753 99.765 200.678C99.8779 207.035 99.953 213.393 99.9915 219.752C100.046 236.439 100.17 253.123 100.397 269.809C100.634 287.091 100.781 264.808 100.89 282.091C101.117 319.309 101.487 342.618 101.971 379.833C102.086 388.667 103.462 394.556 112.406 394.556H182.465C218.24 394.556 218.24 338.611 182.465 338.611H158.615C151.162 338.611 152.535 333.137 152.653 324.545V194.804C152.653 183.026 159.168 179.127 175.722 192.127L271 258.5C287.5 272.5 320.5 234.5 298.5 219L240.984 178.139L235.795 174.067C226.462 167.464 217.139 160.864 207.957 154.056Z"/>
             <path className="draw-fill p2" mask="url(#mask-p2)" d="M325.641 307.89C325.476 319.104 312.866 328.501 299.147 316.16L209.269 252.323C189.891 242.017 168.224 282.66 182.921 293.425L292.61 377.821C314.969 395.488 373.678 385.182 373.678 333.654L373.663 121.09C369.594 121.09 324.131 121.09 324.131 121.09C324.131 121.09 326.625 240.845 325.641 307.89Z"/>
             <path className="draw-fill p3" mask="url(#mask-p3)" d="M373.663 121.09C373.894 114.336 373.663 102.821 373.663 96.0624C373.663 73.9792 324.216 73.9791 324.216 96.0624V108.576L324.131 121.09L373.663 121.09Z"/>
 
-            {/* OUTLINES */}
             <path className="draw-outline p1" d="M207.957 154.056C189.139 140.073 170.616 124.777 147.832 117.972C134.934 117.083 127.688 117.053 117.59 125.676C104.903 138.757 99.5871 147.801 99.375 165.991L99.6024 173.911C99.5927 182.837 99.613 191.753 99.765 200.678C99.8779 207.035 99.953 213.393 99.9915 219.752C100.046 236.439 100.17 253.123 100.397 269.809C100.634 287.091 100.781 264.808 100.89 282.091C101.117 319.309 101.487 342.618 101.971 379.833C102.086 388.667 103.462 394.556 112.406 394.556H182.465C218.24 394.556 218.24 338.611 182.465 338.611H158.615C151.162 338.611 152.535 333.137 152.653 324.545V194.804C152.653 183.026 159.168 179.127 175.722 192.127L271 258.5C287.5 272.5 320.5 234.5 298.5 219L240.984 178.139L235.795 174.067C226.462 167.464 217.139 160.864 207.957 154.056Z"/>
             <path className="draw-outline p2" d="M325.641 307.89C325.476 319.104 312.866 328.501 299.147 316.16L209.269 252.323C189.891 242.017 168.224 282.66 182.921 293.425L292.61 377.821C314.969 395.488 373.678 385.182 373.678 333.654L373.663 121.09C369.594 121.09 324.131 121.09 324.131 121.09C324.131 121.09 326.625 240.845 325.641 307.89Z"/>
             <path className="draw-outline p3" d="M373.663 121.09C373.894 114.336 373.663 102.821 373.663 96.0624C373.663 73.9792 324.216 73.9791 324.216 96.0624V108.576L324.131 121.09L373.663 121.09Z"/>

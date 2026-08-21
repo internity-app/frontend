@@ -17,6 +17,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { Award, Plus, Upload } from "lucide-react";
 import { InternshipPlacement } from "@/types";
 import { toast } from "@/lib/toast";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 import { useCreateCompanyCertificateMutation } from "@/hooks/mutations/useCompanyCertificateMutations";
 
@@ -45,8 +46,7 @@ export default function CreateCompanyCertificatePage() {
 
   const createCertificateMutation = useCreateCompanyCertificateMutation();
 
-  // Fetch Placements Options (Siswa Magang Aktif)
-  const fetchPlacementOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
+  const fetchPlacementOptions = useCallback(async ({ search: query, per_page = DEFAULT_PAGE_SIZE }: { search: string, per_page?: number }) => {
     const res = await placementService.getPlacements({ status: "Active", search: query, per_page });
     const list = res.data?.data || [];
     return list.map((p: InternshipPlacement) => ({
@@ -55,7 +55,6 @@ export default function CreateCompanyCertificatePage() {
     }));
   }, []);
 
-  // Handle Form Submission
   const onSubmit = async (data: CompanyCertificateInput) => {
     if (!selectedFile) {
       toast.error("Pilih berkas sertifikat (PDF / Gambar) terlebih dahulu.");
@@ -65,13 +64,11 @@ export default function CreateCompanyCertificatePage() {
     try {
       const formData = new FormData();
       formData.append("internship_placement_id", data.internship_placement_id || placementId);
-      // FIXED: Use "certificate_file" to match backend expectation instead of "file"
       formData.append("certificate_file", selectedFile);
 
       await createCertificateMutation.mutateAsync(formData);
       router.push("/dashboard/company/certificates");
     } catch {
-      // handled
     }
   };
 

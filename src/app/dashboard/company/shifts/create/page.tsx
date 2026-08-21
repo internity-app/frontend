@@ -90,7 +90,7 @@ export default function CreateShiftPage() {
     }
 
     try {
-      const payload: Record<string, string | number | boolean | null | undefined | string[]> = {
+      const payload = {
         company_branch_id: Number(data.company_branch_id),
         name: data.name.trim(),
         check_in_start: data.check_in_start,
@@ -111,7 +111,6 @@ export default function CreateShiftPage() {
       await createShiftMutation.mutateAsync(payload);
       router.push(isSchoolManagement ? `/dashboard/company/shifts?company_id=${companyId}` : "/dashboard/company/shifts");
     } catch {
-      // handled
     }
   };
 

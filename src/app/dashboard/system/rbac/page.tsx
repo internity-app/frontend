@@ -27,13 +27,11 @@ export default function RbacPage() {
   const canUpdate = hasPermission("rbac:update");
   const canDelete = hasPermission("rbac:delete");
 
-  // TanStack Queries & Mutations
   const { data: rolesQueryResult, isLoading: isLoadingRoles, error: rolesError } = useRolesQuery();
   const deleteRoleMutation = useDeleteRoleMutation();
 
   const roles: RoleAdmin[] = rolesQueryResult?.data || [];
 
-  // Aksi hapus peran pengguna
   const handleDeleteRole = (role: RoleAdmin) => {
     if (role.name === "Super Admin") {
       toast.error("Peran 'Super Admin' adalah sistem utama dan tidak dapat dihapus.");
@@ -50,7 +48,6 @@ export default function RbacPage() {
         try {
           await deleteRoleMutation.mutateAsync(role.id);
         } catch {
-          // Handled by TanStack Query & Axios Interceptor
         } finally {
           closeAlert();
         }
@@ -71,7 +68,6 @@ export default function RbacPage() {
           onClose={closeAlert}
         />
 
-        {/* Header Halaman */}
         <PageHeader
           title="Peran Pengguna & Otorisasi"
           subtitle="Kelola peran pengguna dan atur hak perizinan modul otorisasi permissions sistem."
@@ -91,7 +87,6 @@ export default function RbacPage() {
           }
         />
 
-        {/* Stat Widgets */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <StatCard title="Total Peran" value={`${roles.length} Peran`} icon={Shield} />
           <StatCard title="Modul Sistem" value="36 Modul" icon={KeyRound} />

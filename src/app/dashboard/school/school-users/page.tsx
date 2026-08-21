@@ -21,7 +21,7 @@ import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useAlertModal, useModalState } from "@/hooks";
 
 import { TablePagination } from "@/components/ui/Table";
-import { Building2, UserPlus, ShieldCheck, Users } from "lucide-react";
+import { Building2, UserPlus, ShieldCheck, Users, RefreshCw } from "lucide-react";
 import { useSchoolUsersQuery, useSchoolRolesQuery } from "@/hooks/queries/useSchoolUserQueries";
 import { useDeleteSchoolUserMutation } from "@/hooks/mutations/useSchoolUserMutations";
 
@@ -30,20 +30,16 @@ export default function SchoolUsersPage() {
 
   const router = useRouter();
 
-  // Pagination & Filter States
   const { currentPage, perPage, total, lastPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [searchTerm, setSearchTerm] = useState("");
   const [filterRoleId, setFilterRoleId] = useState("");
 
   const debouncedSearch = useDebounce(searchTerm, 400);
 
-  // Detail Modal State via useModalState
   const detailModal = useModalState<number>();
 
-  // Alert Modal
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
 
-  // Reset to page 1 on search change
   useEffect(() => {
     setCurrentPage(1);
   }, [debouncedSearch, setCurrentPage]);
@@ -52,7 +48,6 @@ export default function SchoolUsersPage() {
   const canCreate = hasPermission("school-users:create");
   const canUpdate = hasPermission("school-users:update");
   const canDelete = hasPermission("school-users:delete");
-
 
   const queryParams = useMemo(() => {
     const p: QueryParams = {
@@ -93,7 +88,6 @@ export default function SchoolUsersPage() {
         try {
           await deleteSchoolUserMutation.mutateAsync(targetUser.id);
         } catch {
-          // Handled by TanStack Query & Axios Interceptor
         } finally {
           closeAlert();
         }
@@ -117,7 +111,6 @@ export default function SchoolUsersPage() {
           isLoading={deleteSchoolUserMutation.isPending}
         />
 
-        {/* Header Halaman */}
         <PageHeader
           title="Manajemen Sekolah"
           subtitle="Kelola kredensial pengguna dan staf pembimbing sekolah, alokasi peran operasional, serta wewenang tugas sekolah."
@@ -137,15 +130,13 @@ export default function SchoolUsersPage() {
           }
         />
 
-        {/* Grid Statistik Ringkas */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <StatCard title="Total Staf Sekolah" value={total} icon={Users} />
           <StatCard title="Peran Tipe Sekolah" value={schoolRolesData.length} icon={ShieldCheck} />
         </div>
 
-        {/* Panel Pencarian & Filter */}
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-white border border-border p-4 rounded-lg shadow-2xs">
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 flex-1">
+        <div className="bg-white border border-border p-4 rounded-lg shadow-sm mb-4 flex flex-col md:flex-row gap-4 md:items-center">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1">
             <SearchInput
               placeholder="Cari nama, NIP, email staf..."
               value={searchTerm}
@@ -166,10 +157,23 @@ export default function SchoolUsersPage() {
               />
             </div>
           </div>
+          {(searchTerm || filterRoleId) && (
+            <Button
+              variant="outline"
+              onClick={() => {
+                setSearchTerm("");
+                setFilterRoleId("");
+                setCurrentPage(1);
+              }}
+              className="shrink-0 w-full md:w-auto flex justify-center items-center h-10"
+            >
+              <RefreshCw size={14} className="mr-2" />
+              Reset Filter
+            </Button>
+          )}
         </div>
 
-        {/* Card Table */}
-        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-2xs relative">
+        <div className="bg-white border border-border rounded-lg shadow-sm overflow-hidden">
           <SchoolUsersTableComponent
             users={usersList}
             isLoading={isUsersLoading}
@@ -195,7 +199,6 @@ export default function SchoolUsersPage() {
           />
         </div>
 
-        {/* User Detail Modal */}
         <SchoolUserDetailModal
           userId={detailModal.selectedData}
           onClose={detailModal.closeModal}

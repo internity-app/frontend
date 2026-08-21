@@ -114,7 +114,6 @@ export default function LeavesTableComponent() {
 
   return (
     <div className="space-y-4">
-      {/* Header & Filter */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white border border-border p-4 rounded-lg shadow-sm">
         <h3 className="text-xs font-bold text-navy uppercase tracking-wider">
           Daftar Pengajuan Izin / Dispensasi

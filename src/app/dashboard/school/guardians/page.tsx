@@ -16,6 +16,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { usePagination, useDebounce, useAlertModal, useModalState } from "@/hooks";
 import { Guardian, QueryParams, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 import GuardianTableComponent from "./_components/GuardianTableComponent";
 const GuardianStudentsModal = dynamic(() => import("./_components/GuardianStudentsModal"), { ssr: false });
@@ -29,7 +30,6 @@ export default function GuardianManagementPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearch = useDebounce(searchQuery, 400);
 
-  // Pagination hook
   const {
     currentPage,
     perPage,
@@ -38,14 +38,12 @@ export default function GuardianManagementPage() {
     goToPage,
     setPerPage,
     setPaginationMeta,
-  } = usePagination();
+  } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
-  // Reset to page 1 on search change
   useEffect(() => {
     goToPage(1);
   }, [debouncedSearch, goToPage]);
 
-  // Modals
   const {
     isOpen: isStudentsOpen,
     selectedData: selectedGuardian,
@@ -91,7 +89,6 @@ export default function GuardianManagementPage() {
         try {
           await deleteGuardianMutation.mutateAsync(guardian.id);
         } catch {
-          // Handled by TanStack Query & Axios Interceptor
         } finally {
           closeAlert();
         }
@@ -131,8 +128,7 @@ export default function GuardianManagementPage() {
           }
         />
 
-        {/* Search Filter */}
-        <div className="bg-white border border-border rounded-lg p-4 shadow-2xs w-full">
+        <div className="bg-white border border-border rounded-lg p-4 shadow-sm w-full mb-4">
           <SearchInput
             placeholder="Cari nama wali, email, atau no HP..."
             value={searchQuery}
@@ -140,8 +136,7 @@ export default function GuardianManagementPage() {
           />
         </div>
 
-        {/* Table Container */}
-        <div className="bg-white border border-border rounded-lg shadow-2xs overflow-hidden">
+        <div className="bg-white border border-border rounded-lg shadow-sm overflow-hidden">
           <GuardianTableComponent
             guardians={guardians}
             isLoading={isLoading}
@@ -162,7 +157,6 @@ export default function GuardianManagementPage() {
           />
         </div>
 
-        {/* Modal Lihat Anak / Siswa Bimbingan */}
         <GuardianStudentsModal
           guardian={selectedGuardian}
           isOpen={isStudentsOpen}

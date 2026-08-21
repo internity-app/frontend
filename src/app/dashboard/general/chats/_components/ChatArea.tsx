@@ -226,7 +226,6 @@ export default function ChatArea({
         confirmText={alertConfig.confirmText}
         onConfirm={alertConfig.onConfirm}
       />
-      {/* Header */}
       <div className="px-4 py-3 md:px-6 md:py-4 border-b border-border bg-white shadow-sm z-10 flex justify-between items-center shrink-0">
         <div className="flex items-center gap-3 md:gap-4">
           <button onClick={onBack} className="md:hidden p-2 rounded-full hover:bg-bg text-navy transition">
@@ -272,7 +271,6 @@ export default function ChatArea({
         </div>
       )}
 
-      {/* Messages */}
       <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6 custom-sidebar-scroll relative">
         {isLoadingMessages && messages.length === 0 ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center text-text-muted gap-3">
@@ -420,7 +418,6 @@ export default function ChatArea({
         <div ref={messagesEndRef} className="h-4" />
       </div>
 
-      {/* Input */}
       {!isReadOnly && (
         <div className="p-3 md:p-4 bg-white border-t border-border shrink-0 z-10 shadow-[0_-4px_15px_-5px_rgba(0,0,0,0.05)]">
           {editingMessage && (

@@ -9,7 +9,6 @@ export function useCreateSchoolUserMutation() {
 
   return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, SchoolUserPayload>({
     mutationFn: async (payload: SchoolUserPayload) => {
-      // userService.createUser still expects UserPayload, so we cast it safely since SchoolUserPayload extends it
       return await userService.createUser(payload as unknown as UserPayload);
     },
     onSuccess: () => {

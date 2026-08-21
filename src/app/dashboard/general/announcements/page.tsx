@@ -23,13 +23,11 @@ export default function AnnouncementsPage() {
   const { hasPermission } = useAuthStore();
   const router = useRouter();
 
-  // Search & Filters State using custom usePagination hook
   const { currentPage: page, perPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 400);
   const [filterType, setFilterType] = useState<"" | "announcement" | "vacancy">("");
 
-  // Alert Modal Hook
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
 
   const canRead = hasPermission("announcements:read");
@@ -41,7 +39,6 @@ export default function AnnouncementsPage() {
     setPage(1);
   }, [debouncedSearch, filterType, setPage]);
 
-  // Query params for announcements
   const announcementParams = useMemo(() => {
     const p: QueryParams = { page, per_page: perPage };
     if (filterType) p.type = filterType;
@@ -72,7 +69,6 @@ export default function AnnouncementsPage() {
         try {
           await deleteAnnouncementMutation.mutateAsync(id);
         } catch {
-          // Handled by TanStack Query & Axios Interceptor
         } finally {
           closeAlert();
         }
@@ -114,7 +110,6 @@ export default function AnnouncementsPage() {
           }
         />
 
-        {/* Filter and Search Bar */}
         <div className="bg-white border border-border p-4 rounded-lg shadow-2xs flex flex-col md:flex-row gap-4 items-center justify-between">
           <div className="flex bg-bg p-1 rounded-lg border border-border w-full md:w-auto gap-1">
             <Button
@@ -152,7 +147,6 @@ export default function AnnouncementsPage() {
           </div>
         </div>
 
-        {/* Info Box */}
         <div className="bg-bg border border-border p-4 rounded-lg flex items-start gap-3">
           <Info size={20} className="text-teal shrink-0 mt-0.5" />
           <div className="space-y-1">
@@ -165,7 +159,6 @@ export default function AnnouncementsPage() {
           </div>
         </div>
 
-        {/* Table Data */}
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-2xs relative w-full">
           <AnnouncementsTableComponent
             announcements={announcements}

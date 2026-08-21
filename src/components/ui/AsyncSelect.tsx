@@ -43,7 +43,6 @@ export default function AsyncSelect<T = unknown>({
   const containerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Sync initial label if provided or if value is reset
   useEffect(() => {
     const init = async () => {
       if (initialLabel) {
@@ -55,12 +54,10 @@ export default function AsyncSelect<T = unknown>({
     init();
   }, [initialLabel, value]);
 
-  // Determine drop direction based on available space below
   const checkPosition = () => {
     if (containerRef.current) {
       const rect = containerRef.current.getBoundingClientRect();
       const spaceBelow = window.innerHeight - rect.bottom;
-      // If space below is less than 260px and space above is larger, drop up
       if (spaceBelow < 260 && rect.top > 260) {
         setDropUp(true);
       } else {
@@ -69,7 +66,6 @@ export default function AsyncSelect<T = unknown>({
     }
   };
 
-  // Focus search input and check position when dropdown opens
   useEffect(() => {
     if (isOpen) {
       checkPosition();
@@ -79,7 +75,6 @@ export default function AsyncSelect<T = unknown>({
     }
   }, [isOpen]);
 
-  // Fetch options with debounce
   useEffect(() => {
     if (!isOpen && !searchQuery) return;
 
@@ -106,7 +101,6 @@ export default function AsyncSelect<T = unknown>({
     };
   }, [searchQuery, isOpen, fetchOptions]);
 
-  // Handle click outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
@@ -117,7 +111,6 @@ export default function AsyncSelect<T = unknown>({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Filter options locally using case-insensitive substring matching
   const filteredOptions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return options;
@@ -151,7 +144,6 @@ export default function AsyncSelect<T = unknown>({
         </label>
       )}
 
-      {/* Select Box Input Trigger */}
       <div
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
         className={`flex items-center justify-between w-full h-10 rounded border px-3.5 text-sm transition cursor-pointer bg-white ${
@@ -182,14 +174,12 @@ export default function AsyncSelect<T = unknown>({
 
       {error && <p className="text-xs text-danger">{error}</p>}
 
-      {/* Dropdown Options Popup */}
       {isOpen && (
         <div
           className={`absolute left-0 right-0 z-100 bg-white border border-border rounded-lg shadow-2xl p-2 space-y-2 animate-in fade-in-50 zoom-in-95 duration-100 ${
             dropUp ? "bottom-full mb-1.5" : "top-full mt-1.5"
           }`}
         >
-          {/* Search Bar Input inside Popup */}
           <div className="relative">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-teal" />
             <input
@@ -213,7 +203,6 @@ export default function AsyncSelect<T = unknown>({
             ) : null}
           </div>
 
-          {/* Options List */}
           <div className="max-h-56 overflow-y-auto space-y-1 custom-scrollbar pr-0.5">
             {isLoading && filteredOptions.length === 0 ? (
               <div className="py-6 text-center text-xs font-medium text-text-muted flex items-center justify-center gap-2">

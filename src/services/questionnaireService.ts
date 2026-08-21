@@ -1,24 +1,36 @@
 import { api } from "@/lib/api";
-import { QuestionnairePayload } from "@/types";
+import { QuestionnairePayload, QueryParams, PaginatedMeta, CompanyQuestionnaire } from "@/types";
 
 export const questionnaireService = {
-  getQuestionnaires: async (params?: Record<string, unknown>) => {
-    return await api.get("/v1/company/questionnaires", { params });
+  getQuestionnaires: async (params?: QueryParams) => {
+    return await api.get<{ data: CompanyQuestionnaire[]; meta?: PaginatedMeta }>("/v1/company/questionnaires", { params });
   },
 
   getQuestionnaireById: async (id: number | string) => {
-    return await api.get(`/v1/company/questionnaires/${id}`);
+    return await api.get<{ data: CompanyQuestionnaire }>(`/v1/company/questionnaires/${id}`);
   },
 
   createQuestionnaire: async (data: QuestionnairePayload) => {
-    return await api.post("/v1/company/questionnaires", data);
+    return await api.post<{ data: CompanyQuestionnaire }>("/v1/company/questionnaires", data);
   },
 
   updateQuestionnaire: async (id: number | string, data: QuestionnairePayload) => {
-    return await api.put(`/v1/company/questionnaires/${id}`, data);
+    return await api.put<{ data: CompanyQuestionnaire }>(`/v1/company/questionnaires/${id}`, data);
   },
 
   deleteQuestionnaire: async (id: number | string) => {
     return await api.delete(`/v1/company/questionnaires/${id}`);
+  },
+
+  getStudentQuestionnaires: async (params?: QueryParams) => {
+    return await api.get<{ data: CompanyQuestionnaire[]; meta?: PaginatedMeta }>("/v1/student/questionnaire-responses", { params });
+  },
+
+  getStudentQuestionnaireDetail: async (id: number | string) => {
+    return await api.get<{ data: CompanyQuestionnaire }>(`/v1/student/questionnaire-responses/${id}`);
+  },
+
+  submitStudentQuestionnaire: async (data: unknown) => {
+    return await api.post<{ data: CompanyQuestionnaire }>("/v1/student/questionnaire-responses", data);
   },
 };

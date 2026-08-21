@@ -78,7 +78,7 @@ export default function AuditLogDetailModal({
               {selectedLog.user_agent || "-"}
             </span>
           </div>
-          {selectedLog.old_value && Object.keys(selectedLog.old_value).length > 0 && (
+          {Boolean(selectedLog.old_value) && Object.keys(selectedLog.old_value as object).length > 0 && (
             <div className="col-span-2">
               <span className="block font-bold text-navy uppercase tracking-wider text-[10px] mb-1">Nilai Lama (Sebelum)</span>
               <pre className="text-xs font-mono bg-bg p-3 border border-border rounded max-h-40 overflow-y-auto text-navy">
@@ -86,7 +86,7 @@ export default function AuditLogDetailModal({
               </pre>
             </div>
           )}
-          {selectedLog.new_value && Object.keys(selectedLog.new_value).length > 0 && (
+          {Boolean(selectedLog.new_value) && Object.keys(selectedLog.new_value as object).length > 0 && (
             <div className="col-span-2">
               <span className="block font-bold text-navy uppercase tracking-wider text-[10px] mb-1">Nilai Baru (Sesudah)</span>
               <pre className="text-xs font-mono bg-bg p-3 border border-border rounded max-h-40 overflow-y-auto text-navy">

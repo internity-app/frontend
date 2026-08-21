@@ -109,7 +109,7 @@ export function GraduationTableComponent({
                         onClick={(e) => {
                           e.stopPropagation();
                           if (isCompleted) {
-                            onSelectPlacement(p); // or maybe redirect to detail? Currently it just selects
+                            onSelectPlacement(p);
                           } else {
                             onTriggerFinalize(p);
                           }

@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect, useMemo, } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useAcademicPeriodFilter } from "@/hooks/useAcademicPeriodFilter";
 
 import { useAuthStore } from "@/stores/useAuthStore";
+import { companyService } from "@/services/companyService";
 
 import { ClipboardList, Download, Loader2 } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
@@ -15,6 +16,7 @@ import Button from "@/components/ui/Button";
 import { TablePagination, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
+import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
 import SearchInput from "@/components/ui/SearchInput";
 import Badge from "@/components/ui/Badge";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
@@ -23,13 +25,11 @@ import { attendanceService } from "@/services";
 import { handleAsyncExport } from "@/lib/export";
 import { useAttendanceReportQuery } from "@/hooks/queries/useReportQueries";
 import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
-import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
 import { AttendanceReport, QueryParams } from "@/types";
 
 export default function AttendanceReportPage() {
   const { hasPermission } = useAuthStore();
 
-  // Filter States
   const { selectedPeriodId, AcademicYearSelect, PeriodSelect } = useAcademicPeriodFilter();
 
   const [startDate, setStartDate] = useState("");
@@ -40,7 +40,6 @@ export default function AttendanceReportPage() {
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 400);
 
-  // Pagination State using custom usePagination hook
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
   const canRead = hasPermission("rekap-attendances:read");
@@ -51,15 +50,23 @@ export default function AttendanceReportPage() {
     setPage(1);
   }, [startDate, endDate, selectedClassId, selectedMajorId, selectedCompanyId, debouncedSearch, selectedPeriodId, setPage]);
 
-  // TanStack Queries for Dropdowns
-  const { data: majorsData } = useMajorsQuery({ per_page: 100 });
-  const { data: classesData } = useClassesQuery({ per_page: 100 });
-  const { data: companiesData } = useCompaniesQuery({ per_page: 100 });
+  const { data: majorsData } = useMajorsQuery({ per_page: 50 });
+  const { data: classesData } = useClassesQuery({ per_page: 50 });
+  
+  
+  const fetchCompanyOptions = useCallback(async ({ search: query, per_page = 20 }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
+    try {
+      const res = await companyService.getSchoolCompanies({ search: query, per_page });
+      const list = res.data?.data || [];
+      return list.map(c => ({ value: String(c.id), label: c.name }));
+    } catch {
+      return [];
+    }
+  }, []);
 
   const allMajors = useMemo(() => majorsData?.data || [], [majorsData]);
   const allClasses = useMemo(() => classesData?.data || [], [classesData]);
-  const allCompanies = useMemo(() => companiesData?.data || [], [companiesData]);
-
+  
   const [isExporting, setIsExporting] = useState(false);
 
   const filteredClassesList = useMemo(() => {
@@ -79,7 +86,6 @@ export default function AttendanceReportPage() {
     return p;
   }, [page, perPage, startDate, endDate, selectedClassId, selectedMajorId, selectedCompanyId, debouncedSearch, selectedPeriodId]);
 
-  // TanStack Query for Attendance Report
   const { data: queryResult, isLoading: isReportLoading } = useAttendanceReportQuery(queryParams, canRead);
 
   const reports: AttendanceReport[] = queryResult?.data || [];
@@ -106,7 +112,7 @@ export default function AttendanceReportPage() {
         triggerExport: () => attendanceService.exportAttendanceReport(params),
       });
     } catch (err: unknown) {
-      console.error("Export Gagal:", err);
+      console.error(err);
     } finally {
       setIsExporting(false);
     }
@@ -143,7 +149,6 @@ export default function AttendanceReportPage() {
           }
         />
 
-        {/* Filter Card */}
         <div className="bg-white border border-border p-5 rounded-lg shadow-sm space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="w-full">{AcademicYearSelect}</div>
@@ -177,13 +182,11 @@ export default function AttendanceReportPage() {
               ]}
             />
 
-            <Select
+            <AsyncSelect
               value={selectedCompanyId}
-              onChange={(e) => setSelectedCompanyId(e.target.value)}
-              options={[
-                { value: "", label: "Semua Perusahaan" },
-                ...allCompanies.map((comp) => ({ value: String(comp.id), label: comp.name })),
-              ]}
+              onChange={(val) => setSelectedCompanyId(val)}
+              fetchOptions={fetchCompanyOptions}
+              placeholder="Semua Perusahaan"
             />
           </div>
 
@@ -225,7 +228,6 @@ export default function AttendanceReportPage() {
           </div>
         </div>
 
-        {/* Table & Pagination */}
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <Table>
             <TableHeader>
@@ -256,10 +258,10 @@ export default function AttendanceReportPage() {
                 </TableRow>
               ) : (
                 reports.map((row, idx) => {
-                  const studentName = row.student_name || "Siswa PKL";
-                  const studentNis = row.nis || "-";
-                  const className = row.class_name || "-";
-                  const companyName = row.company_name || "-";
+                  const studentName = row.student_name;
+                  const studentNis = row.nis;
+                  const className = row.class_name;
+                  const companyName = row.company_name;
                   const present = row.attendance_summary?.present ?? 0;
                   const late = row.attendance_summary?.late ?? 0;
                   const sick = row.attendance_summary?.sick ?? 0;

@@ -22,14 +22,12 @@ export interface Student {
   created_at?: string;
   updated_at?: string;
 
-  // Root fields from API
   username: string;
   full_name: string;
   email: string;
   phone_number?: string | null;
   is_active?: boolean;
 
-  // Relations
   class?: ClassItem;
   guardian?: StudentGuardian | null;
   user?: User;

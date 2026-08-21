@@ -101,7 +101,6 @@ export default function CreateSchoolFeedbackPage() {
       await createFeedbackMutation.mutateAsync(payload);
       router.push("/dashboard/general/feedbacks");
     } catch {
-      // Handled by TanStack Query & Axios Interceptor
     }
   };
 

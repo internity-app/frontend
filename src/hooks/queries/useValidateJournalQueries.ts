@@ -6,7 +6,7 @@ export function useValidateJournalQuery(params?: QueryParams, enabled = true) {
   return usePaginatedQuery<DailyReport>(
     queryKeys.validateJournal(params),
     () => journalService.getDailyReports(params),
-    { enabled, placeholderData: (previousData) => previousData }
+    { enabled, placeholderData: (previousData) => previousData },
   );
 }
 
@@ -14,6 +14,6 @@ export function useValidateWeeklyQuery(params?: QueryParams, enabled = true) {
   return usePaginatedQuery<WeeklyApproval>(
     queryKeys.validateWeekly(params),
     () => journalService.getWeeklyValidationList(params),
-    { enabled, placeholderData: (previousData) => previousData }
+    { enabled, placeholderData: (previousData) => previousData },
   );
 }

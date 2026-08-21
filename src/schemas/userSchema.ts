@@ -1,8 +1,5 @@
 import { z } from "zod";
 
-// ---------------------------------------------------------------------------
-// 1. RBAC Role Schema
-// ---------------------------------------------------------------------------
 export const rbacRoleSchema = z.object({
   name: z.string().min(1, "Nama role wajib diisi"),
   role_type: z.string().optional(),
@@ -12,9 +9,6 @@ export const rbacRoleSchema = z.object({
 
 export type RbacRoleInput = z.infer<typeof rbacRoleSchema>;
 
-// ---------------------------------------------------------------------------
-// 2. User Account Schema (Global User Management - Super Admin)
-// ---------------------------------------------------------------------------
 export const userAccountSchema = z.object({
   username: z.string().min(3, "Username minimal 3 karakter"),
   email: z.string().email("Format email tidak valid"),
@@ -25,7 +19,6 @@ export const userAccountSchema = z.object({
   role_ids: z.array(z.union([z.string(), z.number()])).optional(),
   role_id: z.string().optional(),
   is_active: z.boolean().optional(),
-  // Role specific profiles
   student_number: z.string().optional(),
   major_id: z.string().optional(),
   class_id: z.string().optional(),
@@ -51,9 +44,6 @@ export const userAccountSchema = z.object({
 
 export type UserAccountInput = z.infer<typeof userAccountSchema>;
 
-// ---------------------------------------------------------------------------
-// 3. School User Account Schema (School Admin Users)
-// ---------------------------------------------------------------------------
 export const schoolUserFormSchema = z.object({
   username: z.string().min(3, "Username minimal 3 karakter"),
   full_name: z.string().min(1, "Nama lengkap wajib diisi"),
@@ -85,9 +75,6 @@ export const schoolUserAccountSchema = z.object({
 
 export type SchoolUserAccountInput = z.infer<typeof schoolUserAccountSchema>;
 
-// ---------------------------------------------------------------------------
-// 4. Student Profile Schema
-// ---------------------------------------------------------------------------
 export const studentProfileSchema = z.object({
   username: z.string().min(3, "Username minimal 3 karakter"),
   email: z.string().email("Format email tidak valid"),
@@ -114,9 +101,6 @@ export const studentProfileSchema = z.object({
 
 export type StudentProfileInput = z.infer<typeof studentProfileSchema>;
 
-// ---------------------------------------------------------------------------
-// 5. Guardian Profile Schema (Orang Tua / Wali Murid)
-// ---------------------------------------------------------------------------
 export const guardianProfileSchema = z.object({
   username: z.string().min(3, "Username minimal 3 karakter"),
   email: z.string().email("Format email tidak valid"),
@@ -141,9 +125,6 @@ export const guardianProfileSchema = z.object({
 
 export type GuardianProfileInput = z.infer<typeof guardianProfileSchema>;
 
-// ---------------------------------------------------------------------------
-// 6. User Settings & Self Profile Schema
-// ---------------------------------------------------------------------------
 export const userSettingsProfileSchema = z.object({
   full_name: z.string().min(1, "Nama lengkap wajib diisi"),
   email: z.string().email("Format email tidak valid"),

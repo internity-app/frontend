@@ -97,7 +97,6 @@ export default function PengaturanPage() {
       setValue("new_password", "");
       setValue("confirm_password", "");
     } catch {
-      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
@@ -110,7 +109,6 @@ export default function PengaturanPage() {
       await refreshProfile();
       setSignatureBlob(null);
     } catch {
-      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
@@ -126,7 +124,6 @@ export default function PengaturanPage() {
           await deleteSignatureMutation.mutateAsync();
           await refreshProfile();
         } catch {
-          // Handled by TanStack Query & Axios Interceptor
         } finally {
           closeAlert();
         }
@@ -167,7 +164,6 @@ export default function PengaturanPage() {
       await refreshProfile();
       setIsUploadingAvatar(false);
     } catch {
-      // Error handling is managed globally by interceptor/query client
       setIsUploadingAvatar(false);
     }
   };

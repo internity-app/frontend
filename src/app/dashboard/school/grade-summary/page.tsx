@@ -41,14 +41,12 @@ export default function RekapNilaiPage() {
   const debouncedSearch = useDebounce(searchTerm, 400);
   const [statusFilter, setStatusFilter] = useState("Active");
 
-  // Pagination hook
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
   useEffect(() => {
     setPage(1);
   }, [selectedMajorId, selectedClassId, debouncedSearch, selectedPeriodId, setPage]);
 
-  // Async option fetchers for Filter Bar
   const fetchMajorOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
     const res = await academicService.getMajors({ search: query, per_page });
     const list = res.data?.data || [];
@@ -79,7 +77,6 @@ export default function RekapNilaiPage() {
     return p;
   }, [page, perPage, selectedMajorId, selectedClassId, statusFilter, debouncedSearch, selectedPeriodId]);
 
-  // TanStack Query
   const { data: queryResult, isLoading: isCompiling, error } = useGradeSummaryQuery(queryParams);
 
   const placements = queryResult?.data || [];
@@ -215,7 +212,6 @@ export default function RekapNilaiPage() {
           </div>
         </div>
 
-        {/* Table & Pagination */}
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <GradeSummaryTableComponent
             placements={placements}

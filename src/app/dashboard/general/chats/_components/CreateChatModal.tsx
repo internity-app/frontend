@@ -33,14 +33,12 @@ export default function CreateChatModal({
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 400);
   
+  const [groupName, setGroupName] = useState("");
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [contacts, setContacts] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   
-  // Group States
-  const [groupName, setGroupName] = useState("");
-  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
 
-  // Mutations
   const createPrivateMutation = useMutation<AxiosResponse<{ data?: { id: number }; id?: number }>, AxiosError<ApiErrorResponse>, number>({
     mutationFn: (recipientId) => chatService.createPrivateRoom({ recipient_id: recipientId }),
     onSuccess: (res) => {
@@ -85,11 +83,9 @@ export default function CreateChatModal({
     const fetchContacts = async () => {
       try {
         setIsLoading(true);
-        // Perbaikan param search: langsung mengirim { search: ... } karena di chatService sudah di-wrap { params }
         const res = await chatService.getContacts({ search: debouncedSearch.trim() });
         const allUsers = res.data?.data || res.data || [];
         
-        // Logika filtering dihilangkan seutuhnya karena backend (ChatService->searchContacts) sudah menangani otorisasi & relasi (Student, Mentor, dll).
         setContacts(allUsers);
       } catch (err: unknown) {
         console.error("Gagal mencari kontak", err);

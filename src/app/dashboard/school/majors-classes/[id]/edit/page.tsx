@@ -178,7 +178,7 @@ export default function EditMajorPage({ params }: { params: Promise<{ id: string
 
     try {
       const userRes = await userService.getUserById(targetSupervisor.user_id);
-      const userData = userRes.data;
+      const userData = userRes.data.data;
 
       const currentRoleNames: string[] = (userData.roles || [])
         .map((r: string | Role) => {

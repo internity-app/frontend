@@ -35,13 +35,11 @@ export default function SchoolAssessmentTemplatesPage() {
   const [templateToDelete, setTemplateToDelete] = useState<SchoolAssessmentTemplate | null>(null);
 
 
-  // Queries & Mutations
   const canRead = hasPermission("school-assessment-templates:read");
   const canCreate = hasPermission("school-assessment-templates:create");
   const canUpdate = hasPermission("school-assessment-templates:update");
   const canDelete = hasPermission("school-assessment-templates:delete");
 
-  // Filters & State using custom usePagination hook
   const { currentPage: page, perPage, total, lastPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 400);
@@ -51,11 +49,9 @@ export default function SchoolAssessmentTemplatesPage() {
     setPage(1);
   }, [debouncedSearch, selectedMajorFilter, setPage]);
 
-  // Fetch Majors
-  const { data: majorsQueryResult } = useMajorsQuery({ per_page: 100 }, canRead);
+  const { data: majorsQueryResult } = useMajorsQuery({ per_page: DEFAULT_PAGE_SIZE }, canRead);
   const majorsList: Major[] = majorsQueryResult?.data || [];
 
-  // Fetch School Templates
   const queryParams = useMemo(() => {
     const p: QueryParams = { page, per_page: perPage };
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
@@ -74,7 +70,6 @@ export default function SchoolAssessmentTemplatesPage() {
     }
   }, [templatesQueryResult, setPaginationMeta]);
 
-  // Calculate statistics for StatCards
   const totalTemplatesCount = total || templatesList.length;
   const totalMajorsCount = majorsList.length;
 
@@ -117,7 +112,6 @@ export default function SchoolAssessmentTemplatesPage() {
           isLoading={deleteSchoolTemplateMutation.isPending}
         />
 
-        {/* Page Header */}
         <PageHeader
           title="Template Penilaian Sekolah"
           subtitle="Kelola template penilaian sekolah siswa, termasuk kriteria dan aspek penilaian."
@@ -136,13 +130,11 @@ export default function SchoolAssessmentTemplatesPage() {
           }
         />
 
-        {/* Stat Cards Grid */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <StatCard title="Total Template Sidang" value={totalTemplatesCount} icon={Layers} />
           <StatCard title="Total Jurusan" value={totalMajorsCount} icon={BookOpen} />
         </div>
 
-        {/* Filter Controls */}
         <div className="bg-white border border-border p-4 rounded-lg shadow-sm">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <SearchInput
@@ -167,7 +159,6 @@ export default function SchoolAssessmentTemplatesPage() {
           </div>
         </div>
 
-        {/* Data Table */}
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <SchoolTemplatesTableComponent
             templates={templatesList}

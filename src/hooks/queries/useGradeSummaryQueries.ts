@@ -6,18 +6,21 @@ import { InternshipPlacement, AssessmentReport, QueryParams } from "@/types";
 
 export function useGradeSummaryQuery(params?: QueryParams, enabled = true) {
   return usePaginatedQuery<InternshipPlacement>(
-    queryKeys.gradeSummary(params as Record<string, unknown>),
+    queryKeys.gradeSummary(params as QueryParams),
     () => assessmentService.getGradeSummary(params),
-    { enabled, placeholderData: (previousData) => previousData }
+    { enabled, placeholderData: (previousData) => previousData },
   );
 }
 
-export function useAssessmentReportQuery(placementId: number | string, enabled = true) {
+export function useAssessmentReportQuery(
+  placementId: number | string,
+  enabled = true,
+) {
   return useQuery<AssessmentReport>({
     queryKey: queryKeys.assessmentReport(placementId),
     queryFn: async () => {
       const res = await assessmentService.getAssessmentReport(placementId);
-      return res.data;
+      return res.data || null;
     },
     enabled: enabled && !!placementId,
   });

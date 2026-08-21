@@ -61,7 +61,6 @@ export function WeeklyDetailModal({
     >
       <div className="flex flex-col h-full max-h-[calc(85vh-4rem)]">
         <div className="p-6 space-y-6 overflow-y-auto flex-1">
-          {/* Info Card */}
           <div className="p-4 border border-border rounded-lg bg-bg flex flex-wrap gap-4 items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-full bg-info/10 text-info">
@@ -91,7 +90,6 @@ export function WeeklyDetailModal({
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Daily Reports list */}
               <div className="space-y-4">
                 <h4 className="font-bold text-navy border-b pb-2 flex items-center gap-1.5">
                   <FileText size={18} className="text-text-muted" />
@@ -123,7 +121,6 @@ export function WeeklyDetailModal({
                 </div>
               </div>
 
-              {/* Attendance list */}
               <div className="space-y-4">
                 <h4 className="font-bold text-navy border-b pb-2 flex items-center gap-1.5">
                   <ClipboardCheck size={18} className="text-text-muted" />

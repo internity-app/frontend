@@ -17,7 +17,7 @@ export default function SignaturePad({ onSave, width = 400, height = 200 }: Sign
     if (canvas) {
       const ctx = canvas.getContext("2d");
       if (ctx) {
-        ctx.strokeStyle = "#1e293b"; // navy color
+        ctx.strokeStyle = "#1e293b";
         ctx.lineWidth = 3;
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
@@ -30,7 +30,6 @@ export default function SignaturePad({ onSave, width = 400, height = 200 }: Sign
     if (!canvas) return { x: 0, y: 0 };
     const rect = canvas.getBoundingClientRect();
     
-    // Calculate scale factors
     const scaleX = canvas.width / rect.width;
     const scaleY = canvas.height / rect.height;
 

@@ -8,11 +8,14 @@ export function useDashboardQuery(enabled = true) {
     queryKey: queryKeys.dashboard(),
     queryFn: async () => {
       const res = await systemService.getDashboardData();
-      // Interceptor unwraps { data: { role: ... } } into res.data
-      if (res.data && 'role' in res.data) {
+      if (res.data && "role" in res.data) {
         return res.data as unknown as DashboardData;
       }
-      return (res.data?.data as DashboardData) || (res.data as unknown as DashboardData) || null;
+      return (
+        (res.data?.data as DashboardData) ||
+        (res.data as unknown as DashboardData) ||
+        null
+      );
     },
     enabled,
   });

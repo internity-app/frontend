@@ -26,11 +26,9 @@ export default function ImportStudentModal({
   const [isUploading, setIsUploading] = useState(false);
   const [isDownloadingTemplate, setIsDownloadingTemplate] = useState(false);
 
-  // Polling state
   const [activeBatch, setActiveBatch] = useState<ImportBatchItem | null>(null);
   const [isPolling, setIsPolling] = useState(false);
 
-  // Reset state on modal close
   if (!isOpen && (selectedFile || isUploading || activeBatch || isPolling)) {
     setSelectedFile(null);
     setIsUploading(false);
@@ -38,7 +36,6 @@ export default function ImportStudentModal({
     setIsPolling(false);
   }
 
-  // Polling effect for import status
   useEffect(() => {
     if (!isPolling || !activeBatch?.id) return;
 
@@ -58,16 +55,13 @@ export default function ImportStudentModal({
             } else {
               if (batchData.status === "failed" || (batchData.status === "completed" && batchData.failed_count > 0)) {
                 if (batchData.error_logs && batchData.error_logs.length > 0 && batchData.total_rows === 0) {
-                  // Usually if total_rows is 0, it means it failed at reading the file entirely.
                 } else if (batchData.success_count > 0) {
-                  // Partial success
                 }
               }
             }
           }
         }
       } catch {
-        // Handled silently during polling
       }
     }, 2000);
 
@@ -119,7 +113,6 @@ export default function ImportStudentModal({
         onClose();
       }
     } catch {
-      // Handled by TanStack Query & Axios Interceptor
     } finally {
       setIsUploading(false);
     }
@@ -134,7 +127,6 @@ export default function ImportStudentModal({
       isSubmitting={isUploading || isPolling}
     >
       <div className="space-y-5">
-        {/* Template Download Option */}
         <div className="rounded-md border border-border bg-bg p-4 flex items-center justify-between gap-4">
           <div className="space-y-0.5">
             <h4 className="text-xs font-bold uppercase tracking-wider text-navy flex items-center gap-1.5">
@@ -157,7 +149,6 @@ export default function ImportStudentModal({
           </Button>
         </div>
 
-        {/* Upload State / Polling Progress */}
         {activeBatch ? (
           <div className="space-y-4 rounded-md border border-border p-5 bg-white">
             <div className="flex items-center justify-between border-b border-border pb-3">
@@ -233,7 +224,6 @@ export default function ImportStudentModal({
             )}
           </div>
         ) : (
-          /* File Selector */
           <div className="space-y-3">
             <label className="block text-xs font-medium uppercase tracking-wider text-text-muted">
               Pilih Berkas Excel / CSV (.xlsx, .xls, .csv)
@@ -259,7 +249,6 @@ export default function ImportStudentModal({
           </div>
         )}
 
-        {/* Modal Actions */}
         <div className="flex justify-end gap-3 border-t border-border pt-4">
           <Button variant="ghost" onClick={onClose} disabled={isUploading || isPolling}>
             {activeBatch?.status === "completed" ? "Tutup" : "Batal"}

@@ -33,9 +33,9 @@ export function DefenseAssessmentDetailModal({
   if (!detailData) return null;
 
   const studentData = detailData.internship_placement?.student;
-  const studentName = studentData?.full_name || "Siswa PKL";
-  const studentNis = studentData?.student_number || "-";
-  const templateName = detailData.school_assessment_template?.name || "Rubrik Sidang Sekolah";
+  const studentName = studentData?.full_name;
+  const studentNis = studentData?.student_number;
+  const templateName = detailData.school_assessment_template?.name;
 
   const scoresList = detailData.scores || [];
 
@@ -47,7 +47,6 @@ export function DefenseAssessmentDetailModal({
       size="lg"
     >
       <div className="space-y-5 pt-1">
-        {/* Profile Info Header */}
         <div className="p-4 rounded-lg bg-teal/10 border border-teal/20 flex items-center gap-3">
           <div className="p-2 bg-teal text-white rounded-full shrink-0">
             <User size={20} />
@@ -63,7 +62,6 @@ export function DefenseAssessmentDetailModal({
           </div>
         </div>
 
-        {/* Scores List */}
         {scoresList.length === 0 ? (
           <div className="text-center py-6 text-text-muted text-xs">
             Rincian skor aspek belum tersedia.
@@ -76,7 +74,7 @@ export function DefenseAssessmentDetailModal({
             </div>
             {scoresList.map((s, idx) => {
               const itemScore = Number(s.score || 0);
-              const aspectName = s.component_name || `Aspek #${idx + 1}`;
+              const aspectName = s.component_name;
               const weight = s.weight;
 
               return (

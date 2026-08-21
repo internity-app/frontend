@@ -6,8 +6,8 @@ export interface AuditLog {
   table_name: string;
   record_id: number;
   action: string;
-  old_value?: Record<string, unknown> | null;
-  new_value?: Record<string, unknown> | null;
+  old_value?: unknown | null;
+  new_value?: unknown | null;
   ip_address?: string | null;
   user_agent?: string | null;
   created_at: string;

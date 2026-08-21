@@ -12,11 +12,12 @@ import {
   AcademicYearPayload,
   InternshipPeriodPayload,
   MajorPayload,
-  ClassPayload
+  ClassPayload,
+  Guardian,
+  GuardianPayload
 } from "@/types";
 
 export const academicService = {
-  // Academic Years
   getAcademicYears: async (params?: QueryParams) => {
     const res = await api.get<{ data: AcademicYear[]; meta?: PaginatedMeta }>("/v1/school/academic-years", { params });
     return res;
@@ -27,18 +28,17 @@ export const academicService = {
   },
 
   createAcademicYear: async (data: AcademicYearPayload) => {
-    return await api.post("/v1/school/academic-years", data);
+    return await api.post<AcademicYear>("/v1/school/academic-years", data);
   },
 
   updateAcademicYear: async (id: number | string, data: AcademicYearPayload) => {
-    return await api.put(`/v1/school/academic-years/${id}`, data);
+    return await api.put<AcademicYear>(`/v1/school/academic-years/${id}`, data);
   },
 
   deleteAcademicYear: async (id: number | string) => {
-    return await api.delete(`/v1/school/academic-years/${id}`);
+    return await api.delete<void>(`/v1/school/academic-years/${id}`);
   },
 
-  // Internship Periods
   getInternshipPeriods: async (params?: QueryParams) => {
     return await api.get<{ data: InternshipPeriod[]; meta?: PaginatedMeta }>("/v1/school/internship-periods", { params });
   },
@@ -48,18 +48,17 @@ export const academicService = {
   },
 
   createInternshipPeriod: async (data: InternshipPeriodPayload) => {
-    return await api.post("/v1/school/internship-periods", data);
+    return await api.post<InternshipPeriod>("/v1/school/internship-periods", data);
   },
 
   updateInternshipPeriod: async (id: number | string, data: InternshipPeriodPayload) => {
-    return await api.put(`/v1/school/internship-periods/${id}`, data);
+    return await api.put<InternshipPeriod>(`/v1/school/internship-periods/${id}`, data);
   },
 
   deleteInternshipPeriod: async (id: number | string) => {
-    return await api.delete(`/v1/school/internship-periods/${id}`);
+    return await api.delete<void>(`/v1/school/internship-periods/${id}`);
   },
 
-  // Majors
   getMajors: async (params?: QueryParams) => {
     return await api.get<{ data: Major[]; meta?: PaginatedMeta }>("/v1/school/majors", { params });
   },
@@ -69,18 +68,17 @@ export const academicService = {
   },
 
   createMajor: async (data: MajorPayload) => {
-    return await api.post("/v1/school/majors", data);
+    return await api.post<Major>("/v1/school/majors", data);
   },
 
   updateMajor: async (id: number | string, data: MajorPayload) => {
-    return await api.put(`/v1/school/majors/${id}`, data);
+    return await api.put<Major>(`/v1/school/majors/${id}`, data);
   },
 
   deleteMajor: async (id: number | string) => {
-    return await api.delete(`/v1/school/majors/${id}`);
+    return await api.delete<void>(`/v1/school/majors/${id}`);
   },
 
-  // Classes
   getClasses: async (params?: QueryParams) => {
     return await api.get<{ data: ClassModel[]; meta?: PaginatedMeta }>("/v1/school/classes", { params });
   },
@@ -90,37 +88,34 @@ export const academicService = {
   },
 
   createClass: async (data: ClassPayload) => {
-    return await api.post("/v1/school/classes", data);
+    return await api.post<ClassModel>("/v1/school/classes", data);
   },
 
   updateClass: async (id: number | string, data: ClassPayload) => {
-    return await api.put(`/v1/school/classes/${id}`, data);
+    return await api.put<ClassModel>(`/v1/school/classes/${id}`, data);
   },
 
   deleteClass: async (id: number | string) => {
-    return await api.delete(`/v1/school/classes/${id}`);
+    return await api.delete<void>(`/v1/school/classes/${id}`);
   },
 
-  // Students
   getStudents: async (params?: QueryParams) => {
     return await api.get<{ data: Student[]; meta?: PaginatedMeta }>("/v1/school/students", { params });
   },
 
   updateStudent: async (id: number | string, data: StudentPayload) => {
-    return await api.put(`/v1/school/students/${id}`, data);
+    return await api.put<Student>(`/v1/school/students/${id}`, data);
   },
 
-  // Supervisors
   getSupervisors: async (params?: QueryParams) => {
     return await api.get<{ data: SchoolSupervisor[]; meta?: PaginatedMeta }>("/v1/school/supervisors", { params });
   },
 
-  // Guardians
   getGuardians: async (params?: QueryParams) => {
-    return await api.get<{ data: Record<string, unknown>[]; meta?: PaginatedMeta }>("/v1/school/guardians", { params });
+    return await api.get<{ data: Guardian[]; meta?: PaginatedMeta }>("/v1/school/guardians", { params });
   },
 
-  updateGuardian: async (id: number | string, data: Record<string, unknown>) => {
-    return await api.put(`/v1/school/guardians/${id}`, data);
+  updateGuardian: async (id: number | string, data: GuardianPayload) => {
+    return await api.put<Guardian>(`/v1/school/guardians/${id}`, data);
   },
 };

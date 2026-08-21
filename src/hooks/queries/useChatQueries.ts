@@ -3,8 +3,9 @@ import { AxiosError } from "axios";
 import { chatService } from "@/services/chatService";
 import { queryKeys } from "@/constants/queryKeys";
 import { ApiErrorResponse, ChatRoom, ChatMessage } from "@/types";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 
-export function useChatRoomsQuery(perPage = 50, enabled = true) {
+export function useChatRoomsQuery(perPage = DEFAULT_PAGE_SIZE, enabled = true) {
   return useQuery<ChatRoom[], AxiosError<ApiErrorResponse>>({
     queryKey: queryKeys.chats({ per_page: perPage }),
     queryFn: async () => {
@@ -12,19 +13,26 @@ export function useChatRoomsQuery(perPage = 50, enabled = true) {
       return res.data?.data || [];
     },
     enabled,
-    refetchInterval: 10000, // Selalu polling tiap 10 detik untuk mendeteksi chat baru sebagai fallback WebSocket
+    refetchInterval: 10000,
   });
 }
 
-export function useChatMessagesQuery(roomId: number | null, perPage = 100, isWsActive = false) {
+export function useChatMessagesQuery(
+  roomId: number | null,
+  perPage = DEFAULT_PAGE_SIZE,
+  isWsActive = false,
+) {
   return useQuery<ChatMessage[], AxiosError<ApiErrorResponse>>({
     queryKey: queryKeys.chatMessages(roomId || 0, { per_page: perPage }),
     queryFn: async () => {
       if (!roomId) return [];
-      const res = await chatService.getRoomMessages(roomId, { page: 1, per_page: perPage });
+      const res = await chatService.getRoomMessages(roomId, {
+        page: 1,
+        per_page: perPage,
+      });
       return res.data?.data || [];
     },
     enabled: !!roomId,
-    refetchInterval: isWsActive ? false : 5000, // Matikan polling jika WebSocket aktif
+    refetchInterval: isWsActive ? false : 5000,
   });
 }

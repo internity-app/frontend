@@ -44,9 +44,11 @@ export default function ManualAttendanceModal({
 
   useEffect(() => {
     if (isOpen) {
-      reset({ date: new Date().toISOString().split("T")[0] });
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setSelectedStudentMeta(null);
+      const timer = setTimeout(() => {
+        reset({ date: new Date().toISOString().split("T")[0] });
+        setSelectedStudentMeta(null);
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [isOpen, reset]);
 
@@ -123,7 +125,6 @@ export default function ManualAttendanceModal({
               />
             </div>
 
-            {/* Selected Student Preview Badge Card */}
             {selectedStudentMeta && (
               <div className="p-3.5 border border-teal/30 bg-teal/5 rounded-lg flex items-center gap-3 animate-in fade-in duration-200">
                 <CheckCircle2 size={20} className="text-teal shrink-0" />
@@ -135,7 +136,6 @@ export default function ManualAttendanceModal({
               </div>
             )}
 
-            {/* Information Notice */}
             <div className="bg-bg border border-border rounded-lg p-3.5 text-xs text-text-muted space-y-2 leading-relaxed">
               <div className="font-bold text-navy flex items-center gap-1.5">
                 <Info size={14} className="text-teal shrink-0" />
@@ -147,7 +147,6 @@ export default function ManualAttendanceModal({
             </div>
           </div>
 
-          {/* Footer Actions */}
           <div className="pt-4 border-t border-border flex justify-end gap-2 mt-6">
             <Button
               type="button"

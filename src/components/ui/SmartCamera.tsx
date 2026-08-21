@@ -50,7 +50,6 @@ export default function SmartCamera({ onCapture, isLoading = false }: SmartCamer
     };
     
     init();
-    
     if ("geolocation" in navigator) {
       navigator.geolocation.getCurrentPosition(
         (pos) => setLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude }),

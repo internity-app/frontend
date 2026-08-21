@@ -11,11 +11,15 @@ import { Loader2 } from "lucide-react";
 
 import PageHeader from "@/components/ui/PageHeader";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { useIsMobile } from "@/hooks/useIsMobile";
+import { Smartphone } from "lucide-react";
 
 export default function StudentAttendancePage() {
   const { hasPermission, hasRoleType } = useAuthStore();
   const canRead = hasPermission("attendances:read") && hasRoleType("student");
   const canCreate = hasPermission("attendances:create") && hasRoleType("student");
+
+  const isMobile = useIsMobile();
 
   const { data: todayData, isLoading: isLoadingToday } = useTodayAttendanceQuery();
   const checkInMutation = useCheckInMutation();
@@ -55,7 +59,20 @@ export default function StudentAttendancePage() {
           subtitle="Lakukan absensi harian Anda menggunakan fitur Smart Camera. Wajib berkedip untuk verifikasi Liveness." 
         />
 
-        <div className="w-full flex flex-col gap-6">
+        {isMobile === null ? (
+          <div className="flex justify-center p-20"><Loader2 className="animate-spin text-text-muted w-8 h-8" /></div>
+        ) : isMobile === false ? (
+          <div className="flex flex-col items-center justify-center p-12 bg-white rounded-xl border border-border shadow-sm text-center">
+            <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mb-4">
+              <Smartphone size={32} />
+            </div>
+            <h2 className="text-xl font-bold text-navy mb-2">Akses Ditolak (Khusus Mobile)</h2>
+            <p className="text-text-muted max-w-md mx-auto">
+              Demi keamanan dan akurasi presensi, fitur Smart Camera hanya dapat diakses melalui perangkat <strong>Mobile (HP / Tablet)</strong> yang memiliki sensor GPS dan kamera depan aktif.
+            </p>
+          </div>
+        ) : (
+          <div className="w-full flex flex-col gap-6">
           <div className="flex flex-col gap-4">
             <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
               <h2 className="text-lg font-semibold text-navy mb-4">Status Hari Ini</h2>
@@ -155,9 +172,8 @@ export default function StudentAttendancePage() {
               </div>
             )}
           </div>
-
-          
         </div>
+        )}
       </div>
     </PermissionGate>
   );

@@ -7,11 +7,8 @@ import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import { PlusCircle } from "lucide-react";
 import { JournalTableComponent } from "./_components/JournalTableComponent";
-import { JournalDetailModal } from "./_components/JournalDetailModal";
-import { DailyReport } from "@/types";
-import { useModalState } from "@/hooks";
-import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { useRouter } from "next/navigation";
 
 export default function StudentJournalPage() {
   const { hasPermission, hasRoleType } = useAuthStore();
@@ -19,7 +16,6 @@ export default function StudentJournalPage() {
   const canCreate = hasPermission("daily-reports:create") && hasRoleType("student");
 
   const [searchTerm, setSearchTerm] = useState("");
-  const modalState = useModalState<DailyReport>();
   const router = useRouter();
 
   return (
@@ -51,13 +47,7 @@ export default function StudentJournalPage() {
         <JournalTableComponent 
           searchTerm={searchTerm} 
           onEdit={(journal) => router.push(`/dashboard/student/journal/${journal.id}/edit`)}
-          onView={(journal) => modalState.openView(journal)}
-        />
-
-        <JournalDetailModal
-          isOpen={modalState.isOpen && modalState.mode === "view"}
-          onClose={modalState.closeModal}
-          journal={modalState.selectedData}
+          onView={(journal) => router.push(`/dashboard/student/journal/${journal.id}`)}
         />
       </div>
     </PermissionGate>

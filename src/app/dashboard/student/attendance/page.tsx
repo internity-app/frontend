@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import SmartCamera from "@/components/ui/SmartCamera";
+
 
 import { useTodayAttendanceQuery } from "@/hooks/queries/useAttendanceQueries";
 import { useCheckInMutation, useCheckOutMutation } from "@/hooks/mutations/useAttendanceMutations";
@@ -12,15 +12,14 @@ import { Loader2 } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useRouter } from "next/navigation";
-import { Smartphone } from "lucide-react";
-import { useIsMobile } from "@/hooks/useIsMobile";
+
+import Button from "@/components/ui/Button";
 
 export default function StudentAttendancePage() {
   const router = useRouter();
   const { hasPermission, hasRoleType } = useAuthStore();
   const canRead = hasPermission("attendances:read") && hasRoleType("student");
   const canCreate = hasPermission("attendances:create") && hasRoleType("student");
-  const isMobile = useIsMobile();
 
   const { data: todayData, isLoading: isLoadingToday } = useTodayAttendanceQuery();
   const checkInMutation = useCheckInMutation();
@@ -31,33 +30,8 @@ export default function StudentAttendancePage() {
 
   const isCheckedIn = !!todayData?.attendance?.check_in_at;
   const isCheckedOut = !!todayData?.attendance?.check_out_at;
-  const currentLocationType = isCheckedIn ? todayData?.attendance?.attendance_location || locationType : locationType;
 
-    const handleCapture = (file: File, location: { lat: number; lng: number }) => {
-      const formData = new FormData();
-      formData.append("latitude", location.lat.toString());
-      formData.append("longitude", location.lng.toString());
-      formData.append("is_mock_location", "0");
-      formData.append("selfie_image", file);
-      if (notes.trim()) {
-        formData.append("notes", notes);
-      }
-  
-      if (!isCheckedIn) {
-        formData.append("attendance_location", locationType);
-        checkInMutation.mutate(formData, {
-          onSuccess: () => {
-            router.push("/dashboard/student/attendance/history");
-          }
-        });
-      } else if (!isCheckedOut) {
-        checkOutMutation.mutate(formData, {
-          onSuccess: () => {
-            router.push("/dashboard/student/attendance/history");
-          }
-        });
-      }
-    };
+  const currentLocationType = isCheckedIn ? todayData?.attendance?.attendance_location || locationType : locationType;
 
   const isSubmitting = checkInMutation.isPending || checkOutMutation.isPending;
 
@@ -69,7 +43,7 @@ export default function StudentAttendancePage() {
           subtitle="Lakukan absensi harian Anda menggunakan fitur Smart Camera. Wajib berkedip untuk verifikasi Liveness." 
         />
 
-        {isMobile === null ? (
+        {/* {isMobile === null ? (
           <div className="flex justify-center p-20"><Loader2 className="animate-spin text-text-muted w-8 h-8" /></div>
         ) : isMobile === false ? (
           <div className="flex flex-col items-center justify-center p-12 bg-white rounded-xl border border-border shadow-sm text-center">
@@ -81,7 +55,7 @@ export default function StudentAttendancePage() {
               Demi keamanan dan akurasi presensi, fitur Smart Camera hanya dapat diakses melalui perangkat <strong>Mobile (HP / Tablet)</strong> yang memiliki sensor GPS dan kamera depan aktif.
             </p>
           </div>
-        ) : (
+        ) : ( */}
           <div className="w-full flex flex-col gap-6">
           <div className="flex flex-col gap-4">
             <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
@@ -175,13 +149,21 @@ export default function StudentAttendancePage() {
                 </div>
 
                 <PermissionGate canAccess={canCreate}>
-                  <SmartCamera onCapture={handleCapture} isLoading={isSubmitting} buttonText={isCheckedIn ? "Ambil Foto Check-Out" : "Ambil Foto Check-In"} />
+                  <Button 
+                    className="w-full h-12 text-base font-medium"
+                    onClick={() => {
+                      router.push(`/dashboard/student/attendance/camera?location=${currentLocationType}&notes=${encodeURIComponent(notes)}`);
+                    }}
+                    disabled={isSubmitting || isCheckedIn}
+                  >
+                    Absen Sekarang
+                  </Button>
                 </PermissionGate>
               </div>
             )}
           </div>
         </div>
-        )}
+        {/* )} */}
       </div>
     </PermissionGate>
   );

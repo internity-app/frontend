@@ -92,7 +92,8 @@ export const systemService = {
     return await api.delete("/v1/auth/signature");
   },
 
-  getDashboardData: async () => {
-    return await api.get<{ data: DashboardData }>("/v1/dashboard");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  getDashboardData: async (params?: any) => {
+    return await api.get<{ data: DashboardData }>("/v1/dashboard", { params });
   },
 };

@@ -6,16 +6,24 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { ShieldCheck, RefreshCw, Users, FileEdit, TrendingUp, Award, BookOpen, CheckCircle2, UserCheck, CalendarCheck, Clock, Building2, Camera, ClipboardList as IconClipboardList, PenTool } from "lucide-react";
 
 import StatCard from "@/components/ui/StatCard";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 
 import { useDashboardQuery } from "@/hooks/queries/useDashboardQueries";
 import { SchoolDashboardData, CompanyDashboardData, StudentDashboardData } from "@/types/system";
 import { useTodayAttendanceQuery } from "@/hooks/queries/useAttendanceQueries";
 import Badge from "@/components/ui/Badge";
+import { useAcademicPeriodFilter } from "@/hooks/useAcademicPeriodFilter";
+import { Cell, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, LineChart, Line, CartesianGrid } from 'recharts';
 
 export default function DashboardPage() {
   const { user, isLoading: authLoading } = useAuthStore();
-  const { data: dashboardData, isLoading: isDashboardLoading } = useDashboardQuery(!authLoading);
+  const { selectedPeriodId, PeriodSelect, AcademicYearSelect } = useAcademicPeriodFilter();
+
+  const { data: dashboardData, isLoading: isDashboardLoading } = useDashboardQuery(
+    !authLoading,
+    selectedPeriodId || undefined
+  );
+
+  const shouldFilterByPeriod = dashboardData && (dashboardData.role === "school" || dashboardData.role === "admin" || dashboardData.role === "company");
 
   if (authLoading || isDashboardLoading) {
     return (
@@ -51,18 +59,38 @@ export default function DashboardPage() {
         <div className="absolute -right-32 -bottom-32 h-64 w-64 rounded-full bg-primary/20 blur-3xl pointer-events-none"></div>
       </div>
 
+      {shouldFilterByPeriod && (
+        <div className="bg-white p-4 rounded-xl border border-border shadow-sm flex flex-col md:flex-row items-center gap-4">
+          <span className="text-sm font-semibold text-navy flex-shrink-0">Filter Data:</span>
+          <div className="flex flex-col md:flex-row gap-4 w-full md:w-auto">
+            {AcademicYearSelect}
+            {PeriodSelect}
+          </div>
+        </div>
+      )}
+
       {dashboardData && (
         <>
           <SchoolAnalyticsPanel data={dashboardData as SchoolDashboardData} />
-          <CompanyAnalyticsPanel data={dashboardData as CompanyDashboardData} />
+          <CompanyAnalyticsPanel data={dashboardData as CompanyDashboardData} primaryRole={primaryRole} />
           <StudentAnalyticsPanel data={dashboardData as StudentDashboardData} />
         </>
+      )}
+      
+      {!dashboardData && (
+        <div className="p-4 bg-red-100 text-red-700 rounded-md">
+          Dashboard Data is empty or null.
+        </div>
       )}
     </div>
   );
 }
 
-function SchoolAnalyticsPanel({ data }: { data: SchoolDashboardData | null }) {
+
+const COLORS = ['#14b8a6', '#0ea5e9', '#8b5cf6', '#f59e0b', '#ec4899', '#10b981', '#6366f1'];
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function SchoolAnalyticsPanel({ data }: { data: SchoolDashboardData & { attendance_trend?: any[], recent_activities?: any[] } | null }) {
   const placementsByMajor = useMemo(() => data?.placements_by_major || [], [data]);
   const totalPlacementsCount = useMemo(() => 
     placementsByMajor.reduce((acc, m) => acc + (m.placement_count || m.count || 0), 0),
@@ -71,6 +99,8 @@ function SchoolAnalyticsPanel({ data }: { data: SchoolDashboardData | null }) {
   if (!data || (data.role !== "school" && data.role !== "admin" && data.role !== "system")) return null;
 
   const hasSupervision = data.supervision && data.supervision.assigned_placements !== undefined;
+  const trend = data.attendance_trend || [];
+  const activities = data.recent_activities || [];
 
   return (
     <div className="space-y-6">
@@ -103,84 +133,114 @@ function SchoolAnalyticsPanel({ data }: { data: SchoolDashboardData | null }) {
         )}
       </div>
 
-      {placementsByMajor.length > 0 && (
-        <div className="bg-white border border-border rounded-lg p-5 shadow-sm space-y-4">
-          <div className="space-y-1 border-b border-border pb-3">
-            <h3 className="text-xs font-bold text-navy uppercase tracking-[0.03em] flex items-center gap-1.5">
-              <Award size={16} className="text-primary" />
-              Distribusi Penempatan Siswa Magang Per Jurusan
-            </h3>
-            <p className="text-xs text-text-muted">Ringkasan jumlah penempatan aktif per Program Keahlian / Jurusan.</p>
-          </div>
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div className="xl:col-span-2 space-y-6">
+          {placementsByMajor.length > 0 && (
+            <div className="bg-white border border-border rounded-lg p-5 shadow-sm space-y-4">
+              <div className="space-y-1 border-b border-border pb-3">
+                <h3 className="text-xs font-bold text-navy uppercase tracking-[0.03em] flex items-center gap-1.5">
+                  <Award size={16} className="text-primary" />
+                  Distribusi Penempatan Siswa Magang Per Jurusan
+                </h3>
+              </div>
+              <div className="h-72 w-full mt-4">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={placementsByMajor} margin={{ top: 5, right: 5, bottom: 20, left: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+                    <XAxis dataKey="major_name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748B' }} interval={0} angle={-25} textAnchor="end" />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
+                    <Tooltip cursor={{ fill: '#F1F5F9' }} contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
+                    <Bar dataKey="placement_count" name="Siswa" radius={[4, 4, 0, 0]}>
+                      {placementsByMajor.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          )}
 
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-12 text-center">No</TableHead>
-                  <TableHead>Program Keahlian (Jurusan)</TableHead>
-                  <TableHead className="text-center">Jumlah Siswa Penempatan</TableHead>
-                  <TableHead className="w-48 text-center">Proporsi Penempatan</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {placementsByMajor.map((m, idx) => {
-                  const count = m.placement_count || m.count || 0;
-                  const percentage = totalPlacementsCount > 0 ? Math.round((count / totalPlacementsCount) * 100) : 0;
-
-                  return (
-                    <TableRow key={m.major_id || idx}>
-                      <TableCell className="text-center font-mono text-text-muted font-medium">{idx + 1}</TableCell>
-                      <TableCell className="font-bold text-navy">{m.major_name || `Jurusan #${m.major_id || idx}`}</TableCell>
-                      <TableCell className="text-center font-mono font-bold text-navy">{count} Siswa</TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                          <div className="w-full bg-bg rounded-full h-2 overflow-hidden shadow-inner">
-                            <div className="bg-primary h-2 rounded-full transition-all duration-300" style={{ width: `${percentage}%` }}></div>
-                          </div>
-                          <span className="text-xs font-mono font-bold text-text-muted w-10 text-right">{percentage}%</span>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
+          {trend.length > 0 && (
+            <div className="bg-white border border-border rounded-lg p-5 shadow-sm space-y-4">
+              <div className="space-y-1 border-b border-border pb-3">
+                <h3 className="text-xs font-bold text-navy uppercase tracking-[0.03em] flex items-center gap-1.5">
+                  <TrendingUp size={16} className="text-primary" />
+                  Tren Kehadiran (7 Hari Terakhir)
+                </h3>
+              </div>
+              <div className="h-64 w-full mt-4">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={trend} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+                    <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
+                    <Tooltip 
+                      contentStyle={{ borderRadius: '8px', border: '1px solid #E2E8F0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} 
+                      formatter={(value: number) => [`${value}%`, undefined]}
+                    />
+                    <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
+                    <Line type="monotone" name="Hadir" dataKey="present" stroke="#10B981" strokeWidth={3} dot={{ r: 4 }} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          )}
         </div>
-      )}
+        
+        {activities.length > 0 && (
+          <div className="xl:col-span-1 bg-white border border-border rounded-lg p-5 shadow-sm space-y-4 flex flex-col">
+            <div className="space-y-1 border-b border-border pb-3">
+              <h3 className="text-xs font-bold text-navy uppercase tracking-[0.03em] flex items-center gap-1.5">
+                <Clock size={16} className="text-primary" />
+                Aktivitas Terbaru
+              </h3>
+            </div>
+            <div className="flex-1 overflow-x-auto">
+              <table className="w-full text-left border-collapse min-w-[250px]">
+                <thead>
+                  <tr className="border-b border-border bg-bg/50">
+                    <th className="py-2 px-3 text-xs font-semibold text-text-muted">Nama Siswa</th>
+                    <th className="py-2 px-3 text-xs font-semibold text-text-muted">Aktivitas</th>
+                    <th className="py-2 px-3 text-xs font-semibold text-text-muted">Waktu</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {activities.map((act, i) => (
+                    <tr key={i} className="hover:bg-bg/50 transition-colors">
+                      <td className="py-2.5 px-3 text-sm font-semibold text-navy whitespace-nowrap">{act.user}</td>
+                      <td className="py-2.5 px-3 text-sm text-text whitespace-nowrap">{act.action}</td>
+                      <td className="py-2.5 px-3 text-xs text-text-muted whitespace-nowrap">{act.time}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+      </div>
     </div>
   );
 }
-
-function CompanyAnalyticsPanel({ data }: { data: CompanyDashboardData | null }) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function CompanyAnalyticsPanel({ data, primaryRole }: { data: CompanyDashboardData & { attendance_trend?: any[], recent_activities?: any[] } | null, primaryRole?: string }) {
   if (!data || data.role !== "company") return null;
 
   const pendingVerification = data.pending_verification || { journals: 0, attendances: 0, leaves: 0 };
+  const trend = data.attendance_trend || [];
+  const activeStudentsTitle = primaryRole === "Admin Perusahaan" 
+    ? "Total Siswa PKL di Perusahaan" 
+    : "Total Siswa Bimbingan";
 
   return (
     <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Link href="/dashboard/student/attendance" className="bg-primary hover:bg-primary-hover text-white rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm">
-            <Camera size={24} />
-            <span className="font-semibold text-sm">Absen Hari Ini</span>
-          </Link>
-          <Link href="/dashboard/student/attendance/history" className="bg-white border border-border hover:bg-bg rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm text-navy">
-            <IconClipboardList size={24} className="text-primary" />
-            <span className="font-semibold text-sm">Riwayat Absen</span>
-          </Link>
-          <Link href="/dashboard/student/journal/create" className="bg-white border border-border hover:bg-bg rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm text-navy">
-            <PenTool size={24} className="text-primary" />
-            <span className="font-semibold text-sm">Tulis Jurnal Sekarang</span>
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard 
-          title="Siswa PKL Aktif" 
+          title={activeStudentsTitle} 
           value={`${data.active_students_count || 0} Siswa`} 
           icon={Users} 
-          scopeNote="Total Siswa Bimbingan"
+          scopeNote="Aktif saat ini"
         />
         <StatCard 
           title="Jurnal Menunggu Validasi" 
@@ -200,6 +260,67 @@ function CompanyAnalyticsPanel({ data }: { data: CompanyDashboardData | null }) 
           icon={TrendingUp} 
           scopeNote="Verifikasi Cuti Pending"
         />
+      </div>
+      
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        {trend.length > 0 && (
+          <div className="xl:col-span-2 bg-white border border-border rounded-lg p-5 shadow-sm space-y-4">
+            <div className="space-y-1 border-b border-border pb-3">
+              <h3 className="text-sm font-bold text-navy flex items-center gap-1.5">
+                <TrendingUp size={18} className="text-primary" />
+                Tren Absensi Siswa (7 Hari Terakhir)
+              </h3>
+            </div>
+            <div className="h-72 w-full mt-4">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={trend} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+                  <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
+                  <Tooltip 
+                    contentStyle={{ borderRadius: '8px', border: '1px solid #E2E8F0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                    formatter={(value: number) => [`${value}%`, undefined]}
+                  />
+                  <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
+                  <Line type="monotone" name="Hadir" dataKey="present" stroke="#10B981" strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 6 }} />
+                  <Line type="monotone" name="Terlambat" dataKey="late" stroke="#F59E0B" strokeWidth={3} dot={{ r: 4 }} />
+                  <Line type="monotone" name="Absen/Alfa" dataKey="absent" stroke="#EF4444" strokeWidth={3} dot={{ r: 4 }} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        )}
+
+        {data.recent_activities && data.recent_activities.length > 0 && (
+          <div className="xl:col-span-1 bg-white border border-border rounded-lg p-5 shadow-sm space-y-4 flex flex-col">
+            <div className="space-y-1 border-b border-border pb-3">
+              <h3 className="text-sm font-bold text-navy flex items-center gap-1.5">
+                <Clock size={18} className="text-primary" />
+                Menunggu Validasi
+              </h3>
+            </div>
+            <div className="flex-1 overflow-x-auto">
+              <table className="w-full text-left border-collapse min-w-[250px]">
+                <thead>
+                  <tr className="border-b border-border bg-bg/50">
+                    <th className="py-2 px-3 text-xs font-semibold text-text-muted">Nama Siswa</th>
+                    <th className="py-2 px-3 text-xs font-semibold text-text-muted">Status</th>
+                    <th className="py-2 px-3 text-xs font-semibold text-text-muted">Waktu</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {data.recent_activities.map((act, i) => (
+                    <tr key={i} className="hover:bg-bg/50 transition-colors">
+                      <td className="py-2.5 px-3 text-sm font-semibold text-navy whitespace-nowrap">{act.user}</td>
+                      <td className="py-2.5 px-3 text-sm text-text whitespace-nowrap">{act.action}</td>
+                      <td className="py-2.5 px-3 text-xs text-text-muted whitespace-nowrap">{act.time}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

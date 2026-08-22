@@ -39,6 +39,8 @@ export interface CompanyDashboardData {
     attendances: number;
     leaves: number;
   };
+  attendance_trend?: { day: string; present: number; late: number; absent: number }[];
+  recent_activities?: { id: number; user: string; action: string; time: string }[];
 }
 
 export interface SchoolDashboardData {
@@ -46,6 +48,8 @@ export interface SchoolDashboardData {
   placements_by_major: { major_id?: number; major_name: string; placement_count: number; count?: number }[];
   overall_attendance_rate: number;
   supervision: { assigned_placements: number } | null;
+  attendance_trend?: { day: string; present: number; late: number; absent: number }[];
+  recent_activities?: { id: number; user: string; action: string; time: string }[];
 }
 
 export interface StudentDashboardData {

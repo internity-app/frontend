@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell, TablePagination } from "@/components/ui/Table";
+import { TablePagination } from "@/components/ui/Table";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
-import { Edit2, Eye, Trash2 } from "lucide-react";
+import { Edit2, Eye, Trash2, Clock, Calendar } from "lucide-react";
 import { useDailyReportsQuery } from "@/hooks/queries/useJournalQueries";
 import { useDeleteDailyReportMutation } from "@/hooks/mutations/useJournalMutations";
 import { usePagination, useDebounce, useAlertModal } from "@/hooks";
@@ -47,94 +47,93 @@ export function JournalTableComponent({ onEdit, onView, searchTerm = "" }: Journ
   const reports = response?.data || [];
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="rounded-xl border border-border bg-white shadow-sm overflow-hidden">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-16 text-center">No</TableHead>
-              <TableHead>Tanggal</TableHead>
-              <TableHead>Waktu</TableHead>
-              <TableHead>Kegiatan</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Aksi</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableRow>
-                <TableCell colSpan={6} className="text-center py-8 text-text-muted">
-                  <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-teal border-t-transparent mb-2"></div>
-                  <p className="text-xs font-semibold">Memuat jurnal harian...</p>
-                </TableCell>
-              </TableRow>
-            ) : reports.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={6} className="text-center py-8 text-text-muted italic text-xs">
-                  Belum ada jurnal harian.
-                </TableCell>
-              </TableRow>
-            ) : (
-              reports.map((report, index) => (
-                <TableRow key={report.id}>
-                  <TableCell className="text-center font-mono text-text-muted">
-                    {(currentPage - 1) * perPage + index + 1}
-                  </TableCell>
-                  <TableCell className="font-mono">{report.report_date}</TableCell>
-                  <TableCell className="font-mono">
-                    {report.start_time} - {report.end_time}
-                  </TableCell>
-                  <TableCell className="max-w-75 truncate">
-                    {report.work_description}
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={
-                        report.report_status === "Approved" ? "success" :
-                        report.report_status === "Rejected" ? "danger" :
-                        report.report_status === "Pending" ? "warning" : "neutral"
-                      }
-                    >
-                      {report.report_status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex justify-end gap-2">
-                      {onView && (<Button variant="ghost" size="icon-sm" onClick={() => onView(report)}>
-                        <Eye size={14} className="text-blue" />
-                      </Button>)}                      {onEdit && report.report_status !== "Approved" && (
-                        <>
-                          <Button 
-                            variant="outline" 
-                            size="icon-sm" 
-                            onClick={() => onEdit(report)}
-                          >
-                            <Edit2 size={13} className="text-amber" />
-                          </Button>
-                          <Button 
-                            variant="danger" 
-                            size="icon-sm" 
-                            onClick={() => showAlert({
-                              title: "Hapus Jurnal Harian",
-                              message: "Apakah Anda yakin ingin menghapus jurnal harian ini? Data yang dihapus tidak dapat dikembalikan.",
-                              variant: "danger",
-                              showCancel: true,
-                              confirmText: "Ya, Hapus",
-                              onConfirm: () => handleDelete(report.id)
-                            })}
-                          >
-                            <Trash2 size={13} />
-                          </Button>
-                        </>
-                      )}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
+    <div className="flex flex-col gap-6">
+      {isLoading ? (
+        <div className="flex justify-center items-center py-20 bg-white rounded-xl border border-border shadow-sm">
+          <div className="flex flex-col items-center">
+             <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent mb-3"></div>
+             <p className="text-sm font-semibold text-text-muted">Memuat jurnal harian...</p>
+          </div>
+        </div>
+      ) : reports.length === 0 ? (
+        <div className="flex justify-center items-center py-20 bg-white rounded-xl border border-border shadow-sm">
+          <p className="text-sm text-text-muted italic">Belum ada jurnal harian.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          {reports.map((report) => (
+            <div key={report.id} className="group relative flex flex-col bg-white rounded-2xl border border-border overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+              {/* Status Badge overlay */}
+              <div className="absolute top-3 right-3 z-10">
+                <Badge
+                    variant={
+                      report.report_status === "Approved" ? "success" :
+                      report.report_status === "Rejected" ? "danger" :
+                      report.report_status === "Pending" ? "warning" : "neutral"
+                    }
+                    className="shadow-sm border-white"
+                >
+                  {report.report_status}
+                </Badge>
+              </div>
+              
+              {/* Content */}
+              <div className="flex flex-col flex-1 p-5 gap-3 pt-12">
+                <div className="flex justify-between items-start text-xs text-text-muted font-medium font-mono gap-2 mb-1">
+                  <div className="flex items-center gap-1.5 bg-slate-100 px-2 py-1 rounded-md">
+                    <Calendar size={13} /> {report.report_date}
+                  </div>
+                  <div className="flex items-center gap-1.5 bg-slate-100 px-2 py-1 rounded-md">
+                    <Clock size={13} /> {report.start_time?.substring(0,5)} - {report.end_time?.substring(0,5)}
+                  </div>
+                </div>
+                
+                <h3 className="text-sm font-semibold text-navy line-clamp-3 leading-relaxed flex-1 whitespace-pre-wrap">
+                  {report.work_description}
+                </h3>
+                
+                {/* Actions */}
+                <div className="flex justify-end gap-2 pt-3 mt-auto border-t border-border">
+                  {onView && (
+                    <Button variant="ghost" size="sm" onClick={() => onView(report)} className="text-blue hover:text-blue hover:bg-blue-50/50">
+                      <Eye size={16} className="mr-1.5" /> Lihat
+                    </Button>
+                  )}
+                  {onEdit && report.report_status !== "Approved" && (
+                    <>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={() => onEdit(report)}
+                        className="text-amber border-amber-200 hover:bg-amber-50"
+                      >
+                        <Edit2 size={16} />
+                      </Button>
+                      <Button 
+                        variant="danger" 
+                        size="sm" 
+                        onClick={() => showAlert({
+                          title: "Hapus Jurnal Harian",
+                          message: "Apakah Anda yakin ingin menghapus jurnal harian ini? Data yang dihapus tidak dapat dikembalikan.",
+                          variant: "danger",
+                          showCancel: true,
+                          confirmText: "Ya, Hapus",
+                          onConfirm: () => handleDelete(report.id)
+                        })}
+                      >
+                        <Trash2 size={16} />
+                      </Button>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
+      {/* Pagination wrapper */}
+      <div className="bg-white px-5 py-4 rounded-xl border border-border shadow-sm">
         <TablePagination
           current_page={currentPage}
           last_page={response?.meta?.last_page || 1}
@@ -162,6 +161,3 @@ export function JournalTableComponent({ onEdit, onView, searchTerm = "" }: Journ
     </div>
   );
 }
-
-
-

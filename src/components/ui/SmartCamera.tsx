@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import { FaceLandmarker, FilesetResolver } from "@mediapipe/tasks-vision";
 import { Loader2, Camera, CheckCircle2, AlertCircle } from "lucide-react";
 import Button from "@/components/ui/Button";
@@ -10,9 +10,10 @@ interface SmartCameraProps {
   onCapture: (file: File, location: { lat: number; lng: number }) => void;
   isLoading?: boolean;
   buttonText?: string;
+  autoCapture?: boolean;
 }
 
-export default function SmartCamera({ onCapture, isLoading = false, buttonText = "Ambil Foto & Absen" }: SmartCameraProps) {
+export default function SmartCamera({ onCapture, isLoading = false, buttonText = "Ambil Foto & Absen", autoCapture = false }: SmartCameraProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   
@@ -139,9 +140,11 @@ export default function SmartCamera({ onCapture, isLoading = false, buttonText =
     };
   }, [faceLandmarker, isModelLoaded]);
 
-  const handleCapture = () => {
+  const handleCapture = useCallback(() => {
     if (!videoRef.current || !canvasRef.current || !location) return;
     
+    const isReadyToCapture = isModelLoaded && !isNoFace && !isTooManyFaces && hasBlinked && location && !isLoading;
+
     if (!isReadyToCapture) {
       if (isNoFace) {
         toast.warning("Wajah tidak terdeteksi di kamera", "Peringatan");
@@ -174,9 +177,18 @@ export default function SmartCamera({ onCapture, isLoading = false, buttonText =
         onCapture(file, location);
       }
     }, "image/jpeg", 0.8);
-  };
+  }, [isModelLoaded, isNoFace, isTooManyFaces, hasBlinked, location, isLoading, onCapture]);
 
   const isReadyToCapture = isModelLoaded && !isNoFace && !isTooManyFaces && hasBlinked && location && !isLoading;
+
+  const hasAutoCaptured = useRef(false);
+
+  useEffect(() => {
+    if (autoCapture && isReadyToCapture && !hasAutoCaptured.current) {
+      hasAutoCaptured.current = true;
+      handleCapture();
+    }
+  }, [autoCapture, isReadyToCapture, handleCapture]);
 
   return (
     <div className="flex flex-col items-center gap-4 w-full max-w-md mx-auto">
@@ -237,18 +249,20 @@ export default function SmartCamera({ onCapture, isLoading = false, buttonText =
         </div>
       </div>
       
-      <Button 
-        onClick={handleCapture} 
-        disabled={isLoading}
-        className="w-full h-14 text-base rounded-xl transition-all duration-300 flex items-center justify-center gap-2 bg-navy hover:bg-navy/90 text-white shadow-md hover:shadow-lg"
-      >
-        {isLoading ? (
-          <Loader2 className="animate-spin" size={20} />
-        ) : (
-          <Camera size={20} />
-        )}
-        {isLoading ? "Memproses..." : buttonText}
-      </Button>
+      {!autoCapture && (
+        <Button 
+          onClick={handleCapture} 
+          disabled={isLoading}
+          className="w-full h-14 text-base rounded-xl transition-all duration-300 flex items-center justify-center gap-2 bg-navy hover:bg-navy/90 text-white shadow-md hover:shadow-lg"
+        >
+          {isLoading ? (
+            <Loader2 className="animate-spin" size={20} />
+          ) : (
+            <Camera size={20} />
+          )}
+          {isLoading ? "Memproses..." : buttonText}
+        </Button>
+      )}
       
       <style dangerouslySetInnerHTML={{__html: `
         .mirror-x { transform: scaleX(-1); }

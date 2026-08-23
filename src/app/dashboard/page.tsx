@@ -61,7 +61,7 @@ export default function DashboardPage() {
 
       {shouldFilterByPeriod && (
         <div className="bg-white p-4 rounded-xl border border-border shadow-sm flex flex-col md:flex-row items-center gap-4">
-          <span className="text-sm font-semibold text-navy flex-shrink-0">Filter Data:</span>
+          <span className="text-sm font-semibold text-navy shrink-0">Filter Data:</span>
           <div className="flex flex-col md:flex-row gap-4 w-full md:w-auto">
             {AcademicYearSelect}
             {PeriodSelect}
@@ -89,8 +89,7 @@ export default function DashboardPage() {
 
 const COLORS = ['#14b8a6', '#0ea5e9', '#8b5cf6', '#f59e0b', '#ec4899', '#10b981', '#6366f1'];
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function SchoolAnalyticsPanel({ data }: { data: SchoolDashboardData & { attendance_trend?: any[], recent_activities?: any[] } | null }) {
+function SchoolAnalyticsPanel({ data }: { data: SchoolDashboardData | null }) {
   const placementsByMajor = useMemo(() => data?.placements_by_major || [], [data]);
   const totalPlacementsCount = useMemo(() => 
     placementsByMajor.reduce((acc, m) => acc + (m.placement_count || m.count || 0), 0),
@@ -177,7 +176,7 @@ function SchoolAnalyticsPanel({ data }: { data: SchoolDashboardData & { attendan
                     <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
                     <Tooltip 
                       contentStyle={{ borderRadius: '8px', border: '1px solid #E2E8F0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} 
-                      formatter={(value: number) => [`${value}%`, undefined]}
+                      formatter={(value: unknown) => `${(value as number) || 0}%`}
                     />
                     <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
                     <Line type="monotone" name="Hadir" dataKey="present" stroke="#10B981" strokeWidth={3} dot={{ r: 4 }} />
@@ -197,7 +196,7 @@ function SchoolAnalyticsPanel({ data }: { data: SchoolDashboardData & { attendan
               </h3>
             </div>
             <div className="flex-1 overflow-x-auto">
-              <table className="w-full text-left border-collapse min-w-[250px]">
+              <table className="w-full text-left border-collapse min-w-62.5">
                 <thead>
                   <tr className="border-b border-border bg-bg/50">
                     <th className="py-2 px-3 text-xs font-semibold text-text-muted">Nama Siswa</th>
@@ -223,8 +222,7 @@ function SchoolAnalyticsPanel({ data }: { data: SchoolDashboardData & { attendan
     </div>
   );
 }
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function CompanyAnalyticsPanel({ data, primaryRole }: { data: CompanyDashboardData & { attendance_trend?: any[], recent_activities?: any[] } | null, primaryRole?: string }) {
+function CompanyAnalyticsPanel({ data, primaryRole }: { data: CompanyDashboardData | null, primaryRole?: string }) {
   if (!data || data.role !== "company") return null;
 
   const pendingVerification = data.pending_verification || { journals: 0, attendances: 0, leaves: 0 };
@@ -279,7 +277,7 @@ function CompanyAnalyticsPanel({ data, primaryRole }: { data: CompanyDashboardDa
                   <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
                   <Tooltip 
                     contentStyle={{ borderRadius: '8px', border: '1px solid #E2E8F0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                    formatter={(value: number) => [`${value}%`, undefined]}
+                    formatter={(value: unknown) => `${(value as number) || 0}%`}
                   />
                   <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
                   <Line type="monotone" name="Hadir" dataKey="present" stroke="#10B981" strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 6 }} />
@@ -300,7 +298,7 @@ function CompanyAnalyticsPanel({ data, primaryRole }: { data: CompanyDashboardDa
               </h3>
             </div>
             <div className="flex-1 overflow-x-auto">
-              <table className="w-full text-left border-collapse min-w-[250px]">
+              <table className="w-full text-left border-collapse min-w-62.5">
                 <thead>
                   <tr className="border-b border-border bg-bg/50">
                     <th className="py-2 px-3 text-xs font-semibold text-text-muted">Nama Siswa</th>

@@ -176,7 +176,7 @@ function SchoolAnalyticsPanel({ data }: { data: SchoolDashboardData | null }) {
                     <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
                     <Tooltip 
                       contentStyle={{ borderRadius: '8px', border: '1px solid #E2E8F0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} 
-                      formatter={(value: unknown) => `${(value as number) || 0}%`}
+                      formatter={(value: unknown) => `${(value as number) || 0} Siswa`}
                     />
                     <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
                     <Line type="monotone" name="Hadir" dataKey="present" stroke="#10B981" strokeWidth={3} dot={{ r: 4 }} />
@@ -187,36 +187,40 @@ function SchoolAnalyticsPanel({ data }: { data: SchoolDashboardData | null }) {
           )}
         </div>
         
-        {activities.length > 0 && (
-          <div className="xl:col-span-1 bg-white border border-border rounded-lg p-5 shadow-sm space-y-4 flex flex-col">
-            <div className="space-y-1 border-b border-border pb-3">
-              <h3 className="text-xs font-bold text-navy uppercase tracking-[0.03em] flex items-center gap-1.5">
-                <Clock size={16} className="text-primary" />
-                Aktivitas Terbaru
-              </h3>
-            </div>
-            <div className="flex-1 overflow-x-auto">
-              <table className="w-full text-left border-collapse min-w-62.5">
-                <thead>
-                  <tr className="border-b border-border bg-bg/50">
-                    <th className="py-2 px-3 text-xs font-semibold text-text-muted">Nama Siswa</th>
-                    <th className="py-2 px-3 text-xs font-semibold text-text-muted">Aktivitas</th>
-                    <th className="py-2 px-3 text-xs font-semibold text-text-muted">Waktu</th>
+        <div className="xl:col-span-1 bg-white border border-border rounded-lg p-5 shadow-sm space-y-4 flex flex-col">
+          <div className="space-y-1 border-b border-border pb-3">
+            <h3 className="text-xs font-bold text-navy uppercase tracking-[0.03em] flex items-center gap-1.5">
+              <Clock size={16} className="text-primary" />
+              Aktivitas Terbaru
+            </h3>
+          </div>
+          <div className="flex-1 overflow-x-auto">
+            <table className="w-full text-left border-collapse min-w-62.5">
+              <thead>
+                <tr className="border-b border-border bg-bg/50">
+                  <th className="py-2 px-3 text-xs font-semibold text-text-muted">Nama Siswa</th>
+                  <th className="py-2 px-3 text-xs font-semibold text-text-muted">Aktivitas</th>
+                  <th className="py-2 px-3 text-xs font-semibold text-text-muted">Waktu</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {activities.length === 0 ? (
+                  <tr>
+                    <td colSpan={3} className="py-4 text-center text-sm text-text-muted">Belum ada aktivitas terbaru</td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {activities.map((act, i) => (
+                ) : (
+                  activities.map((act, i) => (
                     <tr key={i} className="hover:bg-bg/50 transition-colors">
                       <td className="py-2.5 px-3 text-sm font-semibold text-navy whitespace-nowrap">{act.user}</td>
                       <td className="py-2.5 px-3 text-sm text-text whitespace-nowrap">{act.action}</td>
                       <td className="py-2.5 px-3 text-xs text-text-muted whitespace-nowrap">{act.time}</td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  ))
+                )}
+              </tbody>
+            </table>
           </div>
-        )}
+        </div>
 
       </div>
     </div>
@@ -277,7 +281,7 @@ function CompanyAnalyticsPanel({ data, primaryRole }: { data: CompanyDashboardDa
                   <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
                   <Tooltip 
                     contentStyle={{ borderRadius: '8px', border: '1px solid #E2E8F0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                    formatter={(value: unknown) => `${(value as number) || 0}%`}
+                    formatter={(value: unknown) => `${(value as number) || 0} Siswa`}
                   />
                   <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
                   <Line type="monotone" name="Hadir" dataKey="present" stroke="#10B981" strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 6 }} />
@@ -289,36 +293,40 @@ function CompanyAnalyticsPanel({ data, primaryRole }: { data: CompanyDashboardDa
           </div>
         )}
 
-        {data.recent_activities && data.recent_activities.length > 0 && (
-          <div className="xl:col-span-1 bg-white border border-border rounded-lg p-5 shadow-sm space-y-4 flex flex-col">
-            <div className="space-y-1 border-b border-border pb-3">
-              <h3 className="text-sm font-bold text-navy flex items-center gap-1.5">
-                <Clock size={18} className="text-primary" />
-                Menunggu Validasi
-              </h3>
-            </div>
-            <div className="flex-1 overflow-x-auto">
-              <table className="w-full text-left border-collapse min-w-62.5">
-                <thead>
-                  <tr className="border-b border-border bg-bg/50">
-                    <th className="py-2 px-3 text-xs font-semibold text-text-muted">Nama Siswa</th>
-                    <th className="py-2 px-3 text-xs font-semibold text-text-muted">Status</th>
-                    <th className="py-2 px-3 text-xs font-semibold text-text-muted">Waktu</th>
+        <div className="xl:col-span-1 bg-white border border-border rounded-lg p-5 shadow-sm space-y-4 flex flex-col">
+          <div className="space-y-1 border-b border-border pb-3">
+            <h3 className="text-sm font-bold text-navy flex items-center gap-1.5">
+              <Clock size={18} className="text-primary" />
+              Menunggu Validasi
+            </h3>
+          </div>
+          <div className="flex-1 overflow-x-auto">
+            <table className="w-full text-left border-collapse min-w-62.5">
+              <thead>
+                <tr className="border-b border-border bg-bg/50">
+                  <th className="py-2 px-3 text-xs font-semibold text-text-muted">Nama Siswa</th>
+                  <th className="py-2 px-3 text-xs font-semibold text-text-muted">Status</th>
+                  <th className="py-2 px-3 text-xs font-semibold text-text-muted">Waktu</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {(!data.recent_activities || data.recent_activities.length === 0) ? (
+                  <tr>
+                    <td colSpan={3} className="py-4 text-center text-sm text-text-muted">Tidak ada aktivitas menunggu validasi</td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {data.recent_activities.map((act, i) => (
+                ) : (
+                  data.recent_activities.map((act, i) => (
                     <tr key={i} className="hover:bg-bg/50 transition-colors">
                       <td className="py-2.5 px-3 text-sm font-semibold text-navy whitespace-nowrap">{act.user}</td>
                       <td className="py-2.5 px-3 text-sm text-text whitespace-nowrap">{act.action}</td>
                       <td className="py-2.5 px-3 text-xs text-text-muted whitespace-nowrap">{act.time}</td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  ))
+                )}
+              </tbody>
+            </table>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

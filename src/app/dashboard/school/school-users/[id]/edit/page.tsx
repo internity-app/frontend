@@ -91,11 +91,13 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
   useEffect(() => {
     if (userData && schoolRoles.length > 0) {
       const userRolesRaw = userData.roles || [];
-      const matchedRoleIds = userRolesRaw
-        .map((roleName: string) => {
-          const found = schoolRoles.find((r) => r.name.toLowerCase() === roleName.toLowerCase());
-          return found ? found.id : 0;
-        })
+        const matchedRoleIds = userRolesRaw
+          .map((r) => {
+            const roleName = typeof r === "string" ? r : r.name;
+            if (!roleName) return 0;
+            const found = schoolRoles.find((role) => role.name.toLowerCase() === roleName.toLowerCase());
+            return found ? found.id : 0;
+          })
         .filter((id: number) => id > 0);
 
       const classId = userData.profile?.class_id || "";

@@ -48,15 +48,20 @@ export function useChatWebSocket(rooms: ChatRoom[]) {
       const channel = echo.private(channelName);
       
       channel.listen(".App.Events.MessageSent", (e: { message?: ChatMessage } | ChatMessage) => {
-        let newMsg: ChatMessage | null = null; if ("id" in e && typeof e.id === "number") { newMsg = e as ChatMessage; } else if ("message" in e && typeof e.message === "object" && e.message !== null) { newMsg = e.message as unknown as ChatMessage; }
+        let newMsg: ChatMessage | null = null;
+        if ("id" in e && typeof e.id === "number") {
+          newMsg = e as ChatMessage;
+        } else if ("message" in e && typeof e.message === "object" && e.message !== null) {
+          newMsg = e.message as ChatMessage;
+        }
         if (!newMsg || !newMsg.id) return;
         
         queryClient.setQueryData<ChatMessage[]>(
           queryKeys.chatMessages(room.id, { per_page: 100 }), 
           (oldData) => {
-            if (!oldData) return [newMsg];
-            if (oldData.some(m => m.id === newMsg.id)) return oldData;
-            return [newMsg, ...oldData];
+            if (!oldData) return [newMsg!];
+            if (oldData.some(m => m.id === newMsg!.id)) return oldData;
+            return [newMsg!, ...oldData];
           }
         );
         

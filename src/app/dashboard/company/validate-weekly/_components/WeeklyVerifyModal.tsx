@@ -133,7 +133,7 @@ export function WeeklyVerifyModal({
             <div className="space-y-3 pt-1">
               <label className="block text-sm font-semibold text-navy">Metode Tanda Tangan</label>
               <div className="flex gap-2">
-                <button
+                <Button
                   type="button"
                   onClick={() => setUseMasterSignature(true)}
                   className={`flex-1 py-2 px-3 border text-xs font-bold rounded-md transition ${
@@ -143,8 +143,8 @@ export function WeeklyVerifyModal({
                   }`}
                 >
                   Gunakan Master Signature
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
                   onClick={() => setUseMasterSignature(false)}
                   className={`flex-1 py-2 px-3 border text-xs font-bold rounded-md transition ${
@@ -154,7 +154,7 @@ export function WeeklyVerifyModal({
                   }`}
                 >
                   Tulis Tangan Baru
-                </button>
+                </Button>
               </div>
             </div>
 

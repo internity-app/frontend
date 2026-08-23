@@ -12,6 +12,7 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import AsyncSelect from "@/components/ui/AsyncSelect";
+import Checkbox from "@/components/ui/Checkbox";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { toast } from "@/lib/toast";
 import { Company, CompanyQuestionnaire } from "@/types";
@@ -220,10 +221,8 @@ export default function EditCompanyQuestionnairePage() {
             </div>
 
             <div className="flex items-center gap-2 pt-2">
-              <input
-                type="checkbox"
+              <Checkbox
                 id="is_active"
-                className="w-4 h-4 rounded border-border text-navy focus:ring-navy cursor-pointer"
                 {...register("is_active")}
               />
               <label htmlFor="is_active" className="text-sm font-semibold text-navy cursor-pointer select-none">
@@ -349,10 +348,8 @@ export default function EditCompanyQuestionnairePage() {
                     )}
 
                     <div className="flex items-center gap-2 pt-1">
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         id={`required_${qIndex}`}
-                        className="w-4 h-4 rounded border-border text-navy focus:ring-navy cursor-pointer"
                         {...register(`questions.${qIndex}.is_required`)}
                       />
                       <label htmlFor={`required_${qIndex}`} className="text-xs font-semibold text-text-muted cursor-pointer select-none">

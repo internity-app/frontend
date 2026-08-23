@@ -69,7 +69,7 @@ export default function CreateMajorPage() {
       const usersData = (usersRes.data?.data || []) as User[];
       const mapped: SchoolSupervisor[] = (supervisorsRes.data?.data || []).map((s: SchoolSupervisor) => {
         const u = usersData.find((user) => user.id === s.user_id);
-        const rolesListMapped = (u?.roles || []).map((r: string | Role) => (typeof r === "string" ? r : r.name));
+        const rolesListMapped = (u?.roles || []).map((r) => (typeof r === "string" ? r : r.name));
         return { ...s, roles: rolesListMapped };
       });
       setSupervisors(mapped);
@@ -161,7 +161,7 @@ export default function CreateMajorPage() {
       const userData = userRes.data.data;
 
       const currentRoleNames: string[] = (userData.roles || [])
-        .map((r: string | Role) => {
+        .map((r) => {
           if (typeof r === "string") return r;
           if (r && typeof r === "object" && "name" in r) return r.name;
           return "";
@@ -234,14 +234,15 @@ export default function CreateMajorPage() {
                   <label className="block text-xs font-bold uppercase tracking-wider text-navy">
                     Ketua Program Keahlian (Kaprog)
                   </label>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
                     onClick={() => setIsAssignRoleModalOpen(true)}
-                    className="text-xs text-blue font-semibold flex items-center gap-1 hover:underline cursor-pointer"
+                    className="text-xs text-blue font-semibold flex items-center gap-1 hover:underline cursor-pointer p-0 h-auto"
                   >
                     <PlusCircle size={12} />
                     Tugaskan Role
-                  </button>
+                  </Button>
                 </div>
 
                 <AsyncSelect

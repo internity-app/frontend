@@ -100,7 +100,8 @@ export default function UserDetailModal({ userId, onClose }: UserDetailModalProp
           <div className="col-span-2">
             <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Daftar Peran (Roles)</span>
             <div className="flex flex-wrap gap-1 mt-1">
-              {user.roles?.map((rName: string) => {
+              {user.roles?.map((rObj) => {
+                const rName = typeof rObj === "string" ? rObj : rObj.name;
                 return (
                   <Badge key={rName} variant={getRoleBadgeVariant(rName)}>
                     {rName}

@@ -14,7 +14,7 @@ export const userService = {
     return await api.post<{ data: User }>("/v1/system/users", data);
   },
 
-  updateUser: async (id: number | string, data: UserPayload) => {
+  updateUser: async (id: number | string, data: Partial<UserPayload>) => {
     return await api.put<{ data: User }>(`/v1/system/users/${id}`, data);
   },
 

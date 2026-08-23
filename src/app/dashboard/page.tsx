@@ -6,6 +6,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { ShieldCheck, RefreshCw, Users, FileEdit, TrendingUp, Award, BookOpen, CheckCircle2, UserCheck, CalendarCheck, Clock, Building2, Camera, ClipboardList as IconClipboardList, PenTool } from "lucide-react";
 
 import StatCard from "@/components/ui/StatCard";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table";
 
 import { useDashboardQuery } from "@/hooks/queries/useDashboardQueries";
 import { SchoolDashboardData, CompanyDashboardData, StudentDashboardData } from "@/types/system";
@@ -34,9 +35,10 @@ export default function DashboardPage() {
     );
   }
 
-  const primaryRole = user?.roles && user.roles.length > 0
-    ? user.roles[0]
-    : "Pengguna Dashboard";
+  const primaryRoleRaw = user?.roles?.[0];
+  const primaryRole = typeof primaryRoleRaw === "string" 
+    ? primaryRoleRaw 
+    : (primaryRoleRaw?.name || "Pengguna Dashboard");
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200 pb-10">
@@ -195,30 +197,30 @@ function SchoolAnalyticsPanel({ data }: { data: SchoolDashboardData | null }) {
             </h3>
           </div>
           <div className="flex-1 overflow-x-auto">
-            <table className="w-full text-left border-collapse min-w-62.5">
-              <thead>
-                <tr className="border-b border-border bg-bg/50">
-                  <th className="py-2 px-3 text-xs font-semibold text-text-muted">Nama Siswa</th>
-                  <th className="py-2 px-3 text-xs font-semibold text-text-muted">Aktivitas</th>
-                  <th className="py-2 px-3 text-xs font-semibold text-text-muted">Waktu</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
+            <Table className="min-w-62.5">
+              <TableHeader>
+                <TableRow className="bg-bg/50">
+                  <TableHead>Nama Siswa</TableHead>
+                  <TableHead>Aktivitas</TableHead>
+                  <TableHead>Waktu</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {activities.length === 0 ? (
-                  <tr>
-                    <td colSpan={3} className="py-4 text-center text-sm text-text-muted">Belum ada aktivitas terbaru</td>
-                  </tr>
+                  <TableRow>
+                    <TableCell colSpan={3} className="text-center text-text-muted">Belum ada aktivitas terbaru</TableCell>
+                  </TableRow>
                 ) : (
                   activities.map((act, i) => (
-                    <tr key={i} className="hover:bg-bg/50 transition-colors">
-                      <td className="py-2.5 px-3 text-sm font-semibold text-navy whitespace-nowrap">{act.user}</td>
-                      <td className="py-2.5 px-3 text-sm text-text whitespace-nowrap">{act.action}</td>
-                      <td className="py-2.5 px-3 text-xs text-text-muted whitespace-nowrap">{act.time}</td>
-                    </tr>
+                    <TableRow key={i}>
+                      <TableCell className="font-semibold">{act.user}</TableCell>
+                      <TableCell className="text-text">{act.action}</TableCell>
+                      <TableCell className="text-xs text-text-muted">{act.time}</TableCell>
+                    </TableRow>
                   ))
                 )}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </div>
 
@@ -301,30 +303,30 @@ function CompanyAnalyticsPanel({ data, primaryRole }: { data: CompanyDashboardDa
             </h3>
           </div>
           <div className="flex-1 overflow-x-auto">
-            <table className="w-full text-left border-collapse min-w-62.5">
-              <thead>
-                <tr className="border-b border-border bg-bg/50">
-                  <th className="py-2 px-3 text-xs font-semibold text-text-muted">Nama Siswa</th>
-                  <th className="py-2 px-3 text-xs font-semibold text-text-muted">Status</th>
-                  <th className="py-2 px-3 text-xs font-semibold text-text-muted">Waktu</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
+            <Table className="min-w-62.5">
+              <TableHeader>
+                <TableRow className="bg-bg/50">
+                  <TableHead>Nama Siswa</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Waktu</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {(!data.recent_activities || data.recent_activities.length === 0) ? (
-                  <tr>
-                    <td colSpan={3} className="py-4 text-center text-sm text-text-muted">Tidak ada aktivitas menunggu validasi</td>
-                  </tr>
+                  <TableRow>
+                    <TableCell colSpan={3} className="text-center text-text-muted">Tidak ada aktivitas menunggu validasi</TableCell>
+                  </TableRow>
                 ) : (
                   data.recent_activities.map((act, i) => (
-                    <tr key={i} className="hover:bg-bg/50 transition-colors">
-                      <td className="py-2.5 px-3 text-sm font-semibold text-navy whitespace-nowrap">{act.user}</td>
-                      <td className="py-2.5 px-3 text-sm text-text whitespace-nowrap">{act.action}</td>
-                      <td className="py-2.5 px-3 text-xs text-text-muted whitespace-nowrap">{act.time}</td>
-                    </tr>
+                    <TableRow key={i}>
+                      <TableCell className="font-semibold">{act.user}</TableCell>
+                      <TableCell className="text-text">{act.action}</TableCell>
+                      <TableCell className="text-xs text-text-muted">{act.time}</TableCell>
+                    </TableRow>
                   ))
                 )}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </div>
       </div>

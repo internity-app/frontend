@@ -9,7 +9,7 @@ export function useCreateSchoolUserMutation() {
 
   return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, SchoolUserPayload>({
     mutationFn: async (payload: SchoolUserPayload) => {
-      return await userService.createUser(payload as unknown as UserPayload);
+      return await userService.createUser(payload as UserPayload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.schoolUsers() });
@@ -23,7 +23,7 @@ export function useUpdateSchoolUserMutation() {
 
   return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, { id: number | string; payload: SchoolUserPayload }>({
     mutationFn: async ({ id, payload }: { id: number | string; payload: SchoolUserPayload }) => {
-      return await userService.updateUser(id, payload as unknown as UserPayload);
+      return await userService.updateUser(id, payload as UserPayload);
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.schoolUsers() });

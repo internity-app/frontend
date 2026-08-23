@@ -136,10 +136,9 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
 
         <div className="space-y-1.5">
           <label className="block text-sm font-medium text-navy">Lampiran Surat Bukti (Opsional)</label>
-          <input 
+          <Input 
             type="file" 
             accept="image/*,.pdf"
-            className="w-full text-sm text-text-muted border border-border rounded-lg p-2"
             {...register("proof_file")}
           />
           {errors.proof_file && <p className="text-xs text-danger">{errors.proof_file.message as string}</p>}

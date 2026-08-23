@@ -72,8 +72,8 @@ export function StudentOverrideModal({ isOpen, onClose, placementId, data, onSub
       size="md"
     >
       <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-4">
-        <input type="hidden" {...control.register("internship_placement_id")} />
-        <input type="hidden" {...control.register("schedule_date")} />
+        <Input type="hidden" {...control.register("internship_placement_id")} />
+        <Input type="hidden" {...control.register("schedule_date")} />
 
         <div>
           <label className="block text-sm font-bold text-navy mb-1">Tanggal</label>

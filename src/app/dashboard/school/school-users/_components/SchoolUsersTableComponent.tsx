@@ -85,13 +85,14 @@ export function SchoolUsersTableComponent({
                     {user.full_name ? user.full_name.substring(0, 2).toUpperCase() : "ST"}
                   </div>
                   <div className="space-y-0.5">
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
                       onClick={() => onDetail(user)}
-                      className="font-bold text-navy hover:text-teal transition text-left cursor-pointer text-sm"
+                      className="font-bold text-navy hover:text-teal transition text-left cursor-pointer text-sm p-0 h-auto"
                     >
                       {user.full_name || "Tanpa Nama"}
-                    </button>
+                    </Button>
                     {Boolean(nip) && (
                       <span className="block text-xs font-mono text-text-muted">
                         NIP: {nip}
@@ -117,7 +118,8 @@ export function SchoolUsersTableComponent({
               <TableCell>
                 <div className="flex flex-wrap gap-1">
                   {roles.length > 0 ? (
-                    roles.map((rName: string, idx: number) => {
+                    roles.map((rObj, idx: number) => {
+                      const rName = typeof rObj === "string" ? rObj : rObj.name;
                       return (
                         <Badge key={idx} variant="info">
                           {rName}

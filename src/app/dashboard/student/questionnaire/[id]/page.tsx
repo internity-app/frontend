@@ -5,6 +5,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Textarea from "@/components/ui/Textarea";
+import Input from "@/components/ui/Input";
 import { useStudentQuestionnaireDetailQuery } from "@/hooks/queries/useStudentQuestionnaireQueries";
 import { questionnaireService } from "@/services/questionnaireService";
 import { useDashboardQuery } from "@/hooks/queries/useDashboardQueries";
@@ -92,9 +93,9 @@ export default function FillQuestionnairePage({ params }: { params: Promise<{ id
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6">
         <div className="flex items-center gap-4">
-          <button onClick={() => router.push("/dashboard/student/questionnaire")} className="p-2 hover:bg-bg rounded-full transition-colors text-text-muted hover:text-navy">
+          <Button variant="ghost" onClick={() => router.push("/dashboard/student/questionnaire")} className="p-2 hover:bg-bg rounded-full transition-colors text-text-muted hover:text-navy">
             <ArrowLeft size={20} />
-          </button>
+          </Button>
           <PageHeader 
             title={questionnaire?.title || "Isi Kuesioner"} 
             subtitle="Jawab pertanyaan-pertanyaan berikut dengan jujur dan seksama."
@@ -118,12 +119,11 @@ export default function FillQuestionnairePage({ params }: { params: Promise<{ id
                     <div className="flex items-center gap-4 flex-wrap">
                       {[1, 2, 3, 4, 5].map(score => (
                         <label key={score} className="flex items-center gap-2 p-3 border border-border rounded-lg cursor-pointer hover:bg-bg transition-colors has-checked:bg-primary/5 has-checked:border-primary min-w-15 justify-center">
-                          <input 
+                          <Input 
                             type="radio" 
                             name={"q_" + (q.id || idx)} 
                             value={score}
                             required={q.is_required}
-                            className="text-primary focus:ring-primary hidden" 
                             onChange={(e) => handleAnswerChange(q.id as number, e.target.value)}
                           />
                           <span className="font-bold text-lg">{score}</span>
@@ -135,12 +135,11 @@ export default function FillQuestionnairePage({ params }: { params: Promise<{ id
                     <div className="space-y-2">
                       {q.options.map(opt => (
                         <label key={opt} className="flex items-center gap-3 p-3 border border-border rounded-lg cursor-pointer hover:bg-bg transition-colors has-checked:bg-primary/5 has-checked:border-primary">
-                          <input 
+                          <Input 
                             type="radio" 
                             name={"q_" + (q.id || idx)} 
                             value={opt} 
                             required={q.is_required}
-                            className="text-primary focus:ring-primary" 
                             onChange={(e) => handleAnswerChange(q.id as number, e.target.value)}
                           />
                           <span className="text-sm font-medium">{opt}</span>

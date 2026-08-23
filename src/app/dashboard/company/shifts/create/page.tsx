@@ -8,6 +8,7 @@ import { companyShiftSchema, CompanyShiftInput } from "@/schemas";
 import { useAuthStore } from "@/stores/useAuthStore";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
+import Checkbox from "@/components/ui/Checkbox";
 import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Save, Clock, ShieldAlert } from "lucide-react";
@@ -223,12 +224,10 @@ export default function CreateShiftPage() {
               />
 
               <div className="flex items-center gap-2 pt-6">
-                <input
+                <Checkbox
                   id="isActive"
-                  type="checkbox"
                   checked={!!watchedValues.is_active}
                   onChange={(e) => setValue("is_active", e.target.checked)}
-                  className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
                 />
                 <label htmlFor="isActive" className="text-sm font-semibold uppercase tracking-wider text-text-muted cursor-pointer">
                   Aktifkan Pola Shift Ini
@@ -251,11 +250,9 @@ export default function CreateShiftPage() {
                     { label: "Minggu", key: "is_sunday" },
                   ].map((item) => (
                     <label key={item.key} className="flex items-center gap-2.5 p-2 rounded-lg border border-border bg-bg hover:bg-bg transition cursor-pointer select-none">
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={watchedValues[item.key as keyof CompanyShiftInput] as boolean}
                         onChange={(e) => setValue(item.key as keyof CompanyShiftInput, e.target.checked)}
-                        className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
                       />
                       <span className="text-sm text-navy font-medium">{item.label}</span>
                     </label>

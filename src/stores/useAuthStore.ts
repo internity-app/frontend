@@ -29,16 +29,18 @@ export interface AuthState {
   hasRoleType: (roleType: string) => boolean;
 }
 
-function getRoleName(r: unknown): string {
+type RoleType = string | { id?: number; name: string; [key: string]: unknown };
+
+function getRoleName(r: RoleType): string {
   if (typeof r === "string") return r;
-  if (r && typeof r === "object" && "name" in r) {
-    return (r as { name: string }).name;
+  if (r && typeof r === "object" && "name" in r && typeof r.name === "string") {
+    return r.name;
   }
   return "";
 }
 
-function getUserRoleNames(roles: unknown[]): string[] {
-  if (!roles) return [];
+function getUserRoleNames(roles: RoleType[] | undefined): string[] {
+  if (!roles || !Array.isArray(roles)) return [];
   return roles.map(getRoleName).filter(Boolean);
 }
 
@@ -152,7 +154,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
 
         const userRes = await api.get("/v1/user");
         const userData = userRes.data as User;
-        const roleNames = getUserRoleNames(userData.roles as unknown[]);
+        const roleNames = getUserRoleNames(userData.roles);
 
         const map = await ensureRoleMap();
         if (!Array.isArray(userData.permissions)) {
@@ -179,7 +181,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
 
       const profileRes = await api.get("/v1/user");
       const userData = profileRes.data as User;
-      const roleNames = getUserRoleNames(userData.roles as unknown[]);
+      const roleNames = getUserRoleNames(userData.roles);
 
       const map = await ensureRoleMap();
       if (!Array.isArray(userData.permissions)) {
@@ -215,7 +217,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
       try {
         const userRes = await api.get("/v1/user");
         const userData = userRes.data as User;
-        const roleNames = getUserRoleNames(userData.roles as unknown[]);
+        const roleNames = getUserRoleNames(userData.roles);
         const map = await ensureRoleMap();
         if (!Array.isArray(userData.permissions)) {
           userData.permissions = resolvePermissions(roleNames, map);
@@ -230,7 +232,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
       const user = get().user;
       if (!user || !user.roles || user.roles.length === 0) return false;
       const target = roleName.toLowerCase();
-      return (user.roles as unknown[]).some((r) => getRoleName(r).toLowerCase() === target);
+      return (user.roles).some((r) => getRoleName(r).toLowerCase() === target);
     },
 
     hasPermission: (permission: string) => {
@@ -247,7 +249,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
       if (roleMap.size === 0) return false;
 
       const target = roleType.toLowerCase();
-      const roleNames = getUserRoleNames(user.roles as unknown[]);
+      const roleNames = getUserRoleNames(user.roles);
 
       return roleNames.some((name) => {
         const entry = roleMap.get(name.toLowerCase());

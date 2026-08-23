@@ -11,6 +11,7 @@ import { queryKeys } from "@/constants/queryKeys";
 import Modal from "@/components/ui/Modal";
 import SearchInput from "@/components/ui/SearchInput";
 import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
 import { toast } from "@/lib/toast";
 import { renderRoleBadge } from "./chatUtils";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -125,32 +126,33 @@ export default function CreateChatModal({
   return (
     <Modal isOpen={isOpen} onClose={handleClose} title="Buat Obrolan Baru" size="lg">
       <div className="flex border-b border-border mb-4">
-        <button
+        <Button
+          variant="ghost"
           onClick={() => setActiveTab("private")}
-          className={`flex-1 py-3 text-sm font-bold border-b-2 transition-all ${activeTab === "private" ? "border-primary text-primary" : "border-transparent text-text-muted hover:text-navy hover:bg-bg/50"}`}
+          className={`flex-1 py-3 text-sm font-bold border-b-2 transition-all rounded-none ${activeTab === "private" ? "border-primary text-primary" : "border-transparent text-text-muted hover:text-navy hover:bg-bg/50"}`}
         >
           <UserIcon size={16} className="inline mr-2" />
           Chat Pribadi
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
           onClick={() => setActiveTab("group")}
-          className={`flex-1 py-3 text-sm font-bold border-b-2 transition-all ${activeTab === "group" ? "border-primary text-primary" : "border-transparent text-text-muted hover:text-navy hover:bg-bg/50"}`}
+          className={`flex-1 py-3 text-sm font-bold border-b-2 transition-all rounded-none ${activeTab === "group" ? "border-primary text-primary" : "border-transparent text-text-muted hover:text-navy hover:bg-bg/50"}`}
         >
           <Users size={16} className="inline mr-2" />
           Grup Chat
-        </button>
+        </Button>
       </div>
 
       <div className="space-y-4">
         {activeTab === "group" && (
           <div>
             <label className="block text-sm font-bold text-navy mb-1.5">Nama Grup</label>
-            <input
+            <Input
               type="text"
               placeholder="Masukkan nama grup..."
               value={groupName}
               onChange={(e) => setGroupName(e.target.value)}
-              className="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition"
             />
           </div>
         )}

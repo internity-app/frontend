@@ -27,13 +27,16 @@ export const formatMessageDate = (dateStr: string) => {
   }
 };
 
-export const renderRoleBadge = (roleType: string | null) => {
+export const renderRoleBadge = (roleType: string | { name: string; [key: string]: unknown } | null | undefined) => {
   if (!roleType) return null;
 
-  let colorClass = "bg-bg text-navy border-border";
-  let displayName = roleType;
+  const roleStr = typeof roleType === "string" ? roleType : roleType.name;
+  if (!roleStr) return null;
 
-  switch (roleType.toLowerCase()) {
+  let colorClass = "bg-bg text-navy border-border";
+  let displayName = roleStr;
+
+  switch (roleStr.toLowerCase()) {
     case "siswa":
     case "student":
       colorClass = "bg-info/10 text-info border-info/20";

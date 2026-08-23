@@ -3,6 +3,7 @@
 import React, { useMemo } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TablePagination } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
+import Button from "@/components/ui/Button";
 import { useQuery } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/queryKeys";
 import { leaveService } from "@/services";
@@ -113,14 +114,14 @@ export default function LeaveTableComponent({ onView, onEdit }: LeaveTableProps 
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-2">
                         {onView && (
-                          <button onClick={() => onView(leave)} className="p-1.5 text-text-muted hover:text-primary hover:bg-bg rounded transition-colors" title="Lihat Detail">
+                          <Button variant="ghost" size="icon-sm" onClick={() => onView(leave)} className="p-1.5 text-text-muted hover:text-primary hover:bg-bg rounded transition-colors" title="Lihat Detail">
                             <Eye size={16} />
-                          </button>
+                          </Button>
                         )}
                         {onEdit && leave.school_approval_status !== "Approved" && leave.company_approval_status !== "Approved" && (
-                          <button onClick={() => onEdit(leave)} className="p-1.5 text-text-muted hover:text-warning hover:bg-bg rounded transition-colors" title="Edit">
+                          <Button variant="ghost" size="icon-sm" onClick={() => onEdit(leave)} className="p-1.5 text-text-muted hover:text-warning hover:bg-bg rounded transition-colors" title="Edit">
                             <Edit3 size={16} />
-                          </button>
+                          </Button>
                         )}
                       </div>
                     </TableCell>

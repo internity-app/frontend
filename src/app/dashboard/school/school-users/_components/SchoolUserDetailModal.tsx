@@ -47,7 +47,8 @@ export default function SchoolUserDetailModal({ userId, onClose }: SchoolUserDet
             <h3 className="text-lg font-bold text-navy">{user.full_name}</h3>
             <p className="text-xs font-mono text-text-muted">@{user.username}</p>
             <div className="mt-1 flex flex-wrap gap-1.5">
-              {roles.map((rName: string, idx: number) => {
+              {roles.map((rObj, idx: number) => {
+                const rName = typeof rObj === "string" ? rObj : rObj.name;
                 return (
                   <Badge key={idx} variant="info">
                     {rName}

@@ -211,7 +211,7 @@ export default function CreateCompanyAssessmentPage() {
                           </div>
 
                           <div className="w-full sm:w-36">
-                            <input type="hidden" {...register(`scores.${idx}.template_item_id`, { valueAsNumber: true })} />
+                            <Input type="hidden" {...register(`scores.${idx}.template_item_id`, { valueAsNumber: true })} />
                             <Input
                               type="number"
                               min={0}

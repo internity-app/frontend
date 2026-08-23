@@ -28,7 +28,7 @@ export interface User {
   password?: string;
   phone_number?: string | null;
   avatar: string | null;
-  roles: string[];
+  roles: (string | { id?: number; name: string; [key: string]: unknown })[];
   permissions: string[];
   is_active?: boolean;
   position?: string;

@@ -371,14 +371,15 @@ export default function CreatePlacementPage() {
               <div>
                 <div className="flex justify-between items-center mb-1">
                   <label className="block text-sm font-medium text-navy">Guru Pembimbing Sekolah *</label>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
                     onClick={() => setIsAssignRoleModalOpen(true)}
-                    className="text-xs text-primary font-medium flex items-center gap-1 hover:underline cursor-pointer"
+                    className="text-xs text-primary font-medium flex items-center gap-1 hover:underline cursor-pointer p-0 h-auto"
                   >
                     <PlusCircle size={12} />
                     Tugaskan Role
-                  </button>
+                  </Button>
                 </div>
                 <AsyncSelect
                   placeholder="Ketik nama Guru Pembimbing..."

@@ -5,6 +5,8 @@ import { UploadCloud, Download, CheckCircle2, RefreshCw, FileText } from "lucide
 
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table";
 import { monitoringService, systemService } from "@/services";
 import { ImportBatchItem } from "@/types";
 import { useImportStudentsMutation } from "@/hooks/mutations/useMonitoringMutations";
@@ -197,24 +199,24 @@ export default function ImportStudentModal({
             {activeBatch.error_logs && activeBatch.error_logs.length > 0 && (
               <div className="space-y-2 pt-2">
                 <span className="text-xs font-bold text-danger">Log Gagal (Maksimal 10 Baris Tampil):</span>
-                <div className="max-h-40 overflow-y-auto rounded border border-danger/20 bg-danger/5 text-xs text-danger">
-                  <table className="w-full text-left">
-                    <thead className="bg-danger/10 sticky top-0">
-                      <tr>
-                        <th className="p-2 font-medium w-16">Baris</th>
-                        <th className="p-2 font-medium">Alasan Gagal</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {activeBatch.error_logs.slice(0, 10).map((log, idx) => (
-                        <tr key={idx} className="border-t border-danger/10">
-                          <td className="p-2 font-mono align-top">#{log.row}</td>
-                          <td className="p-2 align-top">{log.error}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  {activeBatch.error_logs.length > 10 && (
+                  <div className="max-h-40 overflow-y-auto rounded border border-danger/20 bg-danger/5 text-xs text-danger">
+                    <Table>
+                      <TableHeader className="bg-danger/10 sticky top-0">
+                        <TableRow className="border-danger/20 hover:bg-transparent">
+                          <TableHead className="p-2 font-medium w-16 text-danger h-auto">Baris</TableHead>
+                          <TableHead className="p-2 font-medium text-danger h-auto">Alasan Gagal</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {activeBatch.error_logs.slice(0, 10).map((log, idx) => (
+                          <TableRow key={idx} className="border-t border-danger/10 hover:bg-danger/10">
+                            <TableCell className="p-2 font-mono align-top">#{log.row}</TableCell>
+                            <TableCell className="p-2 align-top">{log.error}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                    {activeBatch.error_logs.length > 10 && (
                     <div className="p-2 text-center border-t border-danger/10 italic opacity-75">
                       ...dan {activeBatch.error_logs.length - 10} baris lainnya gagal.
                     </div>
@@ -229,7 +231,7 @@ export default function ImportStudentModal({
               Pilih Berkas Excel / CSV (.xlsx, .xls, .csv)
             </label>
             <div className="border-2 border-dashed border-border rounded-lg p-6 text-center hover:border-teal transition bg-white">
-              <input
+              <Input
                 type="file"
                 accept=".xlsx,.xls,.csv"
                 onChange={handleFileChange}

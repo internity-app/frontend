@@ -51,7 +51,7 @@ export function useAssignRoleMutation() {
 
   return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, { id: number; payload: AssignRolePayload }>({
     mutationFn: ({ id, payload }) =>
-      userService.updateUser(id, payload as unknown as UserPayload),
+      userService.updateUser(id, payload as Partial<UserPayload>),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.users() });
       queryClient.invalidateQueries({ queryKey: queryKeys.supervisors() });
@@ -68,7 +68,7 @@ export const useUpdateUserWithProfileMutation = () => {
     { id: number; payload: Partial<UserPayload> }
   >({
     mutationFn: async ({ id, payload }) => {
-      return await userService.updateUser(id, payload as UserPayload);
+      return await userService.updateUser(id, payload);
     },onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.users() });
       queryClient.invalidateQueries({ queryKey: queryKeys.supervisors() });

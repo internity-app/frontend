@@ -8,6 +8,7 @@ import { companyShiftSchema, CompanyShiftInput } from "@/schemas";
 import { useAuthStore } from "@/stores/useAuthStore";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Input from "@/components/ui/Input";
+import Checkbox from "@/components/ui/Checkbox";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
 import SubpageHeader from "@/components/ui/SubpageHeader";
@@ -265,16 +266,12 @@ export default function EditShiftPage({ params }: { params: Promise<{ id: string
               />
 
               <div className="flex items-center gap-2 pt-6">
-                <input
+                <Checkbox
                   id="isActive"
-                  type="checkbox"
+                  label="Aktifkan Pola Shift Ini"
                   checked={!!watchedValues.is_active}
                   onChange={(e) => setValue("is_active", e.target.checked)}
-                  className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
                 />
-                <label htmlFor="isActive" className="text-sm font-semibold uppercase tracking-wider text-text-muted cursor-pointer">
-                  Aktifkan Pola Shift Ini
-                </label>
               </div>
 
               <div className="sm:col-span-2 border-t border-border pt-5 space-y-3">
@@ -292,15 +289,14 @@ export default function EditShiftPage({ params }: { params: Promise<{ id: string
                     { label: "Sabtu", key: "is_saturday" },
                     { label: "Minggu", key: "is_sunday" },
                   ].map((item) => (
-                    <label key={item.key} className="flex items-center gap-2.5 p-2 rounded-lg border border-border bg-bg hover:bg-bg transition cursor-pointer select-none">
-                      <input
-                        type="checkbox"
+                    <div key={item.key} className="p-2 rounded-lg border border-border bg-bg hover:bg-bg transition select-none">
+                      <Checkbox
+                        id={`day-${item.key}`}
+                        label={item.label}
                         checked={watchedValues[item.key as keyof CompanyShiftInput] as boolean}
                         onChange={(e) => setValue(item.key as keyof CompanyShiftInput, e.target.checked)}
-                        className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
                       />
-                      <span className="text-sm text-navy font-medium">{item.label}</span>
-                    </label>
+                    </div>
                   ))}
                 </div>
               </div>

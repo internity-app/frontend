@@ -6,6 +6,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { userAccountSchema, UserAccountInput } from "@/schemas";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { UserPayload } from "@/types";
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -160,7 +161,7 @@ export default function EditUserPage() {
         if (profile.guardian_id) {
           setValue("guardian_id", String(profile.guardian_id));
           // Jika ada objek guardian bawaan dari API, gunakan namanya
-          const gName = (profile.guardian as unknown as Record<string, string | null>)?.full_name || profile.guardian_name || "";
+          const gName = profile.guardian?.full_name || profile.guardian_name || "";
           if (gName) setGuardianLabel(String(gName));
         }
 
@@ -172,7 +173,7 @@ export default function EditUserPage() {
         // Mitra Perusahaan
         if (profile.company_id) {
           setValue("company_id", String(profile.company_id));
-          const cName = (profile.company as unknown as Record<string, string | null>)?.name || profile.company_name || "";
+          const cName = profile.company?.name || profile.company_name || "";
           if (cName) setCompanyLabel(String(cName));
         }
 
@@ -228,7 +229,7 @@ export default function EditUserPage() {
     }
 
     try {
-      const payload: Record<string, string | number | boolean | null | undefined | string[] | number[]> = {
+      const payload: Partial<UserPayload> = {
         username: data.username.trim(),
         full_name: data.full_name.trim(),
         email: data.email.trim(),
@@ -259,7 +260,7 @@ export default function EditUserPage() {
 
       if (isOrangTua) {
         payload.relationship = data.relationship || null;
-        payload.guardian_address = data.address || null;
+        payload.address = data.address || null;
       }
 
       await updateUserMutation.mutateAsync({ id: Number(userId), payload });

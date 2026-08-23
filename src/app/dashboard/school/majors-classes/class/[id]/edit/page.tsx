@@ -77,7 +77,7 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
       const usersData = (usersRes.data?.data || []) as User[];
       const mapped: SchoolSupervisor[] = (supervisorsRes.data?.data || []).map((s: SchoolSupervisor) => {
         const u = usersData.find((user) => user.id === s.user_id);
-        const rolesListMapped = (u?.roles || []).map((r: string | Role) => (typeof r === "string" ? r : r.name));
+        const rolesListMapped = (u?.roles || []).map((r) => (typeof r === "string" ? r : r.name));
         return { ...s, roles: rolesListMapped };
       });
       setSupervisors(mapped);
@@ -185,7 +185,7 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
       const userData = userRes.data.data;
 
       const currentRoleNames: string[] = (userData.roles || [])
-        .map((r: string | Role) => {
+        .map((r) => {
           if (typeof r === "string") return r;
           if (r && typeof r === "object" && "name" in r) return r.name;
           return "";
@@ -296,14 +296,15 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
             <div>
               <div className="flex justify-between items-center mb-1">
                 <label className="block text-xs font-bold uppercase tracking-wider text-navy">Wali Kelas</label>
-                <button
+                <Button
+                  variant="ghost"
                   type="button"
                   onClick={() => setIsAssignRoleModalOpen(true)}
                   className="text-xs text-blue font-semibold flex items-center gap-1 hover:underline cursor-pointer"
                 >
                   <PlusCircle size={12} />
                   Tugaskan Role
-                </button>
+                </Button>
               </div>
 
               <AsyncSelect

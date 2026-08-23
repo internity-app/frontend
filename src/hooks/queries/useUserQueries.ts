@@ -19,7 +19,7 @@ export function useUserDetailQuery(id: number | string | null) {
     queryFn: async () => {
       if (!targetId) return null;
       const res = await userService.getUserById(targetId);
-      return res.data?.data || null;
+      return res.data || null;
     },
     enabled: Boolean(targetId),
   });

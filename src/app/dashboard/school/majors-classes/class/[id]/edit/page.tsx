@@ -182,7 +182,7 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
 
     try {
       const userRes = await userService.getUserById(targetSupervisor.user_id);
-      const userData = userRes.data.data;
+      const userData = userRes.data;
 
       const currentRoleNames: string[] = (userData.roles || [])
         .map((r) => {

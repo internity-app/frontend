@@ -33,7 +33,7 @@ export const monitoringService = {
   },
 
   getStudentById: async (id: number | string) => {
-    return await api.get<{ data: Student }>(`/v1/school/students/${id}`);
+    return await api.get<Student>(`/v1/school/students/${id}`);
   },
 
   createStudent: async (data: StudentPayload) => {

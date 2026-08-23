@@ -18,7 +18,7 @@ export function useGuardianDetailQuery(id: number | string | null) {
     queryFn: async () => {
       if (!id) return null;
       const res = await guardianService.getGuardianById(id);
-      return res.data?.data || null;
+      return res.data || null;
     },
     enabled: Boolean(id),
   });

@@ -7,7 +7,7 @@ export const userService = {
   },
 
   getUserById: async (id: number | string) => {
-    return await api.get<{ data: User }>(`/v1/system/users/${id}`);
+    return await api.get<User>(`/v1/system/users/${id}`);
   },
 
   createUser: async (data: UserPayload) => {

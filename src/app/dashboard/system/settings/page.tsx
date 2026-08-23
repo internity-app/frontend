@@ -214,7 +214,7 @@ export default function PengaturanPage() {
                   </div>
                 ) : user?.avatar ? (
                   <img
-                    src={user.avatar}
+                    src={getStorageUrl(user.avatar)}
                     alt="Foto Profil"
                     className="h-full w-full object-cover transition duration-200 group-hover:scale-105"
                   />

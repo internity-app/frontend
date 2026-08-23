@@ -29,7 +29,7 @@ export interface AuthState {
   hasRoleType: (roleType: string) => boolean;
 }
 
-type RoleType = string | { id?: number; name: string; [key: string]: unknown };
+export type RoleType = string | import("@/types").Role;
 
 function getRoleName(r: RoleType): string {
   if (typeof r === "string") return r;

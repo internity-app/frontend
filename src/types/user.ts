@@ -28,7 +28,7 @@ export interface User {
   password?: string;
   phone_number?: string | null;
   avatar: string | null;
-  roles: (string | { id?: number; name: string; [key: string]: unknown })[];
+  roles: (string | import("./rbac").Role)[];
   permissions: string[];
   is_active?: boolean;
   position?: string;

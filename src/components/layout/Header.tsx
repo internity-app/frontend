@@ -5,6 +5,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { Menu, User, ChevronDown, Settings, LogOut, Megaphone, MessageSquare, ArrowRight } from "lucide-react";
 import { api } from "@/lib/api";
 import { MENU_CONFIG } from "@/constants/menuConfig";
+import { getStorageUrl } from "@/lib/utils";
 import React from "react";
 
 interface Announcement {
@@ -312,8 +313,17 @@ export default function Header({ onMenuToggle }: HeaderProps) {
           }}
           className="relative z-30 flex items-center gap-2 sm:gap-3 rounded-lg p-1.5 sm:p-2 hover:bg-bg transition border border-transparent hover:border-border cursor-pointer"
         >
-          <div className="flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full border border-border bg-bg text-text-muted shrink-0">
+          <div className="flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full border border-border bg-bg text-text-muted shrink-0 overflow-hidden">
+          {user?.avatar ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={getStorageUrl(user.avatar)}
+              alt="Avatar"
+              className="h-full w-full object-cover"
+            />
+          ) : (
             <User size={22} className="md:size-6" />
+          )}
           </div>
 
           <div className="hidden text-left md:block">

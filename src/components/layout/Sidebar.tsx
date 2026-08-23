@@ -16,7 +16,8 @@ interface SidebarProps {
 
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
-  const { hasPermission, hasRole, hasRoleType, logout } = useAuthStore();
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { user: _user, roleMap: _roleMap, hasPermission, hasRole, hasRoleType, logout } = useAuthStore(); // Destructure _user and _roleMap to trigger reactivity on login
 
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({});
   const [isCollapsed, setIsCollapsed] = useState(false);

@@ -37,7 +37,7 @@ export function useSchoolUserDetailQuery(
     queryFn: async () => {
       if (!id) return null;
       const res = await userService.getUserById(id);
-      return res.data?.data || null;
+      return res.data || null;
     },
     enabled: Boolean(id) && enabled,
   });

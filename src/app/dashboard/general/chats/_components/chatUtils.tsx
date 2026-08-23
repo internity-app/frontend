@@ -27,7 +27,7 @@ export const formatMessageDate = (dateStr: string) => {
   }
 };
 
-export const renderRoleBadge = (roleType: string | { name: string; [key: string]: unknown } | null | undefined) => {
+export const renderRoleBadge = (roleType: string | { name: string; id?: number } | null | undefined) => {
   if (!roleType) return null;
 
   const roleStr = typeof roleType === "string" ? roleType : roleType.name;

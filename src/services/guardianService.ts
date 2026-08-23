@@ -7,7 +7,7 @@ export const guardianService = {
   },
 
   getGuardianById: async (id: number | string) => {
-    return await api.get<{ data: Guardian }>(`/v1/school/guardians/${id}`);
+    return await api.get<Guardian>(`/v1/school/guardians/${id}`);
   },
 
   getGuardianStudents: async (id: number | string) => {
@@ -15,11 +15,11 @@ export const guardianService = {
   },
 
   createGuardian: async (data: GuardianPayload) => {
-    return await api.post<{ data: Guardian }>("/v1/school/guardians", data);
+    return await api.post<Guardian>("/v1/school/guardians", data);
   },
 
   updateGuardian: async (id: number | string, data: GuardianPayload) => {
-    return await api.put<{ data: Guardian }>(`/v1/school/guardians/${id}`, data);
+    return await api.put<Guardian>(`/v1/school/guardians/${id}`, data);
   },
 
   deleteGuardian: async (id: number | string) => {

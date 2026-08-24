@@ -9,6 +9,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
+import Checkbox from "@/components/ui/Checkbox";
 import { MapPin, ArrowLeft, Save } from "lucide-react";
 import { geofenceSchema, GeofenceInput } from "@/schemas";
 import { useUpdateGeofenceMutation } from "@/hooks/mutations/useGeofenceMutations";
@@ -179,10 +180,8 @@ export default function EditGeofencePage({ params }: { params: Promise<{ id: str
               />
 
               <div className="flex items-center gap-2 pt-2">
-                <input
-                  type="checkbox"
+                <Checkbox
                   id="is_active"
-                  className="w-4 h-4 text-teal border-border rounded focus:ring-teal"
                   {...register("is_active")}
                 />
                 <label htmlFor="is_active" className="text-sm text-navy cursor-pointer">

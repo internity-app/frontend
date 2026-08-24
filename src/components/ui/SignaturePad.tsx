@@ -17,7 +17,7 @@ export default function SignaturePad({ onSave, width = 400, height = 200 }: Sign
     if (canvas) {
       const ctx = canvas.getContext("2d");
       if (ctx) {
-        ctx.strokeStyle = "#1e293b"; // navy color
+        ctx.strokeStyle = "#1e293b";
         ctx.lineWidth = 3;
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
@@ -30,7 +30,6 @@ export default function SignaturePad({ onSave, width = 400, height = 200 }: Sign
     if (!canvas) return { x: 0, y: 0 };
     const rect = canvas.getBoundingClientRect();
     
-    // Calculate scale factors
     const scaleX = canvas.width / rect.width;
     const scaleY = canvas.height / rect.height;
 
@@ -101,7 +100,7 @@ export default function SignaturePad({ onSave, width = 400, height = 200 }: Sign
   return (
     <div className="flex flex-col items-center gap-3 w-full">
       <div 
-        className="w-full max-w-[400px] border-2 border-dashed border-border rounded-lg overflow-hidden bg-white hover:border-teal transition-colors"
+        className="w-full max-w-100 border-2 border-dashed border-border rounded-lg overflow-hidden bg-white hover:border-teal transition-colors"
         style={{ touchAction: "none" }}
       >
         <canvas
@@ -119,7 +118,7 @@ export default function SignaturePad({ onSave, width = 400, height = 200 }: Sign
           onTouchEnd={stopDrawing}
         />
       </div>
-      <div className="flex justify-between w-full max-w-[400px]">
+      <div className="flex justify-between w-full max-w-100">
         <p className="text-xs text-text-muted mt-2">Gambar tanda tangan Anda di atas.</p>
         <Button type="button" variant="ghost" size="sm" onClick={clear} className="text-text-muted flex items-center gap-1.5 hover:text-danger hover:bg-danger/10">
           <Eraser size={14} />

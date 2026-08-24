@@ -24,7 +24,8 @@ import { useAssignableRolesQuery } from "@/hooks/queries/useRbacQueries";
 import { useClassesQuery, useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
 import { useQuery } from "@tanstack/react-query";
 import { AxiosResponse, AxiosError } from "axios";
-import { ApiErrorResponse } from "@/types";
+import { ApiErrorResponse, UserPayload } from "@/types";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 const getRoleCategory = (role: Role): string => {
   const type = role.role_type?.toLowerCase();
@@ -75,10 +76,9 @@ export default function CreateUserPage() {
     },
   });
 
-  // Query metadata dengan batasan per_page: classes (50), majors (20)
   const { data: assignableRoles = [], isLoading: isLoadingRoles } = useAssignableRolesQuery(canCreate);
-  const { data: classesData, isLoading: isLoadingClasses } = useClassesQuery({ per_page: 50 });
-  const { data: majorsData, isLoading: isLoadingMajors } = useMajorsQuery({ per_page: 20 });
+  const { data: classesData, isLoading: isLoadingClasses } = useClassesQuery({ per_page: DEFAULT_PAGE_SIZE });
+  const { data: majorsData, isLoading: isLoadingMajors } = useMajorsQuery({ per_page: DEFAULT_PAGE_SIZE });
 
   const classesList: ClassModel[] = classesData?.data || [];
   const majors: Major[] = majorsData?.data || [];
@@ -106,7 +106,7 @@ export default function CreateUserPage() {
   });
   const showCompanyField = isCompanyStaff;
 
-  const fetchCompaniesOptions = useCallback(async ({ search: searchQuery, per_page = 20 }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
+  const fetchCompaniesOptions = useCallback(async ({ search: searchQuery, per_page = DEFAULT_PAGE_SIZE }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
     try {
       const res = await companyService.getCompanies({
         search: searchQuery || undefined,
@@ -123,7 +123,7 @@ export default function CreateUserPage() {
     }
   }, []);
 
-  const fetchGuardiansOptions = useCallback(async ({ search: searchQuery, per_page = 20 }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
+  const fetchGuardiansOptions = useCallback(async ({ search: searchQuery, per_page = DEFAULT_PAGE_SIZE }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
     try {
       const res = await guardianService.getGuardians({
         search: searchQuery || undefined,
@@ -160,7 +160,7 @@ export default function CreateUserPage() {
     }
 
     try {
-      const payload: Record<string, string | number | boolean | null | undefined | string[] | number[]> = {
+      const payload: UserPayload = {
         username: data.username.trim(),
         full_name: data.full_name.trim(),
         email: data.email.trim(),
@@ -187,13 +187,12 @@ export default function CreateUserPage() {
 
       if (isOrangTua) {
         payload.relationship = data.relationship || null;
-        payload.guardian_address = data.address || null;
+        payload.address = data.address || null;
       }
 
       await createUserMutation.mutateAsync(payload);
       router.push("/dashboard/system/users");
     } catch {
-      // Handled by TanStack Query & Axios Interceptor
     }
   };
 

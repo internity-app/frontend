@@ -62,12 +62,12 @@ export default function CreateCompanyBranchPage() {
     }
 
     try {
-      const payload: Record<string, string | number | boolean | null | undefined | string[]> = {
+      const payload = {
         company_id: companyId,
         name: data.name.trim(),
         address: data.address?.trim(),
-        latitude: data.latitude ? Number(data.latitude) : undefined,
-        longitude: data.longitude ? Number(data.longitude) : undefined,
+        latitude: data.latitude ? String(data.latitude) : undefined,
+        longitude: data.longitude ? String(data.longitude) : undefined,
         geofence_radius: data.geofence_radius ? Number(data.geofence_radius) : undefined,
         holiday_policy: data.holiday_policy,
       };
@@ -75,7 +75,6 @@ export default function CreateCompanyBranchPage() {
       await createBranchMutation.mutateAsync(payload);
       router.push(isSchoolManagement ? `/dashboard/company/branches?company_id=${companyId}` : "/dashboard/company/branches");
     } catch {
-      // Error handled by global interceptor
     }
   };
 

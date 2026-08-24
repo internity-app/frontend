@@ -8,6 +8,7 @@ import Modal from "@/components/ui/Modal";
 import Textarea from "@/components/ui/Textarea";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
+import Checkbox from "@/components/ui/Checkbox";
 import { Attendance } from "@/types";
 
 interface AttendanceVerifyModalProps {
@@ -89,16 +90,12 @@ export default function AttendanceVerifyModal({
 
           <div className="space-y-1.5">
             <div className="flex items-center gap-2.5 pt-2">
-              <input
-                type="checkbox"
+              <Checkbox
                 id="is_overtime_checkbox"
+                label="Setujui Lembur (Overtime)"
                 checked={!!overtimeVal}
                 onChange={(e) => setValue("is_overtime", e.target.checked)}
-                className="h-4 w-4 rounded border-border text-navy focus:ring-navy cursor-pointer accent-navy"
               />
-              <label htmlFor="is_overtime_checkbox" className="text-sm font-semibold text-navy cursor-pointer select-none">
-                Setujui Lembur (Overtime)
-              </label>
             </div>
             <p className="text-sm text-text-muted leading-normal">
               * Beri tanda centang jika siswa berhak mendapatkan jam lembur untuk kehadiran hari ini.

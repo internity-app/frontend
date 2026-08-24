@@ -33,7 +33,6 @@ export default function CompanyQuestionnairesPage() {
   const canUpdate = hasPermission("company-questionnaires:update");
   const canDelete = hasPermission("company-questionnaires:delete");
 
-  // Filters & State using custom usePagination hook
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 400);
@@ -112,7 +111,6 @@ export default function CompanyQuestionnairesPage() {
           isLoading={deleteQuestionnaireMutation.isPending}
         />
 
-        {/* Page Header */}
         <PageHeader
           title="Kelola Kuesioner Industri"
           subtitle="Susun kuesioner industri untuk di isi siswa pkl."
@@ -131,7 +129,6 @@ export default function CompanyQuestionnairesPage() {
           }
         />
 
-        {/* Stat Cards Grid */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <StatCard title="Total Kuesioner" value={`${totalQuestionnairesCount} Kuesioner`} icon={FileText} />
           <StatCard
@@ -141,7 +138,6 @@ export default function CompanyQuestionnairesPage() {
           />
         </div>
 
-        {/* Filter Controls */}
         <div className="bg-white border border-border p-4 rounded-lg shadow-sm">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <SearchInput
@@ -163,7 +159,6 @@ export default function CompanyQuestionnairesPage() {
           </div>
         </div>
 
-        {/* Data Table */}
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <QuestionnairesTableComponent
             questionnaires={questionnairesList}

@@ -71,7 +71,7 @@ export function BranchOverridesTable({
                   {item.override_type === "Holiday" ? "Libur" : "Hari Kerja"}
                 </Badge>
               </TableCell>
-              <TableCell className="max-w-[200px] truncate text-text-muted" title={item.notes || "-"}>
+              <TableCell className="max-w-50 truncate text-text-muted" title={item.notes || "-"}>
                 {item.notes || "-"}
               </TableCell>
               {(canUpdate || canDelete) && (

@@ -33,7 +33,7 @@ export default function QuestionnaireDetailPage() {
         const qRes = await questionnaireService.getQuestionnaireById(id);
         const qData = qRes.data;
         if (isMounted) {
-          setQuestionnaire(qData);
+          setQuestionnaire(qData.data);
         }
       } catch (err) {
         console.error("Gagal mengambil detail kuesioner:", err);

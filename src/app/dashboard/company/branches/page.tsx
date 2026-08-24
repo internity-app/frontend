@@ -34,16 +34,13 @@ export default function CompanyBranchesPage() {
   const linkedCompanyId = user?.company_id || user?.profile?.company_id || user?.company_supervisor?.company_id;
   const isCompanyRole = hasRoleType("company");
 
-  // Pagination & Filter States using custom usePagination hook
   const { currentPage, perPage, total, lastPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [searchTerm, setSearchTerm] = useState("");
 
   const debouncedSearch = useDebounce(searchTerm, 400);
 
-  // Detail Modal State using custom useModalState hook
   const { selectedData: selectedBranchDetail, setSelectedData: setSelectedBranchDetail } = useModalState<CompanyBranch>();
 
-  // Alert Modal Hook
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [branchToDelete, setBranchToDelete] = useState<CompanyBranch | null>(null);
 
@@ -52,7 +49,6 @@ export default function CompanyBranchesPage() {
   const canUpdate = hasPermission("company-branches:update");
   const canDelete = hasPermission("company-branches:delete");
 
-  // Reset to page 1 on search change
   useEffect(() => {
     setCurrentPage(1);
   }, [debouncedSearch, setCurrentPage]);
@@ -197,7 +193,6 @@ export default function CompanyBranchesPage() {
           isLoading={deleteBranchMutation.isPending}
         />
 
-        {/* Header Halaman */}
         <PageHeader
           title="Daftar Cabang & Geofence"
           subtitle="Kelola data alamat operasional kantor cabang mitra industri beserta area radius koordinat (geofencing) presensi siswa."
@@ -217,7 +212,6 @@ export default function CompanyBranchesPage() {
           }
         />
 
-        {/* SEARCH / FILTER CARD */}
         <div className="rounded-lg border border-border bg-white p-5 shadow-sm">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="w-full">
@@ -230,7 +224,6 @@ export default function CompanyBranchesPage() {
           </div>
         </div>
 
-        {/* DATA TABLE CARD */}
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <BranchesTableComponent
             branches={branchesList}
@@ -257,7 +250,6 @@ export default function CompanyBranchesPage() {
           />
         </div>
 
-        {/* DETAIL MODAL POPUP */}
         {selectedBranchDetail && (
           <Modal
             isOpen={!!selectedBranchDetail}

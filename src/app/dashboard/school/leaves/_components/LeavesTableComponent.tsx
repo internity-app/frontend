@@ -115,7 +115,6 @@ export default function LeavesTableComponent() {
 
   return (
     <div className="space-y-4">
-      {/* Header & Filter */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white border border-border p-4 rounded-lg shadow-sm">
         <h3 className="text-xs font-bold text-navy uppercase tracking-wider">
           Daftar Pengajuan Izin / Dispensasi
@@ -184,7 +183,7 @@ export default function LeavesTableComponent() {
                     <span className="text-sm font-medium">{leave.leave_type}</span>
                   </TableCell>
                   <TableCell>
-                    <div className="max-w-[200px] truncate" title={leave.reason}>
+                    <div className="max-w-50 truncate" title={leave.reason}>
                       {leave.reason}
                     </div>
                   </TableCell>

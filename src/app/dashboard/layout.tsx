@@ -18,7 +18,6 @@ export default function DashboardLayout({
   const router = useRouter();
   const { isAuthenticated, isLoading, hasPermission } = useAuthStore();
 
-  // Authentication Route Gating
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
       router.push("/login");
@@ -30,7 +29,6 @@ export default function DashboardLayout({
   const isChatPage = pathname === "/dashboard/general/chats";
   const showChatWidget = !isChatPage && canAccessChat;
 
-  // Show fullscreen loading while validating auth session
   if (isLoading) {
     return (
       <div className="flex h-screen w-screen flex-col items-center justify-center bg-bg font-sans gap-2 text-text-muted">
@@ -40,24 +38,19 @@ export default function DashboardLayout({
     );
   }
 
-  // Prevent flash of layout if not authenticated
   if (!isAuthenticated) {
     return null;
   }
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-bg font-sans relative">
-      {/* Sidebar Panel */}
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      {/* Main Panel Content */}
       <div className="flex flex-1 flex-col overflow-hidden">
-        {/* Top Navbar */}
         <Header 
           onMenuToggle={() => setSidebarOpen(!sidebarOpen)} 
         />
 
-        {/* Scrollable Page Body */}
         <main className="flex-1 overflow-y-auto p-6 md:p-10 lg:p-12">
           <div className="mx-auto w-full max-w-full">
             {children}
@@ -65,7 +58,6 @@ export default function DashboardLayout({
         </main>
       </div>
 
-      {/* Floating Chat Widget Bubble */}
       {showChatWidget && (
         <Link
           href="/dashboard/general/chats"

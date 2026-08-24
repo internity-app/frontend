@@ -11,7 +11,6 @@ export default function Home() {
   return (
     <div className="relative min-h-screen w-full flex flex-col font-sans overflow-hidden bg-white">
       
-      {/* Navbar Minimalis */}
       <nav className="relative z-50 bg-white">
         <div className="max-w-7xl mx-auto flex items-center justify-between px-6 py-5">
           <div className="flex items-center gap-6">
@@ -44,11 +43,8 @@ export default function Home() {
         </div>
       </nav>
 
-      {/* Hero Section */}
       <div className="relative w-full border-b border-border" style={{ background: 'linear-gradient(135deg, #F8FAFC 0%, #E8F5F6 50%, #D4EEF0 100%)' }}>
-        {/* Radial subtle gradient */}
         <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse 80% 70% at 50% 40%, rgba(15, 131, 137, 0.14) 0%, transparent 70%)' }}></div>
-        {/* Grid pattern */}
         <div className="absolute inset-0 pointer-events-none"
              style={{
                backgroundImage: `linear-gradient(to right, rgba(15, 131, 137, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(15, 131, 137, 0.05) 1px, transparent 1px)`,
@@ -73,28 +69,26 @@ export default function Home() {
             {isAuthenticated ? (
               <Link
                 href="/dashboard"
-                className="px-6 py-3.5 text-[15px] font-bold bg-primary text-white rounded-[10px] hover:bg-primary-hover transition-all flex items-center gap-2"
+                className="px-6 py-3.5 text-sm font-bold bg-primary text-white rounded-xl hover:bg-primary-hover transition-all flex items-center gap-2"
               >
                 Masuk Dashboard <ArrowRight size={18} />
               </Link>
             ) : (
               <Link
                 href="/login"
-                className="px-6 py-3.5 text-[15px] font-bold bg-primary text-white rounded-[10px] hover:bg-primary-hover transition-all flex items-center gap-2"
+                className="px-6 py-3.5 text-sm font-bold bg-primary text-white rounded-xl hover:bg-primary-hover transition-all flex items-center gap-2"
               >
                 Portal Login <ArrowRight size={18} />
               </Link>
             )}
-            <a href="#fitur" className="px-6 py-3.5 text-[15px] font-bold rounded-[10px] border flex items-center gap-2 transition-all bg-white border-border text-text-muted hover:bg-bg">
+            <a href="#fitur" className="px-6 py-3.5 text-sm font-bold rounded-xl border flex items-center gap-2 transition-all bg-white border-border text-text-muted hover:bg-bg">
               <Book size={18} /> Pelajari Lebih Lanjut
             </a>
           </div>
         </main>
       </div>
 
-      {/* Features Section */}
       <section id="fitur" className="relative z-10 py-24 px-6 bg-white overflow-hidden">
-        {/* Latar Belakang Subtle untuk memisahkan section */}
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#F3F6F7_0%,#ffffff_80%)] -z-10"></div>
         
         <div className="max-w-7xl mx-auto text-center space-y-4 mb-16 relative">

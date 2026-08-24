@@ -1,12 +1,13 @@
 "use client";
 import { useAcademicPeriodFilter } from "@/hooks/useAcademicPeriodFilter";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 
 
 
 
 import { useAuthStore } from "@/stores/useAuthStore";
+import { companyService } from "@/services/companyService";
 
 import { FileText, Download, Loader2 } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
@@ -18,6 +19,7 @@ import Button from "@/components/ui/Button";
 import { TablePagination, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
+import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
 import SearchInput from "@/components/ui/SearchInput";
 import Badge from "@/components/ui/Badge";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
@@ -26,7 +28,6 @@ import { journalService } from "@/services";
 import { handleAsyncExport } from "@/lib/export";
 import { useJournalReportQuery } from "@/hooks/queries/useReportQueries";
 import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
-import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
 import { JournalReport, QueryParams } from "@/types";
 
 export default function JournalReportPage() {
@@ -56,14 +57,23 @@ export default function JournalReportPage() {
   }, [startDate, endDate, selectedClassId, selectedMajorId, selectedCompanyId, selectedStatus, debouncedSearch, selectedPeriodId, setPage]);
 
   // TanStack Queries for Dropdowns
-  const { data: majorsData } = useMajorsQuery({ per_page: 100 });
-  const { data: classesData } = useClassesQuery({ per_page: 100 });
-  const { data: companiesData } = useCompaniesQuery({ per_page: 100 });
+  const { data: majorsData } = useMajorsQuery({ per_page: 50 });
+  const { data: classesData } = useClassesQuery({ per_page: 50 });
+  
+  
+  const fetchCompanyOptions = useCallback(async ({ search: query, per_page = 20 }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
+    try {
+      const res = await companyService.getSchoolCompanies({ search: query, per_page });
+      const list = res.data?.data || [];
+      return list.map(c => ({ value: String(c.id), label: c.name }));
+    } catch {
+      return [];
+    }
+  }, []);
 
   const allMajors = useMemo(() => majorsData?.data || [], [majorsData]);
   const allClasses = useMemo(() => classesData?.data || [], [classesData]);
-  const allCompanies = useMemo(() => companiesData?.data || [], [companiesData]);
-
+  
   const [isExporting, setIsExporting] = useState(false);
 
   const filteredClassesList = useMemo(() => {
@@ -199,13 +209,11 @@ export default function JournalReportPage() {
               ]}
             />
 
-            <Select
+            <AsyncSelect
               value={selectedCompanyId}
-              onChange={(e) => setSelectedCompanyId(e.target.value)}
-              options={[
-                { value: "", label: "Semua Perusahaan" },
-                ...allCompanies.map((comp) => ({ value: String(comp.id), label: comp.name })),
-              ]}
+              onChange={(val) => setSelectedCompanyId(val)}
+              fetchOptions={fetchCompanyOptions}
+              placeholder="Semua Perusahaan"
             />
           </div>
 
@@ -332,12 +340,12 @@ export default function JournalReportPage() {
                           </div>
                           <div className="grid grid-cols-2 gap-2">
                             <div>
-                              <span className="block text-[10px] font-semibold text-text-muted">Alat/Bahan:</span>
-                              <p className="text-[10px] text-text-muted line-clamp-2" title={tools}>{tools}</p>
+                              <span className="block text-xs font-semibold text-text-muted">Alat/Bahan:</span>
+                              <p className="text-xs text-text-muted line-clamp-2" title={tools}>{tools}</p>
                             </div>
                             <div>
-                              <span className="block text-[10px] font-semibold text-text-muted">Keahlian:</span>
-                              <p className="text-[10px] text-text-muted line-clamp-2" title={skills}>{skills}</p>
+                              <span className="block text-xs font-semibold text-text-muted">Keahlian:</span>
+                              <p className="text-xs text-text-muted line-clamp-2" title={skills}>{skills}</p>
                             </div>
                           </div>
                         </div>
@@ -359,8 +367,8 @@ export default function JournalReportPage() {
                           {getStatusBadge(status)}
                           {(status === "Approved" || status === "Rejected") && (
                             <div className="mt-1">
-                              <span className="block text-[10px] text-text-muted">Oleh: {verifierName}</span>
-                              <span className="block text-[10px] text-text-muted">{verifiedAt}</span>
+                              <span className="block text-xs text-text-muted">Oleh: {verifierName}</span>
+                              <span className="block text-xs text-text-muted">{verifiedAt}</span>
                             </div>
                           )}
                         </div>

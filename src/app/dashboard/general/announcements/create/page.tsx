@@ -82,7 +82,6 @@ export default function CreateAnnouncementPage() {
       await createAnnouncementMutation.mutateAsync(formData);
       router.push("/dashboard/general/announcements");
     } catch {
-      // Handled by TanStack Query & Axios Interceptor
     }
   };
 

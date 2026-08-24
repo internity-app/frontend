@@ -7,6 +7,10 @@ export const journalService = {
     return await api.get<PaginatedResponse<DailyReport>>("/v1/student/daily-reports", { params });
   },
 
+  getDailyReportDetail: async (id: number | string) => {
+    return await api.get<ApiResponse<DailyReport>>(`/v1/student/daily-reports/${id}`);
+  },
+
   validateDailyReport: async (id: number | string, data: JournalValidationFormData) => {
     return await api.post<ApiResponse<DailyReport>>(`/v1/student/daily-reports/${id}/verify`, data);
   },
@@ -30,4 +34,20 @@ export const journalService = {
   exportJournalReport: async (params?: QueryParams) => {
     return await api.get<ExportResponse>("/v1/school/reports/daily-reports/export", { params });
   },
+
+  createDailyReport: async (data: import("@/schemas").DailyReportFormData) => {
+    return await api.post<ApiResponse<DailyReport>>('/v1/student/daily-reports', data);
+  },
+
+  updateDailyReport: async (id: number | string, data: import("@/schemas").DailyReportFormData) => {
+    return await api.put<ApiResponse<DailyReport>>(`/v1/student/daily-reports/${id}`, data);
+  },
+
+  deleteDailyReport: async (id: number | string) => {
+    return await api.delete<ApiResponse<null>>(`/v1/student/daily-reports/${id}`);
+  },
 };
+
+
+
+

@@ -21,7 +21,7 @@ import { GraduationCap, Save, X, PlusCircle, CheckCircle2, RefreshCw } from "luc
 import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
 import { useCreateClassMutation } from "@/hooks/mutations/useMajorClassMutations";
 import { useAssignRoleMutation } from "@/hooks/mutations/useUserMutations";
-
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 
 export default function CreateClassPage() {
@@ -30,7 +30,6 @@ export default function CreateClassPage() {
 
   const [homeroomTeacherLabel, setHomeroomTeacherLabel] = useState("");
 
-  // Quick Assign Role Modal state
   const [isAssignRoleModalOpen, setIsAssignRoleModalOpen] = useState(false);
   const [selectedUserToAssign, setSelectedUserToAssign] = useState("");
   const [rolesList, setRolesList] = useState<Role[]>([]);
@@ -38,7 +37,7 @@ export default function CreateClassPage() {
 
   const canCreate = hasPermission("classes:create");
 
-  const { data: majorsQueryResult, isLoading: isMajorsLoading } = useMajorsQuery({ per_page: 50 });
+  const { data: majorsQueryResult, isLoading: isMajorsLoading } = useMajorsQuery({ per_page: DEFAULT_PAGE_SIZE });
   const createClassMutation = useCreateClassMutation();
   const assignRoleMutation = useAssignRoleMutation();
 
@@ -72,12 +71,11 @@ export default function CreateClassPage() {
       const usersData = (usersRes.data?.data || []) as User[];
       const mapped: SchoolSupervisor[] = (supervisorsRes.data?.data || []).map((s: SchoolSupervisor) => {
         const u = usersData.find((user) => user.id === s.user_id);
-        const rolesListMapped = (u?.roles || []).map((r: string | Role) => (typeof r === "string" ? r : r.name));
+        const rolesListMapped = (u?.roles || []).map((r) => (typeof r === "string" ? r : r.name));
         return { ...s, roles: rolesListMapped };
       });
       setSupervisors(mapped);
     } catch {
-      // Handled by TanStack Query & Axios Interceptor
     }
   }, []);
 
@@ -97,7 +95,7 @@ export default function CreateClassPage() {
   }, [fetchSupervisors]);
 
   const fetchTeacherOptions = useCallback(
-    async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
+    async ({ search: query, per_page = DEFAULT_PAGE_SIZE }: { search: string, per_page?: number }) => {
       try {
         const rList = rolesList.length > 0 ? rolesList : (((await userService.getRoles()).data?.data || []) as Role[]);
         const targetRole = rList.find((r) => r.name === "Wali Kelas" || r.name.toLowerCase().includes("wali"));
@@ -118,7 +116,7 @@ export default function CreateClassPage() {
             return {
               value: String(s.id),
               label: u.full_name,
-              sublabel: `NIP: ${(s.employee_number as string) || "-"}`,
+              sublabel: `NIP: ${s.employee_number || "-"}`,
             };
           })
           .filter(Boolean) as { value: string; label: string; sublabel: string }[];
@@ -140,7 +138,6 @@ export default function CreateClassPage() {
 
       router.push("/dashboard/school/majors-classes");
     } catch {
-      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
@@ -164,7 +161,7 @@ export default function CreateClassPage() {
       const userData = userRes.data;
 
       const currentRoleNames: string[] = (userData.roles || [])
-        .map((r: string | Role) => {
+        .map((r) => {
           if (typeof r === "string") return r;
           if (r && typeof r === "object" && "name" in r) return r.name;
           return "";
@@ -193,11 +190,10 @@ export default function CreateClassPage() {
       await fetchSupervisors();
 
       setValue("homeroom_teacher_id", String(targetSupervisor.id));
-      setHomeroomTeacherLabel((targetSupervisor.full_name as string) || "Guru");
+      setHomeroomTeacherLabel(targetSupervisor.full_name || "Guru");
       setIsAssignRoleModalOpen(false);
       setSelectedUserToAssign("");
     } catch {
-      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
@@ -264,14 +260,15 @@ export default function CreateClassPage() {
             <div>
               <div className="flex justify-between items-center mb-1">
                 <label className="block text-xs font-bold uppercase tracking-wider text-navy">Wali Kelas</label>
-                <button
+                <Button
+                  variant="ghost"
                   type="button"
                   onClick={() => setIsAssignRoleModalOpen(true)}
                   className="text-xs text-blue font-semibold flex items-center gap-1 hover:underline cursor-pointer"
                 >
                   <PlusCircle size={12} />
                   Tugaskan Role
-                </button>
+                </Button>
               </div>
 
               <AsyncSelect

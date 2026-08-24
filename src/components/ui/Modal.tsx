@@ -35,7 +35,6 @@ export default function Modal({
   isSubmitting = false,
   className = "",
 }: ModalProps) {
-  // Prevent body scroll when modal is open
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
@@ -57,15 +56,12 @@ export default function Modal({
 
   return (
     <div className="fixed inset-0 w-screen h-screen min-h-screen z-[999] flex items-center justify-center p-4 bg-navy/40 backdrop-blur-sm animate-in fade-in duration-200">
-      {/* Backdrop overlay */}
       <div 
         onClick={handleBackdropClick}
         className="absolute inset-0 w-full h-full cursor-pointer"
       ></div>
 
-      {/* Modal Dialog Card */}
       <div className={`relative z-10 w-full overflow-hidden rounded-lg border border-border bg-white p-6 shadow-lg transition-all animate-in zoom-in-95 duration-200 ${sizeClasses[size]} ${className}`}>
-        {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-border pb-4">
           <h3 className="text-lg md:text-xl font-bold text-navy tracking-tight">{title}</h3>
           <button 
@@ -77,7 +73,6 @@ export default function Modal({
           </button>
         </div>
 
-        {/* Modal Content */}
         <div className="mt-4">
           {children}
         </div>

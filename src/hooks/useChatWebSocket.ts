@@ -10,7 +10,6 @@ export function useChatWebSocket(rooms: ChatRoom[]) {
   const queryClient = useQueryClient();
   const setIsWsActive = useChatStore((state) => state.setIsWsActive);
 
-  // Setup connection state listeners
   useEffect(() => {
     const token = getAccessToken();
     const echo = getEcho(token);
@@ -39,7 +38,6 @@ export function useChatWebSocket(rooms: ChatRoom[]) {
     }
   }, [setIsWsActive]);
 
-  // Setup room subscriptions
   useEffect(() => {
     const token = getAccessToken();
     const echo = getEcho(token);
@@ -49,25 +47,24 @@ export function useChatWebSocket(rooms: ChatRoom[]) {
       const channelName = `chat.room.${room.id}`;
       const channel = echo.private(channelName);
       
-      // Handle new message
-      channel.listen(".App.Events.MessageSent", (e: unknown) => {
-        const payload = e as Record<string, unknown>;
-        const newMsg: ChatMessage = (payload.message && typeof payload.message === "object") ? payload.message as ChatMessage : payload as unknown as ChatMessage;
+      channel.listen(".App.Events.MessageSent", (e: { message?: ChatMessage } | ChatMessage) => {
+        let newMsg: ChatMessage | null = null;
+        if ("id" in e && typeof e.id === "number") {
+          newMsg = e as ChatMessage;
+        } else if ("message" in e && typeof e.message === "object" && e.message !== null) {
+          newMsg = e.message as ChatMessage;
+        }
         if (!newMsg || !newMsg.id) return;
         
-        // Optimistic insert into messages cache
         queryClient.setQueryData<ChatMessage[]>(
           queryKeys.chatMessages(room.id, { per_page: 100 }), 
           (oldData) => {
-            if (!oldData) return [newMsg];
-            // Check if already exists to prevent duplicate on broadcast loopback
-            if (oldData.some(m => m.id === newMsg.id)) return oldData;
-            // newMsg is added at the top (since it's latest)
-            return [newMsg, ...oldData];
+            if (!oldData) return [newMsg!];
+            if (oldData.some(m => m.id === newMsg!.id)) return oldData;
+            return [newMsg!, ...oldData];
           }
         );
         
-        // Optimistic update of room list
         queryClient.setQueryData<ChatRoom[]>(
           queryKeys.chats({ per_page: 50 }),
           (oldRooms) => {
@@ -78,7 +75,7 @@ export function useChatWebSocket(rooms: ChatRoom[]) {
             
             const updatedRoom = { 
               ...oldRooms[roomIndex], 
-              last_message: newMsg,
+              last_message: newMsg ? { id: newMsg.id, sender_id: newMsg.sender?.id, sender_name: newMsg.sender?.full_name, message: newMsg.message, attachment: newMsg.attachment, created_at: newMsg.created_at } : null,
               updated_at: newMsg.created_at || new Date().toISOString()
             };
             
@@ -91,13 +88,10 @@ export function useChatWebSocket(rooms: ChatRoom[]) {
         );
       });
 
-      // Handle batch delete
-      channel.listen(".App.Events.MessagesBatchDeleted", (e: unknown) => {
-        const payload = e as { message_ids: number[] };
-        const deletedIds: number[] = payload.message_ids || [];
+      channel.listen(".App.Events.MessagesBatchDeleted", (e: { message_ids: number[] }) => {
+        const deletedIds: number[] = e.message_ids || [];
         if (deletedIds.length === 0) return;
         
-        // Remove from messages cache
         queryClient.setQueryData<ChatMessage[]>(
           queryKeys.chatMessages(room.id, { per_page: 100 }), 
           (oldData) => {
@@ -106,8 +100,6 @@ export function useChatWebSocket(rooms: ChatRoom[]) {
           }
         );
         
-        // Let React Query refetch room list to get the accurate last_message, 
-        // since computing the previous last message is complex on client side
         queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
       });
 

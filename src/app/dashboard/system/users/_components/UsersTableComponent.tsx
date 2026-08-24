@@ -141,7 +141,8 @@ export function UsersTableComponent({
                 <TableCell className="text-start w-40">
                   <div className="flex flex-wrap gap-1">
                     {u.roles && u.roles.length > 0 ? (
-                      u.roles.map((rName: string) => {
+                      u.roles.map((rObj) => {
+                        const rName = typeof rObj === "string" ? rObj : rObj.name;
                         return (
                           <Badge key={rName} variant={getRoleBadgeVariant(rName)}>
                             {rName}

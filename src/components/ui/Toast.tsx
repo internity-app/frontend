@@ -27,12 +27,10 @@ export default function Toast({
   const [animate, setAnimate] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
 
-  // Drag / Swipe State
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffsetX, setDragOffsetX] = useState(0);
   const touchStartXRef = useRef<number>(0);
 
-  // Initial Entrance Animation
   useEffect(() => {
     if (isOpen) {
       const timer = setTimeout(() => setAnimate(true), 20);
@@ -45,7 +43,6 @@ export default function Toast({
     }
   }, [isOpen]);
 
-  // Auto-dismiss timer
   useEffect(() => {
     if (!isOpen || isHovered || isDragging) return;
 
@@ -59,7 +56,6 @@ export default function Toast({
     };
   }, [isOpen, isHovered, isDragging, duration, onClose]);
 
-  // Mouse Drag & Touch Swipe Event Handlers
   const handleDragStart = (clientX: number) => {
     setIsDragging(true);
     touchStartXRef.current = clientX;
@@ -76,12 +72,10 @@ export default function Toast({
     setIsDragging(false);
 
     if (Math.abs(dragOffsetX) > 75) {
-      // Swiped far enough -> trigger dismiss animation
       setDragOffsetX(dragOffsetX > 0 ? 320 : -320);
       setAnimate(false);
       setTimeout(onClose, 200);
     } else {
-      // Snap back smoothly
       setDragOffsetX(0);
     }
   };
@@ -156,17 +150,13 @@ export default function Toast({
             : ""
         }`}
       >
-        {/* Left Vertical Accent Indicator */}
         <div className={`absolute left-0 top-0 bottom-0 w-1 ${currentStyle.accent}`} />
 
-        {/* Main Content Flex */}
         <div className="flex w-full items-start gap-3 pl-1">
-          {/* Status Icon Badge */}
           <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${currentStyle.bgIcon}`}>
             {currentStyle.icon}
           </div>
 
-          {/* Text Content */}
           <div className="flex-1 min-w-0 pt-0.5">
             <h4 className="text-xs sm:text-sm font-bold text-navy leading-tight">
               {title}
@@ -176,7 +166,6 @@ export default function Toast({
             </p>
           </div>
 
-          {/* Close Action Button */}
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -190,7 +179,6 @@ export default function Toast({
           </button>
         </div>
 
-        {/* Progress Bar Indicator */}
         <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-bg overflow-hidden">
           <div
             className={`h-full ${currentStyle.progress}`}

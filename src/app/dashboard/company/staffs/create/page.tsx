@@ -9,6 +9,7 @@ import { companyStaffSchema, CompanyStaffInput } from "@/schemas";
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
+import Checkbox from "@/components/ui/Checkbox";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -17,6 +18,7 @@ import { toast } from "@/lib/toast";
 import { Company, CompanyBranch, CompanySupervisorPayload } from "@/types";
 import { Users, Save, X, Building2, UserPlus, UserCheck } from "lucide-react";
 import { useCreateCompanyStaffMutation } from "@/hooks/mutations/useCompanyMutations";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 export default function CreateCompanyStaffPage() {
   const { user, hasPermission, hasRole, isLoading: authLoading } = useAuthStore();
@@ -74,7 +76,6 @@ export default function CreateCompanyStaffPage() {
           setBranches(list);
         }
       } catch {
-        // handled
       }
     };
     fetchBranches();
@@ -83,7 +84,7 @@ export default function CreateCompanyStaffPage() {
     };
   }, [selectedCompanyId]);
 
-  const fetchCompanyOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
+  const fetchCompanyOptions = useCallback(async ({ search: query, per_page = DEFAULT_PAGE_SIZE }: { search: string, per_page?: number }) => {
     const res = await companyService.getSchoolCompanies({ search: query, per_page });
     const list = res.data?.data || [];
     return list.map((c: Company) => ({
@@ -119,7 +120,6 @@ export default function CreateCompanyStaffPage() {
       await createStaffMutation.mutateAsync(staffPayload);
       router.push(`/dashboard/company/staffs${selectedCompanyId ? `?company_id=${selectedCompanyId}` : ""}`);
     } catch {
-      // handled
     }
   };
 
@@ -302,23 +302,21 @@ export default function CreateCompanyStaffPage() {
                         const bId = Number(b.id);
                         const isChecked = selectedBranchIds?.includes(bId) || false;
                         return (
-                          <label
+                          <div
                             key={bId}
-                            onClick={() => handleToggleBranch(bId)}
-                            className={`flex items-center gap-2.5 p-2.5 rounded-lg border text-xs font-semibold cursor-pointer transition ${
+                            className={`p-2.5 rounded-lg border text-xs font-semibold transition ${
                               isChecked
                                 ? "border-primary bg-primary/5 text-primary"
                                 : "border-border bg-white text-navy hover:border-text-muted/30"
                             }`}
                           >
-                            <input
-                              type="checkbox"
+                            <Checkbox
+                              id={`branch-${bId}`}
+                              label={(b.name as string) || `Cabang #${bId}`}
                               checked={isChecked}
-                              onChange={() => {}}
-                              className="rounded text-primary focus:ring-primary h-4 w-4"
+                              onChange={() => handleToggleBranch(bId)}
                             />
-                            <span className="truncate">{(b.name as string) || `Cabang #${bId}`}</span>
-                          </label>
+                          </div>
                         );
                       })}
                     </div>

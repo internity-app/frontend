@@ -23,29 +23,23 @@ export default function AuditLogsPage() {
   const { hasPermission } = useAuthStore();
   const canRead = hasPermission("audit-logs:read");
 
-  // Tab State: "audit" atau "login"
   const [activeTab, setActiveTab] = useState<"audit" | "login">("audit");
 
-  // Pagination Hooks
   const auditPagination = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const loginPagination = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
-  // Modal States
   const auditModal = useModalState<AuditLog>();
   const loginModal = useModalState<LoginHistory>();
 
-  // Filter States
   const [searchValue, setSearchValue] = useState("");
   const debouncedSearch = useDebounce(searchValue, 400);
   const [filterAction, setFilterAction] = useState("");
 
-  // Reset page to 1 when search or filter action changes
   useEffect(() => {
     auditPagination.goToPage(1);
     loginPagination.goToPage(1);
   }, [debouncedSearch, filterAction, auditPagination, loginPagination]);
 
-  // Query Params
   const auditQueryParams = useMemo(() => {
     const p: QueryParams = {
       page: auditPagination.currentPage,
@@ -72,7 +66,6 @@ export default function AuditLogsPage() {
     return p;
   }, [loginPagination.currentPage, loginPagination.perPage, debouncedSearch]);
 
-  // TanStack React Query Hooks
   const {
     data: auditQueryResult,
     isLoading: isAuditLoading,
@@ -85,7 +78,6 @@ export default function AuditLogsPage() {
     refetch: refetchLogin,
   } = useLoginHistoriesQuery(loginQueryParams, activeTab === "login" && canRead);
 
-  // Synchronize pagination metadata
   useEffect(() => {
     if (auditQueryResult?.meta) {
       auditPagination.setPaginationMeta(auditQueryResult.meta);
@@ -120,19 +112,16 @@ export default function AuditLogsPage() {
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200 w-full">
-        {/* Header Halaman */}
         <PageHeader
           title="Pemantauan Jejak Sistem"
           subtitle="Pantau log jejak audit peraktivitas serta rekam riwayat sesi login seluruh pengguna aplikasi secara real-time."
           icon={ClipboardList}
         />
 
-        {/* Stat Widgets */}
         <div className="grid grid-cols-1 gap-4">
           <StatCard title="Total Jejak Log" value={`${currentTotal} Logs`} icon={Activity} />
         </div>
 
-        {/* Tab Switcher */}
         <div className="flex border-b border-border bg-white rounded-lg p-1.5 shadow-2xs gap-1">
           <Button
             variant={activeTab === "audit" ? "solid" : "ghost"}
@@ -158,7 +147,6 @@ export default function AuditLogsPage() {
           </Button>
         </div>
 
-        {/* Filter Bar Card */}
         <div className="flex flex-col md:flex-row gap-3 items-center justify-between bg-white border border-border p-4 rounded-lg shadow-2xs">
           <div className="w-full md:flex-1">
             <SearchInput
@@ -200,7 +188,6 @@ export default function AuditLogsPage() {
           </Button>
         </div>
 
-        {/* Tab 1: Jejak Audit Table */}
         {activeTab === "audit" && (
           <AuditLogTable
             logs={logs}
@@ -220,7 +207,6 @@ export default function AuditLogsPage() {
           />
         )}
 
-        {/* Tab 2: Riwayat Login Table */}
         {activeTab === "login" && (
           <LoginHistoryTable
             loginHistories={loginHistories}
@@ -240,14 +226,12 @@ export default function AuditLogsPage() {
           />
         )}
 
-        {/* Modal Detail Jejak Audit */}
         <AuditLogDetailModal
           selectedLog={auditModal.selectedData}
           setSelectedLog={(log) => (log ? auditModal.openView(log) : auditModal.closeModal())}
           formatTimestamp={formatTimestamp}
         />
 
-        {/* Modal Detail Riwayat Login */}
         <LoginHistoryDetailModal
           selectedLoginHistory={loginModal.selectedData}
           setSelectedLoginHistory={(history) => (history ? loginModal.openView(history) : loginModal.closeModal())}

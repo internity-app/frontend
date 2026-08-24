@@ -25,10 +25,8 @@ export default function MajorClassPage() {
   const { hasPermission } = useAuthStore();
   const router = useRouter();
 
-  // Selection State: ID Jurusan yang sedang diklik/dipilih
   const [selectedMajorId, setSelectedMajorId] = useState<number | null>(null);
 
-  // States using custom usePagination hooks
   const {
     currentPage: majorsPage,
     perPage: majorsPerPage,
@@ -54,7 +52,6 @@ export default function MajorClassPage() {
   const majorsDebouncedSearch = useDebounce(majorsSearch, 400);
   const classesDebouncedSearch = useDebounce(classesSearch, 400);
 
-  // Modal State untuk Detail Jurusan
   const {
     isOpen: isDetailModalOpen,
     selectedData: detailMajorId,
@@ -62,10 +59,8 @@ export default function MajorClassPage() {
     closeModal: handleCloseMajorDetail,
   } = useModalState<number>();
 
-  // Alert Modal Hook
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
 
-  // Reset to page 1 on search change
   useEffect(() => {
     setMajorsPage(1);
   }, [majorsDebouncedSearch, setMajorsPage]);
@@ -79,7 +74,6 @@ export default function MajorClassPage() {
   const canUpdate = hasPermission("classes:update");
   const canDelete = hasPermission("classes:delete");
 
-  // TanStack Queries & Mutations
   const majorsQueryParams = useMemo(() => {
     const p: QueryParams = { page: majorsPage, per_page: majorsPerPage };
     if (majorsDebouncedSearch.trim()) p.search = majorsDebouncedSearch.trim();
@@ -89,7 +83,6 @@ export default function MajorClassPage() {
   const { data: majorsQueryResult, isLoading: isMajorsLoading } = useMajorsQuery(majorsQueryParams, canRead);
   const filteredMajors = useMemo(() => majorsQueryResult?.data || [], [majorsQueryResult?.data]);
 
-  // Compute active major ID safely without causing cascading renders
   const activeMajorId = useMemo(() => {
     if (!filteredMajors.length) return null;
     if (selectedMajorId && filteredMajors.some((m) => m.id === selectedMajorId)) {
@@ -145,7 +138,6 @@ export default function MajorClassPage() {
             setSelectedMajorId(null);
           }
         } catch {
-          // Handled by TanStack Query & Axios Interceptor
         } finally {
           closeAlert();
         }
@@ -164,7 +156,6 @@ export default function MajorClassPage() {
         try {
           await deleteClassMutation.mutateAsync(targetClass.id);
         } catch {
-          // Handled by TanStack Query & Axios Interceptor
         } finally {
           closeAlert();
         }
@@ -190,22 +181,18 @@ export default function MajorClassPage() {
           isLoading={deleteMajorMutation.isPending || deleteClassMutation.isPending}
         />
 
-        {/* Header Halaman */}
         <PageHeader
           title="Setup Jurusan & Kelas"
           subtitle="Kelola program keahlian (jurusan) sekolah beserta kelas terkait."
           icon={BookOpen}
         />
 
-        {/* Stat Cards */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <StatCard title="Total Jurusan" value={`${majorsTotal} Jurusan`} icon={Layers} />
           <StatCard title="Total Kelas" value={`${classesTotal} Kelas`} icon={GraduationCap} />
         </div>
 
-        {/* SPLIT LAYOUT (SIDE-BY-SIDE JURUSAN & KELAS) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* PANEL KIRI: DAFTAR JURUSAN */}
           <div className="lg:col-span-6 space-y-4">
             <div className="flex flex-col gap-4 bg-white border border-border p-4 rounded-lg shadow-sm">
               <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
@@ -259,7 +246,6 @@ export default function MajorClassPage() {
             </div>
           </div>
 
-          {/* PANEL KANAN: DAFTAR KELAS DI JURUSAN TERPILIH */}
           <div className="lg:col-span-6 space-y-4">
             <div className="flex flex-col gap-4 bg-white border border-border p-4 rounded-lg shadow-sm">
               <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">

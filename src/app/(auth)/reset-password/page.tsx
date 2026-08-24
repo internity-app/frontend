@@ -93,7 +93,7 @@ function ResetPasswordForm() {
     setIsLoading(true);
 
     try {
-      await api.post("/v1/auth/forgot-password/reset", {
+      await api.post<{ message: string }>("/v1/auth/forgot-password/reset", {
         token: data.token.trim(),
         email: data.email,
         password: data.password,
@@ -227,10 +227,8 @@ function ResetPasswordForm() {
 export default function ResetPasswordPage() {
   return (
     <div className="relative z-0 flex min-h-screen flex-col items-center justify-between bg-bg px-4 py-12 font-sans overflow-hidden">
-      {/* Modern Gradient Background */}
       <div className="absolute inset-0 -z-30 bg-gradient-to-br from-zinc-50 via-white to-teal-50"></div>
       
-      {/* Animated Glows */}
       <div className="absolute top-[-20%] right-[-10%] -z-20 h-[600px] w-[600px] rounded-full bg-teal/10 blur-[120px] animate-pulse" style={{ animationDuration: '8s' }}></div>
       <div className="absolute bottom-[-20%] left-[-10%] -z-20 h-[700px] w-[700px] rounded-full bg-primary/10 blur-[150px] animate-pulse" style={{ animationDuration: '12s' }}></div>
       <div className="absolute top-[30%] left-[40%] -z-20 h-[500px] w-[500px] rounded-full bg-blue-400/5 blur-[100px] animate-pulse" style={{ animationDuration: '10s' }}></div>

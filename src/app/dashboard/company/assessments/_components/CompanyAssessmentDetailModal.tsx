@@ -34,7 +34,6 @@ export function CompanyAssessmentDetailModal({
       size="lg"
     >
       <div className="space-y-5 pt-1">
-        {/* Profile Info Header */}
         <div className="p-4 rounded-lg bg-teal/10 border border-teal/20 flex items-center gap-3">
           <div className="p-2 bg-teal text-white rounded-full shrink-0">
             <User size={20} />
@@ -50,7 +49,6 @@ export function CompanyAssessmentDetailModal({
           </div>
         </div>
 
-        {/* Scores List */}
         {isLoading ? (
           <div className="flex items-center justify-center py-8 text-text-muted text-xs">
             <Loader2 className="animate-spin mr-2 h-5 w-5" /> Memuat rincian skor aspek...
@@ -80,7 +78,7 @@ export function CompanyAssessmentDetailModal({
                       {idx + 1}. {aspectName}
                     </span>
                     {weight !== undefined && weight !== null && (
-                      <span className="block text-[11px] text-text-muted">Bobot: {weight}%</span>
+                      <span className="block text-xs text-text-muted">Bobot: {weight}%</span>
                     )}
                   </div>
                   <span className="font-mono font-bold text-sm text-navy self-start pt-1">

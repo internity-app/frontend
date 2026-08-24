@@ -31,14 +31,12 @@ export default function KelulusanPage() {
   const canRead = hasPermission("alumni-archive:read");
   const canUpdate = hasPermission("alumni-archive:update");
 
-  // Filters & Pagination hook
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 400);
   const [statusFilter, setStatusFilter] = useState("Active");
   const { selectedPeriodId, AcademicYearSelect, PeriodSelect } = useAcademicPeriodFilter();
 
-  // Selected placement modal state
   const { selectedData: selectedPlacement, setSelectedData: setSelectedPlacement } = useModalState<InternshipPlacement>();
   const [placementToFinalize, setPlacementToFinalize] = useState<InternshipPlacement | null>(null);
 
@@ -60,7 +58,6 @@ export default function KelulusanPage() {
     return p;
   }, [page, perPage, statusFilter, debouncedSearch, selectedPeriodId]);
 
-  // TanStack Query & Mutation
   const { data: placementsQueryResult, isLoading: isLoadingPlacements, error } = useGraduationPlacementsQuery(queryParams);
   const finalizeGraduationMutation = useFinalizeGraduationMutation();
 
@@ -72,7 +69,6 @@ export default function KelulusanPage() {
     }
   }, [placementsQueryResult, setPaginationMeta]);
 
-  // Metric stats
   const activeCount = useMemo(() => placements.filter((p) => p.status === "Active").length, [placements]);
   const archivedCount = useMemo(() => placements.filter((p) => p.status === "Completed" || p.status === "Finalized").length, [placements]);
 
@@ -117,14 +113,12 @@ export default function KelulusanPage() {
           isLoading={finalizeGraduationMutation.isPending}
         />
 
-        {/* Page Header */}
         <PageHeader
           title="Kelulusan & Pengarsipan PKL"
           subtitle="Finalisasi status kelulusan PKL siswa dan lakukan pengarsipan alumni secara permanen."
           icon={GraduationCap}
         />
 
-        {/* StatCards Summary */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <StatCard
             title="Total Penempatan Terdaftar"
@@ -143,7 +137,6 @@ export default function KelulusanPage() {
           />
         </div>
 
-        {/* Filter Bar */}
         <div className="rounded-lg border border-border bg-white p-4 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-4 w-full">
           <div className="w-full">
             <SearchInput
@@ -169,7 +162,6 @@ export default function KelulusanPage() {
           </div>
         </div>
 
-        {/* Modular Table & Pagination */}
         <div className="bg-white rounded-lg border border-border overflow-hidden shadow-sm relative">
           <GraduationTableComponent
             placements={placements}

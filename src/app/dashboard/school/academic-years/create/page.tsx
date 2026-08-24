@@ -45,7 +45,6 @@ export default function CreateAcademicYearPage() {
       });
       router.push("/dashboard/school/academic-years");
     } catch {
-      // Handled by TanStack Query & Axios Interceptor
     }
   };
 

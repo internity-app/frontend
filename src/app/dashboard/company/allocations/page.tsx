@@ -30,12 +30,10 @@ export default function CompanyAllocationsPage() {
   const linkedCompanyId = user?.company_id || user?.profile?.company_id || user?.company_supervisor?.company_id;
   const isCompanyRole = hasRoleType("company");
 
-  // Pagination & Filter States using custom usePagination hook
   const { currentPage, perPage, total, lastPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [statusFilter, setStatusFilter] = useState("Pending");
   const { selectedPeriodId, AcademicYearSelect, PeriodSelect } = useAcademicPeriodFilter();
 
-  // Reset to page 1 on status change
   useEffect(() => {
     setCurrentPage(1);
   }, [statusFilter, selectedPeriodId, setCurrentPage]);
@@ -43,7 +41,6 @@ export default function CompanyAllocationsPage() {
   const canRead = hasPermission("mentor-allocations:read");
   const canUpdate = hasPermission("mentor-allocations:update");
 
-  // Query params for allocations
   const allocationParams = useMemo(() => {
     const p: QueryParams = {
       page: currentPage,
@@ -116,7 +113,6 @@ export default function CompanyAllocationsPage() {
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200">
-        {/* Back button for School Management */}
         {isSchoolManagement && (
           <div className="flex items-center gap-2 mb-2">
             <Button
@@ -172,7 +168,6 @@ export default function CompanyAllocationsPage() {
           </div>
         </div>
 
-        {/* DATA TABLE CARD */}
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <AllocationsTableComponent
             allocations={allocationsList}

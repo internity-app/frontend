@@ -52,27 +52,26 @@ export function useImportPlacementsMutation() {
       return await placementService.importPlacements(file);
     },
     onSuccess: () => {
-      // Polling is handled by ImportPlacementModal
     },
   });
 }
 
 export function useExportDocumentationsMutation() {
-  return useMutation<AxiosResponse<void>, AxiosError<ApiErrorResponse>, { internship_placement_id?: number | string; class_id?: number | string }>({
+  return useMutation<void, AxiosError<ApiErrorResponse>, { internship_placement_id?: number | string; class_id?: number | string }>({
     mutationFn: async (params) => {
       return await handleAsyncExport({
         triggerExport: () => placementService.exportDocumentations(params),
-      }) as unknown as AxiosResponse<void>;
+      });
     },
   });
 }
 
 export function useExportStudentSummaryMutation() {
-  return useMutation<AxiosResponse<void>, AxiosError<ApiErrorResponse>, number | string>({
+  return useMutation<void, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (studentId) => {
       return await handleAsyncExport({
         triggerExport: () => assessmentService.exportStudentSummary(studentId),
-      }) as unknown as AxiosResponse<void>;
+      });
     },
   });
 }

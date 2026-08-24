@@ -6,6 +6,7 @@ import { Building2, Tag, Check, Save, X, RefreshCw } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { mapCompanyCategorySchema, MapCompanyCategoryInput } from "@/schemas";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Button from "@/components/ui/Button";
@@ -48,7 +49,7 @@ export default function MapCompanyCategoryPage() {
   const selectedCompanyId = useWatch({ control, name: "company_id" });
   const selectedCategoryIds = useWatch({ control, name: "category_ids" }) || [];
 
-  const fetchCompanyOptions = useCallback(async ({ search: searchQuery, per_page = 10 }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
+  const fetchCompanyOptions = useCallback(async ({ search: searchQuery, per_page = DEFAULT_PAGE_SIZE }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
     try {
       const res = await companyService.getSchoolCompanies({ per_page, search: searchQuery });
       const resData = res.data as { data?: Company[] } | Company[];
@@ -100,7 +101,6 @@ export default function MapCompanyCategoryPage() {
       });
       router.push("/dashboard/school/categories");
     } catch {
-      // Handled by TanStack Query & Axios Interceptor
     }
   };
 

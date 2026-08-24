@@ -317,7 +317,7 @@ export default function RoleDetailPage() {
                                       {isChecked ? (
                                         <Check size={16} strokeWidth={3} className="text-white" />
                                       ) : (
-                                        <div className="hidden md:block w-3.5 h-3.5 border-2 border-text-muted/40 rounded-[3px] transition-colors group-hover:border-success/70" />
+                                        <div className="hidden md:block w-3.5 h-3.5 border-2 border-text-muted/40 rounded-sm transition-colors group-hover:border-success/70" />
                                       )}
                                     </Button>
                                 );

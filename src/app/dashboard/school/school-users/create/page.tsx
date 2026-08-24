@@ -37,10 +37,9 @@ export default function CreateSchoolUserPage() {
   const { hasPermission } = useAuthStore();
   const canCreate = hasPermission("school-users:create");
 
-  // TanStack Queries for Dropdowns & Roles
   const { data: rolesData, isLoading: isLoadingRoles } = useAssignableRolesQuery(canCreate);
-  const { data: classesData, isLoading: isLoadingClasses } = useClassesQuery({ per_page: 100 });
-  const { data: majorsData, isLoading: isLoadingMajors } = useMajorsQuery({ per_page: 100 });
+  const { data: classesData, isLoading: isLoadingClasses } = useClassesQuery({ per_page: 50 });
+  const { data: majorsData, isLoading: isLoadingMajors } = useMajorsQuery({ per_page: 50 });
 
   const rolesList: Role[] = useMemo(() => rolesData || [], [rolesData]);
   const classesList: ClassModel[] = classesData?.data || [];
@@ -99,13 +98,25 @@ export default function CreateSchoolUserPage() {
     setValue("role_ids", next, { shouldValidate: true });
   };
 
-  // TanStack Mutation for Create School User
   const createSchoolUserMutation = useCreateSchoolUserMutation();
 
   const onSubmit = async (data: SchoolUserFormInput) => {
     if (data.role_ids.length === 0) return;
 
-    const payload: Record<string, string | number | boolean | null | undefined | string[] | number[]> = {
+    interface CreateSchoolUserPayload {
+      username: string;
+      full_name: string;
+      email: string;
+      phone_number?: string;
+      password?: string;
+      password_confirmation?: string;
+      role_ids: number[];
+      nip?: string | null;
+      class_id?: number | null;
+      major_id?: number | null;
+    }
+
+    const payload: CreateSchoolUserPayload = {
       username: data.username.trim(),
       full_name: data.full_name.trim(),
       email: data.email.trim(),
@@ -123,7 +134,6 @@ export default function CreateSchoolUserPage() {
       await createSchoolUserMutation.mutateAsync(payload);
       router.push("/dashboard/school/school-users");
     } catch {
-      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
@@ -148,7 +158,6 @@ export default function CreateSchoolUserPage() {
 
         <div className="bg-white border border-border p-6 rounded-lg shadow-2xs">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            {/* Main Account Info */}
             <div className="space-y-4">
               <h3 className="font-bold text-navy border-b border-border pb-2 uppercase text-xs tracking-wider">
                 Informasi Akun Staf
@@ -211,7 +220,6 @@ export default function CreateSchoolUserPage() {
               </div>
             </div>
 
-            {/* Role Selection */}
             <div className="space-y-4 pt-4 border-t border-border">
               <h3 className="font-bold text-navy uppercase text-xs tracking-wider">Peran / Jabatan Sekolah *</h3>
               <p className="text-xs text-text-muted">Pilih satu atau lebih peran yang diampu oleh staf ini.</p>
@@ -239,7 +247,6 @@ export default function CreateSchoolUserPage() {
               </div>
             </div>
 
-            {/* Role-Specific Conditional Dropdowns */}
             {(showClassField || showMajorField) && (
               <div className="space-y-4 pt-4 border-t border-border">
                 <h3 className="font-bold text-navy uppercase text-xs tracking-wider">Penugasan Khusus</h3>
@@ -274,7 +281,6 @@ export default function CreateSchoolUserPage() {
               </div>
             )}
 
-            {/* Form Actions */}
             <div className="flex justify-end gap-3 pt-6 border-t border-border">
               <Button
                 type="button"

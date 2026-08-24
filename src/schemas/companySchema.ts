@@ -1,8 +1,5 @@
 import { z } from "zod";
 
-// ---------------------------------------------------------------------------
-// 1. School Company Master Schema (School Admin creating/editing DUDI Partner)
-// ---------------------------------------------------------------------------
 export const schoolCompanySchema = z.object({
   name: z.string().min(1, "Nama perusahaan wajib diisi"),
   email: z.string().email("Format email perusahaan tidak valid").or(z.literal("")).optional(),
@@ -13,9 +10,6 @@ export const schoolCompanySchema = z.object({
 
 export type SchoolCompanyInput = z.infer<typeof schoolCompanySchema>;
 
-// ---------------------------------------------------------------------------
-// 2. Company Self Profile Schema (DUDI Admin updating profile)
-// ---------------------------------------------------------------------------
 export const companyProfileSchema = z.object({
   name: z.string().min(1, "Nama perusahaan wajib diisi"),
   email: z.string().email("Format email perusahaan tidak valid"),
@@ -24,9 +18,6 @@ export const companyProfileSchema = z.object({
 
 export type CompanyProfileInput = z.infer<typeof companyProfileSchema>;
 
-// ---------------------------------------------------------------------------
-// 3. Company Branch Schema (Branch & Geofence location)
-// ---------------------------------------------------------------------------
 export const companyBranchSchema = z.object({
   name: z.string().min(1, "Nama cabang wajib diisi"),
   address: z.string().optional(),
@@ -41,9 +32,6 @@ export const companyBranchSchema = z.object({
 
 export type CompanyBranchInput = z.infer<typeof companyBranchSchema>;
 
-// ---------------------------------------------------------------------------
-// 4. Company Staff / Field Supervisor Schema
-// ---------------------------------------------------------------------------
 export const companyStaffSchema = z.object({
   company_id: z.coerce.number().optional(),
   full_name: z.string().min(1, "Nama lengkap wajib diisi"),
@@ -57,9 +45,6 @@ export const companyStaffSchema = z.object({
 
 export type CompanyStaffInput = z.infer<typeof companyStaffSchema>;
 
-// ---------------------------------------------------------------------------
-// 5. Company Shift / Work Schedule Schema
-// ---------------------------------------------------------------------------
 export const companyShiftSchema = z.object({
   name: z.string().min(1, "Nama shift / jadwal kerja wajib diisi"),
   check_in_start: z.string().regex(/^\d{2}:\d{2}$/, "Format jam tidak valid (HH:MM)"),
@@ -80,9 +65,6 @@ export const companyShiftSchema = z.object({
 
 export type CompanyShiftInput = z.infer<typeof companyShiftSchema>;
 
-// ---------------------------------------------------------------------------
-// 6. Company Allocation Schema (Plotting Student to Branch/Supervisor/Shift)
-// ---------------------------------------------------------------------------
 export const companyAllocationSchema = z.object({
   company_branch_id: z.coerce.number().min(1, "Pilih cabang penempatan"),
   company_supervisor_id: z.coerce.number().min(1, "Pilih pembimbing lapangan DUDI"),
@@ -93,9 +75,6 @@ export const companyAllocationSchema = z.object({
 
 export type CompanyAllocationInput = z.infer<typeof companyAllocationSchema>;
 
-// ---------------------------------------------------------------------------
-// 7. Branch Calendar Override Schema
-// ---------------------------------------------------------------------------
 export const branchCalendarOverrideSchema = z.object({
   company_branch_id: z.coerce.number().min(1, "Pilih cabang perusahaan"),
   start_date: z.string().min(1, "Tanggal mulai wajib diisi"),
@@ -113,9 +92,6 @@ export const branchCalendarOverrideSchema = z.object({
 
 export type BranchCalendarOverrideInput = z.infer<typeof branchCalendarOverrideSchema>;
 
-// ---------------------------------------------------------------------------
-// 8. Student Schedule Override Schema
-// ---------------------------------------------------------------------------
 export const studentScheduleOverrideSchema = z.object({
   internship_placement_id: z.coerce.number().min(1, "Pilih siswa magang"),
   schedule_date: z.string().min(1, "Pilih tanggal override"),
@@ -125,9 +101,6 @@ export const studentScheduleOverrideSchema = z.object({
 
 export type StudentScheduleOverrideInput = z.infer<typeof studentScheduleOverrideSchema>;
 
-// ---------------------------------------------------------------------------
-// 9. Geofence Schema
-// ---------------------------------------------------------------------------
 export const geofenceSchema = z.object({
   company_branch_id: z.coerce.number().min(1, "Pilih cabang perusahaan"),
   name: z.string().max(100, "Nama maksimal 100 karakter").optional().nullable(),

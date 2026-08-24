@@ -32,7 +32,6 @@ export default function SchoolSidangAssessmentsPage() {
   const canCreate = hasPermission("sidang-assessments:create");
   const canUpdate = hasPermission("sidang-assessments:update");
 
-  // Search & Pagination Hook
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const { selectedPeriodId, AcademicYearSelect, PeriodSelect } = useAcademicPeriodFilter();
 
@@ -43,7 +42,6 @@ export default function SchoolSidangAssessmentsPage() {
     setPage(1);
   }, [debouncedSearch, selectedPeriodId, setPage]);
 
-  // Selected assessment for score detail modal
   const [selectedAssessmentId, setSelectedAssessmentId] = useState<number | null>(null);
 
   const queryParams = useMemo(() => {
@@ -54,7 +52,7 @@ export default function SchoolSidangAssessmentsPage() {
   }, [page, perPage, debouncedSearch, selectedPeriodId]);
 
   const { data: assessmentsQueryResult, isLoading: isLoadingAssessments, error } = useDefenseAssessmentsQuery(queryParams, canRead);
-  const { data: templatesQueryResult } = useSchoolTemplatesQuery({ per_page: 100 }, canRead);
+  const { data: templatesQueryResult } = useSchoolTemplatesQuery({ per_page: DEFAULT_PAGE_SIZE }, canRead);
 
   const assessmentsList: SchoolAssessment[] = assessmentsQueryResult?.data || [];
   const templatesList: SchoolAssessmentTemplate[] = templatesQueryResult?.data || [];
@@ -73,7 +71,6 @@ export default function SchoolSidangAssessmentsPage() {
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200">
-        {/* Page Header */}
         <PageHeader
           title="Penilaian Sekolah"
           subtitle="Input nilai komprehensif presentasi, laporan ilmiah, dan hasil tanya jawab sidang PKL oleh penguji sekolah."
@@ -90,14 +87,12 @@ export default function SchoolSidangAssessmentsPage() {
           }
         />
 
-        {/* Stat Cards Grid */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <StatCard title="Total Siswa Diuji" value={totalAssessmentsCount} icon={CheckCircle2} />
           <StatCard title="Rata-rata Nilai Sidang" value={`${avgScore} / 100`} icon={Award} />
           <StatCard title="Rubrik Sidang Terdaftar" value={`${templatesList.length} Rubrik`} icon={Layers} />
         </div>
 
-        {/* Filter Bar */}
         <div className="bg-white border border-border p-4 rounded-lg shadow-sm">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="w-full">{AcademicYearSelect}</div>
@@ -110,7 +105,6 @@ export default function SchoolSidangAssessmentsPage() {
           </div>
         </div>
 
-        {/* Data Table */}
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <DefenseAssessmentsTableComponent
             assessments={assessmentsList}
@@ -133,7 +127,6 @@ export default function SchoolSidangAssessmentsPage() {
           />
         </div>
 
-        {/* Score Detail Modal */}
         {selectedAssessmentId && (
           <DefenseAssessmentDetailModal
             assessmentId={selectedAssessmentId}

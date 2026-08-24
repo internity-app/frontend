@@ -75,7 +75,7 @@ export default function ForgotPasswordPage() {
     setIsLoading(true);
 
     try {
-      await api.post("/v1/auth/forgot-password", { email: data.email });
+      await api.post<{ message: string }>("/v1/auth/forgot-password", { email: data.email });
 
       triggerAlert(
         "Kode OTP Terkirim",
@@ -116,10 +116,8 @@ export default function ForgotPasswordPage() {
         onClose={alertConfig.onConfirm || closeAlert}
       />
 
-      {/* Modern Gradient Background */}
       <div className="absolute inset-0 -z-30 bg-gradient-to-br from-zinc-50 via-white to-teal-50"></div>
       
-      {/* Animated Glows */}
       <div className="absolute top-[-20%] right-[-10%] -z-20 h-[600px] w-[600px] rounded-full bg-teal/10 blur-[120px] animate-pulse" style={{ animationDuration: '8s' }}></div>
       <div className="absolute bottom-[-20%] left-[-10%] -z-20 h-[700px] w-[700px] rounded-full bg-primary/10 blur-[150px] animate-pulse" style={{ animationDuration: '12s' }}></div>
       <div className="absolute top-[30%] left-[40%] -z-20 h-[500px] w-[500px] rounded-full bg-blue-400/5 blur-[100px] animate-pulse" style={{ animationDuration: '10s' }}></div>

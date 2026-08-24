@@ -58,7 +58,6 @@ export default function CreateCompanyAssessmentPage() {
   const placementId = useWatch({ control, name: "internship_placement_id" });
   const templateId = useWatch({ control, name: "company_assessment_template_id" });
 
-  // Fetch Placements Options
   const fetchPlacementOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
     const res = await placementService.getPlacements({ status: "Active", search: query, per_page });
     const list = res.data?.data || [];
@@ -68,7 +67,6 @@ export default function CreateCompanyAssessmentPage() {
     }));
   }, []);
 
-  // Fetch Template Options
   const fetchTemplateOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
     const res = await assessmentService.getCompanyTemplates({ search: query, per_page });
     const list = res.data?.data || [];
@@ -179,7 +177,6 @@ export default function CreateCompanyAssessmentPage() {
               </div>
             </div>
 
-            {/* Form Skor per Kriteria */}
             {templateId && (
               <div className="space-y-4 pt-2">
                 <h3 className="text-base font-bold text-navy border-b border-border pb-3 flex items-center justify-between">
@@ -214,7 +211,7 @@ export default function CreateCompanyAssessmentPage() {
                           </div>
 
                           <div className="w-full sm:w-36">
-                            <input type="hidden" {...register(`scores.${idx}.template_item_id`, { valueAsNumber: true })} />
+                            <Input type="hidden" {...register(`scores.${idx}.template_item_id`, { valueAsNumber: true })} />
                             <Input
                               type="number"
                               min={0}
@@ -239,7 +236,6 @@ export default function CreateCompanyAssessmentPage() {
               </div>
             )}
 
-            {/* Catatan Kesimpulan */}
             <div className="space-y-4 pt-2">
               <h3 className="text-base font-bold text-navy border-b border-border pb-3">
                 3. Catatan Kesimpulan

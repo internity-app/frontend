@@ -12,7 +12,6 @@ export function useCreateRoleMutation() {
     mutationFn: async (payload) => {
       const permIds = payload.permission_ids || [];
 
-      // 1. Buat peran via POST /v1/system/roles
       const createRes = await userService.createRole({
         name: payload.name,
         role_type: payload.role_type,
@@ -22,7 +21,6 @@ export function useCreateRoleMutation() {
       const newRoleData = createRes.data?.data || createRes.data;
       const newRoleId = (newRoleData as RoleAdmin)?.id;
 
-      // 2. Jika ada wewenang tercentang, sync permissions via PUT /v1/system/roles/{id}/permissions
       if (newRoleId && Array.isArray(permIds) && permIds.length > 0) {
         await userService.updateRole(newRoleId, {
           permission_ids: permIds,

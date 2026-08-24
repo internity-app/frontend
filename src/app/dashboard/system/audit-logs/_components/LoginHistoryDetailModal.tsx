@@ -39,19 +39,19 @@ export default function LoginHistoryDetailModal({
 
         <div className="grid grid-cols-2 gap-4 text-xs">
           <div>
-            <span className="block font-bold text-navy uppercase tracking-wider text-[10px]">Aktivitas</span>
+            <span className="block font-bold text-navy uppercase tracking-wider text-xs">Aktivitas</span>
             <span className="font-semibold text-navy block mt-1 font-mono">LOGIN</span>
           </div>
           <div>
-            <span className="block font-bold text-navy uppercase tracking-wider text-[10px]">Waktu Login</span>
+            <span className="block font-bold text-navy uppercase tracking-wider text-xs">Waktu Login</span>
             <span className="font-semibold text-navy block mt-1 font-mono">{formatTimestamp(selectedLoginHistory.login_at)}</span>
           </div>
           <div>
-            <span className="block font-bold text-navy uppercase tracking-wider text-[10px]">Alamat IP</span>
+            <span className="block font-bold text-navy uppercase tracking-wider text-xs">Alamat IP</span>
             <span className="font-semibold text-navy block mt-1 font-mono">{selectedLoginHistory.ip_address || "-"}</span>
           </div>
           <div>
-            <span className="block font-bold text-navy uppercase tracking-wider text-[10px]">Status Sesi</span>
+            <span className="block font-bold text-navy uppercase tracking-wider text-xs">Status Sesi</span>
             <span className="mt-1 block">
               {selectedLoginHistory.logout_at ? (
                 <Badge variant="neutral">Sudah Logout</Badge>
@@ -62,12 +62,12 @@ export default function LoginHistoryDetailModal({
           </div>
           {selectedLoginHistory.logout_at && (
             <div className="col-span-2">
-              <span className="block font-bold text-navy uppercase tracking-wider text-[10px]">Waktu Logout</span>
+              <span className="block font-bold text-navy uppercase tracking-wider text-xs">Waktu Logout</span>
               <span className="font-semibold text-navy block mt-1 font-mono">{formatTimestamp(selectedLoginHistory.logout_at)}</span>
             </div>
           )}
           <div className="col-span-2">
-            <span className="block font-bold text-navy uppercase tracking-wider text-[10px]">User Agent</span>
+            <span className="block font-bold text-navy uppercase tracking-wider text-xs">User Agent</span>
             <span className="text-navy block mt-1 text-xs font-mono bg-bg p-2.5 border border-border rounded break-all">
               {selectedLoginHistory.user_agent || "-"}
             </span>

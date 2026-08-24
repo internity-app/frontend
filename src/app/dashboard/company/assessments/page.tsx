@@ -30,7 +30,6 @@ export default function CompanyAssessmentsPage() {
   const canRead = hasPermission("industry-assessments:read");
   const canCreate = hasPermission("industry-assessments:create");
 
-  // Search & Pagination Hook
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 400);
@@ -41,7 +40,6 @@ export default function CompanyAssessmentsPage() {
     setPage(1);
   }, [debouncedSearch, selectedPeriodId, setPage]);
 
-  // Selected assessment for score detail modal
   const [selectedAssessmentId, setSelectedAssessmentId] = useState<number | null>(null);
 
   const queryParams = useMemo(() => {
@@ -63,7 +61,6 @@ export default function CompanyAssessmentsPage() {
     }
   }, [queryResult, setPaginationMeta]);
 
-  // Compute stats
   const totalAssessments = total ?? assessmentsList.length;
   const avgScore = assessmentsList.length > 0
     ? (assessmentsList.reduce((acc, curr) => acc + (Number(curr.total_score) || 0), 0) / assessmentsList.length).toFixed(1)
@@ -72,7 +69,6 @@ export default function CompanyAssessmentsPage() {
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200">
-        {/* Header Halaman */}
         <PageHeader
           title="Penilaian Siswa PKL (Industri)"
           subtitle="Daftar riwayat evaluasi kinerja, disiplin, dan keahlian teknis siswa PKL yang telah dinilai."
@@ -88,7 +84,6 @@ export default function CompanyAssessmentsPage() {
           }
         />
 
-        {/* Metrik Statistik StatCard */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <StatCard
             title="Total Penilaian Selesai"
@@ -107,7 +102,6 @@ export default function CompanyAssessmentsPage() {
           />
         </div>
 
-        {/* Banner Jika Belum Ada Template Rubrik */}
         {!isLoadingTemplates && templatesList.length === 0 && !hasRoleType("school") && (
           <div className="p-4 rounded-lg bg-amber/10 border border-amber/20 flex items-start gap-3 text-amber">
             <Award size={20} className="text-amber shrink-0 mt-0.5" />
@@ -123,7 +117,6 @@ export default function CompanyAssessmentsPage() {
           </div>
         )}
 
-        {/* Card Filter & Search */}
         <div className="bg-white border border-border p-4 rounded-lg shadow-sm flex flex-col md:flex-row gap-4">
           <div className="w-full">{AcademicYearSelect}</div>
           <div className="w-full">{PeriodSelect}</div>
@@ -156,7 +149,6 @@ export default function CompanyAssessmentsPage() {
           />
         </div>
 
-        {/* Rincian Skor Detail Modal */}
         {selectedAssessmentId && (
           <CompanyAssessmentDetailModal
             assessmentId={selectedAssessmentId}

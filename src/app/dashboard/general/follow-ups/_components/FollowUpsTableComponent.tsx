@@ -87,7 +87,7 @@ export function FollowUpsTableComponent({
                   </div>
                 </TableCell>
                 <TableCell className="text-xs text-navy max-w-xs">
-                  <span className="inline-block font-semibold text-navy bg-bg px-2 py-0.5 rounded text-[11px] mb-1">
+                  <span className="inline-block font-semibold text-navy bg-bg px-2 py-0.5 rounded text-xs mb-1">
                     {categoryText}
                   </span>
                   <p className="truncate text-text-muted font-normal">{notesText}</p>

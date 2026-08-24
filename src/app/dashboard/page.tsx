@@ -1,18 +1,30 @@
 "use client";
 
 import React, { useMemo } from "react";
+import Link from "next/link";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { ShieldCheck, RefreshCw, Users, FileEdit, TrendingUp, Award, BookOpen, CheckCircle2, UserCheck } from "lucide-react";
+import { ShieldCheck, RefreshCw, Users, FileEdit, TrendingUp, Award, BookOpen, CheckCircle2, UserCheck, CalendarCheck, Clock, Building2, Camera, ClipboardList as IconClipboardList, PenTool } from "lucide-react";
 
 import StatCard from "@/components/ui/StatCard";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table";
 
 import { useDashboardQuery } from "@/hooks/queries/useDashboardQueries";
-import { SchoolDashboardData, CompanyDashboardData } from "@/types/system";
+import { SchoolDashboardData, CompanyDashboardData, StudentDashboardData } from "@/types/system";
+import { useTodayAttendanceQuery } from "@/hooks/queries/useAttendanceQueries";
+import Badge from "@/components/ui/Badge";
+import { useAcademicPeriodFilter } from "@/hooks/useAcademicPeriodFilter";
+import { Cell, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, LineChart, Line, CartesianGrid } from 'recharts';
 
 export default function DashboardPage() {
   const { user, isLoading: authLoading } = useAuthStore();
-  const { data: dashboardData, isLoading: isDashboardLoading } = useDashboardQuery(!authLoading);
+  const { selectedPeriodId, PeriodSelect, AcademicYearSelect } = useAcademicPeriodFilter();
+
+  const { data: dashboardData, isLoading: isDashboardLoading } = useDashboardQuery(
+    !authLoading,
+    selectedPeriodId || undefined
+  );
+
+  const shouldFilterByPeriod = dashboardData && (dashboardData.role === "school" || dashboardData.role === "admin" || dashboardData.role === "company");
 
   if (authLoading || isDashboardLoading) {
     return (
@@ -23,13 +35,13 @@ export default function DashboardPage() {
     );
   }
 
-  const primaryRole = user?.roles && user.roles.length > 0
-    ? user.roles[0]
-    : "Pengguna Dashboard";
+  const primaryRoleRaw = user?.roles?.[0];
+  const primaryRole = typeof primaryRoleRaw === "string" 
+    ? primaryRoleRaw 
+    : (primaryRoleRaw?.name || "Pengguna Dashboard");
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200 pb-10">
-      {/* Welcome Hero Card */}
       <div className="relative overflow-hidden rounded-lg bg-linear-to-r from-navy via-navy/95 to-primary p-6 md:p-8 text-white shadow-sm">
         <div className="relative z-5 max-w-2xl space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-white/10 border border-white/20 text-white text-xs font-semibold backdrop-blur-sm">
@@ -49,16 +61,35 @@ export default function DashboardPage() {
         <div className="absolute -right-32 -bottom-32 h-64 w-64 rounded-full bg-primary/20 blur-3xl pointer-events-none"></div>
       </div>
 
-      {/* Role-based Analytics Panels */}
+      {shouldFilterByPeriod && (
+        <div className="bg-white p-4 rounded-xl border border-border shadow-sm flex flex-col md:flex-row items-center gap-4">
+          <span className="text-sm font-semibold text-navy shrink-0">Filter Data:</span>
+          <div className="flex flex-col md:flex-row gap-4 w-full md:w-auto">
+            {AcademicYearSelect}
+            {PeriodSelect}
+          </div>
+        </div>
+      )}
+
       {dashboardData && (
         <>
           <SchoolAnalyticsPanel data={dashboardData as SchoolDashboardData} />
-          <CompanyAnalyticsPanel data={dashboardData as CompanyDashboardData} />
+          <CompanyAnalyticsPanel data={dashboardData as CompanyDashboardData} primaryRole={primaryRole} />
+          <StudentAnalyticsPanel data={dashboardData as StudentDashboardData} />
         </>
+      )}
+      
+      {!dashboardData && (
+        <div className="p-4 bg-red-100 text-red-700 rounded-md">
+          Dashboard Data is empty or null.
+        </div>
       )}
     </div>
   );
 }
+
+
+const COLORS = ['#14b8a6', '#0ea5e9', '#8b5cf6', '#f59e0b', '#ec4899', '#10b981', '#6366f1'];
 
 function SchoolAnalyticsPanel({ data }: { data: SchoolDashboardData | null }) {
   const placementsByMajor = useMemo(() => data?.placements_by_major || [], [data]);
@@ -69,6 +100,8 @@ function SchoolAnalyticsPanel({ data }: { data: SchoolDashboardData | null }) {
   if (!data || (data.role !== "school" && data.role !== "admin" && data.role !== "system")) return null;
 
   const hasSupervision = data.supervision && data.supervision.assigned_placements !== undefined;
+  const trend = data.attendance_trend || [];
+  const activities = data.recent_activities || [];
 
   return (
     <div className="space-y-6">
@@ -101,69 +134,117 @@ function SchoolAnalyticsPanel({ data }: { data: SchoolDashboardData | null }) {
         )}
       </div>
 
-      {placementsByMajor.length > 0 && (
-        <div className="bg-white border border-border rounded-lg p-5 shadow-sm space-y-4">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div className="xl:col-span-2 space-y-6">
+          {placementsByMajor.length > 0 && (
+            <div className="bg-white border border-border rounded-lg p-5 shadow-sm space-y-4">
+              <div className="space-y-1 border-b border-border pb-3">
+                <h3 className="text-xs font-bold text-navy uppercase tracking-[0.03em] flex items-center gap-1.5">
+                  <Award size={16} className="text-primary" />
+                  Distribusi Penempatan Siswa Magang Per Jurusan
+                </h3>
+              </div>
+              <div className="h-72 w-full mt-4">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={placementsByMajor} margin={{ top: 5, right: 5, bottom: 20, left: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+                    <XAxis dataKey="major_name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748B' }} interval={0} angle={-25} textAnchor="end" />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
+                    <Tooltip cursor={{ fill: '#F1F5F9' }} contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
+                    <Bar dataKey="placement_count" name="Siswa" radius={[4, 4, 0, 0]}>
+                      {placementsByMajor.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          )}
+
+          {trend.length > 0 && (
+            <div className="bg-white border border-border rounded-lg p-5 shadow-sm space-y-4">
+              <div className="space-y-1 border-b border-border pb-3">
+                <h3 className="text-xs font-bold text-navy uppercase tracking-[0.03em] flex items-center gap-1.5">
+                  <TrendingUp size={16} className="text-primary" />
+                  Tren Kehadiran (7 Hari Terakhir)
+                </h3>
+              </div>
+              <div className="h-64 w-full mt-4">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={trend} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+                    <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
+                    <Tooltip 
+                      contentStyle={{ borderRadius: '8px', border: '1px solid #E2E8F0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} 
+                      formatter={(value: unknown) => `${(value as number) || 0} Siswa`}
+                    />
+                    <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
+                    <Line type="monotone" name="Hadir" dataKey="present" stroke="#10B981" strokeWidth={3} dot={{ r: 4 }} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          )}
+        </div>
+        
+        <div className="xl:col-span-1 bg-white border border-border rounded-lg p-5 shadow-sm space-y-4 flex flex-col">
           <div className="space-y-1 border-b border-border pb-3">
             <h3 className="text-xs font-bold text-navy uppercase tracking-[0.03em] flex items-center gap-1.5">
-              <Award size={16} className="text-primary" />
-              Distribusi Penempatan Siswa Magang Per Jurusan
+              <Clock size={16} className="text-primary" />
+              Aktivitas Terbaru
             </h3>
-            <p className="text-xs text-text-muted">Ringkasan jumlah penempatan aktif per Program Keahlian / Jurusan.</p>
           </div>
-
-          <div className="overflow-x-auto">
-            <Table>
+          <div className="flex-1 overflow-x-auto">
+            <Table className="min-w-62.5">
               <TableHeader>
-                <TableRow>
-                  <TableHead className="w-12 text-center">No</TableHead>
-                  <TableHead>Program Keahlian (Jurusan)</TableHead>
-                  <TableHead className="text-center">Jumlah Siswa Penempatan</TableHead>
-                  <TableHead className="w-48 text-center">Proporsi Penempatan</TableHead>
+                <TableRow className="bg-bg/50">
+                  <TableHead>Nama Siswa</TableHead>
+                  <TableHead>Aktivitas</TableHead>
+                  <TableHead>Waktu</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {placementsByMajor.map((m, idx) => {
-                  const count = m.placement_count || m.count || 0;
-                  const percentage = totalPlacementsCount > 0 ? Math.round((count / totalPlacementsCount) * 100) : 0;
-
-                  return (
-                    <TableRow key={m.major_id || idx}>
-                      <TableCell className="text-center font-mono text-text-muted font-medium">{idx + 1}</TableCell>
-                      <TableCell className="font-bold text-navy">{m.major_name || `Jurusan #${m.major_id || idx}`}</TableCell>
-                      <TableCell className="text-center font-mono font-bold text-navy">{count} Siswa</TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                          <div className="w-full bg-bg rounded-full h-2 overflow-hidden shadow-inner">
-                            <div className="bg-primary h-2 rounded-full transition-all duration-300" style={{ width: `${percentage}%` }}></div>
-                          </div>
-                          <span className="text-xs font-mono font-bold text-text-muted w-10 text-right">{percentage}%</span>
-                        </div>
-                      </TableCell>
+                {activities.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={3} className="text-center text-text-muted">Belum ada aktivitas terbaru</TableCell>
+                  </TableRow>
+                ) : (
+                  activities.map((act, i) => (
+                    <TableRow key={i}>
+                      <TableCell className="font-semibold">{act.user}</TableCell>
+                      <TableCell className="text-text">{act.action}</TableCell>
+                      <TableCell className="text-xs text-text-muted">{act.time}</TableCell>
                     </TableRow>
-                  );
-                })}
+                  ))
+                )}
               </TableBody>
             </Table>
           </div>
         </div>
-      )}
+
+      </div>
     </div>
   );
 }
-
-function CompanyAnalyticsPanel({ data }: { data: CompanyDashboardData | null }) {
+function CompanyAnalyticsPanel({ data, primaryRole }: { data: CompanyDashboardData | null, primaryRole?: string }) {
   if (!data || data.role !== "company") return null;
 
   const pendingVerification = data.pending_verification || { journals: 0, attendances: 0, leaves: 0 };
+  const trend = data.attendance_trend || [];
+  const activeStudentsTitle = primaryRole === "Admin Perusahaan" 
+    ? "Total Siswa PKL di Perusahaan" 
+    : "Total Siswa Bimbingan";
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard 
-          title="Siswa PKL Aktif" 
+          title={activeStudentsTitle} 
           value={`${data.active_students_count || 0} Siswa`} 
           icon={Users} 
-          scopeNote="Total Siswa Bimbingan"
+          scopeNote="Aktif saat ini"
         />
         <StatCard 
           title="Jurnal Menunggu Validasi" 
@@ -184,6 +265,206 @@ function CompanyAnalyticsPanel({ data }: { data: CompanyDashboardData | null }) 
           scopeNote="Verifikasi Cuti Pending"
         />
       </div>
+      
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        {trend.length > 0 && (
+          <div className="xl:col-span-2 bg-white border border-border rounded-lg p-5 shadow-sm space-y-4">
+            <div className="space-y-1 border-b border-border pb-3">
+              <h3 className="text-sm font-bold text-navy flex items-center gap-1.5">
+                <TrendingUp size={18} className="text-primary" />
+                Tren Absensi Siswa (7 Hari Terakhir)
+              </h3>
+            </div>
+            <div className="h-72 w-full mt-4">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={trend} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+                  <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
+                  <Tooltip 
+                    contentStyle={{ borderRadius: '8px', border: '1px solid #E2E8F0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                    formatter={(value: unknown) => `${(value as number) || 0} Siswa`}
+                  />
+                  <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
+                  <Line type="monotone" name="Hadir" dataKey="present" stroke="#10B981" strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 6 }} />
+                  <Line type="monotone" name="Terlambat" dataKey="late" stroke="#F59E0B" strokeWidth={3} dot={{ r: 4 }} />
+                  <Line type="monotone" name="Absen/Alfa" dataKey="absent" stroke="#EF4444" strokeWidth={3} dot={{ r: 4 }} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        )}
+
+        <div className="xl:col-span-1 bg-white border border-border rounded-lg p-5 shadow-sm space-y-4 flex flex-col">
+          <div className="space-y-1 border-b border-border pb-3">
+            <h3 className="text-sm font-bold text-navy flex items-center gap-1.5">
+              <Clock size={18} className="text-primary" />
+              Menunggu Validasi
+            </h3>
+          </div>
+          <div className="flex-1 overflow-x-auto">
+            <Table className="min-w-62.5">
+              <TableHeader>
+                <TableRow className="bg-bg/50">
+                  <TableHead>Nama Siswa</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Waktu</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {(!data.recent_activities || data.recent_activities.length === 0) ? (
+                  <TableRow>
+                    <TableCell colSpan={3} className="text-center text-text-muted">Tidak ada aktivitas menunggu validasi</TableCell>
+                  </TableRow>
+                ) : (
+                  data.recent_activities.map((act, i) => (
+                    <TableRow key={i}>
+                      <TableCell className="font-semibold">{act.user}</TableCell>
+                      <TableCell className="text-text">{act.action}</TableCell>
+                      <TableCell className="text-xs text-text-muted">{act.time}</TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
+function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | null }) {
+  const { data: todayData, isLoading: isLoadingToday } = useTodayAttendanceQuery();
+
+  if (!data || (data.role !== 'student' && data.role !== 'guardian')) return null;
+
+  const att = data.attendance_summary || { present: 0, late: 0, sick: 0, permission: 0, alfa: 0 };
+  const jour = data.journal_summary || { total_submitted: 0, approved: 0, pending: 0, rejected: 0 };
+  const hasPlacement = !!data.placement;
+
+  const isCheckedIn = !!todayData?.attendance?.check_in_at;
+  const isCheckedOut = !!todayData?.attendance?.check_out_at;
+  const isHoliday = todayData?.attendance?.attendance_status === "Holiday";
+  const isOnLeave = ["Leave"].includes(todayData?.attendance?.attendance_status || "");
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {hasPlacement && (
+          <div className="bg-white border border-border rounded-lg p-5 shadow-sm space-y-4">
+            <div className="space-y-1 border-b border-border pb-3">
+              <h3 className="text-sm font-bold text-navy flex items-center gap-1.5">
+                <Building2 size={18} className="text-primary" />
+                Informasi Penempatan Magang
+              </h3>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <p className="text-xs text-text-muted mb-1 uppercase font-semibold">Perusahaan / Industri</p>
+                <p className="font-semibold text-navy">{data.placement?.company_name}</p>
+              </div>
+              <div>
+                <p className="text-xs text-text-muted mb-1 uppercase font-semibold">Lokasi Cabang</p>
+                <p className="font-semibold text-navy">{data.placement?.branch_name}</p>
+              </div>
+              <div>
+                <p className="text-xs text-text-muted mb-1 uppercase font-semibold">Tanggal Mulai</p>
+                <p className="font-semibold text-navy">{data.placement?.start_date}</p>
+              </div>
+              <div>
+                <p className="text-xs text-text-muted mb-1 uppercase font-semibold">Tanggal Berakhir</p>
+                <p className="font-semibold text-navy">{data.placement?.end_date}</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {hasPlacement && data.role === "student" && (
+          <div className="bg-white border border-border rounded-lg p-5 shadow-sm space-y-4 flex flex-col">
+            <h3 className="text-sm font-bold text-navy flex items-center gap-1.5 border-b border-border pb-3">
+              <CalendarCheck size={18} className="text-primary" />
+              Status Hari Ini
+            </h3>
+            {isLoadingToday ? (
+              <div className="flex-1 flex justify-center items-center"><RefreshCw className="animate-spin text-text-muted" /></div>
+            ) : (
+              <div className="space-y-3 text-sm flex-1">
+                <div className="flex justify-between border-b border-border pb-2">
+                  <span className="text-text-muted">Tipe Penempatan</span>
+                  <span className="font-medium text-navy">{todayData?.placement_type || "-"}</span>
+                </div>
+                <div className="flex justify-between border-b border-border pb-2">
+                  <span className="text-text-muted">Jam Masuk</span>
+                  <span className="font-medium text-navy">{todayData?.work_schedule?.check_in_start || "-"}</span>
+                </div>
+                <div className="flex justify-between border-b border-border pb-2">
+                  <span className="text-text-muted">Jam Pulang</span>
+                  <span className="font-medium text-navy">{todayData?.work_schedule?.check_out_start || "-"}</span>
+                </div>
+                <div className="flex justify-between pt-2">
+                  <span className="text-text-muted">Status Anda</span>
+                  {isCheckedOut ? (
+                    <Badge variant="success">Selesai</Badge>
+                  ) : isCheckedIn ? (
+                    <Badge variant="warning">Sedang Bekerja</Badge>
+                  ) : isHoliday ? (
+                    <Badge variant="neutral">Libur</Badge>
+                  ) : isOnLeave ? (
+                    <Badge variant="warning">Izin / Sakit</Badge>
+                  ) : (
+                    <Badge variant="danger">Belum Absen</Badge>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <Link href="/dashboard/student/attendance" className="bg-primary hover:bg-primary-hover text-white rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm">
+            <Camera size={24} />
+            <span className="font-semibold text-sm">Absen Hari Ini</span>
+          </Link>
+          <Link href="/dashboard/student/attendance/history" className="bg-white border border-border hover:bg-bg rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm text-navy">
+            <IconClipboardList size={24} className="text-primary" />
+            <span className="font-semibold text-sm">Riwayat Absen</span>
+          </Link>
+          <Link href="/dashboard/student/journal/create" className="bg-white border border-border hover:bg-bg rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm text-navy">
+            <PenTool size={24} className="text-primary" />
+            <span className="font-semibold text-sm">Tulis Jurnal Sekarang</span>
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard 
+          title="Kehadiran Tepat Waktu" 
+          value={`${att.present} Hari`} 
+          icon={CheckCircle2} 
+          scopeNote="Total Hadir (On Time)"
+        />
+        <StatCard 
+          title="Keterlambatan" 
+          value={`${att.late} Hari`} 
+          icon={Clock} 
+          scopeNote="Total Terlambat"
+        />
+        <StatCard 
+          title="Izin & Sakit" 
+          value={`${att.sick + att.permission} Hari`} 
+          icon={CalendarCheck} 
+          scopeNote="Sakit / Izin Resmi"
+        />
+        <StatCard 
+          title="Jurnal Disetujui" 
+          value={`${jour.approved} Jurnal`} 
+          icon={FileEdit} 
+          scopeNote={`Dari total ${jour.total_submitted} jurnal`}
+        />
+      </div>
+    </div>
+  );
+}
+
+
+

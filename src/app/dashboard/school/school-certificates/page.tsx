@@ -39,7 +39,6 @@ export default function SertifikatPage() {
   const canCreate = hasPermission("certificates:create");
   const canDelete = hasPermission("certificates:delete");
 
-  // Pagination & Filter States using custom usePagination hook
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
   const { selectedPeriodId, AcademicYearSelect, PeriodSelect } = useAcademicPeriodFilter();
@@ -52,7 +51,6 @@ export default function SertifikatPage() {
     setPage(1);
   }, [debouncedSearch, statusFilter, selectedPeriodId, setPage]);
 
-  // Selected Cert for Detail Modal
   const [selectedCert, setSelectedCert] = useState<SchoolCertificate | null>(null);
   const [certToDelete, setCertToDelete] = useState<SchoolCertificate | null>(null);
 
@@ -66,7 +64,6 @@ export default function SertifikatPage() {
     return p;
   }, [page, perPage, debouncedSearch, statusFilter, selectedPeriodId]);
 
-  // TanStack Queries & Mutations
   const { data: certsQueryResult, isLoading: isLoadingCerts, error: certsError } = useSchoolCertificatesQuery(queryParams, canRead);
   const signCertificateMutation = useSignSchoolCertificateMutation();
   const deleteCertificateMutation = useDeleteSchoolCertificateMutation();
@@ -79,7 +76,6 @@ export default function SertifikatPage() {
     }
   }, [certsQueryResult, setPaginationMeta]);
 
-  // Metric Stats
   const signedCount = useMemo(
     () => certificates.filter((c) => c.status === "Active" || c.status === "Signed" || Boolean(c.signature_path)).length,
     [certificates]
@@ -156,7 +152,6 @@ export default function SertifikatPage() {
           }
         />
 
-        {/* StatCards Metric Summary */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <StatCard
             title="Total Sertifikat Diterbitkan"
@@ -175,7 +170,6 @@ export default function SertifikatPage() {
           />
         </div>
 
-        {/* Filters & Search */}
         <div className="bg-white border border-border p-4 rounded-lg shadow-sm grid grid-cols-1 md:grid-cols-4 gap-4 w-full">
           <div className="w-full">{AcademicYearSelect}</div>
             <div className="w-full">{PeriodSelect}</div>
@@ -200,7 +194,6 @@ export default function SertifikatPage() {
           </div>
         </div>
 
-        {/* Table & Pagination */}
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <SchoolCertificatesTableComponent
             certificates={certificates}
@@ -225,7 +218,6 @@ export default function SertifikatPage() {
 
 
 
-        {/* Modal 2: Detail Sertifikat & Action Modal */}
         {selectedCert && (
           <Modal
             isOpen={Boolean(selectedCert)}
@@ -237,10 +229,10 @@ export default function SertifikatPage() {
               <div className="p-4 rounded-lg bg-info/5 border border-info/20 flex items-center justify-between">
                 <div>
                   <h4 className="text-base font-bold text-navy">
-                    {selectedCert.internship_placement?.student?.user?.full_name ?? "Siswa PKL"}
+                    {selectedCert.internship_placement?.student?.user?.full_name}
                   </h4>
                   <p className="text-xs text-text-muted font-mono">
-                    Nomor: {selectedCert.certificate_number || "Nomor Belum Diterbitkan"}
+                    Nomor: {selectedCert.certificate_number}
                   </p>
                 </div>
                 <Badge variant={selectedCert.status === "Active" || selectedCert.status === "Signed" || selectedCert.signature_path ? "success" : "warning"}>
@@ -251,15 +243,14 @@ export default function SertifikatPage() {
               <div className="grid grid-cols-2 gap-4 text-xs">
                 <div className="p-3 bg-bg rounded-lg border border-border">
                   <span className="text-text-muted block">Predikat Kelulusan:</span>
-                  <span className="font-bold text-navy">{selectedCert.predicate || "Sangat Baik (A)"}</span>
+                  <span className="font-bold text-navy">{selectedCert.predicate}</span>
                 </div>
                 <div className="p-3 bg-bg rounded-lg border border-border">
                   <span className="text-text-muted block">Nilai Akhir Rata-Rata:</span>
-                  <span className="font-bold text-navy">{selectedCert.final_score ?? "88.5"}</span>
+                  <span className="font-bold text-navy">{selectedCert.final_score}</span>
                 </div>
               </div>
 
-              {/* Tanda Tangan Digital Action */}
               {!selectedCert.signature_path && selectedCert.status !== "Active" && selectedCert.status !== "Signed" && (
                 <div className="p-4 rounded-lg bg-amber-50 border border-amber-200 space-y-3">
                   <div className="flex items-start gap-2.5 text-amber-800 text-xs">
@@ -284,7 +275,6 @@ export default function SertifikatPage() {
                 </div>
               )}
 
-              {/* PDF Preview Download */}
               {(selectedCert.pdf_path || (typeof selectedCert.file === "object" && selectedCert.file ? selectedCert.file.url : undefined)) && (
                 <div className="pt-2">
                   <a

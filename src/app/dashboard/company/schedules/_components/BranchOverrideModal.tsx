@@ -10,6 +10,7 @@ import Textarea from "@/components/ui/Textarea";
 import { BranchOverride, StoreBranchCalendarOverridePayload, QueryParams } from "@/types";
 import { branchCalendarOverrideSchema, BranchCalendarOverrideInput } from "@/schemas";
 import { companyService } from "@/services";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 interface Props {
   isOpen: boolean;
@@ -39,7 +40,6 @@ export function BranchOverrideModal({ isOpen, onClose, data, onSubmit, isPending
     },
   });
 
-  // Watch start_date so we can enforce end_date >= start_date if needed visually
   const startDate = useWatch({ control, name: "start_date" });
 
   useEffect(() => {
@@ -75,7 +75,7 @@ export function BranchOverrideModal({ isOpen, onClose, data, onSubmit, isPending
   };
 
   const fetchBranches = async (params: { search: string; per_page?: number }) => {
-    const apiParams: QueryParams = { ...params, per_page: params.per_page || 20 };
+    const apiParams: QueryParams = { ...params, per_page: params.per_page || DEFAULT_PAGE_SIZE };
     if (activeCompanyId) {
       apiParams.company_id = activeCompanyId;
     }

@@ -44,7 +44,6 @@ export default function CreateCategoryPage() {
       });
       router.push("/dashboard/school/categories");
     } catch {
-      // Handled by TanStack Query & Axios Interceptor
     }
   };
 

@@ -5,6 +5,8 @@ import { UploadCloud, Download, CheckCircle2, RefreshCw, FileText } from "lucide
 
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table";
 import { monitoringService, systemService } from "@/services";
 import { ImportBatchItem } from "@/types";
 import { useImportStudentsMutation } from "@/hooks/mutations/useMonitoringMutations";
@@ -26,11 +28,9 @@ export default function ImportStudentModal({
   const [isUploading, setIsUploading] = useState(false);
   const [isDownloadingTemplate, setIsDownloadingTemplate] = useState(false);
 
-  // Polling state
   const [activeBatch, setActiveBatch] = useState<ImportBatchItem | null>(null);
   const [isPolling, setIsPolling] = useState(false);
 
-  // Reset state on modal close
   if (!isOpen && (selectedFile || isUploading || activeBatch || isPolling)) {
     setSelectedFile(null);
     setIsUploading(false);
@@ -38,7 +38,6 @@ export default function ImportStudentModal({
     setIsPolling(false);
   }
 
-  // Polling effect for import status
   useEffect(() => {
     if (!isPolling || !activeBatch?.id) return;
 
@@ -58,16 +57,13 @@ export default function ImportStudentModal({
             } else {
               if (batchData.status === "failed" || (batchData.status === "completed" && batchData.failed_count > 0)) {
                 if (batchData.error_logs && batchData.error_logs.length > 0 && batchData.total_rows === 0) {
-                  // Usually if total_rows is 0, it means it failed at reading the file entirely.
                 } else if (batchData.success_count > 0) {
-                  // Partial success
                 }
               }
             }
           }
         }
       } catch {
-        // Handled silently during polling
       }
     }, 2000);
 
@@ -119,7 +115,6 @@ export default function ImportStudentModal({
         onClose();
       }
     } catch {
-      // Handled by TanStack Query & Axios Interceptor
     } finally {
       setIsUploading(false);
     }
@@ -134,7 +129,6 @@ export default function ImportStudentModal({
       isSubmitting={isUploading || isPolling}
     >
       <div className="space-y-5">
-        {/* Template Download Option */}
         <div className="rounded-md border border-border bg-bg p-4 flex items-center justify-between gap-4">
           <div className="space-y-0.5">
             <h4 className="text-xs font-bold uppercase tracking-wider text-navy flex items-center gap-1.5">
@@ -157,7 +151,6 @@ export default function ImportStudentModal({
           </Button>
         </div>
 
-        {/* Upload State / Polling Progress */}
         {activeBatch ? (
           <div className="space-y-4 rounded-md border border-border p-5 bg-white">
             <div className="flex items-center justify-between border-b border-border pb-3">
@@ -206,24 +199,24 @@ export default function ImportStudentModal({
             {activeBatch.error_logs && activeBatch.error_logs.length > 0 && (
               <div className="space-y-2 pt-2">
                 <span className="text-xs font-bold text-danger">Log Gagal (Maksimal 10 Baris Tampil):</span>
-                <div className="max-h-40 overflow-y-auto rounded border border-danger/20 bg-danger/5 text-xs text-danger">
-                  <table className="w-full text-left">
-                    <thead className="bg-danger/10 sticky top-0">
-                      <tr>
-                        <th className="p-2 font-medium w-16">Baris</th>
-                        <th className="p-2 font-medium">Alasan Gagal</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {activeBatch.error_logs.slice(0, 10).map((log, idx) => (
-                        <tr key={idx} className="border-t border-danger/10">
-                          <td className="p-2 font-mono align-top">#{log.row}</td>
-                          <td className="p-2 align-top">{log.error}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  {activeBatch.error_logs.length > 10 && (
+                  <div className="max-h-40 overflow-y-auto rounded border border-danger/20 bg-danger/5 text-xs text-danger">
+                    <Table>
+                      <TableHeader className="bg-danger/10 sticky top-0">
+                        <TableRow className="border-danger/20 hover:bg-transparent">
+                          <TableHead className="p-2 font-medium w-16 text-danger h-auto">Baris</TableHead>
+                          <TableHead className="p-2 font-medium text-danger h-auto">Alasan Gagal</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {activeBatch.error_logs.slice(0, 10).map((log, idx) => (
+                          <TableRow key={idx} className="border-t border-danger/10 hover:bg-danger/10">
+                            <TableCell className="p-2 font-mono align-top">#{log.row}</TableCell>
+                            <TableCell className="p-2 align-top">{log.error}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                    {activeBatch.error_logs.length > 10 && (
                     <div className="p-2 text-center border-t border-danger/10 italic opacity-75">
                       ...dan {activeBatch.error_logs.length - 10} baris lainnya gagal.
                     </div>
@@ -233,13 +226,12 @@ export default function ImportStudentModal({
             )}
           </div>
         ) : (
-          /* File Selector */
           <div className="space-y-3">
             <label className="block text-xs font-medium uppercase tracking-wider text-text-muted">
               Pilih Berkas Excel / CSV (.xlsx, .xls, .csv)
             </label>
             <div className="border-2 border-dashed border-border rounded-lg p-6 text-center hover:border-teal transition bg-white">
-              <input
+              <Input
                 type="file"
                 accept=".xlsx,.xls,.csv"
                 onChange={handleFileChange}
@@ -259,7 +251,6 @@ export default function ImportStudentModal({
           </div>
         )}
 
-        {/* Modal Actions */}
         <div className="flex justify-end gap-3 border-t border-border pt-4">
           <Button variant="ghost" onClick={onClose} disabled={isUploading || isPolling}>
             {activeBatch?.status === "completed" ? "Tutup" : "Batal"}

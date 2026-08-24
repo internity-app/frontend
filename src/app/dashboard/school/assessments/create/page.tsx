@@ -15,6 +15,7 @@ import { toast } from "@/lib/toast";
 import { placementService, assessmentService } from "@/services";
 import { SchoolAssessmentTemplate, InternshipPlacement } from "@/types";
 import { useCreateDefenseAssessmentMutation } from "@/hooks/mutations/useDefenseAssessmentMutations";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 export default function CreateDefenseAssessmentPage() {
   const router = useRouter();
@@ -29,23 +30,19 @@ export default function CreateDefenseAssessmentPage() {
   const [selectedTemplate, setSelectedTemplate] = useState<SchoolAssessmentTemplate | null>(null);
   const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
 
-  // Scores State: itemId -> score
   const [scoresMap, setScoresMap] = useState<Record<number, number>>({});
-  // General Notes State
   const [generalNotes, setGeneralNotes] = useState("");
 
-  // Fetch Placements Options (Siswa Magang Aktif)
-  const fetchPlacementOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
+  const fetchPlacementOptions = useCallback(async ({ search: query, per_page = DEFAULT_PAGE_SIZE }: { search: string, per_page?: number }) => {
     const res = await placementService.getPlacements({ status: "Active", search: query, per_page });
     const list = res.data?.data || [];
     return list.map((p: InternshipPlacement) => ({
       value: String(p.id),
-      label: `${p.student?.full_name || "Siswa"} (NIS: ${p.student?.student_number || "-"}) — ${p.student?.class?.name || "Sekolah"}`,
+      label: `${p.student?.full_name} (NIS: ${p.student?.student_number}) — ${p.student?.class?.name}`,
       raw: p
     }));
   }, []);
 
-  // When placement changes, automatically resolve its assigned School Assessment Template
   const handlePlacementSelect = async (val: string, rawPlacement?: InternshipPlacement) => {
     setPlacementId(val);
     setSelectedTemplate(null);
@@ -66,7 +63,7 @@ export default function CreateDefenseAssessmentPage() {
 
       if (!tpl) {
         const pRes = await placementService.getPlacementById(val);
-        const pDetail = (pRes.data as unknown as { data?: InternshipPlacement })?.data || pRes.data;
+        const pDetail = pRes.data.data;
         tpl = pDetail?.school_assessment_template || null;
         if (!tpl && pDetail?.school_assessment_template_id) {
           const tRes = await assessmentService.getSchoolTemplateById(pDetail.school_assessment_template_id);
@@ -98,7 +95,6 @@ export default function CreateDefenseAssessmentPage() {
     setScoresMap((prev) => ({ ...prev, [itemId]: validVal }));
   };
 
-  // Calculate weighted final score preview
   const calculatedFinalScore = selectedTemplate?.items
     ? selectedTemplate.items.reduce((acc, item) => {
         const score = scoresMap[item.id] || 0;
@@ -170,7 +166,6 @@ export default function CreateDefenseAssessmentPage() {
             </div>
           </div>
 
-          {/* Template Criteria & Score Inputs */}
           {isLoadingTemplate ? (
             <div className="rounded-lg border border-border bg-white p-12 text-center text-text-muted flex flex-col items-center justify-center gap-2">
               <Loader2 size={24} className="animate-spin text-navy" />

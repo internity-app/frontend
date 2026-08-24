@@ -6,9 +6,9 @@ import { Guardian, Student, QueryParams } from "@/types";
 
 export function useGuardiansQuery(params?: QueryParams) {
   return usePaginatedQuery<Guardian>(
-    queryKeys.guardians(params as Record<string, unknown>),
+    queryKeys.guardians(params as QueryParams),
     () => guardianService.getGuardians(params),
-    { placeholderData: (previousData) => previousData }
+    { placeholderData: (previousData) => previousData },
   );
 }
 
@@ -18,7 +18,7 @@ export function useGuardianDetailQuery(id: number | string | null) {
     queryFn: async () => {
       if (!id) return null;
       const res = await guardianService.getGuardianById(id);
-      return res.data?.data || res.data || null;
+      return res.data || null;
     },
     enabled: Boolean(id),
   });
@@ -30,7 +30,7 @@ export function useGuardianStudentsQuery(id: number | string | null) {
     queryFn: async () => {
       if (!id) return [];
       const res = await guardianService.getGuardianStudents(id);
-      return res.data?.data || res.data || [];
+      return res.data?.data || [];
     },
     enabled: Boolean(id),
   });

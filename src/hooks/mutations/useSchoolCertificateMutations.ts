@@ -10,7 +10,7 @@ export function useGenerateSchoolCertificateMutation() {
 
   return useMutation<AxiosResponse<SchoolCertificate>, AxiosError<ApiErrorResponse>, GenerateCertificateInput>({
     mutationFn: async (payload: GenerateCertificateInput) => {
-      return await certificateService.generateCertificate(payload);
+      return await certificateService.generateCertificate({ ...payload, internship_placement_id: Number(payload.internship_placement_id) });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.schoolCertificates() });

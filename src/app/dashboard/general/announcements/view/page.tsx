@@ -21,13 +21,11 @@ export default function ViewAnnouncementsPage() {
   const { hasPermission } = useAuthStore();
   const canRead = hasPermission("announcements:read");
 
-  // Search & Filters State using custom usePagination hook
   const { currentPage: page, perPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 400);
   const [filterType, setFilterType] = useState<"" | "announcement" | "vacancy">("");
 
-  // Detail Modal State using custom useModalState hook
   const {
     isOpen: isDetailOpen,
     selectedData: selectedAnnouncement,
@@ -39,7 +37,6 @@ export default function ViewAnnouncementsPage() {
     setPage(1);
   }, [debouncedSearch, filterType, setPage]);
 
-  // Query params for announcements
   const announcementParams = useMemo(() => {
     const p: QueryParams = { page, per_page: perPage };
     if (filterType) p.type = filterType;
@@ -66,9 +63,7 @@ export default function ViewAnnouncementsPage() {
           icon={Megaphone}
         />
 
-        {/* Filter and Search Bar */}
         <div className="bg-white border border-border p-4 rounded-lg shadow-2xs flex flex-col md:flex-row gap-4 items-center justify-between">
-          {/* Type Tabs */}
           <div className="flex bg-bg p-1 rounded-lg border border-border w-full md:w-auto gap-1">
             <Button
               variant={filterType === "" ? "solid" : "ghost"}
@@ -96,7 +91,6 @@ export default function ViewAnnouncementsPage() {
             </Button>
           </div>
 
-          {/* Search */}
           <div className="w-full md:w-80">
             <SearchInput
               placeholder="Cari pengumuman..."
@@ -106,7 +100,6 @@ export default function ViewAnnouncementsPage() {
           </div>
         </div>
 
-        {/* Cards List Grid */}
         <div className="relative w-full">
           {announcements.length > 0 ? (
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -224,7 +217,7 @@ export default function ViewAnnouncementsPage() {
             <div className="space-y-4">
               <div className="space-y-2">
                   <div className="flex gap-3 items-center flex-wrap">
-                    <Badge variant={selectedAnnouncement.type === "vacancy" ? "success" : "neutral"} className="px-2 py-0.5 uppercase tracking-wider text-[10px]">
+                    <Badge variant={selectedAnnouncement.type === "vacancy" ? "success" : "neutral"} className="px-2 py-0.5 uppercase tracking-wider text-xs">
                       <span className="flex items-center gap-1">
                         {selectedAnnouncement.type === "vacancy" ? <Briefcase size={12} /> : <Megaphone size={12} />}
                         {selectedAnnouncement.type === "vacancy" ? "Lowongan DUDI" : "Pengumuman"}
@@ -256,7 +249,6 @@ export default function ViewAnnouncementsPage() {
                 </p>
               </div>
 
-              {/* Attachments list */}
               {selectedAnnouncement.attachment && (
                 <div className="border-t border-border pt-4 space-y-2">
                   <span className="text-xs font-bold text-navy uppercase tracking-wider block">Lampiran Dokumen:</span>

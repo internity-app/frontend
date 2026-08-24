@@ -1,0 +1,83 @@
+"use client";
+
+import React from "react";
+import Modal from "@/components/ui/Modal";
+import Button from "@/components/ui/Button";
+import Badge from "@/components/ui/Badge";
+import { Leave } from "@/types/attendance";
+import { formatDate } from "@/lib/utils";
+import { ExternalLink } from "lucide-react";
+
+interface LeaveDetailModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  leave?: Leave | null;
+}
+
+export function LeaveDetailModal({ isOpen, onClose, leave }: LeaveDetailModalProps) {
+  if (!leave) return null;
+
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} title="Detail Pengajuan Izin/Sakit" size="md">
+      <div className="space-y-4">
+        <div className="flex justify-between items-center bg-bg/50 p-4 rounded-lg border border-border/50">
+          <div>
+            <p className="text-sm text-text-muted mb-1">Tipe Ketidakhadiran</p>
+            <p className="font-semibold text-navy">
+              {leave.leave_type === "Sick" ? "Sakit" : leave.leave_type === "Permission" ? "Izin" : "Lainnya"}
+            </p>
+          </div>
+          <Badge 
+            variant={
+              leave.school_approval_status === "Approved" ? "success" : 
+              leave.school_approval_status === "Rejected" ? "danger" : "warning"
+            }
+          >
+            {leave.school_approval_status === "Approved" ? "Disetujui" : leave.school_approval_status === "Rejected" ? "Ditolak" : "Menunggu Verifikasi"}
+          </Badge>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <p className="text-sm text-text-muted mb-1">Tanggal Mulai</p>
+            <p className="font-medium text-navy">{formatDate(leave.start_date)}</p>
+          </div>
+          <div>
+            <p className="text-sm text-text-muted mb-1">Tanggal Selesai</p>
+            <p className="font-medium text-navy">{formatDate(leave.end_date)}</p>
+          </div>
+        </div>
+
+        <div>
+          <p className="text-sm text-text-muted mb-1">Alasan / Keterangan</p>
+          <div className="bg-bg p-3 rounded-lg border border-border/50 text-sm">
+            {leave.reason || "-"}
+          </div>
+        </div>
+
+        {(leave.attachment_url || leave.attachment?.file_path) && typeof (leave.attachment_url || leave.attachment?.file_path) === 'string' && (
+          <div>
+            <p className="text-sm text-text-muted mb-1">Lampiran / Bukti Dokumen</p>
+            <a 
+              href={(leave.attachment_url || leave.attachment?.file_path)} 
+              target="_blank" 
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-lg text-sm font-medium text-primary hover:bg-bg transition-colors"
+            >
+              Lihat Dokumen Terlampir <ExternalLink size={16} />
+            </a>
+          </div>
+        )}
+
+        <div className="flex justify-end pt-4 border-t border-border mt-2">
+          <Button variant="outline" onClick={onClose}>
+            Tutup
+          </Button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+
+

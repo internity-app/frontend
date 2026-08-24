@@ -9,7 +9,6 @@ export interface Category {
   created_at?: string;
   updated_at?: string;
 
-  // Relations
   majors?: Major[];
   companies?: Company[];
   majors_count?: number;

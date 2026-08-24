@@ -8,7 +8,7 @@ export function useMajorsQuery(params?: QueryParams, enabled = true) {
   return usePaginatedQuery<Major>(
     queryKeys.majors(params),
     () => academicService.getMajors(params),
-    { enabled, placeholderData: (previousData) => previousData }
+    { enabled, placeholderData: (previousData) => previousData },
   );
 }
 
@@ -28,7 +28,7 @@ export function useClassesQuery(params?: QueryParams) {
   return usePaginatedQuery<ClassModel>(
     queryKeys.classes(params),
     () => academicService.getClasses(params),
-    { placeholderData: (previousData) => previousData }
+    { placeholderData: (previousData) => previousData },
   );
 }
 
@@ -49,7 +49,7 @@ export function useSupervisorsQuery() {
     queryKey: queryKeys.supervisors(),
     queryFn: async () => {
       const res = await academicService.getSupervisors();
-      return res.data?.data || res.data || [];
+      return res.data?.data || [];
     },
   });
 }

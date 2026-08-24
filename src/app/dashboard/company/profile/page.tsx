@@ -67,7 +67,6 @@ export default function CompanyProfilePage() {
         payload,
       });
     } catch {
-      // handled
     }
   };
 
@@ -118,10 +117,10 @@ export default function CompanyProfilePage() {
 
               <div className="space-y-1.5 text-center px-6 pb-5 w-full">
                 <h2 className="text-lg font-bold text-navy tracking-tight line-clamp-2">
-                  {company?.name || "Nama Perusahaan"}
+                  {company?.name}
                 </h2>
                 <Badge variant="neutral">
-                  Status Kemitraan: {company?.partnership_status || "Active"}
+                  Status Kemitraan: {company?.partnership_status}
                 </Badge>
               </div>
 
@@ -131,8 +130,8 @@ export default function CompanyProfilePage() {
                     <Mail size={14} className="text-text-muted" />
                     Email Kantor:
                   </span>
-                  <span className="text-navy truncate max-w-45" title={company?.email || "-"}>
-                    {company?.email || "-"}
+                  <span className="text-navy truncate max-w-45" title={company?.email || undefined}>
+                    {company?.email}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
@@ -140,8 +139,8 @@ export default function CompanyProfilePage() {
                     <Globe size={14} className="text-text-muted" />
                     Website:
                   </span>
-                  <span className="text-navy truncate max-w-45" title={company?.website || "-"}>
-                    {company?.website || "-"}
+                  <span className="text-navy truncate max-w-45" title={company?.website || undefined}>
+                    {company?.website}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
@@ -150,7 +149,7 @@ export default function CompanyProfilePage() {
                     Kuota PKL:
                   </span>
                   <span className="font-bold text-navy">
-                    {company?.student_quota || 0} Siswa
+                    {company?.student_quota} Siswa
                   </span>
                 </div>
               </div>

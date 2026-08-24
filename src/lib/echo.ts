@@ -40,12 +40,10 @@ export const getEcho = (token?: string | null) => {
     return null;
   }
 
-  // If already instantiated with the same token, return it
   if (echoInstance && currentToken === activeToken) {
     return echoInstance;
   }
 
-  // If token changed or disconnected, recreate
   if (echoInstance) {
     echoInstance.disconnect();
   }

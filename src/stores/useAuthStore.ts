@@ -14,46 +14,37 @@ export interface AuthState {
   isLoading: boolean;
   roleMap: Map<string, RoleEntry>;
   
-  // Actions
   setAccessToken: (token: string | null) => void;
   setUser: (user: User | null) => void;
   setAuth: (token: string | null, user: User | null) => void;
   clearAuth: () => void;
   
-  // Core Methods
   bootstrap: () => Promise<void>;
   login: (identifier: string, password: string, rememberMe?: boolean) => Promise<void>;
   logout: (force?: boolean) => Promise<void>;
   refreshProfile: () => Promise<void>;
   
-  // RBAC Helpers
   hasPermission: (permission: string) => boolean;
   hasRole: (roleName: string) => boolean;
   hasRoleType: (roleType: string) => boolean;
 }
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
+export type RoleType = string | import("@/types").Role;
 
-function getRoleName(r: unknown): string {
+function getRoleName(r: RoleType): string {
   if (typeof r === "string") return r;
-  if (r && typeof r === "object" && "name" in (r as Record<string, unknown>)) {
-    return (r as Record<string, string>).name;
+  if (r && typeof r === "object" && "name" in r && typeof r.name === "string") {
+    return r.name;
   }
   return "";
 }
 
-function getUserRoleNames(roles: unknown[]): string[] {
-  if (!roles) return [];
+function getUserRoleNames(roles: RoleType[] | undefined): string[] {
+  if (!roles || !Array.isArray(roles)) return [];
   return roles.map(getRoleName).filter(Boolean);
 }
 
-const RESTRICTED_ROLES = new Set(["siswa", "orang tua"]);
 
-// ---------------------------------------------------------------------------
-// Security Hardening: Multi-Tab Broadcast Channel & Storage Sync
-// ---------------------------------------------------------------------------
 
 const AUTH_CHANNEL_NAME = "internity_auth_channel";
 
@@ -67,11 +58,9 @@ const broadcastAuthEvent = (type: "LOGIN" | "LOGOUT") => {
     try {
       authChannel.postMessage({ type, timestamp: Date.now() });
     } catch {
-      // Ignore broadcast errors
     }
   }
   if (typeof window !== "undefined") {
-    // Storage event fallback for multi-tab sync
     localStorage.setItem("internity_auth_event", JSON.stringify({ type, timestamp: Date.now() }));
   }
 };
@@ -149,8 +138,6 @@ export const useAuthStore = create<AuthState>((set, get) => {
       broadcastAuthEvent("LOGOUT");
     },
 
-    // ---------- Core Methods ----------
-
     bootstrap: async () => {
       if (typeof window !== "undefined") {
         const path = window.location.pathname;
@@ -167,18 +154,13 @@ export const useAuthStore = create<AuthState>((set, get) => {
 
         const userRes = await api.get("/v1/user");
         const userData = userRes.data as User;
-        const roleNames = getUserRoleNames(userData.roles as unknown[]);
+        const roleNames = getUserRoleNames(userData.roles);
 
-        if (roleNames.some((n) => RESTRICTED_ROLES.has(n.toLowerCase()))) {
-          await api.post("/v1/auth/logout").catch(() => {});
-          get().clearAuth();
-        } else {
-          const map = await ensureRoleMap();
-          if (!Array.isArray(userData.permissions)) {
-            userData.permissions = resolvePermissions(roleNames, map);
-          }
-          set({ user: userData, isAuthenticated: true });
+        const map = await ensureRoleMap();
+        if (!Array.isArray(userData.permissions)) {
+          userData.permissions = resolvePermissions(roleNames, map);
         }
+        set({ user: userData, isAuthenticated: true });
       } catch {
         get().clearAuth();
       } finally {
@@ -187,7 +169,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
     },
 
     login: async (identifier: string, password: string, rememberMe = false) => {
-      set({ roleMap: new Map() }); // reset cache
+      set({ roleMap: new Map() });
 
       const payload: LoginPayload = {
         login: identifier,
@@ -199,12 +181,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
 
       const profileRes = await api.get("/v1/user");
       const userData = profileRes.data as User;
-      const roleNames = getUserRoleNames(userData.roles as unknown[]);
-
-      if (roleNames.some((n) => RESTRICTED_ROLES.has(n.toLowerCase()))) {
-        await api.post("/v1/auth/logout").catch(() => {});
-        throw new Error("ROLE_RESTRICTED");
-      }
+      const roleNames = getUserRoleNames(userData.roles);
 
       const map = await ensureRoleMap();
       if (!Array.isArray(userData.permissions)) {
@@ -223,7 +200,6 @@ export const useAuthStore = create<AuthState>((set, get) => {
             sessionStorage.setItem("logout_message", res.data.message);
           }
         } catch {
-          // swallow
         }
       }
 
@@ -241,7 +217,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
       try {
         const userRes = await api.get("/v1/user");
         const userData = userRes.data as User;
-        const roleNames = getUserRoleNames(userData.roles as unknown[]);
+        const roleNames = getUserRoleNames(userData.roles);
         const map = await ensureRoleMap();
         if (!Array.isArray(userData.permissions)) {
           userData.permissions = resolvePermissions(roleNames, map);
@@ -252,13 +228,11 @@ export const useAuthStore = create<AuthState>((set, get) => {
       }
     },
 
-    // ---------- RBAC Helpers ----------
-
     hasRole: (roleName: string) => {
       const user = get().user;
       if (!user || !user.roles || user.roles.length === 0) return false;
       const target = roleName.toLowerCase();
-      return (user.roles as unknown[]).some((r) => getRoleName(r).toLowerCase() === target);
+      return (user.roles).some((r) => getRoleName(r).toLowerCase() === target);
     },
 
     hasPermission: (permission: string) => {
@@ -275,7 +249,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
       if (roleMap.size === 0) return false;
 
       const target = roleType.toLowerCase();
-      const roleNames = getUserRoleNames(user.roles as unknown[]);
+      const roleNames = getUserRoleNames(user.roles);
 
       return roleNames.some((name) => {
         const entry = roleMap.get(name.toLowerCase());
@@ -284,10 +258,6 @@ export const useAuthStore = create<AuthState>((set, get) => {
     },
   };
 });
-
-// ---------------------------------------------------------------------------
-// Multi-Tab Event Listener (Instant Multi-Tab Logout & Session Sync)
-// ---------------------------------------------------------------------------
 
 if (typeof window !== "undefined") {
   const handleAuthSync = (type: string) => {
@@ -320,12 +290,10 @@ if (typeof window !== "undefined") {
           handleAuthSync(data.type);
         }
       } catch {
-        // Ignore parse error
       }
     }
   });
 
-  // Tab Visibility Restoration
   document.addEventListener("visibilitychange", async () => {
     if (document.visibilityState === "visible" && !useAuthStore.getState().accessToken) {
       const path = window.location.pathname;

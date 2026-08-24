@@ -1,11 +1,14 @@
 import { useQuery, UseQueryOptions, QueryKey } from "@tanstack/react-query";
 import { AxiosResponse } from "axios";
-import { PaginatedMeta, PaginatedResponse } from "@/types";
+import { PaginatedMeta, PaginatedResponse, ApiEnvelope } from "@/types";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 
-// Helper to extract a number safely from an unknown object
-const extractNumber = (obj: unknown, key: string): number | undefined => {
+const extractNumber = <T extends Partial<PaginatedMeta> & { [key: string]: string | number | boolean | null | undefined | object }>(
+  obj: T | null | undefined,
+  key: keyof PaginatedMeta
+): number | undefined => {
   if (obj && typeof obj === "object" && key in obj) {
-    const val = (obj as Record<string, unknown>)[key];
+    const val = obj[key as keyof typeof obj];
     if (typeof val === "number") return val;
     if (typeof val === "string") {
       const num = parseInt(val, 10);
@@ -17,7 +20,7 @@ const extractNumber = (obj: unknown, key: string): number | undefined => {
 
 export function usePaginatedQuery<T>(
   queryKey: QueryKey,
-  fetchFn: () => Promise<AxiosResponse<unknown>>,
+  fetchFn: () => Promise<AxiosResponse<PaginatedResponse<T> | ApiEnvelope<T[]> | T[] | { data: T[]; meta?: PaginatedMeta | undefined }>>|Promise<AxiosResponse<PaginatedResponse<T> | ApiEnvelope<T[]> | T[] | { data: T[]; meta?: PaginatedMeta | undefined }>>|Promise<AxiosResponse<PaginatedResponse<T> | ApiEnvelope<T[]> | T[] | { data: T[]; meta?: PaginatedMeta | undefined }>>,
   options?: Omit<
     UseQueryOptions<PaginatedResponse<T>, Error, PaginatedResponse<T>, QueryKey>,
     "queryKey" | "queryFn"
@@ -31,47 +34,47 @@ export function usePaginatedQuery<T>(
 
       let data: T[] = [];
       if (Array.isArray(rawData)) {
-        data = rawData as T[];
+        data = rawData;
       } else if (
         rawData &&
         typeof rawData === "object" &&
         "data" in rawData &&
-        Array.isArray((rawData as Record<string, unknown>).data)
+        Array.isArray(rawData.data)
       ) {
-        data = (rawData as Record<string, unknown>).data as T[];
+        data = rawData.data;
       }
 
       const metaObject =
         rawData &&
         typeof rawData === "object" &&
         "meta" in rawData &&
-        typeof (rawData as Record<string, unknown>).meta === "object"
-          ? (rawData as Record<string, unknown>).meta
+        typeof rawData.meta === "object"
+          ? rawData.meta
           : rawData;
 
       const current_page =
-        extractNumber(metaObject, "current_page") ??
-        extractNumber(rawData, "current_page") ??
+        extractNumber(metaObject as Partial<PaginatedMeta>, "current_page") ??
+        extractNumber(rawData as Partial<PaginatedMeta>, "current_page") ??
         1;
       const last_page =
-        extractNumber(metaObject, "last_page") ??
-        extractNumber(rawData, "last_page") ??
+        extractNumber(metaObject as Partial<PaginatedMeta>, "last_page") ??
+        extractNumber(rawData as Partial<PaginatedMeta>, "last_page") ??
         1;
       const per_page =
-        extractNumber(metaObject, "per_page") ??
-        extractNumber(rawData, "per_page") ??
-        (data.length > 0 ? data.length : 15);
+        extractNumber(metaObject as Partial<PaginatedMeta>, "per_page") ??
+        extractNumber(rawData as Partial<PaginatedMeta>, "per_page") ??
+        (data.length > 0 ? data.length : DEFAULT_PAGE_SIZE);
       const total =
-        extractNumber(metaObject, "total") ??
-        extractNumber(rawData, "total") ??
+        extractNumber(metaObject as Partial<PaginatedMeta>, "total") ??
+        extractNumber(rawData as Partial<PaginatedMeta>, "total") ??
         data.length;
       const from =
-        extractNumber(metaObject, "from") ??
-        extractNumber(rawData, "from") ??
+        extractNumber(metaObject as Partial<PaginatedMeta>, "from") ??
+        extractNumber(rawData as Partial<PaginatedMeta>, "from") ??
         (data.length > 0 ? 1 : null);
       const to =
-        extractNumber(metaObject, "to") ??
-        extractNumber(rawData, "to") ??
+        extractNumber(metaObject as Partial<PaginatedMeta>, "to") ??
+        extractNumber(rawData as Partial<PaginatedMeta>, "to") ??
         (data.length > 0 ? data.length : null);
 
       const meta: PaginatedMeta = {

@@ -52,12 +52,10 @@ export default function StaffListPage() {
   const canUpdate = hasPermission("company-staffs:update");
   const canDelete = hasPermission("company-staffs:delete");
 
-  // Reset page on search change
   useEffect(() => {
     goToPage(1);
   }, [debouncedSearch, goToPage]);
 
-  // Query parameters for staff list
   const staffParams = useMemo(() => {
     const p: QueryParams = {
       page: currentPage,
@@ -83,7 +81,6 @@ export default function StaffListPage() {
     }
   }, [staffsQueryResult, setPaginationMeta]);
 
-  // Delete handler
   const handleDeleteRequest = (staff: CompanySupervisor | number | string) => {
     setStaffToDelete(staff);
     showAlert({
@@ -203,7 +200,6 @@ export default function StaffListPage() {
           }
         />
 
-        {/* Search Input */}
         <div className="rounded-lg border border-border bg-white p-4 shadow-sm">
           <SearchInput
             placeholder="Cari nama, email, atau jabatan staf pembimbing..."
@@ -212,7 +208,6 @@ export default function StaffListPage() {
           />
         </div>
 
-        {/* Table Section */}
         <div className="rounded-lg border border-border bg-white shadow-sm overflow-hidden">
           <StaffsTableComponent
             staffs={staffs}

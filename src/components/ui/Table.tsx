@@ -1,8 +1,8 @@
 import React from "react";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 
-// Table Wrapper
 export const Table = React.forwardRef<
   HTMLTableElement,
   React.HTMLAttributes<HTMLTableElement>
@@ -17,7 +17,6 @@ export const Table = React.forwardRef<
 ));
 Table.displayName = "Table";
 
-// Table Header
 export const TableHeader = React.forwardRef<
   HTMLTableSectionElement,
   React.HTMLAttributes<HTMLTableSectionElement>
@@ -30,7 +29,6 @@ export const TableHeader = React.forwardRef<
 ));
 TableHeader.displayName = "TableHeader";
 
-// Table Body
 export const TableBody = React.forwardRef<
   HTMLTableSectionElement,
   React.HTMLAttributes<HTMLTableSectionElement>
@@ -43,7 +41,6 @@ export const TableBody = React.forwardRef<
 ));
 TableBody.displayName = "TableBody";
 
-// Table Row
 export const TableRow = React.forwardRef<
   HTMLTableRowElement,
   React.HTMLAttributes<HTMLTableRowElement>
@@ -59,7 +56,6 @@ export const TableRow = React.forwardRef<
 ));
 TableRow.displayName = "TableRow";
 
-// Table Head (Th)
 export const TableHead = React.forwardRef<
   HTMLTableCellElement,
   React.ThHTMLAttributes<HTMLTableCellElement>
@@ -75,7 +71,6 @@ export const TableHead = React.forwardRef<
 ));
 TableHead.displayName = "TableHead";
 
-// Table Cell (Td)
 export const TableCell = React.forwardRef<
   HTMLTableCellElement,
   React.TdHTMLAttributes<HTMLTableCellElement>
@@ -91,7 +86,6 @@ export const TableCell = React.forwardRef<
 ));
 TableCell.displayName = "TableCell";
 
-// Table Caption
 export const TableCaption = React.forwardRef<
   HTMLTableCaptionElement,
   React.HTMLAttributes<HTMLTableCaptionElement>
@@ -104,7 +98,6 @@ export const TableCaption = React.forwardRef<
 ));
 TableCaption.displayName = "TableCaption";
 
-// Reusable Table Pagination Footer Component
 interface TablePaginationProps {
   current_page: number;
   last_page: number;
@@ -143,7 +136,7 @@ export function TablePagination({
               onChange={(e) => onPerPageChange(Number(e.target.value))}
               className="h-8 rounded-md border border-border bg-white px-2 py-0 text-xs font-medium text-navy focus:outline-none focus:ring-1 focus:ring-blue cursor-pointer"
             >
-              <option value={10}>10</option>
+              <option value={DEFAULT_PAGE_SIZE}>{DEFAULT_PAGE_SIZE}</option>
               <option value={25}>25</option>
               <option value={50}>50</option>
               <option value={100}>100</option>

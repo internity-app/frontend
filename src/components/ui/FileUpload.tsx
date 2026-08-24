@@ -37,7 +37,7 @@ export default function FileUpload({ onFileChange, accept = ".jpg,.jpeg,.png,.pd
           Pilih File
         </Button>
         {fileName && (
-          <span className="text-sm text-text-muted truncate max-w-[200px]">{fileName}</span>
+          <span className="text-sm text-text-muted truncate max-w-50">{fileName}</span>
         )}
       </div>
     </div>

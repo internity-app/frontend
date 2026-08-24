@@ -2,8 +2,7 @@ import { api } from "@/lib/api";
 import { CompanyCertificate, SchoolCertificate, PaginatedResponse, ApiResponse, QueryParams } from "@/types";
 
 export const certificateService = {
-  // Company Certificates
-  getCompanyCertificates: async (params?: Record<string, unknown>) => {
+  getCompanyCertificates: async (params?: QueryParams) => {
     return await api.get<PaginatedResponse<CompanyCertificate>>("/v1/company/certificates", { params });
   },
 
@@ -15,12 +14,11 @@ export const certificateService = {
     return await api.delete<ApiResponse<null>>(`/v1/company/certificates/${id}`);
   },
 
-  // School Certificates
   getSchoolCertificates: async (params?: QueryParams) => {
     return await api.get<PaginatedResponse<SchoolCertificate>>("/v1/school/certificates", { params });
   },
 
-  generateCertificate: async (data: Record<string, unknown>) => {
+  generateCertificate: async (data: Partial<SchoolCertificate> | FormData) => {
     return await api.post<SchoolCertificate>("/v1/school/certificates/generate", data);
   },
 
@@ -29,11 +27,18 @@ export const certificateService = {
   },
 
   deleteSchoolCertificate: async (id: number | string) => {
-    return await api.delete<unknown>(`/v1/school/certificates/${id}`);
+    return await api.delete<void>(`/v1/school/certificates/${id}`);
   },
 
   downloadCertificate: async (id: number | string) => {
-    return await api.get(`/v1/school/certificates/${id}`, { responseType: "blob" });
+    return await api.get<Blob>(`/v1/school/certificates/${id}`, { responseType: "blob" });
+  },
+
+  getStudentCertificates: async (params?: QueryParams) => {
+    return await api.get<PaginatedResponse<SchoolCertificate>>("/v1/student/certificates", { params });
+  },
+
+  getStudentCertificateDetail: async (id: number | string) => {
+    return await api.get<ApiResponse<SchoolCertificate>>(`/v1/student/certificates/${id}`);
   },
 };
-

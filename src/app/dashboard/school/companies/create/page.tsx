@@ -57,7 +57,6 @@ export default function CreateCompanyPage() {
 
       router.push("/dashboard/school/companies");
     } catch {
-      // Handled by global error interceptor
     }
   };
 

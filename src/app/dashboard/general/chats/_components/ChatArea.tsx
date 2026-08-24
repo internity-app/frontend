@@ -9,6 +9,8 @@ import { useSendMessageMutation, useUpdateMessageMutation, useDeleteMessageMutat
 import { toast } from "@/lib/toast";
 import { getStorageUrl } from "@/lib/utils";
 import Button from "@/components/ui/Button";
+
+import Checkbox from "@/components/ui/Checkbox";
 import { formatMessageDate, formatMessageTime, getRecipientInfo, renderRoleBadge } from "./chatUtils";
 import { APP_CONFIG } from "@/config/appConfig";
 import { useAlertModal } from "@/hooks/useAlertModal";
@@ -226,12 +228,11 @@ export default function ChatArea({
         confirmText={alertConfig.confirmText}
         onConfirm={alertConfig.onConfirm}
       />
-      {/* Header */}
       <div className="px-4 py-3 md:px-6 md:py-4 border-b border-border bg-white shadow-sm z-10 flex justify-between items-center shrink-0">
         <div className="flex items-center gap-3 md:gap-4">
-          <button onClick={onBack} className="md:hidden p-2 rounded-full hover:bg-bg text-navy transition">
+          <Button variant="ghost" size="icon" onClick={onBack} className="md:hidden p-2 rounded-full hover:bg-bg text-navy transition">
             <ChevronLeft size={24} />
-          </button>
+          </Button>
           <div className="min-w-0">
             <h3 className="font-bold text-navy text-base md:text-lg truncate">{recipient.full_name}</h3>
             <div className="flex items-center gap-3 mt-0.5">
@@ -241,7 +242,7 @@ export default function ChatArea({
           </div>
         </div>
         {isReadOnly && (
-          <span className="text-[10px] md:text-xs font-bold text-danger border border-danger/20 bg-danger/5 px-2 py-1 md:px-2.5 rounded-full uppercase shadow-sm tracking-wide">
+          <span className="text-xs md:text-xs font-bold text-danger border border-danger/20 bg-danger/5 px-2 py-1 md:px-2.5 rounded-full uppercase shadow-sm tracking-wide">
             Pantau
           </span>
         )}
@@ -250,7 +251,9 @@ export default function ChatArea({
       {isSelectionMode && (
         <div className="bg-primary/5 border-b border-primary/20 px-4 py-2 flex items-center justify-between z-10 shadow-sm animate-in slide-in-from-top-2">
           <div className="flex items-center gap-3 text-sm font-medium text-navy">
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => {
                 setIsSelectionMode(false);
                 setSelectedIds(new Set());
@@ -258,21 +261,21 @@ export default function ChatArea({
               className="p-1 rounded-sm hover:bg-black/5 text-text-muted transition-colors"
             >
               <X size={18} />
-            </button>
+            </Button>
             <span>{selectedIds.size} pesan terpilih</span>
           </div>
-          <button
+          <Button
+            variant="danger"
             onClick={handleBatchDelete}
             disabled={selectedIds.size === 0 || batchDeleteMutation.isPending}
             className="flex items-center gap-2 px-3 py-1.5 bg-danger text-white text-xs font-bold rounded-lg hover:bg-danger/90 disabled:opacity-50 transition"
           >
             {batchDeleteMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
             Hapus Massal
-          </button>
+          </Button>
         </div>
       )}
 
-      {/* Messages */}
       <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6 custom-sidebar-scroll relative">
         {isLoadingMessages && messages.length === 0 ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center text-text-muted gap-3">
@@ -296,7 +299,7 @@ export default function ChatArea({
               <div key={msg.id} className="space-y-4">
                 {showDateHeader && (
                   <div className="flex justify-center sticky top-2 z-10">
-                    <span className="bg-white/80 backdrop-blur-sm border border-border shadow-sm px-4 py-1 rounded-full text-[10px] md:text-[11px] font-bold text-text-muted uppercase tracking-wider">
+                    <span className="bg-white/80 backdrop-blur-sm border border-border shadow-sm px-4 py-1 rounded-full text-xs md:text-xs font-bold text-text-muted uppercase tracking-wider">
                       {dateLabel}
                     </span>
                   </div>
@@ -305,7 +308,7 @@ export default function ChatArea({
                   <div className={`relative max-w-[85%] md:max-w-[75%] flex flex-col ${isMe ? "items-end" : "items-start"}`}>
                     
                     {!isMe && (
-                      <span className="text-[10px] md:text-xs font-bold text-text-muted mb-1 ml-1">
+                      <span className="text-xs md:text-xs font-bold text-text-muted mb-1 ml-1">
                         {msg.sender?.full_name}
                       </span>
                     )}
@@ -313,28 +316,29 @@ export default function ChatArea({
                     <div className="flex items-center gap-2">
                       {isSelectionMode && isMe && (
                         <div className="relative z-10 flex items-center h-full mr-2">
-                          <input
-                            type="checkbox"
+                          <Checkbox
                             checked={selectedIds.has(msg.id)}
                             onChange={() => toggleSelection(msg.id)}
-                            className="w-4 h-4 rounded-sm border-border text-primary focus:ring-primary focus:ring-2 cursor-pointer shadow-sm"
                           />
                         </div>
                       )}
 
                       {isMe && !isReadOnly && !isSelectionMode && (
                         <div className="relative chat-menu-container">
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => setActiveMenuId(activeMenuId === msg.id ? null : msg.id)}
                             className={`p-1.5 rounded-full text-text-muted hover:bg-white hover:text-navy hover:shadow-sm transition opacity-0 group-hover:opacity-100 ${activeMenuId === msg.id ? "opacity-100 bg-white shadow-sm" : ""}`}
                           >
                             <MoreVertical size={16} />
-                          </button>
+                          </Button>
                           
                           {activeMenuId === msg.id && (
                             <div className="absolute right-0 bottom-full mb-1 bg-white border border-border rounded-lg shadow-lg py-1 w-32 z-50">
                               {!msg.attachment && (
-                                <button
+                                <Button
+                                  variant="ghost"
                                   onClick={() => {
                                     setEditingMessage(msg);
                                     setValue("message", msg.message || "");
@@ -343,9 +347,10 @@ export default function ChatArea({
                                   className="w-full text-left px-3 py-2 text-sm text-navy hover:bg-bg flex items-center gap-2"
                                 >
                                   <Edit2 size={14} /> Edit
-                                </button>
+                                </Button>
                               )}
-                              <button
+                              <Button
+                                variant="ghost"
                                 onClick={() => {
                                   setIsSelectionMode(true);
                                   toggleSelection(msg.id);
@@ -354,14 +359,15 @@ export default function ChatArea({
                                 className="w-full text-left px-3 py-2 text-sm text-navy hover:bg-bg flex items-center gap-2"
                               >
                                 <CheckSquare size={14} /> Pilih
-                              </button>
-                              <button
+                              </Button>
+                              <Button
+                                variant="ghost"
                                 onClick={() => handleDelete(msg.id)}
                                 disabled={deleteMessageMutation.isPending}
                                 className="w-full text-left px-3 py-2 text-sm text-danger hover:bg-danger/5 flex items-center gap-2 disabled:opacity-50"
                               >
                                 {deleteMessageMutation.isPending && activeMenuId === msg.id ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />} Hapus
-                              </button>
+                              </Button>
                             </div>
                           )}
                         </div>
@@ -393,13 +399,15 @@ export default function ChatArea({
                                 <div className="min-w-0 flex-1">
                                   <span className="block text-xs font-bold truncate max-w-30 md:max-w-37.5">{msg.attachment.file_name}</span>
                                 </div>
-                                <button
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
                                   onClick={() => window.open(getStorageUrl(msg.attachment!.file_path), "_blank")}
                                   className={`p-1.5 rounded-full transition ${isMe ? "hover:bg-white/20 text-white" : "hover:bg-primary/10 text-primary"}`}
                                   title="Unduh Lampiran"
                                 >
                                   <Download size={16} />
-                                </button>
+                                </Button>
                               </div>
                             )}
                           </div>
@@ -407,7 +415,7 @@ export default function ChatArea({
                       </div>
                     </div>
                     
-                    <span className={`text-[9px] md:text-[10px] font-mono mt-1 flex items-center gap-1.5 ${isMe ? "mr-1 text-text-muted" : "ml-1 text-text-muted"}`}>
+                    <span className={`text-xs md:text-xs font-mono mt-1 flex items-center gap-1.5 ${isMe ? "mr-1 text-text-muted" : "ml-1 text-text-muted"}`}>
                       {formatMessageTime(msg.created_at)}
                       {msg.is_edited && <span className="italic opacity-75">(Diedit)</span>}
                     </span>
@@ -420,17 +428,16 @@ export default function ChatArea({
         <div ref={messagesEndRef} className="h-4" />
       </div>
 
-      {/* Input */}
       {!isReadOnly && (
         <div className="p-3 md:p-4 bg-white border-t border-border shrink-0 z-10 shadow-[0_-4px_15px_-5px_rgba(0,0,0,0.05)]">
           {editingMessage && (
             <div className="mb-2 md:mb-3 px-3 py-2 bg-amber/10 border border-amber/20 rounded-lg flex items-center justify-between shadow-sm">
-              <span className="text-[11px] md:text-xs font-bold text-amber flex items-center gap-2">
+              <span className="text-xs md:text-xs font-bold text-amber flex items-center gap-2">
                 <Edit2 size={14} /> Mengedit pesan...
               </span>
-              <button onClick={() => { setEditingMessage(null); setValue("message", ""); }} className="p-1 rounded-full text-amber hover:bg-amber/20">
+              <Button variant="ghost" size="icon" onClick={() => { setEditingMessage(null); setValue("message", ""); }} className="p-1 rounded-full text-amber hover:bg-amber/20">
                 <X size={14} />
-              </button>
+              </Button>
             </div>
           )}
 
@@ -442,9 +449,9 @@ export default function ChatArea({
                     <FileText size={14} className="text-primary shrink-0" />
                     <span className="truncate">{f.name}</span>
                   </span>
-                  <button type="button" onClick={() => removeFile(idx)} className="p-0.5 rounded-full text-text-muted hover:bg-white hover:text-danger shadow-sm transition shrink-0">
+                  <Button variant="ghost" size="icon" type="button" onClick={() => removeFile(idx)} className="p-0.5 rounded-full text-text-muted hover:bg-white hover:text-danger shadow-sm transition shrink-0">
                     <X size={12} />
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>
@@ -454,14 +461,16 @@ export default function ChatArea({
             <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.webp,.gif,.txt" multiple />
             
             {!editingMessage && (
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 className="p-2.5 md:p-3 bg-bg hover:bg-border/50 text-navy rounded-full transition shadow-sm shrink-0"
                 title="Lampirkan berkas"
               >
                 <Paperclip size={18} className="md:w-5 md:h-5" />
-              </button>
+              </Button>
             )}
 
             <div className="flex-1 bg-bg border border-border rounded-2xl overflow-hidden shadow-sm transition-all focus-within:ring-2 focus-within:ring-primary/30 focus-within:border-primary">
@@ -481,7 +490,7 @@ export default function ChatArea({
             </div>
             {errors.message && (
               <div className="absolute -top-10 left-12 right-16 z-50">
-                <span className="inline-block text-[11px] md:text-xs font-bold text-white bg-danger/90 backdrop-blur-sm px-3 py-1.5 rounded-lg shadow-lg border border-danger">
+                <span className="inline-block text-xs md:text-xs font-bold text-white bg-danger/90 backdrop-blur-sm px-3 py-1.5 rounded-lg shadow-lg border border-danger">
                   {errors.message.message}
                 </span>
               </div>

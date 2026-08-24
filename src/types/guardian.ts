@@ -8,7 +8,6 @@ export interface Guardian {
   created_at?: string;
   updated_at?: string;
 
-  // Root fields from API
   username: string;
   full_name: string;
   email: string;
@@ -16,7 +15,6 @@ export interface Guardian {
   is_active?: boolean;
   students_count?: number;
 
-  // Relations
   students?: Student[];
 }
 

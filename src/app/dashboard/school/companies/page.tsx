@@ -40,21 +40,17 @@ export default function CompaniesPage() {
   const initialSearch = searchParams.get("search") ?? "";
   const initialStatus = searchParams.get("partnership_status") ?? "";
 
-  // Pagination & Filter States using custom usePagination hook
   const { currentPage, perPage, total, lastPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [filterStatus, setFilterStatus] = useState(initialStatus);
 
   const debouncedSearch = useDebounce(searchTerm, 400);
 
-  // Detail Modal State using custom useModalState hook
   const { selectedData: selectedCompanyDetail, setSelectedData: setSelectedCompanyDetail } = useModalState<Company>();
 
-  // Alert Modal Hook
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [companyToDelete, setCompanyToDelete] = useState<Company | null>(null);
 
-  // Quota Management Modal State
   const [quotaModal, setQuotaModal] = useState<{ isOpen: boolean; company: Company | null; quota: number }>({
     isOpen: false,
     company: null,
@@ -68,7 +64,6 @@ export default function CompaniesPage() {
   const canUpdate = hasPermission("companies:update");
   const canDelete = hasPermission("companies:delete");
 
-  // Reset to page 1 on search change
   useEffect(() => {
     setCurrentPage(1);
   }, [debouncedSearch, setCurrentPage]);
@@ -118,7 +113,6 @@ export default function CompaniesPage() {
     }
   };
 
-  // Manage Quota modal open
   const handleManageQuota = (company: Company) => {
     setQuotaModal({
       isOpen: true,
@@ -127,7 +121,6 @@ export default function CompaniesPage() {
     });
   };
 
-  // Save student quota update
   const handleSaveQuota = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!quotaModal.company) return;
@@ -145,7 +138,6 @@ export default function CompaniesPage() {
     }
   };
 
-  // Calculate sum of student quotas loaded on the current page
   const activeCompaniesCount = companiesList.filter((c: Company) => c.partnership_status === "Active").length;
 
   return (
@@ -164,7 +156,6 @@ export default function CompaniesPage() {
           isLoading={deleteCompanyMutation.isPending}
         />
 
-        {/* Modal Quick Update Kuota */}
         <Modal isOpen={quotaModal.isOpen}
           onClose={() => setQuotaModal({ isOpen: false, company: null, quota: 0 })}
           title="Update Kuota Penerimaan"
@@ -218,7 +209,6 @@ export default function CompaniesPage() {
           </form>
         </Modal>
 
-        {/* Header Halaman */}
         <PageHeader
           title="Kelola Perusahaan Mitra"
           subtitle="Daftarkan profil induk industri, kuota penerimaan siswa, serta kelola status hubungan kemitraan aktif."
@@ -249,7 +239,6 @@ export default function CompaniesPage() {
           }
         />
 
-        {/* Metrik Statistik */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <StatCard
             title="Total Perusahaan Terdaftar"
@@ -263,7 +252,6 @@ export default function CompaniesPage() {
           />
         </div>
 
-        {/* Filter & Pencarian */}
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-white border border-border p-4 rounded-lg shadow-sm">
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 flex-1">
             <SearchInput
@@ -289,7 +277,6 @@ export default function CompaniesPage() {
           </div>
         </div>
 
-        {/* Tabel Data Card */}
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <CompaniesTableComponent
             companies={companiesList}

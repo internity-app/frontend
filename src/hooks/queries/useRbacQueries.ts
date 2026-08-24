@@ -9,7 +9,7 @@ export function useRolesQuery() {
     queryKey: queryKeys.roles(),
     queryFn: async () => {
       const res = await userService.getRoles();
-      return res.data;
+      return res.data || null;
     },
     placeholderData: (previousData) => previousData,
   });
@@ -22,14 +22,12 @@ export function useRoleDetailQuery(id: number | string | null) {
     queryFn: async () => {
       if (!roleId) return null;
 
-      // 1. Fetch roles list to get role info
       const rolesRes = await userService.getRoles();
       const rolesList: RoleAdmin[] = rolesRes.data?.data || [];
       const targetRole = rolesList.find((r) => Number(r.id) === roleId) || null;
 
       if (!targetRole) return null;
 
-      // 2. Fetch assigned permission IDs for this role
       try {
         const permRes = await userService.getRolePermissions(roleId);
         const permList = permRes.data?.data || [];

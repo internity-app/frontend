@@ -27,7 +27,6 @@ export default function ValidateJournalPage() {
   const { selectedPeriodId, AcademicYearSelect, PeriodSelect } = useAcademicPeriodFilter();
   const { hasPermission } = useAuthStore();
 
-  // Filters State using custom usePagination hook
   const [startDate, setStartDate] = useState<string>(new Date().toISOString().split("T")[0]);
   const [endDate, setEndDate] = useState<string>(new Date().toISOString().split("T")[0]);
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -35,13 +34,9 @@ export default function ValidateJournalPage() {
 
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
-  // States using custom useModalState hook
   const { isOpen: isDetailModalOpen, setIsOpen: setIsDetailModalOpen, selectedData: selectedJournal, setSelectedData: setSelectedJournal } = useModalState<DailyReport>();
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState<boolean>(false);
 
-  // Set Header Title
-
-  // Permissions check
   const canRead = hasPermission("validate-daily-reports:read");
   const canValidate = hasPermission("validate-daily-reports:approve");
 
@@ -61,7 +56,6 @@ export default function ValidateJournalPage() {
     return p;
   }, [page, perPage, startDate, endDate, debouncedSearch, selectedPeriodId]);
 
-  // TanStack Query & Mutations
   const { data: queryResult, isLoading: isReportLoading, error } = useValidateJournalQuery(queryParams, canRead);
   const validateDailyReportMutation = useValidateDailyReportMutation();
 
@@ -122,7 +116,6 @@ export default function ValidateJournalPage() {
           icon={ClipboardCheck}
         />
 
-        {/* Filter panel */}
         <div className="flex flex-col md:flex-row flex-wrap gap-4 bg-white border border-border p-4 rounded-lg shadow-sm">
           <div className="w-full">{AcademicYearSelect}</div>
           <div className="w-full">{PeriodSelect}</div>
@@ -160,7 +153,6 @@ export default function ValidateJournalPage() {
           </div>
         </div>
 
-        {/* Journal Table */}
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <ValidateJournalTableComponent
             journals={journals}
@@ -226,7 +218,6 @@ export default function ValidateJournalPage() {
           </Modal>
         )}
 
-        {/* Verification Modal */}
         {selectedJournal && (
           <JournalVerifyModal
             isOpen={isVerifyModalOpen}

@@ -35,16 +35,12 @@ export default function ValidateAttendancePage() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const debouncedSearch = useDebounce(searchQuery, 400);
 
-  // Modals & States using standard generic hooks
   const { isOpen: isVerifyModalOpen, setIsOpen: setIsVerifyModalOpen, selectedData: selectedAttendance, setSelectedData: setSelectedAttendance } = useModalState<Attendance>();
 
-  // Force Check-Out Modal State
   const { isOpen: isForceCheckoutOpen, setIsOpen: setIsForceCheckoutOpen, selectedData: selectedForceCheckoutAttendance, setSelectedData: setSelectedForceCheckoutAttendance } = useModalState<Attendance>();
 
-  // Manual Absen Modal State
   const { isOpen: isManualAbsenOpen, setIsOpen: setIsManualAbsenOpen } = useModalState<void>();
 
-  // Pagination hook
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
   const canRead = hasPermission("validate-attendances:read");
@@ -66,7 +62,6 @@ export default function ValidateAttendancePage() {
     return p;
   }, [page, perPage, startDate, endDate, debouncedSearch, selectedPeriodId]);
 
-  // TanStack Query & Mutations
   const { data: queryResult, isLoading, error } = useValidateAttendanceQuery(queryParams, canRead);
   const verifyAttendanceMutation = useVerifyAttendanceMutation();
   const forceCheckoutMutation = useForceCheckoutMutation();
@@ -147,7 +142,6 @@ export default function ValidateAttendancePage() {
           }
         />
 
-        {/* Filter and search panel */}
         <div className="flex flex-col md:flex-row flex-wrap gap-4 bg-white border border-border p-4 rounded-lg shadow-sm">
           <div className="w-full">{AcademicYearSelect}</div>
           <div className="w-full">{PeriodSelect}</div>
@@ -185,7 +179,6 @@ export default function ValidateAttendancePage() {
           </div>
         </div>
 
-        {/* Attendance List Table */}
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <AttendanceTableComponent
             items={attendances}
@@ -210,7 +203,6 @@ export default function ValidateAttendancePage() {
           />
         </div>
 
-        {/* Verification Modal */}
         <AttendanceVerifyModal
           isOpen={isVerifyModalOpen}
           onClose={() => setIsVerifyModalOpen(false)}
@@ -227,7 +219,6 @@ export default function ValidateAttendancePage() {
           isPending={forceCheckoutMutation.isPending}
         />
 
-        {/* Manual Absen Modal */}
         <ManualAttendanceModal
           isOpen={isManualAbsenOpen}
           onClose={() => setIsManualAbsenOpen(false)}

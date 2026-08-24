@@ -1,8 +1,5 @@
 import { z } from "zod";
 
-// ---------------------------------------------------------------------------
-// Follow-Up Schema (Catatan Pembinaan Siswa)
-// ---------------------------------------------------------------------------
 export const followUpSchema = z.object({
   internship_placement_id: z.string().min(1, "Siswa PKL / Penempatan wajib dipilih"),
   category: z.enum(["Recommendation", "Coaching", "Note", "Evaluation"], {

@@ -2,13 +2,18 @@ import { useQuery } from "@tanstack/react-query";
 import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { academicService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
-import { AcademicYear, InternshipPeriod, SchoolSupervisor, QueryParams } from "@/types";
+import {
+  AcademicYear,
+  InternshipPeriod,
+  SchoolSupervisor,
+  QueryParams,
+} from "@/types";
 
 export function useAcademicYearsQuery(params?: QueryParams) {
   return usePaginatedQuery<AcademicYear>(
     queryKeys.academicYears(params),
     () => academicService.getAcademicYears(params),
-    { placeholderData: (previousData) => previousData }
+    { placeholderData: (previousData) => previousData },
   );
 }
 
@@ -28,7 +33,7 @@ export function useInternshipPeriodsQuery(params?: QueryParams) {
   return usePaginatedQuery<InternshipPeriod>(
     queryKeys.periods(params),
     () => academicService.getInternshipPeriods(params),
-    { placeholderData: (previousData) => previousData }
+    { placeholderData: (previousData) => previousData },
   );
 }
 

@@ -1,8 +1,5 @@
 import { z } from "zod";
 
-// ---------------------------------------------------------------------------
-// Placement Schema (Penempatan Siswa PKL)
-// ---------------------------------------------------------------------------
 export const placementSchema = z.object({
   student_id: z.coerce.number().min(1, "Siswa PKL wajib dipilih"),
   internship_period_id: z.coerce.number().min(1, "Periode PKL wajib dipilih"),

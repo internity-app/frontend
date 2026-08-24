@@ -44,7 +44,6 @@ export default function LeaveDetailModal({ isOpen, onClose, leaveId }: LeaveDeta
         </div>
       ) : (
         <div className="space-y-6 pb-2">
-          {/* Header Info */}
           <div className="flex flex-col gap-2">
             <h3 className="text-lg font-bold text-navy">
               {leave.internship_placement?.student?.full_name}
@@ -60,7 +59,6 @@ export default function LeaveDetailModal({ isOpen, onClose, leaveId }: LeaveDeta
 
           <hr className="border-border" />
 
-          {/* Leave Details */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
               <span className="text-xs text-text-muted block">Tipe Izin</span>
@@ -114,7 +112,6 @@ export default function LeaveDetailModal({ isOpen, onClose, leaveId }: LeaveDeta
 
           <hr className="border-border" />
 
-          {/* Verification Status */}
           <div className="space-y-4">
             <h4 className="text-sm font-semibold text-navy">Status Verifikasi</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

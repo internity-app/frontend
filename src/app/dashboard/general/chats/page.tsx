@@ -12,8 +12,7 @@ import ChatSidebar from "./_components/ChatSidebar";
 import ChatArea from "./_components/ChatArea";
 const CreateChatModal = dynamic(() => import("./_components/CreateChatModal"), { ssr: false });
 
-const CHAT_ROOMS_PER_PAGE = 50;
-const CHAT_MESSAGES_PER_PAGE = 100;
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 export default function ChatsPage() {
   const { user: currentUser, hasRole, hasPermission, isLoading: authLoading } = useAuthStore();
@@ -28,7 +27,6 @@ export default function ChatsPage() {
     return !hasPermission("chat-messenger:create");
   }, [hasRole, hasPermission]);
 
-  // Global Chat State
   const activeRoomId = useChatStore((state) => state.activeRoomId);
   const isWsActive = useChatStore((state) => state.isWsActive);
   const sidebarOpen = useChatStore((state) => state.sidebarOpen);
@@ -36,11 +34,9 @@ export default function ChatsPage() {
   const setIsNewChatModalOpen = useChatStore((state) => state.setIsNewChatModalOpen);
   const setActiveRoomId = useChatStore((state) => state.setActiveRoomId);
 
-  // Queries
-  const { data: rooms = [], isLoading: isLoadingRooms } = useChatRoomsQuery(CHAT_ROOMS_PER_PAGE, !authLoading && !!currentUser);
-  const { data: messages = [], isLoading: isLoadingMessages } = useChatMessagesQuery(activeRoomId, CHAT_MESSAGES_PER_PAGE, isWsActive);
+  const { data: rooms = [], isLoading: isLoadingRooms } = useChatRoomsQuery(DEFAULT_PAGE_SIZE, !authLoading && !!currentUser);
+  const { data: messages = [], isLoading: isLoadingMessages } = useChatMessagesQuery(activeRoomId, DEFAULT_PAGE_SIZE, isWsActive);
 
-  // Initialize WebSocket logic
   useChatWebSocket(rooms);
 
   const activeRoom = useMemo(() => {

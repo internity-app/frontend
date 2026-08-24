@@ -1,8 +1,5 @@
 import { z } from "zod";
 
-// ---------------------------------------------------------------------------
-// 1. Defense Assessment Schema (Penilaian Sekolah PKL Sekolah)
-// ---------------------------------------------------------------------------
 export const defenseAssessmentSchema = z.object({
   internship_placement_id: z.number().min(1, "Penempatan siswa wajib ada"),
   school_assessment_template_id: z.number().min(1, "Template penilaian wajib dipilih"),
@@ -17,9 +14,6 @@ export const defenseAssessmentSchema = z.object({
 
 export type DefenseAssessmentInput = z.infer<typeof defenseAssessmentSchema>;
 
-// ---------------------------------------------------------------------------
-// 2. Company Assessment Schema (Penilaian Evaluasi Industri/DUDI)
-// ---------------------------------------------------------------------------
 export const companyAssessmentSchema = z.object({
   internship_placement_id: z.number().min(1, "Penempatan siswa wajib ada"),
   company_assessment_template_id: z.string().min(1, "Pilih template penilaian industri"),

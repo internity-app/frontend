@@ -31,8 +31,8 @@ export default function FillSupervisorFeedbackListPage() {
     try {
       setIsLoadingFeedbacks(true);
       const res = await feedbackService.getSchoolFeedbackResponses();
-      const raw = res.data?.data || res.data;
-      const data = Array.isArray(raw) ? raw : (raw?.data || []);
+      const rawData = res.data?.data || [];
+      const data = rawData;
       setFeedbacks(Array.isArray(data) ? data : []);
     } catch {
       setFeedbacks([]);

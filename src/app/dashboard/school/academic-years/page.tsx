@@ -26,13 +26,10 @@ export default function AcademicYearPage() {
   const { hasPermission } = useAuthStore();
   const router = useRouter();
 
-  // Tab State: "year" (Tahun Ajaran) atau "period" (Periode PKL)
   const [activeTab, setActiveTab] = useState<"year" | "period">("year");
 
-  // Detail Modal State using useModalState hook
   const detailModal = useModalState<{ type: "year" | "period"; id: number }>();
 
-  // Custom usePagination hooks
   const yearsPagination = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const periodsPagination = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
@@ -42,10 +39,8 @@ export default function AcademicYearPage() {
   const yearsDebouncedSearch = useDebounce(yearsSearch, 400);
   const periodsDebouncedSearch = useDebounce(periodsSearch, 400);
 
-  // Alert Modal Hook
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
 
-  // Reset to page 1 on search change
   useEffect(() => {
     yearsPagination.goToPage(1);
   }, [yearsDebouncedSearch, yearsPagination]);
@@ -59,7 +54,6 @@ export default function AcademicYearPage() {
   const canUpdate = hasPermission("academic-years:update");
   const canDelete = hasPermission("academic-years:delete");
 
-  // Query Params
   const yearsQueryParams = useMemo(() => {
     const p: QueryParams = { page: yearsPagination.currentPage, per_page: yearsPagination.perPage };
     if (yearsDebouncedSearch.trim()) p.search = yearsDebouncedSearch.trim();
@@ -72,7 +66,6 @@ export default function AcademicYearPage() {
     return p;
   }, [periodsPagination.currentPage, periodsPagination.perPage, periodsDebouncedSearch]);
 
-  // TanStack Queries & Mutations
   const { data: yearsQueryResult, isLoading: isYearsLoading } = useAcademicYearsQuery(yearsQueryParams);
   const { data: periodsQueryResult, isLoading: isPeriodsLoading } = useInternshipPeriodsQuery(periodsQueryParams);
 
@@ -113,7 +106,6 @@ export default function AcademicYearPage() {
         try {
           await deleteAcademicYearMutation.mutateAsync(year.id);
         } catch {
-          // Handled by TanStack Query & Axios Interceptor
         } finally {
           closeAlert();
         }
@@ -132,7 +124,6 @@ export default function AcademicYearPage() {
         try {
           await deleteInternshipPeriodMutation.mutateAsync(period.id);
         } catch {
-          // Handled by TanStack Query & Axios Interceptor
         } finally {
           closeAlert();
         }
@@ -164,14 +155,12 @@ export default function AcademicYearPage() {
           icon={Calendar}
         />
 
-        {/* Stat Cards */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <StatCard title="Tahun Ajaran Aktif" value={activeYearName} icon={CalendarCheck2} />
           <StatCard title="Periode PKL Aktif" value={activePeriodName} icon={Clock} />
           <StatCard title="Total Tahun Ajaran" value={`${yearsPagination.total} Angkatan`} icon={Calendar} />
         </div>
 
-        {/* Tab Switcher */}
         <div className="bg-white p-1 rounded-lg border border-border flex max-w-md w-full shadow-sm gap-1">
           <Button
             variant={activeTab === "year" ? "solid" : "ghost"}

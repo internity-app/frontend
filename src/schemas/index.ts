@@ -16,3 +16,6 @@ export * from "./chatSchema";
 export * from "./attendanceSchema";
 export * from "./journalSchema";
 export * from "./gradeRuleSchema";
+
+export * from "./leaveSchema";
+

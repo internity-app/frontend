@@ -1,14 +1,14 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { journalService, monitoringService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
-import { ApiResponse, ApiErrorResponse, DailyReport, WeeklyApproval } from "@/types";
+import { ApiErrorResponse, DailyReport, WeeklyApproval } from "@/types";
 import { AxiosResponse, AxiosError } from "axios";
 import { JournalValidationFormData, WeeklyValidationFormData } from "@/schemas";
 
 export function useValidateDailyReportMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<ApiResponse<DailyReport>>, AxiosError<ApiErrorResponse>, { id: number | string; data: JournalValidationFormData }>({
+  return useMutation<AxiosResponse<{ data: DailyReport }>, AxiosError<ApiErrorResponse>, { id: number | string; data: JournalValidationFormData }>({
     mutationFn: async ({ id, data }) => {
       return await journalService.validateDailyReport(id, data);
     },
@@ -36,7 +36,7 @@ export function useValidateWeeklyApprovalMutation() {
 export function useSignWeeklyApprovalMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<ApiResponse<WeeklyApproval>>, AxiosError<ApiErrorResponse>, { id: number | string; data: WeeklyValidationFormData | Partial<WeeklyValidationFormData> | FormData }>({
+  return useMutation<AxiosResponse<{ data: WeeklyApproval }>, AxiosError<ApiErrorResponse>, { id: number | string; data: WeeklyValidationFormData | Partial<WeeklyValidationFormData> | FormData }>({
     mutationFn: async ({ id, data }) => {
       return await monitoringService.signWeeklyApproval(id, data);
     },

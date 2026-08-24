@@ -68,7 +68,6 @@ export default function CreateGuardianPage() {
 
       router.push("/dashboard/school/guardians");
     } catch {
-      // Handled by TanStack Query & Axios Interceptor
     }
   };
 

@@ -3,6 +3,22 @@ import { QueryParams, PaginatedResponse, ApiResponse } from "@/types";
 import { Leave } from "@/types/attendance";
 
 export const leaveService = {
+  getLeaveDetail: async (id: number | string) => {
+    return await api.get<ApiResponse<Leave>>(`/v1/student/leaves/${id}`);
+  },
+
+  updateLeave: async (id: number | string, data: FormData) => {
+    data.append('_method', 'PUT');
+    return await api.post<ApiResponse<Leave>>(`/v1/student/leaves/${id}`, data, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+  },
+  createLeave: async (data: FormData) => {
+    return await api.post<ApiResponse<Leave>>('/v1/student/leaves', data, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
+
   getPaginatedLeaves: async (params?: QueryParams) => {
     return await api.get<PaginatedResponse<Leave>>(`/v1/student/leaves`, { params });
   },
@@ -15,3 +31,9 @@ export const leaveService = {
     return await api.post<ApiResponse<Leave>>(`/v1/student/leaves/${id}/verify`, data);
   },
 };
+
+
+
+
+
+

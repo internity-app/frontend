@@ -8,6 +8,7 @@ import { companyStaffSchema, CompanyStaffInput } from "@/schemas";
 import { useAuthStore } from "@/stores/useAuthStore";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
+import Checkbox from "@/components/ui/Checkbox";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Users, Save, X, Building2, ShieldAlert, UserCheck, RefreshCw, UserPlus } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -278,9 +279,10 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
                         const bId = Number(b.id);
                         const isChecked = selectedBranchIds.includes(bId);
                         return (
-                          <label key={bId} className="flex items-center gap-2 text-xs font-medium text-navy cursor-pointer">
-                            <input
-                              type="checkbox"
+                          <div key={bId} className="flex items-center gap-2 text-xs font-medium text-navy cursor-pointer">
+                            <Checkbox
+                              id={`branch-${bId}`}
+                              label={b.name || `Cabang ${bId}`}
                               checked={isChecked}
                               onChange={(e) => {
                                 let newArr;
@@ -291,10 +293,8 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
                                 }
                                 setValue("company_branch_ids", newArr, { shouldValidate: true });
                               }}
-                              className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
                             />
-                            <span>{b.name || `Cabang ${bId}`}</span>
-                          </label>
+                          </div>
                         );
                       })}
                     </div>

@@ -10,6 +10,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
+import Checkbox from "@/components/ui/Checkbox";
 import Select from "@/components/ui/Select";
 import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
@@ -101,7 +102,6 @@ export default function CreateSchoolFeedbackPage() {
       await createFeedbackMutation.mutateAsync(payload);
       router.push("/dashboard/general/feedbacks");
     } catch {
-      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
@@ -149,15 +149,11 @@ export default function CreateSchoolFeedbackPage() {
             </div>
 
             <div className="flex items-center gap-2 pt-2">
-              <input
-                type="checkbox"
+              <Checkbox
                 id="is_active"
-                className="w-4 h-4 rounded border-border text-navy focus:ring-navy cursor-pointer"
+                label="Aktifkan formulir ini (Dapat diisi langsung oleh responden)"
                 {...register("is_active")}
               />
-              <label htmlFor="is_active" className="text-sm font-semibold text-navy cursor-pointer select-none">
-                Aktifkan formulir ini (Dapat diisi langsung oleh responden)
-              </label>
             </div>
           </div>
 
@@ -278,15 +274,11 @@ export default function CreateSchoolFeedbackPage() {
                     )}
 
                     <div className="flex items-center gap-2 pt-1">
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         id={`required_${qIndex}`}
-                        className="w-4 h-4 rounded border-border text-navy focus:ring-navy cursor-pointer"
+                        label="Wajib Diisi oleh responden"
                         {...register(`questions.${qIndex}.is_required`)}
                       />
-                      <label htmlFor={`required_${qIndex}`} className="text-xs font-semibold text-navy cursor-pointer select-none">
-                        Wajib Diisi oleh responden
-                      </label>
                     </div>
                   </div>
                 );

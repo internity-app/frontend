@@ -15,6 +15,7 @@ import Checkbox from "@/components/ui/Checkbox";
 import { Save, Clock } from "lucide-react";
 import { useAcademicYearsQuery } from "@/hooks/queries/useAcademicQueries";
 import { useCreateInternshipPeriodMutation } from "@/hooks/mutations/useAcademicMutations";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 export default function CreatePeriodPage() {
   const { hasPermission } = useAuthStore();
@@ -38,7 +39,7 @@ export default function CreatePeriodPage() {
     },
   });
 
-  const { data: yearsQueryResult } = useAcademicYearsQuery({ per_page: 50 });
+  const { data: yearsQueryResult } = useAcademicYearsQuery({ per_page: DEFAULT_PAGE_SIZE });
   const createInternshipPeriodMutation = useCreateInternshipPeriodMutation();
 
   const academicYears = yearsQueryResult?.data || [];
@@ -56,7 +57,6 @@ export default function CreatePeriodPage() {
       await createInternshipPeriodMutation.mutateAsync(payload);
       router.push("/dashboard/school/academic-years");
     } catch {
-      // Handled by TanStack Query & Axios Interceptor
     }
   };
 

@@ -27,13 +27,16 @@ export const formatMessageDate = (dateStr: string) => {
   }
 };
 
-export const renderRoleBadge = (roleType: string | null) => {
+export const renderRoleBadge = (roleType: string | { name: string; id?: number } | null | undefined) => {
   if (!roleType) return null;
 
-  let colorClass = "bg-bg text-navy border-border";
-  let displayName = roleType;
+  const roleStr = typeof roleType === "string" ? roleType : roleType.name;
+  if (!roleStr) return null;
 
-  switch (roleType.toLowerCase()) {
+  let colorClass = "bg-bg text-navy border-border";
+  let displayName = roleStr;
+
+  switch (roleStr.toLowerCase()) {
     case "siswa":
     case "student":
       colorClass = "bg-info/10 text-info border-info/20";
@@ -69,7 +72,7 @@ export const renderRoleBadge = (roleType: string | null) => {
   }
 
   return (
-    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] uppercase font-bold tracking-wider ${colorClass}`}>
+    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs uppercase font-bold tracking-wider ${colorClass}`}>
       {displayName}
     </span>
   );

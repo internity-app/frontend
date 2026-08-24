@@ -34,7 +34,6 @@ export default function ValidateWeeklyPage() {
 
   const queryClient = useQueryClient();
 
-  // Filters State using custom usePagination hook
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearch = useDebounce(searchQuery, 400);
   const [selectedMajorId, setSelectedMajorId] = useState("");
@@ -44,11 +43,9 @@ export default function ValidateWeeklyPage() {
 
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
-  // Modal States using custom useModalState hook
   const { isOpen: isDetailModalOpen, setIsOpen: setIsDetailModalOpen, selectedData: detailData, setSelectedData: setDetailData } = useModalState<WeeklyApproval>();
   const { isOpen: isVerifyModalOpen, setIsOpen: setIsVerifyModalOpen, selectedData: verifyData, setSelectedData: setVerifyData } = useModalState<WeeklyApproval>();
 
-  // Permissions check
   const canRead = hasPermission("weekly-approvals:read");
   const canValidate = hasPermission("weekly-approvals:approve");
 
@@ -56,7 +53,6 @@ export default function ValidateWeeklyPage() {
     setPage(1);
   }, [selectedClassId, selectedMajorId, schoolStatus, companyStatus, debouncedSearch, selectedPeriodId, setPage]);
 
-  // Fetch metadata options using TanStack Query hooks
   const { data: majorsData } = useMajorsQuery({ per_page: 100 });
   const { data: classesData } = useClassesQuery({ per_page: 100 });
   
@@ -77,7 +73,6 @@ export default function ValidateWeeklyPage() {
     return p;
   }, [page, perPage, debouncedSearch, selectedClassId, selectedMajorId, schoolStatus, companyStatus, selectedPeriodId]);
 
-  // TanStack Query
   const { data: queryResult, isLoading: isApprovalsLoading, error } = useValidateWeeklyQuery(queryParams, canRead);
 
   const approvalsList: WeeklyApproval[] = queryResult?.data || [];
@@ -88,13 +83,11 @@ export default function ValidateWeeklyPage() {
     }
   }, [queryResult, setPaginationMeta]);
 
-  // Filter classes based on selected major
   const filteredClassesList = useMemo(() => {
     if (!selectedMajorId) return allClasses;
     return allClasses.filter((c: ClassModel) => String(c.major?.id) === selectedMajorId);
   }, [allClasses, selectedMajorId]);
 
-  // Calculate week date ranges helper
   const getWeekDateRange = (placement: InternshipPlacement | undefined, weekNumber: number) => {
     const startDate = placement?.start_date ?? "";
     if (!placement || !startDate) return { text: "-", start: "", end: "" };
@@ -144,22 +137,18 @@ export default function ValidateWeeklyPage() {
           icon={ClipboardCheck}
         />
 
-        {/* Filters Panel */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white border border-border p-4 rounded-lg shadow-sm">
-          {/* Tahun Ajaran */}
             <div className="space-y-1.5">
               <label className="text-sm font-semibold text-navy block">Tahun Ajaran</label>
               {AcademicYearSelect}
             </div>
 
-            {/* Periode PKL */}
             <div className="space-y-1.5">
               <label className="text-sm font-semibold text-navy block">Periode PKL</label>
               {PeriodSelect}
             </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-5 gap-4 bg-white border border-border p-4 rounded-lg shadow-sm">
-          {/* Search Student */}
           <div className="md:col-span-1 space-y-1.5">
             <label className="text-sm font-semibold text-navy block">Cari Siswa</label>
             <SearchInput
@@ -169,7 +158,6 @@ export default function ValidateWeeklyPage() {
             />
           </div>
 
-          {/* Competensi Keahlian */}
           <div className="space-y-1.5">
             <label className="text-sm font-semibold text-navy block">Jurusan</label>
             <Select
@@ -185,7 +173,6 @@ export default function ValidateWeeklyPage() {
             />
           </div>
 
-          {/* Rombel Kelas */}
           <div className="space-y-1.5">
             <label className="text-sm font-semibold text-navy block">Kelas</label>
             <Select
@@ -198,7 +185,6 @@ export default function ValidateWeeklyPage() {
             />
           </div>
 
-          {/* School Status */}
           <div className="space-y-1.5">
             <label className="text-sm font-semibold text-navy block">Validasi Sekolah</label>
             <Select
@@ -212,7 +198,6 @@ export default function ValidateWeeklyPage() {
             />
           </div>
 
-          {/* Company Status */}
           <div className="space-y-1.5">
             <label className="text-sm font-semibold text-navy block">Validasi Industri</label>
             <Select
@@ -227,7 +212,6 @@ export default function ValidateWeeklyPage() {
           </div>
         </div>
 
-        {/* Data Table */}
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <ValidateWeeklyTableComponent
             approvals={approvalsList}
@@ -253,7 +237,6 @@ export default function ValidateWeeklyPage() {
           />
         </div>
 
-        {/* Detail Modal */}
         {detailData && (
           <WeeklyDetailModal
             isOpen={isDetailModalOpen}
@@ -265,7 +248,6 @@ export default function ValidateWeeklyPage() {
           />
         )}
 
-        {/* Verify Modal */}
         {verifyData && (
           <WeeklyVerifyModal
             isOpen={isVerifyModalOpen}

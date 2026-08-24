@@ -49,7 +49,6 @@ export default function FollowUpsPage() {
   const canUpdate = hasPermission("follow-ups:update");
   const canDelete = hasPermission("follow-ups:delete");
 
-  // Filters & State using custom usePagination hook
   const { currentPage: page, perPage, total, lastPage, setPerPage, setPaginationMeta, goToPage: setPage } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
   const [search, setSearch] = useState("");
@@ -88,7 +87,6 @@ export default function FollowUpsPage() {
     }
   }, [followUpsQueryResult, setPaginationMeta]);
 
-  // Compute metrics
   const resolvedCount = useMemo(
     () => followUps.filter((f: FollowUp) => f.status === "Completed").length,
     [followUps]
@@ -102,7 +100,7 @@ export default function FollowUpsPage() {
 
     showAlert({
       title: "Konfirmasi Hapus Catatan Pembinaan",
-      message: `Apakah Anda yakin ingin menghapus catatan pembinaan untuk "${studentName || "Siswa"}"? Tindakan ini permanen.`,
+      message: `Apakah Anda yakin ingin menghapus catatan pembinaan untuk "${studentName}"? Tindakan ini permanen.`,
       variant: "danger",
       showCancel: true,
       onConfirm: async () => {
@@ -150,14 +148,12 @@ export default function FollowUpsPage() {
           }
         />
 
-        {/* Stat Cards */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <StatCard title="Total Catatan Bimbingan" value={total} icon={MessageSquareWarning} />
           <StatCard title="Status Terselesaikan" value={resolvedCount} icon={CheckCircle2} />
           <StatCard title="Menunggu Tindak Lanjut" value={pendingCount} icon={AlertCircle} />
         </div>
 
-        {/* Search & Filter Bar */}
         <div className="bg-white border border-border p-4 rounded-lg shadow-sm">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2 pb-3">
             <div className="w-full">{AcademicYearSelect}</div>
@@ -192,7 +188,6 @@ export default function FollowUpsPage() {
           </div>
         </div>
 
-        {/* Table View */}
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <FollowUpsTableComponent
             followUps={followUps}
@@ -216,7 +211,6 @@ export default function FollowUpsPage() {
           />
         </div>
 
-        {/* Detail Modal */}
         <Modal
           isOpen={!!selectedFollowUp}
           onClose={() => setSelectedFollowUp(null)}
@@ -226,9 +220,9 @@ export default function FollowUpsPage() {
             <div className="space-y-4 text-sm text-navy">
               <div className="border-b border-border pb-3">
                 <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Nama Siswa / Pembimbing</span>
-                <h3 className="text-base font-bold text-navy mt-0.5">{selectedFollowUp.student_name || "Siswa PKL"}</h3>
+                <h3 className="text-base font-bold text-navy mt-0.5">{selectedFollowUp.student_name}</h3>
                 <span className="text-xs text-text-muted font-mono">
-                  Oleh: {selectedFollowUp.creator_name || "Guru Pembimbing"}
+                  Oleh: {selectedFollowUp.creator_name}
                 </span>
               </div>
 
@@ -257,11 +251,10 @@ export default function FollowUpsPage() {
               <div className="border-t border-border pt-3">
                 <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Catatan Kasus / Evaluasi</span>
                 <p className="mt-1 p-3 bg-bg rounded border border-border text-sm whitespace-pre-line leading-relaxed text-navy">
-                  {selectedFollowUp.content || "Tidak ada catatan terlampir."}
+                  {selectedFollowUp.content}
                 </p>
               </div>
 
-              {/* Tampilkan durasi penempatan jika ada */}
               {isLoadingPlacement ? (
                 <div className="border-t border-border pt-3 flex items-center gap-2 text-sm text-text-muted">
                   <div className="animate-spin h-3 w-3 border-2 border-text-muted border-t-transparent rounded-full"></div>

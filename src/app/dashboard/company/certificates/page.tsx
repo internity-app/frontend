@@ -38,7 +38,6 @@ export default function CompanyCertificatesPage() {
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [certToDelete, setCertToDelete] = useState<CompanyCertificate | null>(null);
 
-  // Search & Pagination Hook
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 400);
@@ -52,7 +51,6 @@ export default function CompanyCertificatesPage() {
   const detailModal = useModalState<CompanyCertificate>();
   const [placementsList, setPlacementsList] = useState<InternshipPlacement[]>([]);
 
-  // Query parameters
   const queryParams = useMemo(() => {
     const p: QueryParams = { page, per_page: perPage };
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
@@ -60,7 +58,6 @@ export default function CompanyCertificatesPage() {
     return p;
   }, [page, perPage, debouncedSearch, selectedPeriodId]);
 
-  // TanStack Queries & Mutations
   const { data: certsQueryResult, isLoading: isLoadingCerts, error: certsQueryError } = useCompanyCertificatesQuery(queryParams, canRead);
 
   const deleteCertificateMutation = useDeleteCompanyCertificateMutation();
@@ -77,7 +74,7 @@ export default function CompanyCertificatesPage() {
     let mounted = true;
     const fetchPlacements = async () => {
       try {
-        const res = await placementService.getPlacements({ status: "Active", per_page: 50 });
+        const res = await placementService.getPlacements({ status: "Active", per_page: DEFAULT_PAGE_SIZE });
         if (mounted) setPlacementsList(res.data?.data || []);
       } catch (err) {
         console.error(err);
@@ -87,7 +84,6 @@ export default function CompanyCertificatesPage() {
     return () => { mounted = false; };
   }, []);
 
-  // Handle Certificate Deletion
   const handleDeleteClick = (cert: CompanyCertificate | number) => {
     const targetCert = typeof cert === "number" ? certsList.find((c) => c.id === cert) || null : cert;
     setCertToDelete(targetCert);
@@ -113,7 +109,6 @@ export default function CompanyCertificatesPage() {
     }
   };
 
-  // Compute metrics
   const uploadedCount = useMemo(
     () => certsList.filter((c) => typeof c.file === "object" && c.file?.url).length,
     [certsList]
@@ -135,7 +130,6 @@ export default function CompanyCertificatesPage() {
           isLoading={deleteCertificateMutation.isPending}
         />
 
-        {/* Header Halaman */}
         <PageHeader
           title="Sertifikat Kelulusan Perusahaan"
           subtitle="Unggah dan terbitkan sertifikat kelulusan PKL resmi dari pembimbing perusahaan industri."
@@ -153,7 +147,6 @@ export default function CompanyCertificatesPage() {
           }
         />
 
-        {/* Metrik Statistik StatCard */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <StatCard
             title="Total Sertifikat Diterbitkan"
@@ -172,7 +165,6 @@ export default function CompanyCertificatesPage() {
           />
         </div>
 
-        {/* Card Filter & Search */}
         <div className="bg-white border border-border p-4 rounded-lg shadow-sm flex flex-col md:flex-row gap-4">
           <div className="w-full">{AcademicYearSelect}</div>
           <div className="w-full">{PeriodSelect}</div>
@@ -185,7 +177,6 @@ export default function CompanyCertificatesPage() {
           </div>
         </div>
 
-        {/* Modular Table & Pagination */}
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <CompanyCertificatesTableComponent
             certificates={certsList}
@@ -211,7 +202,6 @@ export default function CompanyCertificatesPage() {
           />
         </div>
 
-        {/* Modal: Detail Sertifikat Modal */}
         {detailModal.isOpen && detailModal.selectedData && (
           <Modal
             isOpen={detailModal.isOpen}

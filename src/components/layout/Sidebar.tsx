@@ -185,7 +185,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1.5 px-3 py-4 overflow-y-auto overflow-x-hidden custom-sidebar-scroll">
+        <nav className="flex-1 space-y-1 px-3 py-4 overflow-y-auto overflow-x-hidden no-scrollbar">
           {visibleMenuItems.map((item: MenuItem & { isTitle?: boolean }) => {
             if (item.isTitle) {
               return (
@@ -204,12 +204,12 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
               const isAnySubActive = item.subItems.some((sub: SubMenuItem) => pathname === sub.href);
 
               return (
-                <div key={item.name} className="space-y-1.5">
+                <div key={item.name} className="space-y-1">
                   <button
                     onClick={() => handleToggleMenu(item.name)}
-                    className={`w-full flex items-center justify-between gap-3 rounded-sm px-4 py-3.5 text-sm font-medium transition cursor-pointer text-start ${
+                    className={`w-full flex items-center justify-between gap-3 rounded-md px-4 py-2.5 text-sm font-medium transition cursor-pointer text-start ${
                       isAnySubActive
-                        ? "bg-white/10 text-white font-bold"
+                        ? "bg-white/10 text-white font-semibold"
                         : "text-white/65 hover:bg-white/5 hover:text-white"
                     }`}
                   >
@@ -235,7 +235,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                   </button>
 
                   {isSubOpen && (
-                    <div className={`pl-3 space-y-1.5 transition-all duration-200 ${
+                    <div className={`pl-3 space-y-1 transition-all duration-200 ${
                       isCollapsed 
                         ? "md:max-h-0 md:opacity-0 md:overflow-hidden group-hover/sidebar:md:opacity-100 group-hover/sidebar:md:max-h-125 group-hover/sidebar:md:overflow-visible" 
                         : ""
@@ -247,9 +247,9 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                             key={sub.name}
                             href={sub.href}
                             onClick={onClose}
-                            className={`flex items-center gap-2 rounded-sm pl-6 pr-4 py-2.5 text-xs md:text-sm font-medium transition ${
+                            className={`flex items-center gap-2 rounded-md pl-9 pr-4 py-2 text-xs md:text-sm font-medium transition ${
                               isSubActive
-                                ? "text-white font-bold bg-teal/15 border-l-4 border-teal"
+                                ? "text-white font-semibold bg-teal/15"
                                 : "text-white/65 hover:text-white hover:bg-white/5"
                             }`}
                           >
@@ -275,9 +275,9 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                 key={item.name}
                 href={item.href || "#"}
                 onClick={onClose}
-                className={`flex items-center gap-3 rounded-sm px-4 py-3.5 text-sm font-medium transition ${
+                className={`flex items-center gap-3 rounded-md px-4 py-2.5 text-sm font-medium transition ${
                   isActive
-                    ? "bg-teal/15 text-white font-bold border-l-4 border-teal"
+                    ? "bg-teal/15 text-white font-semibold"
                     : "text-white/65 hover:bg-white/5 hover:text-white"
                 }`}
               >
@@ -294,12 +294,12 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           })}
         </nav>
 
-        <div className="border-t border-white/10 px-3 py-4 space-y-1.5 shrink-0 bg-navy">
+        <div className="border-t border-white/10 px-3 py-3 space-y-1 shrink-0 bg-navy">
           <Link
             href="/dashboard/system/settings"
-            className={`flex items-center gap-3 rounded-sm px-4 py-3.5 text-sm font-medium transition ${
+            className={`flex items-center gap-3 rounded-md px-4 py-2.5 text-sm font-medium transition ${
               pathname === "/dashboard/system/settings"
-                ? "bg-teal/15 text-white font-bold border-l-4 border-teal"
+                ? "bg-teal/15 text-white font-semibold"
                 : "text-white/65 hover:bg-white/5 hover:text-white"
             }`}
           >
@@ -314,7 +314,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           </Link>
           <button
             onClick={handleSidebarLogout}
-            className="flex w-full items-center gap-3 rounded-sm px-4 py-3.5 text-sm font-medium text-danger hover:text-danger/80 transition hover:bg-white/5 text-left cursor-pointer"
+            className="flex w-full items-center gap-3 rounded-md px-4 py-2.5 text-sm font-medium text-danger hover:text-danger/80 transition hover:bg-white/5 text-left cursor-pointer"
           >
             <LogOut size={18} className="shrink-0" />
             <span className={`transition-all duration-300 ${

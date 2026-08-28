@@ -96,7 +96,7 @@ export default function LoginPage() {
 
       const searchParams = new URLSearchParams(window.location.search);
       const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
-      window.location.assign(callbackUrl);
+      router.push(callbackUrl);
     } catch (error) {
       const err = error as ApiError;
       console.error("Login failed:", err);

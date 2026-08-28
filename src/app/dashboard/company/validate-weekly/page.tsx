@@ -1,8 +1,8 @@
 "use client";
 import dynamic from "next/dynamic";
 
-import React, { useState, useEffect, useMemo, } from "react";
-import { useAcademicPeriodFilter } from "@/hooks/useAcademicPeriodFilter";
+import React, { useState, useEffect, useMemo } from "react";
+import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
 import { useAuthStore } from "@/stores/useAuthStore";
 
 import { useDebounce } from "@/hooks/useDebounce";
@@ -29,7 +29,54 @@ import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/queryKeys";
 
 export default function ValidateWeeklyPage() {
-  const { selectedPeriodId, AcademicYearSelect, PeriodSelect } = useAcademicPeriodFilter();
+  const [selectedYearId, setSelectedYearId] = useState<string>("");
+  const [selectedPeriodId, setSelectedPeriodId] = useState<string>("");
+
+  const { data: yearsData, isLoading: isLoadingYears } = useAcademicYearsQuery({ per_page: 50 });
+  const years = useMemo(() => yearsData?.data || [], [yearsData?.data]);
+
+  const activeYearId = useMemo(() => {
+    if (years.length === 0) return "";
+    const active = years.find((y) => y.is_active);
+    return active ? String(active.id) : String(years[0].id);
+  }, [years]);
+
+  const effectiveYearId = selectedYearId || activeYearId;
+
+  const { data: periodsData, isLoading: isLoadingPeriods } = useInternshipPeriodsQuery({
+    academic_year_id: effectiveYearId || undefined,
+    per_page: 50,
+  });
+
+  const periods = useMemo(() => periodsData?.data || [], [periodsData?.data]);
+
+  const activePeriodId = useMemo(() => {
+    if (periods.length === 0) return "";
+    const active = periods.find((p) => p.is_active);
+    return active ? String(active.id) : String(periods[0].id);
+  }, [periods]);
+
+  const effectivePeriodId = selectedPeriodId || activePeriodId;
+
+  const handleYearChange = (newYearId: string) => {
+    setSelectedYearId(newYearId);
+    setSelectedPeriodId("");
+  };
+
+  const yearOptions = useMemo(() => {
+    return [
+      { value: "", label: "Pilih Tahun Ajaran" },
+      ...years.map((y) => ({ value: String(y.id), label: y.name })),
+    ];
+  }, [years]);
+
+  const periodOptions = useMemo(() => {
+    return [
+      { value: "", label: "Pilih Periode" },
+      ...periods.map((p) => ({ value: String(p.id), label: p.name })),
+    ];
+  }, [periods]);
+
   const { hasPermission } = useAuthStore();
 
   const queryClient = useQueryClient();
@@ -51,7 +98,7 @@ export default function ValidateWeeklyPage() {
 
   useEffect(() => {
     setPage(1);
-  }, [selectedClassId, selectedMajorId, schoolStatus, companyStatus, debouncedSearch, selectedPeriodId, setPage]);
+  }, [selectedClassId, selectedMajorId, schoolStatus, companyStatus, debouncedSearch, effectivePeriodId, setPage]);
 
   const { data: majorsData } = useMajorsQuery({ per_page: 100 });
   const { data: classesData } = useClassesQuery({ per_page: 100 });
@@ -69,9 +116,9 @@ export default function ValidateWeeklyPage() {
     if (selectedMajorId) p.major_id = selectedMajorId;
     if (schoolStatus) p.school_status = schoolStatus;
     if (companyStatus) p.company_status = companyStatus;
-    if (selectedPeriodId) p.internship_period_id = selectedPeriodId;
+    if (effectivePeriodId) p.internship_period_id = effectivePeriodId;
     return p;
-  }, [page, perPage, debouncedSearch, selectedClassId, selectedMajorId, schoolStatus, companyStatus, selectedPeriodId]);
+  }, [page, perPage, debouncedSearch, selectedClassId, selectedMajorId, schoolStatus, companyStatus, effectivePeriodId]);
 
   const { data: queryResult, isLoading: isApprovalsLoading, error } = useValidateWeeklyQuery(queryParams, canRead);
 
@@ -138,15 +185,25 @@ export default function ValidateWeeklyPage() {
         />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white border border-border p-4 rounded-lg shadow-sm">
-            <div className="space-y-1.5">
-              <label className="text-sm font-semibold text-navy block">Tahun Ajaran</label>
-              {AcademicYearSelect}
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-sm font-semibold text-navy block">Periode PKL</label>
-              {PeriodSelect}
-            </div>
+             <div className="space-y-1.5">
+               <label className="text-sm font-semibold text-navy block">Tahun Ajaran</label>
+               <Select
+                 value={effectiveYearId}
+                 onChange={(e) => handleYearChange(e.target.value)}
+                 options={yearOptions}
+                 disabled={isLoadingYears}
+               />
+             </div>
+ 
+             <div className="space-y-1.5">
+               <label className="text-sm font-semibold text-navy block">Periode PKL</label>
+               <Select
+                 value={effectivePeriodId}
+                 onChange={(e) => setSelectedPeriodId(e.target.value)}
+                 options={periodOptions}
+                 disabled={isLoadingPeriods || !effectiveYearId || periods.length === 0}
+               />
+             </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-5 gap-4 bg-white border border-border p-4 rounded-lg shadow-sm">
           <div className="md:col-span-1 space-y-1.5">

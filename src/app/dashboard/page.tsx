@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { ShieldCheck, RefreshCw, Users, FileEdit, TrendingUp, Award, BookOpen, CheckCircle2, UserCheck, CalendarCheck, Clock, Building2, Camera, ClipboardList as IconClipboardList, PenTool } from "lucide-react";
@@ -12,16 +12,64 @@ import { useDashboardQuery } from "@/hooks/queries/useDashboardQueries";
 import { SchoolDashboardData, CompanyDashboardData, StudentDashboardData } from "@/types/system";
 import { useTodayAttendanceQuery } from "@/hooks/queries/useAttendanceQueries";
 import Badge from "@/components/ui/Badge";
-import { useAcademicPeriodFilter } from "@/hooks/useAcademicPeriodFilter";
+import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
+import Select from "@/components/ui/Select";
 import { Cell, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, LineChart, Line, CartesianGrid } from 'recharts';
 
 export default function DashboardPage() {
   const { user, isLoading: authLoading } = useAuthStore();
-  const { selectedPeriodId, PeriodSelect, AcademicYearSelect } = useAcademicPeriodFilter();
+  const [selectedYearId, setSelectedYearId] = useState<string>("");
+  const [selectedPeriodId, setSelectedPeriodId] = useState<string>("");
+
+  const { data: yearsData, isLoading: isLoadingYears } = useAcademicYearsQuery({ per_page: 50 });
+
+  const years = useMemo(() => yearsData?.data || [], [yearsData?.data]);
+
+  const activeYearId = useMemo(() => {
+    if (years.length === 0) return "";
+    const active = years.find((y) => y.is_active);
+    return active ? String(active.id) : String(years[0].id);
+  }, [years]);
+
+  const effectiveYearId = selectedYearId || activeYearId;
+
+  const { data: periodsData, isLoading: isLoadingPeriods } = useInternshipPeriodsQuery({
+    academic_year_id: effectiveYearId || undefined,
+    per_page: 50,
+  });
+
+  const periods = useMemo(() => periodsData?.data || [], [periodsData?.data]);
+
+  const activePeriodId = useMemo(() => {
+    if (periods.length === 0) return "";
+    const active = periods.find((p) => p.is_active);
+    return active ? String(active.id) : String(periods[0].id);
+  }, [periods]);
+
+  const effectivePeriodId = selectedPeriodId || activePeriodId;
+
+  const handleYearChange = (newYearId: string) => {
+    setSelectedYearId(newYearId);
+    setSelectedPeriodId("");
+  };
+
+  const yearOptions = useMemo(() => {
+    return [
+      { value: "", label: "Pilih Tahun Ajaran" },
+      ...years.map((y) => ({ value: String(y.id), label: y.name })),
+    ];
+  }, [years]);
+
+  const periodOptions = useMemo(() => {
+    return [
+      { value: "", label: "Pilih Periode" },
+      ...periods.map((p) => ({ value: String(p.id), label: p.name })),
+    ];
+  }, [periods]);
 
   const { data: dashboardData, isLoading: isDashboardLoading } = useDashboardQuery(
     !authLoading,
-    selectedPeriodId || undefined
+    effectivePeriodId || undefined
   );
 
   const shouldFilterByPeriod = dashboardData && (dashboardData.role === "school" || dashboardData.role === "admin" || dashboardData.role === "company");
@@ -65,8 +113,18 @@ export default function DashboardPage() {
         <div className="bg-white p-4 rounded-xl border border-border shadow-sm flex flex-col md:flex-row items-center gap-4">
           <span className="text-sm font-semibold text-navy shrink-0">Filter Data:</span>
           <div className="flex flex-col md:flex-row gap-4 w-full md:w-auto">
-            {AcademicYearSelect}
-            {PeriodSelect}
+            <Select
+              value={effectiveYearId}
+              onChange={(e) => handleYearChange(e.target.value)}
+              options={yearOptions}
+              disabled={isLoadingYears}
+            />
+            <Select
+              value={effectivePeriodId}
+              onChange={(e) => setSelectedPeriodId(e.target.value)}
+              options={periodOptions}
+              disabled={isLoadingPeriods || !effectiveYearId || periods.length === 0}
+            />
           </div>
         </div>
       )}

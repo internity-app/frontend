@@ -133,8 +133,6 @@ export default function CreatePlacementPage() {
         const usersRes = await userService.getUsers({ role_id: targetRole.id, search: query, per_page });
 
         const usersList: User[] = usersRes.data?.data || [];
-        
-        // Fetch all supervisors for these specific users
         const supPromises = usersList.map(u => academicService.getSupervisors({ search: u.full_name, per_page: 5 }).then(res => res.data?.data?.find(s => s.user_id === u.id)));
         const resolvedSups = await Promise.all(supPromises);
 

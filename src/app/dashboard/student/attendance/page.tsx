@@ -7,7 +7,8 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { useTodayAttendanceQuery } from "@/hooks/queries/useAttendanceQueries";
 import { useCheckInMutation, useCheckOutMutation } from "@/hooks/mutations/useAttendanceMutations";
 import Badge from "@/components/ui/Badge";
-import { Loader2 } from "lucide-react";
+import { Loader2, Smartphone } from "lucide-react";
+import { useIsMobile } from "@/hooks/useIsMobile";
 
 import PageHeader from "@/components/ui/PageHeader";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -17,6 +18,7 @@ import Button from "@/components/ui/Button";
 
 export default function StudentAttendancePage() {
   const router = useRouter();
+  const isMobile = useIsMobile();
   const { hasPermission, hasRoleType } = useAuthStore();
   const canRead = hasPermission("attendances:read") && hasRoleType("student");
   const canCreate = hasPermission("attendances:create") && hasRoleType("student");
@@ -43,7 +45,7 @@ export default function StudentAttendancePage() {
           subtitle="Lakukan absensi harian Anda menggunakan fitur Smart Camera. Wajib berkedip untuk verifikasi Liveness." 
         />
 
-        {/* {isMobile === null ? (
+        {isMobile === null ? (
           <div className="flex justify-center p-20"><Loader2 className="animate-spin text-text-muted w-8 h-8" /></div>
         ) : isMobile === false ? (
           <div className="flex flex-col items-center justify-center p-12 bg-white rounded-xl border border-border shadow-sm text-center">
@@ -55,7 +57,7 @@ export default function StudentAttendancePage() {
               Demi keamanan dan akurasi presensi, fitur Smart Camera hanya dapat diakses melalui perangkat <strong>Mobile (HP / Tablet)</strong> yang memiliki sensor GPS dan kamera depan aktif.
             </p>
           </div>
-        ) : ( */}
+        ) : (
           <div className="w-full flex flex-col gap-6">
           <div className="flex flex-col gap-4">
             <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
@@ -163,7 +165,7 @@ export default function StudentAttendancePage() {
             )}
           </div>
         </div>
-        {/* )} */}
+        )}
       </div>
     </PermissionGate>
   );

@@ -1,7 +1,7 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import Image from "next/image";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { userSettingsProfileSchema, UserSettingsProfileInput } from "@/schemas";
@@ -210,9 +210,12 @@ export default function PengaturanPage() {
                     <RefreshCw size={24} className="text-text-muted animate-spin" />
                   </div>
                 ) : user?.avatar ? (
-                  <img
+                  <Image
                     src={getStorageUrl(user.avatar)}
                     alt="Foto Profil"
+                    width={100}
+                    height={100}
+                    unoptimized
                     className="h-full w-full object-cover transition duration-200 group-hover:scale-105"
                   />
                 ) : (
@@ -391,9 +394,12 @@ export default function PengaturanPage() {
                 </p>
                 <div className="flex flex-col items-center justify-center p-6 border border-border rounded-lg bg-bg">
                   <div className="bg-white p-4 border border-border rounded shadow-sm max-w-xs overflow-hidden">
-                    <img
+                    <Image
                       src={getStorageUrl(signatureUrl)}
                       alt="Tanda Tangan"
+                      width={300}
+                      height={150}
+                      unoptimized
                       className="max-h-36 object-contain"
                     />
                   </div>

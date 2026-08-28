@@ -45,7 +45,6 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const isSuperAdmin = hasRole("Super Admin");
 
   const visibleMenuItems = useMemo<MenuItem[]>(() => {
-    // Reference user and roleMap to satisfy react-hooks/exhaustive-deps rule
     void user;
     void roleMap;
     

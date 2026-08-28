@@ -26,7 +26,7 @@ import { handleSyncExport } from "@/lib/export";
 import { TablePagination } from "@/components/ui/Table";
 import { MapPin, PlusCircle, Download, Loader2, CheckCircle2, RefreshCw } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { useAcademicPeriodFilter } from "@/hooks/useAcademicPeriodFilter";
+import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
 import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
 import { useDeletePlacementMutation } from "@/hooks/mutations/usePlacementMutations";
 
@@ -59,22 +59,70 @@ export default function PlacementsPage() {
   const canUpdate = hasPermission("placements:update");
   const canDelete = hasPermission("placements:delete");
   const canExport = hasPermission("placements:export");
-  const { selectedPeriodId, AcademicYearSelect, PeriodSelect } = useAcademicPeriodFilter();
+
+  const [selectedYearId, setSelectedYearId] = useState<string>("");
+  const [selectedPeriodId, setSelectedPeriodId] = useState<string>("");
+
+  const { data: yearsData, isLoading: isLoadingYears } = useAcademicYearsQuery({ per_page: 50 });
+
+  const years = useMemo(() => yearsData?.data || [], [yearsData?.data]);
+
+  const activeYearId = useMemo(() => {
+    if (years.length === 0) return "";
+    const active = years.find((y) => y.is_active);
+    return active ? String(active.id) : String(years[0].id);
+  }, [years]);
+
+  const effectiveYearId = selectedYearId || activeYearId;
+
+  const { data: periodsData, isLoading: isLoadingPeriods } = useInternshipPeriodsQuery({
+    academic_year_id: effectiveYearId || undefined,
+    per_page: 50,
+  });
+
+  const periods = useMemo(() => periodsData?.data || [], [periodsData?.data]);
+
+  const activePeriodId = useMemo(() => {
+    if (periods.length === 0) return "";
+    const active = periods.find((p) => p.is_active);
+    return active ? String(active.id) : String(periods[0].id);
+  }, [periods]);
+
+  const effectivePeriodId = selectedPeriodId || activePeriodId;
+
+  const handleYearChange = (newYearId: string) => {
+    setSelectedYearId(newYearId);
+    setSelectedPeriodId("");
+  };
+
+  const yearOptions = useMemo(() => {
+    return [
+      { value: "", label: "Pilih Tahun Ajaran" },
+      ...years.map((y) => ({ value: String(y.id), label: y.name })),
+    ];
+  }, [years]);
+
+  const periodOptions = useMemo(() => {
+    return [
+      { value: "", label: "Pilih Periode" },
+      ...periods.map((p) => ({ value: String(p.id), label: p.name })),
+    ];
+  }, [periods]);
   
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearch, selectedPeriodId, filterCompany, filterSupervisor, filterStatus, setCurrentPage]);
+  }, [debouncedSearch, effectivePeriodId, filterCompany, filterSupervisor, filterStatus, setCurrentPage]);
 
   const placementQueryParams = useMemo(() => {
     const p: QueryParams = { page: currentPage, per_page: perPage };
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
-    if (selectedPeriodId) p.internship_period_id = selectedPeriodId;
+    if (effectivePeriodId) p.internship_period_id = effectivePeriodId;
     if (filterCompany) p.company_id = filterCompany;
     if (filterSupervisor) p.school_supervisor_id = filterSupervisor;
     if (filterStatus) p.status = filterStatus;
     return p;
-  }, [currentPage, perPage, debouncedSearch, selectedPeriodId, filterCompany, filterSupervisor, filterStatus]);
+  }, [currentPage, perPage, debouncedSearch, effectivePeriodId, filterCompany, filterSupervisor, filterStatus]);
 
   const { data: placementsQueryResult, isLoading: isPlacementsLoading, error: placementsError } = usePlacementsQuery(placementQueryParams);
   const deletePlacementMutation = useDeletePlacementMutation();
@@ -227,7 +275,7 @@ export default function PlacementsPage() {
                       if (filterCompany) params.company_id = filterCompany;
                       if (filterStatus) params.status = filterStatus;
                       if (searchTerm.trim()) params.search = searchTerm.trim();
-                      if (selectedPeriodId) params.internship_period_id = selectedPeriodId;
+                      if (effectivePeriodId) params.internship_period_id = effectivePeriodId;
 
                       await handleSyncExport({
                         triggerExport: () => placementService.exportPlacementsReport(params),
@@ -255,7 +303,7 @@ export default function PlacementsPage() {
                         if (filterCompany) params.company_id = filterCompany;
                         if (filterStatus) params.status = filterStatus;
                         if (searchTerm.trim()) params.search = searchTerm.trim();
-                        if (selectedPeriodId) params.internship_period_id = selectedPeriodId;
+                        if (effectivePeriodId) params.internship_period_id = effectivePeriodId;
 
                         await handleSyncExport({
                         triggerExport: () => placementService.exportPlacementsReport(params),
@@ -304,8 +352,22 @@ export default function PlacementsPage() {
 
         <div className="bg-white border border-border p-4 rounded-lg shadow-sm space-y-3">
           <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 pt-1">
-            <div className="w-full">{AcademicYearSelect}</div>
-            <div className="w-full">{PeriodSelect}</div>
+            <div className="w-full">
+              <Select
+                value={effectiveYearId}
+                onChange={(e) => handleYearChange(e.target.value)}
+                options={yearOptions}
+                disabled={isLoadingYears}
+              />
+            </div>
+            <div className="w-full">
+              <Select
+                value={effectivePeriodId}
+                onChange={(e) => setSelectedPeriodId(e.target.value)}
+                options={periodOptions}
+                disabled={isLoadingPeriods || !effectiveYearId || periods.length === 0}
+              />
+            </div>
           </div>
           <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 pt-1">
             <div>

@@ -1,8 +1,9 @@
 "use client";
 import dynamic from "next/dynamic";
 
-import React, { useState, useEffect, } from "react";
-import { useAcademicPeriodFilter } from "@/hooks/useAcademicPeriodFilter";
+import React, { useState, useEffect, useMemo } from "react";
+import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
+import Select from "@/components/ui/Select";
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TablePagination } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
@@ -27,7 +28,54 @@ export default function LeavesTableComponent() {
   const canApprove = hasPermission("leaves:approve");
   const { currentPage, perPage, total, lastPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   
-  const { selectedPeriodId, AcademicYearSelect, PeriodSelect } = useAcademicPeriodFilter();
+  const [selectedYearId, setSelectedYearId] = useState<string>("");
+  const [selectedPeriodId, setSelectedPeriodId] = useState<string>("");
+
+  const { data: yearsData, isLoading: isLoadingYears } = useAcademicYearsQuery({ per_page: 50 });
+
+  const years = useMemo(() => yearsData?.data || [], [yearsData?.data]);
+
+  const activeYearId = useMemo(() => {
+    if (years.length === 0) return "";
+    const active = years.find((y) => y.is_active);
+    return active ? String(active.id) : String(years[0].id);
+  }, [years]);
+
+  const effectiveYearId = selectedYearId || activeYearId;
+
+  const { data: periodsData, isLoading: isLoadingPeriods } = useInternshipPeriodsQuery({
+    academic_year_id: effectiveYearId || undefined,
+    per_page: 50,
+  });
+
+  const periods = useMemo(() => periodsData?.data || [], [periodsData?.data]);
+
+  const activePeriodId = useMemo(() => {
+    if (periods.length === 0) return "";
+    const active = periods.find((p) => p.is_active);
+    return active ? String(active.id) : String(periods[0].id);
+  }, [periods]);
+
+  const effectivePeriodId = selectedPeriodId || activePeriodId;
+
+  const handleYearChange = (newYearId: string) => {
+    setSelectedYearId(newYearId);
+    setSelectedPeriodId("");
+  };
+
+  const yearOptions = useMemo(() => {
+    return [
+      { value: "", label: "Pilih Tahun Ajaran" },
+      ...years.map((y) => ({ value: String(y.id), label: y.name })),
+    ];
+  }, [years]);
+
+  const periodOptions = useMemo(() => {
+    return [
+      { value: "", label: "Pilih Periode" },
+      ...periods.map((p) => ({ value: String(p.id), label: p.name })),
+    ];
+  }, [periods]);
 
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 400);
@@ -40,11 +88,11 @@ export default function LeavesTableComponent() {
     if (debouncedSearch.trim()) {
       params.search = debouncedSearch.trim();
     }
-    if (selectedPeriodId) {
-      params.internship_period_id = selectedPeriodId;
+    if (effectivePeriodId) {
+      params.internship_period_id = effectivePeriodId;
     }
     return params;
-  }, [currentPage, perPage, debouncedSearch, selectedPeriodId]);
+  }, [currentPage, perPage, debouncedSearch, effectivePeriodId]);
 
   const { data, isLoading, error } = useLeavesQuery(queryParams);
   const axiosError = error as AxiosError<ApiErrorResponse> | null;
@@ -52,7 +100,7 @@ export default function LeavesTableComponent() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearch, selectedPeriodId, setCurrentPage]);
+  }, [debouncedSearch, effectivePeriodId, setCurrentPage]);
 
   const [selectedLeave, setSelectedLeave] = useState<Leave | null>(null);
   const [detailLeaveId, setDetailLeaveId] = useState<number | null>(null);
@@ -120,8 +168,22 @@ export default function LeavesTableComponent() {
           Daftar Pengajuan Izin / Dispensasi
         </h3>
         <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center w-full sm:w-auto">
-          <div className="w-full sm:w-64">{AcademicYearSelect}</div>
-          <div className="w-full sm:w-64">{PeriodSelect}</div>
+          <div className="w-full sm:w-64">
+            <Select
+              value={effectiveYearId}
+              onChange={(e) => handleYearChange(e.target.value)}
+              options={yearOptions}
+              disabled={isLoadingYears}
+            />
+          </div>
+          <div className="w-full sm:w-64">
+            <Select
+              value={effectivePeriodId}
+              onChange={(e) => setSelectedPeriodId(e.target.value)}
+              options={periodOptions}
+              disabled={isLoadingPeriods || !effectiveYearId || periods.length === 0}
+            />
+          </div>
           <div className="w-full sm:w-64">
             <SearchInput
               placeholder="Cari nama siswa..."

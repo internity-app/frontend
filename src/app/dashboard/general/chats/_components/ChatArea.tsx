@@ -1,8 +1,8 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
 import AlertModal from "@/components/ui/AlertModal";
+import Image from "next/image";
 import { Send, Paperclip, FileText, Download, X, MoreVertical, Edit2, Trash2, Loader2, MessageSquareOff, ChevronLeft, CheckSquare } from "lucide-react";
 import { ChatRoom, ChatMessage, User } from "@/types";
 import { useSendMessageMutation, useUpdateMessageMutation, useDeleteMessageMutation, useBatchDeleteMessagesMutation } from "@/hooks/mutations/useChatMutations";
@@ -382,9 +382,12 @@ export default function ChatArea({
                         {msg.attachment && (
                           <div className={`mt-2 flex flex-col gap-2 rounded-xl overflow-hidden`}>
                             {msg.attachment.file_path.match(/\.(jpeg|jpg|gif|png|webp)$/i) ? (
-                              <img 
+                              <Image 
                                 src={getStorageUrl(msg.attachment.file_path)} 
                                 alt={msg.attachment.file_name} 
+                                width={300}
+                                height={200}
+                                unoptimized
                                 className="max-w-full h-auto rounded-lg max-h-60 object-contain cursor-pointer shadow-sm hover:opacity-90 transition"
                                 onClick={() => window.open(getStorageUrl(msg.attachment!.file_path), "_blank")}
                               />

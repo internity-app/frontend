@@ -2,7 +2,7 @@
 import dynamic from "next/dynamic";
 
 import { useEffect, useState, useMemo, } from "react";
-import { useAcademicPeriodFilter } from "@/hooks/useAcademicPeriodFilter";
+import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -32,7 +32,55 @@ import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { placementService } from "@/services";
 
 export default function SchedulesPage() {
-  const { selectedPeriodId, AcademicYearSelect, PeriodSelect } = useAcademicPeriodFilter();
+  const [selectedYearId, setSelectedYearId] = useState<string>("");
+  const [selectedPeriodId, setSelectedPeriodId] = useState<string>("");
+
+  const { data: yearsData, isLoading: isLoadingYears } = useAcademicYearsQuery({ per_page: 50 });
+
+  const academicYearsList = useMemo(() => yearsData?.data || [], [yearsData?.data]);
+
+  const activeYearId = useMemo(() => {
+    if (academicYearsList.length === 0) return "";
+    const active = academicYearsList.find((y) => y.is_active);
+    return active ? String(active.id) : String(academicYearsList[0].id);
+  }, [academicYearsList]);
+
+  const effectiveYearId = selectedYearId || activeYearId;
+
+  const { data: periodsData, isLoading: isLoadingPeriods } = useInternshipPeriodsQuery({
+    academic_year_id: effectiveYearId || undefined,
+    per_page: 50,
+  });
+
+  const periods = useMemo(() => periodsData?.data || [], [periodsData?.data]);
+
+  const activePeriodId = useMemo(() => {
+    if (periods.length === 0) return "";
+    const active = periods.find((p) => p.is_active);
+    return active ? String(active.id) : String(periods[0].id);
+  }, [periods]);
+
+  const effectivePeriodId = selectedPeriodId || activePeriodId;
+
+  const handleYearChange = (newYearId: string) => {
+    setSelectedYearId(newYearId);
+    setSelectedPeriodId("");
+  };
+
+  const yearOptions = useMemo(() => {
+    return [
+      { value: "", label: "Pilih Tahun Ajaran" },
+      ...academicYearsList.map((y) => ({ value: String(y.id), label: y.name })),
+    ];
+  }, [academicYearsList]);
+
+  const periodOptions = useMemo(() => {
+    return [
+      { value: "", label: "Pilih Periode" },
+      ...periods.map((p) => ({ value: String(p.id), label: p.name })),
+    ];
+  }, [periods]);
+
   const { hasPermission, hasRoleType, isLoading: authLoading, user } = useAuthStore();
   
   const router = useRouter();
@@ -57,9 +105,9 @@ export default function SchedulesPage() {
   const branchListParams = useMemo(() => {
     const p: QueryParams = {};
     if (activeCompanyId) p.company_id = activeCompanyId;
-    if (selectedPeriodId) p.internship_period_id = selectedPeriodId;
+    if (effectivePeriodId) p.internship_period_id = effectivePeriodId;
     return p;
-  }, [activeCompanyId, selectedPeriodId]);
+  }, [activeCompanyId, effectivePeriodId]);
 
   const { data: branchesQueryResult, isLoading: isBranchesLoading } = useCompanyBranchesQuery(
     branchListParams,
@@ -81,13 +129,13 @@ export default function SchedulesPage() {
       per_page: branchPagination.perPage,
     };
     if (selectedBranchId !== "") p.company_branch_id = selectedBranchId;
-    if (selectedPeriodId) p.internship_period_id = selectedPeriodId;
+    if (effectivePeriodId) p.internship_period_id = effectivePeriodId;
     return p;
-  }, [branchPagination.currentPage, branchPagination.perPage, selectedBranchId, selectedPeriodId]);
+  }, [branchPagination.currentPage, branchPagination.perPage, selectedBranchId, effectivePeriodId]);
 
   useEffect(() => {
     branchPagination.goToPage(1);
-  }, [selectedBranchId, selectedPeriodId, branchPagination]);
+  }, [selectedBranchId, effectivePeriodId, branchPagination]);
 
   const { data: branchQueryResult, isLoading: isBranchLoading } =
     useCompanyBranchOverridesQuery(
@@ -166,8 +214,8 @@ export default function SchedulesPage() {
     if (activeCompanyId) {
       apiParams.company_id = activeCompanyId;
     }
-    if (selectedPeriodId) {
-      apiParams.internship_period_id = selectedPeriodId;
+    if (effectivePeriodId) {
+      apiParams.internship_period_id = effectivePeriodId;
     }
     const res = await placementService.getAllocations(apiParams);
     return (res.data?.data || []).map((p: InternshipPlacement) => ({
@@ -299,8 +347,22 @@ export default function SchedulesPage() {
         />
 
         <div className="flex flex-col sm:flex-row gap-3">
-          <div className="w-full sm:w-48 shrink-0">{AcademicYearSelect}</div>
-          <div className="w-full sm:w-64 shrink-0">{PeriodSelect}</div>
+          <div className="w-full sm:w-48 shrink-0">
+            <Select
+              value={effectiveYearId}
+              onChange={(e) => handleYearChange(e.target.value)}
+              options={yearOptions}
+              disabled={isLoadingYears}
+            />
+          </div>
+          <div className="w-full sm:w-64 shrink-0">
+            <Select
+              value={effectivePeriodId}
+              onChange={(e) => setSelectedPeriodId(e.target.value)}
+              options={periodOptions}
+              disabled={isLoadingPeriods || !effectiveYearId || periods.length === 0}
+            />
+          </div>
           <div className="bg-white p-1 rounded-lg border border-border flex max-w-md w-full shadow-sm gap-1">
             <Button
               variant={activeTab === "branch" ? "solid" : "ghost"}

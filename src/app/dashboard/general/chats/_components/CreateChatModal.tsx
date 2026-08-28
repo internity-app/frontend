@@ -1,7 +1,7 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Image from "next/image";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { User as UserIcon, Loader2, Users, CheckSquare, Square, X } from "lucide-react";
 import { AxiosResponse, AxiosError } from "axios";
@@ -207,7 +207,7 @@ export default function CreateChatModal({
                   )}
 
                   {contact.avatar ? (
-                    <img src={contact.avatar} alt={contact.full_name} className="w-10 h-10 rounded-full object-cover shadow-sm" />
+                    <Image src={contact.avatar} alt={contact.full_name} width={40} height={40} unoptimized className="w-10 h-10 rounded-full object-cover shadow-sm" />
                   ) : (
                     <div className="w-10 h-10 bg-primary/10 text-primary rounded-full flex items-center justify-center shadow-sm">
                       <UserIcon size={18} />

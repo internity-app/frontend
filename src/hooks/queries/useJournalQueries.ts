@@ -11,7 +11,7 @@ export function useDailyReportsQuery(params?: QueryParams) {
 }
 
 export function useWeeklyApprovalsQuery(params?: QueryParams) {
-  return usePaginatedQuery<WeeklyApproval>(queryKeys.weeklyApprovals(), () =>
+  return usePaginatedQuery<WeeklyApproval>(queryKeys.weeklyApprovals(params), () =>
     journalService.getWeeklyApprovals(params),
   );
 }

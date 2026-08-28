@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TablePagination } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
+import TableFilter, { FilterField } from "@/components/ui/TableFilter";
 import { useQuery } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/queryKeys";
 import { leaveService } from "@/services";
@@ -13,6 +14,19 @@ import { usePagination } from "@/hooks/usePagination";
 import { FileText, Loader2, CheckCircle2, Clock, XCircle, Eye, Edit3 } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 
+const STATUS_OPTIONS = [
+  { value: "Pending", label: "Menunggu" },
+  { value: "Approved", label: "Disetujui" },
+  { value: "Rejected", label: "Ditolak" },
+];
+
+const FILTER_FIELDS: FilterField[] = [
+  { type: "date", key: "start_date", label: "Dari Tanggal" },
+  { type: "date", key: "end_date", label: "Sampai Tanggal" },
+  { type: "select", key: "school_approval_status", label: "Status Pembimbing", placeholder: "Semua Status", options: STATUS_OPTIONS },
+  { type: "select", key: "company_approval_status", label: "Status Industri", placeholder: "Semua Status", options: STATUS_OPTIONS },
+];
+
 interface LeaveTableProps {
   onView?: (leave: Leave) => void;
   onEdit?: (leave: Leave) => void;
@@ -20,11 +34,28 @@ interface LeaveTableProps {
 
 export default function LeaveTableComponent({ onView, onEdit }: LeaveTableProps = {}) {
   const { currentPage, perPage, setPaginationMeta, goToPage, setPerPage } = usePagination();
+  const [filters, setFilters] = useState<Record<string, string>>({
+    start_date: "", end_date: "", school_approval_status: "", company_approval_status: "",
+  });
+
+  const handleFilterChange = (key: string, value: string) => {
+    setFilters((prev) => ({ ...prev, [key]: value }));
+    goToPage(1);
+  };
+
+  const handleResetFilters = () => {
+    setFilters({ start_date: "", end_date: "", school_approval_status: "", company_approval_status: "" });
+    goToPage(1);
+  };
 
   const queryParams = useMemo(() => ({
     page: currentPage,
     per_page: perPage,
-  }), [currentPage, perPage]);
+    start_date: filters.start_date || undefined,
+    end_date: filters.end_date || undefined,
+    school_approval_status: filters.school_approval_status || undefined,
+    company_approval_status: filters.company_approval_status || undefined,
+  }), [currentPage, perPage, filters.start_date, filters.end_date, filters.school_approval_status, filters.company_approval_status]);
 
   const { data, isLoading } = useQuery({
     queryKey: queryKeys.leaves(queryParams),
@@ -54,6 +85,13 @@ export default function LeaveTableComponent({ onView, onEdit }: LeaveTableProps 
 
   return (
     <div className="space-y-4">
+      <TableFilter
+        filters={filters}
+        onFilterChange={handleFilterChange}
+        onReset={handleResetFilters}
+        fields={FILTER_FIELDS}
+      />
+
       <div className="rounded-lg border border-border bg-white shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <Table>
@@ -146,8 +184,3 @@ export default function LeaveTableComponent({ onView, onEdit }: LeaveTableProps 
     </div>
   );
 }
-
-
-
-
-

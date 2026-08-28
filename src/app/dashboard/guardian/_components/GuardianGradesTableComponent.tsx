@@ -49,16 +49,14 @@ export default function GuardianGradesTableComponent() {
           <TableHeader>
             <TableRow>
               <TableHead className="w-16 text-center">No</TableHead>
-              <TableHead>Siswa</TableHead>
-              <TableHead>NIS</TableHead>
-              <TableHead>Kelas & Jurusan</TableHead>
-              <TableHead>No. Sertifikat</TableHead>
-              <TableHead>Tipe</TableHead>
-              <TableHead>Tanggal Terbit</TableHead>
-              <TableHead>Nilai Akhir</TableHead>
-              <TableHead>Predikat</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Sertifikat</TableHead>
+              <TableHead className="w-auto">Info Siswa</TableHead>
+              <TableHead className="w-auto">No. Sertifikat</TableHead>
+              <TableHead className="w-auto">Tipe</TableHead>
+              <TableHead className="w-auto">Tanggal Terbit</TableHead>
+              <TableHead className="w-auto">Nilai Akhir</TableHead>
+              <TableHead className="w-auto">Predikat</TableHead>
+              <TableHead className="w-auto">Status</TableHead>
+              <TableHead className="w-auto text-right">Sertifikat</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -83,14 +81,13 @@ export default function GuardianGradesTableComponent() {
                   <TableCell className="text-center text-text-muted">
                     {(currentPage - 1) * perPage + idx + 1}
                   </TableCell>
-                  <TableCell className="font-semibold text-navy">
-                    {cert.student_name ?? cert.student?.full_name ?? cert.placement_detail?.student?.user?.full_name ?? cert.internship_placement?.student?.user?.full_name ?? "-"}
-                  </TableCell>
-                  <TableCell className="font-mono text-sm">
-                    {cert.student?.student_number ?? cert.placement_detail?.student?.student_number ?? cert.internship_placement?.student?.student_number ?? "-"}
-                  </TableCell>
-                  <TableCell className="text-sm">
-                    {cert.student?.class?.name ?? cert.placement_detail?.student?.class?.name ?? cert.internship_placement?.student?.class?.name ?? "-"} ({cert.student?.class?.major?.name ?? cert.placement_detail?.student?.class?.major?.name ?? cert.internship_placement?.student?.class?.major?.name ?? "-"})
+                  <TableCell className="font-mono">
+                    <h1 className="font-semibold text-navy">
+                      {cert.internship_placement?.student?.user?.full_name ?? "-"}
+                    </h1>
+                    <p className="text-xs text-text-muted">
+                      NIS: {cert.internship_placement?.student?.student_number ?? "-"} | {cert.internship_placement?.student?.class?.name ?? "-"}
+                    </p>
                   </TableCell>
                   <TableCell className="font-mono text-sm">{cert.certificate_number || "-"}</TableCell>
                   <TableCell>

@@ -2,10 +2,11 @@
 
 import React, { useEffect, use } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyBranchSchema, CompanyBranchInput } from "@/schemas";
 import { useAuthStore } from "@/stores/useAuthStore";
+import dynamic from "next/dynamic";
 
 import Input from "@/components/ui/Input";
 import Textarea from "@/components/ui/Textarea";
@@ -17,6 +18,8 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { HOLIDAY_POLICY_OPTIONS } from "@/constants";
 import { useCompanyBranchDetailQuery } from "@/hooks/queries/useCompanyQueries";
 import { useUpdateCompanyBranchMutation } from "@/hooks/mutations/useCompanyMutations";
+
+const MapPicker = dynamic(() => import("@/components/ui/MapPicker"), { ssr: false });
 
 export default function EditCompanyBranchPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -46,6 +49,7 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
     register,
     handleSubmit,
     setValue,
+    control,
     formState: { errors },
   } = useForm<CompanyBranchInput>({
     resolver: zodResolver(companyBranchSchema),
@@ -58,6 +62,10 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
       holiday_policy: "AllHolidays",
     },
   });
+
+  const watchedLatitude = useWatch({ control, name: "latitude" });
+  const watchedLongitude = useWatch({ control, name: "longitude" });
+  const watchedRadius = useWatch({ control, name: "geofence_radius" });
 
 
   useEffect(() => {
@@ -169,12 +177,24 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
                 />
               </div>
 
+              <div className="sm:col-span-2">
+                <MapPicker
+                  latitude={watchedLatitude}
+                  longitude={watchedLongitude}
+                  radius={watchedRadius}
+                  onLocationSelect={(lat, lng) => {
+                    setValue("latitude", lat, { shouldValidate: true });
+                    setValue("longitude", lng, { shouldValidate: true });
+                  }}
+                />
+              </div>
+
               <Input
                 label="Koordinat Latitude GPS *"
                 id="latitude"
                 type="number"
                 step="any"
-                {...register("latitude")}
+                {...register("latitude", { valueAsNumber: true })}
                 error={errors.latitude?.message}
                 placeholder="e.g. -6.917464"
               />
@@ -184,7 +204,7 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
                 id="longitude"
                 type="number"
                 step="any"
-                {...register("longitude")}
+                {...register("longitude", { valueAsNumber: true })}
                 error={errors.longitude?.message}
                 placeholder="e.g. 107.619122"
               />
@@ -194,7 +214,7 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
                 id="geofence_radius"
                 type="number"
                 min="1"
-                {...register("geofence_radius")}
+                {...register("geofence_radius", { valueAsNumber: true })}
                 error={errors.geofence_radius?.message}
                 placeholder="e.g. 50"
               />

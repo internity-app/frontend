@@ -2,7 +2,7 @@
 
 import { use, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -15,6 +15,9 @@ import { geofenceSchema, GeofenceInput } from "@/schemas";
 import { useUpdateGeofenceMutation } from "@/hooks/mutations/useGeofenceMutations";
 import { useGeofenceDetailQuery } from "@/hooks/queries/useGeofenceQueries";
 import { useCompanyBranchDetailQuery } from "@/hooks/queries/useCompanyQueries";
+import dynamic from "next/dynamic";
+
+const MapPicker = dynamic(() => import("@/components/ui/MapPicker"), { ssr: false });
 
 export default function EditGeofencePage({ params }: { params: Promise<{ id: string; geofence_id: string }> }) {
   const { hasPermission, hasRoleType, isLoading: authLoading } = useAuthStore();
@@ -38,6 +41,7 @@ export default function EditGeofencePage({ params }: { params: Promise<{ id: str
     handleSubmit,
     setValue,
     reset,
+    control,
     formState: { errors, isSubmitting, isDirty },
   } = useForm<GeofenceInput>({
     resolver: zodResolver(geofenceSchema),
@@ -64,6 +68,10 @@ export default function EditGeofencePage({ params }: { params: Promise<{ id: str
     }
   }, [geofenceDetail, reset]);
 
+  const watchedLatitude = useWatch({ control, name: "latitude" });
+  const watchedLongitude = useWatch({ control, name: "longitude" });
+  const watchedRadius = useWatch({ control, name: "radius_meter" });
+
   const onSubmit = async (data: GeofenceInput) => {
     try {
       await updateMutation.mutateAsync({
@@ -74,22 +82,6 @@ export default function EditGeofencePage({ params }: { params: Promise<{ id: str
     } catch {
       // Error handled by global interceptor
     }
-  };
-
-  const handleGetCurrentLocation = () => {
-    if (!navigator.geolocation) {
-      return;
-    }
-    
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setValue("latitude", position.coords.latitude, { shouldValidate: true, shouldDirty: true });
-        setValue("longitude", position.coords.longitude, { shouldValidate: true, shouldDirty: true });
-      },
-      () => {
-      },
-      { enableHighAccuracy: true }
-    );
   };
 
   return (
@@ -130,6 +122,16 @@ export default function EditGeofencePage({ params }: { params: Promise<{ id: str
                 {...register("name")}
               />
 
+              <MapPicker
+                latitude={watchedLatitude}
+                longitude={watchedLongitude}
+                radius={watchedRadius}
+                onLocationSelect={(lat, lng) => {
+                  setValue("latitude", lat, { shouldValidate: true, shouldDirty: true });
+                  setValue("longitude", lng, { shouldValidate: true, shouldDirty: true });
+                }}
+              />
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Input
@@ -151,19 +153,6 @@ export default function EditGeofencePage({ params }: { params: Promise<{ id: str
                     {...register("longitude", { valueAsNumber: true })}
                   />
                 </div>
-              </div>
-
-              <div className="flex justify-end mt-1 mb-3">
-                <Button 
-                  type="button" 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={handleGetCurrentLocation}
-                  className="flex items-center gap-1.5 text-xs"
-                >
-                  <MapPin size={13} />
-                  Gunakan Lokasi Saat Ini
-                </Button>
               </div>
 
               <Input

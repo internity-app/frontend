@@ -1,13 +1,26 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TablePagination } from "@/components/ui/Table";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
+import TableFilter, { FilterField } from "@/components/ui/TableFilter";
 import { Eye } from "lucide-react";
 import { useDailyReportsQuery } from "@/hooks/queries/useJournalQueries";
 import { usePagination, useDebounce } from "@/hooks";
 import { DailyReport } from "@/types";
+
+const STATUS_OPTIONS = [
+  { value: "Pending", label: "Menunggu" },
+  { value: "Approved", label: "Disetujui" },
+  { value: "Rejected", label: "Ditolak" },
+];
+
+const FILTER_FIELDS: FilterField[] = [
+  { type: "date", key: "start_date", label: "Dari Tanggal" },
+  { type: "date", key: "end_date", label: "Sampai Tanggal" },
+  { type: "select", key: "status", label: "Status", placeholder: "Semua Status", options: STATUS_OPTIONS },
+];
 
 interface GuardianJournalTableComponentProps {
   onView?: (journal: DailyReport) => void;
@@ -17,12 +30,26 @@ interface GuardianJournalTableComponentProps {
 export function GuardianJournalTableComponent({ onView, searchTerm = "" }: GuardianJournalTableComponentProps) {
   const debouncedSearch = useDebounce(searchTerm, 400);
   const { currentPage, perPage, setPaginationMeta, goToPage, setPerPage } = usePagination();
+  const [filters, setFilters] = useState<Record<string, string>>({ start_date: "", end_date: "", status: "" });
+
+  const handleFilterChange = (key: string, value: string) => {
+    setFilters((prev) => ({ ...prev, [key]: value }));
+    goToPage(1);
+  };
+
+  const handleResetFilters = () => {
+    setFilters({ start_date: "", end_date: "", status: "" });
+    goToPage(1);
+  };
 
   const queryParams = useMemo(() => ({
     page: currentPage,
     per_page: perPage,
     search: debouncedSearch || undefined,
-  }), [currentPage, perPage, debouncedSearch]);
+    start_date: filters.start_date || undefined,
+    end_date: filters.end_date || undefined,
+    status: filters.status || undefined,
+  }), [currentPage, perPage, debouncedSearch, filters.start_date, filters.end_date, filters.status]);
 
   const { data: response, isLoading } = useDailyReportsQuery(queryParams);
 
@@ -36,11 +63,18 @@ export function GuardianJournalTableComponent({ onView, searchTerm = "" }: Guard
 
   return (
     <div className="flex flex-col gap-6">
+      <TableFilter
+        filters={filters}
+        onFilterChange={handleFilterChange}
+        onReset={handleResetFilters}
+        fields={FILTER_FIELDS}
+      />
+
       {isLoading ? (
         <div className="flex justify-center items-center py-20 bg-white rounded-xl border border-border shadow-sm">
           <div className="flex flex-col items-center">
-             <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent mb-3"></div>
-             <p className="text-sm font-semibold text-text-muted">Memuat jurnal harian...</p>
+            <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent mb-3"></div>
+            <p className="text-sm font-semibold text-text-muted">Memuat jurnal harian...</p>
           </div>
         </div>
       ) : reports.length === 0 ? (
@@ -54,14 +88,12 @@ export function GuardianJournalTableComponent({ onView, searchTerm = "" }: Guard
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-16 text-center">No</TableHead>
-                  <TableHead>Siswa</TableHead>
-                  <TableHead>NIS</TableHead>
-                  <TableHead>Kelas & Jurusan</TableHead>
-                  <TableHead>Tanggal</TableHead>
-                  <TableHead>Waktu</TableHead>
-                  <TableHead>Kegiatan</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-center">Aksi</TableHead>
+                  <TableHead className="w-auto">Info Siswa</TableHead>
+                  <TableHead className="w-auto">Tanggal</TableHead>
+                  <TableHead className="w-auto">Waktu</TableHead>
+                  <TableHead className="w-auto">Kegiatan</TableHead>
+                  <TableHead className="w-auto">Status</TableHead>
+                  <TableHead className="w-auto text-center">Aksi</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -70,14 +102,13 @@ export function GuardianJournalTableComponent({ onView, searchTerm = "" }: Guard
                     <TableCell className="text-center text-text-muted">
                       {(currentPage - 1) * perPage + idx + 1}
                     </TableCell>
-                    <TableCell className="font-semibold text-navy">
-                      {report.student_name ?? "-"}
-                    </TableCell>
-                    <TableCell className="font-mono text-sm">
-                      {report.nis ?? "-"}
-                    </TableCell>
-                    <TableCell className="text-sm">
-                      {report.class_name ?? "-"} ({report.major_name ?? "-"})
+                    <TableCell className="font-mono">
+                      <h1 className="font-semibold text-navy">
+                        {report.student_name ?? "-"}
+                      </h1>
+                      <p className="text-xs text-text-muted">
+                        NIS: {report.nis ?? "-"} | {report.class_name ?? "-"}
+                      </p>
                     </TableCell>
                     <TableCell className="font-mono text-sm">
                       {report.report_date}

@@ -1,15 +1,28 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { TablePagination } from "@/components/ui/Table";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
+import TableFilter, { FilterField } from "@/components/ui/TableFilter";
 import { Edit2, Eye, Trash2, Clock, Calendar } from "lucide-react";
 import { useDailyReportsQuery } from "@/hooks/queries/useJournalQueries";
 import { useDeleteDailyReportMutation } from "@/hooks/mutations/useJournalMutations";
 import { usePagination, useDebounce, useAlertModal } from "@/hooks";
 import { DailyReport } from "@/types";
 import AlertModal from "@/components/ui/AlertModal";
+
+const STATUS_OPTIONS = [
+  { value: "Pending", label: "Menunggu" },
+  { value: "Approved", label: "Disetujui" },
+  { value: "Rejected", label: "Ditolak" },
+];
+
+const FILTER_FIELDS: FilterField[] = [
+  { type: "date", key: "start_date", label: "Dari Tanggal" },
+  { type: "date", key: "end_date", label: "Sampai Tanggal" },
+  { type: "select", key: "status", label: "Status", placeholder: "Semua Status", options: STATUS_OPTIONS },
+];
 
 interface JournalTableComponentProps {
   onEdit?: (journal: DailyReport) => void;
@@ -20,12 +33,26 @@ interface JournalTableComponentProps {
 export function JournalTableComponent({ onEdit, onView, searchTerm = "" }: JournalTableComponentProps) {
   const debouncedSearch = useDebounce(searchTerm, 400);
   const { currentPage, perPage, setPaginationMeta, goToPage, setPerPage } = usePagination();
+  const [filters, setFilters] = useState<Record<string, string>>({ start_date: "", end_date: "", status: "" });
+
+  const handleFilterChange = (key: string, value: string) => {
+    setFilters((prev) => ({ ...prev, [key]: value }));
+    goToPage(1);
+  };
+
+  const handleResetFilters = () => {
+    setFilters({ start_date: "", end_date: "", status: "" });
+    goToPage(1);
+  };
 
   const queryParams = useMemo(() => ({
     page: currentPage,
     per_page: perPage,
     search: debouncedSearch || undefined,
-  }), [currentPage, perPage, debouncedSearch]);
+    start_date: filters.start_date || undefined,
+    end_date: filters.end_date || undefined,
+    status: filters.status || undefined,
+  }), [currentPage, perPage, debouncedSearch, filters.start_date, filters.end_date, filters.status]);
 
   const { data: response, isLoading } = useDailyReportsQuery(queryParams);
 
@@ -48,6 +75,13 @@ export function JournalTableComponent({ onEdit, onView, searchTerm = "" }: Journ
 
   return (
     <div className="flex flex-col gap-6">
+      <TableFilter
+        filters={filters}
+        onFilterChange={handleFilterChange}
+        onReset={handleResetFilters}
+        fields={FILTER_FIELDS}
+      />
+
       {isLoading ? (
         <div className="flex justify-center items-center py-20 bg-white rounded-xl border border-border shadow-sm">
           <div className="flex flex-col items-center">

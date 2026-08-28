@@ -9,8 +9,10 @@ import StatCard from "@/components/ui/StatCard";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table";
 
 import { useDashboardQuery } from "@/hooks/queries/useDashboardQueries";
-import { SchoolDashboardData, CompanyDashboardData, StudentDashboardData } from "@/types/system";
+import { SchoolDashboardData, CompanyDashboardData, StudentDashboardData, GuardianDashboardData } from "@/types/system";
 import { useTodayAttendanceQuery } from "@/hooks/queries/useAttendanceQueries";
+import { useMonitoringStudentsQuery } from "@/hooks/queries/useMonitoringQueries";
+import StudentInfoBanner from "./guardian/_components/StudentInfoBanner";
 import Badge from "@/components/ui/Badge";
 import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
 import Select from "@/components/ui/Select";
@@ -391,14 +393,68 @@ function CompanyAnalyticsPanel({ data, primaryRole }: { data: CompanyDashboardDa
     </div>
   );
 }
-function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | null }) {
-  const { data: todayData, isLoading: isLoadingToday } = useTodayAttendanceQuery();
+function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | GuardianDashboardData | null }) {
+  const isGuardian = data?.role === "guardian";
+  const { data: todayData, isLoading: isLoadingToday } = useTodayAttendanceQuery(!isGuardian);
+  const { data: studentsResponse, isLoading: isLoadingStudent } = useMonitoringStudentsQuery(
+    { per_page: 50 },
+    { enabled: isGuardian }
+  );
 
   if (!data || (data.role !== 'student' && data.role !== 'guardian')) return null;
 
-  const att = data.attendance_summary || { present: 0, late: 0, sick: 0, permission: 0, alfa: 0 };
-  const jour = data.journal_summary || { total_submitted: 0, approved: 0, pending: 0, rejected: 0 };
-  const hasPlacement = !!data.placement;
+  if (isGuardian) {
+    const guardianData = data as GuardianDashboardData;
+    const studentsList = guardianData.students || [];
+
+    return (
+      <div className="space-y-6">
+        <StudentInfoBanner students={studentsResponse?.data || []} isLoading={isLoadingStudent} />
+        
+        <div className="bg-white border border-border rounded-xl p-5 shadow-sm space-y-4">
+          <div className="flex items-center gap-2 border-b border-bg pb-3">
+            <TrendingUp size={18} className="text-primary" />
+            <h3 className="text-sm font-bold text-navy">Rekapitulasi Statistik Magang Anak Anda</h3>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr className="border-b border-bg text-[10px] text-text-muted font-bold uppercase tracking-wider">
+                  <th className="py-2.5 pr-4">Nama Anak</th>
+                  <th className="py-2.5 px-4 text-center">Hadir Tepat Waktu</th>
+                  <th className="py-2.5 px-4 text-center">Keterlambatan</th>
+                  <th className="py-2.5 px-4 text-center">Sakit / Izin</th>
+                  <th className="py-2.5 pl-4 text-center">Jurnal Disetujui</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-bg text-navy">
+                {studentsList.map((childData) => {
+                  const att = childData.attendance_summary || { present: 0, late: 0, sick: 0, permission: 0, alfa: 0 };
+                  const jour = childData.journal_summary || { total_submitted: 0, approved: 0, pending: 0, rejected: 0 };
+
+                  return (
+                    <tr key={childData.student_name} className="hover:bg-bg/20 transition-colors">
+                      <td className="py-3 pr-4 font-bold text-navy">{childData.student_name}</td>
+                      <td className="py-3 px-4 font-bold text-center text-teal">{att.present} Hari</td>
+                      <td className="py-3 px-4 font-bold text-center text-amber">{att.late} Hari</td>
+                      <td className="py-3 px-4 font-bold text-center text-indigo">{(att.sick ?? 0) + (att.permission ?? 0)} Hari</td>
+                      <td className="py-3 pl-4 font-bold text-center text-primary">{jour.approved} / {jour.total_submitted}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Murni logic render data untuk peran Siswa
+  const studentData = data as StudentDashboardData;
+  const att = studentData.attendance_summary || { present: 0, late: 0, sick: 0, permission: 0, alfa: 0 };
+  const jour = studentData.journal_summary || { total_submitted: 0, approved: 0, pending: 0, rejected: 0 };
+  const hasPlacement = !!studentData.placement;
 
   const isCheckedIn = !!todayData?.attendance?.check_in_at;
   const isCheckedOut = !!todayData?.attendance?.check_out_at;
@@ -419,25 +475,25 @@ function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | null }) 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <p className="text-xs text-text-muted mb-1 uppercase font-semibold">Perusahaan / Industri</p>
-                <p className="font-semibold text-navy">{data.placement?.company_name}</p>
+                <p className="font-semibold text-navy">{studentData.placement?.company_name}</p>
               </div>
               <div>
                 <p className="text-xs text-text-muted mb-1 uppercase font-semibold">Lokasi Cabang</p>
-                <p className="font-semibold text-navy">{data.placement?.branch_name}</p>
+                <p className="font-semibold text-navy">{studentData.placement?.branch_name}</p>
               </div>
               <div>
                 <p className="text-xs text-text-muted mb-1 uppercase font-semibold">Tanggal Mulai</p>
-                <p className="font-semibold text-navy">{data.placement?.start_date}</p>
+                <p className="font-semibold text-navy">{studentData.placement?.start_date}</p>
               </div>
               <div>
                 <p className="text-xs text-text-muted mb-1 uppercase font-semibold">Tanggal Berakhir</p>
-                <p className="font-semibold text-navy">{data.placement?.end_date}</p>
+                <p className="font-semibold text-navy">{studentData.placement?.end_date}</p>
               </div>
             </div>
           </div>
         )}
 
-        {hasPlacement && data.role === "student" && (
+        {hasPlacement && (
           <div className="bg-white border border-border rounded-lg p-5 shadow-sm space-y-4 flex flex-col">
             <h3 className="text-sm font-bold text-navy flex items-center gap-1.5 border-b border-border pb-3">
               <CalendarCheck size={18} className="text-primary" />
@@ -479,22 +535,22 @@ function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | null }) 
         )}
       </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Link href="/dashboard/student/attendance" className="bg-primary hover:bg-primary-hover text-white rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm">
-            <Camera size={24} />
-            <span className="font-semibold text-sm">Absen Hari Ini</span>
-          </Link>
-          <Link href="/dashboard/student/attendance/history" className="bg-white border border-border hover:bg-bg rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm text-navy">
-            <IconClipboardList size={24} className="text-primary" />
-            <span className="font-semibold text-sm">Riwayat Absen</span>
-          </Link>
-          <Link href="/dashboard/student/journal/create" className="bg-white border border-border hover:bg-bg rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm text-navy">
-            <PenTool size={24} className="text-primary" />
-            <span className="font-semibold text-sm">Tulis Jurnal Sekarang</span>
-          </Link>
-        </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Link href="/dashboard/student/attendance" className="bg-primary hover:bg-primary-hover text-white rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm">
+          <Camera size={24} />
+          <span className="font-semibold text-sm">Absen Hari Ini</span>
+        </Link>
+        <Link href="/dashboard/student/attendance/history" className="bg-white border border-border hover:bg-bg rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm text-navy">
+          <IconClipboardList size={24} className="text-primary" />
+          <span className="font-semibold text-sm">Riwayat Absen</span>
+        </Link>
+        <Link href="/dashboard/student/journal/create" className="bg-white border border-border hover:bg-bg rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm text-navy">
+          <PenTool size={24} className="text-primary" />
+          <span className="font-semibold text-sm">Tulis Jurnal Sekarang</span>
+        </Link>
+      </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard 
           title="Kehadiran Tepat Waktu" 
           value={`${att.present} Hari`} 

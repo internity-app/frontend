@@ -7,7 +7,7 @@ import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 export function useCategoriesQuery(params?: QueryParams) {
   return usePaginatedQuery<Category>(
-    queryKeys.categories(params as QueryParams),
+    queryKeys.categories(params),
     () => categoryService.getCategories(params),
     { placeholderData: (previousData) => previousData },
   );

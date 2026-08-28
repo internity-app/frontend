@@ -5,7 +5,7 @@ import { queryKeys } from "@/constants/queryKeys";
 
 export function useDailyReportsQuery(params?: QueryParams) {
   return usePaginatedQuery<DailyReport>(
-    queryKeys.dailyReports(params as QueryParams),
+    queryKeys.dailyReports(params),
     () => journalService.getDailyReports(params),
   );
 }

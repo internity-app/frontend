@@ -36,12 +36,13 @@ export default function AttendanceTableComponent() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-45">Tanggal</TableHead>
-              <TableHead>Check-In</TableHead>
-              <TableHead>Check-Out</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Verifikasi</TableHead>
-              <TableHead className="text-right">Aksi</TableHead>
+              <TableHead className="w-16 text-center">No</TableHead>
+              <TableHead className="w-auto">Tanggal</TableHead>
+              <TableHead className="w-auto">Check-In</TableHead>
+              <TableHead className="w-auto">Check-Out</TableHead>
+              <TableHead className="w-auto">Status</TableHead>
+              <TableHead className="w-auto">Verifikasi</TableHead>
+              <TableHead className="text-right w-auto">Aksi</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -61,8 +62,11 @@ export default function AttendanceTableComponent() {
                 </TableCell>
               </TableRow>
             ) : (
-              attendances.map((record) => (
+              attendances.map((record, idx: number) => (
                 <TableRow key={record.id}>
+                  <TableCell className="text-center text-text-muted">
+                    {(currentPage - 1) * perPage + idx + 1}
+                  </TableCell>
                   <TableCell className="font-mono text-sm">
                     {record.created_at ? new Date(record.created_at).toLocaleDateString("id-ID", { day: '2-digit', month: 'short', year: 'numeric' }) : "-"}
                   </TableCell>

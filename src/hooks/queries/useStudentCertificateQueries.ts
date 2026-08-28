@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 
 export function useStudentCertificatesQuery(params?: QueryParams) {
   return usePaginatedQuery<SchoolCertificate>(
-    queryKeys.studentCertificates(params as QueryParams),
+    queryKeys.studentCertificates(params),
     () => certificateService.getStudentCertificates(params),
   );
 }
@@ -19,7 +19,7 @@ export function useStudentCertificateDetailQuery(
     queryKey: queryKeys.studentCertificateDetail(id),
     queryFn: async () => {
       const res = await certificateService.getStudentCertificateDetail(id);
-      return res.data.data || null;
+      return res.data || null;
     },
     enabled: !!id && enabled,
   });

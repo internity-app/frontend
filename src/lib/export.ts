@@ -71,7 +71,7 @@ export async function handleSyncExport(options: SyncExportJobOptions): Promise<v
       try {
         const text = await axiosErr.response.data.text();
         const parsed = JSON.parse(text);
-        if (parsed?.message) {
+        if (parsed && typeof parsed === "object" && "message" in parsed && typeof parsed.message === "string") {
           throw new Error(parsed.message);
         }
       } catch (e) {

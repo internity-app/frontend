@@ -7,7 +7,7 @@ import { SchoolAssessmentTemplate, QueryParams } from "@/types";
 
 export function useSchoolTemplatesQuery(params?: QueryParams, enabled = true) {
   return usePaginatedQuery<SchoolAssessmentTemplate>(
-    queryKeys.schoolTemplates(params as QueryParams),
+    queryKeys.schoolTemplates(params),
     () => assessmentService.getSchoolTemplates(params),
     { enabled, placeholderData: (previousData) => previousData },
   );

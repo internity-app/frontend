@@ -6,7 +6,7 @@ import { CompanyAssessmentTemplate, QueryParams } from "@/types";
 
 export function useCompanyTemplatesQuery(params?: QueryParams, enabled = true) {
   return usePaginatedQuery<CompanyAssessmentTemplate>(
-    queryKeys.companyTemplates(params as QueryParams),
+    queryKeys.companyTemplates(params),
     () => assessmentService.getCompanyTemplates(params),
     { enabled, placeholderData: (previousData) => previousData },
   );

@@ -9,11 +9,13 @@ export function useDashboardQuery(enabled = true, period_id?: string) {
     queryFn: async () => {
       const res = await systemService.getDashboardData(period_id ? { period_id } : undefined);
       const resData = res.data;
-      if (resData && "role" in resData) {
-        return resData as DashboardData;
-      }
-      if (resData && "data" in resData) {
-        return resData.data as DashboardData;
+      if (resData) {
+        if ("role" in resData) {
+          return resData;
+        }
+        if ("data" in resData && resData.data) {
+          return resData.data;
+        }
       }
       return null;
     },

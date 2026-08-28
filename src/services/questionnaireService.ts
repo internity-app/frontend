@@ -7,7 +7,7 @@ export const questionnaireService = {
   },
 
   getQuestionnaireById: async (id: number | string) => {
-    return await api.get<{ data: CompanyQuestionnaire }>(`/v1/company/questionnaires/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+    return await api.get<CompanyQuestionnaire>(`/v1/company/questionnaires/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   createQuestionnaire: async (data: QuestionnairePayload) => {
@@ -27,7 +27,7 @@ export const questionnaireService = {
   },
 
   getStudentQuestionnaireDetail: async (id: number | string) => {
-    return await api.get<{ data: CompanyQuestionnaire }>(`/v1/student/questionnaire-responses/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+    return await api.get<CompanyQuestionnaire>(`/v1/student/questionnaire-responses/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   submitStudentQuestionnaire: async (data: SubmitQuestionnairePayload) => {

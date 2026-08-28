@@ -6,7 +6,7 @@ import { User, Role, QueryParams } from "@/types";
 
 export function useUsersQuery(params?: QueryParams) {
   return usePaginatedQuery<User>(
-    queryKeys.users((params || {}) as QueryParams),
+    queryKeys.users(params || {}),
     () => userService.getUsers(params),
     { placeholderData: (previousData) => previousData },
   );

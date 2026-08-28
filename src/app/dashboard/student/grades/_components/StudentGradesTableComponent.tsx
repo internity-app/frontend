@@ -46,6 +46,7 @@ export default function StudentGradesTableComponent() {
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead className="w-16 text-center">No</TableHead>
               <TableHead>No. Sertifikat</TableHead>
               <TableHead>Tipe</TableHead>
               <TableHead>Tanggal Terbit</TableHead>
@@ -58,7 +59,7 @@ export default function StudentGradesTableComponent() {
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={7} className="h-32 text-center">
+                <TableCell colSpan={8} className="h-32 text-center">
                   <div className="flex flex-col items-center justify-center text-text-muted">
                     <Loader2 className="h-6 w-6 animate-spin mb-2" />
                     <span>Memuat data...</span>
@@ -67,13 +68,16 @@ export default function StudentGradesTableComponent() {
               </TableRow>
             ) : certificates.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="h-32 text-center text-text-muted">
+                <TableCell colSpan={8} className="h-32 text-center text-text-muted">
                   Belum ada nilai atau sertifikat yang diterbitkan.
                 </TableCell>
               </TableRow>
             ) : (
-              certificates.map((cert) => (
+              certificates.map((cert, idx) => (
                 <TableRow key={cert.id}>
+                  <TableCell className="text-center text-text-muted">
+                    {(currentPage - 1) * perPage + idx + 1}
+                  </TableCell>
                   <TableCell className="font-mono text-sm">{cert.certificate_number || "-"}</TableCell>
                   <TableCell>
                     <Badge variant="neutral">{cert.type || "PKL"}</Badge>

@@ -286,7 +286,7 @@ if (typeof window !== "undefined") {
     if (e.key === "internity_auth_event" && e.newValue) {
       try {
         const data = JSON.parse(e.newValue);
-        if (data?.type) {
+        if (data && typeof data === "object" && "type" in data && typeof data.type === "string") {
           handleAuthSync(data.type);
         }
       } catch {

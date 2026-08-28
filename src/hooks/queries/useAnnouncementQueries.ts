@@ -10,7 +10,7 @@ export function useAnnouncementsQuery(
   enabled: boolean = true,
 ) {
   return usePaginatedQuery<Announcement>(
-    queryKeys.announcements(params as QueryParams),
+    queryKeys.announcements(params),
     () => systemService.getAnnouncements(params),
     { enabled, placeholderData: (previousData) => previousData },
   );

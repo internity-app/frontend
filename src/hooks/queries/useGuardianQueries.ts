@@ -6,7 +6,7 @@ import { Guardian, Student, QueryParams } from "@/types";
 
 export function useGuardiansQuery(params?: QueryParams) {
   return usePaginatedQuery<Guardian>(
-    queryKeys.guardians(params as QueryParams),
+    queryKeys.guardians(params),
     () => guardianService.getGuardians(params),
     { placeholderData: (previousData) => previousData },
   );

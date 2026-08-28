@@ -6,7 +6,7 @@ import { InternshipPlacement, AssessmentReport, QueryParams } from "@/types";
 
 export function useGradeSummaryQuery(params?: QueryParams, enabled = true) {
   return usePaginatedQuery<InternshipPlacement>(
-    queryKeys.gradeSummary(params as QueryParams),
+    queryKeys.gradeSummary(params),
     () => assessmentService.getGradeSummary(params),
     { enabled, placeholderData: (previousData) => previousData },
   );

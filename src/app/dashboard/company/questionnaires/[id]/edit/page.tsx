@@ -150,8 +150,8 @@ export default function EditCompanyQuestionnairePage() {
       title: data.title.trim(),
       is_active: data.is_active,
       questions: data.questions.map((q, index) => ({
-        question: q.question.trim(),
-        question_type: q.question_type,
+        question_text: q.question.trim(),
+        type: q.question_type,
         options: q.question_type === "Options" ? (q.options || []).filter((o) => o.trim().length > 0) : null,
         is_required: Boolean(q.is_required),
         display_order: index + 1,

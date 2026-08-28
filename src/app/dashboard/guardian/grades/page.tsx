@@ -3,7 +3,7 @@
 import React from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import PageHeader from "@/components/ui/PageHeader";
-import StudentGradesTableComponent from "../../student/grades/_components/StudentGradesTableComponent";
+import GuardianGradesTableComponent from "../_components/GuardianGradesTableComponent";
 import { useAuthStore } from "@/stores/useAuthStore";
 
 export default function GuardianGradesPage() {
@@ -18,7 +18,7 @@ export default function GuardianGradesPage() {
           subtitle="Lihat rekapitulasi nilai akhir dan unduh sertifikat PKL anak Anda."
         />
         
-        <StudentGradesTableComponent />
+        <GuardianGradesTableComponent />
       </div>
     </PermissionGate>
   );

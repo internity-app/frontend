@@ -8,7 +8,7 @@ export function useGraduationPlacementsQuery(
   enabled = true,
 ) {
   return usePaginatedQuery<InternshipPlacement>(
-    queryKeys.graduation(params as QueryParams),
+    queryKeys.graduation(params),
     () => placementService.getPlacements(params),
     { enabled, placeholderData: (previousData) => previousData },
   );

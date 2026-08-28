@@ -14,7 +14,7 @@ import {
 
 export function useCompaniesQuery(params?: QueryParams) {
   return usePaginatedQuery<Company>(
-    queryKeys.companies(params as QueryParams),
+    queryKeys.companies(params),
     () => companyService.getSchoolCompanies(params),
     { placeholderData: (previousData) => previousData },
   );
@@ -55,7 +55,7 @@ export function useCompanyBranchesQuery(
   enabled: boolean = true,
 ) {
   return usePaginatedQuery<CompanyBranch>(
-    queryKeys.branches(params as QueryParams),
+    queryKeys.branches(params),
     () => companyService.getBranches(params),
     { enabled, placeholderData: (previousData) => previousData },
   );
@@ -81,7 +81,7 @@ export function useCompanyShiftsQuery(
   enabled: boolean = true,
 ) {
   return usePaginatedQuery<WorkSchedule>(
-    queryKeys.shifts(params as QueryParams),
+    queryKeys.shifts(params),
     () => companyService.getShifts(params),
     { enabled, placeholderData: (previousData) => previousData },
   );
@@ -107,7 +107,7 @@ export function useCompanyStaffsQuery(
   enabled: boolean = true,
 ) {
   return usePaginatedQuery<CompanySupervisor>(
-    queryKeys.staffs(params as QueryParams),
+    queryKeys.staffs(params),
     () => companyService.getSupervisors(params),
     { enabled, placeholderData: (previousData) => previousData },
   );
@@ -133,7 +133,7 @@ export function useCompanyAllocationsQuery(
   enabled: boolean = true,
 ) {
   return usePaginatedQuery<InternshipPlacement>(
-    queryKeys.allocations(params as QueryParams),
+    queryKeys.allocations(params),
     () => placementService.getAllocations(params),
     { enabled, placeholderData: (previousData) => previousData },
   );
@@ -159,7 +159,7 @@ export function useCompanyBranchOverridesQuery(
   enabled: boolean = true,
 ) {
   return usePaginatedQuery<BranchOverride>(
-    queryKeys.schedules(params as QueryParams),
+    queryKeys.schedules(params),
     () => companyService.getBranchCalendarOverrides(params),
     { placeholderData: (previousData) => previousData, enabled },
   );

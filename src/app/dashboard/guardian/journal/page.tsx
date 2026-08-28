@@ -4,8 +4,8 @@ import React, { useState } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import PageHeader from "@/components/ui/PageHeader";
 import SearchInput from "@/components/ui/SearchInput";
-import { JournalTableComponent } from "../../student/journal/_components/JournalTableComponent";
-import { JournalDetailModal } from "../../student/journal/_components/JournalDetailModal";
+import { GuardianJournalTableComponent } from "../_components/GuardianJournalTableComponent";
+import { GuardianJournalDetailModal } from "../_components/GuardianJournalDetailModal";
 import { DailyReport } from "@/types";
 import { useModalState } from "@/hooks";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -35,12 +35,12 @@ export default function GuardianJournalPage() {
           </div>
         </div>
         
-        <JournalTableComponent 
+        <GuardianJournalTableComponent 
           searchTerm={searchTerm}
           onView={(journal) => modalState.openView(journal)}
         />
 
-        <JournalDetailModal
+        <GuardianJournalDetailModal
           isOpen={modalState.isOpen && modalState.mode === "view"}
           onClose={modalState.closeModal}
           journal={modalState.selectedData}

@@ -63,8 +63,8 @@ export interface QuestionnairePayload {
   is_active: boolean;
   company_id?: number | string;
   questions: {
-    question: string;
-    question_type: "Options" | "Essay" | "Scale";
+    question_text: string;
+    type: "Options" | "Essay" | "Scale";
     options: string[] | null;
     is_required: boolean;
     display_order?: number;

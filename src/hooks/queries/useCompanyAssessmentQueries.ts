@@ -9,7 +9,7 @@ export function useCompanyAssessmentsQuery(
   enabled = true,
 ) {
   return usePaginatedQuery<CompanyAssessment>(
-    queryKeys.companyAssessments(params as QueryParams),
+    queryKeys.companyAssessments(params),
     () => assessmentService.getCompanyAssessments(params),
     { enabled, placeholderData: (previousData) => previousData },
   );

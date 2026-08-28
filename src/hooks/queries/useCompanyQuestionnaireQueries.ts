@@ -23,7 +23,7 @@ export function useCompanyQuestionnaireDetailQuery(
     queryFn: async () => {
       if (!id) return null;
       const res = await questionnaireService.getQuestionnaireById(id);
-      return res.data?.data || null;
+      return res.data || null;
     },
     enabled: enabled && Boolean(id),
   });

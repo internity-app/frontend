@@ -9,7 +9,7 @@ export function useStudentQuestionnairesQuery(
   enabled = true,
 ) {
   return usePaginatedQuery<import("@/types").CompanyQuestionnaire>(
-    queryKeys.studentQuestionnaires(params as QueryParams),
+    queryKeys.studentQuestionnaires(params),
     () => questionnaireService.getStudentQuestionnaires(params),
     { enabled },
   );
@@ -23,7 +23,7 @@ export function useStudentQuestionnaireDetailQuery(
     queryKey: queryKeys.studentQuestionnaireDetail(id),
     queryFn: async () => {
       const res = await questionnaireService.getStudentQuestionnaireDetail(id);
-      return res.data.data || null;
+      return res.data || null;
     },
     enabled: !!id && enabled,
   });

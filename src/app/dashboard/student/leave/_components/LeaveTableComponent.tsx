@@ -60,26 +60,26 @@ export default function LeaveTableComponent({ onView, onEdit }: LeaveTableProps 
             <TableHeader>
               <TableRow>
                 <TableHead className="w-16 text-center">No</TableHead>
-                <TableHead>Tipe</TableHead>
-                <TableHead>Rentang Tanggal</TableHead>
-                <TableHead>Alasan</TableHead>
-                <TableHead>Bukti</TableHead>
-                <TableHead>Status Pembimbing</TableHead>
-                <TableHead>Status Industri</TableHead>
-                <TableHead className="text-center">Aksi</TableHead>
+                <TableHead className="w-auto">Tipe</TableHead>
+                <TableHead className="w-auto">Rentang Tanggal</TableHead>
+                <TableHead className="w-auto">Alasan</TableHead>
+                <TableHead className="w-auto">Bukti</TableHead>
+                <TableHead className="w-auto">Status Pembimbing</TableHead>
+                <TableHead className="w-auto">Status Industri</TableHead>
+                <TableHead className="text-center w-auto">Aksi</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="h-32 text-center">
+                  <TableCell colSpan={8} className="h-32 text-center">
                     <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" />
                     <p className="mt-2 text-sm text-text-muted">Memuat data izin...</p>
                   </TableCell>
                 </TableRow>
               ) : leaves.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="h-32 text-center text-text-muted">
+                  <TableCell colSpan={8} className="h-32 text-center text-text-muted">
                     Tidak ada data pengajuan izin/sakit.
                   </TableCell>
                 </TableRow>

@@ -51,8 +51,8 @@ export function JournalTableComponent({ onEdit, onView, searchTerm = "" }: Journ
       {isLoading ? (
         <div className="flex justify-center items-center py-20 bg-white rounded-xl border border-border shadow-sm">
           <div className="flex flex-col items-center">
-             <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent mb-3"></div>
-             <p className="text-sm font-semibold text-text-muted">Memuat jurnal harian...</p>
+            <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent mb-3"></div>
+            <p className="text-sm font-semibold text-text-muted">Memuat jurnal harian...</p>
           </div>
         </div>
       ) : reports.length === 0 ? (
@@ -66,17 +66,17 @@ export function JournalTableComponent({ onEdit, onView, searchTerm = "" }: Journ
               {/* Status Badge overlay */}
               <div className="absolute top-3 right-3 z-10">
                 <Badge
-                    variant={
-                      report.report_status === "Approved" ? "success" :
+                  variant={
+                    report.report_status === "Approved" ? "success" :
                       report.report_status === "Rejected" ? "danger" :
-                      report.report_status === "Pending" ? "warning" : "neutral"
-                    }
-                    className="shadow-sm border-white"
+                        report.report_status === "Pending" ? "warning" : "neutral"
+                  }
+                  className="shadow-sm border-white"
                 >
                   {report.report_status}
                 </Badge>
               </div>
-              
+
               {/* Content */}
               <div className="flex flex-col flex-1 p-5 gap-3 pt-12">
                 <div className="flex justify-between items-start text-xs text-text-muted font-medium font-mono gap-2 mb-1">
@@ -84,14 +84,14 @@ export function JournalTableComponent({ onEdit, onView, searchTerm = "" }: Journ
                     <Calendar size={13} /> {report.report_date}
                   </div>
                   <div className="flex items-center gap-1.5 bg-slate-100 px-2 py-1 rounded-md">
-                    <Clock size={13} /> {report.start_time?.substring(0,5)} - {report.end_time?.substring(0,5)}
+                    <Clock size={13} /> {report.start_time?.substring(0, 5)} - {report.end_time?.substring(0, 5)}
                   </div>
                 </div>
-                
+
                 <h3 className="text-sm font-semibold text-navy line-clamp-3 leading-relaxed flex-1 whitespace-pre-wrap">
                   {report.work_description}
                 </h3>
-                
+
                 {/* Actions */}
                 <div className="flex justify-end gap-2 pt-3 mt-auto border-t border-border">
                   {onView && (
@@ -101,17 +101,17 @@ export function JournalTableComponent({ onEdit, onView, searchTerm = "" }: Journ
                   )}
                   {onEdit && report.report_status !== "Approved" && (
                     <>
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => onEdit(report)}
                         className="text-amber border-amber-200 hover:bg-amber-50"
                       >
                         <Edit2 size={16} />
                       </Button>
-                      <Button 
-                        variant="danger" 
-                        size="sm" 
+                      <Button
+                        variant="danger"
+                        size="sm"
                         onClick={() => showAlert({
                           title: "Hapus Jurnal Harian",
                           message: "Apakah Anda yakin ingin menghapus jurnal harian ini? Data yang dihapus tidak dapat dikembalikan.",

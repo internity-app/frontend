@@ -8,7 +8,7 @@ export function useDefenseAssessmentsQuery(
   enabled = true,
 ) {
   return usePaginatedQuery<SchoolAssessment>(
-    queryKeys.defenseAssessments(params as QueryParams),
+    queryKeys.defenseAssessments(params),
     () => assessmentService.getSchoolAssessments(params),
     { enabled, placeholderData: (previousData) => previousData },
   );

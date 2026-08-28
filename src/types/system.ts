@@ -80,7 +80,12 @@ export interface StudentDashboardData {
   } | null;
 }
 
-export type DashboardData = CompanyDashboardData | SchoolDashboardData | StudentDashboardData;
+export interface GuardianDashboardData {
+  role: "guardian";
+  students: StudentDashboardData[];
+}
+
+export type DashboardData = CompanyDashboardData | SchoolDashboardData | StudentDashboardData | GuardianDashboardData;
 
 export interface ExportBatch {
   id: number;

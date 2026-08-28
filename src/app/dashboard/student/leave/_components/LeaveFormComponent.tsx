@@ -141,7 +141,7 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
             accept="image/*,.pdf"
             {...register("proof_file")}
           />
-          {errors.proof_file && <p className="text-xs text-danger">{errors.proof_file.message as string}</p>}
+          {errors.proof_file?.message && <p className="text-xs text-danger">{errors.proof_file.message}</p>}
         </div>
 
         <div className="flex justify-end gap-3 pt-6 border-t border-border mt-8">

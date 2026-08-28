@@ -3,7 +3,7 @@
 import React from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import PageHeader from "@/components/ui/PageHeader";
-import AttendanceTableComponent from "../../student/attendance/_components/AttendanceTableComponent";
+import GuardianAttendanceTableComponent from "../_components/GuardianAttendanceTableComponent";
 import { useAuthStore } from "@/stores/useAuthStore";
 
 export default function GuardianAttendancePage() {
@@ -18,7 +18,7 @@ export default function GuardianAttendancePage() {
           subtitle="Lihat riwayat kehadiran, lokasi absen, dan jam masuk anak Anda."
         />
         
-        <AttendanceTableComponent />
+        <GuardianAttendanceTableComponent />
       </div>
     </PermissionGate>
   );

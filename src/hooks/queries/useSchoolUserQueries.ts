@@ -8,7 +8,7 @@ export function useSchoolUsersQuery(params?: QueryParams) {
   const queryParams = { ...params, role_type: "school" };
 
   return usePaginatedQuery<User>(
-    queryKeys.schoolUsers(queryParams as QueryParams),
+    queryKeys.schoolUsers(queryParams),
     () => userService.getUsers(queryParams),
     { placeholderData: (previousData) => previousData },
   );

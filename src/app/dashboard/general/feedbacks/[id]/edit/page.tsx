@@ -138,8 +138,8 @@ export default function EditSchoolFeedbackPage() {
       target_role: data.target_role,
       is_active: Boolean(data.is_active),
       questions: data.questions.map((q, idx) => ({
-        question: q.question.trim(),
-        question_type: q.question_type,
+        question_text: q.question.trim(),
+        type: q.question_type,
         options: q.question_type === "Options" ? (q.options || []).filter((o) => o.trim() !== "") : null,
         is_required: Boolean(q.is_required),
         display_order: idx + 1,

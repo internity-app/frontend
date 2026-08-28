@@ -10,11 +10,14 @@ import {
   StudentMonthlySchedule,
 } from "@/types";
 
-export function useMonitoringStudentsQuery(params?: QueryParams) {
+export function useMonitoringStudentsQuery(
+  params?: QueryParams,
+  options?: Omit<import("@tanstack/react-query").UseQueryOptions<import("@/types").PaginatedResponse<Student>>, "queryKey" | "queryFn">,
+) {
   return usePaginatedQuery<Student>(
-    queryKeys.students(params as QueryParams),
+    queryKeys.students(params),
     () => monitoringService.getStudents(params),
-    { placeholderData: (previousData) => previousData },
+    { placeholderData: (previousData) => previousData, ...options },
   );
 }
 
@@ -35,7 +38,7 @@ export function useMonitoringDailyReportsQuery(
   enabled = true,
 ) {
   return usePaginatedQuery<DailyReport>(
-    [...queryKeys.students(params as QueryParams), "daily-reports"],
+    [...queryKeys.students(params), "daily-reports"],
     () => monitoringService.getDailyReports(params),
     { enabled, placeholderData: (previousData) => previousData },
   );
@@ -46,7 +49,7 @@ export function useMonitoringAttendancesQuery(
   enabled = true,
 ) {
   return usePaginatedQuery<Attendance>(
-    [...queryKeys.students(params as QueryParams), "attendances"],
+    [...queryKeys.students(params), "attendances"],
     () => monitoringService.getAttendances(params),
     { enabled, placeholderData: (previousData) => previousData },
   );

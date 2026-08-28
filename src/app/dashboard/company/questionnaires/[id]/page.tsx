@@ -31,9 +31,8 @@ export default function QuestionnaireDetailPage() {
       try {
         setIsDetailLoading(true);
         const qRes = await questionnaireService.getQuestionnaireById(id);
-        const qData = qRes.data;
         if (isMounted) {
-          setQuestionnaire(qData.data);
+          setQuestionnaire(qRes.data);
         }
       } catch (err) {
         console.error("Gagal mengambil detail kuesioner:", err);
@@ -139,7 +138,14 @@ export default function QuestionnaireDetailPage() {
                     if (Array.isArray(q.options)) {
                       qOptions = q.options as string[];
                     } else if (typeof q.options === "string") {
-                      try { qOptions = JSON.parse(q.options); } catch { qOptions = []; }
+                      try {
+                        const parsed = JSON.parse(q.options);
+                        if (Array.isArray(parsed)) {
+                          qOptions = parsed.map(String);
+                        }
+                      } catch {
+                        qOptions = [];
+                      }
                     }
                   }
 

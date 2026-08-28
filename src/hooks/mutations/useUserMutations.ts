@@ -51,7 +51,10 @@ export function useAssignRoleMutation() {
 
   return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, { id: number; payload: AssignRolePayload }>({
     mutationFn: ({ id, payload }) =>
-      userService.updateUser(id, payload as Partial<UserPayload>),
+      userService.updateUser(id, {
+        role_ids: payload.role_ids,
+        nip: payload.nip,
+      }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.users() });
       queryClient.invalidateQueries({ queryKey: queryKeys.supervisors() });

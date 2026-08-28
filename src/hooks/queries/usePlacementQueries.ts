@@ -9,7 +9,7 @@ export function usePlacementsQuery(
   enabled: boolean = true,
 ) {
   return usePaginatedQuery<InternshipPlacement>(
-    queryKeys.placements(params as QueryParams),
+    queryKeys.placements(params),
     () => placementService.getPlacements(params),
     { enabled, placeholderData: (previousData) => previousData },
   );
@@ -35,7 +35,7 @@ export function useRecommendedCompaniesQuery(
   enabled: boolean = true,
 ) {
   return usePaginatedQuery<Company>(
-    queryKeys.recommendedCompanies(params as QueryParams),
+    queryKeys.recommendedCompanies(params),
     () => placementService.getRecommendedCompanies(params),
     { enabled, placeholderData: (previousData) => previousData },
   );

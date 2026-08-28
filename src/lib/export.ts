@@ -1,5 +1,4 @@
 import { systemService } from "@/services/systemService";
-import { toast } from "@/lib/toast";
 import { ExportResponse } from "@/types";
 import { AxiosResponse, AxiosResponseHeaders, RawAxiosResponseHeaders } from "axios";
 
@@ -24,17 +23,12 @@ export async function handleAsyncExport(options: AsyncExportJobOptions): Promise
 
   const res = await triggerExport();
   const rawData = res.data;
-  const initialMessage = rawData.message || "Proses ekspor sedang berjalan di latar belakang.";
 
   const batchId = rawData?.id || rawData?.data?.id;
 
   if (!batchId) {
     console.error("Export response payload:", res);
     throw new Error("Gagal memulai proses ekspor: Batch ID tidak ditemukan dari server.");
-  }
-
-  if (initialMessage) {
-    toast.success(initialMessage);
   }
 
   const startTime = Date.now();
@@ -45,7 +39,6 @@ export async function handleAsyncExport(options: AsyncExportJobOptions): Promise
     const statusRes = await systemService.getExportStatus(batchId);
     
     const statusData = statusRes.data?.status ? statusRes.data : statusRes.data?.data || statusRes.data;
-    const pollingMessage = statusRes.data?.message;
 
     if (statusData && statusData.status === "completed" && statusData.download_url) {
       const link = document.createElement("a");
@@ -55,12 +48,6 @@ export async function handleAsyncExport(options: AsyncExportJobOptions): Promise
       document.body.appendChild(link);
       link.click();
       link.remove();
-
-      if (pollingMessage) {
-        toast.success(pollingMessage);
-      } else {
-         toast.success("Berkas berhasil diekspor.");
-      }
       return;
     }
 
@@ -73,7 +60,7 @@ export async function handleAsyncExport(options: AsyncExportJobOptions): Promise
 }
 
 export async function handleSyncExport(options: SyncExportJobOptions): Promise<void> {
-  const { triggerExport, defaultFilename = "export-file", successMessage = "Berkas berhasil diunduh." } = options;
+  const { triggerExport, defaultFilename = "export-file" } = options;
 
   let res;
   try {
@@ -117,6 +104,4 @@ export async function handleSyncExport(options: SyncExportJobOptions): Promise<v
   link.click();
   link.remove();
   window.URL.revokeObjectURL(url);
-  
-  toast.success(successMessage);
 }

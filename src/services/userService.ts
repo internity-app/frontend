@@ -7,7 +7,7 @@ export const userService = {
   },
 
   getUserById: async (id: number | string) => {
-    return await api.get<User>(`/v1/system/users/${id}`);
+    return await api.get<User>(`/v1/system/users/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   createUser: async (data: UserPayload) => {
@@ -41,7 +41,7 @@ export const userService = {
   },
 
   getRoleById: async (id: number | string) => {
-    return await api.get<{ data: RoleAdmin }>(`/v1/system/roles/${id}`);
+    return await api.get<{ data: RoleAdmin }>(`/v1/system/roles/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   getAssignableRoles: async () => {

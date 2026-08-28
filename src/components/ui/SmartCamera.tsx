@@ -191,8 +191,8 @@ export default function SmartCamera({ onCapture, isLoading = false, buttonText =
   }, [autoCapture, isReadyToCapture, handleCapture]);
 
   return (
-    <div className="flex flex-col items-center gap-4 w-full max-w-md mx-auto">
-      <div className="relative w-full aspect-3/4 bg-slate-900 rounded-xl overflow-hidden shadow-lg border-2 border-slate-800">
+    <div className="flex flex-col items-center gap-4 w-full h-full">
+      <div className="relative w-full h-full flex-1 bg-slate-900 rounded-xl overflow-hidden shadow-lg border-2 border-slate-800">
         {!isModelLoaded && (
           <div className="absolute inset-0 flex flex-col items-center justify-center text-white/70 bg-slate-900 z-10">
             <Loader2 className="animate-spin mb-2" size={32} />
@@ -240,12 +240,14 @@ export default function SmartCamera({ onCapture, isLoading = false, buttonText =
           </div>
         )}
         
-        <div className="absolute inset-0 border-4 border-dashed border-white/30 m-12 rounded-full pointer-events-none transition-colors duration-300" 
-              style={{ 
-                borderColor: hasBlinked && !isTooManyFaces ? 'rgba(16, 185, 129, 0.6)' : 
-                              isTooManyFaces ? 'rgba(239, 68, 68, 0.6)' : 
-                              'rgba(255, 255, 255, 0.3)' 
-              }}>
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
+          <div className="w-72 h-72 max-w-[70vw] max-h-[70vh] border-4 border-dashed rounded-full transition-colors duration-300"
+                style={{ 
+                  borderColor: hasBlinked && !isTooManyFaces ? 'rgba(16, 185, 129, 0.6)' : 
+                                isTooManyFaces ? 'rgba(239, 68, 68, 0.6)' : 
+                                'rgba(255, 255, 255, 0.3)' 
+                }}>
+          </div>
         </div>
       </div>
       

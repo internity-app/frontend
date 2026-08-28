@@ -13,7 +13,6 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Users, Save, X, Building2, ShieldAlert, UserCheck, RefreshCw, UserPlus } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { CompanySupervisor, CompanySupervisorPayload } from "@/types";
-import { toast } from "@/lib/toast";
 import { useCompanyBranchesQuery, useCompanyStaffDetailQuery } from "@/hooks/queries/useCompanyQueries";
 import { useUpdateCompanyStaffMutation } from "@/hooks/mutations/useCompanyMutations";
 
@@ -161,15 +160,7 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
         <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
           <form
             noValidate
-            onSubmit={handleSubmit(onSubmit, (formErrors) => {
-              const firstKey = Object.keys(formErrors)[0];
-              const firstErr = formErrors[firstKey as keyof typeof formErrors];
-              if (firstErr?.message) {
-                toast.error(String(firstErr.message));
-              } else {
-                toast.error("Mohon periksa kembali kelengkapan form.");
-              }
-            })}
+            onSubmit={handleSubmit(onSubmit)}
             className="space-y-6"
           >
             {companyName && (

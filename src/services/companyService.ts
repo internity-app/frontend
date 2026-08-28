@@ -10,7 +10,7 @@ export const companyService = {
   },
 
   getSchoolCompanyById: async (id: number | string) => {
-    return await api.get<Company>(`/v1/school/companies/${id}`);
+    return await api.get<Company>(`/v1/school/companies/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   createSchoolCompany: async (data: Partial<Company>) => {
@@ -34,7 +34,7 @@ export const companyService = {
   },
 
   getBranchById: async (id: number | string) => {
-    return await api.get<CompanyBranch>(`/v1/company/branches/${id}`);
+    return await api.get<CompanyBranch>(`/v1/company/branches/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   createBranch: async (data: Partial<CompanyBranch>) => {
@@ -78,7 +78,7 @@ export const companyService = {
   },
 
   getStaffById: async (id: number | string) => {
-    return await api.get<CompanySupervisor>(`/v1/company/supervisors/${id}`);
+    return await api.get<CompanySupervisor>(`/v1/company/supervisors/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   deleteStaff: async (id: number | string) => {
@@ -106,7 +106,7 @@ export const companyService = {
   },
 
   getWorkScheduleById: async (id: number | string) => {
-    return await api.get<WorkSchedule>(`/v1/company/work-schedules/${id}`);
+    return await api.get<WorkSchedule>(`/v1/company/work-schedules/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   getBranchCalendarOverrides: async (params?: QueryParams) => {
@@ -130,7 +130,7 @@ export const companyService = {
   },
 
   getQuestionnaireById: async (id: number | string) => {
-    return await api.get<CompanyQuestionnaire>(`/v1/company/questionnaires/${id}`);
+    return await api.get<CompanyQuestionnaire>(`/v1/company/questionnaires/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   createQuestionnaire: async (data: QuestionnairePayload) => {
@@ -166,7 +166,7 @@ export const companyService = {
   },
 
   getGeofenceById: async (id: number | string) => {
-    return await api.get<Geofence>(`/v1/company/geofences/${id}`);
+    return await api.get<Geofence>(`/v1/company/geofences/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   createGeofence: async (data: GeofencePayload) => {

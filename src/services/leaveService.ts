@@ -4,7 +4,7 @@ import { Leave } from "@/types/attendance";
 
 export const leaveService = {
   getLeaveDetail: async (id: number | string) => {
-    return await api.get<ApiResponse<Leave>>(`/v1/student/leaves/${id}`);
+    return await api.get<ApiResponse<Leave>>(`/v1/student/leaves/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   updateLeave: async (id: number | string, data: FormData) => {
@@ -24,7 +24,7 @@ export const leaveService = {
   },
 
   getLeaveById: async (id: number | string) => {
-    return await api.get<Leave>(`/v1/student/leaves/${id}`);
+    return await api.get<Leave>(`/v1/student/leaves/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   verifyLeave: async (id: number | string, data: { status: "Approved" | "Rejected" | "Pending" }) => {

@@ -15,7 +15,6 @@ import { geofenceSchema, GeofenceInput } from "@/schemas";
 import { useUpdateGeofenceMutation } from "@/hooks/mutations/useGeofenceMutations";
 import { useGeofenceDetailQuery } from "@/hooks/queries/useGeofenceQueries";
 import { useCompanyBranchDetailQuery } from "@/hooks/queries/useCompanyQueries";
-import { toast } from "@/lib/toast";
 
 export default function EditGeofencePage({ params }: { params: Promise<{ id: string; geofence_id: string }> }) {
   const { hasPermission, hasRoleType, isLoading: authLoading } = useAuthStore();
@@ -79,19 +78,15 @@ export default function EditGeofencePage({ params }: { params: Promise<{ id: str
 
   const handleGetCurrentLocation = () => {
     if (!navigator.geolocation) {
-      toast.error("Geolocation tidak didukung oleh browser ini.");
       return;
     }
     
-    toast.info("Mengambil lokasi saat ini...");
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setValue("latitude", position.coords.latitude, { shouldValidate: true, shouldDirty: true });
         setValue("longitude", position.coords.longitude, { shouldValidate: true, shouldDirty: true });
-        toast.success("Koordinat berhasil didapatkan.");
       },
       () => {
-        toast.error("Gagal mendapatkan lokasi. Pastikan izin lokasi diberikan.");
       },
       { enableHighAccuracy: true }
     );

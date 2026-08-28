@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { QuestionnairePayload, QueryParams, PaginatedMeta, CompanyQuestionnaire } from "@/types";
+import { QuestionnairePayload, QueryParams, PaginatedMeta, CompanyQuestionnaire, SubmitQuestionnairePayload } from "@/types";
 
 export const questionnaireService = {
   getQuestionnaires: async (params?: QueryParams) => {
@@ -7,7 +7,7 @@ export const questionnaireService = {
   },
 
   getQuestionnaireById: async (id: number | string) => {
-    return await api.get<{ data: CompanyQuestionnaire }>(`/v1/company/questionnaires/${id}`);
+    return await api.get<{ data: CompanyQuestionnaire }>(`/v1/company/questionnaires/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   createQuestionnaire: async (data: QuestionnairePayload) => {
@@ -27,10 +27,10 @@ export const questionnaireService = {
   },
 
   getStudentQuestionnaireDetail: async (id: number | string) => {
-    return await api.get<{ data: CompanyQuestionnaire }>(`/v1/student/questionnaire-responses/${id}`);
+    return await api.get<{ data: CompanyQuestionnaire }>(`/v1/student/questionnaire-responses/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
-  submitStudentQuestionnaire: async (data: unknown) => {
+  submitStudentQuestionnaire: async (data: SubmitQuestionnairePayload) => {
     return await api.post<{ data: CompanyQuestionnaire }>("/v1/student/questionnaire-responses", data);
   },
 };

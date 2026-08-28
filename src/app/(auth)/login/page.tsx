@@ -11,7 +11,6 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import AlertModal from "@/components/ui/AlertModal";
-import { toast } from "@/lib/toast";
 import { Lock, User as UserIcon } from "lucide-react";
 
 interface ApiError {
@@ -97,14 +96,12 @@ export default function LoginPage() {
 
       const searchParams = new URLSearchParams(window.location.search);
       const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
-      router.push(callbackUrl);
+      window.location.assign(callbackUrl);
     } catch (error) {
       const err = error as ApiError;
       console.error("Login failed:", err);
 
-      if (err.response?.data?.message) {
-        toast.error(err.response.data.message);
-      } else if (!err.response) {
+      if (!err.response) {
         triggerAlert("Kesalahan Jaringan", "Tidak dapat terhubung ke server backend. Pastikan server aktif.");
       }
       setIsLoading(false);

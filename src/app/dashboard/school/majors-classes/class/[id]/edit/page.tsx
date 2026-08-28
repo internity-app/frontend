@@ -15,7 +15,6 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import Modal from "@/components/ui/Modal";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { academicService, userService } from "@/services";
-import { toast } from "@/lib/toast";
 import { Major, Role, User, SchoolSupervisor, AssignRolePayload } from "@/types";
 import { GraduationCap, Save, X, RefreshCw, PlusCircle, CheckCircle2 } from "lucide-react";
 import { useClassDetailQuery, useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
@@ -170,13 +169,11 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
 
     const psRole = rolesList.find((r) => r.name === "Wali Kelas");
     if (!psRole) {
-      toast.error("Role Wali Kelas tidak ditemukan di sistem.");
       return;
     }
 
     const targetSupervisor = supervisors.find((s) => String(s.id) === selectedUserToAssign);
     if (!targetSupervisor?.user_id) {
-      toast.error("ID Pengguna tidak valid.");
       return;
     }
 

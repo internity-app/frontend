@@ -17,7 +17,6 @@ import PermissionGate from "@/components/auth/PermissionGate";
 
 import { Award, Plus, Upload } from "lucide-react";
 import { InternshipPlacement } from "@/types";
-import { toast } from "@/lib/toast";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 import { useCreateCompanyCertificateMutation } from "@/hooks/mutations/useCompanyCertificateMutations";
@@ -58,7 +57,6 @@ export default function CreateCompanyCertificatePage() {
 
   const onSubmit = async (data: CompanyCertificateInput) => {
     if (!selectedFile) {
-      toast.error("Pilih berkas sertifikat (PDF / Gambar) terlebih dahulu.");
       return;
     }
 

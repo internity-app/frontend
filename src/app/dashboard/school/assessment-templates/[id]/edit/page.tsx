@@ -11,7 +11,6 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
-import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { Major, SchoolAssessmentTemplate } from "@/types";
@@ -83,7 +82,6 @@ export default function EditSchoolAssessmentTemplatePage() {
 
   const onSubmit = async (data: SchoolAssessmentTemplateInput) => {
     if (totalWeight !== 100) {
-      toast.info(`Total bobot persentase harus tepat 100%. Total saat ini: ${totalWeight}%.`);
       return;
     }
 
@@ -237,14 +235,9 @@ export default function EditSchoolAssessmentTemplatePage() {
                       type="button"
                       variant="ghost"
                       size="sm"
-                      onClick={() => {
-                        if (fields.length <= 1) {
-                          toast.info("Minimal harus ada 1 item kriteria penilaian.");
-                          return;
-                        }
-                        remove(index);
-                      }}
-                      className="text-danger hover:text-danger hover:bg-danger/10 p-2"
+                      disabled={fields.length <= 1}
+                      onClick={() => remove(index)}
+                      className="text-danger disabled:opacity-50 hover:text-danger hover:bg-danger/10 p-2"
                       title="Hapus Aspek Ini"
                     >
                       <Trash2 size={16} />

@@ -11,7 +11,6 @@ import PageHeader from "@/components/ui/PageHeader";
 import { Building2, Mail, Globe, Users, Save, ShieldAlert, RefreshCw } from "lucide-react";
 import Badge from "@/components/ui/Badge";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { toast } from "@/lib/toast";
 import { useCompanyDetailQuery } from "@/hooks/queries/useCompanyQueries";
 import { useUpdateCompanyMutation } from "@/hooks/mutations/useCompanyMutations";
 
@@ -167,15 +166,7 @@ export default function CompanyProfilePage() {
 
               <form
                 noValidate
-                onSubmit={handleSubmit(onSubmit, (formErrors) => {
-                  const firstKey = Object.keys(formErrors)[0];
-                  const firstErr = formErrors[firstKey as keyof typeof formErrors];
-                  if (firstErr?.message) {
-                    toast.error(String(firstErr.message));
-                  } else {
-                    toast.error("Mohon periksa kembali kelengkapan form.");
-                  }
-                })}
+                onSubmit={handleSubmit(onSubmit)}
                 className="space-y-6"
               >
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

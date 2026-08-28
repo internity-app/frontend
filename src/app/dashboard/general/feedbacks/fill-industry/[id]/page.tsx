@@ -15,7 +15,6 @@ import Textarea from "@/components/ui/Textarea";
 import Select from "@/components/ui/Select";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import Badge from "@/components/ui/Badge";
-import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { FeedbackQuestion, InternshipPlacement } from "@/types";
 import { useCompanyFeedbackDetailFallbackQuery } from "@/hooks/queries/useFeedbackQueries";
@@ -81,7 +80,6 @@ export default function FillIndustryFeedbackDetailPage() {
       for (const q of activeFeedback.questions) {
         const val = (data.answers[q.id] ?? "").trim();
         if (q.is_required && !val) {
-          toast.error(`Pertanyaan '${q.question}' wajib diisi.`);
           return;
         }
       }

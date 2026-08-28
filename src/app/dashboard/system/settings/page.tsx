@@ -14,7 +14,6 @@ import PageHeader from "@/components/ui/PageHeader";
 import AlertModal from "@/components/ui/AlertModal";
 import SignaturePad from "@/components/ui/SignaturePad";
 import { useAlertModal } from "@/hooks";
-import { toast } from "@/lib/toast";
 import { getStorageUrl } from "@/lib/utils";
 import { APP_CONFIG } from "@/config/appConfig";
 import { Role, UpdateProfilePayload } from "@/types";
@@ -142,12 +141,10 @@ export default function PengaturanPage() {
     if (!file) return;
 
     if (!(APP_CONFIG.allowedImageTypes as readonly string[]).includes(file.type)) {
-      toast.error("File harus berupa file gambar (JPG, PNG, atau WEBP).");
       return;
     }
 
     if (file.size > 2 * 1024 * 1024) {
-      toast.error("Ukuran foto profil maksimal adalah 2MB.");
       return;
     }
 

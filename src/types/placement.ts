@@ -2,9 +2,10 @@ import { Student } from "./student";
 import { Company } from "./company";
 import { CompanyBranch } from "./companyBranch";
 import { CompanySupervisor } from "./companySupervisor";
-import { SchoolAssessmentTemplate } from "./school-assessment";
-import { SchoolSupervisor } from "./school";
+import { SchoolAssessmentTemplate, SchoolAssessment } from "./school-assessment";
+import { SchoolSupervisor, InternshipPeriod } from "./school";
 import { WorkSchedule } from "./workSchedule";
+import { CompanyAssessment } from "./company-assessment";
 
 export interface InternshipPlacement {
   id: number;
@@ -21,7 +22,7 @@ export interface InternshipPlacement {
   default_work_schedule_id?: number | null;
   default_work_schedule?: WorkSchedule | null;
   internship_period_id?: number;
-  internship_period?: { id?: number; name?: string; [key: string]: unknown } | null;
+  internship_period?: InternshipPeriod | null;
   placement_type?: string;
   status: string;
   status_reason?: string | null;
@@ -35,8 +36,8 @@ export interface InternshipPlacement {
   assessment_template?: SchoolAssessmentTemplate | null;
   school_assessment_template_id?: number | null;
   company_assessment_template?: SchoolAssessmentTemplate | null;
-  school_assessments?: Array<{ id?: number; total_score?: number; [key: string]: unknown }>;
-  company_assessments?: Array<{ id?: number; total_score?: number; [key: string]: unknown }>;
+  school_assessments?: SchoolAssessment[];
+  company_assessments?: CompanyAssessment[];
   school_score?: number | null;
   company_score?: number | null;
 }

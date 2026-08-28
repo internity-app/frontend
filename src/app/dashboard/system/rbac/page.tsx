@@ -6,7 +6,6 @@ import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import StatCard from "@/components/ui/StatCard";
 import AlertModal from "@/components/ui/AlertModal";
-import { toast } from "@/lib/toast";
 import { Shield, Users, Plus, KeyRound } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { RbacTableComponent } from "./_components/RbacTableComponent";
@@ -34,7 +33,6 @@ export default function RbacPage() {
 
   const handleDeleteRole = (role: RoleAdmin) => {
     if (role.name === "Super Admin") {
-      toast.error("Peran 'Super Admin' adalah sistem utama dan tidak dapat dihapus.");
       return;
     }
 

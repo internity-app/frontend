@@ -12,7 +12,6 @@ import Select from "@/components/ui/Select";
 import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Modal from "@/components/ui/Modal";
-import { toast } from "@/lib/toast";
 import { Student, InternshipPeriod, Company, Role, SchoolAssessmentTemplate, User, UpdatePlacementPayload } from "@/types";
 import { MapPin, Save, X, Info, RefreshCw, PlusCircle, CheckCircle2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -55,6 +54,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
     handleSubmit,
     setValue,
     control,
+    setError,
     formState: { errors },
   } = useForm<PlacementInput>({
     resolver: zodResolver(placementSchema),
@@ -215,7 +215,10 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
 
   const onSubmit = async (data: PlacementInput) => {
     if (data.placement_type === "Industry" && !data.company_id) {
-      toast.info("Perusahaan Mitra wajib dipilih untuk tipe penempatan Industri.");
+      setError("company_id", {
+        type: "manual",
+        message: "Perusahaan Mitra wajib dipilih untuk tipe penempatan Industri.",
+      });
       return;
     }
 
@@ -243,7 +246,6 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
 
     const psRole = rolesList.find((r) => r.name === "Pembimbing Sekolah");
     if (!psRole) {
-      toast.error("Role Pembimbing Sekolah tidak ditemukan di sistem.");
       return;
     }
 
@@ -258,7 +260,6 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
       const targetSupervisor = res.data?.data?.find((s) => String(s.id) === selectedUserToAssign);
       
       if (!targetSupervisor?.user_id) {
-        toast.error("Gagal mendapatkan ID Pengguna.");
         return;
       }
 
@@ -306,15 +307,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
         <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
           <form
             noValidate
-            onSubmit={handleSubmit(onSubmit, (formErrors) => {
-              const firstKey = Object.keys(formErrors)[0];
-              const firstErr = formErrors[firstKey as keyof typeof formErrors];
-              if (firstErr?.message) {
-                toast.error(String(firstErr.message));
-              } else {
-                toast.error("Mohon periksa kembali kelengkapan form.");
-              }
-            })}
+            onSubmit={handleSubmit(onSubmit)}
             className="space-y-6"
           >
             <div className="rounded-lg bg-bg border border-border p-4 flex gap-3 items-start">

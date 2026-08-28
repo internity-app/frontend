@@ -10,7 +10,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { monitoringService, systemService } from "@/services";
 import { ImportBatchItem } from "@/types";
 import { useImportStudentsMutation } from "@/hooks/mutations/useMonitoringMutations";
-import { toast } from "@/lib/toast";
 import { handleSyncExport } from "@/lib/export";
 
 interface ImportStudentModalProps {
@@ -99,7 +98,6 @@ export default function ImportStudentModal({
 
   const handleUploadSubmit = async () => {
     if (!selectedFile) {
-      toast.error("Pilih berkas Excel (.xlsx / .csv) terlebih dahulu.");
       return;
     }
 

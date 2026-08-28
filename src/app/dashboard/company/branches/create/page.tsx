@@ -14,7 +14,6 @@ import Button from "@/components/ui/Button";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Building2, Save, MapPin, ShieldAlert } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { toast } from "@/lib/toast";
 import { HOLIDAY_POLICY_OPTIONS } from "@/constants";
 import { useCreateCompanyBranchMutation } from "@/hooks/mutations/useCompanyMutations";
 
@@ -57,7 +56,6 @@ export default function CreateCompanyBranchPage() {
 
   const onSubmit = async (data: CompanyBranchInput) => {
     if (!companyId) {
-      toast.error("ID perusahaan tidak ditemukan.");
       return;
     }
 
@@ -112,15 +110,7 @@ export default function CreateCompanyBranchPage() {
         <div className="rounded-lg border border-border bg-white p-6 shadow-sm w-full">
           <form
             noValidate
-            onSubmit={handleSubmit(onSubmit, (formErrors) => {
-              const firstKey = Object.keys(formErrors)[0];
-              const firstErr = formErrors[firstKey as keyof typeof formErrors];
-              if (firstErr?.message) {
-                toast.error(String(firstErr.message));
-              } else {
-                toast.error("Mohon periksa kembali kelengkapan form.");
-              }
-            })}
+            onSubmit={handleSubmit(onSubmit)}
             className="space-y-6"
           >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

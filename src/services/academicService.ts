@@ -24,7 +24,7 @@ export const academicService = {
   },
 
   getAcademicYearById: async (id: number | string) => {
-    return await api.get<AcademicYear>(`/v1/school/academic-years/${id}`);
+    return await api.get<AcademicYear>(`/v1/school/academic-years/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   createAcademicYear: async (data: AcademicYearPayload) => {
@@ -44,7 +44,7 @@ export const academicService = {
   },
 
   getInternshipPeriodById: async (id: number | string) => {
-    return await api.get<InternshipPeriod>(`/v1/school/internship-periods/${id}`);
+    return await api.get<InternshipPeriod>(`/v1/school/internship-periods/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   createInternshipPeriod: async (data: InternshipPeriodPayload) => {
@@ -64,7 +64,7 @@ export const academicService = {
   },
 
   getMajorById: async (id: number | string) => {
-    return await api.get<Major>(`/v1/school/majors/${id}`);
+    return await api.get<Major>(`/v1/school/majors/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   createMajor: async (data: MajorPayload) => {
@@ -84,7 +84,7 @@ export const academicService = {
   },
 
   getClassById: async (id: number | string) => {
-    return await api.get<ClassModel>(`/v1/school/classes/${id}`);
+    return await api.get<ClassModel>(`/v1/school/classes/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   createClass: async (data: ClassPayload) => {

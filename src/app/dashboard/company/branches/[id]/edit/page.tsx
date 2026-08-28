@@ -14,7 +14,6 @@ import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Save, Building2, MapPin, ShieldAlert, RefreshCw } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { toast } from "@/lib/toast";
 import { HOLIDAY_POLICY_OPTIONS } from "@/constants";
 import { useCompanyBranchDetailQuery } from "@/hooks/queries/useCompanyQueries";
 import { useUpdateCompanyBranchMutation } from "@/hooks/mutations/useCompanyMutations";
@@ -145,15 +144,7 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
         <div className="rounded-lg border border-border bg-white p-6 shadow-sm w-full">
           <form
             noValidate
-            onSubmit={handleSubmit(onSubmit, (formErrors) => {
-              const firstKey = Object.keys(formErrors)[0];
-              const firstErr = formErrors[firstKey as keyof typeof formErrors];
-              if (firstErr?.message) {
-                toast.error(String(firstErr.message));
-              } else {
-                toast.error("Mohon periksa kembali kelengkapan form.");
-              }
-            })}
+            onSubmit={handleSubmit(onSubmit)}
             className="space-y-6"
           >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

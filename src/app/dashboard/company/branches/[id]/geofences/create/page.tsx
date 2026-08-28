@@ -14,7 +14,6 @@ import { MapPin, ArrowLeft, Save } from "lucide-react";
 import { geofenceSchema, GeofenceInput } from "@/schemas";
 import { useCreateGeofenceMutation } from "@/hooks/mutations/useGeofenceMutations";
 import { useCompanyBranchDetailQuery } from "@/hooks/queries/useCompanyQueries";
-import { toast } from "@/lib/toast";
 
 export default function CreateGeofencePage({ params }: { params: Promise<{ id: string }> }) {
   const { hasPermission, hasRoleType, isLoading: authLoading } = useAuthStore();
@@ -75,19 +74,15 @@ export default function CreateGeofencePage({ params }: { params: Promise<{ id: s
 
   const handleGetCurrentLocation = () => {
     if (!navigator.geolocation) {
-      toast.error("Geolocation tidak didukung oleh browser ini.");
       return;
     }
     
-    toast.info("Mengambil lokasi saat ini...");
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setValue("latitude", position.coords.latitude, { shouldValidate: true });
         setValue("longitude", position.coords.longitude, { shouldValidate: true });
-        toast.success("Koordinat berhasil didapatkan.");
       },
       () => {
-        toast.error("Gagal mendapatkan lokasi. Pastikan izin lokasi diberikan.");
       },
       { enableHighAccuracy: true }
     );

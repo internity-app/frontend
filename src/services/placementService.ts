@@ -7,7 +7,7 @@ export const placementService = {
   },
 
   getPlacementById: async (id: number | string) => {
-    return await api.get<{ data: InternshipPlacement }>(`/v1/school/placements/${id}`);
+    return await api.get<{ data: InternshipPlacement }>(`/v1/school/placements/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   createPlacement: async (data: StorePlacementPayload) => {

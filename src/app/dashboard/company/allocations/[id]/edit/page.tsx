@@ -13,7 +13,6 @@ import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Save, UserCheck, Calendar, ShieldAlert, User, AlertCircle, RefreshCw } from "lucide-react";
 import { CompanyBranch, WorkSchedule, CompanySupervisor } from "@/types";
-import { toast } from "@/lib/toast";
 import { useUpdateCompanyAllocationMutation } from "@/hooks/mutations/useCompanyMutations";
 import { useCompanyBranchesQuery, useCompanyStaffsQuery, useCompanyShiftsQuery } from "@/hooks/queries/useCompanyQueries";
 import { usePlacementDetailQuery } from "@/hooks/queries/usePlacementQueries";
@@ -191,15 +190,7 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
 
           <form
             noValidate
-            onSubmit={handleSubmit(onSubmit, (formErrors) => {
-              const firstKey = Object.keys(formErrors)[0];
-              const firstErr = formErrors[firstKey as keyof typeof formErrors];
-              if (firstErr?.message) {
-                toast.error(String(firstErr.message));
-              } else {
-                toast.error("Mohon periksa kembali kelengkapan form.");
-              }
-            })}
+            onSubmit={handleSubmit(onSubmit)}
             className="space-y-6"
           >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { Announcement, Feedback, FollowUp, AuditLog, LoginHistory, PaginatedMeta, ImportBatchItem, QueryParams, FeedbackPayload, DashboardData, ExportResponse } from "@/types";
+import { Announcement, Feedback, FollowUp, AuditLog, LoginHistory, PaginatedMeta, ImportBatchItem, QueryParams, FeedbackPayload, DashboardData, ExportResponse, StoreFollowUpPayload } from "@/types";
 
 export const systemService = {
   getAnnouncements: async (params?: QueryParams) => {
@@ -7,7 +7,7 @@ export const systemService = {
   },
 
   getAnnouncementById: async (id: number | string) => {
-    return await api.get<{ data: Announcement }>(`/v1/school/announcements/${id}`);
+    return await api.get<{ data: Announcement }>(`/v1/school/announcements/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   createAnnouncement: async (data: FormData) => {
@@ -46,11 +46,11 @@ export const systemService = {
     return await api.get<{ data: FollowUp[]; meta?: PaginatedMeta }>("/v1/school/follow-ups", { params });
   },
 
-  createFollowUp: async (data: unknown) => {
+  createFollowUp: async (data: StoreFollowUpPayload) => {
     return await api.post<{ data: FollowUp }>("/v1/school/follow-ups", data);
   },
 
-  updateFollowUp: async (id: number | string, data: unknown) => {
+  updateFollowUp: async (id: number | string, data: StoreFollowUpPayload) => {
     return await api.put<{ data: FollowUp }>(`/v1/school/follow-ups/${id}`, data);
   },
 
@@ -75,7 +75,7 @@ export const systemService = {
   },
 
   getCalendarInfo: async (params?: QueryParams) => {
-    return await api.get<{ data: unknown }>("/v1/system/calendar-info", { params });
+    return await api.get<{ data: Record<string, string | number | boolean | object | null> }>("/v1/system/calendar-info", { params });
   },
 
   getSignature: async () => {

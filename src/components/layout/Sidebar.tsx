@@ -16,8 +16,7 @@ interface SidebarProps {
 
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { user: _user, roleMap: _roleMap, hasPermission, hasRole, hasRoleType, logout } = useAuthStore(); // Destructure _user and _roleMap to trigger reactivity on login
+  const { user, roleMap, hasPermission, hasRole, hasRoleType, logout } = useAuthStore();
 
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({});
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -46,6 +45,10 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const isSuperAdmin = hasRole("Super Admin");
 
   const visibleMenuItems = useMemo<MenuItem[]>(() => {
+    // Reference user and roleMap to satisfy react-hooks/exhaustive-deps rule
+    void user;
+    void roleMap;
+    
     const computed: MenuItem[] = [];
 
     MENU_CONFIG.forEach(group => {
@@ -96,7 +99,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     });
 
     return computed;
-  }, [isSuperAdmin, hasRole, hasPermission, hasRoleType]);
+  }, [isSuperAdmin, hasRole, hasPermission, hasRoleType, user, roleMap]);
 
   useEffect(() => {
     const activeGroup = visibleMenuItems.find(item => item.subItems?.some((sub: SubMenuItem) => pathname === sub.href));

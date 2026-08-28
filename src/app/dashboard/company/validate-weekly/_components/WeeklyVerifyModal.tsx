@@ -10,7 +10,6 @@ import Modal from "@/components/ui/Modal";
 import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
 import SignaturePad from "@/components/ui/SignaturePad";
-import { toast } from "@/lib/toast";
 
 import { WeeklyApproval, InternshipPlacement } from "@/types";
 import { useSignWeeklyApprovalMutation } from "@/hooks/mutations/useValidateJournalMutations";
@@ -64,8 +63,6 @@ export function WeeklyVerifyModal({
 
       if (!useMasterSignature) {
         if (!signatureFile) {
-          toast.error("Silakan klik 'Simpan Tanda Tangan' pada Pad terlebih dahulu untuk merekam paraf.");
-
           return;
         }
         finalSignatureFile = signatureFile;
@@ -180,7 +177,6 @@ export function WeeklyVerifyModal({
                       }
                       const file = new File([blob], "signature.png", { type: "image/png" });
                       setSignatureFile(file);
-                      toast.success("Paraf berhasil direkam. Silakan klik 'Setujui & Paraf' di bawah.");
                     }}
                   />
                 </div>

@@ -14,7 +14,6 @@ import Select from "@/components/ui/Select";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import Checkbox from "@/components/ui/Checkbox";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { toast } from "@/lib/toast";
 import { Company, CompanyQuestionnaire } from "@/types";
 import { QUESTION_TYPE_OPTIONS } from "@/constants";
 import { HelpCircle, Plus, Trash2, FileText, Loader2 } from "lucide-react";
@@ -42,6 +41,7 @@ export default function EditCompanyQuestionnairePage() {
     control,
     handleSubmit,
     setValue,
+    setError,
     formState: { errors },
   } = useForm<QuestionnaireFormInput>({
     resolver: zodResolver(questionnaireFormSchema),
@@ -136,7 +136,10 @@ export default function EditCompanyQuestionnairePage() {
       if (q.question_type === "Options") {
         const validOpts = (q.options || []).filter((o) => o.trim().length > 0);
         if (validOpts.length < 2) {
-          toast.info(`Pertanyaan #${i + 1} bertipe Pilihan Ganda harus memiliki minimal 2 pilihan opsi.`);
+          setError(`questions.${i}.question`, {
+            type: "manual",
+            message: "Pertanyaan bertipe Pilihan Ganda harus memiliki minimal 2 pilihan opsi.",
+          });
           return;
         }
       }
@@ -269,14 +272,9 @@ export default function EditCompanyQuestionnairePage() {
                         type="button"
                         variant="ghost"
                         size="sm"
-                        onClick={() => {
-                          if (fields.length <= 1) {
-                            toast.info("Kuesioner minimal harus memiliki 1 butir pertanyaan.");
-                            return;
-                          }
-                          remove(qIndex);
-                        }}
-                        className="text-danger hover:text-danger hover:bg-danger/10 p-1.5"
+                        disabled={fields.length <= 1}
+                        onClick={() => remove(qIndex)}
+                        className="text-danger disabled:opacity-50 hover:text-danger hover:bg-danger/10 p-1.5"
                         title="Hapus Pertanyaan"
                       >
                         <Trash2 size={16} />

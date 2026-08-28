@@ -12,7 +12,6 @@ import Modal from "@/components/ui/Modal";
 import SearchInput from "@/components/ui/SearchInput";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import { toast } from "@/lib/toast";
 import { renderRoleBadge } from "./chatUtils";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -100,11 +99,9 @@ export default function CreateChatModal({
 
   const handleStartGroup = () => {
     if (!groupName.trim()) {
-      toast.error("Nama grup tidak boleh kosong.");
       return;
     }
     if (selectedIds.size < 1) {
-      toast.error("Pilih minimal 1 anggota untuk grup.");
       return;
     }
     createGroupMutation.mutate({ name: groupName.trim(), member_ids: Array.from(selectedIds) });

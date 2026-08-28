@@ -14,7 +14,6 @@ import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { companyService, guardianService } from "@/services";
-import { toast } from "@/lib/toast";
 import { Role, ClassModel, Major, Company, CompanyBranch, Guardian } from "@/types";
 import { UserPlus, RefreshCw, Plus } from "lucide-react";
 import Checkbox from "@/components/ui/Checkbox";
@@ -53,6 +52,7 @@ export default function CreateUserPage() {
   const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([]);
   const [companyLabel, setCompanyLabel] = useState("");
   const [guardianLabel, setGuardianLabel] = useState("");
+  const [roleError, setRoleError] = useState<string | null>(null);
 
 
   const {
@@ -155,9 +155,10 @@ export default function CreateUserPage() {
 
   const onSubmit = async (data: UserAccountInput) => {
     if (selectedRoleIds.length === 0) {
-      toast.info("Wajib memilih minimal satu peran pengguna.");
+      setRoleError("Wajib memilih minimal satu peran pengguna.");
       return;
     }
+    setRoleError(null);
 
     try {
       const payload: UserPayload = {
@@ -297,11 +298,15 @@ export default function CreateUserPage() {
                           if (assignableRoles.length > 0) {
                             setValue("role_id", String(role.id));
                           }
+                          setRoleError(null);
                         }}
                       />
                     );
                   })}
                 </div>
+                {roleError && (
+                  <p className="text-xs text-danger mt-1">{roleError}</p>
+                )}
               </div>
 
               {(showNisField || showNipField || showClassField || showMajorField || showCompanyField || isOrangTua) && (

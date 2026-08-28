@@ -14,7 +14,6 @@ import Button from "@/components/ui/Button";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Clock, Save, ShieldAlert, RefreshCw } from "lucide-react";
 import { CompanyBranch, WorkSchedule } from "@/types";
-import { toast } from "@/lib/toast";
 import { useCompanyBranchesQuery, useCompanyShiftDetailQuery } from "@/hooks/queries/useCompanyQueries";
 import { useUpdateCompanyShiftMutation } from "@/hooks/mutations/useCompanyMutations";
 
@@ -103,15 +102,6 @@ export default function EditShiftPage({ params }: { params: Promise<{ id: string
   const onSubmit = async (data: CompanyShiftInput) => {
     if (!shiftId) return;
 
-    if (data.check_in_start >= data.check_in_end) {
-      toast.error("Jam mulai check-in harus sebelum jam selesai check-in.");
-      return;
-    }
-    if (data.check_out_start >= data.check_out_end) {
-      toast.error("Jam mulai check-out harus sebelum jam selesai check-out.");
-      return;
-    }
-
     try {
       const payload: Record<string, string | number | boolean | null | undefined | string[]> = {
         company_branch_id: Number(data.company_branch_id),
@@ -191,15 +181,7 @@ export default function EditShiftPage({ params }: { params: Promise<{ id: string
 
           <form
             noValidate
-            onSubmit={handleSubmit(onSubmit, (formErrors) => {
-              const firstKey = Object.keys(formErrors)[0];
-              const firstErr = formErrors[firstKey as keyof typeof formErrors];
-              if (firstErr?.message) {
-                toast.error(String(firstErr.message));
-              } else {
-                toast.error("Mohon periksa kembali kelengkapan form.");
-              }
-            })}
+            onSubmit={handleSubmit(onSubmit)}
             className="space-y-6"
           >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

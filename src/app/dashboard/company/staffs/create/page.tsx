@@ -14,7 +14,6 @@ import AsyncSelect from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { companyService } from "@/services";
-import { toast } from "@/lib/toast";
 import { Company, CompanyBranch, CompanySupervisorPayload } from "@/types";
 import { Users, Save, X, Building2, UserPlus, UserCheck } from "lucide-react";
 import { useCreateCompanyStaffMutation } from "@/hooks/mutations/useCompanyMutations";
@@ -101,7 +100,6 @@ export default function CreateCompanyStaffPage() {
 
   const onSubmit = async (data: CompanyStaffInput) => {
     if (!selectedCompanyId) {
-      toast.error("Perusahaan mitra wajib dipilih.");
       return;
     }
 
@@ -157,15 +155,7 @@ export default function CreateCompanyStaffPage() {
         <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
           <form
             noValidate
-            onSubmit={handleSubmit(onSubmit, (formErrors) => {
-              const firstKey = Object.keys(formErrors)[0];
-              const firstErr = formErrors[firstKey as keyof typeof formErrors];
-              if (firstErr?.message) {
-                toast.error(String(firstErr.message));
-              } else {
-                toast.error("Mohon periksa kembali kelengkapan form.");
-              }
-            })}
+            onSubmit={handleSubmit(onSubmit)}
             className="space-y-6"
           >
             <div className="space-y-3">

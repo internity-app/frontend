@@ -11,7 +11,6 @@ import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { toast } from "@/lib/toast";
 import { placementService, assessmentService } from "@/services";
 import { SchoolAssessmentTemplate, InternshipPlacement } from "@/types";
 import { useCreateDefenseAssessmentMutation } from "@/hooks/mutations/useDefenseAssessmentMutations";
@@ -32,6 +31,7 @@ export default function CreateDefenseAssessmentPage() {
 
   const [scoresMap, setScoresMap] = useState<Record<number, number>>({});
   const [generalNotes, setGeneralNotes] = useState("");
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   const fetchPlacementOptions = useCallback(async ({ search: query, per_page = DEFAULT_PAGE_SIZE }: { search: string, per_page?: number }) => {
     const res = await placementService.getPlacements({ status: "Active", search: query, per_page });
@@ -48,6 +48,7 @@ export default function CreateDefenseAssessmentPage() {
     setSelectedTemplate(null);
     setScoresMap({});
     setGeneralNotes("");
+    setValidationError(null);
 
     if (!val || !rawPlacement) return;
 
@@ -81,7 +82,7 @@ export default function CreateDefenseAssessmentPage() {
         }
         setScoresMap(initialScoreMap);
       } else {
-        toast.info("Siswa ini belum memiliki Template Rubrik Sidang yang ditentukan pada data penempatan.");
+        setValidationError("Siswa ini belum memiliki Template Rubrik Sidang yang ditentukan pada data penempatan.");
       }
     } catch (err) {
       console.error("Gagal memuat template sidang penempatan:", err);
@@ -106,13 +107,14 @@ export default function CreateDefenseAssessmentPage() {
     e.preventDefault();
 
     if (!placementId) {
-      toast.info("Silakan pilih siswa yang akan dinilai.");
+      setValidationError("Silakan pilih siswa yang akan dinilai.");
       return;
     }
     if (!selectedTemplate) {
-      toast.info("Siswa belum memiliki rubrik penilaian sekolah.");
+      setValidationError("Siswa belum memiliki rubrik penilaian sekolah.");
       return;
     }
+    setValidationError(null);
 
     const detailsPayload = Object.entries(scoresMap).map(([itemId, score]) => ({
       template_item_id: Number(itemId),
@@ -246,6 +248,10 @@ export default function CreateDefenseAssessmentPage() {
               </div>
             </div>
           ) : null}
+
+          {validationError && (
+            <p className="text-xs text-danger text-right">{validationError}</p>
+          )}
 
           <div className="flex items-center justify-end gap-3 pt-4">
             <Button

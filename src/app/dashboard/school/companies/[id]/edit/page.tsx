@@ -12,7 +12,6 @@ import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { Building2, Save, X, RefreshCw } from "lucide-react";
-import { toast } from "@/lib/toast";
 
 import { Company, CompanySupervisor } from "@/types";
 import { useCompanyDetailQuery } from "@/hooks/queries/useCompanyQueries";
@@ -82,12 +81,10 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
     e.preventDefault();
 
     if (!name.trim()) {
-      toast.error("Nama perusahaan wajib diisi.");
       return;
     }
 
     if (studentQuota < 0) {
-      toast.error("Kuota penerimaan siswa minimal adalah 0.");
       return;
     }
 

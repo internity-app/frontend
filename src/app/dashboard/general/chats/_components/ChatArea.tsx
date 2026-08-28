@@ -6,7 +6,6 @@ import AlertModal from "@/components/ui/AlertModal";
 import { Send, Paperclip, FileText, Download, X, MoreVertical, Edit2, Trash2, Loader2, MessageSquareOff, ChevronLeft, CheckSquare } from "lucide-react";
 import { ChatRoom, ChatMessage, User } from "@/types";
 import { useSendMessageMutation, useUpdateMessageMutation, useDeleteMessageMutation, useBatchDeleteMessagesMutation } from "@/hooks/mutations/useChatMutations";
-import { toast } from "@/lib/toast";
 import { getStorageUrl } from "@/lib/utils";
 import Button from "@/components/ui/Button";
 
@@ -127,7 +126,6 @@ export default function ChatArea({
       const files = Array.from(e.target.files);
       const validFiles = files.filter(file => {
         if (file.size > APP_CONFIG.maxFileUploadSize) {
-          toast.error(`File ${file.name} melebihi batas ukuran (${APP_CONFIG.maxFileUploadSize / 1024 / 1024} MB).`);
           return false;
         }
         return true;
@@ -135,7 +133,6 @@ export default function ChatArea({
       
       const combined = [...selectedFiles, ...validFiles];
       if (combined.length > 5) {
-        toast.error("Maksimal 5 file dapat dilampirkan sekaligus.");
         setValue("attachments", combined.slice(0, 5), { shouldValidate: true });
       } else {
         setValue("attachments", combined, { shouldValidate: true });

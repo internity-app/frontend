@@ -160,9 +160,10 @@ api.interceptors.response.use(
           const isGetRequest = originalRequest?.method?.toLowerCase() === "get";
           const is401 = error.response.status === 401;
           const isLogin = originalRequest?.url?.includes("/login");
+          const showToastForGet = originalRequest?.headers && originalRequest.headers["x-show-toast-on-error"] === "true";
           
           if (!is401 || isLogin) {
-            if (!isGetRequest) {
+            if (!isGetRequest || showToastForGet) {
               const isValidation = error.response.status === 422;
               window.dispatchEvent(
                 new CustomEvent("api-toast", {

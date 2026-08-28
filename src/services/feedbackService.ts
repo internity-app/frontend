@@ -11,7 +11,7 @@ export const feedbackService = {
   },
 
   getSchoolFeedbackById: async (id: number | string) => {
-    return await api.get<Feedback>(`/v1/school/feedbacks/${id}`);
+    return await api.get<Feedback>(`/v1/school/feedbacks/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   createSchoolFeedback: async (data: FeedbackPayload) => {
@@ -31,7 +31,7 @@ export const feedbackService = {
   },
 
   getSchoolFeedbackResponseById: async (id: number | string) => {
-    return await api.get<Feedback>(`/v1/school/feedback-responses/${id}`);
+    return await api.get<Feedback>(`/v1/school/feedback-responses/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   createSchoolFeedbackResponse: async (data: FeedbackResponsePayload) => {
@@ -43,7 +43,7 @@ export const feedbackService = {
   },
 
   getCompanyFeedbackResponseById: async (id: number | string) => {
-    return await api.get<Feedback>(`/v1/company/feedback-responses/${id}`);
+    return await api.get<Feedback>(`/v1/company/feedback-responses/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   createCompanyFeedbackResponse: async (data: FeedbackResponsePayload) => {

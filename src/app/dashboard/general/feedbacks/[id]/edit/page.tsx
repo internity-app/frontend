@@ -12,7 +12,6 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Checkbox from "@/components/ui/Checkbox";
-import { toast } from "@/lib/toast";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 
@@ -129,7 +128,6 @@ export default function EditSchoolFeedbackPage() {
       if (q.question_type === "Options") {
         const validOpts = (q.options || []).filter((o) => o.trim() !== "");
         if (validOpts.length < 2) {
-          toast.error(`Pertanyaan pilihan ganda #${i + 1} harus memiliki minimal 2 opsi pilihan.`);
           return;
         }
       }
@@ -257,14 +255,9 @@ export default function EditSchoolFeedbackPage() {
                         type="button"
                         variant="ghost"
                         size="sm"
-                        onClick={() => {
-                          if (fields.length <= 1) {
-                            toast.info("Formulir feedback minimal harus memiliki 1 pertanyaan.");
-                            return;
-                          }
-                          remove(qIndex);
-                        }}
-                        className="text-danger hover:bg-danger/10 p-1.5"
+                        disabled={fields.length <= 1}
+                        onClick={() => remove(qIndex)}
+                        className="text-danger disabled:opacity-50 hover:bg-danger/10 p-1.5"
                         title="Hapus Pertanyaan"
                       >
                         <Trash2 size={16} />

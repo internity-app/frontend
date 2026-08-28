@@ -24,7 +24,7 @@ export const assessmentService = {
   },
 
   getCompanyTemplateById: async (id: number | string) => {
-    return await api.get<CompanyAssessmentTemplate>(`/v1/company/assessment-templates/${id}`);
+    return await api.get<CompanyAssessmentTemplate>(`/v1/company/assessment-templates/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   createCompanyTemplate: async (data: CompanyAssessmentTemplatePayload) => {
@@ -44,7 +44,7 @@ export const assessmentService = {
   },
 
   getSchoolTemplateById: async (id: number | string) => {
-    return await api.get<SchoolAssessmentTemplate>(`/v1/school/assessment-templates/${id}`);
+    return await api.get<SchoolAssessmentTemplate>(`/v1/school/assessment-templates/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   createSchoolTemplate: async (data: SchoolAssessmentTemplatePayload) => {
@@ -64,7 +64,7 @@ export const assessmentService = {
   },
 
   getSchoolAssessmentById: async (id: number | string) => {
-    return await api.get<SchoolAssessment>(`/v1/school/assessments/${id}`);
+    return await api.get<SchoolAssessment>(`/v1/school/assessments/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   createSchoolAssessment: async (data: SchoolAssessmentPayload) => {
@@ -80,7 +80,7 @@ export const assessmentService = {
   },
 
   getCompanyAssessmentById: async (id: number | string) => {
-    return await api.get<CompanyAssessment>(`/v1/company/assessments/${id}`);
+    return await api.get<CompanyAssessment>(`/v1/company/assessments/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   createCompanyAssessment: async (data: CompanyAssessmentPayload) => {
@@ -118,7 +118,7 @@ export const assessmentService = {
   },
 
   getGradeRuleById: async (id: number | string) => {
-    return await api.get<GradeRule>(`/v1/school/grade-rules/${id}`);
+    return await api.get<GradeRule>(`/v1/school/grade-rules/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   createGradeRule: async (data: GradeRulePayload) => {

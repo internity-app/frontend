@@ -70,3 +70,12 @@ export interface QuestionnairePayload {
     display_order?: number;
   }[];
 }
+
+export interface SubmitQuestionnairePayload {
+  company_questionnaire_id: number;
+  internship_placement_id: number;
+  answers: {
+    question_id: number;
+    answer_text: string;
+  }[];
+}

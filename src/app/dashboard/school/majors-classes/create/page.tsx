@@ -18,7 +18,6 @@ import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuthStore } from "@/stores/useAuthStore";
 import { academicService, userService } from "@/services";
-import { toast } from "@/lib/toast";
 import { Role, User, SchoolSupervisor, AssignRolePayload } from "@/types";
 import { useCreateMajorMutation } from "@/hooks/mutations/useMajorClassMutations";
 import { useAssignRoleMutation } from "@/hooks/mutations/useUserMutations";
@@ -146,13 +145,11 @@ export default function CreateMajorPage() {
 
     const kaprogRole = rolesList.find((r) => r.name === "Kaprog" || r.name === "Kaprog/Kaprodi");
     if (!kaprogRole) {
-      toast.error("Role Kaprog/Kaprodi tidak ditemukan di sistem.");
       return;
     }
 
     const targetSupervisor = supervisors.find((s) => String(s.id) === selectedUserToAssign);
     if (!targetSupervisor?.user_id) {
-      toast.error("ID Pengguna tidak valid.");
       return;
     }
 

@@ -10,7 +10,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { placementService, systemService } from "@/services";
 import { ImportBatchItem } from "@/types";
 import { useImportPlacementsMutation } from "@/hooks/mutations/usePlacementMutations";
-import { toast } from "@/lib/toast";
 import { handleSyncExport } from "@/lib/export";
 
 
@@ -94,7 +93,6 @@ export default function ImportPlacementModal({
 
   const handleUploadSubmit = async () => {
     if (!selectedFile) {
-      toast.error("Silakan pilih file Excel/CSV terlebih dahulu.");
       return;
     }
 

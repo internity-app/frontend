@@ -10,7 +10,6 @@ import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { toast } from "@/lib/toast";
 import { SchoolAssessmentTemplate } from "@/types";
 import { useUpdateDefenseAssessmentMutation } from "@/hooks/mutations/useDefenseAssessmentMutations";
 import { useDefenseAssessmentDetailQuery } from "@/hooks/queries/useDefenseAssessmentQueries";
@@ -34,8 +33,8 @@ export default function EditDefenseAssessmentPage() {
 
   // Scores State: itemId -> score
   const [scoresMap, setScoresMap] = useState<Record<number, number>>({});
-  // General Notes State
   const [generalNotes, setGeneralNotes] = useState("");
+  const [validationError, setValidationError] = useState<string | null>(null);
 
 
 
@@ -107,13 +106,14 @@ export default function EditDefenseAssessmentPage() {
     e.preventDefault();
 
     if (!placementId) {
-      toast.info("Silakan pilih siswa yang akan dinilai.");
+      setValidationError("Silakan pilih siswa yang akan dinilai.");
       return;
     }
     if (!selectedTemplate) {
-      toast.info("Siswa belum memiliki rubrik penilaian sekolah.");
+      setValidationError("Siswa belum memiliki rubrik penilaian sekolah.");
       return;
     }
+    setValidationError(null);
 
     const detailsPayload = Object.entries(scoresMap).map(([itemId, score]) => ({
       template_item_id: Number(itemId),
@@ -255,6 +255,10 @@ export default function EditDefenseAssessmentPage() {
               </div>
             </div>
           ) : null}
+
+          {validationError && (
+            <p className="text-xs text-danger text-right">{validationError}</p>
+          )}
 
           <div className="flex items-center justify-end gap-3 pt-4">
             <Button

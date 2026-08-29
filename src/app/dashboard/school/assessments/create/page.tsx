@@ -64,7 +64,7 @@ export default function CreateDefenseAssessmentPage() {
 
       if (!tpl) {
         const pRes = await placementService.getPlacementById(val);
-        const pDetail = pRes.data.data;
+        const pDetail = pRes.data;
         tpl = pDetail?.school_assessment_template || null;
         if (!tpl && pDetail?.school_assessment_template_id) {
           const tRes = await assessmentService.getSchoolTemplateById(pDetail.school_assessment_template_id);

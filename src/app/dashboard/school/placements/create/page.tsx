@@ -13,9 +13,9 @@ import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Modal from "@/components/ui/Modal";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { academicService, companyService, assessmentService, userService, placementService } from "@/services";
+import { academicService, assessmentService, userService, placementService } from "@/services";
 import { Student, InternshipPeriod, Company, Role, SchoolAssessmentTemplate, User, StorePlacementPayload, SchoolSupervisor } from "@/types";
-import { MapPin, Save, X, Info, PlusCircle, CheckCircle2, RefreshCw } from "lucide-react";
+import { MapPin, Save, Info, PlusCircle, CheckCircle2, RefreshCw } from "lucide-react";
 import { useCreatePlacementMutation } from "@/hooks/mutations/usePlacementMutations";
 import { useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
 import { useAssignRoleMutation } from "@/hooks/mutations/useUserMutations";
@@ -39,6 +39,7 @@ export default function CreatePlacementPage() {
 
   const [isAssignRoleModalOpen, setIsAssignRoleModalOpen] = useState(false);
   const [selectedUserToAssign, setSelectedUserToAssign] = useState("");
+  
   const [isAssigningRole, setIsAssigningRole] = useState(false);
   const [rolesList, setRolesList] = useState<Role[]>([]);
   const [supervisors, setSupervisors] = useState<SchoolSupervisor[]>([]);
@@ -105,14 +106,20 @@ export default function CreatePlacementPage() {
   }, []);
 
   useEffect(() => {
-    fetchSupervisors();
+    let isMounted = true;
+    (async () => {
+      await fetchSupervisors();
+      try {
+        const res = await userService.getRoles();
+        if (isMounted) setRolesList(res.data?.data || []);
+      } catch (err) {
+        console.error(err);
+      }
+    })();
 
-    userService
-      .getRoles()
-      .then((res) => {
-        setRolesList(res.data?.data || []);
-      })
-      .catch((err) => console.error(err));
+    return () => {
+      isMounted = false;
+    };
   }, [fetchSupervisors]);
 
   const ineligibleSupervisors = useMemo(() => {
@@ -532,7 +539,7 @@ export default function CreatePlacementPage() {
                   setIsAssignRoleModalOpen(false);
                   setSelectedUserToAssign("");
                 }}
-                disabled={assignRoleMutation.isPending}
+                disabled={assignRoleMutation.isPending || isAssigningRole}
               >
                 Batal
               </Button>
@@ -541,7 +548,7 @@ export default function CreatePlacementPage() {
                 variant="solid"
                 size="sm"
                 onClick={handleAssignRole}
-                disabled={assignRoleMutation.isPending || !selectedUserToAssign}
+                disabled={assignRoleMutation.isPending || isAssigningRole || !selectedUserToAssign}
                 className="flex items-center gap-1.5 cursor-pointer"
               >
                 <CheckCircle2 size={14} />

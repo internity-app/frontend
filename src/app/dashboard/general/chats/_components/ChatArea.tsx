@@ -25,6 +25,7 @@ interface ChatAreaProps {
   isLoadingMessages: boolean;
   isReadOnly: boolean;
   currentUser: User | null;
+  isWsActive?: boolean;
 }
 
 export default function ChatArea({
@@ -34,6 +35,7 @@ export default function ChatArea({
   isLoadingMessages,
   isReadOnly,
   currentUser,
+  isWsActive = false,
 }: ChatAreaProps) {
   const [editingMessage, setEditingMessage] = useState<ChatMessage | null>(null);
   const [activeMenuId, setActiveMenuId] = useState<number | null>(null);
@@ -236,9 +238,17 @@ export default function ChatArea({
           </Button>
           <div className="min-w-0">
             <h3 className="font-bold text-navy text-base md:text-lg truncate">{recipient.full_name}</h3>
-            <div className="flex items-center gap-3 mt-0.5">
+            <div className="flex items-center gap-2 mt-0.5">
               <div className="hidden sm:block">{renderRoleBadge(recipient.role_type)}</div>
-
+              {isWsActive ? (
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-teal bg-teal/10 px-2 py-0.5 rounded-full border border-teal/20">
+                  <span className="w-1.5 h-1.5 rounded-full bg-teal animate-pulse" /> Realtime
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 text-[10px] font-medium text-text-muted bg-bg px-2 py-0.5 rounded-full border border-border">
+                  Polling 5s
+                </span>
+              )}
             </div>
           </div>
         </div>

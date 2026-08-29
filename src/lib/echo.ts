@@ -1,4 +1,4 @@
-import Echo from "laravel-echo";
+﻿import Echo from "laravel-echo";
 import Pusher from "pusher-js";
 import { getAccessToken } from "./authToken";
 
@@ -10,13 +10,17 @@ let echoInstance: ReturnType<typeof createEchoInstance> | null = null;
 let currentToken: string | null = null;
 
 function createEchoInstance(activeToken: string) {
+  const reverbHost = process.env.NEXT_PUBLIC_REVERB_HOST || (typeof window !== "undefined" ? window.location.hostname : "localhost");
+  const reverbPort = process.env.NEXT_PUBLIC_REVERB_PORT ? Number(process.env.NEXT_PUBLIC_REVERB_PORT) : 8080;
+  const isHttps = process.env.NEXT_PUBLIC_REVERB_SCHEME === "https";
+
   return new Echo({
     broadcaster: "reverb",
     key: process.env.NEXT_PUBLIC_REVERB_APP_KEY || "internity_key",
-    wsHost: process.env.NEXT_PUBLIC_WS_HOST || process.env.NEXT_PUBLIC_REVERB_HOST || (typeof window !== "undefined" ? window.location.hostname : "localhost"),
-    wsPort: process.env.NEXT_PUBLIC_WS_PORT ? Number(process.env.NEXT_PUBLIC_WS_PORT) : (process.env.NEXT_PUBLIC_REVERB_PORT ? Number(process.env.NEXT_PUBLIC_REVERB_PORT) : 8080),
-    wssPort: process.env.NEXT_PUBLIC_WS_PORT ? Number(process.env.NEXT_PUBLIC_WS_PORT) : (process.env.NEXT_PUBLIC_REVERB_PORT ? Number(process.env.NEXT_PUBLIC_REVERB_PORT) : 8080),
-    forceTLS: (process.env.NEXT_PUBLIC_WS_SCHEME || process.env.NEXT_PUBLIC_REVERB_SCHEME) === "https",
+    wsHost: reverbHost,
+    wsPort: reverbPort,
+    wssPort: reverbPort,
+    forceTLS: isHttps,
     enabledTransports: ["ws", "wss"],
     authEndpoint: "/api/broadcasting/auth",
     auth: {

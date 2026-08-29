@@ -1,12 +1,14 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useAuthStore } from "@/stores/useAuthStore";
 import Sidebar from "@/components/layout/Sidebar";
 import Header from "@/components/layout/Header";
-import { Loader2, MessageSquare } from "lucide-react";
+import { Loader2 } from "lucide-react";
+
+const DraggableFloatingChat = dynamic(() => import("@/components/ui/DraggableFloatingChat"), { ssr: false });
 
 export default function DashboardLayout({
   children,
@@ -58,15 +60,7 @@ export default function DashboardLayout({
         </main>
       </div>
 
-      {showChatWidget && (
-        <Link
-          href="/dashboard/general/chats"
-          className="fixed bottom-6 right-6 z-40 flex items-center gap-2 rounded-full border border-border bg-white p-4 text-text-muted shadow-xl hover:bg-navy hover:text-white hover:border-navy hover:scale-105 active:scale-95 transition-all duration-300 group cursor-pointer"
-          title="Buka Konsultasi Chat"
-        >
-          <MessageSquare size={18} className="text-text-muted group-hover:text-white transition duration-200" />
-        </Link>
-      )}
+      {showChatWidget && <DraggableFloatingChat />}
     </div>
   );
 }

@@ -115,13 +115,6 @@ export default function EditCompanyQuestionnairePage() {
     setValue("questions", currentQuestions);
   };
 
-  const handleOptionChange = (questionIndex: number, optionIndex: number, val: string) => {
-    const currentQuestions = [...watchQuestions];
-    const opts = [...(currentQuestions[questionIndex]?.options || [])];
-    opts[optionIndex] = val;
-    currentQuestions[questionIndex].options = opts;
-    setValue("questions", currentQuestions);
-  };
 
   const handleRemoveOption = (questionIndex: number, optionIndex: number) => {
     const currentQuestions = [...watchQuestions];

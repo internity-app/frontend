@@ -70,6 +70,7 @@ export default function ChatsPage() {
             isLoadingMessages={isLoadingMessages}
             isReadOnly={isReadOnly}
             currentUser={currentUser}
+            isWsActive={isWsActive}
           />
         </div>
       </div>

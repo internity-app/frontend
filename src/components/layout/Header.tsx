@@ -2,7 +2,11 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { Menu, User, ChevronDown, Settings, LogOut, Megaphone, MessageSquare, ArrowRight } from "lucide-react";
+import { Menu, User, ChevronDown, Settings, LogOut, Megaphone, MessageSquare, ArrowRight, Loader2, Users, User as UserIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useChatRoomsQuery } from "@/hooks/queries/useChatQueries";
+import { useChatStore } from "@/stores/useChatStore";
+import { getRecipientInfo, formatMessageTime } from "@/app/dashboard/general/chats/_components/chatUtils";
 import { api } from "@/lib/api";
 import { MENU_CONFIG } from "@/constants/menuConfig";
 import { getStorageUrl } from "@/lib/utils";
@@ -27,6 +31,8 @@ export default function Header({ onMenuToggle }: HeaderProps) {
 
   const { user, logout, hasPermission, hasRole } = useAuthStore();
   const pathname = usePathname();
+  const router = useRouter();
+  const setActiveRoomId = useChatStore((state) => state.setActiveRoomId);
 
   const getBreadcrumbs = () => {
     if (!pathname || pathname === "/dashboard") {
@@ -108,6 +114,8 @@ export default function Header({ onMenuToggle }: HeaderProps) {
     hasRole("Super Admin") ||
     hasPermission("chat-messenger:read");
 
+  const { data: recentRooms = [], isLoading: isLoadingRecentRooms } = useChatRoomsQuery(4, canAccessChat && chatOpen);
+
   return (
     <header className="relative z-30 flex h-20 items-center justify-between border-b border-border bg-white px-4 md:px-6 shadow-sm">
       <div className="flex items-center gap-2.5 md:gap-4 overflow-hidden pr-2">
@@ -184,16 +192,51 @@ export default function Header({ onMenuToggle }: HeaderProps) {
                   </span>
                 </div>
 
-                <div className="py-3.5 space-y-3">
-                  <div className="p-3 rounded-lg border border-border bg-bg space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-navy">Bimbingan Online</span>
-                      <span className="text-xs font-medium text-text-muted">Siap Digunakan</span>
+                <div className="py-2.5 space-y-1.5 max-h-64 overflow-y-auto custom-sidebar-scroll">
+                  {isLoadingRecentRooms ? (
+                    <div className="flex justify-center py-6">
+                      <Loader2 className="w-5 h-5 animate-spin text-teal" />
                     </div>
-                    <p className="text-xs md:text-xs text-text-muted leading-relaxed">
-                      Lakukan diskusi interaktif dengan pembimbing sekolah maupun instansi perusahaan melalui fitur konsultasi chat secara praktis.
-                    </p>
-                  </div>
+                  ) : recentRooms.length === 0 ? (
+                    <div className="text-center py-6 text-xs text-text-muted italic">
+                      Belum ada percakapan aktif.
+                    </div>
+                  ) : (
+                    recentRooms.map((room) => {
+                      const recipient = getRecipientInfo(room, user);
+                      const isGroup = room.type === "group";
+                      const lastMsg = room.last_message;
+
+                      return (
+                        <div
+                          key={room.id}
+                          onClick={() => {
+                            setActiveRoomId(room.id);
+                            setChatOpen(false);
+                            router.push("/dashboard/general/chats");
+                          }}
+                          className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-bg/80 cursor-pointer transition border border-transparent hover:border-border"
+                        >
+                          <div className={`w-9 h-9 rounded-full shrink-0 flex items-center justify-center text-white font-bold text-xs shadow-xs ${isGroup ? "bg-amber" : "bg-teal"}`}>
+                            {isGroup ? <Users size={15} /> : <UserIcon size={15} />}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between">
+                              <h5 className="font-bold text-navy text-xs truncate">{recipient.full_name}</h5>
+                              {lastMsg && (
+                                <span className="text-[10px] text-text-muted shrink-0 ml-1">
+                                  {formatMessageTime(lastMsg.created_at)}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[11px] text-text-muted truncate mt-0.5">
+                              {lastMsg ? (lastMsg.message || (lastMsg.attachment ? "📎 Lampiran" : "Mulai chat")) : "Mulai chat"}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
                 </div>
 
                 <div className="pt-2 border-t border-border">

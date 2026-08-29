@@ -1,9 +1,8 @@
-import { useEffect } from "react";
+﻿import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getEcho } from "@/lib/echo";
 import { getAccessToken } from "@/lib/authToken";
 import { useChatStore } from "@/stores/useChatStore";
-import { queryKeys } from "@/constants/queryKeys";
 import { ChatRoom, ChatMessage } from "@/types";
 
 export function useChatWebSocket(rooms: ChatRoom[]) {
@@ -13,20 +12,20 @@ export function useChatWebSocket(rooms: ChatRoom[]) {
   useEffect(() => {
     const token = getAccessToken();
     const echo = getEcho(token);
-    
+
     if (echo?.connector?.pusher) {
       const pusher = echo.connector.pusher;
-      
+
       setIsWsActive(pusher.connection.state === "connected");
-      
+
       const handleConnected = () => setIsWsActive(true);
       const handleDisconnected = () => setIsWsActive(false);
-      
+
       pusher.connection.bind("connected", handleConnected);
       pusher.connection.bind("disconnected", handleDisconnected);
       pusher.connection.bind("unavailable", handleDisconnected);
       pusher.connection.bind("failed", handleDisconnected);
-      
+
       return () => {
         pusher.connection.unbind("connected", handleConnected);
         pusher.connection.unbind("disconnected", handleDisconnected);
@@ -46,8 +45,8 @@ export function useChatWebSocket(rooms: ChatRoom[]) {
     const subscriptions = rooms.map((room) => {
       const channelName = `chat.room.${room.id}`;
       const channel = echo.private(channelName);
-      
-      channel.listen(".App.Events.MessageSent", (e: { message?: ChatMessage } | ChatMessage) => {
+
+      const handleNewMessage = (e: { message?: ChatMessage } | ChatMessage) => {
         let newMsg: ChatMessage | null = null;
         if ("id" in e && typeof e.id === "number") {
           newMsg = e as ChatMessage;
@@ -55,53 +54,71 @@ export function useChatWebSocket(rooms: ChatRoom[]) {
           newMsg = e.message as ChatMessage;
         }
         if (!newMsg || !newMsg.id) return;
-        
-        queryClient.setQueryData<ChatMessage[]>(
-          queryKeys.chatMessages(room.id, { per_page: 100 }), 
+
+        // Update all query cache entries matching ["chat-messages", room.id]
+        queryClient.setQueriesData<ChatMessage[]>(
+          { queryKey: ["chat-messages", room.id] },
           (oldData) => {
             if (!oldData) return [newMsg!];
-            if (oldData.some(m => m.id === newMsg!.id)) return oldData;
+            if (oldData.some((m) => m.id === newMsg!.id)) return oldData;
             return [newMsg!, ...oldData];
           }
         );
-        
-        queryClient.setQueryData<ChatRoom[]>(
-          queryKeys.chats({ per_page: 50 }),
+
+        // Update all query cache entries matching ["chats"]
+        queryClient.setQueriesData<ChatRoom[]>(
+          { queryKey: ["chats"] },
           (oldRooms) => {
             if (!oldRooms) return oldRooms;
-            
-            const roomIndex = oldRooms.findIndex(r => r.id === room.id);
+
+            const roomIndex = oldRooms.findIndex((r) => r.id === room.id);
             if (roomIndex === -1) return oldRooms;
-            
-            const updatedRoom = { 
-              ...oldRooms[roomIndex], 
-              last_message: newMsg ? { id: newMsg.id, sender_id: newMsg.sender?.id, sender_name: newMsg.sender?.full_name, message: newMsg.message, attachment: newMsg.attachment, created_at: newMsg.created_at } : null,
-              updated_at: newMsg.created_at || new Date().toISOString()
+
+            const updatedRoom: ChatRoom = {
+              ...oldRooms[roomIndex],
+              last_message: newMsg
+                ? {
+                    id: newMsg.id,
+                    sender_id: newMsg.sender?.id,
+                    sender_name: newMsg.sender?.full_name,
+                    message: newMsg.message,
+                    attachment: newMsg.attachment,
+                    created_at: newMsg.created_at,
+                  }
+                : null,
             };
-            
+
             const newRooms = [...oldRooms];
             newRooms.splice(roomIndex, 1);
             newRooms.unshift(updatedRoom);
-            
+
             return newRooms;
           }
         );
-      });
 
-      channel.listen(".App.Events.MessagesBatchDeleted", (e: { message_ids: number[] }) => {
+        // Also invalidate chats query to ensure total freshness
+        queryClient.invalidateQueries({ queryKey: ["chats"] });
+      };
+
+      const handleBatchDeleted = (e: { message_ids: number[] }) => {
         const deletedIds: number[] = e.message_ids || [];
         if (deletedIds.length === 0) return;
-        
-        queryClient.setQueryData<ChatMessage[]>(
-          queryKeys.chatMessages(room.id, { per_page: 100 }), 
+
+        queryClient.setQueriesData<ChatMessage[]>(
+          { queryKey: ["chat-messages", room.id] },
           (oldData) => {
             if (!oldData) return oldData;
-            return oldData.filter(m => !deletedIds.includes(m.id));
+            return oldData.filter((m) => !deletedIds.includes(m.id));
           }
         );
-        
-        queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
-      });
+
+        queryClient.invalidateQueries({ queryKey: ["chats"] });
+      };
+
+      channel.listen(".App.Events.MessageSent", handleNewMessage);
+      channel.listen("MessageSent", handleNewMessage);
+      channel.listen(".App.Events.MessagesBatchDeleted", handleBatchDeleted);
+      channel.listen("MessagesBatchDeleted", handleBatchDeleted);
 
       return { name: channelName, channel };
     });

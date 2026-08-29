@@ -57,13 +57,6 @@ export default function CreateSchoolFeedbackPage() {
     setValue("questions", currentQuestions);
   };
 
-  const handleOptionChange = (qIndex: number, optIndex: number, value: string) => {
-    const currentQuestions = [...watchQuestions];
-    const currentOpts = [...(currentQuestions[qIndex]?.options || [])];
-    currentOpts[optIndex] = value;
-    currentQuestions[qIndex].options = currentOpts;
-    setValue("questions", currentQuestions);
-  };
 
   const handleRemoveOption = (qIndex: number, optIndex: number) => {
     const currentQuestions = [...watchQuestions];

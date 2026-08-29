@@ -57,4 +57,16 @@ export const feedbackService = {
   exportFeedbacksReport: async (params?: QueryParams) => {
     return await api.get<Blob>("/v1/school/reports/feedbacks/export", { params, responseType: "blob" });
   },
+
+  getStudentFeedbacks: async (params?: QueryParams) => {
+    return await api.get<PaginatedResponse<Feedback>>("/v1/student/feedback-responses", { params });
+  },
+
+  getStudentFeedbackDetail: async (id: number | string) => {
+    return await api.get<Feedback>(`/v1/student/feedback-responses/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+  },
+
+  submitStudentFeedbackResponse: async (data: FeedbackResponsePayload) => {
+    return await api.post<Feedback>("/v1/student/feedback-responses", data);
+  },
 };

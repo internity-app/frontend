@@ -106,6 +106,8 @@ export const queryKeys = {
   studentCertificates: (params?: QueryParams) => params ? (["student-certificates", params] as const) : (["student-certificates"] as const),
   studentCertificateDetail: (id: number | string) => ["student-certificates", id] as const,
   studentQuestionnaires: (params?: QueryParams) => params ? (["student-questionnaires", params] as const) : (["student-questionnaires"] as const),
+  studentFeedbacks: (params?: QueryParams) => params ? (["student-feedbacks", params] as const) : (["student-feedbacks"] as const),
+  studentFeedbackDetail: (id: number | string) => ["student-feedbacks", id] as const,
   studentQuestionnaireDetail: (id: number | string) => ["student-questionnaires", id] as const,
   schoolProfile: () => ["school", "profile"] as const,
 };

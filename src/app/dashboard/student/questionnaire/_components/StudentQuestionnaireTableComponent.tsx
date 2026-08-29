@@ -1,31 +1,64 @@
-import React from "react";
+﻿import React, { useMemo } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TablePagination } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import { Loader2, Edit2 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { usePagination } from "@/hooks";
-import { useStudentQuestionnairesQuery } from "@/hooks/queries/useStudentQuestionnaireQueries";
-
+import { useStudentQuestionnairesQuery, useStudentFeedbacksQuery } from "@/hooks/queries/useStudentQuestionnaireQueries";
 import { useRouter } from "next/navigation";
+
+export interface EvaluationItem {
+  id: number;
+  title: string;
+  type: "questionnaire" | "feedback";
+  is_active?: boolean;
+  created_at?: string;
+  target_role?: string;
+}
 
 export default function StudentQuestionnaireTableComponent() {
   const router = useRouter();
   const { currentPage, perPage, setPaginationMeta, goToPage, setPerPage } = usePagination();
 
-  const { data: response, isLoading } = useStudentQuestionnairesQuery({ page: currentPage, per_page: perPage });
+  const { data: qResponse, isLoading: isLoadingQ } = useStudentQuestionnairesQuery({ page: currentPage, per_page: perPage });
+  const { data: fResponse, isLoading: isLoadingF } = useStudentFeedbacksQuery({ page: currentPage, per_page: perPage });
+
+  const isLoading = isLoadingQ || isLoadingF;
+
+  const combinedItems = useMemo<EvaluationItem[]>(() => {
+    const qList: EvaluationItem[] = (qResponse?.data || []).map((q) => ({
+      id: q.id,
+      title: q.title,
+      type: "questionnaire",
+      is_active: q.is_active,
+      created_at: q.created_at,
+    }));
+
+    const fList: EvaluationItem[] = (fResponse?.data || []).map((f) => ({
+      id: f.id,
+      title: f.title,
+      type: "feedback",
+      is_active: f.is_active,
+      created_at: f.created_at,
+      target_role: f.target_role,
+    }));
+
+    return [...qList, ...fList];
+  }, [qResponse, fResponse]);
+
+  const totalCount = (qResponse?.meta?.total || 0) + (fResponse?.meta?.total || 0);
 
   React.useEffect(() => {
-    if (response?.meta) {
+    if (qResponse?.meta || fResponse?.meta) {
+      const maxLastPage = Math.max(qResponse?.meta?.last_page || 1, fResponse?.meta?.last_page || 1);
       setPaginationMeta({
-        current_page: response.meta.current_page,
-        last_page: response.meta.last_page,
-        total: response.meta.total,
-        per_page: response.meta.per_page,
+        current_page: currentPage,
+        last_page: maxLastPage,
+        total: totalCount,
+        per_page: perPage,
       });
     }
-  }, [response, setPaginationMeta]);
-
-  const questionnaires = response?.data || [];
+  }, [qResponse, fResponse, currentPage, perPage, totalCount, setPaginationMeta]);
 
   return (
     <div className="rounded-lg border border-border bg-white shadow-sm overflow-hidden">
@@ -33,7 +66,9 @@ export default function StudentQuestionnaireTableComponent() {
         <Table>
           <TableHeader className="w-auto">
             <TableRow>
-              <TableHead className="w-auto">Judul Kuesioner</TableHead>
+              <TableHead className="w-12 text-center">No</TableHead>
+              <TableHead className="w-auto">Judul Evaluasi / Kuesioner</TableHead>
+              <TableHead className="w-auto">Kategori</TableHead>
               <TableHead className="w-auto">Status</TableHead>
               <TableHead className="w-auto">Tanggal Dibuat</TableHead>
               <TableHead className="text-right">Aksi</TableHead>
@@ -42,34 +77,57 @@ export default function StudentQuestionnaireTableComponent() {
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={4} className="h-32 text-center">
+                <TableCell colSpan={6} className="h-32 text-center">
                   <div className="flex flex-col items-center justify-center text-text-muted">
                     <Loader2 className="h-6 w-6 animate-spin mb-2" />
-                    <span>Memuat data...</span>
+                    <span>Memuat data evaluasi...</span>
                   </div>
                 </TableCell>
               </TableRow>
-            ) : questionnaires.length === 0 ? (
+            ) : combinedItems.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4} className="h-32 text-center text-text-muted">
-                  Belum ada kuesioner yang tersedia.
+                <TableCell colSpan={6} className="h-32 text-center text-text-muted">
+                  Belum ada kuesioner atau evaluasi yang tersedia.
                 </TableCell>
               </TableRow>
             ) : (
-              questionnaires.map((q) => (
-                <TableRow key={q.id}>
-                  <TableCell className="font-medium text-navy">{q.title}</TableCell>
+              combinedItems.map((item, idx) => (
+                <TableRow key={`${item.type}_${item.id}`}>
+                  <TableCell className="text-center font-mono text-xs text-text-muted font-medium">
+                    {(currentPage - 1) * perPage + idx + 1}
+                  </TableCell>
+                  <TableCell className="font-medium text-navy">{item.title}</TableCell>
                   <TableCell>
-                    <Badge variant={q.is_active ? "success" : "neutral"}>
-                      {q.is_active ? "Aktif" : "Tidak Aktif"}
+                    {item.type === "questionnaire" ? (
+                      <Badge variant="success">Evaluasi Perusahaan</Badge>
+                    ) : (
+                      <Badge variant="neutral">Feedback Sekolah</Badge>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={item.is_active !== false ? "success" : "neutral"}>
+                      {item.is_active !== false ? "Aktif" : "Draft"}
                     </Badge>
                   </TableCell>
                   <TableCell className="font-mono text-sm">
-                    {q.created_at ? new Date(q.created_at).toLocaleDateString("id-ID", { day: '2-digit', month: 'short', year: 'numeric' }) : "-"}
+                    {item.created_at
+                      ? new Date(item.created_at).toLocaleDateString("id-ID", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                        })
+                      : "-"}
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="outline" size="sm" onClick={() => router.push(`/dashboard/student/questionnaire/${q.id}`)}>
-                      <Edit2 size={14} className="mr-2" /> Isi Kuesioner
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        router.push(`/dashboard/student/questionnaire/${item.id}?type=${item.type}`)
+                      }
+                    >
+                      <Edit2 size={14} className="mr-2" />
+                      {item.type === "questionnaire" ? "Isi Kuesioner" : "Isi Feedback"}
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -80,10 +138,10 @@ export default function StudentQuestionnaireTableComponent() {
 
         <TablePagination
           current_page={currentPage}
-          last_page={response?.meta?.last_page || 1}
-          total={response?.meta?.total || 0}
+          last_page={Math.max(qResponse?.meta?.last_page || 1, fResponse?.meta?.last_page || 1)}
+          total={totalCount}
           per_page={perPage}
-          dataCount={questionnaires.length}
+          dataCount={combinedItems.length}
           onPageChange={goToPage}
           onPerPageChange={setPerPage}
           isLoading={isLoading}
@@ -92,4 +150,3 @@ export default function StudentQuestionnaireTableComponent() {
     </div>
   );
 }
-

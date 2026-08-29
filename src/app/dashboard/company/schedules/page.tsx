@@ -95,6 +95,30 @@ export default function SchedulesPage() {
 
   const [activeTab, setActiveTab] = useState<"branch" | "student">("branch");
 
+  const handlePrevMonth = () => {
+    if (selectedMonth === 1) {
+      setSelectedMonth(12);
+      setSelectedYear((prev) => prev - 1);
+    } else {
+      setSelectedMonth((prev) => prev - 1);
+    }
+  };
+
+  const handleNextMonth = () => {
+    if (selectedMonth === 12) {
+      setSelectedMonth(1);
+      setSelectedYear((prev) => prev + 1);
+    } else {
+      setSelectedMonth((prev) => prev + 1);
+    }
+  };
+
+  const handleToday = () => {
+    const now = new Date();
+    setSelectedMonth(now.getMonth() + 1);
+    setSelectedYear(now.getFullYear());
+  };
+
   const branchModal = useModalState<BranchOverride | null>();
   const studentModal = useModalState<ScheduleDay | null>();
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
@@ -224,11 +248,6 @@ export default function SchedulesPage() {
     }));
   };
 
-  const years = Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - 2 + i);
-  const months = [
-    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-    "Juli", "Agustus", "September", "Oktober", "November", "Desember",
-  ];
 
   if (isSchoolManagement && !companyId) {
     return (
@@ -346,40 +365,62 @@ export default function SchedulesPage() {
           }
         />
 
-        <div className="flex flex-col sm:flex-row gap-3">
-          <div className="w-full sm:w-48 shrink-0">
+        <div className="bg-white border border-border/80 p-4 rounded-xl shadow-xs space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Select
+              label="Tahun Ajaran"
               value={effectiveYearId}
               onChange={(e) => handleYearChange(e.target.value)}
               options={yearOptions}
               disabled={isLoadingYears}
             />
-          </div>
-          <div className="w-full sm:w-64 shrink-0">
             <Select
+              label="Periode PKL"
               value={effectivePeriodId}
               onChange={(e) => setSelectedPeriodId(e.target.value)}
               options={periodOptions}
               disabled={isLoadingPeriods || !effectiveYearId || periods.length === 0}
             />
           </div>
-          <div className="bg-white p-1 rounded-lg border border-border flex max-w-md w-full shadow-sm gap-1">
-            <Button
-              variant={activeTab === "branch" ? "solid" : "ghost"}
-              className="flex-1 py-2 text-xs md:text-sm font-bold rounded-md flex items-center justify-center gap-2 cursor-pointer"
-              onClick={() => setActiveTab("branch")}
-            >
-              <Calendar size={16} />
-              1. Pengecualian Cabang
-            </Button>
-            <Button
-              variant={activeTab === "student" ? "solid" : "ghost"}
-              className="flex-1 py-2 text-xs md:text-sm font-bold rounded-md flex items-center justify-center gap-2 cursor-pointer"
-              onClick={() => setActiveTab("student")}
-            >
-              <UserCheck size={16} />
-              2. Jadwal Siswa
-            </Button>
+
+          <div className="border-t border-border pt-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="bg-bg/80 p-1.5 rounded-xl border border-border flex w-full sm:w-auto shadow-2xs gap-1">
+              <button
+                type="button"
+                className={`flex-1 sm:flex-initial px-5 py-2 text-xs md:text-sm font-bold rounded-lg flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                  activeTab === "branch"
+                    ? "bg-white text-navy shadow-xs border border-border"
+                    : "text-text-muted hover:text-navy"
+                }`}
+                onClick={() => setActiveTab("branch")}
+              >
+                <Calendar size={16} className={activeTab === "branch" ? "text-teal" : ""} />
+                1. Pengecualian Cabang
+              </button>
+              <button
+                type="button"
+                className={`flex-1 sm:flex-initial px-5 py-2 text-xs md:text-sm font-bold rounded-lg flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                  activeTab === "student"
+                    ? "bg-white text-navy shadow-xs border border-border"
+                    : "text-text-muted hover:text-navy"
+                }`}
+                onClick={() => setActiveTab("student")}
+              >
+                <UserCheck size={16} className={activeTab === "student" ? "text-teal" : ""} />
+                2. Jadwal Siswa
+              </button>
+            </div>
+
+            {activeTab === "student" && (
+              <div className="w-full sm:w-80">
+                <AsyncSelect
+                  placeholder="Pilih Siswa PKL..."
+                  fetchOptions={fetchPlacements}
+                  value={selectedPlacementId?.toString() || ""}
+                  onChange={(val) => setSelectedPlacementId(val ? Number(val) : null)}
+                />
+              </div>
+            )}
           </div>
         </div>
 
@@ -432,50 +473,17 @@ export default function SchedulesPage() {
         )}
 
         {activeTab === "student" && (
-          <div className="space-y-4">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white border border-border p-4 rounded-lg shadow-sm">
-              <h3 className="text-xs font-bold text-navy uppercase tracking-wider shrink-0">
-                Filter Jadwal Siswa
-              </h3>
-              <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center w-full sm:w-auto">
-                <div className="w-full sm:w-64">
-                  <AsyncSelect
-                    placeholder="Pilih Siswa..."
-                    fetchOptions={fetchPlacements}
-                    value={selectedPlacementId?.toString() || ""}
-                    onChange={(val) => setSelectedPlacementId(val ? Number(val) : null)}
-                  />
-                </div>
-                <div className="w-full sm:w-32 shrink-0">
-                  <Select
-                    value={selectedMonth.toString()}
-                    onChange={(e) => setSelectedMonth(Number(e.target.value))}
-                    options={months.map((m, i) => ({
-                      value: (i + 1).toString(),
-                      label: m,
-                    }))}
-                  />
-                </div>
-                <div className="w-full sm:w-24 shrink-0">
-                  <Select
-                    value={selectedYear.toString()}
-                    onChange={(e) => setSelectedYear(Number(e.target.value))}
-                    options={years.map((y) => ({
-                      value: y.toString(),
-                      label: y.toString(),
-                    }))}
-                  />
-                </div>
-              </div>
-            </div>
-
-            <StudentSchedulesCalendar
-              data={studentDays}
-              isLoading={isStudentLoading && !!selectedPlacementId}
-              onEdit={(item) => studentModal.openEdit(item)}
-              canUpdate={canUpdate}
-            />
-          </div>
+          <StudentSchedulesCalendar
+            data={studentDays}
+            isLoading={isStudentLoading && !!selectedPlacementId}
+            onEdit={(item) => studentModal.openEdit(item)}
+            canUpdate={canUpdate}
+            selectedMonth={selectedMonth}
+            selectedYear={selectedYear}
+            onPrevMonth={handlePrevMonth}
+            onNextMonth={handleNextMonth}
+            onToday={handleToday}
+          />
         )}
       </div>
     </PermissionGate>

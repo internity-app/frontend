@@ -6,7 +6,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useMonitoringStudentsQuery } from "@/hooks/queries/useMonitoringQueries";
 import { useDashboardQuery } from "@/hooks/queries/useDashboardQueries";
-import { GuardianDashboardData } from "@/types/system";
+import { GuardianDashboardData } from "@/types";
 import StudentInfoBanner from "../_components/StudentInfoBanner";
 import { 
   Building2, 

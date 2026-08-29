@@ -8,7 +8,7 @@ import TableFilter, { FilterField } from "@/components/ui/TableFilter";
 import { useQuery } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/queryKeys";
 import { leaveService } from "@/services";
-import { Leave } from "@/types/attendance";
+import { Leave } from "@/types";
 import { usePagination } from "@/hooks/usePagination";
 
 import { FileText, Loader2, CheckCircle2, Clock, XCircle, Eye, Edit3 } from "lucide-react";

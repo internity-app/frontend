@@ -7,7 +7,7 @@ import Button from "@/components/ui/Button";
 import { PlusCircle } from "lucide-react";
 import LeaveTableComponent from "./_components/LeaveTableComponent";
 import { LeaveDetailModal } from "./_components/LeaveDetailModal";
-import { Leave } from "@/types/attendance";
+import { Leave } from "@/types";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
 

@@ -1,0 +1,58 @@
+import { InternshipPlacement } from "../placement/placement";
+
+export interface Attendance {
+  id: number;
+  internship_placement_id: number;
+  internship_placement?: InternshipPlacement;
+  student_schedule_id?: number | null;
+  check_in_at?: string | null;
+  check_out_at?: string | null;
+  attendance_status: "Present" | "Late" | "Leave" | "Absent" | string;
+  proposed_status?: string | null;
+  attendance_location?: string | null;
+  verification_status: string;
+  is_mock_location?: boolean;
+  check_in_latitude?: string | null;
+  check_in_longitude?: string | null;
+  check_out_latitude?: string | null;
+  check_out_longitude?: string | null;
+  check_in_file_id?: number | null;
+  check_out_file_id?: number | null;
+  geofence_id?: number | null;
+  distance_meter?: number | null;
+  is_inside_geofence?: boolean | null;
+  is_overtime: boolean;
+  notes?: string | null;
+  created_at?: string;
+}
+
+export interface AttendancePayload {
+  attendance_location: string;
+  latitude: number;
+  longitude: number;
+  selfie_image?: File | string;
+  notes?: string;
+}
+
+export interface TodayAttendanceResponse {
+  schedule_date: string;
+  placement_type: string;
+  geofences: {
+    id: number;
+    name: string;
+    latitude: number;
+    longitude: number;
+    radius_meter: number;
+  }[];
+  work_schedule: {
+    name: string;
+    check_in_start: string;
+    check_in_end: string;
+    check_out_start: string;
+    check_out_end: string;
+    late_after: string;
+  } | null;
+  attendance: Attendance | null;
+}
+export type VerificationStatus = "Pending" | "Approved" | "Rejected";
+export type AttendanceRecord = Attendance;

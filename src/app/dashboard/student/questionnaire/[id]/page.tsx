@@ -10,7 +10,7 @@ import { useStudentQuestionnaireDetailQuery } from "@/hooks/queries/useStudentQu
 import { questionnaireService } from "@/services/questionnaireService";
 import { useDashboardQuery } from "@/hooks/queries/useDashboardQueries";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { StudentDashboardData } from "@/types/system";
+import { StudentDashboardData } from "@/types";
 import { Loader2, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 

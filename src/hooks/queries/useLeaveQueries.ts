@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/queryKeys";
 import { leaveService } from "@/services";
 import { PaginatedResponse, ApiErrorResponse, QueryParams } from "@/types";
-import { Leave } from "@/types/attendance";
+import { Leave } from "@/types";
 import { AxiosError } from "axios";
 
 export const useLeavesQuery = (params?: QueryParams) => {

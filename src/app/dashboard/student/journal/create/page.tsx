@@ -5,7 +5,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { JournalFormComponent } from "../_components/JournalFormComponent";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useDashboardQuery } from "@/hooks/queries/useDashboardQueries";
-import { StudentDashboardData } from "@/types/system";
+import { StudentDashboardData } from "@/types";
 
 export default function CreateJournalPage() {
   const { isLoading: authLoading, hasPermission, hasRoleType } = useAuthStore();

@@ -8,7 +8,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { leaveSchema, LeaveFormData } from "@/schemas/leaveSchema";
 import { useCreateLeaveMutation, useUpdateLeaveMutation } from "@/hooks/mutations/useLeaveMutations";
-import { Leave } from "@/types/attendance";
+import { Leave } from "@/types";
 import { useRouter } from "next/navigation";
 import { Loader2, FileText } from "lucide-react";
 

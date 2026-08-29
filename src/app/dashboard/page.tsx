@@ -9,7 +9,7 @@ import StatCard from "@/components/ui/StatCard";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table";
 
 import { useDashboardQuery } from "@/hooks/queries/useDashboardQueries";
-import { SchoolDashboardData, CompanyDashboardData, StudentDashboardData, GuardianDashboardData } from "@/types/system";
+import { SchoolDashboardData, CompanyDashboardData, StudentDashboardData, GuardianDashboardData } from "@/types";
 import { useTodayAttendanceQuery } from "@/hooks/queries/useAttendanceQueries";
 import { useMonitoringStudentsQuery } from "@/hooks/queries/useMonitoringQueries";
 import StudentInfoBanner from "./guardian/_components/StudentInfoBanner";

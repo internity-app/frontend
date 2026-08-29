@@ -1,6 +1,6 @@
 import { api } from "@/lib/api";
 import { QueryParams, PaginatedResponse, ApiResponse } from "@/types";
-import { Leave } from "@/types/attendance";
+import { Leave } from "@/types";
 
 export const leaveService = {
   getLeaveDetail: async (id: number | string) => {

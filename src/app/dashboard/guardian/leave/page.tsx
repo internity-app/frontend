@@ -5,7 +5,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import PageHeader from "@/components/ui/PageHeader";
 import GuardianLeaveTableComponent from "../_components/GuardianLeaveTableComponent";
 import { GuardianLeaveDetailModal } from "../_components/GuardianLeaveDetailModal";
-import { Leave } from "@/types/attendance";
+import { Leave } from "@/types";
 import { useAuthStore } from "@/stores/useAuthStore";
 
 export default function GuardianLeavePage() {

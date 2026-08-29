@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/queryKeys";
 import { leaveService } from "@/services";
 import { ApiErrorResponse, ApiResponse } from "@/types";
-import { Leave } from "@/types/attendance";
+import { Leave } from "@/types";
 import { AxiosError, AxiosResponse } from "axios";
 
 interface VerifyLeavePayload {

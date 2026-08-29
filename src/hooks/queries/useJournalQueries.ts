@@ -17,9 +17,13 @@ export function useWeeklyApprovalsQuery(params?: QueryParams) {
 }
 import { useQuery } from "@tanstack/react-query";
 export function useDailyReportDetailQuery(id: number | string) {
-  return useQuery({
+  return useQuery<DailyReport | null>({
     queryKey: ["dailyReports", "detail", id],
-    queryFn: () => journalService.getDailyReportDetail(id),
+    queryFn: async () => {
+      if (!id) return null;
+      const res = await journalService.getDailyReportDetail(id);
+      return (res.data as unknown as DailyReport) || null;
+    },
     enabled: !!id
   });
 }

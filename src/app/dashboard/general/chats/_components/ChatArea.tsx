@@ -169,9 +169,13 @@ export default function ChatArea({
     }
   };
 
+  const triggerSubmit = () => {
+    handleSubmit(onSubmit)();
+  };
+
   const onFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    handleSubmit(onSubmit)(e);
+    triggerSubmit();
   };
 
   const handleDelete = (id: number) => {
@@ -483,7 +487,7 @@ export default function ChatArea({
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
                     e.preventDefault();
-                    onFormSubmit(e as unknown as React.FormEvent);
+                    triggerSubmit();
                   }
                 }}
               />

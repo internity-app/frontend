@@ -18,13 +18,7 @@ export default function StudentJournalDetailPage() {
 
   const { data: response, isLoading, isError } = useDailyReportDetailQuery(id as string);
   
-  // Safely extract data depending on Axios and ApiResponse structure
-  const rawData = response as unknown as { data?: { data?: import("@/types").DailyReport } | import("@/types").DailyReport };
-  let journal = (rawData?.data && "data" in rawData.data ? rawData.data.data : rawData?.data) as import("@/types").DailyReport | undefined;
-  // If Laravel wrapped the resource in an extra 'data' key
-  if (journal && typeof journal === "object" && "data" in journal && !("report_date" in journal)) {
-    journal = (journal as unknown as { data: import("@/types").DailyReport }).data;
-  }
+  const journal = response || undefined;
 
   if (isLoading) {
     return (

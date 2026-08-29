@@ -15,7 +15,7 @@ export default function EditJournalPage({ params }: { params: Promise<{ id: stri
   const id = resolvedParams.id;
   
   const { data: response, isLoading } = useDailyReportDetailQuery(id);
-  const journalData = response?.data?.data;
+  const journalData = response || undefined;
 
   if (isLoading) {
     return (

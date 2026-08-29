@@ -44,13 +44,13 @@ export function AnnouncementsTableComponent({
 
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
           <TableHead className="text-center w-12">No</TableHead>
-          <TableHead>Judul & Tipe</TableHead>
-          <TableHead>Penulis / Creator</TableHead>
-          <TableHead>Target Sasaran</TableHead>
-          <TableHead>Tanggal Terbit</TableHead>
+          <TableHead className="w-auto">Judul & Tipe</TableHead>
+          <TableHead className="w-auto">Penulis / Creator</TableHead>
+          <TableHead className="w-auto">Target Sasaran</TableHead>
+          <TableHead className="w-auto">Tanggal Terbit</TableHead>
           <TableHead className="text-center">Lampiran</TableHead>
           <TableHead className="text-center w-28">Aksi</TableHead>
         </TableRow>

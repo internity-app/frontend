@@ -29,14 +29,14 @@ export function AllocationsTableComponent({
 }: AllocationsTableComponentProps) {
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
-          <TableHead>Nama Siswa</TableHead>
-          <TableHead>NIS</TableHead>
-          <TableHead>Kantor Cabang</TableHead>
-          <TableHead>Pembimbing Lapangan</TableHead>
-          <TableHead>Periode Magang</TableHead>
-          <TableHead>Status</TableHead>
+          <TableHead className="w-auto">Nama Siswa</TableHead>
+          <TableHead className="w-auto">NIS</TableHead>
+          <TableHead className="w-auto">Kantor Cabang</TableHead>
+          <TableHead className="w-auto">Pembimbing Lapangan</TableHead>
+          <TableHead className="w-auto">Periode Magang</TableHead>
+          <TableHead className="w-auto">Status</TableHead>
           <TableHead className="w-36 text-center">Aksi</TableHead>
         </TableRow>
       </TableHeader>

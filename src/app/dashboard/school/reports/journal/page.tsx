@@ -320,14 +320,14 @@ export default function JournalReportPage() {
 
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <Table>
-            <TableHeader>
+            <TableHeader className="w-auto">
               <TableRow>
                 <TableHead className="w-12 text-center">No</TableHead>
-                <TableHead>SISWA & POSISI</TableHead>
-                <TableHead>JURNAL & WAKTU</TableHead>
+                <TableHead className="w-auto">SISWA & POSISI</TableHead>
+                <TableHead className="w-auto">JURNAL & WAKTU</TableHead>
                 <TableHead className="min-w-50">DESKRIPSI & HASIL</TableHead>
                 <TableHead className="min-w-50">KENDALA & SOLUSI</TableHead>
-                <TableHead>STATUS & VALIDASI</TableHead>
+                <TableHead className="w-auto">STATUS & VALIDASI</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

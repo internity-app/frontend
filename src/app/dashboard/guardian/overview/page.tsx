@@ -64,7 +64,7 @@ export default function GuardianOverviewPage() {
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm border-collapse">
-                  <thead>
+                  <thead className="w-auto">
                     <tr className="border-b border-bg text-[10px] text-text-muted font-bold uppercase tracking-wider">
                       <th className="py-2.5 pr-4 text-center w-16">No</th>
                       <th className="py-2.5 px-4">Nama Anak</th>

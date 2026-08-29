@@ -30,8 +30,8 @@ function ClickHandler({ onLocationSelect }: { onLocationSelect: (lat: number, ln
 
 function RecenterMap({ lat, lng }: { lat: number; lng: number }) {
   const map = useMap();
-  const prevLatRef = useRef(lat);
-  const prevLngRef = useRef(lng);
+  const prevLatRef = useRef<number | undefined>(undefined);
+  const prevLngRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     if (lat && lng && (lat !== prevLatRef.current || lng !== prevLngRef.current)) {

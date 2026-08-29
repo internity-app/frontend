@@ -291,12 +291,12 @@ export default function AttendanceReportPage() {
 
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <Table>
-            <TableHeader>
+            <TableHeader className="w-auto">
               <TableRow>
                 <TableHead className="w-12 text-center">No</TableHead>
-                <TableHead>SISWA & NIS</TableHead>
-                <TableHead>KELAS / JURUSAN</TableHead>
-                <TableHead>PERUSAHAAN DUDI</TableHead>
+                <TableHead className="w-auto">SISWA & NIS</TableHead>
+                <TableHead className="w-auto">KELAS / JURUSAN</TableHead>
+                <TableHead className="w-auto">PERUSAHAAN DUDI</TableHead>
                 <TableHead className="text-center">HADIR</TableHead>
                 <TableHead className="text-center">TERLAMBAT</TableHead>
                 <TableHead className="text-center">IZIN / SAKIT</TableHead>

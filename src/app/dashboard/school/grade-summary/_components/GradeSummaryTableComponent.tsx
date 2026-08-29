@@ -23,13 +23,13 @@ export function GradeSummaryTableComponent({
 }: GradeSummaryTableComponentProps) {
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
           <TableHead className="w-12 text-center">NO</TableHead>
-          <TableHead>SISWA & NIS</TableHead>
-          <TableHead>JURUSAN & KELAS</TableHead>
-          <TableHead>PERUSAHAAN MITRA</TableHead>
-          <TableHead>STATUS</TableHead>
+          <TableHead className="w-auto">SISWA & NIS</TableHead>
+          <TableHead className="w-auto">JURUSAN & KELAS</TableHead>
+          <TableHead className="w-auto">PERUSAHAAN MITRA</TableHead>
+          <TableHead className="w-auto">STATUS</TableHead>
           <TableHead className="text-center">AKSI</TableHead>
         </TableRow>
       </TableHeader>

@@ -27,12 +27,12 @@ export function DefenseAssessmentsTableComponent({
 }: DefenseAssessmentsTableComponentProps) {
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
-          <TableHead>NAMA SISWA</TableHead>
-          <TableHead>RUBRIK SIDANG</TableHead>
-          <TableHead>SKOR TOTAL</TableHead>
-          <TableHead>TANGGAL UJIAN</TableHead>
+          <TableHead className="w-auto">NAMA SISWA</TableHead>
+          <TableHead className="w-auto">RUBRIK SIDANG</TableHead>
+          <TableHead className="w-auto">SKOR TOTAL</TableHead>
+          <TableHead className="w-auto">TANGGAL UJIAN</TableHead>
           <TableHead className="text-right">AKSI</TableHead>
         </TableRow>
       </TableHeader>

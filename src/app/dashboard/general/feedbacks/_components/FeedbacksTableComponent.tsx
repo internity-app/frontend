@@ -32,11 +32,12 @@ export function FeedbacksTableComponent({
 }: FeedbacksTableComponentProps) {
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
-          <TableHead>JUDUL FEEDBACK</TableHead>
-          <TableHead>TARGET FEEDBACK</TableHead>
-          <TableHead>STATUS</TableHead>
+          <TableHead className="w-12 text-center">No</TableHead>
+          <TableHead className="w-auto">JUDUL FEEDBACK</TableHead>
+          <TableHead className="w-auto">TARGET FEEDBACK</TableHead>
+          <TableHead className="w-auto">STATUS</TableHead>
           <TableHead className="text-right">AKSI</TableHead>
         </TableRow>
       </TableHeader>
@@ -60,11 +61,12 @@ export function FeedbacksTableComponent({
             </TableCell>
           </TableRow>
         ) : (
-          feedbacks.map((fb: Feedback) => {
+          feedbacks.map((fb: Feedback, idx) => {
             const targetRole = fb.target_role || "Siswa";
 
             return (
               <TableRow key={fb.id}>
+                <TableCell className="text-center font-mono text-xs text-text-muted font-medium">{idx + 1}</TableCell>
                 <TableCell className="font-bold text-navy">
                   <div className="flex items-center gap-2">
                     <div className="p-1.5 rounded-full bg-teal/10 text-teal shrink-0">

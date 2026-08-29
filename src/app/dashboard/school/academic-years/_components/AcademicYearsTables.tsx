@@ -37,11 +37,11 @@ export function AcademicYearTable({
 
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
           <TableHead className="w-12 text-center">No</TableHead>
-          <TableHead>Tahun Ajaran</TableHead>
-          <TableHead>Status Keaktifan</TableHead>
+          <TableHead className="w-auto">Tahun Ajaran</TableHead>
+          <TableHead className="w-auto">Status Keaktifan</TableHead>
           <TableHead className="text-center w-28">Aksi</TableHead>
         </TableRow>
       </TableHeader>
@@ -126,13 +126,13 @@ export function InternshipPeriodTable({
 
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
           <TableHead className="w-12 text-center">No</TableHead>
-          <TableHead>Nama Periode PKL</TableHead>
-          <TableHead>Tahun Ajaran</TableHead>
-          <TableHead>Durasi Pelaksanaan</TableHead>
-          <TableHead>Status</TableHead>
+          <TableHead className="w-auto">Nama Periode PKL</TableHead>
+          <TableHead className="w-auto">Tahun Ajaran</TableHead>
+          <TableHead className="w-auto">Durasi Pelaksanaan</TableHead>
+          <TableHead className="w-auto">Status</TableHead>
           <TableHead className="text-center w-28">Aksi</TableHead>
         </TableRow>
       </TableHeader>

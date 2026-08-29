@@ -196,15 +196,15 @@ export const MENU_CONFIG: MenuItem[] = [
       {
         name: "Isi Feedback Industri",
         href: "/dashboard/general/feedbacks/fill-industry",
-        show: (isSA, checkRole, checkPerm, checkRoleType) => isSA || (checkRole("Pembimbing Industri") && !!(checkRoleType && checkRoleType("company"))),
+        show: (isSA, checkRole, checkPerm, checkRoleType) => checkRole("Pembimbing Industri") || (checkRole("Pembimbing Industri") && !!(checkRoleType && checkRoleType("company"))),
       },
       {
         name: "Isi Feedback Pembimbing",
         href: "/dashboard/general/feedbacks/fill-supervisor",
-        show: (isSA, checkRole, checkPerm, checkRoleType) => isSA || (checkRole("Pembimbing Sekolah") && !!(checkRoleType && checkRoleType("school"))),
+        show: (isSA, checkRole, checkPerm, checkRoleType) => checkRole("Pembimbing Sekolah") || (checkRole("Pembimbing Sekolah") && !!(checkRoleType && checkRoleType("school"))),
       },
       {
-        name: "Lihat Semua Feedback",
+        name: "Feedback & Survei",
         href: "/dashboard/general/feedbacks",
         show: (isSA, checkRole, checkPerm) => isSA || checkPerm("feedbacks:read"),
       },

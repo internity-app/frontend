@@ -26,13 +26,13 @@ export function GeofencesTableComponent({
 }: GeofencesTableComponentProps) {
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
-          <TableHead>Nama Titik</TableHead>
-          <TableHead>Koordinat Latitude</TableHead>
-          <TableHead>Koordinat Longitude</TableHead>
-          <TableHead>Radius (Meter)</TableHead>
-          <TableHead>Status Aktif</TableHead>
+          <TableHead className="w-auto">Nama Titik</TableHead>
+          <TableHead className="w-auto">Koordinat Latitude</TableHead>
+          <TableHead className="w-auto">Koordinat Longitude</TableHead>
+          <TableHead className="w-auto">Radius (Meter)</TableHead>
+          <TableHead className="w-auto">Status Aktif</TableHead>
           <TableHead className="text-center">Aksi</TableHead>
         </TableRow>
       </TableHeader>

@@ -74,7 +74,7 @@ export function RbacTableComponent({
 
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
           <TableHead className="text-center w-12">No</TableHead>
           <TableHead className="w-1/4">Nama Peran</TableHead>

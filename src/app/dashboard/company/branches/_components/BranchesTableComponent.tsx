@@ -35,13 +35,13 @@ export function BranchesTableComponent({
 }: BranchesTableComponentProps) {
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
-          <TableHead>Nama Kantor Cabang</TableHead>
-          <TableHead>Alamat Lengkap</TableHead>
-          <TableHead>Koordinat Geofence (Legacy)</TableHead>
-          <TableHead>Radius Presensi (Legacy)</TableHead>
-          <TableHead>Aturan Hari Libur</TableHead>
+          <TableHead className="w-auto">Nama Kantor Cabang</TableHead>
+          <TableHead className="w-auto">Alamat Lengkap</TableHead>
+          <TableHead className="w-auto">Koordinat Geofence (Legacy)</TableHead>
+          <TableHead className="w-auto">Radius Presensi (Legacy)</TableHead>
+          <TableHead className="w-auto">Aturan Hari Libur</TableHead>
           <TableHead className="text-center">Aksi</TableHead>
         </TableRow>
       </TableHeader>

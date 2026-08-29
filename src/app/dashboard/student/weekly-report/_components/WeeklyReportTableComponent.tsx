@@ -69,13 +69,13 @@ export default function WeeklyReportTableComponent() {
       <div className="rounded-lg border border-border bg-white shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <Table>
-            <TableHeader>
+            <TableHeader className="w-auto">
               <TableRow>
                 <TableHead className="w-16 text-center">No</TableHead>
-                <TableHead>Minggu Ke</TableHead>
-                <TableHead>Tanggal Disetujui</TableHead>
-                <TableHead>Status Pembimbing (Sekolah)</TableHead>
-                <TableHead>Status Industri</TableHead>
+                <TableHead className="w-auto">Minggu Ke</TableHead>
+                <TableHead className="w-auto">Tanggal Disetujui</TableHead>
+                <TableHead className="w-auto">Status Pembimbing (Sekolah)</TableHead>
+                <TableHead className="w-auto">Status Industri</TableHead>
                 <TableHead className="text-right">Aksi</TableHead>
               </TableRow>
             </TableHeader>

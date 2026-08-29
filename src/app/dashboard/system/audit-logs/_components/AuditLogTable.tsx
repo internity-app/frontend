@@ -52,14 +52,14 @@ export default function AuditLogTable({
     <div className="overflow-hidden border border-border rounded-lg bg-white shadow-2xs relative animate-in fade-in duration-200">
       <div className="overflow-x-auto">
         <Table>
-          <TableHeader>
+          <TableHeader className="w-auto">
             <TableRow>
               <TableHead className="text-center w-12">No</TableHead>
-              <TableHead>Tabel Database</TableHead>
-              <TableHead>Jenis Aktivitas</TableHead>
-              <TableHead>Pengguna Eksekutor</TableHead>
-              <TableHead>IP Address</TableHead>
-              <TableHead>Waktu Kejadian</TableHead>
+              <TableHead className="w-auto">Tabel Database</TableHead>
+              <TableHead className="w-auto">Jenis Aktivitas</TableHead>
+              <TableHead className="w-auto">Pengguna Eksekutor</TableHead>
+              <TableHead className="w-auto">IP Address</TableHead>
+              <TableHead className="w-auto">Waktu Kejadian</TableHead>
               <TableHead className="text-center w-20">Aksi</TableHead>
             </TableRow>
           </TableHeader>

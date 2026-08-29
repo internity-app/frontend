@@ -47,13 +47,13 @@ export function AttendanceTableComponent({
 
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
           <TableHead className="text-center w-12">No</TableHead>
-          <TableHead>Siswa</TableHead>
-          <TableHead>Waktu Presensi (Masuk / Pulang)</TableHead>
-          <TableHead>Status Kehadiran</TableHead>
-          <TableHead>Status Validasi Pembimbing</TableHead>
+          <TableHead className="w-auto">Siswa</TableHead>
+          <TableHead className="w-auto">Waktu Presensi (Masuk / Pulang)</TableHead>
+          <TableHead className="w-auto">Status Kehadiran</TableHead>
+          <TableHead className="w-auto">Status Validasi Pembimbing</TableHead>
           <TableHead className="text-right w-44">Aksi</TableHead>
         </TableRow>
       </TableHeader>

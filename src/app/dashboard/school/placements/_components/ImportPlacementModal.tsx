@@ -129,7 +129,7 @@ export default function ImportPlacementModal({
               Template Format Impor
             </h4>
             <p className="text-xs text-text-muted">
-              Unduh template Excel resmi untuk mengisi data penempatan siswa (NIS, Perusahaan, Guru Pembimbing).
+              Unduh template Excel resmi untuk mengisi data penempatan siswa (NIS, ID Perusahaan, NIP Pembimbing, Tanggal Mulai/Selesai).
             </p>
           </div>
           <Button

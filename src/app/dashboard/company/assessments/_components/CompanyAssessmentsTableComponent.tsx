@@ -22,12 +22,12 @@ export function CompanyAssessmentsTableComponent({
 }: CompanyAssessmentsTableComponentProps) {
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
-          <TableHead>NAMA SISWA</TableHead>
-          <TableHead>RUBRIK PENILAIAN</TableHead>
-          <TableHead>SKOR TOTAL</TableHead>
-          <TableHead>TANGGAL PENILAIAN</TableHead>
+          <TableHead className="w-auto">NAMA SISWA</TableHead>
+          <TableHead className="w-auto">RUBRIK PENILAIAN</TableHead>
+          <TableHead className="w-auto">SKOR TOTAL</TableHead>
+          <TableHead className="w-auto">TANGGAL PENILAIAN</TableHead>
           <TableHead className="text-right">AKSI</TableHead>
         </TableRow>
       </TableHeader>

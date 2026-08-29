@@ -16,7 +16,7 @@ export default function Checkbox({ label, id, ...props }: CheckboxProps) {
         {...props}
       />
       {label && (
-        <span className="text-sm font-medium text-text-muted">{label}</span>
+        <span className="text-sm font-medium text-text-white">{label}</span>
       )}
     </label>
   );

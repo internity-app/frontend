@@ -38,15 +38,15 @@ export function ShiftsTableComponent({
 }: ShiftsTableComponentProps) {
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
-          <TableHead>Nama Shift</TableHead>
-          <TableHead>Kantor Cabang</TableHead>
-          <TableHead>Batas Check-in</TableHead>
-          <TableHead>Batas Check-out</TableHead>
-          <TableHead>Toleransi Telat</TableHead>
-          <TableHead>Hari Kerja</TableHead>
-          <TableHead>Status</TableHead>
+          <TableHead className="w-auto">Nama Shift</TableHead>
+          <TableHead className="w-auto">Kantor Cabang</TableHead>
+          <TableHead className="w-auto">Batas Check-in</TableHead>
+          <TableHead className="w-auto">Batas Check-out</TableHead>
+          <TableHead className="w-auto">Toleransi Telat</TableHead>
+          <TableHead className="w-auto">Hari Kerja</TableHead>
+          <TableHead className="w-auto">Status</TableHead>
           <TableHead className="w-28 text-center">Aksi</TableHead>
         </TableRow>
       </TableHeader>

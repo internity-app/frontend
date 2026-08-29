@@ -32,7 +32,7 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
   const [studentQuota, setStudentQuota] = useState(0);
   const [partnershipStatus, setPartnershipStatus] = useState("Active");
   const [adminSupervisorId, setAdminSupervisorId] = useState<string>("");
-  const [adminSupervisorLabel, setAdminSupervisorLabel] = useState<string>("Terpilih");
+  const [adminSupervisorLabel, setAdminSupervisorLabel] = useState<string>("");
   const canUpdate = hasPermission("companies:update");
 
   const { data: companyDetail, isLoading: isDetailLoading } = useCompanyDetailQuery(companyId);
@@ -70,7 +70,12 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
           setAdminSupervisorId(String(companyDetail.admin_supervisor_id));
           if (companyDetail.admin_supervisor) {
             setAdminSupervisorLabel(companyDetail.admin_supervisor.full_name || companyDetail.admin_supervisor.username || "Terpilih");
+          } else {
+            setAdminSupervisorLabel("Terpilih");
           }
+        } else {
+          setAdminSupervisorId("");
+          setAdminSupervisorLabel("");
         }
       }
     };
@@ -203,7 +208,7 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
                 <div className="space-y-1.5 sm:col-span-2">
                   <AsyncSelect
                     label="Pilih Admin Utama Perusahaan (Opsional)"
-                    placeholder="Ketik untuk mencari admin..."
+                    placeholder="Pilih Admin Perusahaan"
                     value={adminSupervisorId}
                     initialLabel={adminSupervisorLabel}
                     onChange={(val, opt) => {

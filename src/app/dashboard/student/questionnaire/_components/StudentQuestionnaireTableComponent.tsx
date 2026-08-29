@@ -31,11 +31,11 @@ export default function StudentQuestionnaireTableComponent() {
     <div className="rounded-lg border border-border bg-white shadow-sm overflow-hidden">
       <div className="overflow-x-auto">
         <Table>
-          <TableHeader>
+          <TableHeader className="w-auto">
             <TableRow>
-              <TableHead>Judul Kuesioner</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Tanggal Dibuat</TableHead>
+              <TableHead className="w-auto">Judul Kuesioner</TableHead>
+              <TableHead className="w-auto">Status</TableHead>
+              <TableHead className="w-auto">Tanggal Dibuat</TableHead>
               <TableHead className="text-right">Aksi</TableHead>
             </TableRow>
           </TableHeader>

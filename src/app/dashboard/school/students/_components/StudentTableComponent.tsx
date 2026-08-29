@@ -45,13 +45,12 @@ export default function StudentTableComponent({
   return (
     <div className="overflow-x-auto">
       <Table>
-        <TableHeader>
+        <TableHeader className="w-auto">
           <TableRow>
             <TableHead className="w-12 text-center">No</TableHead>
-            <TableHead>NIS</TableHead>
-            <TableHead>Nama Siswa & Email</TableHead>
-            <TableHead>Kelas & Jurusan</TableHead>
-            <TableHead>Orang Tua / Wali</TableHead>
+            <TableHead className="w-auto">Siswa</TableHead>
+            <TableHead className="w-auto">Kelas & Jurusan</TableHead>
+            <TableHead className="w-auto">Orang Tua / Wali</TableHead>
             <TableHead className="text-center">Status PKL</TableHead>
             <TableHead className="w-32 text-center">Aksi</TableHead>
           </TableRow>
@@ -87,14 +86,14 @@ export default function StudentTableComponent({
               return (
                 <TableRow key={student.id}>
                   <TableCell className="text-center font-mono text-xs text-text-muted font-medium">{idx + 1}</TableCell>
-                  <TableCell className="font-mono font-bold text-xs text-navy">{student.student_number}</TableCell>
                   <TableCell>
                     <div className="space-y-0.5">
                       <div className="font-bold text-navy text-sm flex items-center gap-1.5">
                         <UserIcon size={14} className="text-teal" />
                         {studentName}
                       </div>
-                      <div className="text-xs font-mono text-text-muted">{studentEmail}</div>
+                      <div className="text-xs font-mono text-text-muted">NIS: {student.student_number}</div>
+                      <div className="text-xs font-mono text-text-muted">Email: {studentEmail}</div>
                     </div>
                   </TableCell>
                   <TableCell className="font-medium text-navy text-xs">

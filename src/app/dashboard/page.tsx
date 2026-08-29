@@ -258,11 +258,11 @@ function SchoolAnalyticsPanel({ data }: { data: SchoolDashboardData | null }) {
           </div>
           <div className="flex-1 overflow-x-auto">
             <Table className="min-w-62.5">
-              <TableHeader>
+              <TableHeader className="w-auto">
                 <TableRow className="bg-bg/50">
-                  <TableHead>Nama Siswa</TableHead>
-                  <TableHead>Aktivitas</TableHead>
-                  <TableHead>Waktu</TableHead>
+                  <TableHead className="w-auto">Nama Siswa</TableHead>
+                  <TableHead className="w-auto">Aktivitas</TableHead>
+                  <TableHead className="w-auto">Waktu</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -364,11 +364,11 @@ function CompanyAnalyticsPanel({ data, primaryRole }: { data: CompanyDashboardDa
           </div>
           <div className="flex-1 overflow-x-auto">
             <Table className="min-w-62.5">
-              <TableHeader>
+              <TableHeader className="w-auto">
                 <TableRow className="bg-bg/50">
-                  <TableHead>Nama Siswa</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Waktu</TableHead>
+                  <TableHead className="w-auto">Nama Siswa</TableHead>
+                  <TableHead className="w-auto">Status</TableHead>
+                  <TableHead className="w-auto">Waktu</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -418,7 +418,7 @@ function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | Guardian
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm border-collapse">
-              <thead>
+              <thead className="w-auto">
                 <tr className="border-b border-bg text-[10px] text-text-muted font-bold uppercase tracking-wider">
                   <th className="py-2.5 pr-4">Nama Anak</th>
                   <th className="py-2.5 px-4 text-center">Hadir Tepat Waktu</th>

@@ -28,7 +28,6 @@ export default function CreateGuardianPage() {
   const { hasPermission } = useAuthStore();
   const canCreate = hasPermission("guardians:create");
 
-
   const createGuardianMutation = useCreateGuardianMutation();
 
   const {
@@ -135,15 +134,16 @@ export default function CreateGuardianPage() {
                   placeholder="Minimal 6 karakter"
                 />
 
-              <Input
-                label="Konfirmasi Kata Sandi"
-                type="password"
-                id="password_confirmation"
-                {...register("password_confirmation")}
-                error={errors.password_confirmation?.message}
-                placeholder="Ulangi kata sandi"
-              />
+                <Input
+                  label="Konfirmasi Kata Sandi"
+                  type="password"
+                  id="password_confirmation"
+                  {...register("password_confirmation")}
+                  error={errors.password_confirmation?.message}
+                  placeholder="Ulangi kata sandi"
+                />
 
+              </div>
                 <Select
                   label="Hubungan Keluarga *"
                   id="relationship"
@@ -152,7 +152,6 @@ export default function CreateGuardianPage() {
                   options={RELATIONSHIP_OPTIONS}
                   error={errors.relationship?.message}
                 />
-              </div>
             </div>
 
             <div className="space-y-5 pt-4 border-t border-border">

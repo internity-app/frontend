@@ -44,13 +44,13 @@ export function ValidateJournalTableComponent({
 
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
           <TableHead className="w-12 text-center">No</TableHead>
-          <TableHead>Siswa</TableHead>
-          <TableHead>Deskripsi Aktivitas</TableHead>
-          <TableHead>Alat / Tools</TableHead>
-          <TableHead>Status Jurnal</TableHead>
+          <TableHead className="w-auto">Siswa</TableHead>
+          <TableHead className="w-auto">Deskripsi Aktivitas</TableHead>
+          <TableHead className="w-auto">Alat / Tools</TableHead>
+          <TableHead className="w-auto">Status Jurnal</TableHead>
           <TableHead className="text-right w-24">Aksi</TableHead>
         </TableRow>
       </TableHeader>

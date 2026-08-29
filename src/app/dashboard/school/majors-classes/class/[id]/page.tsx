@@ -149,13 +149,13 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
 
           <div className="overflow-x-auto border border-border rounded-lg">
             <Table>
-              <TableHeader>
+              <TableHeader className="w-auto">
                 <TableRow>
                   <TableHead className="w-12 text-center">No</TableHead>
-                  <TableHead>NIS</TableHead>
-                  <TableHead>Nama Siswa</TableHead>
-                  <TableHead>Kontak Telepon</TableHead>
-                  <TableHead>Email</TableHead>
+                  <TableHead className="w-auto">NIS</TableHead>
+                  <TableHead className="w-auto">Nama Siswa</TableHead>
+                  <TableHead className="w-auto">Kontak Telepon</TableHead>
+                  <TableHead className="w-auto">Email</TableHead>
                   <TableHead className="text-center">Status</TableHead>
                 </TableRow>
               </TableHeader>

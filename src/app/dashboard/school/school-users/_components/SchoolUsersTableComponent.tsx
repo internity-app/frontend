@@ -35,13 +35,13 @@ export function SchoolUsersTableComponent({
 }: SchoolUsersTableComponentProps) {
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
           <TableHead className="w-12 text-center">No</TableHead>
-          <TableHead>Nama Staf / NIP</TableHead>
-          <TableHead>Kontak & Login</TableHead>
-          <TableHead>Peran / Jabatan Sekolah</TableHead>
-          <TableHead>Status</TableHead>
+          <TableHead className="w-auto">Nama Staf / NIP</TableHead>
+          <TableHead className="w-auto">Email & Telepon</TableHead>
+          <TableHead className="w-auto">Peran / Jabatan Sekolah</TableHead>
+          <TableHead className="w-auto">Status</TableHead>
           <TableHead className="text-right">Aksi</TableHead>
         </TableRow>
       </TableHeader>
@@ -69,115 +69,104 @@ export function SchoolUsersTableComponent({
           </TableRow>
         ) : (
           users.map((user: User, index: number) => {
-          const rowNumber = (currentPage - 1) * perPage + index + 1;
-          const roles = user.roles || [];
-          const nip = (user.profile?.nip as string) || "";
+            const rowNumber = (currentPage - 1) * perPage + index + 1;
+            const roles = user.roles || [];
+            const nip = (user.profile?.nip as string) || "";
 
-          return (
-            <TableRow key={user.id}>
-              <TableCell className="text-center font-mono text-xs text-text-muted">
-                {rowNumber}
-              </TableCell>
+            return (
+              <TableRow key={user.id}>
+                <TableCell className="text-center font-mono text-xs text-text-muted">
+                  {rowNumber}
+                </TableCell>
 
-              <TableCell>
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal/10 text-teal font-bold text-xs">
-                    {user.full_name ? user.full_name.substring(0, 2).toUpperCase() : "ST"}
+                <TableCell>
+                  <div
+                    className="font-bold text-navy text-sm">
+                    {user.full_name || "Tanpa Nama"}
                   </div>
-                  <div className="space-y-0.5">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      onClick={() => onDetail(user)}
-                      className="font-bold text-navy hover:text-teal transition text-left cursor-pointer text-sm p-0 h-auto"
-                    >
-                      {user.full_name || "Tanpa Nama"}
-                    </Button>
-                    {Boolean(nip) && (
-                      <span className="block text-xs font-mono text-text-muted">
-                        NIP: {nip}
-                      </span>
+                  {Boolean(nip) && (
+                    <span className="block text-xs font-mono text-text-muted">
+                      NIP: {nip}
+                    </span>
+                  )}
+                </TableCell>
+
+                <TableCell>
+                  <div className="space-y-0.5 text-xs">
+                    <div className="flex items-center gap-1.5 text-navy font-mono">
+                      <Mail size={12} className="text-text-muted shrink-0" />
+                      <span>{user.email || "-"}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-text-muted font-mono">
+                      <Phone size={12} className="shrink-0" />
+                      <span>{user.phone_number || `@${user.username}`}</span>
+                    </div>
+                  </div>
+                </TableCell>
+
+                <TableCell>
+                  <div className="flex flex-wrap gap-1">
+                    {roles.length > 0 ? (
+                      roles.map((rObj, idx: number) => {
+                        const rName = typeof rObj === "string" ? rObj : rObj.name;
+                        return (
+                          <Badge key={idx} variant="info">
+                            {rName}
+                          </Badge>
+                        );
+                      })
+                    ) : (
+                      <Badge variant="neutral">Staf Sekolah</Badge>
                     )}
                   </div>
-                </div>
-              </TableCell>
+                </TableCell>
 
-              <TableCell>
-                <div className="space-y-0.5 text-xs">
-                  <div className="flex items-center gap-1.5 text-navy font-mono">
-                    <Mail size={12} className="text-text-muted shrink-0" />
-                    <span>{user.email || "-"}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5 text-text-muted font-mono">
-                    <Phone size={12} className="shrink-0" />
-                    <span>{user.phone_number || `@${user.username}`}</span>
-                  </div>
-                </div>
-              </TableCell>
-
-              <TableCell>
-                <div className="flex flex-wrap gap-1">
-                  {roles.length > 0 ? (
-                    roles.map((rObj, idx: number) => {
-                      const rName = typeof rObj === "string" ? rObj : rObj.name;
-                      return (
-                        <Badge key={idx} variant="info">
-                          {rName}
-                        </Badge>
-                      );
-                    })
+                <TableCell>
+                  {user.is_active ? (
+                    <Badge variant="success">AKTIF</Badge>
                   ) : (
-                    <Badge variant="neutral">Staf Sekolah</Badge>
+                    <Badge variant="neutral">NONAKTIF</Badge>
                   )}
-                </div>
-              </TableCell>
+                </TableCell>
 
-              <TableCell>
-                {user.is_active ? (
-                  <Badge variant="success">AKTIF</Badge>
-                ) : (
-                  <Badge variant="neutral">NONAKTIF</Badge>
-                )}
-              </TableCell>
-
-              <TableCell className="text-right">
-                <div className="flex items-center justify-end gap-1">
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={() => onDetail(user)}
-                    title="Lihat Detail"
-                  >
-                    <Eye size={14} className="text-blue" />
-                  </Button>
-
-                  <PermissionGate canAccess={canUpdate}>
+                <TableCell className="text-right">
+                  <div className="flex items-center justify-end gap-1">
                     <Button
-                      variant="outline"
+                      variant="ghost"
                       size="icon-sm"
-                      onClick={() => onEdit(user)}
-                      title="Edit Staf Sekolah"
+                      onClick={() => onDetail(user)}
+                      title="Lihat Detail"
                     >
-                      <Edit2 size={13} className="text-amber" />
+                      <Eye size={14} className="text-blue" />
                     </Button>
-                  </PermissionGate>
 
-                  <PermissionGate canAccess={canDelete}>
-                    <Button
-                      variant="danger"
-                      size="icon-sm"
-                      onClick={() => onDelete(user)}
-                      title="Hapus Akun Staf"
-                    >
-                      <Trash2 size={13} />
-                    </Button>
-                  </PermissionGate>
-                </div>
-              </TableCell>
-            </TableRow>
-          );
-        })
-      )}
+                    <PermissionGate canAccess={canUpdate}>
+                      <Button
+                        variant="outline"
+                        size="icon-sm"
+                        onClick={() => onEdit(user)}
+                        title="Edit Staf Sekolah"
+                      >
+                        <Edit2 size={13} className="text-amber" />
+                      </Button>
+                    </PermissionGate>
+
+                    <PermissionGate canAccess={canDelete}>
+                      <Button
+                        variant="danger"
+                        size="icon-sm"
+                        onClick={() => onDelete(user)}
+                        title="Hapus Akun Staf"
+                      >
+                        <Trash2 size={13} />
+                      </Button>
+                    </PermissionGate>
+                  </div>
+                </TableCell>
+              </TableRow>
+            );
+          })
+        )}
       </TableBody>
     </Table>
   );

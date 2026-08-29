@@ -27,12 +27,12 @@ export function SchoolCertificatesTableComponent({
 }: SchoolCertificatesTableComponentProps) {
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
-          <TableHead>SISWA & NIS</TableHead>
-          <TableHead>NOMOR & TANGGAL SERTIFIKAT</TableHead>
-          <TableHead>NILAI & PREDIKAT</TableHead>
-          <TableHead>STATUS SERTIFIKAT</TableHead>
+          <TableHead className="w-auto">SISWA & NIS</TableHead>
+          <TableHead className="w-auto">NOMOR & TANGGAL SERTIFIKAT</TableHead>
+          <TableHead className="w-auto">NILAI & PREDIKAT</TableHead>
+          <TableHead className="w-auto">STATUS SERTIFIKAT</TableHead>
           <TableHead className="text-right">AKSI</TableHead>
         </TableRow>
       </TableHeader>

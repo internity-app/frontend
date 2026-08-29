@@ -18,7 +18,6 @@ import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { AxiosError } from "axios";
 import { usePagination, useModalState, useAlertModal } from "@/hooks";
 
-
 import PermissionGate from "@/components/auth/PermissionGate";
 import { PlusCircle, ArrowLeft, Clock, ShieldAlert } from "lucide-react";
 import { useCompanyBranchesQuery, useCompanyShiftsQuery } from "@/hooks/queries/useCompanyQueries";
@@ -250,7 +249,7 @@ export default function CompanyShiftsPage() {
 
         <div className="rounded-lg border border-border bg-white p-5 shadow-sm">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="w-full sm:max-w-md">
+            <div className="w-full">
               <SearchInput
                 placeholder="Cari nama pola shift..."
                 value={searchTerm}
@@ -259,7 +258,7 @@ export default function CompanyShiftsPage() {
             </div>
 
             {branches.length > 0 && (
-              <div className="w-full sm:max-w-xs shrink-0">
+              <div className="w-full">
                 <Select
                   value={selectedBranchId.toString()}
                   onChange={(e) => {

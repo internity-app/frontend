@@ -32,12 +32,12 @@ export default function GuardianTableComponent({
   return (
     <div className="overflow-x-auto">
       <Table>
-        <TableHeader>
+        <TableHeader className="w-auto">
           <TableRow>
             <TableHead className="w-12 text-center">No</TableHead>
-            <TableHead>Nama Wali / Orang Tua</TableHead>
-            <TableHead>Hubungan & Kontak</TableHead>
-            <TableHead>Alamat Tinggal</TableHead>
+            <TableHead className="w-auto">Nama Wali / Orang Tua</TableHead>
+            <TableHead className="w-auto">Hubungan & Kontak</TableHead>
+            <TableHead className="w-auto">Alamat Tinggal</TableHead>
             <TableHead className="text-center">Siswa Bimbingan</TableHead>
             <TableHead className="w-32 text-center">Aksi</TableHead>
           </TableRow>

@@ -148,7 +148,7 @@ export function useCompanyAllocationDetailQuery(
     queryFn: async () => {
       if (!id) return null;
       const res = await placementService.getPlacementById(id);
-      return res.data?.data || null;
+      return res.data || null;
     },
     enabled: Boolean(id) && enabled,
   });

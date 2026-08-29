@@ -50,15 +50,15 @@ export function PlacementsTableComponent({
 
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
           <TableHead className="text-center w-12">No</TableHead>
-          <TableHead>Nama Siswa</TableHead>
-          <TableHead>Tipe</TableHead>
-          <TableHead>Perusahaan Mitra</TableHead>
-          <TableHead>Pembimbing Sekolah</TableHead>
-          <TableHead>Template Nilai</TableHead>
-          <TableHead>Rentang Tanggal</TableHead>
+          <TableHead className="w-auto">Nama Siswa</TableHead>
+          <TableHead className="w-auto">Tipe</TableHead>
+          <TableHead className="w-auto">Perusahaan Mitra</TableHead>
+          <TableHead className="w-auto">Pembimbing Sekolah</TableHead>
+          <TableHead className="w-auto">Template Nilai</TableHead>
+          <TableHead className="w-auto">Rentang Tanggal</TableHead>
           <TableHead className="text-center w-28">Status</TableHead>
           <TableHead className="text-right w-24">Aksi</TableHead>
         </TableRow>

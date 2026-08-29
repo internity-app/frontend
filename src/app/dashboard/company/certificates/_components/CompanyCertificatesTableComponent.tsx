@@ -27,12 +27,12 @@ export function CompanyCertificatesTableComponent({
 }: CompanyCertificatesTableComponentProps) {
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
-          <TableHead>SISWA & NIS</TableHead>
-          <TableHead>JURUSAN & KELAS</TableHead>
-          <TableHead>NOMOR & TANGGAL SERTIFIKAT</TableHead>
-          <TableHead>STATUS DOKUMEN</TableHead>
+          <TableHead className="w-auto">SISWA & NIS</TableHead>
+          <TableHead className="w-auto">JURUSAN & KELAS</TableHead>
+          <TableHead className="w-auto">NOMOR & TANGGAL SERTIFIKAT</TableHead>
+          <TableHead className="w-auto">STATUS DOKUMEN</TableHead>
           <TableHead className="text-right">AKSI</TableHead>
         </TableRow>
       </TableHeader>

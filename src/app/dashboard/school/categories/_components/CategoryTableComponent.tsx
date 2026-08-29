@@ -30,11 +30,11 @@ export default function CategoryTableComponent({
 
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
           <TableHead className="w-12 text-center">NO</TableHead>
-          <TableHead>SLUG</TableHead>
-          <TableHead>NAMA KATEGORI & DESKRIPSI</TableHead>
+          <TableHead className="w-auto">SLUG</TableHead>
+          <TableHead className="w-auto">NAMA KATEGORI & DESKRIPSI</TableHead>
           <TableHead className="text-center">JURUSAN</TableHead>
           <TableHead className="text-center">PERUSAHAAN</TableHead>
           <TableHead className="w-28 text-right">AKSI</TableHead>

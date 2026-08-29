@@ -32,11 +32,11 @@ export function MajorsTable({
 }: MajorsTableProps) {
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
-          <TableHead>PROGRAM KEAHLIAN</TableHead>
-          <TableHead>KODE</TableHead>
-          <TableHead>KEPALA JURUSAN</TableHead>
+          <TableHead className="w-auto">PROGRAM KEAHLIAN</TableHead>
+          <TableHead className="w-auto">KODE</TableHead>
+          <TableHead className="w-auto">KEPALA JURUSAN</TableHead>
           <TableHead className="text-right">AKSI</TableHead>
         </TableRow>
       </TableHeader>
@@ -136,11 +136,11 @@ export function ClassesTable({
 }: ClassesTableProps) {
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
-          <TableHead>NAMA KELAS</TableHead>
-          <TableHead>JURUSAN</TableHead>
-          <TableHead>TINGKAT</TableHead>
+          <TableHead className="w-auto">NAMA KELAS</TableHead>
+          <TableHead className="w-auto">JURUSAN</TableHead>
+          <TableHead className="w-auto">TINGKAT</TableHead>
           <TableHead className="text-right">AKSI</TableHead>
         </TableRow>
       </TableHeader>

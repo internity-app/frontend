@@ -24,7 +24,7 @@ export function usePlacementDetailQuery(
     queryFn: async (): Promise<InternshipPlacement | null> => {
       if (!id) return null;
       const res = await placementService.getPlacementById(id);
-      return res.data?.data || null;
+      return res.data || null;
     },
     enabled: Boolean(id) && enabled,
   });

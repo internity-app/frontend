@@ -67,13 +67,13 @@ export function UsersTableComponent({
 }: UsersTableComponentProps) {
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
           <TableHead className="text-center w-12">No</TableHead>
-          <TableHead>Pengguna</TableHead>
-          <TableHead>Email</TableHead>
+          <TableHead className="w-auto">Pengguna</TableHead>
+          <TableHead className="w-auto">Email</TableHead>
           <TableHead className="text-start w-40">Kategori Role</TableHead>
-          <TableHead>Status</TableHead>
+          <TableHead className="w-auto">Status</TableHead>
           <TableHead className="text-right w-28">Aksi</TableHead>
         </TableRow>
       </TableHeader>

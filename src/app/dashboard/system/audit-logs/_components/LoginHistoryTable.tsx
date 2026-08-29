@@ -38,14 +38,14 @@ export default function LoginHistoryTable({
     <div className="overflow-hidden border border-border rounded-lg bg-white shadow-2xs relative animate-in fade-in duration-200">
       <div className="overflow-x-auto">
         <Table>
-          <TableHeader>
+          <TableHeader className="w-auto">
             <TableRow>
               <TableHead className="text-center w-12">No</TableHead>
-              <TableHead>Nama Pengguna</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>IP Address</TableHead>
-              <TableHead>Waktu Login</TableHead>
-              <TableHead>Status Sesi</TableHead>
+              <TableHead className="w-auto">Nama Pengguna</TableHead>
+              <TableHead className="w-auto">Email</TableHead>
+              <TableHead className="w-auto">IP Address</TableHead>
+              <TableHead className="w-auto">Waktu Login</TableHead>
+              <TableHead className="w-auto">Status Sesi</TableHead>
               <TableHead className="text-center w-20">Aksi</TableHead>
             </TableRow>
           </TableHeader>

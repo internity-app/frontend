@@ -7,7 +7,7 @@ export const systemService = {
   },
 
   getAnnouncementById: async (id: number | string) => {
-    return await api.get<{ data: Announcement }>(`/v1/school/announcements/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+    return await api.get<Announcement>(`/v1/school/announcements/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   createAnnouncement: async (data: FormData) => {

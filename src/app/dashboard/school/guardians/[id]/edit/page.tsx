@@ -169,15 +169,16 @@ export default function EditGuardianPage({ params }: { params: Promise<{ id: str
                   placeholder="Kata sandi baru..."
                 />
 
-              <Input
-                label="Konfirmasi Kata Sandi"
-                type="password"
-                id="password_confirmation"
-                {...register("password_confirmation")}
-                error={errors.password_confirmation?.message}
-                placeholder="Ulangi kata sandi"
-              />
+                <Input
+                  label="Konfirmasi Kata Sandi"
+                  type="password"
+                  id="password_confirmation"
+                  {...register("password_confirmation")}
+                  error={errors.password_confirmation?.message}
+                  placeholder="Ulangi kata sandi"
+                />
 
+              </div>
                 <Select
                   label="Hubungan Keluarga *"
                   id="relationship"
@@ -186,7 +187,6 @@ export default function EditGuardianPage({ params }: { params: Promise<{ id: str
                   options={RELATIONSHIP_OPTIONS}
                   error={errors.relationship?.message}
                 />
-              </div>
             </div>
 
             <div className="space-y-5 pt-4 border-t border-border">

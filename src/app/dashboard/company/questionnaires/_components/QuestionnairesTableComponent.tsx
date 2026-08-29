@@ -30,12 +30,12 @@ export function QuestionnairesTableComponent({
 }: QuestionnairesTableComponentProps) {
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
-          <TableHead>JUDUL KUESIONER</TableHead>
-          <TableHead>PERUSAHAAN</TableHead>
-          <TableHead>BUTIR SOAL</TableHead>
-          <TableHead>STATUS</TableHead>
+          <TableHead className="w-auto">JUDUL KUESIONER</TableHead>
+          <TableHead className="w-auto">PERUSAHAAN</TableHead>
+          <TableHead className="w-auto">BUTIR SOAL</TableHead>
+          <TableHead className="w-auto">STATUS</TableHead>
           <TableHead className="text-right">AKSI</TableHead>
         </TableRow>
       </TableHeader>

@@ -39,11 +39,11 @@ export function FollowUpsTableComponent({
 }: FollowUpsTableComponentProps) {
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
-          <TableHead>SISWA TERKAIT</TableHead>
-          <TableHead>KATEGORI & CATATAN</TableHead>
-          <TableHead>STATUS TINDAK LANJUT</TableHead>
+          <TableHead className="w-auto">SISWA TERKAIT</TableHead>
+          <TableHead className="w-auto">KATEGORI & CATATAN</TableHead>
+          <TableHead className="w-auto">STATUS TINDAK LANJUT</TableHead>
           <TableHead className="text-right">AKSI</TableHead>
         </TableRow>
       </TableHeader>

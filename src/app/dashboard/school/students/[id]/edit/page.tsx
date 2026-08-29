@@ -150,8 +150,8 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
       label: !selectedMajorId
         ? "-- Pilih Jurusan Terlebih Dahulu --"
         : filteredClasses.length === 0
-        ? "-- Tidak ada kelas di jurusan ini --"
-        : "-- Pilih Kelas Siswa --",
+          ? "-- Tidak ada kelas di jurusan ini --"
+          : "-- Pilih Kelas Siswa --",
     },
     ...filteredClasses.map((c) => ({ value: String(c.id), label: c.name })),
   ];
@@ -199,7 +199,9 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
                 error={errors.username?.message}
                 placeholder="Contoh: ahmad_siswa"
               />
+            </div>
 
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <Input
                 label="Nama Lengkap Siswa *"
                 id="full_name"
@@ -216,37 +218,37 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
                 error={errors.email?.message}
                 placeholder="ahmad@siswa.belajar.id"
               />
+            </div>
 
+            <Input
+              label="Nomor Telepon / WhatsApp"
+              id="phone_number"
+              {...register("phone_number")}
+              error={errors.phone_number?.message}
+              placeholder="081234567890"
+            />
 
-
+            <div className="col-span-1 md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-5">
               <Input
-                label="Nomor Telepon / WhatsApp"
-                id="phone_number"
-                {...register("phone_number")}
-                error={errors.phone_number?.message}
-                placeholder="081234567890"
+                label="Kata Sandi Baru (Kosongkan jika tidak diubah)"
+                type="password"
+                id="password"
+                {...register("password")}
+                error={errors.password?.message}
+                placeholder="Password baru minimal 6 karakter"
               />
 
-              <div className="col-span-1 md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-5">
-                <Input
-                  label="Kata Sandi Baru (Kosongkan jika tidak diubah)"
-                  type="password"
-                  id="password"
-                  {...register("password")}
-                  error={errors.password?.message}
-                  placeholder="Password baru minimal 6 karakter"
-                />
+              <Input
+                label="Konfirmasi Kata Sandi"
+                type="password"
+                id="password_confirmation"
+                {...register("password_confirmation")}
+                error={errors.password_confirmation?.message}
+                placeholder="Ulangi kata sandi"
+              />
+            </div>
 
-                <Input
-                  label="Konfirmasi Kata Sandi"
-                  type="password"
-                  id="password_confirmation"
-                  {...register("password_confirmation")}
-                  error={errors.password_confirmation?.message}
-                  placeholder="Ulangi kata sandi"
-                />
-              </div>
-
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <Select
                 label="Pilih Jurusan Siswa *"
                 id="major_id"
@@ -268,22 +270,22 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
                 disabled={!selectedMajorId}
                 error={errors.class_id?.message}
               />
+            </div>
 
-              <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-text-muted mb-1">
-                  Wali Murid / Orang Tua (Opsional)
-                </label>
-                <AsyncSelect
-                  placeholder="Ketik nama / email wali murid..."
-                  value={selectedGuardianId || ""}
-                  initialLabel={guardianLabel}
-                  onChange={(val, opt) => {
-                    setValue("guardian_id", val);
-                    setGuardianLabel(opt?.label || "");
-                  }}
-                  fetchOptions={fetchGuardianOptions}
-                />
-              </div>
+            <div>
+              <label className="block text-xs font-medium uppercase tracking-wider text-text-muted mb-1">
+                Wali Murid / Orang Tua (Opsional)
+              </label>
+              <AsyncSelect
+                placeholder="Ketik nama / email wali murid..."
+                value={selectedGuardianId || ""}
+                initialLabel={guardianLabel}
+                onChange={(val, opt) => {
+                  setValue("guardian_id", val);
+                  setGuardianLabel(opt?.label || "");
+                }}
+                fetchOptions={fetchGuardianOptions}
+              />
             </div>
 
             <div className="flex justify-end gap-3 border-t border-border pt-5">

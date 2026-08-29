@@ -26,11 +26,11 @@ export function GradeRulesTableComponent({
 }: GradeRulesTableComponentProps) {
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
-          <TableHead>Predikat</TableHead>
-          <TableHead>Rentang Nilai</TableHead>
-          <TableHead>Deskripsi</TableHead>
+          <TableHead className="w-auto">Predikat</TableHead>
+          <TableHead className="w-auto">Rentang Nilai</TableHead>
+          <TableHead className="w-auto">Deskripsi</TableHead>
           <TableHead className="text-center">Aksi</TableHead>
         </TableRow>
       </TableHeader>

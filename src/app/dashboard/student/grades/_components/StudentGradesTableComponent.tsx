@@ -44,15 +44,15 @@ export default function StudentGradesTableComponent() {
     <div className="rounded-lg border border-border bg-white shadow-sm overflow-hidden">
       <div className="overflow-x-auto">
         <Table>
-          <TableHeader>
+          <TableHeader className="w-auto">
             <TableRow>
               <TableHead className="w-16 text-center">No</TableHead>
-              <TableHead>No. Sertifikat</TableHead>
-              <TableHead>Tipe</TableHead>
-              <TableHead>Tanggal Terbit</TableHead>
-              <TableHead>Nilai Akhir</TableHead>
-              <TableHead>Predikat</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead className="w-auto">No. Sertifikat</TableHead>
+              <TableHead className="w-auto">Tipe</TableHead>
+              <TableHead className="w-auto">Tanggal Terbit</TableHead>
+              <TableHead className="w-auto">Nilai Akhir</TableHead>
+              <TableHead className="w-auto">Predikat</TableHead>
+              <TableHead className="w-auto">Status</TableHead>
               <TableHead className="text-right">Sertifikat</TableHead>
             </TableRow>
           </TableHeader>

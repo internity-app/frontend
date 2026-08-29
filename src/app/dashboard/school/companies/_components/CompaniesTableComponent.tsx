@@ -55,15 +55,15 @@ export function CompaniesTableComponent({
 
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
           <TableHead className="text-center w-12">No</TableHead>
-          <TableHead>Nama Perusahaan</TableHead>
+          <TableHead className="w-auto">Nama Perusahaan</TableHead>
           {isSchoolManagement && (
             <TableHead className="text-center w-140">Kelola Operasional</TableHead>
           )}
-          <TableHead>Email Kantor</TableHead>
-          <TableHead>Website</TableHead>
+          <TableHead className="w-auto">Email Kantor</TableHead>
+          <TableHead className="w-auto">Website</TableHead>
           <TableHead className="text-center">Kuota Siswa</TableHead>
           <TableHead className="text-center w-36">Status</TableHead>
           <TableHead className="text-right w-32">Aksi</TableHead>

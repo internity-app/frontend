@@ -31,15 +31,15 @@ export function StaffsTableComponent({
 }: StaffsTableComponentProps) {
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
-          <TableHead>Nama Staf / User</TableHead>
-          <TableHead>Role Hak Akses</TableHead>
-          {showCompanyColumn && <TableHead>Perusahaan</TableHead>}
-          <TableHead>Jabatan / Position</TableHead>
-          <TableHead>Email / Kontak</TableHead>
-          <TableHead>Cabang Ditugaskan</TableHead>
-          <TableHead>Status</TableHead>
+          <TableHead className="w-auto">Nama Staf / User</TableHead>
+          <TableHead className="w-auto">Role Hak Akses</TableHead>
+          {showCompanyColumn && <TableHead className="w-auto">Perusahaan</TableHead>}
+          <TableHead className="w-auto">Jabatan / Position</TableHead>
+          <TableHead className="w-auto">Email / Kontak</TableHead>
+          <TableHead className="w-auto">Cabang Ditugaskan</TableHead>
+          <TableHead className="w-auto">Status</TableHead>
           <TableHead className="text-right">Aksi</TableHead>
         </TableRow>
       </TableHeader>

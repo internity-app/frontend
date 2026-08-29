@@ -51,15 +51,15 @@ export function ValidateWeeklyTableComponent({
 
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
           <TableHead className="w-12 text-center">No</TableHead>
-          <TableHead>Siswa & Kelas</TableHead>
-          <TableHead>Instansi / Perusahaan</TableHead>
+          <TableHead className="w-auto">Siswa & Kelas</TableHead>
+          <TableHead className="w-auto">Instansi / Perusahaan</TableHead>
           <TableHead className="text-center">Minggu Ke</TableHead>
-          <TableHead>Rentang Tanggal</TableHead>
-          <TableHead>Persetujuan Sekolah</TableHead>
-          <TableHead>Persetujuan Industri</TableHead>
+          <TableHead className="w-auto">Rentang Tanggal</TableHead>
+          <TableHead className="w-auto">Persetujuan Sekolah</TableHead>
+          <TableHead className="w-auto">Persetujuan Industri</TableHead>
           <TableHead className="text-right w-24">Aksi</TableHead>
         </TableRow>
       </TableHeader>

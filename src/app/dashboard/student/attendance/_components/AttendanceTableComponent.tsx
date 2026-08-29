@@ -67,7 +67,7 @@ export default function AttendanceTableComponent() {
       <div className="rounded-lg border border-border bg-white shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <Table>
-            <TableHeader>
+            <TableHeader className="w-auto">
               <TableRow>
                 <TableHead className="w-16 text-center">No</TableHead>
                 <TableHead className="w-auto">Tanggal</TableHead>

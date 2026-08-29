@@ -25,7 +25,7 @@ export function useAnnouncementDetailQuery(
     queryFn: async () => {
       if (!id) return null;
       const res = await systemService.getAnnouncementById(id);
-      return res.data?.data || null;
+      return res.data || null;
     },
     enabled: Boolean(id) && enabled,
   });

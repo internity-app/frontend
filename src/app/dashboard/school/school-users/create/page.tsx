@@ -177,7 +177,9 @@ export default function CreateSchoolUserPage() {
                   {...register("full_name")}
                   error={errors.full_name?.message}
                 />
+              </div>
 
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Input
                   label="Email Resmi *"
                   type="email"
@@ -192,14 +194,14 @@ export default function CreateSchoolUserPage() {
                   {...register("phone_number")}
                   error={errors.phone_number?.message}
                 />
+              </div>  
 
                 <Input
-                  label="NIP"
+                  label="NIP (Nomor Induk Pegawai)"
                   placeholder="Masukkan Nomor Induk Pegawai..."
                   {...register("nip")}
                   error={errors.nip?.message}
                 />
-              </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                 <Input

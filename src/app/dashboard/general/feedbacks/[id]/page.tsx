@@ -91,13 +91,13 @@ export default function SchoolFeedbackDetailPage() {
 
             return (
               <Table>
-                <TableHeader>
+                <TableHeader className="w-auto">
                   <TableRow>
                     <TableHead className="w-12 text-center">No</TableHead>
-                    <TableHead>Teks Pertanyaan</TableHead>
+                    <TableHead className="w-auto">Teks Pertanyaan</TableHead>
                     <TableHead className="text-center">Tipe Jawaban</TableHead>
                     <TableHead className="text-center">Wajib Diisi</TableHead>
-                    <TableHead>Opsi Pilihan (Jika Pilihan Ganda)</TableHead>
+                    <TableHead className="w-auto">Opsi Pilihan (Jika Pilihan Ganda)</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

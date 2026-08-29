@@ -259,8 +259,7 @@ export default function CreateCompanyQuestionnairePage() {
                           <div key={optIdx} className="flex items-center gap-2">
                             <Input
                               placeholder={`Pilihan Opsi ${optIdx + 1}`}
-                              value={optVal}
-                              onChange={(e) => handleOptionChange(qIndex, optIdx, e.target.value)}
+                              {...register(`questions.${qIndex}.options.${optIdx}`)}
                             />
                             {currentOptions.length > 2 && (
                               <Button

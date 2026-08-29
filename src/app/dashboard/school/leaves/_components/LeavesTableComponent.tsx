@@ -197,15 +197,15 @@ export default function LeavesTableComponent() {
       <div className="bg-white rounded-xl border border-border overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
         <Table>
-          <TableHeader>
+          <TableHeader className="w-auto">
             <TableRow>
-              <TableHead>Siswa</TableHead>
-              <TableHead>Tanggal</TableHead>
-              <TableHead>Tipe</TableHead>
-              <TableHead>Alasan</TableHead>
-              <TableHead>Lampiran</TableHead>
-              <TableHead>Status (Sekolah)</TableHead>
-              <TableHead>Status (Perusahaan)</TableHead>
+              <TableHead className="w-auto">Siswa</TableHead>
+              <TableHead className="w-auto">Tanggal</TableHead>
+              <TableHead className="w-auto">Tipe</TableHead>
+              <TableHead className="w-auto">Alasan</TableHead>
+              <TableHead className="w-auto">Lampiran</TableHead>
+              <TableHead className="w-auto">Status (Sekolah)</TableHead>
+              <TableHead className="w-auto">Status (Perusahaan)</TableHead>
               <TableHead className="text-right">Aksi</TableHead>
             </TableRow>
           </TableHeader>

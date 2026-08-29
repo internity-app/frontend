@@ -30,11 +30,11 @@ export function GraduationTableComponent({
 }: GraduationTableComponentProps) {
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
-          <TableHead>SISWA & NIS</TableHead>
-          <TableHead>PERUSAHAAN MITRA & PERIODE</TableHead>
-          <TableHead>STATUS PENEMPATAN</TableHead>
+          <TableHead className="w-auto">SISWA & NIS</TableHead>
+          <TableHead className="w-auto">PERUSAHAAN MITRA & PERIODE</TableHead>
+          <TableHead className="w-auto">STATUS PENEMPATAN</TableHead>
           <TableHead className="text-right">AKSI</TableHead>
         </TableRow>
       </TableHeader>

@@ -30,37 +30,39 @@ export function AssessmentTemplatesTableComponent({
 }: AssessmentTemplatesTableComponentProps) {
   return (
     <Table>
-      <TableHeader>
+      <TableHeader className="w-auto">
         <TableRow>
-          <TableHead>NAMA TEMPLATE POSISI</TableHead>
-          <TableHead>PERUSAHAAN</TableHead>
-          <TableHead>JUMLAH KRITERIA</TableHead>
-          <TableHead>TOTAL BOBOT</TableHead>
+          <TableHead className="w-12 text-center">No</TableHead>
+          <TableHead className="w-auto">NAMA TEMPLATE POSISI</TableHead>
+          <TableHead className="w-auto">PERUSAHAAN</TableHead>
+          <TableHead className="w-auto">JUMLAH KRITERIA</TableHead>
+          <TableHead className="w-auto">TOTAL BOBOT</TableHead>
           <TableHead className="text-right">AKSI</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={5} className="text-center py-8 text-text-muted text-xs">
+            <TableCell colSpan={6} className="text-center py-8 text-text-muted text-xs">
               Memuat data template...
             </TableCell>
           </TableRow>
         ) : error ? (
           <TableRow>
-            <TableCell colSpan={5} className="text-center py-8 text-danger text-xs font-medium">
+            <TableCell colSpan={6} className="text-center py-8 text-danger text-xs font-medium">
               {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : templates.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={5} className="text-center py-8 text-text-muted text-xs">
+            <TableCell colSpan={6} className="text-center py-8 text-text-muted text-xs">
               Belum ada template penilaian industri yang terdaftar.
             </TableCell>
           </TableRow>
         ) : (
-          templates.map((tpl: CompanyAssessmentTemplate) => (
+          templates.map((tpl: CompanyAssessmentTemplate, idx) => (
             <TableRow key={tpl.id}>
+              <TableCell className="text-center font-mono text-xs text-text-muted font-medium">{idx + 1}</TableCell>
               <TableCell className="font-bold text-navy">
                 <div className="flex items-center gap-2">
                   <div className="p-1.5 rounded-full bg-bg text-blue shrink-0">

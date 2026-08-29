@@ -68,7 +68,6 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
     if (staffDetail) {
       const data = staffDetail as CompanySupervisor;
       const compObj = data.company;
-      const userObj = data.user;
       const compIdToUse = data.company_id || compObj?.id || queryCompanyId || "";
 
       (async () => {
@@ -76,13 +75,11 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
         setCompanyName(compObj?.name || "");
         setValue("position", data.position || "");
 
-        if (userObj) {
-          setValue("full_name", userObj.full_name || "");
-          setValue("username", userObj.username || "");
-          setValue("email", userObj.email || "");
-          setValue("phone", userObj.phone_number || "");
-          setStaffName(userObj.full_name || userObj.username || "-");
-        }
+        setValue("full_name", data.full_name || "");
+        setValue("username", data.username || "");
+        setValue("email", data.email || "");
+        setValue("phone", data.phone_number || "");
+        setStaffName(data.full_name || data.username || "-");
       })();
 
       const existingBranches = data.company_branches || [];

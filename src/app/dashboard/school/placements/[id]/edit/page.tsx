@@ -12,14 +12,14 @@ import Select from "@/components/ui/Select";
 import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Modal from "@/components/ui/Modal";
-import { Student, InternshipPeriod, Company, Role, SchoolAssessmentTemplate, User, UpdatePlacementPayload } from "@/types";
+import { Student, InternshipPeriod, Company, Role, SchoolAssessmentTemplate, User, UpdatePlacementPayload, SchoolSupervisor } from "@/types";
 import { MapPin, Save, X, Info, RefreshCw, PlusCircle, CheckCircle2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { usePlacementDetailQuery } from "@/hooks/queries/usePlacementQueries";
 import { useUpdatePlacementMutation } from "@/hooks/mutations/usePlacementMutations";
 import { useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
 import { useAssignRoleMutation } from "@/hooks/mutations/useUserMutations";
-import { academicService, companyService, assessmentService, userService } from "@/services";
+import { academicService, companyService, assessmentService, userService, placementService } from "@/services";
 import Badge from "@/components/ui/Badge";
 import { useRecommendedCompaniesQuery } from "@/hooks/queries/usePlacementQueries";
 
@@ -42,6 +42,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
   const [selectedUserToAssign, setSelectedUserToAssign] = useState("");
   const [isAssigningRole, setIsAssigningRole] = useState(false);
   const [rolesList, setRolesList] = useState<Role[]>([]);
+  const [supervisors, setSupervisors] = useState<SchoolSupervisor[]>([]);
 
 
 
@@ -134,52 +135,72 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
     [rolesList]
   );
 
-  const fetchAssignSupervisorOptions = useCallback(
-    async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
-      try {
-        const res = await academicService.getSupervisors({ search: query, per_page });
-        const list = res.data?.data || [];
-        return list.map(s => ({
-          value: String(s.id),
-          label: `${s.full_name || s.user?.full_name || "Guru"} ${s.employee_number ? `(${s.employee_number})` : ""}`,
-          raw: s
-        }));
-      } catch {
-        return [];
-      }
-    },
-    []
-  );
 
   const fetchTemplateOptions = useCallback(async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
-    const res = await assessmentService.getSchoolTemplates({ search: query, per_page });
-    const list = res.data?.data || [];
-    return list.map((t: SchoolAssessmentTemplate) => ({
-      value: String(t.id),
-      label: t.name,
-    }));
-  }, []);
+    try {
+      const res = await assessmentService.getSchoolTemplates({ search: query, per_page, major_id: selectedMajorId });
+      const list = res.data?.data || [];
+      return list.map((t: SchoolAssessmentTemplate) => ({
+        value: String(t.id),
+        label: t.name,
+      }));
+    } catch {
+      return [];
+    }
+  }, [selectedMajorId]);
 
-  const fetchCompanyOptions = useCallback(async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
-    const res = await companyService.getSchoolCompanies({ search: query, per_page });
-    const list = res.data?.data || [];
-    return list.map((c: Company) => ({
-      value: String(c.id),
-      label: c.name,
-      sublabel: `Kuota: ${c.student_quota || 0}`,
-    }));
+  const fetchCompanyOptions = useCallback(async ({ search: query }: { search: string }) => {
+    if (!selectedMajorId) return [];
+    try {
+      const res = await placementService.getRecommendedCompanies({ major_id: selectedMajorId });
+      const list = res.data?.data || [];
+      const filtered = list.filter((c: Company) =>
+        c.name.toLowerCase().includes(query.toLowerCase())
+      );
+      return filtered.map((c: Company) => ({
+        value: String(c.id),
+        label: c.name,
+        sublabel: `Kuota: ${c.student_quota || 0}`,
+      }));
+    } catch {
+      return [];
+    }
+  }, [selectedMajorId]);
+
+  const fetchSupervisors = useCallback(async () => {
+    try {
+      const [supervisorsRes, usersRes] = await Promise.all([
+        academicService.getSupervisors({ per_page: 100 }),
+        userService.getUsers({ per_page: 100 }),
+      ]);
+      const usersData = (usersRes.data?.data || []) as User[];
+      const mapped: SchoolSupervisor[] = (supervisorsRes.data?.data || []).map((s: SchoolSupervisor) => {
+        const u = usersData.find((user) => user.id === s.user_id);
+        const rolesListMapped = (u?.roles || []).map((r) => (typeof r === "string" ? r : r.name));
+        return { ...s, roles: rolesListMapped };
+      });
+      setSupervisors(mapped);
+    } catch {
+    }
   }, []);
 
   useEffect(() => {
-    if (isAssignRoleModalOpen && rolesList.length === 0) {
-      userService
-        .getRoles()
-        .then((res) => {
-          setRolesList(res.data?.data || []);
-        })
-        .catch((err) => console.error(err));
-    }
-  }, [isAssignRoleModalOpen, rolesList.length]);
+    fetchSupervisors();
+
+    userService
+      .getRoles()
+      .then((res) => {
+        setRolesList(res.data?.data || []);
+      })
+      .catch((err) => console.error(err));
+  }, [fetchSupervisors]);
+
+  const ineligibleSupervisors = useMemo(() => {
+    return supervisors.filter((s: SchoolSupervisor) => {
+      const roles = s.roles || [];
+      return !roles.includes("Pembimbing Sekolah");
+    });
+  }, [supervisors]);
 
   
   useEffect(() => {
@@ -249,6 +270,11 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
       return;
     }
 
+    const targetSupervisor = supervisors.find((s) => String(s.id) === selectedUserToAssign);
+    if (!targetSupervisor?.user_id) {
+      return;
+    }
+
     try {
       setIsAssigningRole(true);
       const payload = {
@@ -256,15 +282,12 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
         action: "attach" as const,
       };
 
-      const res = await academicService.getSupervisors({ search: "", per_page: 50 });
-      const targetSupervisor = res.data?.data?.find((s) => String(s.id) === selectedUserToAssign);
-      
-      if (!targetSupervisor?.user_id) {
-        return;
-      }
-
       await assignRoleMutation.mutateAsync({ id: Number(targetSupervisor.user_id), payload });
+      
+      await fetchSupervisors();
+
       setValue("school_supervisor_id", targetSupervisor.id);
+      setSchoolSupervisorLabel(targetSupervisor.full_name || targetSupervisor.user?.full_name || "Guru");
       setIsAssignRoleModalOpen(false);
       setSelectedUserToAssign("");
     } catch (error) {
@@ -335,6 +358,8 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
                       } else {
                         setSelectedMajorId(undefined);
                       }
+                      setValue("school_assessment_template_id", 0);
+                      setAssessmentTemplateLabel("");
                     }}
                     fetchOptions={fetchStudentOptions}
                     error={errors.student_id?.message}
@@ -415,12 +440,12 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
 
               <div>
                 <div className="flex justify-between items-center mb-1">
-                  <label className="block text-sm font-medium text-navy">Guru Pembimbing Sekolah *</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-navy">Guru Pembimbing Sekolah *</label>
                   <Button
                     type="button"
                     variant="ghost"
                     onClick={() => setIsAssignRoleModalOpen(true)}
-                    className="text-xs text-primary font-medium flex items-center gap-1 hover:underline cursor-pointer p-0 h-auto"
+                    className="text-xs text-blue font-semibold flex items-center gap-1 hover:underline cursor-pointer p-0 h-auto"
                   >
                     <PlusCircle size={12} />
                     Tugaskan Role
@@ -437,9 +462,6 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
                   fetchOptions={fetchSupervisorOptions}
                   error={errors.school_supervisor_id?.message}
                 />
-                <p className="text-xs text-text-muted mt-1.5">
-                  Hanya menampilkan guru yang memiliki role Pembimbing Sekolah.
-                </p>
               </div>
 
               <div className="space-y-1.5">
@@ -514,20 +536,16 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
             <div className="flex items-center justify-end gap-3 pt-6 border-t border-border">
               <Button
                 type="button"
-                variant="outline"
-                size="sm"
+                variant="ghost"
                 onClick={() => router.push("/dashboard/school/placements")}
                 disabled={updatePlacementMutation.isPending}
-                className="flex items-center gap-1.5"
               >
-                <X size={14} />
                 Batal
               </Button>
               <PermissionGate canAccess={canUpdate}>
                 <Button
                   type="submit"
                   variant="solid"
-                  size="sm"
                   isLoading={updatePlacementMutation.isPending}
                   className="flex items-center gap-1.5 shadow-sm cursor-pointer"
                 >
@@ -545,45 +563,54 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
             setIsAssignRoleModalOpen(false);
             setSelectedUserToAssign("");
           }}
-          title="Tugaskan Role Pembimbing Sekolah"
-          size="sm"
+          title="Tugaskan Role Pembimbing Sekolah ke Guru Sekolah"
+          size="md"
+          isSubmitting={assignRoleMutation.isPending}
         >
           <div className="space-y-4">
-            <p className="text-sm text-text-muted">
-              Pilih guru yang ingin Anda jadikan Pembimbing Sekolah. Sistem akan secara otomatis menambahkan role tersebut kepada pengguna.
+            <p className="text-xs text-text-muted">
+              Pilih guru sekolah yang <strong>belum memiliki role Pembimbing Sekolah</strong> untuk diberikan akses role tersebut di sistem.
             </p>
-            <AsyncSelect
-                label="Pilih Guru"
-                value={selectedUserToAssign}
-                onChange={(val) => setSelectedUserToAssign(val)}
-                fetchOptions={fetchAssignSupervisorOptions}
-                placeholder="Ketik untuk mencari guru..."
-              />
+            <Select
+              label="Pilih Guru Sekolah (Belum Memiliki Role Pembimbing Sekolah)"
+              value={selectedUserToAssign}
+              onChange={(e) => setSelectedUserToAssign(e.target.value)}
+              options={[
+                { value: "", label: "-- Pilih Guru Sekolah --" },
+                ...ineligibleSupervisors.map((s: SchoolSupervisor) => ({
+                  value: String(s.id),
+                  label: `${s.full_name || s.user?.full_name || "Guru"} ${s.employee_number ? `(${s.employee_number})` : ""}`,
+                })),
+              ]}
+            />
+            {ineligibleSupervisors.length === 0 && (
+              <p className="text-xs text-amber mt-1">Semua guru sudah memiliki role Pembimbing Sekolah.</p>
+            )}
+            <div className="flex items-center justify-end pt-4 border-t border-border gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setIsAssignRoleModalOpen(false);
+                  setSelectedUserToAssign("");
+                }}
+                disabled={assignRoleMutation.isPending}
+              >
+                Batal
+              </Button>
+              <Button
+                type="button"
+                variant="solid"
+                size="sm"
+                onClick={handleAssignRole}
+                disabled={assignRoleMutation.isPending || !selectedUserToAssign}
+                className="flex items-center gap-1.5 cursor-pointer"
+              >
+                <CheckCircle2 size={14} />
+                {assignRoleMutation.isPending ? "Menugaskan..." : "Tugaskan Role"}
+              </Button>
             </div>
-          <div className="flex items-center justify-end mt-6 pt-4 border-t border-border gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setIsAssignRoleModalOpen(false);
-                setSelectedUserToAssign("");
-              }}
-              disabled={isAssigningRole}
-            >
-              Batal
-            </Button>
-            <Button
-              type="button"
-              variant="solid"
-              size="sm"
-              onClick={handleAssignRole}
-              disabled={isAssigningRole || !selectedUserToAssign}
-              className="flex items-center gap-1.5 cursor-pointer"
-            >
-              <CheckCircle2 size={14} />
-              {isAssigningRole ? "Memproses..." : "Tugaskan"}
-            </Button>
           </div>
         </Modal>
       </div>

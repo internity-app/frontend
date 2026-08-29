@@ -24,6 +24,8 @@ export default function SmartCamera({ onCapture, isLoading = false, buttonText =
   const [isNoFace, setIsNoFace] = useState(true);
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [locationError, setLocationError] = useState<string>("");
+  const [isMotionValid, setIsMotionValid] = useState(false);
+  const [accuracyError, setAccuracyError] = useState<string>("");
 
   useEffect(() => {
     let active = true;
@@ -55,8 +57,16 @@ export default function SmartCamera({ onCapture, isLoading = false, buttonText =
     init();
     if ("geolocation" in navigator) {
       navigator.geolocation.getCurrentPosition(
-        (pos) => setLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-        () => setLocationError("Akses lokasi ditolak. Aktifkan GPS Anda.")
+        (pos) => {
+          setLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+          if (pos.coords.accuracy === 0) {
+            setAccuracyError("Lokasi tiruan/Emulator terdeteksi.");
+          } else {
+            setAccuracyError("");
+          }
+        },
+        () => setLocationError("Akses lokasi ditolak. Aktifkan GPS Anda."),
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       );
     } else {
       setTimeout(() => setLocationError("Browser Anda tidak mendukung Geolocation."), 0);
@@ -64,6 +74,73 @@ export default function SmartCamera({ onCapture, isLoading = false, buttonText =
 
     return () => {
       active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+      navigator.userAgent
+    );
+
+    if (!isMobileDevice) {
+      setTimeout(() => {
+        setIsMotionValid(true);
+      }, 0);
+      return;
+    }
+
+    const samples: number[] = [];
+
+    const handleDeviceMotion = (event: DeviceMotionEvent) => {
+      const acc = event.accelerationIncludingGravity;
+      if (acc) {
+        const x = acc.x || 0;
+        const y = acc.y || 0;
+        const z = acc.z || 0;
+        
+        const magnitude = Math.sqrt(x * x + y * y + z * z);
+        samples.push(magnitude);
+
+        if (samples.length > 40) {
+          samples.shift();
+        }
+
+        if (samples.length >= 20) {
+          const mean = samples.reduce((a, b) => a + b, 0) / samples.length;
+          const variance = samples.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / samples.length;
+          const stdDev = Math.sqrt(variance);
+
+          if (stdDev > 0.02) {
+            setIsMotionValid(true);
+          }
+        }
+      }
+    };
+
+    const requestMotionPermission = async () => {
+      try {
+        const DeviceMotionReq = (DeviceMotionEvent as unknown as { requestPermission?: () => Promise<string> }).requestPermission;
+        if (typeof DeviceMotionReq === "function") {
+          const permissionState = await DeviceMotionReq();
+          if (permissionState === "granted") {
+            window.addEventListener("devicemotion", handleDeviceMotion);
+          } else {
+            setLocationError("Izin sensor gerak ditolak. Aktifkan sensor gerak.");
+          }
+        } else if (typeof window !== "undefined" && "DeviceMotionEvent" in window) {
+          window.addEventListener("devicemotion", handleDeviceMotion);
+        } else {
+          setIsMotionValid(true);
+        }
+      } catch {
+        setIsMotionValid(true);
+      }
+    };
+
+    requestMotionPermission();
+
+    return () => {
+      window.removeEventListener("devicemotion", handleDeviceMotion);
     };
   }, []);
 
@@ -143,7 +220,7 @@ export default function SmartCamera({ onCapture, isLoading = false, buttonText =
   const handleCapture = useCallback(() => {
     if (!videoRef.current || !canvasRef.current || !location) return;
     
-    const isReadyToCapture = isModelLoaded && !isNoFace && !isTooManyFaces && hasBlinked && location && !isLoading;
+    const isReadyToCapture = isModelLoaded && !isNoFace && !isTooManyFaces && hasBlinked && location && !isLoading && isMotionValid && !accuracyError;
 
     if (!isReadyToCapture) {
       if (isNoFace) {
@@ -156,6 +233,14 @@ export default function SmartCamera({ onCapture, isLoading = false, buttonText =
       }
       if (!hasBlinked) {
         toast.warning("Mohon berkedip terlebih dahulu untuk verifikasi", "Liveness Check");
+        return;
+      }
+      if (!isMotionValid) {
+        toast.warning("Goyangkan/gerakkan HP Anda sedikit untuk memverifikasi getaran fisik", "Sensor Gerak");
+        return;
+      }
+      if (accuracyError) {
+        toast.warning(accuracyError, "Akurasi GPS");
         return;
       }
       return;
@@ -177,9 +262,9 @@ export default function SmartCamera({ onCapture, isLoading = false, buttonText =
         onCapture(file, location);
       }
     }, "image/jpeg", 0.8);
-  }, [isModelLoaded, isNoFace, isTooManyFaces, hasBlinked, location, isLoading, onCapture]);
+  }, [isModelLoaded, isNoFace, isTooManyFaces, hasBlinked, location, isLoading, onCapture, isMotionValid, accuracyError]);
 
-  const isReadyToCapture = isModelLoaded && !isNoFace && !isTooManyFaces && hasBlinked && location && !isLoading;
+  const isReadyToCapture = isModelLoaded && !isNoFace && !isTooManyFaces && hasBlinked && location && !isLoading && isMotionValid && !accuracyError;
 
   const hasAutoCaptured = useRef(false);
 
@@ -213,6 +298,10 @@ export default function SmartCamera({ onCapture, isLoading = false, buttonText =
             {locationError ? (
               <div className="bg-red-500/90 text-white px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 shadow-md">
                 <AlertCircle size={14} /> {locationError}
+              </div>
+            ) : accuracyError ? (
+              <div className="bg-red-500/90 text-white px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 shadow-md">
+                <AlertCircle size={14} /> {accuracyError}
               </div>
             ) : !location ? (
               <div className="bg-amber-500/90 text-white px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 shadow-md">

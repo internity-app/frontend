@@ -109,7 +109,7 @@ export function PlacementsTableComponent({
                       )}
                     </div>
                   ) : (
-                    <span className="text-text-muted italic font-medium">Bukan Industri / Wirausaha</span>
+                    <span className="text-text-muted italic font-medium">Bukan PKL Di Perusahaan</span>
                   )}
                 </TableCell>
 

@@ -92,6 +92,8 @@ export interface ExportBatch {
   user_id?: number;
   type?: string;
   status: "pending" | "processing" | "completed" | "failed";
+  file_name?: string | null;
+  file_path?: string | null;
   download_url: string | null;
   error_message?: string | null;
   created_at?: string;
@@ -103,6 +105,8 @@ export interface ExportResponse {
   message?: string;
   id?: number;
   status?: string;
+  file_name?: string | null;
+  file_path?: string | null;
   download_url?: string;
   error_message?: string;
 }

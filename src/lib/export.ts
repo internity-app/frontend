@@ -1,4 +1,4 @@
-import { systemService } from "@/services/systemService";
+﻿import { systemService } from "@/services/systemService";
 import { ExportResponse } from "@/types";
 import { AxiosResponse, AxiosResponseHeaders, RawAxiosResponseHeaders } from "axios";
 
@@ -40,11 +40,14 @@ export async function handleAsyncExport(options: AsyncExportJobOptions): Promise
     
     const statusData = statusRes.data?.status ? statusRes.data : statusRes.data?.data || statusRes.data;
 
-    if (statusData && statusData.status === "completed" && statusData.download_url) {
+    if (statusData && statusData.status === "completed" && (statusData.download_url || statusData.file_path)) {
+      const downloadUrl = statusData.download_url || (statusData.file_path ? `/storage/${statusData.file_path}` : "");
+      if (!downloadUrl) return;
+
       const link = document.createElement("a");
-      link.href = statusData.download_url;
+      link.href = downloadUrl;
       link.target = "_blank";
-      link.setAttribute("download", "");
+      link.setAttribute("download", statusData.file_name || "export-file");
       document.body.appendChild(link);
       link.click();
       link.remove();

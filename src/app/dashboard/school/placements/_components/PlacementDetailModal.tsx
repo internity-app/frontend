@@ -94,7 +94,7 @@ export default function PlacementDetailModal({ placementId, onClose }: Placement
                 )}
               </div>
             ) : (
-              <span className="text-text-muted italic mt-0.5 block">Bukan Industri / Wirausaha</span>
+              <span className="text-text-muted italic mt-0.5 block">Bukan PKL Di Perusahaan</span>
             )}
           </div>
 

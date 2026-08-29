@@ -92,12 +92,13 @@ export default function SchoolFeedbacksPage() {
 
   const [isExporting, setIsExporting] = useState(false);
 
-  const handleExport = async () => {
+  const handleExport = async (format: "excel" | "pdf" = "excel") => {
     setIsExporting(true);
     try {
       await handleSyncExport({
-        triggerExport: () => feedbackService.exportFeedbacksReport(queryParams),
-        successMessage: "Data balasan feedback berhasil diekspor.",
+        triggerExport: () => feedbackService.exportFeedbacksReport({ ...queryParams, format }),
+        defaultFilename: format === "pdf" ? "rekap-feedback.pdf" : "rekap-feedback.xlsx",
+        successMessage: `Data balasan feedback (${format.toUpperCase()}) berhasil diekspor.`,
       });
     } catch {
     } finally {
@@ -129,12 +130,21 @@ export default function SchoolFeedbacksPage() {
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant="outline"
-                onClick={handleExport}
+                onClick={() => handleExport("excel")}
                 disabled={isExporting || feedbacks.length === 0}
                 className="flex items-center gap-1.5 shrink-0"
               >
                 {isExporting ? <RefreshCw size={16} className="animate-spin" /> : <Download size={16} />}
-                Export Kuesioner
+                Export Excel
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => handleExport("pdf")}
+                disabled={isExporting || feedbacks.length === 0}
+                className="flex items-center gap-1.5 shrink-0"
+              >
+                {isExporting ? <RefreshCw size={16} className="animate-spin" /> : <FileText size={16} />}
+                Export PDF
               </Button>
               <PermissionGate canAccess={canCreate}>
                 <Button

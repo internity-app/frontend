@@ -32,6 +32,11 @@ export const MENU_CONFIG: MenuItem[] = [
     icon: BookOpen,
     subItems: [
       {
+        name: "Profil Sekolah",
+        href: "/dashboard/school/settings",
+        show: (isSA, checkRole, checkPerm) => isSA || checkPerm("academic-years:read"),
+      },
+      {
         name: "Periode & Tahun Ajaran",
         href: "/dashboard/school/academic-years",
         show: (isSA, checkRole, checkPerm) => isSA || checkPerm("academic-years:read"),

@@ -315,6 +315,7 @@ export default function CreatePlacementPage() {
                   options={[
                     { value: "Industry", label: "Kemitraan Industri" },
                     { value: "Entrepreneurship", label: "Wirausaha / Mandiri" },
+                    { value: "School", label: "PKL di Sekolah" },
                   ]}
                 />
               </div>

@@ -19,3 +19,5 @@ export * from "./gradeRuleSchema";
 
 export * from "./leaveSchema";
 
+
+export * from "./schoolSchema";

@@ -15,3 +15,5 @@ export * from "./monitoringService";
 export * from "./guardianService";
 export * from "./categoryService";
 export * from "./leaveService";
+
+export * from "./schoolService";

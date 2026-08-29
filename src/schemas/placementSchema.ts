@@ -3,7 +3,7 @@ import { z } from "zod";
 export const placementSchema = z.object({
   student_id: z.coerce.number().min(1, "Siswa PKL wajib dipilih"),
   internship_period_id: z.coerce.number().min(1, "Periode PKL wajib dipilih"),
-  placement_type: z.enum(["Industry", "Entrepreneurship"], {
+  placement_type: z.enum(["Industry", "Entrepreneurship", "School"], {
     required_error: "Tipe penempatan wajib dipilih",
   }),
   company_id: z.coerce.number().optional().nullable(),

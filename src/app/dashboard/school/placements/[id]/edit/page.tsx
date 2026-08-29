@@ -197,7 +197,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
         if (majorId) setSelectedMajorId(Number(majorId));
         
         setValue("internship_period_id", periodVal ? Number(periodVal) : 0);
-        setValue("placement_type", (placementDetail.placement_type as "Industry" | "Entrepreneurship") || "Industry");
+        setValue("placement_type", (placementDetail.placement_type as "Industry" | "Entrepreneurship" | "School") || "Industry");
         setValue("company_id", companyVal ? Number(companyVal) : 0);
         setCompanyLabel(placementDetail.company?.name || "");
         setValue("school_supervisor_id", supervisorVal ? Number(supervisorVal) : 0);
@@ -368,6 +368,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
                   options={[
                     { value: "Industry", label: "Kemitraan Industri" },
                     { value: "Entrepreneurship", label: "Wirausaha / Mandiri" },
+                    { value: "School", label: "PKL di Sekolah" },
                   ]}
                 />
               </div>

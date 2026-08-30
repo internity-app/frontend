@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, use } from "react";
+import React, { useEffect, use, useMemo } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
@@ -76,8 +76,49 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
     }
   }, [placement, setValue]);
 
-  const { data: schedulesData, isLoading: schedulesLoading } = useCompanyShiftsQuery({ per_page: 10, company_branch_id: Number(branchId) }, Boolean(branchId));
+  const { data: schedulesData, isLoading: schedulesLoading } = useCompanyShiftsQuery({ per_page: 50, company_id: companyId }, !authLoading && Boolean(companyId));
   const schedules = schedulesData?.data || [];
+
+  const filteredSupervisors = useMemo(() => {
+    return supervisors.filter((s: CompanySupervisor) => {
+      if (!branchId) return true;
+      const bList = s.company_branches || [];
+      return bList.length === 0 || bList.some((b) => String(b.id) === String(branchId));
+    });
+  }, [supervisors, branchId]);
+
+  const filteredSchedules = useMemo(() => {
+    return schedules.filter((s: WorkSchedule) => s.company_branch_id === Number(branchId));
+  }, [schedules, branchId]);
+
+  const supervisorId = useWatch({ control, name: "company_supervisor_id" });
+  const scheduleId = useWatch({ control, name: "default_work_schedule_id" });
+
+  useEffect(() => {
+    if (!branchesLoading && branches.length > 0 && (!branchId || branchId === 0)) {
+      setValue("company_branch_id", Number(branches[0].id));
+    }
+  }, [branches, branchesLoading, branchId, setValue]);
+
+  const isSupervisorInFiltered = useMemo(() => {
+    return filteredSupervisors.some((s) => Number(s.id) === Number(supervisorId));
+  }, [filteredSupervisors, supervisorId]);
+
+  useEffect(() => {
+    if (!supervisorsLoading && filteredSupervisors.length > 0 && (!supervisorId || supervisorId === 0 || !isSupervisorInFiltered)) {
+      setValue("company_supervisor_id", Number(filteredSupervisors[0].id));
+    }
+  }, [filteredSupervisors, supervisorsLoading, supervisorId, isSupervisorInFiltered, setValue]);
+
+  const isScheduleInFiltered = useMemo(() => {
+    return filteredSchedules.some((s) => Number(s.id) === Number(scheduleId));
+  }, [filteredSchedules, scheduleId]);
+
+  useEffect(() => {
+    if (!schedulesLoading && filteredSchedules.length > 0 && (!scheduleId || scheduleId === 0 || !isScheduleInFiltered)) {
+      setValue("default_work_schedule_id", Number(filteredSchedules[0].id));
+    }
+  }, [filteredSchedules, schedulesLoading, scheduleId, isScheduleInFiltered, setValue]);
 
   const isDataLoading = placementLoading || branchesLoading || supervisorsLoading || schedulesLoading;
 
@@ -103,8 +144,6 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
       // Error handled by global interceptor
     }
   };
-
-  const filteredSchedules = schedules.filter((s: WorkSchedule) => s.company_branch_id === Number(branchId));
 
   if (isDataLoading || authLoading) {
     return (
@@ -209,16 +248,10 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
                 error={errors.company_supervisor_id?.message}
                 options={[
                   { value: "", label: !branchId ? "-- Pilih kantor cabang terlebih dahulu --" : "-- Pilih Pembimbing Lapangan --" },
-                  ...supervisors
-                    .filter((s: CompanySupervisor) => {
-                      if (!branchId) return true;
-                      const bList = s.company_branches || [];
-                      return bList.length === 0 || bList.some((b) => String(b.id) === String(branchId));
-                    })
-                    .map((s: CompanySupervisor) => ({
-                      value: String(s.id),
-                      label: `${s.full_name || s.username || "Staf"} (${s.position || "Pembimbing"})`,
-                    })),
+                  ...filteredSupervisors.map((s: CompanySupervisor) => ({
+                    value: String(s.id),
+                    label: `${s.full_name || s.username || "Staf"} (${s.position || "Pembimbing"})`,
+                  })),
                 ]}
                 disabled={!branchId}
               />

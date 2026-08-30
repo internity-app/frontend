@@ -42,8 +42,8 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
   const { data: placement, isLoading: placementLoading } = usePlacementDetailQuery(placementId, !authLoading && Boolean(companyId));
   const { data: branchesData, isLoading: branchesLoading } = useCompanyBranchesQuery({ company_id: companyId }, !authLoading && Boolean(companyId));
   const { data: supervisorsData, isLoading: supervisorsLoading } = useCompanyStaffsQuery({ company_id: companyId }, !authLoading && Boolean(companyId));
-  const branches = branchesData?.data || [];
-  const supervisors = supervisorsData?.data || [];
+  const branches = useMemo(() => branchesData?.data || [], [branchesData]);
+  const supervisors = useMemo(() => supervisorsData?.data || [], [supervisorsData]);
 
   const {
     register,
@@ -77,7 +77,7 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
   }, [placement, setValue]);
 
   const { data: schedulesData, isLoading: schedulesLoading } = useCompanyShiftsQuery({ per_page: 50, company_id: companyId }, !authLoading && Boolean(companyId));
-  const schedules = schedulesData?.data || [];
+  const schedules = useMemo(() => schedulesData?.data || [], [schedulesData]);
 
   const filteredSupervisors = useMemo(() => {
     return supervisors.filter((s: CompanySupervisor) => {

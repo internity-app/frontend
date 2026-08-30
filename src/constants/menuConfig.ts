@@ -372,5 +372,11 @@ export const MENU_CONFIG: MenuItem[] = [
     href: "/dashboard/guardian/grades",
     icon: GraduationCap,
     show: (isSA, checkRole, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("guardian")) && checkPerm("certificates:read"),
+  },
+  {
+    name: "Isi Feedback Sekolah",
+    href: "/dashboard/guardian/feedback",
+    icon: ClipboardList,
+    show: (isSA, checkRole, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("guardian")) && checkPerm("feedbacks:read"),
   }
 ];

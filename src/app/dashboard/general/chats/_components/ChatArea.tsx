@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import AlertModal from "@/components/ui/AlertModal";
+import Modal from "@/components/ui/Modal";
 import Image from "next/image";
 import { Send, Paperclip, FileText, Download, X, MoreVertical, Edit2, Trash2, Loader2, MessageSquareOff, ChevronLeft, CheckSquare } from "lucide-react";
 import { ChatRoom, ChatMessage, User } from "@/types";
@@ -43,6 +44,24 @@ export default function ChatArea({
   const [isSelectionMode, setIsSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [previewImage, setPreviewImage] = useState<{ url: string; name: string } | null>(null);
+
+  const handleDownload = async (fileUrl: string, fileName: string) => {
+    try {
+      const response = await fetch(fileUrl);
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch {
+      window.open(fileUrl, "_blank");
+    }
+  };
   
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
@@ -403,7 +422,10 @@ export default function ChatArea({
                                 height={200}
                                 unoptimized
                                 className="max-w-full h-auto rounded-lg max-h-60 object-contain cursor-pointer shadow-sm hover:opacity-90 transition"
-                                onClick={() => window.open(getStorageUrl(msg.attachment!.file_path), "_blank")}
+                                onClick={() => setPreviewImage({
+                                  url: getStorageUrl(msg.attachment!.file_path),
+                                  name: msg.attachment!.file_name
+                                })}
                               />
                             ) : (
                               <div className={`flex items-center gap-2 md:gap-3 p-2 rounded-xl border ${isMe ? "bg-black/10 border-transparent" : "bg-bg border-border"}`}>
@@ -416,7 +438,8 @@ export default function ChatArea({
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  onClick={() => window.open(getStorageUrl(msg.attachment!.file_path), "_blank")}
+                                  type="button"
+                                  onClick={() => handleDownload(getStorageUrl(msg.attachment!.file_path), msg.attachment!.file_name)}
                                   className={`p-1.5 rounded-full transition ${isMe ? "hover:bg-white/20 text-white" : "hover:bg-primary/10 text-primary"}`}
                                   title="Unduh Lampiran"
                                 >
@@ -519,6 +542,40 @@ export default function ChatArea({
             </Button>
           </form>
         </div>
+      )}
+      {previewImage && (
+        <Modal
+          isOpen={!!previewImage}
+          onClose={() => setPreviewImage(null)}
+          title={previewImage.name}
+          size="lg"
+        >
+          <div className="flex flex-col items-center justify-center p-2 space-y-4">
+            <div className="relative w-full max-h-[70vh] flex items-center justify-center bg-black/5 rounded-lg overflow-hidden border border-border">
+              <Image
+                src={previewImage.url}
+                alt={previewImage.name}
+                width={800}
+                height={600}
+                unoptimized
+                className="max-w-full max-h-[60vh] object-contain rounded-md"
+              />
+            </div>
+            <div className="flex justify-end gap-3 w-full border-t border-border pt-4">
+              <Button
+                variant="outline"
+                type="button"
+                onClick={() => handleDownload(previewImage.url, previewImage.name)}
+                className="flex items-center gap-1.5"
+              >
+                <Download size={16} /> Unduh Gambar
+              </Button>
+              <Button variant="ghost" type="button" onClick={() => setPreviewImage(null)}>
+                Tutup
+              </Button>
+            </div>
+          </div>
+        </Modal>
       )}
     </div>
   );

@@ -20,7 +20,10 @@ export default function AttendanceDetailModal({ isOpen, onClose, attendance }: A
           <div className="bg-bg p-3 rounded-md border border-border">
             <p className="text-xs text-text-muted mb-1 flex items-center gap-1"><Calendar size={12} /> Tanggal</p>
             <p className="font-semibold text-navy">
-              {attendance.created_at ? new Date(attendance.created_at).toLocaleDateString("id-ID", { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }) : "-"}
+              {(() => {
+                const dateVal = attendance.attendance_date || attendance.created_at;
+                return dateVal ? new Date(dateVal).toLocaleDateString("id-ID", { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }) : "-";
+              })()}
             </p>
           </div>
           <div className="bg-bg p-3 rounded-md border border-border">
@@ -56,7 +59,22 @@ export default function AttendanceDetailModal({ isOpen, onClose, attendance }: A
                 attendance.attendance_status === "Absent" ? "danger" : "neutral"
               }
             >
-              {attendance.attendance_status}
+              {(() => {
+                const statusLabels: Record<string, string> = {
+                  Present: "Hadir",
+                  Late: "Terlambat",
+                  Absent: "Alpa",
+                  Compensation: "Kompensasi",
+                  Sick: "Sakit",
+                  Permission: "Izin",
+                  Emergency: "Keperluan Mendesak",
+                  HalfDay: "Setengah Hari",
+                  LateArrival: "Datang Terlambat",
+                  EarlyLeave: "Pulang Cepat",
+                  Dispensation: "Dispensasi",
+                };
+                return statusLabels[attendance.attendance_status] || attendance.attendance_status;
+              })()}
             </Badge>
           </div>
           <div className="flex-1">

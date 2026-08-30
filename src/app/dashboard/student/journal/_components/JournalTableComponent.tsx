@@ -13,8 +13,10 @@ import { DailyReport } from "@/types";
 import AlertModal from "@/components/ui/AlertModal";
 
 const STATUS_OPTIONS = [
-  { value: "Pending", label: "Menunggu" },
+  { value: "Draft", label: "Draft" },
+  { value: "Submitted", label: "Menunggu" },
   { value: "Approved", label: "Disetujui" },
+  { value: "Revision", label: "Revisi" },
   { value: "Rejected", label: "Ditolak" },
 ];
 
@@ -102,12 +104,23 @@ export function JournalTableComponent({ onEdit, onView, searchTerm = "" }: Journ
                 <Badge
                   variant={
                     report.report_status === "Approved" ? "success" :
-                      report.report_status === "Rejected" ? "danger" :
-                        report.report_status === "Pending" ? "warning" : "neutral"
+                    report.report_status === "Rejected" ? "danger" :
+                    report.report_status === "Revision" ? "warning" :
+                    report.report_status === "Submitted" || report.report_status === "Pending" ? "warning" : "neutral"
                   }
                   className="shadow-sm border-white"
                 >
-                  {report.report_status}
+                  {(() => {
+                    const statuses: Record<string, string> = {
+                      Draft: "Draft",
+                      Submitted: "Menunggu",
+                      Pending: "Menunggu",
+                      Approved: "Disetujui",
+                      Revision: "Revisi",
+                      Rejected: "Ditolak",
+                    };
+                    return statuses[report.report_status] || report.report_status;
+                  })()}
                 </Badge>
               </div>
 
@@ -133,7 +146,7 @@ export function JournalTableComponent({ onEdit, onView, searchTerm = "" }: Journ
                       <Eye size={16} className="mr-1.5" /> Lihat
                     </Button>
                   )}
-                  {onEdit && report.report_status !== "Approved" && (
+                  {onEdit && report.report_status !== "Approved" && report.report_status !== "Rejected" && (
                     <>
                       <Button
                         variant="outline"

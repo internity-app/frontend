@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect } from "react";
+import { createPortal } from "react-dom";
+import React, { useEffect, useState } from "react";
 import { X } from "lucide-react";
 
 interface ModalProps {
@@ -35,6 +36,13 @@ export default function Modal({
   isSubmitting = false,
   className = "",
 }: ModalProps) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMounted(true);
+  }, []);
+
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
@@ -46,7 +54,7 @@ export default function Modal({
     };
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !mounted) return null;
 
   const handleBackdropClick = () => {
     if (closeOnClickOutside && !isSubmitting) {
@@ -54,7 +62,7 @@ export default function Modal({
     }
   };
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 w-screen h-screen min-h-screen z-[999] flex items-center justify-center p-4 bg-navy/40 backdrop-blur-sm animate-in fade-in duration-200">
       <div 
         onClick={handleBackdropClick}
@@ -77,6 +85,7 @@ export default function Modal({
           {children}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

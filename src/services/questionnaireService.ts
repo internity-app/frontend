@@ -26,8 +26,8 @@ export const questionnaireService = {
     return await api.get<{ data: CompanyQuestionnaire[]; meta?: PaginatedMeta }>("/v1/student/questionnaire-responses", { params });
   },
 
-  getStudentQuestionnaireDetail: async (id: number | string) => {
-    return await api.get<CompanyQuestionnaire>(`/v1/student/questionnaire-responses/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+  getStudentQuestionnaireDetail: async (id: number | string, params?: QueryParams) => {
+    return await api.get<CompanyQuestionnaire>(`/v1/student/questionnaire-responses/${id}`, { params, headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   submitStudentQuestionnaire: async (data: SubmitQuestionnairePayload) => {

@@ -177,6 +177,8 @@ export function useUpdateCompanyAllocationMutation() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.allocations() });
       queryClient.invalidateQueries({ queryKey: queryKeys.allocationDetail(variables.id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.placements() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.placementDetail(variables.id) });
       queryClient.invalidateQueries({ queryKey: queryKeys.supervisors() });
       queryClient.invalidateQueries({ queryKey: queryKeys.staffs() });
     },

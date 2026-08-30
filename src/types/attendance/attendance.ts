@@ -23,6 +23,7 @@ export interface Attendance {
   is_inside_geofence?: boolean | null;
   is_overtime: boolean;
   notes?: string | null;
+  attendance_date?: string | null;
   created_at?: string;
 }
 

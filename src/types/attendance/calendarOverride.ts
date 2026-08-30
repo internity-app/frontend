@@ -8,6 +8,10 @@ export interface ScheduleDay {
   override_type: string | null;
   work_schedule: WorkSchedule | null;
   notes: string | null;
+  leave_info?: {
+    leave_type: string;
+    reason: string;
+  } | null;
 }
 
 export interface StudentMonthlySchedule {

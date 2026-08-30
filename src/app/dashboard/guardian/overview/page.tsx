@@ -68,7 +68,7 @@ export default function GuardianOverviewPage() {
                     <tr className="border-b border-bg text-[10px] text-text-muted font-bold uppercase tracking-wider">
                       <th className="py-2.5 pr-4 text-center w-16">No</th>
                       <th className="py-2.5 px-4">Nama Anak</th>
-                      <th className="py-2.5 px-4">Industri & Cabang</th>
+                      <th className="py-2.5 px-4">Penempatan PKL</th>
                       <th className="py-2.5 px-4">Periode PKL</th>
                       <th className="py-2.5 px-4 text-center">Hadir</th>
                       <th className="py-2.5 px-4 text-center">Terlambat</th>
@@ -83,9 +83,18 @@ export default function GuardianOverviewPage() {
                         (s) => s.student_name?.toLowerCase() === studentName.toLowerCase()
                       );
                       
-                      const companyName = childDashboard?.placement 
-                        ? `${childDashboard.placement.company_name} (${childDashboard.placement.branch_name})` 
-                        : "-";
+                      const pType = childDashboard?.placement?.placement_type;
+                      let placementLabel = "-";
+                      if (pType === "School") {
+                        placementLabel = childDashboard?.placement?.school_name || "Sekolah";
+                      } else if (pType === "Entrepreneurship") {
+                        placementLabel = "Usaha/Wirausaha";
+                      } else if (childDashboard?.placement) {
+                        const comp = childDashboard.placement.company_name ?? "";
+                        const branch = childDashboard.placement.branch_name ? ` (${childDashboard.placement.branch_name})` : "";
+                        placementLabel = comp ? `${comp}${branch}` : "-";
+                      }
+
                       const period = childDashboard?.placement 
                         ? `${childDashboard.placement.start_date} s/d ${childDashboard.placement.end_date}` 
                         : "-";
@@ -106,7 +115,7 @@ export default function GuardianOverviewPage() {
                         <tr key={std.id} className="hover:bg-bg/20 transition-colors">
                           <td className="py-3 pr-4 text-center text-text-muted">{index + 1}</td>
                           <td className="py-3 px-4 font-bold text-navy">{studentName}</td>
-                          <td className="py-3 px-4 font-semibold">{companyName}</td>
+                          <td className="py-3 px-4 font-semibold">{placementLabel}</td>
                           <td className="py-3 px-4 font-mono text-xs text-text-muted">{period}</td>
                           <td className="py-3 px-4 font-bold text-center text-teal">{present}</td>
                           <td className="py-3 px-4 font-bold text-center text-amber">{late}</td>

@@ -57,6 +57,8 @@ export interface StudentDashboardData {
   student_name: string;
   placement: {
     id: number;
+    placement_type?: string;
+    school_name?: string;
     company_name: string;
     branch_name: string;
     start_date: string;

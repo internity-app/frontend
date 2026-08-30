@@ -28,7 +28,7 @@ export function GradeSummaryTableComponent({
           <TableHead className="w-12 text-center">NO</TableHead>
           <TableHead className="w-auto">SISWA & NIS</TableHead>
           <TableHead className="w-auto">JURUSAN & KELAS</TableHead>
-          <TableHead className="w-auto">PERUSAHAAN MITRA</TableHead>
+          <TableHead className="w-auto">PENEMPATAN PKL</TableHead>
           <TableHead className="w-auto">STATUS</TableHead>
           <TableHead className="text-center">AKSI</TableHead>
         </TableRow>
@@ -55,6 +55,15 @@ export function GradeSummaryTableComponent({
         ) : (
           placements.map((p, idx) => {
             const isCompleted = p.status === "Completed" || p.status === "Finalized";
+            
+            const placementTypeVal = p.placement_type;
+            const placementName = p.company 
+              ? p.company.name 
+              : (placementTypeVal === "School" 
+                  ? (p.school_name || "Sekolah") 
+                  : (placementTypeVal === "Entrepreneurship" 
+                      ? "Usaha/Wirausaha" 
+                      : "-"));
 
             return (
               <TableRow key={p.id || idx}>
@@ -67,7 +76,7 @@ export function GradeSummaryTableComponent({
                   <p className="font-medium text-navy">{p.student?.class?.name || "-"}</p>
                   <p className="text-xs text-text-muted">{p.student?.class?.major?.name || "-"}</p>
                 </TableCell>
-                <TableCell className="text-xs text-navy">{p.company?.name || "-"}</TableCell>
+                <TableCell className="text-xs text-navy">{placementName}</TableCell>
                 <TableCell className="text-xs">
                   {isCompleted ? (
                     <Badge variant="neutral" className="inline-flex items-center gap-1">

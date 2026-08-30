@@ -62,7 +62,15 @@ export function FeedbacksTableComponent({
           </TableRow>
         ) : (
           feedbacks.map((fb: Feedback, idx) => {
-            const targetRole = fb.target_role || "Siswa";
+            const getTargetRoleLabel = (role: string) => {
+              switch (role) {
+                case "Student": return "Siswa PKL";
+                case "Parent": return "Orang Tua / Wali";
+                case "SchoolSupervisor": return "Pembimbing Sekolah";
+                case "CompanySupervisor": return "Pembimbing Industri";
+                default: return role || "-";
+              }
+            };
 
             return (
               <TableRow key={fb.id}>
@@ -77,7 +85,7 @@ export function FeedbacksTableComponent({
                 </TableCell>
                 <TableCell className="text-xs">
                   <Badge variant="neutral">
-                    {targetRole}
+                    {getTargetRoleLabel(fb.target_role || "")}
                   </Badge>
                 </TableCell>
                 <TableCell className="text-xs">

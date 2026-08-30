@@ -41,6 +41,7 @@ export interface InternshipPlacement {
   internship_period_id?: number;
   internship_period?: InternshipPeriod | null;
   placement_type?: string;
+  school_name?: string | null;
   status: string;
   status_reason?: string | null;
   start_date: string;

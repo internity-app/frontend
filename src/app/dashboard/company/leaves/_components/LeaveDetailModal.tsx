@@ -62,7 +62,21 @@ export default function LeaveDetailModal({ isOpen, onClose, leaveId }: LeaveDeta
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
               <span className="text-xs text-text-muted block">Tipe Izin</span>
-              <span className="text-sm font-medium">{leave.leave_type}</span>
+              <span className="text-sm font-medium">
+                {(() => {
+                  const types: Record<string, string> = {
+                    Sick: "Sakit",
+                    Permission: "Izin",
+                    Emergency: "Keperluan Mendesak",
+                    HalfDay: "Setengah Hari",
+                    LateArrival: "Datang Terlambat",
+                    EarlyLeave: "Pulang Cepat",
+                    Compensation: "Kompensasi",
+                    Dispensation: "Dispensasi",
+                  };
+                  return types[leave.leave_type] || "Lainnya";
+                })()}
+              </span>
             </div>
             
             <div className="space-y-1">

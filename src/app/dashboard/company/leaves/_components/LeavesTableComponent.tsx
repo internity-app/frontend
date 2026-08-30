@@ -241,7 +241,21 @@ export default function LeavesTableComponent() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <span className="text-sm font-medium">{leave.leave_type}</span>
+                    <span className="text-sm font-medium">
+                      {(() => {
+                        const types: Record<string, string> = {
+                          Sick: "Sakit",
+                          Permission: "Izin",
+                          Emergency: "Keperluan Mendesak",
+                          HalfDay: "Setengah Hari",
+                          LateArrival: "Datang Terlambat",
+                          EarlyLeave: "Pulang Cepat",
+                          Compensation: "Kompensasi",
+                          Dispensation: "Dispensasi",
+                        };
+                        return types[leave.leave_type] || "Lainnya";
+                      })()}
+                    </span>
                   </TableCell>
                   <TableCell>
                     <div className="max-w-50 truncate" title={leave.reason}>

@@ -22,11 +22,12 @@ export default function PlacementDetailModal({ placementId, onClose }: Placement
 
   const translateStatus = (status: string) => {
     switch (status) {
-      case "Active": return "Aktif";
-      case "Completed": return "Selesai";
-      case "Draft": return "Draft";
-      case "Cancelled": return "Batal";
-      case "Failed": return "Gagal";
+      case "Active": return "Aktif PKL";
+      case "Completed": return "Selesai PKL";
+      case "Draft": return "Draf";
+      case "Pending": return "Menunggu Persetujuan Perusahaan";
+      case "Cancelled": return "Dibatalkan";
+      case "Dropped": return "Putus PKL";
       default: return status || "-";
     }
   };

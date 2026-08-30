@@ -2,16 +2,17 @@
 
 import React, { use, useState } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Textarea from "@/components/ui/Textarea";
 import Select from "@/components/ui/Select";
+import Badge from "@/components/ui/Badge";
+import SubpageHeader from "@/components/ui/SubpageHeader";
 import { useStudentFeedbackDetailQuery } from "@/hooks/queries/useStudentQuestionnaireQueries";
 import { feedbackService } from "@/services/feedbackService";
 import { useDashboardQuery } from "@/hooks/queries/useDashboardQueries";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { GuardianDashboardData, FeedbackQuestion } from "@/types";
-import { Loader2, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { Loader2, CheckCircle2, FileText } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 export default function FillGuardianFeedbackDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -26,11 +27,6 @@ export default function FillGuardianFeedbackDetailPage({ params }: { params: Pro
   const guardianData = dashboardData as GuardianDashboardData | null;
   const studentsWithPlacements = guardianData?.students?.filter(s => s.placement) || [];
 
-  const { data: feedbackData, isLoading: isLoadingFeedback } = useStudentFeedbackDetailQuery(
-    id,
-    !authLoading && canRead
-  );
-
   const [selectedPlacementId, setSelectedPlacementId] = useState<string>("");
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -38,7 +34,32 @@ export default function FillGuardianFeedbackDetailPage({ params }: { params: Pro
 
   const placementIdToUse = selectedPlacementId || (studentsWithPlacements[0]?.placement?.id ? String(studentsWithPlacements[0].placement.id) : "");
 
+  const { data: feedbackData, isLoading: isLoadingFeedback } = useStudentFeedbackDetailQuery(
+    id,
+    placementIdToUse ? { internship_placement_id: Number(placementIdToUse) } : undefined,
+    !authLoading && canRead && Boolean(placementIdToUse)
+  );
+
+  React.useEffect(() => {
+    if (feedbackData?.is_submitted && feedbackData.submitted_response?.answers) {
+      const prefilled: Record<number, string> = {};
+      feedbackData.submitted_response.answers.forEach((ans) => {
+        prefilled[ans.question_id] = ans.answer_text;
+      });
+      const timer = setTimeout(() => {
+        setAnswers(prefilled);
+      }, 0);
+      return () => clearTimeout(timer);
+    } else {
+      const timer = setTimeout(() => {
+        setAnswers({});
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [feedbackData]);
+
   const handleAnswerChange = (questionId: number, val: string) => {
+    if (feedbackData?.is_submitted) return;
     setAnswers((prev) => ({ ...prev, [questionId]: val }));
   };
 
@@ -110,21 +131,12 @@ export default function FillGuardianFeedbackDetailPage({ params }: { params: Pro
 
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
-      <div className="space-y-6 max-w-4xl">
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => router.push("/dashboard/guardian/feedback")}
-          >
-            <ArrowLeft size={16} className="mr-1.5" />
-            Kembali
-          </Button>
-        </div>
-
-        <PageHeader
+      <div className="space-y-6 animate-in fade-in duration-200 w-full">
+        <SubpageHeader
           title={feedbackData?.title || "Isi Feedback Sekolah"}
           subtitle="Silakan isi pertanyaan survei di bawah ini dengan lengkap dan jujur."
+          backUrl="/dashboard/guardian/feedback"
+          icon={FileText}
         />
 
         <form onSubmit={handleSubmit} className="space-y-6">
@@ -138,7 +150,7 @@ export default function FillGuardianFeedbackDetailPage({ params }: { params: Pro
                 onChange={(e) => setSelectedPlacementId(e.target.value)}
                 options={studentsWithPlacements.map(s => ({
                   value: String(s.placement?.id),
-                  label: `${s.student_name} (${s.placement?.company_name})`,
+                  label: s.student_name,
                 }))}
               />
             </div>
@@ -148,69 +160,53 @@ export default function FillGuardianFeedbackDetailPage({ params }: { params: Pro
             {questions.map((q, idx) => {
               const isRequired = q.is_required !== false;
               return (
-                <div key={q.id} className="bg-white border border-border rounded-xl p-5 shadow-xs space-y-3">
-                  <div className="flex gap-2">
-                    <span className="font-mono text-sm font-semibold text-primary">{idx + 1}.</span>
-                    <div>
-                      <h4 className="text-sm font-bold text-navy leading-normal">
-                        {q.question} {isRequired && <span className="text-danger">*</span>}
-                      </h4>
-                    </div>
+                <div key={q.id} className="bg-white border border-border rounded-xl p-5 shadow-xs space-y-4">
+                  <div className="flex items-start justify-between gap-3 border-b border-border pb-3">
+                    <label className="text-sm font-bold text-navy">
+                      {idx + 1}. {q.question}
+                      {isRequired && <span className="text-danger ml-1">*</span>}
+                    </label>
+                    <Badge variant="warning">
+                      {q.question_type === "Options"
+                        ? "Pilihan"
+                        : q.question_type === "Scale"
+                        ? "Skala 1-5"
+                        : "Esai"}
+                    </Badge>
                   </div>
 
-                  {q.question_type === "Scale" ? (
-                    <div className="flex flex-wrap items-center gap-4 pt-2">
-                      {[1, 2, 3, 4, 5].map((val) => (
-                        <label
-                          key={val}
-                          className={`flex items-center gap-2 border border-border rounded-lg px-4 py-2 text-sm font-medium cursor-pointer transition ${
-                            answers[q.id!] === String(val)
-                              ? "border-primary bg-primary/5 text-primary"
-                              : "hover:bg-bg"
-                          }`}
-                        >
-                          <input
-                            type="radio"
-                            name={`q_${q.id}`}
-                            value={val}
-                            checked={answers[q.id!] === String(val)}
-                            onChange={() => handleAnswerChange(q.id!, String(val))}
-                            className="text-primary focus:ring-primary h-4 w-4"
-                          />
-                          <span>{val}</span>
-                        </label>
-                      ))}
-                    </div>
-                  ) : q.question_type === "Options" ? (
-                    <div className="space-y-2 pt-2">
-                      {(q.options as string[] || []).map((opt) => (
-                        <label
-                          key={opt}
-                          className={`flex items-center gap-2 border border-border rounded-lg px-4 py-2.5 text-sm font-medium cursor-pointer transition ${
-                            answers[q.id!] === opt
-                              ? "border-primary bg-primary/5 text-primary"
-                              : "hover:bg-bg"
-                          }`}
-                        >
-                          <input
-                            type="radio"
-                            name={`q_${q.id}`}
-                            value={opt}
-                            checked={answers[q.id!] === opt}
-                            onChange={() => handleAnswerChange(q.id!, opt)}
-                            className="text-primary focus:ring-primary h-4 w-4"
-                          />
-                          <span>{opt}</span>
-                        </label>
-                      ))}
-                    </div>
+                  {q.question_type === "Options" && q.options?.length ? (
+                    <Select
+                      value={answers[q.id!] ?? ""}
+                      onChange={(e) => handleAnswerChange(q.id!, e.target.value)}
+                      disabled={feedbackData?.is_submitted}
+                      options={[
+                        { value: "", label: "-- Pilih --" },
+                        ...q.options.map((opt: string) => ({ value: opt, label: opt })),
+                      ]}
+                    />
+                  ) : q.question_type === "Scale" ? (
+                    <Select
+                      value={answers[q.id!] ?? ""}
+                      onChange={(e) => handleAnswerChange(q.id!, e.target.value)}
+                      disabled={feedbackData?.is_submitted}
+                      options={[
+                        { value: "", label: "-- Pilih Skala 1-5 --" },
+                        { value: "1", label: "1 — Sangat Kurang" },
+                        { value: "2", label: "2 — Kurang" },
+                        { value: "3", label: "3 — Cukup" },
+                        { value: "4", label: "4 — Baik" },
+                        { value: "5", label: "5 — Sangat Baik" },
+                      ]}
+                    />
                   ) : (
-                    <div className="pt-2">
+                    <div className="w-full">
                       <Textarea
-                        placeholder="Ketik jawaban Anda di sini..."
-                        value={answers[q.id!] || ""}
+                        value={answers[q.id!] ?? ""}
                         onChange={(e) => handleAnswerChange(q.id!, e.target.value)}
-                        required={isRequired}
+                        disabled={feedbackData?.is_submitted}
+                        placeholder="Tuliskan masukan dan evaluasi Anda secara rinci..."
+                        rows={4}
                       />
                     </div>
                   )}
@@ -219,14 +215,20 @@ export default function FillGuardianFeedbackDetailPage({ params }: { params: Pro
             })}
           </div>
 
-          <div className="flex justify-end pt-2">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
             <Button
-              type="submit"
-              disabled={isSubmitting || !placementIdToUse}
-              isLoading={isSubmitting}
+              type="button"
+              variant="outline"
+              onClick={() => router.push("/dashboard/guardian/feedback")}
+              disabled={isSubmitting}
             >
-              Kirim Feedback
+              {feedbackData?.is_submitted ? "Kembali" : "Batal"}
             </Button>
+            {!feedbackData?.is_submitted && (
+              <Button type="submit" disabled={isSubmitting || !placementIdToUse} isLoading={isSubmitting}>
+                Kirim Feedback
+              </Button>
+            )}
           </div>
         </form>
       </div>

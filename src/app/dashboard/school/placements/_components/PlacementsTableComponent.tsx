@@ -35,6 +35,7 @@ export function PlacementsTableComponent({
   const getPlacementTypeLabel = (type?: string | null) => {
     if (type === "Industry") return "Industri";
     if (type === "Entrepreneurship") return "Wirausaha";
+    if (type === "School") return "Sekolah";
     return type || "-";
   };
 
@@ -55,7 +56,7 @@ export function PlacementsTableComponent({
           <TableHead className="text-center w-12">No</TableHead>
           <TableHead className="w-auto">Nama Siswa</TableHead>
           <TableHead className="w-auto">Tipe</TableHead>
-          <TableHead className="w-auto">Perusahaan Mitra</TableHead>
+          <TableHead className="w-auto">Penempatan PKL</TableHead>
           <TableHead className="w-auto">Pembimbing Sekolah</TableHead>
           <TableHead className="w-auto">Template Nilai</TableHead>
           <TableHead className="w-auto">Rentang Tanggal</TableHead>
@@ -108,8 +109,12 @@ export function PlacementsTableComponent({
                         <div className="text-sm font-medium text-text-muted mt-0.5">Cabang: {p.company_branch.name}</div>
                       )}
                     </div>
+                  ) : p.placement_type === "School" ? (
+                    <span>{p.school_name || "Sekolah"}</span>
+                  ) : p.placement_type === "Entrepreneurship" ? (
+                    <span>Usaha/Wirausaha</span>
                   ) : (
-                    <span className="text-text-muted italic font-medium">Bukan PKL Di Perusahaan</span>
+                    <span className="text-text-muted italic font-medium">-</span>
                   )}
                 </TableCell>
 
@@ -127,7 +132,7 @@ export function PlacementsTableComponent({
 
                 <TableCell className="text-center">
                   <Badge variant={p.status === "Active" ? "success" : p.status === "Completed" ? "neutral" : p.status === "Cancelled" ? "danger" : "warning"}>
-                    {p.status}
+                    {p.status === "Active" ? "Aktif PKL" : p.status === "Completed" ? "Selesai PKL" : p.status === "Pending" ? "Menunggu Persetujuan Perusahaan" : p.status === "Cancelled" ? "Dibatalkan" : p.status === "Dropped" ? "Putus PKL" : p.status === "Draft" ? "Draf" : p.status}
                   </Badge>
                 </TableCell>
 

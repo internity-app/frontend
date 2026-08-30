@@ -400,7 +400,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
                   options={[
                     { value: "Industry", label: "Kemitraan Industri" },
                     { value: "Entrepreneurship", label: "Wirausaha / Mandiri" },
-                    { value: "School", label: "PKL di Sekolah" },
+                    { value: "School", label: "Sekolah" },
                   ]}
                 />
               </div>
@@ -514,12 +514,12 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
                   {(() => {
                     const statusVal = watchedValues.status;
                     switch (statusVal) {
-                      case "Draft": return "Draft";
-                      case "Pending": return "Menunggu Persetujuan (Pending)";
-                      case "Active": return "Aktif";
-                      case "Completed": return "Selesai";
+                      case "Draft": return "Draf";
+                      case "Pending": return "Menunggu Persetujuan Perusahaan";
+                      case "Active": return "Aktif PKL";
+                      case "Completed": return "Selesai PKL";
                       case "Cancelled": return "Dibatalkan";
-                      case "Dropped": return "Dropped";
+                      case "Dropped": return "Putus PKL";
                       default: return statusVal || "-";
                     }
                   })()}

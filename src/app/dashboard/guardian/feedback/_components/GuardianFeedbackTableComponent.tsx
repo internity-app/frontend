@@ -88,7 +88,7 @@ export default function GuardianFeedbackTableComponent() {
                       }
                     >
                       <Edit2 size={14} className="mr-2" />
-                      Isi Feedback
+                      Buka Feedback
                     </Button>
                   </TableCell>
                 </TableRow>

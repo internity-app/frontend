@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { ScheduleDay } from "@/types";
@@ -148,24 +148,38 @@ export function StudentSchedulesCalendar({
               const dayNum = dateObj.getDate();
               const isHoliday = !dayItem.is_working_day;
               const hasOverride = !!dayItem.override_source;
+              const leaveInfo = dayItem.leave_info;
+
+              let cellBg = "";
+              if (leaveInfo) {
+                cellBg = "bg-blue/5 border-blue/20";
+              } else if (isHoliday) {
+                cellBg = "bg-danger/5";
+              } else if (hasOverride) {
+                cellBg = "bg-amber/5";
+              }
 
               return (
                 <div
                   key={dayItem.date}
-                  onClick={() => canUpdate && onEdit(dayItem)}
+                  onClick={() => canUpdate && !leaveInfo && onEdit(dayItem)}
                   className={`min-h-24 sm:min-h-28 p-2 sm:p-2.5 relative flex flex-col justify-between transition-all duration-150 group ${
-                    canUpdate ? "cursor-pointer hover:bg-teal/5 hover:shadow-xs" : ""
-                  } ${isHoliday ? "bg-danger/5" : hasOverride ? "bg-amber/5" : ""}`}
+                    canUpdate && !leaveInfo ? "cursor-pointer hover:bg-teal/5 hover:shadow-xs" : ""
+                  } ${cellBg}`}
                 >
                   <div className="flex items-center justify-between mb-1">
                     <span
                       className={`font-mono text-xs sm:text-sm font-bold w-6 h-6 rounded-full flex items-center justify-center ${
-                        isHoliday ? "bg-danger text-white" : "bg-bg text-navy"
+                        leaveInfo ? "bg-blue text-white" : isHoliday ? "bg-danger text-white" : "bg-bg text-navy"
                       }`}
                     >
                       {dayNum}
                     </span>
-                    {hasOverride && (
+                    {leaveInfo ? (
+                      <Badge variant="info" className="text-[10px] px-1 py-0 font-bold uppercase">
+                        {leaveInfo.leave_type === "Sick" ? "Sakit" : "Izin"}
+                      </Badge>
+                    ) : hasOverride && (
                       <Badge variant="warning" className="text-[10px] px-1 py-0 font-bold uppercase">
                         Ovr
                       </Badge>
@@ -173,7 +187,11 @@ export function StudentSchedulesCalendar({
                   </div>
 
                   <div className="flex-1 flex flex-col justify-center gap-1 my-1">
-                    {isHoliday ? (
+                    {leaveInfo ? (
+                      <span className="text-[11px] sm:text-xs font-bold text-blue leading-tight line-clamp-2" title={leaveInfo.reason}>
+                        {leaveInfo.reason || (leaveInfo.leave_type === "Sick" ? "Sakit" : "Izin")}
+                      </span>
+                    ) : isHoliday ? (
                       <span className="text-[11px] sm:text-xs font-bold text-danger leading-tight line-clamp-2">
                         {dayItem.notes || "Libur"}
                       </span>
@@ -212,11 +230,14 @@ export function StudentSchedulesCalendar({
                 <span className="w-3 h-3 rounded-full bg-amber/20 border border-amber" /> Override Shift
               </span>
               <span className="flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded-full bg-blue/20 border border-blue" /> Izin / Sakit
+              </span>
+              <span className="flex items-center gap-1.5">
                 <span className="w-3 h-3 rounded-full bg-danger/20 border border-danger" /> Libur
               </span>
             </div>
             <span className="text-text-muted italic text-[11px]">
-              Klik pada sel tanggal untuk mengubah shift harian siswa.
+              Klik pada sel tanggal untuk mengubah shift harian siswa (kecuali hari izin/sakit).
             </span>
           </div>
         </>

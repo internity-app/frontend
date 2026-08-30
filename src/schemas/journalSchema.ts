@@ -29,7 +29,8 @@ export const dailyReportSchema = z.object({
   obstacles: z.string().optional(),
   solutions: z.string().optional(),
   file_ids: z.array(z.number()).optional(),
-  report_status: z.enum(["Draft", "Pending", "Approved", "Rejected"]).optional(),
+  attachments: z.any().optional(),
+  report_status: z.enum(["Draft", "Submitted", "Pending", "Approved", "Revision", "Rejected"]).optional(),
 });
 
 export type DailyReportFormData = z.infer<typeof dailyReportSchema>;

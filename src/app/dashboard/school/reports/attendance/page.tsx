@@ -296,7 +296,7 @@ export default function AttendanceReportPage() {
                 <TableHead className="w-12 text-center">No</TableHead>
                 <TableHead className="w-auto">SISWA & NIS</TableHead>
                 <TableHead className="w-auto">KELAS / JURUSAN</TableHead>
-                <TableHead className="w-auto">PERUSAHAAN DUDI</TableHead>
+                <TableHead className="w-auto">PENEMPATAN PKL</TableHead>
                 <TableHead className="text-center">HADIR</TableHead>
                 <TableHead className="text-center">TERLAMBAT</TableHead>
                 <TableHead className="text-center">IZIN / SAKIT</TableHead>

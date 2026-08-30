@@ -81,14 +81,14 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
 
   const filteredSupervisors = useMemo(() => {
     return supervisors.filter((s: CompanySupervisor) => {
-      if (!branchId) return true;
+      if (!branchId || Number(branchId) === 0) return true;
       const bList = s.company_branches || [];
-      return bList.length === 0 || bList.some((b) => String(b.id) === String(branchId));
+      return bList.length === 0 || bList.some((b) => Number(b.id) === Number(branchId));
     });
   }, [supervisors, branchId]);
 
   const filteredSchedules = useMemo(() => {
-    return schedules.filter((s: WorkSchedule) => s.company_branch_id === Number(branchId));
+    return schedules.filter((s: WorkSchedule) => Number(s.company_branch_id) === Number(branchId));
   }, [schedules, branchId]);
 
   const isLoaded = Boolean(placement);
@@ -98,7 +98,7 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
 
   useEffect(() => {
     if (!isLoaded || isPending) return;
-    if (!branchesLoading && branches.length > 0 && (!branchId || branchId === 0)) {
+    if (!branchesLoading && branches.length > 0 && (!branchId || Number(branchId) === 0)) {
       setValue("company_branch_id", Number(branches[0].id));
     }
   }, [branches, branchesLoading, branchId, setValue, isLoaded, isPending]);
@@ -109,7 +109,7 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
 
   useEffect(() => {
     if (!isLoaded || isPending) return;
-    if (!supervisorsLoading && filteredSupervisors.length > 0 && (!supervisorId || supervisorId === 0 || !isSupervisorInFiltered)) {
+    if (!supervisorsLoading && filteredSupervisors.length > 0 && (!supervisorId || Number(supervisorId) === 0 || !isSupervisorInFiltered)) {
       setValue("company_supervisor_id", Number(filteredSupervisors[0].id));
     }
   }, [filteredSupervisors, supervisorsLoading, supervisorId, isSupervisorInFiltered, setValue, isLoaded, isPending]);
@@ -120,7 +120,7 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
 
   useEffect(() => {
     if (!isLoaded || isPending) return;
-    if (!schedulesLoading && filteredSchedules.length > 0 && (!scheduleId || scheduleId === 0 || !isScheduleInFiltered)) {
+    if (!schedulesLoading && filteredSchedules.length > 0 && (!scheduleId || Number(scheduleId) === 0 || !isScheduleInFiltered)) {
       setValue("default_work_schedule_id", Number(filteredSchedules[0].id));
     }
   }, [filteredSchedules, schedulesLoading, scheduleId, isScheduleInFiltered, setValue, isLoaded, isPending]);
@@ -243,7 +243,7 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
                 label="Pilih Kantor Cabang Penugasan *"
                 {...register("company_branch_id")}
                 error={errors.company_branch_id?.message}
-                options={[{ value: "", label: "-- Pilih Kantor Cabang --" }, ...branches.map((b: CompanyBranch) => ({ value: String(b.id), label: b.name }))]}
+                options={[{ value: 0, label: "-- Pilih Kantor Cabang --" }, ...branches.map((b: CompanyBranch) => ({ value: Number(b.id), label: b.name }))]}
               />
 
               <Select
@@ -252,13 +252,13 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
                 {...register("company_supervisor_id")}
                 error={errors.company_supervisor_id?.message}
                 options={[
-                  { value: "", label: !branchId ? "-- Pilih kantor cabang terlebih dahulu --" : "-- Pilih Pembimbing Lapangan --" },
+                  { value: 0, label: !branchId || branchId === 0 ? "-- Pilih kantor cabang terlebih dahulu --" : "-- Pilih Pembimbing Lapangan --" },
                   ...filteredSupervisors.map((s: CompanySupervisor) => ({
-                    value: String(s.id),
+                    value: Number(s.id),
                     label: `${s.full_name || s.username || "Staf"} (${s.position || "Pembimbing"})`,
                   })),
                 ]}
-                disabled={!branchId}
+                disabled={!branchId || branchId === 0}
               />
 
               <div className="sm:col-span-2">
@@ -268,14 +268,14 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
                   {...register("default_work_schedule_id")}
                   error={errors.default_work_schedule_id?.message}
                   options={[
-                    { value: "", label: !branchId ? "-- Pilih kantor cabang terlebih dahulu --" : "-- Pilih Shift Kerja --" },
+                    { value: 0, label: !branchId || branchId === 0 ? "-- Pilih kantor cabang terlebih dahulu --" : "-- Pilih Shift Kerja --" },
                     ...filteredSchedules.map((s: WorkSchedule) => {
                       const checkInTime = s.check_in_start ? s.check_in_start.substring(0, 5) : "";
                       const checkOutTime = s.check_out_end ? s.check_out_end.substring(0, 5) : "";
-                      return { value: String(s.id), label: `${s.name} (${checkInTime} - ${checkOutTime})` };
+                      return { value: Number(s.id), label: `${s.name} (${checkInTime} - ${checkOutTime})` };
                     }),
                   ]}
-                  disabled={!branchId}
+                  disabled={!branchId || branchId === 0}
                 />
               </div>
             </div>

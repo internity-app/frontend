@@ -39,8 +39,9 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
 
   useEffect(() => {
     if (initialData) {
+      const validTypes = ["Sick", "Permission", "Emergency", "HalfDay", "LateArrival", "EarlyLeave", "Compensation", "Dispensation"];
       reset({
-        leave_type: (initialData.leave_type === "Sick" || initialData.leave_type === "Permission" || initialData.leave_type === "Other") ? initialData.leave_type : "Permission",
+        leave_type: validTypes.includes(initialData.leave_type) ? (initialData.leave_type as LeaveFormData["leave_type"]) : "Permission",
         start_date: initialData.start_date,
         end_date: initialData.end_date,
         reason: initialData.reason,
@@ -94,19 +95,25 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         <div className="space-y-4">
           <h3 className="text-sm font-bold text-navy uppercase tracking-wider">Tipe Izin</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <label className="flex items-center justify-center gap-2 p-3 border border-border rounded-lg cursor-pointer hover:bg-bg transition-colors has-checked:bg-primary/5 has-checked:border-primary">
-              <input type="radio" value="Sick" className="hidden" {...register("leave_type")} />
-              <span className="text-sm font-medium">Sakit</span>
-            </label>
-            <label className="flex items-center justify-center gap-2 p-3 border border-border rounded-lg cursor-pointer hover:bg-bg transition-colors has-checked:bg-primary/5 has-checked:border-primary">
-              <input type="radio" value="Permission" className="hidden" {...register("leave_type")} />
-              <span className="text-sm font-medium">Izin</span>
-            </label>
-            <label className="flex items-center justify-center gap-2 p-3 border border-border rounded-lg cursor-pointer hover:bg-bg transition-colors has-checked:bg-primary/5 has-checked:border-primary">
-              <input type="radio" value="Other" className="hidden" {...register("leave_type")} />
-              <span className="text-sm font-medium">Lainnya</span>
-            </label>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {[
+              { value: "Sick", label: "Sakit" },
+              { value: "Permission", label: "Izin" },
+              { value: "Emergency", label: "Keperluan Mendesak" },
+              { value: "HalfDay", label: "Setengah Hari" },
+              { value: "LateArrival", label: "Datang Terlambat" },
+              { value: "EarlyLeave", label: "Pulang Cepat" },
+              { value: "Compensation", label: "Kompensasi" },
+              { value: "Dispensation", label: "Dispensasi" },
+            ].map((option) => (
+              <label 
+                key={option.value}
+                className="flex items-center justify-center text-center gap-2 p-3 border border-border rounded-lg cursor-pointer hover:bg-bg transition-colors has-checked:bg-primary/5 has-checked:border-primary"
+              >
+                <input type="radio" value={option.value} className="hidden" {...register("leave_type")} />
+                <span className="text-xs font-semibold">{option.label}</span>
+              </label>
+            ))}
           </div>
           {errors.leave_type && <p className="text-xs text-danger mt-1">{errors.leave_type.message}</p>}
         </div>

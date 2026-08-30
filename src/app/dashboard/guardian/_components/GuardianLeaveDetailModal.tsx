@@ -38,7 +38,19 @@ export function GuardianLeaveDetailModal({ isOpen, onClose, leave }: GuardianLea
           <div>
             <p className="text-sm text-text-muted mb-1">Tipe Ketidakhadiran</p>
             <p className="font-semibold text-navy">
-              {leave.leave_type === "Sick" ? "Sakit" : leave.leave_type === "Permission" ? "Izin" : "Lainnya"}
+              {(() => {
+                const types: Record<string, string> = {
+                  Sick: "Sakit",
+                  Permission: "Izin",
+                  Emergency: "Keperluan Mendesak",
+                  HalfDay: "Setengah Hari",
+                  LateArrival: "Datang Terlambat",
+                  EarlyLeave: "Pulang Cepat",
+                  Compensation: "Kompensasi",
+                  Dispensation: "Dispensasi",
+                };
+                return types[leave.leave_type] || "Lainnya";
+              })()}
             </p>
           </div>
           <Badge 

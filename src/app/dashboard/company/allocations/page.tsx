@@ -212,8 +212,8 @@ export default function CompanyAllocationsPage() {
               </div>
               <div className="flex flex-wrap gap-1.5">
               {[
-                { key: "Pending", label: "Menunggu Alokasi" },
-                { key: "Active", label: "Aktif Magang" },
+                { key: "Pending", label: "Menunggu Persetujuan Perusahaan" },
+                { key: "Active", label: "Aktif PKL" },
                 { key: "Done", label: "Selesai Magang" },
                 { key: "Terminated", label: "Diberhentikan" },
               ].map((statusTab) => (

@@ -2,10 +2,11 @@
 
 import React, { use, useState } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Textarea from "@/components/ui/Textarea";
-import Input from "@/components/ui/Input";
+import Select from "@/components/ui/Select";
+import Badge from "@/components/ui/Badge";
+import SubpageHeader from "@/components/ui/SubpageHeader";
 import {
   useStudentQuestionnaireDetailQuery,
   useStudentFeedbackDetailQuery,
@@ -15,7 +16,7 @@ import { feedbackService } from "@/services/feedbackService";
 import { useDashboardQuery } from "@/hooks/queries/useDashboardQueries";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { StudentDashboardData, FeedbackQuestion } from "@/types";
-import { Loader2, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { Loader2, CheckCircle2, FileText } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 export default function FillQuestionnairePage({ params }: { params: Promise<{ id: string }> }) {
@@ -33,10 +34,12 @@ export default function FillQuestionnairePage({ params }: { params: Promise<{ id
 
   const { data: questionnaireData, isLoading: isLoadingQ } = useStudentQuestionnaireDetailQuery(
     id,
+    undefined,
     evalType === "questionnaire"
   );
   const { data: feedbackData, isLoading: isLoadingF } = useStudentFeedbackDetailQuery(
     id,
+    undefined,
     evalType === "feedback"
   );
 
@@ -47,7 +50,26 @@ export default function FillQuestionnairePage({ params }: { params: Promise<{ id
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
+  React.useEffect(() => {
+    if (evaluationData?.is_submitted && evaluationData.submitted_response?.answers) {
+      const prefilled: Record<number, string> = {};
+      evaluationData.submitted_response.answers.forEach((ans) => {
+        prefilled[ans.question_id] = ans.answer_text;
+      });
+      const timer = setTimeout(() => {
+        setAnswers(prefilled);
+      }, 0);
+      return () => clearTimeout(timer);
+    } else {
+      const timer = setTimeout(() => {
+        setAnswers({});
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [evaluationData]);
+
   const handleAnswerChange = (questionId: number, val: string) => {
+    if (evaluationData?.is_submitted) return;
     setAnswers((prev) => ({ ...prev, [questionId]: val }));
   };
 
@@ -118,103 +140,90 @@ export default function FillQuestionnairePage({ params }: { params: Promise<{ id
 
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
-      <div className="space-y-6">
-        <div className="flex items-center gap-4">
-          <Button
-            variant="ghost"
-            onClick={() => router.push("/dashboard/student/questionnaire")}
-            className="p-2 hover:bg-bg rounded-full transition-colors text-text-muted hover:text-navy"
-          >
-            <ArrowLeft size={20} />
-          </Button>
-          <PageHeader
-            title={evaluationData?.title || (evalType === "feedback" ? "Isi Feedback Sekolah" : "Isi Kuesioner")}
-            subtitle="Jawab pertanyaan-pertanyaan berikut dengan jujur dan seksama."
-          />
-        </div>
+      <div className="space-y-6 animate-in fade-in duration-200 w-full">
+        <SubpageHeader
+          title={evaluationData?.title || (evalType === "feedback" ? "Isi Feedback Sekolah" : "Isi Kuesioner")}
+          subtitle="Jawab pertanyaan-pertanyaan berikut dengan jujur dan seksama."
+          backUrl="/dashboard/student/questionnaire"
+          icon={FileText}
+        />
 
         {isLoading ? (
           <div className="flex justify-center items-center py-20">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
           </div>
         ) : evaluationData ? (
-          <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-sm border border-border p-6 space-y-8">
-            <div className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="space-y-4">
               {questionsList.map((q, idx) => (
-                <div key={q.id || idx} className="space-y-3 p-4 bg-bg/30 rounded-lg border border-border/50">
-                  <label className="block text-sm font-semibold text-navy">
-                    {idx + 1}. {q.question}{" "}
-                    {q.is_required && <span className="text-danger">*</span>}
-                  </label>
+                <div key={q.id || idx} className="bg-white border border-border rounded-xl p-5 shadow-xs space-y-4">
+                  <div className="flex items-start justify-between gap-3 border-b border-border pb-3">
+                    <label className="text-sm font-bold text-navy">
+                      {idx + 1}. {q.question}
+                      {q.is_required && <span className="text-danger ml-1">*</span>}
+                    </label>
+                    <Badge variant="warning">
+                      {q.question_type === "Options"
+                        ? "Pilihan"
+                        : q.question_type === "Scale"
+                        ? "Skala 1-5"
+                        : "Esai"}
+                    </Badge>
+                  </div>
 
-                  {q.question_type === "Scale" ? (
-                    <div className="flex items-center gap-4 flex-wrap">
-                      {[1, 2, 3, 4, 5].map((score) => (
-                        <label
-                          key={score}
-                          className="flex items-center gap-2 p-3 border border-border rounded-lg cursor-pointer hover:bg-bg transition-colors has-checked:bg-primary/5 has-checked:border-primary min-w-15 justify-center"
-                        >
-                          <Input
-                            type="radio"
-                            name={"q_" + (q.id || idx)}
-                            value={score}
-                            required={q.is_required}
-                            onChange={(e) => handleAnswerChange(q.id as number, e.target.value)}
-                          />
-                          <span className="font-bold text-lg">{score}</span>
-                        </label>
-                      ))}
-                      <span className="text-xs text-text-muted ml-2">(1: Sangat Buruk - 5: Sangat Baik)</span>
-                    </div>
-                  ) : q.question_type === "Options" && q.options ? (
-                    <div className="space-y-2">
-                      {q.options.map((opt) => (
-                        <label
-                          key={opt}
-                          className="flex items-center gap-3 p-3 border border-border rounded-lg cursor-pointer hover:bg-bg transition-colors has-checked:bg-primary/5 has-checked:border-primary"
-                        >
-                          <Input
-                            type="radio"
-                            name={"q_" + (q.id || idx)}
-                            value={opt}
-                            required={q.is_required}
-                            onChange={(e) => handleAnswerChange(q.id as number, e.target.value)}
-                          />
-                          <span className="text-sm font-medium">{opt}</span>
-                        </label>
-                      ))}
-                    </div>
-                  ) : (
-                    <Textarea
-                      placeholder="Ketik jawaban Anda di sini..."
-                      rows={3}
-                      required={q.is_required}
+                  {q.question_type === "Options" && q.options ? (
+                    <Select
+                      value={answers[q.id!] ?? ""}
                       onChange={(e) => handleAnswerChange(q.id as number, e.target.value)}
+                      disabled={evaluationData?.is_submitted}
+                      options={[
+                        { value: "", label: "-- Pilih --" },
+                        ...q.options.map((opt: string) => ({ value: opt, label: opt })),
+                      ]}
                     />
+                  ) : q.question_type === "Scale" ? (
+                    <Select
+                      value={answers[q.id!] ?? ""}
+                      onChange={(e) => handleAnswerChange(q.id as number, e.target.value)}
+                      disabled={evaluationData?.is_submitted}
+                      options={[
+                        { value: "", label: "-- Pilih Skala 1-5 --" },
+                        { value: "1", label: "1 — Sangat Kurang" },
+                        { value: "2", label: "2 — Kurang" },
+                        { value: "3", label: "3 — Cukup" },
+                        { value: "4", label: "4 — Baik" },
+                        { value: "5", label: "5 — Sangat Baik" },
+                      ]}
+                    />
+                  ) : (
+                    <div className="w-full">
+                      <Textarea
+                        value={answers[q.id!] ?? ""}
+                        onChange={(e) => handleAnswerChange(q.id as number, e.target.value)}
+                        disabled={evaluationData?.is_submitted}
+                        placeholder="Tuliskan masukan dan evaluasi Anda secara rinci..."
+                        rows={4}
+                      />
+                    </div>
                   )}
                 </div>
               ))}
             </div>
 
-            <div className="flex justify-end gap-3 pt-6 border-t border-border mt-8">
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-border mt-8">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => router.push("/dashboard/student/questionnaire")}
                 disabled={isSubmitting}
               >
-                Batal
+                {evaluationData?.is_submitted ? "Kembali" : "Batal"}
               </Button>
-              <Button type="submit" disabled={isSubmitting || !questionsList.length} className="min-w-30">
-                {isSubmitting ? (
-                  <span className="flex items-center gap-2">
-                    <Loader2 size={16} className="animate-spin" />
-                    Mengirim...
-                  </span>
-                ) : (
-                  "Kirim Jawaban"
-                )}
-              </Button>
+              {!evaluationData?.is_submitted && (
+                <Button type="submit" disabled={isSubmitting || !questionsList.length} className="min-w-30" isLoading={isSubmitting}>
+                  Kirim Jawaban
+                </Button>
+              )}
             </div>
           </form>
         ) : (

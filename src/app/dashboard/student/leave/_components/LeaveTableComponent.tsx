@@ -78,9 +78,17 @@ export default function LeaveTableComponent({ onView, onEdit }: LeaveTableProps 
   };
 
   const getLeaveTypeStr = (type: string) => {
-    if (type === "Sick") return "Sakit";
-    if (type === "Permission") return "Izin";
-    return "Lainnya";
+    const types: Record<string, string> = {
+      Sick: "Sakit",
+      Permission: "Izin",
+      Emergency: "Keperluan Mendesak",
+      HalfDay: "Setengah Hari",
+      LateArrival: "Datang Terlambat",
+      EarlyLeave: "Pulang Cepat",
+      Compensation: "Kompensasi",
+      Dispensation: "Dispensasi",
+    };
+    return types[type] || "Lainnya";
   };
 
   return (

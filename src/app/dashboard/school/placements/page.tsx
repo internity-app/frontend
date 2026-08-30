@@ -399,12 +399,12 @@ export default function PlacementsPage() {
                 onChange={(e) => setFilterStatus(e.target.value)}
                 options={[
                   { value: "", label: "Semua Status" },
-                  { value: "Draft", label: "Draft" },
-                  { value: "Pending", label: "Menunggu" },
-                  { value: "Active", label: "Aktif" },
-                  { value: "Completed", label: "Selesai" },
+                  { value: "Draft", label: "Draf" },
+                  { value: "Pending", label: "Menunggu Persetujuan Perusahaan" },
+                  { value: "Active", label: "Aktif PKL" },
+                  { value: "Completed", label: "Selesai PKL" },
                   { value: "Cancelled", label: "Dibatalkan" },
-                  { value: "Dropped", label: "Dropped" },
+                  { value: "Dropped", label: "Putus PKL" },
                 ]}
               />
             </div>

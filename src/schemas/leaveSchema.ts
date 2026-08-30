@@ -1,7 +1,16 @@
 import { z } from "zod";
 
 export const leaveSchema = z.object({
-  leave_type: z.enum(["Sick", "Permission", "Other"], { required_error: "Tipe izin wajib dipilih" }),
+  leave_type: z.enum([
+    "Sick",
+    "Permission",
+    "Emergency",
+    "HalfDay",
+    "LateArrival",
+    "EarlyLeave",
+    "Compensation",
+    "Dispensation"
+  ], { required_error: "Tipe izin wajib dipilih" }),
   start_date: z.string().min(1, "Tanggal mulai wajib diisi"),
   end_date: z.string().min(1, "Tanggal selesai wajib diisi"),
   reason: z.string().min(1, "Alasan wajib diisi").max(500, "Alasan terlalu panjang"),

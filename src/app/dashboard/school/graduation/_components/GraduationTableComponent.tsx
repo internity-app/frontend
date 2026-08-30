@@ -33,7 +33,7 @@ export function GraduationTableComponent({
       <TableHeader className="w-auto">
         <TableRow>
           <TableHead className="w-auto">SISWA & NIS</TableHead>
-          <TableHead className="w-auto">PERUSAHAAN MITRA & PERIODE</TableHead>
+          <TableHead className="w-auto">PENEMPATAN PKL & PERIODE</TableHead>
           <TableHead className="w-auto">STATUS PENEMPATAN</TableHead>
           <TableHead className="text-right">AKSI</TableHead>
         </TableRow>
@@ -62,6 +62,15 @@ export function GraduationTableComponent({
             const isSelected = selectedPlacement?.id === p.id;
             const isCompleted = p.status === "Completed" || p.status === "Finalized";
 
+            const placementTypeVal = p.placement_type;
+            const placementName = p.company 
+              ? p.company.name 
+              : (placementTypeVal === "School" 
+                  ? (p.school_name || "Sekolah") 
+                  : (placementTypeVal === "Entrepreneurship" 
+                      ? "Usaha/Wirausaha" 
+                      : "-"));
+
             return (
               <TableRow
                 key={p.id}
@@ -84,7 +93,7 @@ export function GraduationTableComponent({
                   </div>
                 </TableCell>
                 <TableCell className="text-xs text-navy">
-                  <p className="font-bold text-navy">{p.company?.name || "Wirausaha Mandiri"}</p>
+                  <p className="font-bold text-navy">{placementName}</p>
                   <p className="text-xs text-text-muted">
                     {p.start_date || "-"} s.d. {p.end_date || "-"}
                   </p>

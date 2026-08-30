@@ -31,14 +31,6 @@ export default function FillIndustryFeedbackDetailPage() {
 
   const canAccess = hasPermission("feedbacks:read");
 
-  const { data: activeFeedback, isLoading: isLoadingFeedback } = useCompanyFeedbackDetailFallbackQuery(
-    feedbackId,
-    !authLoading && canAccess && Boolean(feedbackId)
-  );
-
-  const [placementLabel, setPlacementLabel] = useState<string>("");
-  const createMutation = useCreateCompanyFeedbackResponseMutation();
-
   const {
     handleSubmit,
     setValue,
@@ -55,9 +47,26 @@ export default function FillIndustryFeedbackDetailPage() {
   const selectedPlacementId = useWatch({ control, name: "internship_placement_id" });
   const watchAnswers = useWatch({ control, name: "answers" }) || {};
 
+  const { data: activeFeedback, isLoading: isLoadingFeedback } = useCompanyFeedbackDetailFallbackQuery(
+    feedbackId,
+    selectedPlacementId ? { internship_placement_id: Number(selectedPlacementId) } : undefined,
+    !authLoading && canAccess && Boolean(feedbackId)
+  );
+
+  const [placementLabel, setPlacementLabel] = useState<string>("");
+  const createMutation = useCreateCompanyFeedbackResponseMutation();
+
   useEffect(() => {
-    if (authLoading || !canAccess || !feedbackId) return;
-  }, [authLoading, canAccess, feedbackId]);
+    if (activeFeedback?.is_submitted && activeFeedback.submitted_response?.answers) {
+      const prefilled: Record<number, string> = {};
+      activeFeedback.submitted_response.answers.forEach((ans) => {
+        prefilled[ans.question_id] = ans.answer_text;
+      });
+      setValue("answers", prefilled);
+    } else {
+      setValue("answers", {});
+    }
+  }, [activeFeedback, setValue]);
 
   const fetchPlacementsOptions = async (params: { search: string; per_page?: number }) => {
     const res = await placementService.getPlacements({ status: "Active", ...params });
@@ -70,6 +79,7 @@ export default function FillIndustryFeedbackDetailPage() {
   };
 
   const handleAnswerChange = (questionId: number, value: string) => {
+    if (activeFeedback?.is_submitted) return;
     setValue("answers", { ...watchAnswers, [questionId]: value });
   };
 
@@ -178,6 +188,7 @@ export default function FillIndustryFeedbackDetailPage() {
                   <Select
                     value={watchAnswers[q.id] ?? ""}
                     onChange={(e) => handleAnswerChange(q.id, e.target.value)}
+                    disabled={activeFeedback?.is_submitted}
                     options={[
                       { value: "", label: "-- Pilih --" },
                       ...q.options.map((opt: string) => ({ value: opt, label: opt })),
@@ -187,6 +198,7 @@ export default function FillIndustryFeedbackDetailPage() {
                   <Select
                     value={watchAnswers[q.id] ?? ""}
                     onChange={(e) => handleAnswerChange(q.id, e.target.value)}
+                    disabled={activeFeedback?.is_submitted}
                     options={[
                       { value: "", label: "-- Pilih Skala 1-5 --" },
                       { value: "1", label: "1 — Sangat Kurang" },
@@ -201,6 +213,7 @@ export default function FillIndustryFeedbackDetailPage() {
                     <Textarea
                       value={watchAnswers[q.id] ?? ""}
                       onChange={(e) => handleAnswerChange(q.id, e.target.value)}
+                      disabled={activeFeedback?.is_submitted}
                       placeholder="Tuliskan masukan dan evaluasi Anda secara rinci..."
                       rows={4}
                     />
@@ -217,19 +230,21 @@ export default function FillIndustryFeedbackDetailPage() {
               onClick={() => router.push("/dashboard/general/feedbacks/fill-industry")}
               disabled={createMutation.isPending}
             >
-              Batal
+              {activeFeedback?.is_submitted ? "Kembali" : "Batal"}
             </Button>
-            <Button type="submit" disabled={createMutation.isPending || !selectedPlacementId}>
-              {createMutation.isPending ? (
-                <>
-                  <Loader2 size={16} className="animate-spin" /> Mengirim...
-                </>
-              ) : (
-                <>
-                  <Send size={16} /> Kirim Feedback
-                </>
-              )}
-            </Button>
+            {!activeFeedback?.is_submitted && (
+              <Button type="submit" disabled={createMutation.isPending || !selectedPlacementId}>
+                {createMutation.isPending ? (
+                  <>
+                    <Loader2 size={16} className="animate-spin" /> Mengirim...
+                  </>
+                ) : (
+                  <>
+                    <Send size={16} /> Kirim Feedback
+                  </>
+                )}
+              </Button>
+            )}
           </div>
         </form>
       </div>

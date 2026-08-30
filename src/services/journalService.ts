@@ -36,11 +36,54 @@ export const journalService = {
   },
 
   createDailyReport: async (data: import("@/schemas").DailyReportFormData) => {
-    return await api.post<ApiResponse<DailyReport>>('/v1/student/daily-reports', data);
+    const formData = new FormData();
+    Object.entries(data).forEach(([key, value]) => {
+      if (key === "attachments") {
+        if (value instanceof FileList) {
+          Array.from(value).forEach((file) => {
+            formData.append("attachments[]", file);
+          });
+        } else if (Array.isArray(value)) {
+          value.forEach((file) => {
+            formData.append("attachments[]", file);
+          });
+        }
+      } else if (value !== undefined && value !== null) {
+        formData.append(key, String(value));
+      }
+    });
+
+    return await api.post<ApiResponse<DailyReport>>('/v1/student/daily-reports', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
   },
 
   updateDailyReport: async (id: number | string, data: import("@/schemas").DailyReportFormData) => {
-    return await api.put<ApiResponse<DailyReport>>(`/v1/student/daily-reports/${id}`, data);
+    const formData = new FormData();
+    formData.append("_method", "PUT");
+    Object.entries(data).forEach(([key, value]) => {
+      if (key === "attachments") {
+        if (value instanceof FileList) {
+          Array.from(value).forEach((file) => {
+            formData.append("attachments[]", file);
+          });
+        } else if (Array.isArray(value)) {
+          value.forEach((file) => {
+            formData.append("attachments[]", file);
+          });
+        }
+      } else if (value !== undefined && value !== null) {
+        formData.append(key, String(value));
+      }
+    });
+
+    return await api.post<ApiResponse<DailyReport>>(`/v1/student/daily-reports/${id}`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
   },
 
   deleteDailyReport: async (id: number | string) => {

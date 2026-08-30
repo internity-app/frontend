@@ -30,12 +30,27 @@ export function AttendanceTableComponent({
 }: AttendanceTableComponentProps) {
   const getAttendanceStatusBadge = (status?: string | null) => {
     if (!status) return <Badge variant="neutral">Belum Presensi</Badge>;
-    if (status === "Present" || status === "Hadir") return <Badge variant="success">Hadir</Badge>;
-    if (status === "Late" || status === "Terlambat") return <Badge variant="warning">Terlambat</Badge>;
-    if (status === "Permission" || status === "Izin") return <Badge variant="neutral">Izin</Badge>;
-    if (status === "Sick" || status === "Sakit") return <Badge variant="neutral">Sakit</Badge>;
-    if (status === "Absent" || status === "Alpa") return <Badge variant="danger">Alpa</Badge>;
-    return <Badge variant="neutral">{status}</Badge>;
+    const statusLabels: Record<string, { label: string, variant: "success" | "warning" | "danger" | "neutral" }> = {
+      Present: { label: "Hadir", variant: "success" },
+      Hadir: { label: "Hadir", variant: "success" },
+      Late: { label: "Terlambat", variant: "warning" },
+      Terlambat: { label: "Terlambat", variant: "warning" },
+      Absent: { label: "Alpa", variant: "danger" },
+      Alpa: { label: "Alpa", variant: "danger" },
+      Compensation: { label: "Kompensasi", variant: "neutral" },
+      Sick: { label: "Sakit", variant: "neutral" },
+      Sakit: { label: "Sakit", variant: "neutral" },
+      Permission: { label: "Izin", variant: "neutral" },
+      Izin: { label: "Izin", variant: "neutral" },
+      Emergency: { label: "Keperluan Mendesak", variant: "neutral" },
+      HalfDay: { label: "Setengah Hari", variant: "neutral" },
+      LateArrival: { label: "Datang Terlambat", variant: "neutral" },
+      EarlyLeave: { label: "Pulang Cepat", variant: "neutral" },
+      Dispensation: { label: "Dispensasi", variant: "neutral" },
+    };
+    
+    const mapped = statusLabels[status];
+    return mapped ? <Badge variant={mapped.variant}>{mapped.label}</Badge> : <Badge variant="neutral">{status}</Badge>;
   };
 
   const getVerificationStatusBadge = (status?: string | null) => {
@@ -51,6 +66,7 @@ export function AttendanceTableComponent({
         <TableRow>
           <TableHead className="text-center w-12">No</TableHead>
           <TableHead className="w-auto">Siswa</TableHead>
+          <TableHead className="w-auto">Tanggal</TableHead>
           <TableHead className="w-auto">Waktu Presensi (Masuk / Pulang)</TableHead>
           <TableHead className="w-auto">Status Kehadiran</TableHead>
           <TableHead className="w-auto">Status Validasi Pembimbing</TableHead>
@@ -60,13 +76,13 @@ export function AttendanceTableComponent({
       <TableBody>
         {error ? (
           <TableRow>
-            <TableCell colSpan={6} className="text-center py-8 text-danger text-xs font-medium">
+            <TableCell colSpan={7} className="text-center py-8 text-danger text-xs font-medium">
               {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : items.length === 0 && !isLoading ? (
           <TableRow>
-            <TableCell colSpan={6} className="py-16 text-center text-text-muted italic">
+            <TableCell colSpan={7} className="py-16 text-center text-text-muted italic">
               <div className="flex flex-col items-center justify-center space-y-2">
                 <Info size={28} className="text-text-muted opacity-50" />
                 <span>Belum ada data presensi siswa pada tanggal ini.</span>
@@ -100,6 +116,13 @@ export function AttendanceTableComponent({
                   <div className="text-xs text-text-muted font-mono font-normal">
                     Kelas: {majorClassName}
                   </div>
+                </TableCell>
+
+                <TableCell className="font-mono text-sm text-navy whitespace-nowrap">
+                  {(() => {
+                    const dateVal = att.attendance_date || att.created_at;
+                    return dateVal ? new Date(dateVal).toLocaleDateString("id-ID", { day: '2-digit', month: 'short', year: 'numeric' }) : "-";
+                  })()}
                 </TableCell>
 
                 <TableCell className="font-mono text-xs text-navy">

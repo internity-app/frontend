@@ -1,4 +1,4 @@
-﻿import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { questionnaireService } from "@/services/questionnaireService";
 import { feedbackService } from "@/services/feedbackService";
@@ -18,12 +18,13 @@ export function useStudentQuestionnairesQuery(
 
 export function useStudentQuestionnaireDetailQuery(
   id: number | string,
+  params?: QueryParams,
   enabled = true,
 ) {
   return useQuery({
-    queryKey: queryKeys.studentQuestionnaireDetail(id),
+    queryKey: [...queryKeys.studentQuestionnaireDetail(id), params],
     queryFn: async () => {
-      const res = await questionnaireService.getStudentQuestionnaireDetail(id);
+      const res = await questionnaireService.getStudentQuestionnaireDetail(id, params);
       return res.data || null;
     },
     enabled: !!id && enabled,
@@ -43,12 +44,13 @@ export function useStudentFeedbacksQuery(
 
 export function useStudentFeedbackDetailQuery(
   id: number | string,
+  params?: QueryParams,
   enabled = true,
 ) {
   return useQuery({
-    queryKey: queryKeys.studentFeedbackDetail(id),
+    queryKey: [...queryKeys.studentFeedbackDetail(id), params],
     queryFn: async () => {
-      const res = await feedbackService.getStudentFeedbackDetail(id);
+      const res = await feedbackService.getStudentFeedbackDetail(id, params);
       return res.data || null;
     },
     enabled: !!id && enabled,

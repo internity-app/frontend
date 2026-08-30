@@ -346,7 +346,7 @@ export default function CreatePlacementPage() {
                   options={[
                     { value: "Industry", label: "Kemitraan Industri" },
                     { value: "Entrepreneurship", label: "Wirausaha / Mandiri" },
-                    { value: "School", label: "PKL di Sekolah" },
+                    { value: "School", label: "Sekolah" },
                   ]}
                 />
               </div>
@@ -458,10 +458,17 @@ export default function CreatePlacementPage() {
                   id="status"
                   {...register("status")}
                   error={errors.status?.message}
-                  options={[
-                    { value: "Draft", label: "Draft" },
-                    { value: "Pending", label: "Menunggu Persetujuan (Pending)" },
-                  ]}
+                  options={
+                    placementType === "Industry"
+                      ? [
+                          { value: "Draft", label: "Draf" },
+                          { value: "Pending", label: "Menunggu Persetujuan Perusahaan" },
+                        ]
+                      : [
+                          { value: "Draft", label: "Draf" },
+                          { value: "Active", label: "Aktif PKL" },
+                        ]
+                  }
                 />
               </div>
 

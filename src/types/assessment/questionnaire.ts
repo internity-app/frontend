@@ -43,6 +43,12 @@ export interface CompanyQuestionnaire {
   company?: Company;
   title: string;
   is_active: boolean;
+  is_submitted?: boolean;
+  submitted_response?: {
+    id: number;
+    internship_placement_id: number;
+    answers: { question_id: number; answer_text: string }[];
+  } | null;
   questions?: CompanyQuestionnaireQuestion[];
   created_at?: string;
 }

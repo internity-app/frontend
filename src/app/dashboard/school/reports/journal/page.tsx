@@ -174,11 +174,12 @@ export default function JournalReportPage() {
       case "Approved":
         return <Badge variant="success">Disetujui</Badge>;
       case "Revision":
-        return <Badge variant="warning">Butuh Revisi</Badge>;
+        return <Badge variant="warning">Revisi</Badge>;
       case "Rejected":
         return <Badge variant="danger">Ditolak</Badge>;
       case "Submitted":
-        return <Badge variant="neutral">Menunggu Validasi</Badge>;
+      case "Pending":
+        return <Badge variant="warning">Menunggu Validasi</Badge>;
       default:
         return <Badge variant="neutral">{status}</Badge>;
     }
@@ -276,8 +277,10 @@ export default function JournalReportPage() {
               onChange={(e) => setSelectedStatus(e.target.value)}
               options={[
                 { value: "", label: "Semua Status Jurnal" },
+                { value: "Draft", label: "Draft" },
+                { value: "Submitted", label: "Menunggu Validasi" },
                 { value: "Approved", label: "Disetujui" },
-                { value: "Pending", label: "Menunggu Validasi" },
+                { value: "Revision", label: "Revisi" },
                 { value: "Rejected", label: "Ditolak" },
               ]}
             />

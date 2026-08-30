@@ -12,6 +12,12 @@ export interface Feedback {
   title: string;
   target_role: string;
   is_active: boolean;
+  is_submitted?: boolean;
+  submitted_response?: {
+    id: number;
+    internship_placement_id: number;
+    answers: { question_id: number; answer_text: string }[];
+  } | null;
   questions: FeedbackQuestion[];
   questions_count?: number;
   created_at: string;
@@ -22,6 +28,45 @@ export interface FeedbackAnswer {
   answer_text: string;
 }
 
+export interface FeedbackResponse {
+  id: number;
+  school_feedback_id: number;
+  school_feedback?: {
+    id: number;
+    title: string;
+    target_role: string;
+  } | null;
+  internship_placement_id: number;
+  responder_user_id: number;
+  responder?: {
+    id: number;
+    full_name: string;
+  } | null;
+  placement?: {
+    id: number;
+    student?: {
+      id: number;
+      full_name: string;
+      class?: {
+        id: number;
+        name: string;
+        major?: {
+          id: number;
+          code: string;
+        } | null;
+      } | null;
+    } | null;
+  } | null;
+  submitted_at?: string;
+  answers?: {
+    id: number;
+    response_id: number;
+    question_id: number;
+    question_text?: string;
+    answer_text: string;
+    created_at?: string;
+  }[];
+}
 export interface FeedbackPayload {
   title?: string;
   target_role?: string;

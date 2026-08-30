@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { FeedbackPayload, FeedbackResponsePayload, Feedback, QueryParams, PaginatedResponse } from "@/types";
+import { FeedbackPayload, FeedbackResponsePayload, Feedback, FeedbackResponse, QueryParams, PaginatedResponse } from "@/types";
 
 export const feedbackService = {
   getFeedbacks: async (params?: QueryParams) => {
@@ -10,8 +10,8 @@ export const feedbackService = {
     return await api.get<PaginatedResponse<Feedback>>("/v1/school/feedbacks", { params });
   },
 
-  getSchoolFeedbackById: async (id: number | string) => {
-    return await api.get<Feedback>(`/v1/school/feedbacks/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+  getSchoolFeedbackById: async (id: number | string, params?: QueryParams) => {
+    return await api.get<Feedback>(`/v1/school/feedbacks/${id}`, { params, headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   createSchoolFeedback: async (data: FeedbackPayload) => {
@@ -34,6 +34,10 @@ export const feedbackService = {
     return await api.get<Feedback>(`/v1/school/feedback-responses/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
+  getAdminSchoolFeedbackResponseById: async (id: number | string) => {
+    return await api.get<FeedbackResponse>(`/v1/school/reports/feedbacks/responses/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+  },
+
   createSchoolFeedbackResponse: async (data: FeedbackResponsePayload) => {
     return await api.post<Feedback>("/v1/school/feedback-responses", data);
   },
@@ -42,8 +46,8 @@ export const feedbackService = {
     return await api.get<PaginatedResponse<Feedback>>("/v1/company/feedback-responses", { params });
   },
 
-  getCompanyFeedbackResponseById: async (id: number | string) => {
-    return await api.get<Feedback>(`/v1/company/feedback-responses/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+  getCompanyFeedbackResponseById: async (id: number | string, params?: QueryParams) => {
+    return await api.get<Feedback>(`/v1/company/feedback-responses/${id}`, { params, headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   createCompanyFeedbackResponse: async (data: FeedbackResponsePayload) => {
@@ -62,11 +66,15 @@ export const feedbackService = {
     return await api.get<PaginatedResponse<Feedback>>("/v1/student/feedback-responses", { params });
   },
 
-  getStudentFeedbackDetail: async (id: number | string) => {
-    return await api.get<Feedback>(`/v1/student/feedback-responses/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+  getStudentFeedbackDetail: async (id: number | string, params?: QueryParams) => {
+    return await api.get<Feedback>(`/v1/student/feedback-responses/${id}`, { params, headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   submitStudentFeedbackResponse: async (data: FeedbackResponsePayload) => {
     return await api.post<Feedback>("/v1/student/feedback-responses", data);
+  },
+
+  getAdminSchoolFeedbackResponses: async (params?: QueryParams) => {
+    return await api.get<PaginatedResponse<FeedbackResponse>>("/v1/school/reports/feedbacks/responses", { params });
   },
 };

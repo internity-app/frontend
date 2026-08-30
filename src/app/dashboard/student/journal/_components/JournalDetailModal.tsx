@@ -4,6 +4,7 @@ import { DailyReport } from "@/types";
 import Badge from "@/components/ui/Badge";
 import { Calendar, Clock, FileText, Wrench, Lightbulb, AlertCircle, CheckCircle2 } from "lucide-react";
 import Button from "@/components/ui/Button";
+import Image from "next/image";
 
 interface JournalDetailModalProps {
   isOpen: boolean;
@@ -80,6 +81,47 @@ export function JournalDetailModal({ isOpen, onClose, journal }: JournalDetailMo
             )}
           </div>
         </div>
+
+        {journal.attachments && journal.attachments.length > 0 && (
+          <div className="p-4 border border-border rounded-lg bg-white space-y-3">
+            <p className="text-xs text-text-muted flex items-center gap-1 font-semibold uppercase"><FileText size={12} /> Dokumentasi / Lampiran Foto</p>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {journal.attachments.map((file) => {
+                const fileUrl = `/storage/${file.file_path}`;
+
+                return (
+                  <a 
+                    key={file.id} 
+                    href={fileUrl} 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="relative border border-border rounded-lg p-2 bg-bg hover:border-primary transition-all flex flex-col items-center justify-center text-center cursor-pointer group"
+                    title="Klik untuk memperbesar gambar"
+                  >
+                    <Image 
+                      src={fileUrl} 
+                      alt={file.file_name} 
+                      width={100}
+                      height={64}
+                      className="h-16 w-full object-cover rounded-md mb-1" 
+                      onError={(e) => {
+                        (e.target as HTMLElement).style.display = 'none';
+                        const sibling = (e.target as HTMLElement).nextElementSibling;
+                        if (sibling) (sibling as HTMLElement).style.display = 'flex';
+                      }}
+                    />
+                    <div className="hidden h-16 w-full items-center justify-center bg-primary/10 text-primary rounded-md mb-1">
+                      <FileText size={24} />
+                    </div>
+                    <span className="text-[10px] font-medium text-navy truncate w-full px-1" title={file.file_name}>
+                      {file.file_name}
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        )}
         
         <div className="flex justify-end pt-2">
           <Button variant="outline" onClick={onClose}>

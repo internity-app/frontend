@@ -101,7 +101,10 @@ export default function AttendanceTableComponent() {
                       {(currentPage - 1) * perPage + idx + 1}
                     </TableCell>
                     <TableCell className="font-mono text-sm">
-                      {record.created_at ? new Date(record.created_at).toLocaleDateString("id-ID", { day: '2-digit', month: 'short', year: 'numeric' }) : "-"}
+                      {(() => {
+                        const dateVal = record.attendance_date || record.created_at;
+                        return dateVal ? new Date(dateVal).toLocaleDateString("id-ID", { day: '2-digit', month: 'short', year: 'numeric' }) : "-";
+                      })()}
                     </TableCell>
                     <TableCell className="font-mono text-sm text-teal">
                       {record.check_in_at ? new Date(record.check_in_at).toLocaleTimeString("id-ID", { hour: '2-digit', minute: '2-digit' }) : "-"}
@@ -117,7 +120,22 @@ export default function AttendanceTableComponent() {
                           record.attendance_status === "Absent" ? "danger" : "neutral"
                         }
                       >
-                        {record.attendance_status}
+                        {(() => {
+                          const statusLabels: Record<string, string> = {
+                            Present: "Hadir",
+                            Late: "Terlambat",
+                            Absent: "Alpa",
+                            Compensation: "Kompensasi",
+                            Sick: "Sakit",
+                            Permission: "Izin",
+                            Emergency: "Keperluan Mendesak",
+                            HalfDay: "Setengah Hari",
+                            LateArrival: "Datang Terlambat",
+                            EarlyLeave: "Pulang Cepat",
+                            Dispensation: "Dispensasi",
+                          };
+                          return statusLabels[record.attendance_status] || record.attendance_status;
+                        })()}
                       </Badge>
                     </TableCell>
                     <TableCell>

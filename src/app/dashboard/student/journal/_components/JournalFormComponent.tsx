@@ -12,6 +12,7 @@ import { DailyReport } from "@/types";
 import { useRouter } from "next/navigation";
 import { Loader2, BookOpen } from "lucide-react";
 import SubpageHeader from "@/components/ui/SubpageHeader";
+import Image from "next/image";
 
 interface JournalFormComponentProps {
   initialData?: DailyReport | null;
@@ -56,7 +57,7 @@ export function JournalFormComponent({ initialData, placementId }: JournalFormCo
         skills: initialData.skills || "",
         obstacles: initialData.obstacles || "",
         solutions: initialData.solutions || "",
-        report_status: (initialData.report_status as "Pending" | "Approved" | "Rejected" | "Draft") || "Draft",
+        report_status: initialData.report_status === "Draft" ? "Draft" : "Submitted",
       });
     } else {
       reset();
@@ -96,6 +97,15 @@ export function JournalFormComponent({ initialData, placementId }: JournalFormCo
 
       <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        {isEdit && initialData?.report_status === "Revision" && initialData?.feedback && (
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-amber-900 text-sm space-y-1">
+            <div className="font-bold flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse"></span>
+              Catatan Revisi Pembimbing:
+            </div>
+            <div className="italic font-medium pl-3.5">&quot;{initialData.feedback}&quot;</div>
+          </div>
+        )}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-4">
             <h3 className="text-sm font-bold text-navy uppercase tracking-wider">Waktu & Tanggal</h3>
@@ -182,6 +192,65 @@ export function JournalFormComponent({ initialData, placementId }: JournalFormCo
             error={errors.solutions?.message}
             {...register("solutions")}
           />
+        </div>
+
+        <div className="space-y-4">
+          <h3 className="text-sm font-bold text-navy uppercase tracking-wider">Dokumentasi / Lampiran Foto</h3>
+          <div className="bg-bg/50 p-4 rounded-lg border border-border/50 space-y-4">
+            <input
+              type="file"
+              multiple
+              accept="image/png, image/jpeg, image/jpg"
+              className="text-sm text-text-muted file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 cursor-pointer w-full"
+              onChange={(e) => {
+                if (e.target.files) {
+                  setValue("attachments", e.target.files);
+                }
+              }}
+            />
+            <p className="text-xs text-text-muted">Format: JPG, JPEG, PNG. Maksimal 5MB per berkas. Dapat memilih beberapa foto sekaligus.</p>
+
+            {isEdit && initialData?.attachments && initialData.attachments.length > 0 && (
+              <div className="space-y-2 pt-2 border-t border-border/50">
+                <h4 className="text-xs font-bold text-navy uppercase tracking-wider">Lampiran Terunggah:</h4>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  {initialData.attachments.map((file) => {
+                    const fileUrl = `/storage/${file.file_path}`;
+
+                    return (
+                      <a 
+                        key={file.id} 
+                        href={fileUrl} 
+                        target="_blank" 
+                        rel="noopener noreferrer" 
+                        className="relative border border-border rounded-lg p-2 bg-white hover:border-primary transition-all flex flex-col items-center justify-center text-center cursor-pointer"
+                        title="Klik untuk melihat berkas"
+                      >
+                        <Image 
+                          src={fileUrl} 
+                          alt={file.file_name} 
+                          width={100}
+                          height={64}
+                          className="h-16 w-full object-cover rounded-md mb-1" 
+                          onError={(e) => {
+                            (e.target as HTMLElement).style.display = 'none';
+                            const sibling = (e.target as HTMLElement).nextElementSibling;
+                            if (sibling) (sibling as HTMLElement).style.display = 'flex';
+                          }}
+                        />
+                        <div className="hidden h-16 w-full items-center justify-center bg-primary/10 text-primary rounded-md mb-1">
+                          <BookOpen size={24} />
+                        </div>
+                        <span className="text-[10px] font-medium text-navy truncate w-full px-1" title={file.file_name}>
+                          {file.file_name}
+                        </span>
+                      </a>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="flex justify-end gap-3 pt-6 border-t border-border mt-8">

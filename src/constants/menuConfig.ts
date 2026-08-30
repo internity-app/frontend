@@ -196,7 +196,7 @@ export const MENU_CONFIG: MenuItem[] = [
       {
         name: "Isi Feedback Industri",
         href: "/dashboard/general/feedbacks/fill-industry",
-        show: (isSA, checkRole, checkPerm) => checkRole("Pembimbing Industri") && checkPerm("feedbacks:read"),
+        show: (isSA, checkRole, checkPerm) => checkRole("Pembimbing Perusahaan") && checkPerm("feedbacks:read"),
       },
       {
         name: "Isi Feedback Pembimbing",
@@ -206,7 +206,7 @@ export const MENU_CONFIG: MenuItem[] = [
       {
         name: "Feedback & Survei",
         href: "/dashboard/general/feedbacks",
-        show: (isSA, checkRole, checkPerm) => isSA || checkPerm("feedbacks:read"),
+        show: (isSA, checkRole, checkPerm) => isSA || checkPerm("feedbacks:create"),
       },
     ]
   },

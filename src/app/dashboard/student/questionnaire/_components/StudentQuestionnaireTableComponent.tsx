@@ -1,4 +1,4 @@
-﻿import React, { useMemo } from "react";
+import React, { useMemo } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TablePagination } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import { Loader2, Edit2 } from "lucide-react";
@@ -14,6 +14,7 @@ export interface EvaluationItem {
   is_active?: boolean;
   created_at?: string;
   target_role?: string;
+  is_submitted?: boolean;
 }
 
 export default function StudentQuestionnaireTableComponent() {
@@ -32,6 +33,7 @@ export default function StudentQuestionnaireTableComponent() {
       type: "questionnaire",
       is_active: q.is_active,
       created_at: q.created_at,
+      is_submitted: q.is_submitted,
     }));
 
     const fList: EvaluationItem[] = (fResponse?.data || []).map((f) => ({
@@ -41,6 +43,7 @@ export default function StudentQuestionnaireTableComponent() {
       is_active: f.is_active,
       created_at: f.created_at,
       target_role: f.target_role,
+      is_submitted: f.is_submitted,
     }));
 
     return [...qList, ...fList];
@@ -119,16 +122,29 @@ export default function StudentQuestionnaireTableComponent() {
                       : "-"}
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
-                        router.push(`/dashboard/student/questionnaire/${item.id}?type=${item.type}`)
-                      }
-                    >
-                      <Edit2 size={14} className="mr-2" />
-                      {item.type === "questionnaire" ? "Isi Kuesioner" : "Isi Feedback"}
-                    </Button>
+                    {item.is_submitted ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() =>
+                          router.push(`/dashboard/student/questionnaire/${item.id}?type=${item.type}`)
+                        }
+                        className="text-text-muted hover:bg-bg"
+                      >
+                        Lihat Jawaban
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          router.push(`/dashboard/student/questionnaire/${item.id}?type=${item.type}`)
+                        }
+                      >
+                        <Edit2 size={14} className="mr-2" />
+                        {item.type === "questionnaire" ? "Isi Kuesioner" : "Isi Feedback"}
+                      </Button>
+                    )}
                   </TableCell>
                 </TableRow>
               ))

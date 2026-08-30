@@ -19,15 +19,15 @@ import { Plus, Trash2, Layers } from "lucide-react";
 import { useCreateCompanyTemplateMutation } from "@/hooks/mutations/useCompanyAssessmentTemplateMutations";
 
 export default function CreateCompanyAssessmentTemplatePage() {
-  const { hasPermission, user } = useAuthStore();
+  const { hasPermission, hasRoleType, user } = useAuthStore();
 
   const router = useRouter();
   const createCompanyTemplateMutation = useCreateCompanyTemplateMutation();
 
   const canCreate = hasPermission("company-assessment-templates:create");
 
-  const isCompany = user?.profile?.type === "company" || !!user?.company_id;
-  const userCompanyId = user?.company_id;
+  const userCompanyId = user?.company_id || user?.profile?.company_id || user?.company_supervisor?.company_id;
+  const isCompany = hasRoleType("company") || !!userCompanyId;
 
   const [selectedCompanyLabel, setSelectedCompanyLabel] = useState("");
 

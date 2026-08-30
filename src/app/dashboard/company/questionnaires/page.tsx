@@ -23,7 +23,7 @@ import { useCompanyQuestionnairesQuery } from "@/hooks/queries/useCompanyQuestio
 import { useDeleteCompanyQuestionnaireMutation } from "@/hooks/mutations/useCompanyQuestionnaireMutations";
 
 export default function CompanyQuestionnairesPage() {
-  const { hasPermission } = useAuthStore();
+  const { hasPermission, hasRoleType, user } = useAuthStore();
   const router = useRouter();
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [questionnaireToDelete, setQuestionnaireToDelete] = useState<CompanyQuestionnaire | null>(null);
@@ -32,6 +32,9 @@ export default function CompanyQuestionnairesPage() {
   const canCreate = hasPermission("company-questionnaires:create");
   const canUpdate = hasPermission("company-questionnaires:update");
   const canDelete = hasPermission("company-questionnaires:delete");
+
+  const userCompanyId = user?.company_id || user?.profile?.company_id || user?.company_supervisor?.company_id;
+  const isCompany = hasRoleType("company") || !!userCompanyId;
 
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [search, setSearch] = useState("");
@@ -46,9 +49,13 @@ export default function CompanyQuestionnairesPage() {
   const queryParams = useMemo(() => {
     const p: QueryParams = { page, per_page: perPage };
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
-    if (selectedCompanyId) p.company_id = selectedCompanyId;
+    if (isCompany && userCompanyId) {
+      p.company_id = String(userCompanyId);
+    } else if (selectedCompanyId) {
+      p.company_id = selectedCompanyId;
+    }
     return p;
-  }, [page, perPage, debouncedSearch, selectedCompanyId]);
+  }, [page, perPage, debouncedSearch, selectedCompanyId, isCompany, userCompanyId]);
 
   const { data: questionnairesQueryResult, isLoading, error: questionnairesQueryError } = useCompanyQuestionnairesQuery(queryParams, canRead);
   const deleteQuestionnaireMutation = useDeleteCompanyQuestionnaireMutation();
@@ -139,23 +146,25 @@ export default function CompanyQuestionnairesPage() {
         </div>
 
         <div className="bg-white border border-border p-4 rounded-lg shadow-sm">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className={`grid grid-cols-1 gap-3 ${isCompany ? "sm:grid-cols-1" : "sm:grid-cols-2"}`}>
             <SearchInput
               placeholder="Cari judul kuesioner..."
               value={search}
               onChange={setSearch}
             />
 
-            <AsyncSelect
-              placeholder="Filter Perusahaan..."
-              value={selectedCompanyId}
-              initialLabel={selectedCompanyLabel}
-              onChange={(val, opt) => {
-                setSelectedCompanyId(val);
-                setSelectedCompanyLabel(opt?.label || "");
-              }}
-              fetchOptions={fetchCompanyOptions}
-            />
+            {!isCompany && (
+              <AsyncSelect
+                placeholder="Filter Perusahaan..."
+                value={selectedCompanyId}
+                initialLabel={selectedCompanyLabel}
+                onChange={(val, opt) => {
+                  setSelectedCompanyId(val);
+                  setSelectedCompanyLabel(opt?.label || "");
+                }}
+                fetchOptions={fetchCompanyOptions}
+              />
+            )}
           </div>
         </div>
 

@@ -21,11 +21,14 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { useCreateCompanyQuestionnaireMutation } from "@/hooks/mutations/useCompanyQuestionnaireMutations";
 
 export default function CreateCompanyQuestionnairePage() {
-  const { hasPermission } = useAuthStore();
+  const { hasPermission, hasRoleType, user } = useAuthStore();
   const router = useRouter();
   const createQuestionnaireMutation = useCreateCompanyQuestionnaireMutation();
 
   const canCreate = hasPermission("company-questionnaires:create");
+
+  const userCompanyId = user?.company_id || user?.profile?.company_id || user?.company_supervisor?.company_id;
+  const isCompany = hasRoleType("company") || !!userCompanyId;
 
   const [selectedCompanyLabel, setSelectedCompanyLabel] = useState<string>("");
 
@@ -39,7 +42,7 @@ export default function CreateCompanyQuestionnairePage() {
   } = useForm<QuestionnaireFormInput>({
     resolver: zodResolver(questionnaireFormSchema),
     defaultValues: {
-      company_id: "",
+      company_id: isCompany && userCompanyId ? String(userCompanyId) : "",
       title: "",
       is_active: true,
       questions: [{ question: "", question_type: "Essay", options: [""], is_required: true }],
@@ -127,24 +130,26 @@ export default function CreateCompanyQuestionnairePage() {
             </h3>
 
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-navy">
-                  Perusahaan <span className="text-danger">*</span>
-                </label>
-                <AsyncSelect
-                  placeholder="Cari & pilih perusahaan..."
-                  value={selectedCompanyId}
-                  initialLabel={selectedCompanyLabel}
-                  onChange={(val, opt) => {
-                    setValue("company_id", val, { shouldValidate: true });
-                    setSelectedCompanyLabel(opt?.label || "");
-                  }}
-                  fetchOptions={fetchCompanyOptions}
-                />
-                {errors.company_id && (
-                  <p className="text-xs text-danger font-medium mt-1">{errors.company_id.message}</p>
-                )}
-              </div>
+              {!isCompany && (
+                <div className="space-y-1.5">
+                  <label className="block text-sm font-semibold text-navy">
+                    Perusahaan <span className="text-danger">*</span>
+                  </label>
+                  <AsyncSelect
+                    placeholder="Cari & pilih perusahaan..."
+                    value={selectedCompanyId}
+                    initialLabel={selectedCompanyLabel}
+                    onChange={(val, opt) => {
+                      setValue("company_id", val, { shouldValidate: true });
+                      setSelectedCompanyLabel(opt?.label || "");
+                    }}
+                    fetchOptions={fetchCompanyOptions}
+                  />
+                  {errors.company_id && (
+                    <p className="text-xs text-danger font-medium mt-1">{errors.company_id.message}</p>
+                  )}
+                </div>
+              )}
 
               <div className="space-y-1.5">
                 <label className="block text-sm font-semibold text-navy">

@@ -20,13 +20,14 @@ import { useCompanyTemplateDetailQuery } from "@/hooks/queries/useCompanyAssessm
 import { useUpdateCompanyTemplateMutation } from "@/hooks/mutations/useCompanyAssessmentTemplateMutations";
 
 export default function EditCompanyAssessmentTemplatePage() {
-  const { hasPermission, isLoading: authLoading, user } = useAuthStore();
+  const { hasPermission, hasRoleType, isLoading: authLoading, user } = useAuthStore();
 
   const router = useRouter();
   const params = useParams();
   const templateId = Number(params.id);
 
-  const isCompany = user?.profile?.type === "company" || !!user?.company_id;
+  const userCompanyId = user?.company_id || user?.profile?.company_id || user?.company_supervisor?.company_id;
+  const isCompany = hasRoleType("company") || !!userCompanyId;
 
   const canUpdate = hasPermission("company-assessment-templates:update");
 

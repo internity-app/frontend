@@ -13,13 +13,13 @@ import PageHeader from "@/components/ui/PageHeader";
 import { Feedback } from "@/types";
 
 export default function FillIndustryFeedbackListPage() {
-  const { hasPermission, hasRoleType, isLoading: authLoading } = useAuthStore();
+  const { hasPermission, isLoading: authLoading } = useAuthStore();
   const router = useRouter();
 
 
 
 
-  const canAccess = hasPermission("feedbacks:read") || hasRoleType("company");
+  const canAccess = hasPermission("feedbacks:read");
 
   const [feedbacks, setFeedbacks] = useState<Feedback[]>([]);
   const [isLoadingFeedbacks, setIsLoadingFeedbacks] = useState(true);

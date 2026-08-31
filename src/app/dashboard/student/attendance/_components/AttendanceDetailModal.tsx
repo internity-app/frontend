@@ -56,6 +56,7 @@ export default function AttendanceDetailModal({ isOpen, onClose, attendance }: A
               variant={
                 attendance.attendance_status === "Present" ? "success" :
                 attendance.attendance_status === "Late" ? "warning" :
+                attendance.attendance_status === "Leave" ? "warning" :
                 attendance.attendance_status === "Absent" ? "danger" : "neutral"
               }
             >
@@ -64,6 +65,7 @@ export default function AttendanceDetailModal({ isOpen, onClose, attendance }: A
                   Present: "Hadir",
                   Late: "Terlambat",
                   Absent: "Alpa",
+                  Leave: "Izin / Sakit",
                   Compensation: "Kompensasi",
                   Sick: "Sakit",
                   Permission: "Izin",

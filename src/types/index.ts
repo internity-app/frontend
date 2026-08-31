@@ -40,3 +40,4 @@ export * from "./system/system";
 export * from "./system/chatRoom";
 export * from "./system/chatMessage";
 export * from "./system/followUp";
+export * from "./documentation/documentation";

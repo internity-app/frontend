@@ -14,6 +14,7 @@ export const companyProfileSchema = z.object({
   name: z.string().min(1, "Nama perusahaan wajib diisi"),
   email: z.string().email("Format email perusahaan tidak valid"),
   website: z.string().optional(),
+  student_quota: z.coerce.number().min(0, "Kuota siswa tidak boleh negatif"),
 });
 
 export type CompanyProfileInput = z.infer<typeof companyProfileSchema>;

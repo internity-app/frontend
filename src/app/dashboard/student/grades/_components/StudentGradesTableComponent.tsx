@@ -5,7 +5,6 @@ import { Loader2, Download } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { usePagination } from "@/hooks";
 import { useStudentCertificatesQuery } from "@/hooks/queries/useStudentCertificateQueries";
-import { certificateService } from "@/services/certificateService";
 
 export default function StudentGradesTableComponent() {
   const { currentPage, perPage, setPaginationMeta, goToPage, setPerPage } = usePagination();
@@ -22,21 +21,6 @@ export default function StudentGradesTableComponent() {
       });
     }
   }, [response, setPaginationMeta]);
-
-  const handleDownload = async (id: number | string) => {
-    try {
-      const res = await certificateService.downloadCertificate(id);
-      const blob = new Blob([res.data], { type: "application/pdf" });
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `Sertifikat_${id}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-    } catch {
-    }
-  };
 
   const certificates = response?.data || [];
 
@@ -94,22 +78,43 @@ export default function StudentGradesTableComponent() {
                   <TableCell>
                     <Badge
                       variant={
-                        cert.status === "Signed" || cert.status === "Issued" ? "success" :
+                        cert.status === "Active" || cert.status === "Signed" || cert.status === "Issued" ? "success" :
                         cert.status === "Revoked" ? "danger" : "warning"
                       }
                     >
-                      {cert.status}
+                      {(() => {
+                        const statusLabels: Record<string, string> = {
+                          Draft: "Draf",
+                          Active: "Aktif",
+                          Revoked: "Ditarik",
+                        };
+                        return statusLabels[cert.status] || cert.status;
+                      })()}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      onClick={() => handleDownload(cert.id)}
-                      disabled={cert.status !== "Signed" && cert.status !== "Issued"}
-                    >
-                      <Download size={14} className="mr-2" /> Unduh
-                    </Button>
+                    {cert.file?.url ? (
+                      <a
+                        href={cert.file.url}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                        >
+                          <Download size={14} className="mr-2" /> Unduh
+                        </Button>
+                      </a>
+                    ) : (
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        disabled
+                      >
+                        <Download size={14} className="mr-2" /> Unduh
+                      </Button>
+                    )}
                   </TableCell>
                 </TableRow>
               ))

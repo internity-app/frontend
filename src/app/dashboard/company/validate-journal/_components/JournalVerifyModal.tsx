@@ -9,6 +9,10 @@ import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
 import Button from "@/components/ui/Button";
 import { DailyReport } from "@/types";
+import { useAuthStore } from "@/stores/useAuthStore";
+import SignaturePad from "@/components/ui/SignaturePad";
+import { useUploadSignatureMutation } from "@/hooks/mutations/useSettingsMutations";
+import { Save, AlertTriangle } from "lucide-react";
 
 interface JournalVerifyModalProps {
   isOpen: boolean;
@@ -39,6 +43,23 @@ export function JournalVerifyModal({
       feedback: "",
     },
   });
+
+  const { user, refreshProfile } = useAuthStore();
+  const uploadSignatureMutation = useUploadSignatureMutation();
+  const [signatureBlob, setSignatureBlob] = React.useState<Blob | null>(null);
+
+  const handleUploadSignatureInline = async () => {
+    if (!signatureBlob) return;
+    try {
+      const formData = new FormData();
+      formData.append("signature_file", signatureBlob, "signature.png");
+      await uploadSignatureMutation.mutateAsync(formData);
+      await refreshProfile();
+      setSignatureBlob(null);
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   const statusVal = useWatch({ control, name: "report_status" });
 
@@ -98,13 +119,51 @@ export function JournalVerifyModal({
             placeholder="Masukkan evaluasi atau poin perbaikan untuk siswa..."
             rows={3}
           />
+
+          {statusVal === "Approved" && !user?.signature_file_id && (
+            <div className="bg-bg border border-border rounded-lg p-4 space-y-3">
+              <div className="flex items-start gap-2">
+                <AlertTriangle size={18} className="text-amber shrink-0 mt-0.5" />
+                <p className="text-sm font-semibold text-navy">
+                  Anda belum memiliki tanda tangan master. Silakan buat tanda tangan di bawah ini terlebih dahulu untuk menyetujui jurnal laporan:
+                </p>
+              </div>
+              <div className="flex justify-center bg-white border border-border rounded p-2">
+                <SignaturePad 
+                  width={350} 
+                  height={150} 
+                  onSave={(blob) => setSignatureBlob(blob)} 
+                />
+              </div>
+              {signatureBlob && (
+                <div className="flex justify-center">
+                  <Button 
+                    type="button" 
+                    variant="solid" 
+                    size="sm"
+                    onClick={handleUploadSignatureInline}
+                    isLoading={uploadSignatureMutation.isPending}
+                    className="flex items-center gap-1.5 cursor-pointer shadow-sm"
+                  >
+                    <Save size={14} /> Simpan Tanda Tangan
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="pt-4 border-t border-border flex justify-end gap-2 mt-6">
           <Button type="button" variant="outline" onClick={onClose}>
             Batal
           </Button>
-          <Button type="submit" variant="solid" disabled={isPending} isLoading={isPending} className="cursor-pointer">
+          <Button 
+            type="submit" 
+            variant="solid" 
+            disabled={isPending || (statusVal === "Approved" && !user?.signature_file_id)} 
+            isLoading={isPending} 
+            className="cursor-pointer"
+          >
             Simpan Validasi
           </Button>
         </div>

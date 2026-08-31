@@ -1,6 +1,6 @@
 import { 
   LayoutDashboard, BookOpen, Megaphone, ClipboardList, 
-  ShieldCheck, Users, Building2, UserCheck, Activity, GraduationCap, FileText
+  ShieldCheck, Users, Building2, UserCheck, Activity, GraduationCap, FileText, FileUp
 } from "lucide-react";
 import React from "react";
 
@@ -196,7 +196,7 @@ export const MENU_CONFIG: MenuItem[] = [
       {
         name: "Isi Feedback Industri",
         href: "/dashboard/general/feedbacks/fill-industry",
-        show: (isSA, checkRole, checkPerm) => checkRole("Pembimbing Perusahaan") && checkPerm("feedbacks:read"),
+        show: (isSA, checkRole, checkPerm) => (checkRole("Pembimbing Perusahaan") || checkRole("Admin Perusahaan")) && checkPerm("feedbacks:read"),
       },
       {
         name: "Isi Feedback Pembimbing",
@@ -336,6 +336,12 @@ export const MENU_CONFIG: MenuItem[] = [
     href: "/dashboard/student/grades",
     icon: GraduationCap,
     show: (isSA, checkRole, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("student")) && checkPerm("certificates:read"),
+  },
+  {
+    name: "Dokumentasi PKL",
+    href: "/dashboard/student/documentations",
+    icon: FileUp,
+    show: (isSA, checkRole, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("student")) && checkPerm("documentations:read"),
   },
   {
     name: "Pantau Anak",

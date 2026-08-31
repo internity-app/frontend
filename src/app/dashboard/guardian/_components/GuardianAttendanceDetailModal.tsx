@@ -67,10 +67,27 @@ export default function GuardianAttendanceDetailModal({ isOpen, onClose, attenda
               variant={
                 attendance.attendance_status === "Present" ? "success" :
                 attendance.attendance_status === "Late" ? "warning" :
+                attendance.attendance_status === "Leave" ? "warning" :
                 attendance.attendance_status === "Absent" ? "danger" : "neutral"
               }
             >
-              {attendance.attendance_status}
+              {(() => {
+                const statusLabels: Record<string, string> = {
+                  Present: "Hadir",
+                  Late: "Terlambat",
+                  Absent: "Alpa",
+                  Leave: "Izin / Sakit",
+                  Compensation: "Kompensasi",
+                  Sick: "Sakit",
+                  Permission: "Izin",
+                  Emergency: "Keperluan Mendesak",
+                  HalfDay: "Setengah Hari",
+                  LateArrival: "Datang Terlambat",
+                  EarlyLeave: "Pulang Cepat",
+                  Dispensation: "Dispensasi",
+                };
+                return statusLabels[attendance.attendance_status] || attendance.attendance_status;
+              })()}
             </Badge>
           </div>
           <div className="flex-1">

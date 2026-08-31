@@ -21,3 +21,4 @@ export * from "./leaveSchema";
 
 
 export * from "./schoolSchema";
+export * from "./documentationSchema";

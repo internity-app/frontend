@@ -26,6 +26,7 @@ export default function SmartCamera({ onCapture, isLoading = false, buttonText =
   const [locationError, setLocationError] = useState<string>("");
   const [isMotionValid, setIsMotionValid] = useState(false);
   const [accuracyError, setAccuracyError] = useState<string>("");
+  const [cameraError, setCameraError] = useState<string>("");
 
   useEffect(() => {
     let active = true;
@@ -147,15 +148,21 @@ export default function SmartCamera({ onCapture, isLoading = false, buttonText =
   useEffect(() => {
     const videoNode = videoRef.current;
     if (isModelLoaded && videoNode) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setTimeout(() => setCameraError("Kamera tidak dapat diakses (Butuh koneksi HTTPS / localhost)."), 0);
+        return;
+      }
       navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false })
         .then((stream) => {
           if (videoNode) {
             videoNode.srcObject = stream;
             videoNode.play();
+            setCameraError("");
           }
         })
         .catch((err) => {
           console.error("Camera access denied:", err);
+          setCameraError("Akses kamera ditolak. Izinkan akses kamera pada browser Anda.");
         });
     }
     
@@ -295,7 +302,11 @@ export default function SmartCamera({ onCapture, isLoading = false, buttonText =
         
         {isModelLoaded && (
           <div className="absolute inset-x-0 top-4 flex flex-col items-center gap-2 z-20">
-            {locationError ? (
+            {cameraError ? (
+              <div className="bg-red-500/90 text-white px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 shadow-md">
+                <AlertCircle size={14} /> {cameraError}
+              </div>
+            ) : locationError ? (
               <div className="bg-red-500/90 text-white px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 shadow-md">
                 <AlertCircle size={14} /> {locationError}
               </div>
@@ -309,22 +320,24 @@ export default function SmartCamera({ onCapture, isLoading = false, buttonText =
               </div>
             ) : null}
 
-            {isNoFace ? (
-              <div className="bg-slate-800/80 text-white px-3 py-1.5 rounded-full text-xs font-medium backdrop-blur-sm">
-                Arahkan wajah ke kamera
-              </div>
-            ) : isTooManyFaces ? (
-              <div className="bg-red-500/90 text-white px-3 py-1.5 rounded-full text-xs font-medium shadow-md">
-                Terdeteksi lebih dari 1 wajah!
-              </div>
-            ) : !hasBlinked ? (
-              <div className="bg-blue-500/90 text-white px-3 py-1.5 rounded-full text-xs font-medium shadow-md animate-pulse">
-                Silakan KEDIPKAN mata Anda
-              </div>
-            ) : (
-              <div className="bg-emerald-500/90 text-white px-3 py-1.5 rounded-full text-xs font-medium shadow-md flex items-center gap-1">
-                <CheckCircle2 size={14} /> Wajah Terverifikasi
-              </div>
+            {!cameraError && (
+              isNoFace ? (
+                <div className="bg-slate-800/80 text-white px-3 py-1.5 rounded-full text-xs font-medium backdrop-blur-sm">
+                  Arahkan wajah ke kamera
+                </div>
+              ) : isTooManyFaces ? (
+                <div className="bg-red-500/90 text-white px-3 py-1.5 rounded-full text-xs font-medium shadow-md">
+                  Terdeteksi lebih dari 1 wajah!
+                </div>
+              ) : !hasBlinked ? (
+                <div className="bg-blue-500/90 text-white px-3 py-1.5 rounded-full text-xs font-medium shadow-md animate-pulse">
+                  Silakan KEDIPKAN mata Anda
+                </div>
+              ) : (
+                <div className="bg-emerald-500/90 text-white px-3 py-1.5 rounded-full text-xs font-medium shadow-md flex items-center gap-1">
+                  <CheckCircle2 size={14} /> Wajah Terverifikasi
+                </div>
+              )
             )}
           </div>
         )}

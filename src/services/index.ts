@@ -17,3 +17,4 @@ export * from "./categoryService";
 export * from "./leaveService";
 
 export * from "./schoolService";
+export * from "./documentationService";

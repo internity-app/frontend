@@ -40,6 +40,7 @@ export default function CompanyProfilePage() {
       name: "",
       email: "",
       website: "",
+      student_quota: 0,
     },
   });
 
@@ -48,6 +49,7 @@ export default function CompanyProfilePage() {
       setValue("name", company.name ?? "");
       setValue("email", company.email ?? "");
       setValue("website", company.website ?? "");
+      setValue("student_quota", company.student_quota ?? 0);
     }
   }, [company, setValue]);
 
@@ -59,6 +61,7 @@ export default function CompanyProfilePage() {
         name: data.name.trim(),
         email: data.email.trim(),
         website: data.website ? data.website.trim() : undefined,
+        student_quota: Number(data.student_quota),
       };
 
       await updateCompanyMutation.mutateAsync({
@@ -145,10 +148,19 @@ export default function CompanyProfilePage() {
                 <div className="flex justify-between items-center">
                   <span className="text-text-muted font-semibold flex items-center gap-1.5">
                     <Users size={14} className="text-text-muted" />
-                    Kuota PKL:
+                    Kuota Total:
                   </span>
                   <span className="font-bold text-navy">
-                    {company?.student_quota} Siswa
+                    {company?.student_quota ?? 0} Siswa
+                  </span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-text-muted font-semibold flex items-center gap-1.5">
+                    <Users size={14} className="text-text-muted" />
+                    Kuota Tersedia:
+                  </span>
+                  <span className="font-bold text-teal">
+                    {company?.available_quota ?? company?.student_quota ?? 0} Siswa
                   </span>
                 </div>
               </div>
@@ -196,6 +208,24 @@ export default function CompanyProfilePage() {
                     {...register("website")}
                     error={errors.website?.message}
                     placeholder="e.g. https://company.com"
+                  />
+
+                  <Input
+                    label="Kuota Siswa / Total Daya Tampung *"
+                    type="number"
+                    id="student_quota"
+                    {...register("student_quota")}
+                    error={errors.student_quota?.message}
+                    placeholder="e.g. 5"
+                  />
+
+                  <Input
+                    label="Sisa Kuota Tersedia (Otomatis)"
+                    type="text"
+                    id="available_quota"
+                    value={`${company?.available_quota ?? company?.student_quota ?? 0} Siswa`}
+                    disabled
+                    readOnly
                   />
                 </div>
 

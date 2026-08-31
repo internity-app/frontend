@@ -7,6 +7,8 @@ export interface Company {
   email: string | null;
   website: string | null;
   student_quota: number;
+  available_quota?: number;
+  active_placements_count?: number;
   partnership_status: string;
   admin_supervisor_id: number | null;
   admin_supervisor?: CompanySupervisor | null;

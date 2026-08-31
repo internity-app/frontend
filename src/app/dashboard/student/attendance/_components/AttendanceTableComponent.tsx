@@ -117,6 +117,7 @@ export default function AttendanceTableComponent() {
                         variant={
                           record.attendance_status === "Present" ? "success" :
                           record.attendance_status === "Late" ? "warning" :
+                          record.attendance_status === "Leave" ? "warning" :
                           record.attendance_status === "Absent" ? "danger" : "neutral"
                         }
                       >
@@ -125,6 +126,7 @@ export default function AttendanceTableComponent() {
                             Present: "Hadir",
                             Late: "Terlambat",
                             Absent: "Alpa",
+                            Leave: "Izin / Sakit",
                             Compensation: "Kompensasi",
                             Sick: "Sakit",
                             Permission: "Izin",

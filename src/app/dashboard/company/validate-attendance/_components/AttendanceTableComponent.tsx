@@ -37,6 +37,7 @@ export function AttendanceTableComponent({
       Terlambat: { label: "Terlambat", variant: "warning" },
       Absent: { label: "Alpa", variant: "danger" },
       Alpa: { label: "Alpa", variant: "danger" },
+      Leave: { label: "Izin / Sakit", variant: "warning" },
       Compensation: { label: "Kompensasi", variant: "neutral" },
       Sick: { label: "Sakit", variant: "neutral" },
       Sakit: { label: "Sakit", variant: "neutral" },

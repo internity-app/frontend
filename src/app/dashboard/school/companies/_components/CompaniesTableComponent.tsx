@@ -64,7 +64,7 @@ export function CompaniesTableComponent({
           )}
           <TableHead className="w-auto">Email Kantor</TableHead>
           <TableHead className="w-auto">Website</TableHead>
-          <TableHead className="text-center">Kuota Siswa</TableHead>
+          <TableHead className="text-center">Sisa Kuota / Total</TableHead>
           <TableHead className="text-center w-36">Status</TableHead>
           <TableHead className="text-right w-32">Aksi</TableHead>
         </TableRow>
@@ -212,7 +212,9 @@ export function CompaniesTableComponent({
                     title="Ubah Kuota Penerimaan Siswa"
                   >
                     <GraduationCap size={12} className="text-teal shrink-0" />
-                    <span>{company.student_quota || 0} Siswa</span>
+                    <span>
+                      {company.available_quota ?? company.student_quota ?? 0} / {company.student_quota || 0} Siswa
+                    </span>
                     <Edit2 size={10} className="text-text-muted ml-0.5" />
                   </Button>
                 </TableCell>

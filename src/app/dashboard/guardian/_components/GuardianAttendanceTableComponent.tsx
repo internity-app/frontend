@@ -125,10 +125,27 @@ export default function GuardianAttendanceTableComponent() {
                         variant={
                           record.attendance_status === "Present" ? "success" :
                           record.attendance_status === "Late" ? "warning" :
+                          record.attendance_status === "Leave" ? "warning" :
                           record.attendance_status === "Absent" ? "danger" : "neutral"
                         }
                       >
-                        {record.attendance_status}
+                        {(() => {
+                          const statusLabels: Record<string, string> = {
+                            Present: "Hadir",
+                            Late: "Terlambat",
+                            Absent: "Alpa",
+                            Leave: "Izin / Sakit",
+                            Compensation: "Kompensasi",
+                            Sick: "Sakit",
+                            Permission: "Izin",
+                            Emergency: "Keperluan Mendesak",
+                            HalfDay: "Setengah Hari",
+                            LateArrival: "Datang Terlambat",
+                            EarlyLeave: "Pulang Cepat",
+                            Dispensation: "Dispensasi",
+                          };
+                          return statusLabels[record.attendance_status] || record.attendance_status;
+                        })()}
                       </Badge>
                     </TableCell>
                     <TableCell>

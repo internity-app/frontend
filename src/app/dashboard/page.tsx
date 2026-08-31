@@ -461,6 +461,42 @@ function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | Guardian
   const isHoliday = todayData?.attendance?.attendance_status === "Holiday";
   const isOnLeave = ["Leave"].includes(todayData?.attendance?.attendance_status || "");
 
+  const getPlacementName = () => {
+    const type = studentData.placement?.placement_type;
+    if (type === "School") {
+      return studentData.placement?.school_name || "Sekolah (Internal)";
+    }
+    if (type === "Entrepreneurship") {
+      return "Wirausaha (Mandiri)";
+    }
+    return studentData.placement?.company_name || "-";
+  };
+
+  const getPlacementBranch = () => {
+    const type = studentData.placement?.placement_type;
+    if (type === "School") {
+      return "Internal Sekolah";
+    }
+    return studentData.placement?.branch_name || "-";
+  };
+
+  const getPlacementLabel = () => {
+    const type = studentData.placement?.placement_type;
+    if (type === "School") return "Instansi Penempatan";
+    if (type === "Entrepreneurship") return "Jenis Penempatan";
+    return "Perusahaan / Industri";
+  };
+
+  const translatePlacementType = (type?: string) => {
+    if (!type) return "-";
+    const types: Record<string, string> = {
+      Industry: "Industri / DUDI",
+      School: "Sekolah (Internal)",
+      Entrepreneurship: "Wirausaha (Mandiri)",
+    };
+    return types[type] || type;
+  };
+
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -474,12 +510,12 @@ function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | Guardian
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <p className="text-xs text-text-muted mb-1 uppercase font-semibold">Perusahaan / Industri</p>
-                <p className="font-semibold text-navy">{studentData.placement?.company_name}</p>
+                <p className="text-xs text-text-muted mb-1 uppercase font-semibold">{getPlacementLabel()}</p>
+                <p className="font-semibold text-navy">{getPlacementName()}</p>
               </div>
               <div>
-                <p className="text-xs text-text-muted mb-1 uppercase font-semibold">Lokasi Cabang</p>
-                <p className="font-semibold text-navy">{studentData.placement?.branch_name}</p>
+                <p className="text-xs text-text-muted mb-1 uppercase font-semibold">Lokasi / Cabang</p>
+                <p className="font-semibold text-navy">{getPlacementBranch()}</p>
               </div>
               <div>
                 <p className="text-xs text-text-muted mb-1 uppercase font-semibold">Tanggal Mulai</p>
@@ -505,7 +541,9 @@ function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | Guardian
               <div className="space-y-3 text-sm flex-1">
                 <div className="flex justify-between border-b border-border pb-2">
                   <span className="text-text-muted">Tipe Penempatan</span>
-                  <span className="font-medium text-navy">{todayData?.placement_type || "-"}</span>
+                  <span className="font-medium text-navy">
+                    {translatePlacementType(studentData.placement?.placement_type || todayData?.placement_type)}
+                  </span>
                 </div>
                 <div className="flex justify-between border-b border-border pb-2">
                   <span className="text-text-muted">Jam Masuk</span>

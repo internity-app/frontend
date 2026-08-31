@@ -31,6 +31,7 @@ export interface User {
   roles: (string | import("../system/role").Role)[];
   permissions: string[];
   is_active?: boolean;
+  locale?: "id" | "en";
   position?: string;
   employee_number?: string;
   company_branches?: CompanyBranch[];

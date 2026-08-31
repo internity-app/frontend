@@ -8,6 +8,7 @@ export interface UpdateProfilePayload {
   password?: string;
   password_confirmation?: string;
   avatar?: string | null;
+  locale?: "id" | "en";
 }
 
 export interface ChangePasswordPayload {

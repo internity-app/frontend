@@ -17,6 +17,7 @@ export const api = axios.create({
     "X-Client-Type": "web",
     "Content-Type": "application/json",
     "Accept": "application/json",
+    "Accept-Language": "id",
   },
 });
 

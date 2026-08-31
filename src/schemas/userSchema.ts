@@ -132,6 +132,7 @@ export const userSettingsProfileSchema = z.object({
   current_password: z.string().optional(),
   new_password: z.string().min(6, "Password baru minimal 6 karakter").optional().or(z.literal("")),
   confirm_password: z.string().optional(),
+  locale: z.enum(["id", "en"]).optional(),
 }).refine((data) => {
   if (data.new_password && data.new_password.length > 0) {
     return data.new_password === data.confirm_password;

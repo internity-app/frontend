@@ -22,6 +22,7 @@ import { SchoolCertificate, QueryParams, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
+import { getStorageUrl } from "@/lib/utils";
 import { useSchoolCertificatesQuery } from "@/hooks/queries/useSchoolCertificateQueries";
 import {
   useSignSchoolCertificateMutation,
@@ -339,7 +340,7 @@ export default function SertifikatPage() {
               {(selectedCert.pdf_path || (typeof selectedCert.file === "object" && selectedCert.file ? selectedCert.file.url : undefined)) && (
                 <div className="pt-2">
                   <a
-                    href={String(selectedCert.pdf_path || (typeof selectedCert.file === "object" && selectedCert.file ? selectedCert.file.url : ""))}
+                    href={getStorageUrl(String(selectedCert.pdf_path || (typeof selectedCert.file === "object" && selectedCert.file ? selectedCert.file.url : "")))}
                     target="_blank"
                     rel="noreferrer"
                   >

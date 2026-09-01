@@ -9,6 +9,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { Calendar, Clock, FileText, Wrench, Lightbulb, AlertCircle, CheckCircle2, ArrowLeft } from "lucide-react";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
+import { getStorageUrl } from "@/lib/utils";
 
 export default function StudentJournalDetailPage() {
   const { id } = useParams();
@@ -127,7 +128,7 @@ export default function StudentJournalDetailPage() {
                     <div key={attachment.id} className="relative rounded-lg overflow-hidden border border-border group">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img 
-                        src={attachment.file_path} 
+                        src={getStorageUrl(attachment.file_path)} 
                         alt={attachment.file_name} 
                         className="w-full h-auto object-cover"
                       />

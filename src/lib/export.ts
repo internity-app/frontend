@@ -1,17 +1,50 @@
-﻿import { systemService } from "@/services/systemService";
+import { systemService } from "@/services/systemService";
 import { ExportResponse } from "@/types";
+import { getStorageUrl } from "@/lib/utils";
+import { toast } from "@/lib/toast";
 import { AxiosResponse, AxiosResponseHeaders, RawAxiosResponseHeaders } from "axios";
 
 export interface AsyncExportJobOptions {
   triggerExport: () => Promise<AxiosResponse<ExportResponse>>;
   pollIntervalMs?: number;
   timeoutMs?: number;
+  successMessage?: string;
+  defaultFilename?: string;
 }
 
 export interface SyncExportJobOptions {
   triggerExport: () => Promise<AxiosResponse<Blob>>;
   defaultFilename?: string;
   successMessage?: string;
+  action?: "download" | "preview";
+}
+
+/**
+ * Robustly parses filename from Content-Disposition header conforming to RFC 6266 and RFC 5987.
+ */
+export function getFilenameFromContentDisposition(
+  contentDisposition?: string | null,
+  fallback = "export-file"
+): string {
+  if (!contentDisposition) return fallback;
+
+  // 1. Try RFC 5987 UTF-8 encoded filename (filename*=UTF-8''...)
+  const utf8Match = contentDisposition.match(/filename\*=UTF-8''([^;\r\n]+)/i);
+  if (utf8Match && utf8Match[1]) {
+    try {
+      return decodeURIComponent(utf8Match[1].trim());
+    } catch {
+      return utf8Match[1].trim();
+    }
+  }
+
+  // 2. Try standard quoted or unquoted filename (filename="foo.xlsx" or filename=foo.xlsx)
+  const standardMatch = contentDisposition.match(/filename="?([^";\r\n]+)"?/i);
+  if (standardMatch && standardMatch[1]) {
+    return standardMatch[1].trim();
+  }
+
+  return fallback;
 }
 
 export async function handleAsyncExport(options: AsyncExportJobOptions): Promise<void> {
@@ -19,6 +52,8 @@ export async function handleAsyncExport(options: AsyncExportJobOptions): Promise
     triggerExport,
     pollIntervalMs = 1500,
     timeoutMs = 60000,
+    successMessage,
+    defaultFilename = "export-file",
   } = options;
 
   const res = await triggerExport();
@@ -41,16 +76,20 @@ export async function handleAsyncExport(options: AsyncExportJobOptions): Promise
     const statusData = statusRes.data?.status ? statusRes.data : statusRes.data?.data || statusRes.data;
 
     if (statusData && statusData.status === "completed" && (statusData.download_url || statusData.file_path)) {
-      const downloadUrl = statusData.download_url || (statusData.file_path ? `/storage/${statusData.file_path}` : "");
-      if (!downloadUrl) return;
+      const rawPath = statusData.download_url || (statusData.file_path ? `/storage/${statusData.file_path}` : "");
+      if (!rawPath) return;
+
+      const downloadUrl = getStorageUrl(rawPath);
 
       const link = document.createElement("a");
       link.href = downloadUrl;
       link.target = "_blank";
-      link.setAttribute("download", statusData.file_name || "export-file");
+      link.setAttribute("download", statusData.file_name || defaultFilename);
       document.body.appendChild(link);
       link.click();
       link.remove();
+
+      toast.success(successMessage || "Berkas berhasil diekspor dan siap diunduh.", "Ekspor Selesai");
       return;
     }
 
@@ -63,7 +102,7 @@ export async function handleAsyncExport(options: AsyncExportJobOptions): Promise
 }
 
 export async function handleSyncExport(options: SyncExportJobOptions): Promise<void> {
-  const { triggerExport, defaultFilename = "export-file" } = options;
+  const { triggerExport, defaultFilename = "export-file", successMessage, action = "download" } = options;
 
   let res;
   try {
@@ -93,18 +132,59 @@ export async function handleSyncExport(options: SyncExportJobOptions): Promise<v
     throw new Error("Format respons tidak valid. Gagal mengunduh berkas.");
   }
 
+  const headers = res.headers as AxiosResponseHeaders | RawAxiosResponseHeaders | undefined;
+  const contentDisposition = headers ? (headers["content-disposition"] as string | undefined) : undefined;
+  const filename = getFilenameFromContentDisposition(contentDisposition, defaultFilename);
+
   const url = window.URL.createObjectURL(blobData);
+
+  if (action === "preview" && (blobData.type.includes("pdf") || filename.toLowerCase().endsWith(".pdf"))) {
+    window.open(url, "_blank");
+    // Revoke after preview tab has had ample time to load
+    setTimeout(() => {
+      window.URL.revokeObjectURL(url);
+    }, 60000);
+    return;
+  }
+
   const link = document.createElement("a");
   link.href = url;
-  link.target = "_blank";
-
-  const headers = res.headers as AxiosResponseHeaders | RawAxiosResponseHeaders | undefined;
-  const contentDisposition = headers ? (headers['content-disposition'] as string | undefined) : undefined;
-  const filename = contentDisposition?.split("filename=")[1]?.replace(/"/g, "") || defaultFilename;
-  
   link.setAttribute("download", filename);
   document.body.appendChild(link);
   link.click();
   link.remove();
-  window.URL.revokeObjectURL(url);
+
+  // Delay revocation to ensure browser download stream has initiated
+  setTimeout(() => {
+    window.URL.revokeObjectURL(url);
+  }, 1000);
+
+  if (successMessage) {
+    toast.success(successMessage, "Unduh Berhasil");
+  }
+}
+
+/**
+ * Helper to download any storage file via clean blob anchor download.
+ */
+export async function downloadFileFromUrl(fileUrl: string, fileName?: string): Promise<void> {
+  const safeUrl = getStorageUrl(fileUrl);
+  try {
+    const response = await fetch(safeUrl);
+    if (!response.ok) throw new Error("Gagal mengambil berkas");
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    if (fileName) link.setAttribute("download", fileName);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => {
+      window.URL.revokeObjectURL(url);
+    }, 1000);
+  } catch {
+    // Fallback to opening storage URL directly
+    window.open(safeUrl, "_blank");
+  }
 }

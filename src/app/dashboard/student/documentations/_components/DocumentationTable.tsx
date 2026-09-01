@@ -6,6 +6,7 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { Edit2, Trash2, ExternalLink } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { getStorageUrl } from "@/lib/utils";
 
 interface DocumentationTableProps {
   data: Documentation[];
@@ -108,7 +109,7 @@ export default function DocumentationTable({
               <TableCell className="w-64">
                 {item.attachment ? (
                   <a
-                    href={item.attachment.file_path}
+                    href={getStorageUrl(item.attachment.file_path)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-xs text-blue hover:underline font-mono"

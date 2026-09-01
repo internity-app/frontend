@@ -65,7 +65,4 @@ export const placementService = {
   exportPlacementsReport: async (params?: QueryParams) => {
     return await api.get<Blob>("/v1/school/reports/placements/export", { params, responseType: "blob" });
   },
-  getPlacementsReport: async (params?: QueryParams) => {
-    return await api.get<ExportResponse>("/v1/school/reports/placements/export", { params });
-  },
 };

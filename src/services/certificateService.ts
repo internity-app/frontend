@@ -30,8 +30,8 @@ export const certificateService = {
     return await api.delete<void>(`/v1/school/certificates/${id}`);
   },
 
-  downloadCertificate: async (id: number | string) => {
-    return await api.get<Blob>(`/v1/school/certificates/${id}`, { responseType: "blob" });
+  getSchoolCertificateById: async (id: number | string) => {
+    return await api.get<ApiResponse<SchoolCertificate>>(`/v1/school/certificates/${id}`);
   },
 
   getStudentCertificates: async (params?: QueryParams) => {

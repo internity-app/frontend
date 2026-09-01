@@ -7,6 +7,7 @@ import { Download, Loader2, ExternalLink } from "lucide-react";
 import { useExportDocumentationsMutation, useExportStudentSummaryMutation } from "@/hooks/mutations/usePlacementMutations";
 import { usePlacementDetailQuery } from "@/hooks/queries/usePlacementQueries";
 import { useStudentDocumentationsQuery } from "@/hooks/queries/useDocumentationQueries";
+import { getStorageUrl } from "@/lib/utils";
 
 interface PlacementDetailModalProps {
   placementId: number | null;
@@ -187,7 +188,7 @@ export default function PlacementDetailModal({ placementId, onClose }: Placement
                     </div>
                     {doc.attachment && (
                       <a
-                        href={doc.attachment.file_path}
+                        href={getStorageUrl(doc.attachment.file_path)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-[11px] text-blue hover:underline whitespace-nowrap"

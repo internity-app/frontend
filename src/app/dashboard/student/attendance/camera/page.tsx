@@ -42,16 +42,27 @@ export default function CameraAttendancePage() {
 
   const handleCapture = (file: File) => {
     setCapturedImage(file);
-    setImagePreviewUrl(URL.createObjectURL(file));
+    setImagePreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return URL.createObjectURL(file);
+    });
   };
 
   const handleRetake = () => {
-    if (imagePreviewUrl) {
-      URL.revokeObjectURL(imagePreviewUrl);
-    }
+    setImagePreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
     setCapturedImage(null);
-    setImagePreviewUrl(null);
   };
+
+  useEffect(() => {
+    return () => {
+      if (imagePreviewUrl) {
+        URL.revokeObjectURL(imagePreviewUrl);
+      }
+    };
+  }, [imagePreviewUrl]);
 
   const handleSubmit = () => {
     if (!capturedImage) return;

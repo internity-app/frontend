@@ -38,21 +38,32 @@ export function useFileUpload(options?: UseFileUploadOptions) {
     setFile(selectedFile);
 
     if (selectedFile.type.startsWith("image/")) {
-      const url = URL.createObjectURL(selectedFile);
-      setPreviewUrl(url);
+      setPreviewUrl((prevUrl) => {
+        if (prevUrl) {
+          URL.revokeObjectURL(prevUrl);
+        }
+        return URL.createObjectURL(selectedFile);
+      });
     } else {
-      setPreviewUrl(null);
+      setPreviewUrl((prevUrl) => {
+        if (prevUrl) {
+          URL.revokeObjectURL(prevUrl);
+        }
+        return null;
+      });
     }
   }, [maxSizeInBytes, allowedTypes, options?.maxSizeMB]);
 
   const clearFile = useCallback(() => {
-    if (previewUrl) {
-      URL.revokeObjectURL(previewUrl);
-    }
+    setPreviewUrl((prevUrl) => {
+      if (prevUrl) {
+        URL.revokeObjectURL(prevUrl);
+      }
+      return null;
+    });
     setFile(null);
-    setPreviewUrl(null);
     setError(null);
-  }, [previewUrl]);
+  }, []);
 
   useEffect(() => {
     return () => {

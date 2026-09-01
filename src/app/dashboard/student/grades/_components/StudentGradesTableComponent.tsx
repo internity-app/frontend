@@ -5,6 +5,7 @@ import { Loader2, Download } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { usePagination } from "@/hooks";
 import { useStudentCertificatesQuery } from "@/hooks/queries/useStudentCertificateQueries";
+import { getStorageUrl } from "@/lib/utils";
 
 export default function StudentGradesTableComponent() {
   const { currentPage, perPage, setPaginationMeta, goToPage, setPerPage } = usePagination();
@@ -95,7 +96,7 @@ export default function StudentGradesTableComponent() {
                   <TableCell className="text-right">
                     {cert.file?.url ? (
                       <a
-                        href={cert.file.url}
+                        href={getStorageUrl(cert.file.url)}
                         target="_blank"
                         rel="noreferrer"
                       >

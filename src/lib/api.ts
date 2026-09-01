@@ -2,6 +2,7 @@ import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 import { getAccessToken, setAccessToken, clearAccessToken } from "./authToken";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { ApiErrorResponse } from "@/types";
+import { resolveApiError } from "./utils";
 
 const API_URL = "/api";
 
@@ -151,35 +152,39 @@ api.interceptors.response.use(
       }
     }
 
-      if (error.response?.data && typeof error.response.data === "object") {
-        const errData = error.response.data as { status?: string; message?: string; errorMessage?: string };
-        if (errData.status === "error" && errData.message && !errData.errorMessage) {
-          errData.errorMessage = errData.message;
-        }
-        
-        if (errData.message && typeof window !== "undefined") {
-          const isGetRequest = originalRequest?.method?.toLowerCase() === "get";
-          const is401 = error.response.status === 401;
-          const isLogin = originalRequest?.url?.includes("/login");
-          const showToastForGet = originalRequest?.headers && originalRequest.headers["x-show-toast-on-error"] === "true";
-          
-          if (!is401 || isLogin) {
-            if (!isGetRequest || showToastForGet) {
-              const isValidation = error.response.status === 422;
-              window.dispatchEvent(
-                new CustomEvent("api-toast", {
-                  detail: {
-                    title: isValidation ? "Validasi Gagal" : "Terjadi Kesalahan",
-                    message: errData.message,
-                    type: isValidation ? "warning" : "error",
-                    id: Math.random().toString()
-                  }
-                })
-              );
-            }
-          }
+    const isLogin = originalRequest?.url?.includes("/login") ?? false;
+    const isGetRequest = originalRequest?.method?.toLowerCase() === "get";
+    const is401 = error.response?.status === 401;
+    const showToastForGet = Boolean(
+      originalRequest?.headers && originalRequest.headers["x-show-toast-on-error"] === "true"
+    );
+
+    const resolved = resolveApiError(error, { isLogin });
+
+    if (error.response?.data && typeof error.response.data === "object") {
+      const errData = error.response.data as { status?: string; message?: string; errorMessage?: string };
+      errData.errorMessage = resolved.message;
+      if (errData.status === "error") {
+        errData.message = resolved.message;
+      }
+    }
+
+    if (resolved.shouldToast && typeof window !== "undefined") {
+      if (!is401 || isLogin) {
+        if (!isGetRequest || showToastForGet) {
+          window.dispatchEvent(
+            new CustomEvent("api-toast", {
+              detail: {
+                title: resolved.title,
+                message: resolved.message,
+                type: resolved.type,
+                id: Math.random().toString(),
+              },
+            })
+          );
         }
       }
+    }
 
     if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
       const url = originalRequest.url;

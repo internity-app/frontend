@@ -21,6 +21,7 @@ import { Award, Plus, FileText, CheckCircle2, Building2, Trash2 } from "lucide-r
 import { CompanyCertificate, InternshipPlacement, QueryParams, ApiErrorResponse } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce, useModalState } from "@/hooks";
+import { getStorageUrl } from "@/lib/utils";
 import { AxiosError } from "axios";
 
 
@@ -307,7 +308,7 @@ export default function CompanyCertificatesPage() {
               {typeof detailModal.selectedData.file === "object" && detailModal.selectedData.file?.url && (
                 <div className="pt-2">
                   <a
-                    href={String(detailModal.selectedData.file.url)}
+                    href={getStorageUrl(String(detailModal.selectedData.file.url))}
                     target="_blank"
                     rel="noreferrer"
                   >

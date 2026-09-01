@@ -5,7 +5,7 @@ import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import { Leave } from "@/types";
-import { formatDate } from "@/lib/utils";
+import { formatDate, getStorageUrl } from "@/lib/utils";
 import { ExternalLink } from "lucide-react";
 
 interface LeaveDetailModalProps {
@@ -71,7 +71,7 @@ export function LeaveDetailModal({ isOpen, onClose, leave }: LeaveDetailModalPro
           <div>
             <p className="text-sm text-text-muted mb-1">Lampiran / Bukti Dokumen</p>
             <a 
-              href={(leave.attachment_url || leave.attachment?.file_path)} 
+              href={getStorageUrl(leave.attachment_url || leave.attachment?.file_path)} 
               target="_blank" 
               rel="noreferrer"
               className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-lg text-sm font-medium text-primary hover:bg-bg transition-colors"

@@ -16,11 +16,11 @@ import SearchInput from "@/components/ui/SearchInput";
 import { WorkSchedule, CompanyBranch, QueryParams, ApiErrorResponse } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { AxiosError } from "axios";
-import { usePagination, useModalState, useAlertModal } from "@/hooks";
+import { usePagination, useAlertModal } from "@/hooks";
 
 import PermissionGate from "@/components/auth/PermissionGate";
-import { PlusCircle, ArrowLeft, Clock, ShieldAlert } from "lucide-react";
-import { useCompanyBranchesQuery, useCompanyShiftsQuery } from "@/hooks/queries/useCompanyQueries";
+import { PlusCircle, ArrowLeft, Clock, ShieldAlert, RefreshCw } from "lucide-react";
+import { useCompanyBranchesQuery, useCompanyShiftsQuery, useCompanyShiftDetailQuery } from "@/hooks/queries/useCompanyQueries";
 import { useDeleteCompanyShiftMutation } from "@/hooks/mutations/useCompanyMutations";
 
 export default function CompanyShiftsPage() {
@@ -41,7 +41,11 @@ export default function CompanyShiftsPage() {
 
   const debouncedSearch = useDebounce(searchTerm, 400);
 
-  const { selectedData: selectedShiftDetail, setSelectedData: setSelectedShiftDetail } = useModalState<WorkSchedule>();
+  const [selectedShiftId, setSelectedShiftId] = useState<number | null>(null);
+  const { data: shiftDetail, isLoading: isShiftDetailLoading } = useCompanyShiftDetailQuery(
+    selectedShiftId,
+    Boolean(selectedShiftId)
+  );
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [shiftToDelete, setShiftToDelete] = useState<WorkSchedule | null>(null);
@@ -284,7 +288,7 @@ export default function CompanyShiftsPage() {
             canDelete={canDelete}
             onEdit={handleEditShift}
             onDelete={handleDeleteShift}
-            onDetail={setSelectedShiftDetail}
+            onDetail={(shift) => setSelectedShiftId(shift.id)}
             getBranchName={getBranchName}
             getActiveDaysLabel={getActiveDaysLabel}
             formatTime={formatTime}
@@ -302,73 +306,82 @@ export default function CompanyShiftsPage() {
           />
         </div>
 
-        {selectedShiftDetail && (
+        {selectedShiftId !== null && (
           <Modal
-            isOpen
-            onClose={() => setSelectedShiftDetail(null)}
+            isOpen={selectedShiftId !== null}
+            onClose={() => setSelectedShiftId(null)}
             title="Detail Pola Shift Kerja"
             size="md"
           >
-            <div className="space-y-4 text-sm text-navy">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Nama Shift</span>
-                  <span className="text-navy font-bold text-base block">{selectedShiftDetail?.name}</span>
-                </div>
-                <div className="space-y-1">
-                  <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Kantor Cabang</span>
-                  <span className="text-navy block">{getBranchName(selectedShiftDetail?.company_branch_id)}</span>
-                </div>
+            {isShiftDetailLoading ? (
+              <div className="flex flex-col items-center justify-center py-12 text-text-muted gap-2">
+                <RefreshCw size={24} className="animate-spin text-teal" />
+                <span className="text-xs font-medium">Memuat detail shift...</span>
               </div>
+            ) : shiftDetail ? (
+              <div className="space-y-4 text-sm text-navy">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Nama Shift</span>
+                    <span className="text-navy font-bold text-base block">{shiftDetail.name}</span>
+                  </div>
+                  <div className="space-y-1">
+                    <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Kantor Cabang</span>
+                    <span className="text-navy block">{getBranchName(shiftDetail.company_branch_id)}</span>
+                  </div>
+                </div>
 
-              <div className="border-t border-border pt-3 grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Batas Check-in</span>
-                  <span className="text-navy font-mono block">
-                    {formatTime(selectedShiftDetail?.check_in_start)} s/d {formatTime(selectedShiftDetail?.check_in_end)}
-                  </span>
+                <div className="border-t border-border pt-3 grid grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Batas Check-in</span>
+                    <span className="text-navy font-mono block">
+                      {formatTime(shiftDetail.check_in_start)} s/d {formatTime(shiftDetail.check_in_end)}
+                    </span>
+                  </div>
+                  <div className="space-y-1">
+                    <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Batas Check-out</span>
+                    <span className="text-navy font-mono block">
+                      {formatTime(shiftDetail.check_out_start)} s/d {formatTime(shiftDetail.check_out_end)}
+                    </span>
+                  </div>
                 </div>
-                <div className="space-y-1">
-                  <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Batas Check-out</span>
-                  <span className="text-navy font-mono block">
-                    {formatTime(selectedShiftDetail?.check_out_start)} s/d {formatTime(selectedShiftDetail?.check_out_end)}
-                  </span>
-                </div>
-              </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Mulai Dianggap Terlambat</span>
-                  <span className="text-warning font-bold font-mono block">{formatTime(selectedShiftDetail?.late_after)}</span>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Mulai Dianggap Terlambat</span>
+                    <span className="text-warning font-bold font-mono block">{formatTime(shiftDetail.late_after)}</span>
+                  </div>
+                  <div className="space-y-1">
+                    <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Status Keaktifan</span>
+                    <Badge variant="neutral">{shiftDetail.is_active ? "Aktif" : "Non-aktif"}</Badge>
+                  </div>
                 </div>
-                <div className="space-y-1">
-                  <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Status Keaktifan</span>
-                  <Badge variant="neutral">{selectedShiftDetail?.is_active ? "Aktif" : "Non-aktif"}</Badge>
-                </div>
-              </div>
 
-              <div className="border-t border-border pt-3 space-y-1">
-                <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Hari Kerja Aktif</span>
-                <div className="grid grid-cols-7 gap-1 mt-1 text-center font-bold">
-                  {["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"].map((day, idx) => {
-                    const keys = ["is_monday", "is_tuesday", "is_wednesday", "is_thursday", "is_friday", "is_saturday", "is_sunday"];
-                    const isActive = selectedShiftDetail ? !!selectedShiftDetail[keys[idx] as keyof WorkSchedule] : false;
-                    return (
-                      <div
-                        key={day}
-                        className={`rounded py-1 text-sm border ${
-                          isActive
-                            ? "bg-teal/10 text-teal border-teal/20"
-                            : "bg-bg text-text-muted border-border"
-                        }`}
-                      >
-                        {day}
-                      </div>
-                    );
-                  })}
+                <div className="border-t border-border pt-3 space-y-1">
+                  <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Hari Kerja Aktif</span>
+                  <div className="grid grid-cols-7 gap-1 mt-1 text-center font-bold">
+                    {["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"].map((day, idx) => {
+                      const keys = ["is_monday", "is_tuesday", "is_wednesday", "is_thursday", "is_friday", "is_saturday", "is_sunday"];
+                      const isActive = shiftDetail ? !!shiftDetail[keys[idx] as keyof WorkSchedule] : false;
+                      return (
+                        <div
+                          key={day}
+                          className={`rounded py-1 text-sm border ${
+                            isActive
+                              ? "bg-teal/10 text-teal border-teal/20"
+                              : "bg-bg text-text-muted border-border"
+                          }`}
+                        >
+                          {day}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
-            </div>
+            ) : (
+              <div className="py-8 text-center text-sm text-text-muted">Data shift tidak ditemukan.</div>
+            )}
           </Modal>
         )}
       </div>

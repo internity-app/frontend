@@ -11,15 +11,15 @@ import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
-import { ArrowLeft, Building2, PlusCircle, MapPin, ShieldAlert } from "lucide-react";
+import { ArrowLeft, Building2, PlusCircle, MapPin, ShieldAlert, RefreshCw } from "lucide-react";
 import { BranchesTableComponent } from "./_components/BranchesTableComponent";
 import { CompanyBranch, QueryParams, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
-import { usePagination, useModalState, useAlertModal } from "@/hooks";
+import { usePagination, useAlertModal } from "@/hooks";
 
 import { TablePagination } from "@/components/ui/Table";
-import { useCompanyBranchesQuery } from "@/hooks/queries/useCompanyQueries";
+import { useCompanyBranchesQuery, useCompanyBranchDetailQuery } from "@/hooks/queries/useCompanyQueries";
 import { useDeleteCompanyBranchMutation } from "@/hooks/mutations/useCompanyMutations";
 
 export default function CompanyBranchesPage() {
@@ -27,6 +27,7 @@ export default function CompanyBranchesPage() {
 
   const router = useRouter();
   const searchParams = useSearchParams();
+
   const queryCompanyId = searchParams.get("company_id");
   const isSchoolManagement = hasRoleType("school") || !!queryCompanyId;
   const companyId = queryCompanyId ? Number(queryCompanyId) : undefined;
@@ -39,7 +40,11 @@ export default function CompanyBranchesPage() {
 
   const debouncedSearch = useDebounce(searchTerm, 400);
 
-  const { selectedData: selectedBranchDetail, setSelectedData: setSelectedBranchDetail } = useModalState<CompanyBranch>();
+  const [selectedBranchId, setSelectedBranchId] = useState<number | null>(null);
+  const { data: branchDetail, isLoading: isBranchDetailLoading } = useCompanyBranchDetailQuery(
+    selectedBranchId,
+    Boolean(selectedBranchId)
+  );
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [branchToDelete, setBranchToDelete] = useState<CompanyBranch | null>(null);
@@ -233,7 +238,7 @@ export default function CompanyBranchesPage() {
             canDelete={canDelete}
             onEdit={handleEditBranch}
             onDelete={handleDeleteBranch}
-            onDetail={setSelectedBranchDetail}
+            onDetail={(branch) => setSelectedBranchId(branch.id)}
             onGeofence={handleGeofence}
             getHolidayPolicyLabel={getHolidayPolicyLabel}
           />
@@ -250,66 +255,75 @@ export default function CompanyBranchesPage() {
           />
         </div>
 
-        {selectedBranchDetail && (
+        {selectedBranchId !== null && (
           <Modal
-            isOpen={!!selectedBranchDetail}
-            onClose={() => setSelectedBranchDetail(null)}
+            isOpen={selectedBranchId !== null}
+            onClose={() => setSelectedBranchId(null)}
             title="Detail Kantor Cabang & Geofence"
             size="lg"
           >
-            <div className="space-y-4">
-              <div className="space-y-1">
-                <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Nama Kantor Cabang</span>
-                <span className="text-navy font-bold text-base block">{selectedBranchDetail.name}</span>
+            {isBranchDetailLoading ? (
+              <div className="flex flex-col items-center justify-center py-12 text-text-muted gap-2">
+                <RefreshCw size={24} className="animate-spin text-teal" />
+                <span className="text-xs font-medium">Memuat detail kantor cabang...</span>
               </div>
+            ) : branchDetail ? (
+              <div className="space-y-4">
+                <div className="space-y-1">
+                  <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Nama Kantor Cabang</span>
+                  <span className="text-navy font-bold text-base block">{branchDetail.name}</span>
+                </div>
 
-              <div className="space-y-1">
-                <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Alamat Lengkap</span>
-                <span className="text-navy leading-relaxed block">{selectedBranchDetail.address || "-"}</span>
+                <div className="space-y-1">
+                  <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Alamat Lengkap</span>
+                  <span className="text-navy leading-relaxed block">{branchDetail.address || "-"}</span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Koordinat Latitude</span>
+                    <span className="text-navy font-mono block">{branchDetail.latitude || "-"}</span>
+                  </div>
+                  <div className="space-y-1">
+                    <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Koordinat Longitude</span>
+                    <span className="text-navy font-mono block">{branchDetail.longitude || "-"}</span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Radius Geofence</span>
+                    <span className="text-navy font-bold block">{branchDetail.geofence_radius ? `${branchDetail.geofence_radius} meter` : "-"}</span>
+                  </div>
+                  <div className="space-y-1">
+                    <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Kebijakan Hari Libur</span>
+                    <span className="text-navy block">{getHolidayPolicyLabel(branchDetail.holiday_policy || "")}</span>
+                  </div>
+                </div>
+
+                {branchDetail.latitude && branchDetail.longitude && (
+                  <div className="pt-2">
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${branchDetail.latitude},${branchDetail.longitude}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 text-primary hover:text-navy font-semibold transition underline text-sm"
+                    >
+                      <MapPin size={14} />
+                      Buka Titik Koordinat di Google Maps
+                    </a>
+                  </div>
+                )}
               </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Koordinat Latitude</span>
-                  <span className="text-navy font-mono block">{selectedBranchDetail.latitude || "-"}</span>
-                </div>
-                <div className="space-y-1">
-                  <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Koordinat Longitude</span>
-                  <span className="text-navy font-mono block">{selectedBranchDetail.longitude || "-"}</span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Radius Geofence</span>
-                  <span className="text-navy font-bold block">{selectedBranchDetail.geofence_radius ? `${selectedBranchDetail.geofence_radius} meter` : "-"}</span>
-                </div>
-                <div className="space-y-1">
-                  <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Kebijakan Hari Libur</span>
-                  <span className="text-navy block">{getHolidayPolicyLabel(selectedBranchDetail.holiday_policy || "")}</span>
-                </div>
-              </div>
-
-              {selectedBranchDetail.latitude && selectedBranchDetail.longitude && (
-                <div className="pt-2">
-                  <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${selectedBranchDetail.latitude},${selectedBranchDetail.longitude}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 text-primary hover:text-navy font-semibold transition underline text-sm"
-                  >
-                    <MapPin size={14} />
-                    Buka Titik Koordinat di Google Maps
-                  </a>
-                </div>
-              )}
-            </div>
+            ) : (
+              <div className="py-8 text-center text-sm text-text-muted">Data kantor cabang tidak ditemukan.</div>
+            )}
 
             <div className="mt-6 flex justify-end pt-4 border-t border-border">
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setSelectedBranchDetail(null)}
+                onClick={() => setSelectedBranchId(null)}
                 className="cursor-pointer"
               >
                 Tutup

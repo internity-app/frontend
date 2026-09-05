@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
@@ -13,11 +13,10 @@ import Checkbox from "@/components/ui/Checkbox";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { companyService } from "@/services";
 import { Company, CompanyBranch, CompanySupervisorPayload } from "@/types";
 import { Users, Save, X, Building2, UserPlus, UserCheck } from "lucide-react";
 import { useCreateCompanyStaffMutation } from "@/hooks/mutations/useCompanyMutations";
-import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { useCompaniesQuery, useCompanyBranchesQuery } from "@/hooks/queries/useCompanyQueries";
 
 export default function CreateCompanyStaffPage() {
   const { user, hasPermission, hasRole, isLoading: authLoading } = useAuthStore();
@@ -34,7 +33,14 @@ export default function CreateCompanyStaffPage() {
   );
   const [companyName, setCompanyName] = useState("");
 
-  const [branches, setBranches] = useState<CompanyBranch[]>([]);
+  const { data: companiesData } = useCompaniesQuery({ per_page: 20 });
+  const companies = useMemo(() => companiesData?.data || [], [companiesData?.data]);
+
+  const { data: branchesData } = useCompanyBranchesQuery(
+    selectedCompanyId ? { company_id: selectedCompanyId, per_page: 50 } : undefined,
+    Boolean(selectedCompanyId)
+  );
+  const branches: CompanyBranch[] = useMemo(() => branchesData?.data || [], [branchesData?.data]);
 
   const canCreate = hasPermission("company-staffs:create");
   const createStaffMutation = useCreateCompanyStaffMutation();
@@ -61,36 +67,15 @@ export default function CreateCompanyStaffPage() {
   const watchedValues = useWatch({ control });
   const selectedBranchIds = watchedValues.company_branch_ids;
 
-  useEffect(() => {
-    if (!selectedCompanyId) {
-      (async () => setBranches([]))();
-      return;
-    }
-    let isMounted = true;
-    const fetchBranches = async () => {
-      try {
-        const res = await companyService.getBranches({ company_id: selectedCompanyId });
-        const list = res.data?.data || [];
-        if (isMounted) {
-          setBranches(list);
-        }
-      } catch {
-      }
-    };
-    fetchBranches();
-    return () => {
-      isMounted = false;
-    };
-  }, [selectedCompanyId]);
-
-  const fetchCompanyOptions = useCallback(async ({ search: query, per_page = DEFAULT_PAGE_SIZE }: { search: string, per_page?: number }) => {
-    const res = await companyService.getSchoolCompanies({ search: query, per_page });
-    const list = res.data?.data || [];
-    return list.map((c: Company) => ({
+  const fetchCompanyOptions = useCallback(async ({ search: query }: { search: string }) => {
+    const filtered = query
+      ? companies.filter((c: Company) => c.name.toLowerCase().includes(query.toLowerCase()))
+      : companies;
+    return filtered.map((c: Company) => ({
       value: String(c.id),
       label: c.name,
     }));
-  }, []);
+  }, [companies]);
 
   const handleToggleBranch = (branchId: number) => {
     const prev = selectedBranchIds || [];
@@ -177,7 +162,7 @@ export default function CreateCompanyStaffPage() {
                   fetchOptions={fetchCompanyOptions}
                 />
               ) : (
-                <div className="p-3.5 rounded-xl border border-border bg-bg flex items-center justify-between">
+                <div className="p-3.5 rounded-lg border border-border bg-bg flex items-center justify-between">
                   <div>
                     <span className="text-xs text-text-muted font-medium">Perusahaan Mitra:</span>
                     <p className="text-sm font-bold text-navy flex items-center gap-2 mt-0.5">
@@ -287,7 +272,7 @@ export default function CreateCompanyStaffPage() {
                         <span className="text-xs text-danger mt-1 font-normal">{errors.company_branch_ids.message}</span>
                       )}
                     </label>
-                    <div className={`grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3.5 rounded-xl border ${errors.company_branch_ids ? 'border-danger bg-danger/5' : 'border-border bg-bg'}`}>
+                    <div className={`grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3.5 rounded-lg border ${errors.company_branch_ids ? 'border-danger bg-danger/5' : 'border-border bg-bg'}`}>
                       {branches.map((b) => {
                         const bId = Number(b.id);
                         const isChecked = selectedBranchIds?.includes(bId) || false;

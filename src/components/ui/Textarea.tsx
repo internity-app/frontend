@@ -21,7 +21,7 @@ export default function Textarea({
       )}
       <textarea
         id={id}
-        className={`block w-full rounded-lg border border-border bg-bg px-3.5 py-2 text-sm text-navy outline-none transition placeholder:text-text-muted focus:border-text-muted focus:bg-white disabled:opacity-50 ${
+        className={`block w-full rounded-sm border border-border bg-bg px-3.5 py-2 text-sm text-navy outline-none transition placeholder:text-text-muted focus:border-text-muted focus:bg-white disabled:opacity-50 ${
           error ? "border-danger focus:border-danger" : ""
         } ${className}`}
         {...props}

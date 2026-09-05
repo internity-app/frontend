@@ -7,7 +7,6 @@ import TableFilter, { FilterField } from "@/components/ui/TableFilter";
 import { usePagination } from "@/hooks";
 import { useWeeklyApprovalsQuery } from "@/hooks/queries/useJournalQueries";
 import WeeklyReportDetailModal from "./WeeklyReportDetailModal";
-import { WeeklyApproval } from "@/types";
 
 const STATUS_OPTIONS = [
   { value: "Pending", label: "Menunggu" },
@@ -22,7 +21,7 @@ const FILTER_FIELDS: FilterField[] = [
 
 export default function WeeklyReportTableComponent() {
   const { currentPage, perPage, setPaginationMeta, goToPage, setPerPage } = usePagination();
-  const [selectedReport, setSelectedReport] = useState<WeeklyApproval | null>(null);
+  const [selectedReportId, setSelectedReportId] = useState<number | null>(null);
   const [filters, setFilters] = useState<Record<string, string>>({ school_status: "", company_status: "" });
 
   const handleFilterChange = (key: string, value: string) => {
@@ -126,7 +125,7 @@ export default function WeeklyReportTableComponent() {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
-                      <Button variant="ghost" size="icon-sm" onClick={() => setSelectedReport(report)} title="Lihat Detail">
+                      <Button variant="ghost" size="icon-sm" onClick={() => setSelectedReportId(report.id)} title="Lihat Detail">
                         <Eye size={14} className="text-blue" />
                       </Button>
                     </TableCell>
@@ -149,9 +148,9 @@ export default function WeeklyReportTableComponent() {
         </div>
 
         <WeeklyReportDetailModal
-          isOpen={!!selectedReport}
-          onClose={() => setSelectedReport(null)}
-          report={selectedReport}
+          isOpen={!!selectedReportId}
+          onClose={() => setSelectedReportId(null)}
+          approvalId={selectedReportId}
         />
       </div>
     </div>

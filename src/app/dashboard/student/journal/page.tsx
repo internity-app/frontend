@@ -5,7 +5,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
-import { PlusCircle } from "lucide-react";
+import { PlusCircle, BookOpen } from "lucide-react";
 import { JournalTableComponent } from "./_components/JournalTableComponent";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useRouter } from "next/navigation";
@@ -24,6 +24,7 @@ export default function StudentJournalPage() {
         <PageHeader 
           title="Jurnal Harian PKL" 
           subtitle="Catat kegiatan harian Anda. Jurnal yang disetujui akan direkap otomatis."
+          icon={BookOpen}
           action={
             <PermissionGate canAccess={canCreate}>
               <Button onClick={() => router.push("/dashboard/student/journal/create")}>

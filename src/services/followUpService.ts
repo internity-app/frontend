@@ -19,6 +19,6 @@ export const followUpService = {
   },
 
   deleteSchoolFollowUp: async (id: number | string) => {
-    return await api.delete(`/v1/school/follow-ups/${id}`);
+    return await api.delete<{ message?: string; data?: void }>(`/v1/school/follow-ups/${id}`);
   },
 };

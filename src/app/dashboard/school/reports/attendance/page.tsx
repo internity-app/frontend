@@ -4,11 +4,9 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
 
 import { useAuthStore } from "@/stores/useAuthStore";
-import { companyService } from "@/services/companyService";
-
 import { ClipboardList, Download, Loader2 } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
-import { ClassModel } from "@/types";
+import { ClassModel, AttendanceReport, QueryParams } from "@/types";
 import { useDebounce } from "@/hooks/useDebounce";
 import { usePagination } from "@/hooks";
 
@@ -21,11 +19,10 @@ import SearchInput from "@/components/ui/SearchInput";
 import Badge from "@/components/ui/Badge";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { attendanceService } from "@/services";
-import { handleAsyncExport } from "@/lib/export";
 import { useAttendanceReportQuery } from "@/hooks/queries/useReportQueries";
 import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
-import { AttendanceReport, QueryParams } from "@/types";
+import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
+import { useExportAttendanceReportMutation } from "@/hooks/mutations/useAttendanceMutations";
 
 export default function AttendanceReportPage() {
   const { hasPermission } = useAuthStore();
@@ -99,22 +96,21 @@ export default function AttendanceReportPage() {
 
   const { data: majorsData } = useMajorsQuery({ per_page: 50 });
   const { data: classesData } = useClassesQuery({ per_page: 50 });
+  const { data: companiesData } = useCompaniesQuery({ per_page: 20 });
+  const companies = useMemo(() => companiesData?.data || [], [companiesData?.data]);
   
-  
-  const fetchCompanyOptions = useCallback(async ({ search: query, per_page = 20 }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
-    try {
-      const res = await companyService.getSchoolCompanies({ search: query, per_page });
-      const list = res.data?.data || [];
-      return list.map(c => ({ value: String(c.id), label: c.name }));
-    } catch {
-      return [];
-    }
-  }, []);
+  const fetchCompanyOptions = useCallback(async ({ search: query }: { search: string }): Promise<AsyncSelectOption[]> => {
+    const filtered = query
+      ? companies.filter((c) => c.name.toLowerCase().includes(query.toLowerCase()))
+      : companies;
+    return filtered.map((c) => ({ value: String(c.id), label: c.name }));
+  }, [companies]);
 
   const allMajors = useMemo(() => majorsData?.data || [], [majorsData]);
   const allClasses = useMemo(() => classesData?.data || [], [classesData]);
   
-  const [isExporting, setIsExporting] = useState(false);
+  const exportMutation = useExportAttendanceReportMutation();
+  const isExporting = exportMutation.isPending;
 
   const filteredClassesList = useMemo(() => {
     if (!selectedMajorId) return allClasses;
@@ -145,7 +141,6 @@ export default function AttendanceReportPage() {
 
   const handleExport = async (format: "excel" | "pdf") => {
     if (isExporting || !canExport) return;
-    setIsExporting(true);
     try {
       const params: QueryParams = { format };
       if (startDate) params.start_date = startDate;
@@ -155,13 +150,9 @@ export default function AttendanceReportPage() {
       if (selectedCompanyId) params.company_id = selectedCompanyId;
       if (effectivePeriodId) params.internship_period_id = effectivePeriodId;
 
-      await handleAsyncExport({
-        triggerExport: () => attendanceService.exportAttendanceReport(params),
-      });
+      await exportMutation.mutateAsync(params);
     } catch (err: unknown) {
       console.error(err);
-    } finally {
-      setIsExporting(false);
     }
   };
 

@@ -18,9 +18,7 @@ import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE, FEEDBACK_TARGET_ROLE_OPTIONS } from "@/constants";
 import { usePagination, useDebounce, useAlertModal } from "@/hooks";
 import { useFeedbacksQuery } from "@/hooks/queries/useFeedbackQueries";
-import { useDeleteFeedbackMutation } from "@/hooks/mutations/useFeedbackMutations";
-import { handleSyncExport } from "@/lib/export";
-import { feedbackService } from "@/services/feedbackService";
+import { useDeleteFeedbackMutation, useExportFeedbacksReportMutation } from "@/hooks/mutations/useFeedbackMutations";
 
 import { Plus, FileText, CheckCircle2, Download, RefreshCw } from "lucide-react";
 
@@ -35,7 +33,7 @@ export default function SchoolFeedbacksPage() {
 
   const canRead = hasPermission("feedbacks:read");
   const canCreate = hasPermission("feedbacks:create");
-  const canUpdate = hasPermission("feedbacks:update");
+  const canUpdate = hasPermission("feedbacks:create");
   const canDelete = hasPermission("feedbacks:delete");
 
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
@@ -90,19 +88,14 @@ export default function SchoolFeedbacksPage() {
     }
   };
 
-  const [isExporting, setIsExporting] = useState(false);
+  const exportFeedbackMutation = useExportFeedbacksReportMutation();
+  const isExporting = exportFeedbackMutation.isPending;
 
   const handleExport = async (format: "excel" | "pdf" = "excel") => {
-    setIsExporting(true);
     try {
-      await handleSyncExport({
-        triggerExport: () => feedbackService.exportFeedbacksReport({ ...queryParams, format }),
-        defaultFilename: format === "pdf" ? "rekap-feedback.pdf" : "rekap-feedback.xlsx",
-        successMessage: `Data balasan feedback (${format.toUpperCase()}) berhasil diekspor.`,
-      });
+      await exportFeedbackMutation.mutateAsync({ params: queryParams, format });
     } catch {
-    } finally {
-      setIsExporting(false);
+      // Handled by TanStack mutation
     }
   };
 

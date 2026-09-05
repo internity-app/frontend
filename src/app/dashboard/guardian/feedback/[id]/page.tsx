@@ -1,6 +1,6 @@
 "use client";
 
-import React, { use, useState } from "react";
+import React, { use, useState, useEffect } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Button from "@/components/ui/Button";
 import Textarea from "@/components/ui/Textarea";
@@ -8,12 +8,15 @@ import Select from "@/components/ui/Select";
 import Badge from "@/components/ui/Badge";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { useStudentFeedbackDetailQuery } from "@/hooks/queries/useStudentQuestionnaireQueries";
-import { feedbackService } from "@/services/feedbackService";
+import { useSubmitStudentFeedbackResponseMutation } from "@/hooks/mutations/useFeedbackMutations";
 import { useDashboardQuery } from "@/hooks/queries/useDashboardQueries";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { GuardianDashboardData, FeedbackQuestion } from "@/types";
 import { Loader2, CheckCircle2, FileText } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { fillFeedbackFormSchema, FillFeedbackFormInput } from "@/schemas";
 
 export default function FillGuardianFeedbackDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { isLoading: authLoading, hasPermission, hasRoleType } = useAuthStore();
@@ -27,45 +30,71 @@ export default function FillGuardianFeedbackDetailPage({ params }: { params: Pro
   const guardianData = dashboardData as GuardianDashboardData | null;
   const studentsWithPlacements = guardianData?.students?.filter(s => s.placement) || [];
 
-  const [selectedPlacementId, setSelectedPlacementId] = useState<string>("");
-  const [answers, setAnswers] = useState<Record<number, string>>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const defaultPlacementId = studentsWithPlacements[0]?.placement?.id ? String(studentsWithPlacements[0].placement.id) : "";
+
+  const submitFeedbackMutation = useSubmitStudentFeedbackResponseMutation();
+  const isSubmitting = submitFeedbackMutation.isPending;
   const [isSuccess, setIsSuccess] = useState(false);
 
-  const placementIdToUse = selectedPlacementId || (studentsWithPlacements[0]?.placement?.id ? String(studentsWithPlacements[0].placement.id) : "");
+  const {
+    handleSubmit,
+    setValue,
+    reset,
+    control,
+    setError,
+    clearErrors,
+    formState: { errors },
+  } = useForm<FillFeedbackFormInput>({
+    resolver: zodResolver(fillFeedbackFormSchema),
+    defaultValues: {
+      internship_placement_id: defaultPlacementId,
+      answers: {},
+    },
+  });
+
+  const watchedPlacementId = useWatch({ control, name: "internship_placement_id" }) || defaultPlacementId;
+  const watchedAnswers = useWatch({ control, name: "answers" }) || {};
+
+  useEffect(() => {
+    if (defaultPlacementId && !watchedPlacementId) {
+      setValue("internship_placement_id", defaultPlacementId, { shouldValidate: true });
+    }
+  }, [defaultPlacementId, watchedPlacementId, setValue]);
 
   const { data: feedbackData, isLoading: isLoadingFeedback } = useStudentFeedbackDetailQuery(
     id,
-    placementIdToUse ? { internship_placement_id: Number(placementIdToUse) } : undefined,
-    !authLoading && canRead && Boolean(placementIdToUse)
+    watchedPlacementId ? { internship_placement_id: Number(watchedPlacementId) } : undefined,
+    !authLoading && canRead && Boolean(watchedPlacementId)
   );
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (feedbackData?.is_submitted && feedbackData.submitted_response?.answers) {
-      const prefilled: Record<number, string> = {};
+      const prefilled: Record<string, string> = {};
       feedbackData.submitted_response.answers.forEach((ans) => {
-        prefilled[ans.question_id] = ans.answer_text;
+        prefilled[String(ans.question_id)] = ans.answer_text;
       });
-      const timer = setTimeout(() => {
-        setAnswers(prefilled);
-      }, 0);
-      return () => clearTimeout(timer);
+      reset({
+        internship_placement_id: watchedPlacementId,
+        answers: prefilled,
+      });
     } else {
-      const timer = setTimeout(() => {
-        setAnswers({});
-      }, 0);
-      return () => clearTimeout(timer);
+      reset({
+        internship_placement_id: watchedPlacementId,
+        answers: {},
+      });
     }
-  }, [feedbackData]);
+  }, [feedbackData, watchedPlacementId, reset]);
 
   const handleAnswerChange = (questionId: number, val: string) => {
     if (feedbackData?.is_submitted) return;
-    setAnswers((prev) => ({ ...prev, [questionId]: val }));
+    setValue(`answers.${questionId}`, val, { shouldValidate: true });
+    if (val.trim()) {
+      clearErrors(`answers.${questionId}` as `answers.${string}`);
+    }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!placementIdToUse) return;
+  const onSubmit = async (data: FillFeedbackFormInput) => {
+    if (!data.internship_placement_id) return;
 
     const questionsList: (FeedbackQuestion & { is_required?: boolean })[] =
       (feedbackData?.questions as (FeedbackQuestion & { is_required?: boolean })[]) || [];
@@ -73,30 +102,32 @@ export default function FillGuardianFeedbackDetailPage({ params }: { params: Pro
     let missingRequired = false;
     questionsList.forEach((q) => {
       if (q.id === undefined) return;
-      if (q.is_required && !answers[q.id]) {
+      const isRequired = q.is_required !== false;
+      if (isRequired && !data.answers[String(q.id)]?.trim()) {
         missingRequired = true;
+        setError(`answers.${q.id}` as `answers.${string}`, {
+          type: "manual",
+          message: "Pertanyaan ini wajib dijawab",
+        });
       }
     });
 
     if (missingRequired) return;
 
-    setIsSubmitting(true);
-    try {
-      const formattedAnswers = Object.entries(answers).map(([qId, text]) => ({
-        question_id: Number(qId),
-        answer_text: text,
-      }));
+    const formattedAnswers = Object.entries(data.answers).map(([qId, text]) => ({
+      question_id: Number(qId),
+      answer_text: text,
+    }));
 
-      await feedbackService.submitStudentFeedbackResponse({
+    try {
+      await submitFeedbackMutation.mutateAsync({
         school_feedback_id: Number(id),
-        internship_placement_id: Number(placementIdToUse),
+        internship_placement_id: Number(data.internship_placement_id),
         answers: formattedAnswers,
       });
-
       setIsSuccess(true);
     } catch {
-    } finally {
-      setIsSubmitting(false);
+      // Handled by Axios Interceptor & TanStack Query
     }
   };
 
@@ -139,15 +170,16 @@ export default function FillGuardianFeedbackDetailPage({ params }: { params: Pro
           icon={FileText}
         />
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {studentsWithPlacements.length > 1 && (
-            <div className="bg-white border border-border rounded-xl p-5 shadow-xs space-y-2">
+            <div className="bg-white border border-border rounded-lg p-5 shadow-xs space-y-2">
               <label className="block text-sm font-semibold text-navy">
                 Pilih Anak <span className="text-danger">*</span>
               </label>
               <Select
-                value={placementIdToUse}
-                onChange={(e) => setSelectedPlacementId(e.target.value)}
+                value={watchedPlacementId}
+                onChange={(e) => setValue("internship_placement_id", e.target.value, { shouldValidate: true })}
+                error={errors.internship_placement_id?.message}
                 options={studentsWithPlacements.map(s => ({
                   value: String(s.placement?.id),
                   label: s.student_name,
@@ -158,9 +190,12 @@ export default function FillGuardianFeedbackDetailPage({ params }: { params: Pro
 
           <div className="space-y-4">
             {questions.map((q, idx) => {
+              const qId = q.id !== undefined ? q.id : idx;
               const isRequired = q.is_required !== false;
+              const fieldError = errors.answers?.[String(qId)]?.message;
+
               return (
-                <div key={q.id} className="bg-white border border-border rounded-xl p-5 shadow-xs space-y-4">
+                <div key={qId} className="bg-white border border-border rounded-lg p-5 shadow-xs space-y-4">
                   <div className="flex items-start justify-between gap-3 border-b border-border pb-3">
                     <label className="text-sm font-bold text-navy">
                       {idx + 1}. {q.question}
@@ -177,9 +212,10 @@ export default function FillGuardianFeedbackDetailPage({ params }: { params: Pro
 
                   {q.question_type === "Options" && q.options?.length ? (
                     <Select
-                      value={answers[q.id!] ?? ""}
-                      onChange={(e) => handleAnswerChange(q.id!, e.target.value)}
+                      value={watchedAnswers[String(qId)] ?? ""}
+                      onChange={(e) => handleAnswerChange(Number(qId), e.target.value)}
                       disabled={feedbackData?.is_submitted}
+                      error={fieldError}
                       options={[
                         { value: "", label: "-- Pilih --" },
                         ...q.options.map((opt: string) => ({ value: opt, label: opt })),
@@ -187,9 +223,10 @@ export default function FillGuardianFeedbackDetailPage({ params }: { params: Pro
                     />
                   ) : q.question_type === "Scale" ? (
                     <Select
-                      value={answers[q.id!] ?? ""}
-                      onChange={(e) => handleAnswerChange(q.id!, e.target.value)}
+                      value={watchedAnswers[String(qId)] ?? ""}
+                      onChange={(e) => handleAnswerChange(Number(qId), e.target.value)}
                       disabled={feedbackData?.is_submitted}
+                      error={fieldError}
                       options={[
                         { value: "", label: "-- Pilih Skala 1-5 --" },
                         { value: "1", label: "1 — Sangat Kurang" },
@@ -202,11 +239,12 @@ export default function FillGuardianFeedbackDetailPage({ params }: { params: Pro
                   ) : (
                     <div className="w-full">
                       <Textarea
-                        value={answers[q.id!] ?? ""}
-                        onChange={(e) => handleAnswerChange(q.id!, e.target.value)}
+                        value={watchedAnswers[String(qId)] ?? ""}
+                        onChange={(e) => handleAnswerChange(Number(qId), e.target.value)}
                         disabled={feedbackData?.is_submitted}
                         placeholder="Tuliskan masukan dan evaluasi Anda secara rinci..."
                         rows={4}
+                        error={fieldError}
                       />
                     </div>
                   )}
@@ -225,7 +263,7 @@ export default function FillGuardianFeedbackDetailPage({ params }: { params: Pro
               {feedbackData?.is_submitted ? "Kembali" : "Batal"}
             </Button>
             {!feedbackData?.is_submitted && (
-              <Button type="submit" disabled={isSubmitting || !placementIdToUse} isLoading={isSubmitting}>
+              <Button type="submit" disabled={isSubmitting || !watchedPlacementId} isLoading={isSubmitting}>
                 Kirim Feedback
               </Button>
             )}

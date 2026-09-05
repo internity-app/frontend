@@ -4,7 +4,7 @@ import React, { useEffect } from "react";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Textarea from "@/components/ui/Textarea";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { leaveSchema, LeaveFormData } from "@/schemas/leaveSchema";
 import { useCreateLeaveMutation, useUpdateLeaveMutation } from "@/hooks/mutations/useLeaveMutations";
@@ -25,6 +25,8 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
   const {
     register,
     handleSubmit,
+    control,
+    setValue,
     reset,
     formState: { errors },
   } = useForm<LeaveFormData>({
@@ -33,9 +35,23 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
       leave_type: "Permission",
       start_date: "",
       end_date: "",
+      start_time: "",
+      end_time: "",
       reason: "",
     },
   });
+
+  const selectedLeaveType = useWatch({ control, name: "leave_type" });
+  const startDate = useWatch({ control, name: "start_date" });
+
+  const isSingleDay = ["HalfDay", "LateArrival", "EarlyLeave"].includes(selectedLeaveType);
+  const isTimed = ["LateArrival", "EarlyLeave"].includes(selectedLeaveType);
+
+  useEffect(() => {
+    if (isSingleDay && startDate) {
+      setValue("end_date", startDate, { shouldValidate: true });
+    }
+  }, [isSingleDay, startDate, setValue]);
 
   useEffect(() => {
     if (initialData) {
@@ -44,6 +60,8 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
         leave_type: validTypes.includes(initialData.leave_type) ? (initialData.leave_type as LeaveFormData["leave_type"]) : "Permission",
         start_date: initialData.start_date,
         end_date: initialData.end_date,
+        start_time: initialData.start_time || "",
+        end_time: initialData.end_time || "",
         reason: initialData.reason,
       });
     } else {
@@ -59,6 +77,12 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
     formData.append("leave_type", data.leave_type);
     formData.append("start_date", data.start_date);
     formData.append("end_date", data.end_date);
+    if (data.start_time) {
+      formData.append("start_time", data.start_time);
+    }
+    if (data.end_time) {
+      formData.append("end_time", data.end_time);
+    }
     formData.append("reason", data.reason);
     
     if (data.proof_file && data.proof_file[0]) {
@@ -118,7 +142,7 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
           {errors.leave_type && <p className="text-xs text-danger mt-1">{errors.leave_type.message}</p>}
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input
             label="Tanggal Mulai"
             type="date"
@@ -126,12 +150,31 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
             {...register("start_date")}
           />
           <Input
-            label="Tanggal Selesai"
+            label={isSingleDay ? "Tanggal Selesai (1 Hari)" : "Tanggal Selesai"}
             type="date"
+            readOnly={isSingleDay}
+            className={isSingleDay ? "bg-bg cursor-not-allowed text-text-muted" : ""}
             error={errors.end_date?.message}
             {...register("end_date")}
           />
         </div>
+
+        {isTimed && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 animate-in fade-in duration-150">
+            <Input
+              label="Jam Mulai"
+              type="time"
+              error={errors.start_time?.message}
+              {...register("start_time")}
+            />
+            <Input
+              label="Jam Selesai"
+              type="time"
+              error={errors.end_time?.message}
+              {...register("end_time")}
+            />
+          </div>
+        )}
 
         <Textarea
           label="Alasan Ketidakhadiran"

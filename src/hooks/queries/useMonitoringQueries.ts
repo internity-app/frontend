@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
-import { monitoringService } from "@/services";
+import { monitoringService, systemService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import {
   Student,
@@ -8,6 +8,7 @@ import {
   DailyReport,
   Attendance,
   StudentMonthlySchedule,
+  ImportBatchItem,
 } from "@/types";
 
 export function useMonitoringStudentsQuery(
@@ -66,5 +67,25 @@ export function useMonitoringMonthlySchedulesQuery(
       return res.data || null;
     },
     enabled,
+  });
+}
+
+export const useStudentsQuery = useMonitoringStudentsQuery;
+
+export function useImportStatusQuery(id: number | string | null, enabled = true) {
+  return useQuery<ImportBatchItem | null>({
+    queryKey: queryKeys.importStatus(id || 0),
+    queryFn: async () => {
+      if (!id) return null;
+      const res = await systemService.getImportStatus(id);
+      return res.data?.data || res.data || null;
+    },
+    enabled: Boolean(id) && enabled,
+    refetchInterval: (query) => {
+      const data = query.state.data;
+      if (!data) return 2000;
+      if (data.status === "completed" || data.status === "failed") return false;
+      return 2000;
+    },
   });
 }

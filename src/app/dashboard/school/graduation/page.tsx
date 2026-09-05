@@ -17,7 +17,7 @@ import { GraduationTableComponent } from "./_components/GraduationTableComponent
 import { InternshipPlacement, QueryParams, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
-import { usePagination, useModalState, useDebounce } from "@/hooks";
+import { usePagination, useDebounce } from "@/hooks";
 import { useGraduationPlacementsQuery } from "@/hooks/queries/useGraduationQueries";
 import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
 import { useFinalizeGraduationMutation } from "@/hooks/mutations/useGraduationMutations";
@@ -83,7 +83,6 @@ export default function KelulusanPage() {
     ];
   }, [periods]);
 
-  const { selectedData: selectedPlacement, setSelectedData: setSelectedPlacement } = useModalState<InternshipPlacement>();
   const [placementToFinalize, setPlacementToFinalize] = useState<InternshipPlacement | null>(null);
 
   const handleSelectPlacement = useCallback((p: InternshipPlacement) => {
@@ -122,7 +121,6 @@ export default function KelulusanPage() {
     if (!placementToFinalize) return;
     try {
       await finalizeGraduationMutation.mutateAsync(placementToFinalize.id);
-      setSelectedPlacement(null);
     } catch (err: unknown) {
       console.error("Failed to finalize graduation:", err);
     } finally {
@@ -226,7 +224,6 @@ export default function KelulusanPage() {
           <GraduationTableComponent
             placements={placements}
             isLoading={isLoadingPlacements}
-            selectedPlacement={selectedPlacement}
             onSelectPlacement={handleSelectPlacement}
             onTriggerFinalize={handleTriggerFinalize}
             canUpdate={canUpdate}

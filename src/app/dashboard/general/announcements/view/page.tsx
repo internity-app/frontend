@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { useAuthStore } from "@/stores/useAuthStore";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { Megaphone, Calendar, FileText, Eye, Briefcase } from "lucide-react";
+import { Megaphone, Calendar, FileText, Eye, Briefcase, Loader2 } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
@@ -12,8 +12,8 @@ import Badge from "@/components/ui/Badge";
 import { TablePagination } from "@/components/ui/Table";
 import { usePagination, useDebounce, useModalState } from "@/hooks";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
-import { Announcement, QueryParams } from "@/types";
-import { useAnnouncementsQuery } from "@/hooks/queries/useAnnouncementQueries";
+import { QueryParams } from "@/types";
+import { useAnnouncementsQuery, useAnnouncementDetailQuery } from "@/hooks/queries/useAnnouncementQueries";
 
 import { getStorageUrl } from "@/lib/utils";
 
@@ -28,10 +28,10 @@ export default function ViewAnnouncementsPage() {
 
   const {
     isOpen: isDetailOpen,
-    selectedData: selectedAnnouncement,
+    selectedData: selectedAnnouncementId,
     openView: handleOpenDetail,
     closeModal: handleCloseDetail,
-  } = useModalState<Announcement>();
+  } = useModalState<number>();
 
   useEffect(() => {
     setPage(1);
@@ -45,6 +45,10 @@ export default function ViewAnnouncementsPage() {
   }, [page, perPage, filterType, debouncedSearch]);
 
   const { data: announcementsQueryResult, isLoading: isQueryLoading } = useAnnouncementsQuery(announcementParams);
+  const { data: selectedAnnouncement, isLoading: isDetailLoading } = useAnnouncementDetailQuery(
+    selectedAnnouncementId,
+    Boolean(isDetailOpen && selectedAnnouncementId)
+  );
 
   const announcements = announcementsQueryResult?.data || [];
 
@@ -172,7 +176,7 @@ export default function ViewAnnouncementsPage() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => handleOpenDetail(item)}
+                        onClick={() => handleOpenDetail(item.id)}
                         className="flex items-center gap-1 text-blue cursor-pointer"
                       >
                         <Eye size={14} className="text-blue" />
@@ -207,15 +211,20 @@ export default function ViewAnnouncementsPage() {
           isLoading={isQueryLoading}
         />
 
-        {isDetailOpen && selectedAnnouncement && (
+        {isDetailOpen && (
           <Modal
             isOpen={isDetailOpen}
             onClose={handleCloseDetail}
             title="Detail Informasi & Lowongan PKL"
             size="lg"
           >
-            <div className="space-y-4">
-              <div className="space-y-2">
+            {isDetailLoading ? (
+              <div className="flex items-center justify-center py-12">
+                <Loader2 size={24} className="animate-spin text-text-muted" />
+              </div>
+            ) : selectedAnnouncement ? (
+              <div className="space-y-4">
+                <div className="space-y-2">
                   <div className="flex gap-3 items-center flex-wrap">
                     <Badge variant={selectedAnnouncement.type === "vacancy" ? "success" : "neutral"} className="px-2 py-0.5 uppercase tracking-wider text-xs">
                       <span className="flex items-center gap-1">
@@ -234,45 +243,50 @@ export default function ViewAnnouncementsPage() {
                     )}
                   </div>
 
-                <h2 className="text-base md:text-lg font-bold text-navy leading-snug">
-                  {selectedAnnouncement.title}
-                </h2>
+                  <h2 className="text-base md:text-lg font-bold text-navy leading-snug">
+                    {selectedAnnouncement.title}
+                  </h2>
 
-                <div className="text-xs text-text-muted font-semibold border-b border-border pb-2">
-                  Dipublikasikan oleh: <span className="text-navy font-bold">{selectedAnnouncement.creator?.full_name || "Sekolah"}</span>
-                </div>
-              </div>
-
-              <div className="space-y-1">
-                <p className="text-xs md:text-sm text-navy leading-relaxed whitespace-pre-wrap select-all">
-                  {selectedAnnouncement.content}
-                </p>
-              </div>
-
-              {selectedAnnouncement.attachment && (
-                <div className="border-t border-border pt-4 space-y-2">
-                  <span className="text-xs font-bold text-navy uppercase tracking-wider block">Lampiran Dokumen:</span>
-                  <div className="space-y-1.5">
-                    {(() => {
-                      const att = selectedAnnouncement.attachment;
-                      const rawPath = typeof att === "string" ? att : (att?.file_path || att?.file_url || "");
-                      const fileName = typeof att === "object" ? (att.file_name || att.original_name || "Unduh Dokumen Lampiran") : "Unduh Dokumen Lampiran";
-                      return (
-                        <a
-                          href={getStorageUrl(rawPath)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-2 p-2 rounded-lg border border-border bg-bg hover:bg-border/40 transition text-xs text-navy font-semibold font-mono"
-                        >
-                          <FileText size={16} className="text-teal shrink-0" />
-                          <span className="truncate">{fileName}</span>
-                        </a>
-                      );
-                    })()}
+                  <div className="text-xs text-text-muted font-semibold border-b border-border pb-2">
+                    Dipublikasikan oleh: <span className="text-navy font-bold">{selectedAnnouncement.creator?.full_name || "Sekolah"}</span>
                   </div>
                 </div>
-              )}
-            </div>
+
+                <div className="space-y-1">
+                  <p className="text-xs md:text-sm text-navy leading-relaxed whitespace-pre-wrap select-all">
+                    {selectedAnnouncement.content}
+                  </p>
+                </div>
+
+                {selectedAnnouncement.attachment && (
+                  <div className="border-t border-border pt-4 space-y-2">
+                    <span className="text-xs font-bold text-navy uppercase tracking-wider block">Lampiran Dokumen:</span>
+                    <div className="space-y-1.5">
+                      {(() => {
+                        const att = selectedAnnouncement.attachment;
+                        const rawPath = typeof att === "string" ? att : (att?.file_path || att?.file_url || "");
+                        const fileName = typeof att === "object" ? (att.file_name || att.original_name || "Unduh Dokumen Lampiran") : "Unduh Dokumen Lampiran";
+                        return (
+                          <a
+                            href={getStorageUrl(rawPath)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-2 p-2 rounded-lg border border-border bg-bg hover:bg-border/40 transition text-xs text-navy font-semibold font-mono"
+                          >
+                            <FileText size={16} className="text-teal shrink-0" />
+                            <span className="truncate">{fileName}</span>
+                          </a>
+                        );
+                      })()}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="py-8 text-center text-sm text-text-muted">
+                Pengumuman tidak ditemukan atau telah dihapus.
+              </div>
+            )}
 
             <div className="pt-4 border-t border-border flex justify-end">
               <Button

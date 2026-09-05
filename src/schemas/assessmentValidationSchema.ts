@@ -1,12 +1,11 @@
 import { z } from "zod";
 
 export const defenseAssessmentSchema = z.object({
-  internship_placement_id: z.number().min(1, "Penempatan siswa wajib ada"),
-  school_assessment_template_id: z.number().min(1, "Template penilaian wajib dipilih"),
+  internship_placement_id: z.number({ required_error: "Silakan pilih siswa yang akan dinilai" }).min(1, "Silakan pilih siswa yang akan dinilai"),
   scores: z.array(
     z.object({
       template_item_id: z.number(),
-      score: z.number().min(0, "Nilai minimal 0").max(100, "Nilai maksimal 100"),
+      score: z.number({ invalid_type_error: "Nilai harus berupa angka" }).min(0, "Nilai minimal 0").max(100, "Nilai maksimal 100"),
     })
   ).min(1, "Skor kriteria aspek wajib diisi"),
   notes: z.string().nullable().optional(),

@@ -35,21 +35,6 @@ export function useCompanyDetailQuery(
   });
 }
 
-export function useSchoolCompanySupervisorsQuery(
-  companyId: number | string | null,
-  enabled: boolean = true,
-) {
-  return useQuery<CompanySupervisor[]>({
-    queryKey: ["schoolCompanySupervisors", companyId],
-    queryFn: async () => {
-      if (!companyId) return [];
-      const res = await companyService.getSchoolCompanySupervisors(companyId);
-      return res.data?.data || [];
-    },
-    enabled: Boolean(companyId) && enabled,
-  });
-}
-
 export function useCompanyBranchesQuery(
   params?: QueryParams,
   enabled: boolean = true,
@@ -139,21 +124,6 @@ export function useCompanyAllocationsQuery(
   );
 }
 
-export function useCompanyAllocationDetailQuery(
-  id: number | string | null,
-  enabled: boolean = true,
-) {
-  return useQuery<InternshipPlacement | null>({
-    queryKey: queryKeys.allocationDetail(id || 0),
-    queryFn: async () => {
-      if (!id) return null;
-      const res = await placementService.getPlacementById(id);
-      return res.data || null;
-    },
-    enabled: Boolean(id) && enabled,
-  });
-}
-
 export function useCompanyBranchOverridesQuery(
   params?: QueryParams,
   enabled: boolean = true,
@@ -164,3 +134,36 @@ export function useCompanyBranchOverridesQuery(
     { placeholderData: (previousData) => previousData, enabled },
   );
 }
+
+export function useCompanyBranchOverrideDetailQuery(
+  id: number | string | null,
+  enabled: boolean = true,
+) {
+  return useQuery<BranchOverride | null>({
+    queryKey: queryKeys.branchOverrideDetail(id || 0),
+    queryFn: async () => {
+      if (!id) return null;
+      const res = await companyService.getBranchCalendarOverrideById(id);
+      return res.data?.data || null;
+    },
+    enabled: Boolean(id) && enabled,
+  });
+}
+
+export function useCompanySupervisorsQuery(
+  companyId: number | string | null,
+  params?: QueryParams,
+  enabled: boolean = true,
+) {
+  return useQuery<CompanySupervisor[]>({
+    queryKey: [...queryKeys.staffs(params), "company-supervisors", companyId || 0],
+    queryFn: async () => {
+      if (!companyId) return [];
+      const res = await companyService.getSchoolCompanySupervisors(companyId, params);
+      return res.data?.data || [];
+    },
+    enabled: Boolean(companyId) && enabled,
+  });
+}
+
+

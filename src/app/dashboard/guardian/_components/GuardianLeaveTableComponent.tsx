@@ -5,9 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TablePag
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import TableFilter, { FilterField } from "@/components/ui/TableFilter";
-import { useQuery } from "@tanstack/react-query";
-import { queryKeys } from "@/constants/queryKeys";
-import { leaveService } from "@/services";
+import { useLeavesQuery } from "@/hooks/queries/useLeaveQueries";
 import { Leave } from "@/types";
 import { usePagination } from "@/hooks/usePagination";
 
@@ -56,13 +54,10 @@ export default function GuardianLeaveTableComponent({ onView }: GuardianLeaveTab
     company_approval_status: filters.company_approval_status || undefined,
   }), [currentPage, perPage, filters.start_date, filters.end_date, filters.school_approval_status, filters.company_approval_status]);
 
-  const { data, isLoading } = useQuery({
-    queryKey: queryKeys.leaves(queryParams),
-    queryFn: () => leaveService.getPaginatedLeaves(queryParams),
-  });
+  const { data, isLoading } = useLeavesQuery(queryParams);
 
-  const leaves = data?.data?.data || [];
-  const meta = data?.data?.meta;
+  const leaves = data?.data || [];
+  const meta = data?.meta;
 
   React.useEffect(() => {
     if (meta) {

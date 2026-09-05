@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
+import { BookOpen } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import PageHeader from "@/components/ui/PageHeader";
 import SearchInput from "@/components/ui/SearchInput";
 import { GuardianJournalTableComponent } from "../_components/GuardianJournalTableComponent";
 import { GuardianJournalDetailModal } from "../_components/GuardianJournalDetailModal";
-import { DailyReport } from "@/types";
 import { useModalState } from "@/hooks";
 import { useAuthStore } from "@/stores/useAuthStore";
 
@@ -15,7 +15,7 @@ export default function GuardianJournalPage() {
   const canRead = hasPermission("daily-reports:read") && hasRoleType("guardian");
 
   const [searchTerm, setSearchTerm] = useState("");
-  const modalState = useModalState<DailyReport>();
+  const modalState = useModalState<number>();
 
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
@@ -23,6 +23,7 @@ export default function GuardianJournalPage() {
         <PageHeader 
           title="Pantau Jurnal" 
           subtitle="Baca jurnal kegiatan harian yang ditulis oleh anak Anda selama PKL."
+          icon={BookOpen}
         />
 
         <div className="rounded-lg border border-border bg-white p-4 shadow-sm flex flex-col sm:flex-row items-center gap-4">
@@ -37,13 +38,13 @@ export default function GuardianJournalPage() {
         
         <GuardianJournalTableComponent 
           searchTerm={searchTerm}
-          onView={(journal) => modalState.openView(journal)}
+          onView={(journal) => modalState.openView(journal.id)}
         />
 
         <GuardianJournalDetailModal
           isOpen={modalState.isOpen && modalState.mode === "view"}
           onClose={modalState.closeModal}
-          journal={modalState.selectedData}
+          journalId={modalState.selectedData}
         />
       </div>
     </PermissionGate>

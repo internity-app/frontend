@@ -44,11 +44,11 @@ export function useClassDetailQuery(id: number | string | null) {
   });
 }
 
-export function useSupervisorsQuery() {
+export function useSupervisorsQuery(params?: QueryParams) {
   return useQuery<SchoolSupervisor[]>({
-    queryKey: queryKeys.supervisors(),
+    queryKey: queryKeys.supervisors(params),
     queryFn: async () => {
-      const res = await academicService.getSupervisors();
+      const res = await academicService.getSupervisors(params);
       return res.data?.data || [];
     },
   });

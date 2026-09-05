@@ -1,53 +1,30 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { ClipboardList, Loader2, FileText } from "lucide-react";
 import { useAuthStore } from "@/stores/useAuthStore";
 
-import { feedbackService } from "@/services";
+import { useCompanyFeedbackResponsesQuery } from "@/hooks/queries/useFeedbackQueries";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import PageHeader from "@/components/ui/PageHeader";
-import { Feedback } from "@/types";
 
 export default function FillIndustryFeedbackListPage() {
   const { hasPermission, isLoading: authLoading } = useAuthStore();
   const router = useRouter();
 
-
-
-
   const canAccess = hasPermission("feedbacks:read");
 
-  const [feedbacks, setFeedbacks] = useState<Feedback[]>([]);
-  const [isLoadingFeedbacks, setIsLoadingFeedbacks] = useState(true);
   const [searchFeedback, setSearchFeedback] = useState("");
 
+  const { data: feedbacksQueryResult, isLoading: isLoadingFeedbacks } = useCompanyFeedbackResponsesQuery(
+    undefined,
+    !authLoading && canAccess
+  );
 
-
-  const fetchFeedbacks = useCallback(async () => {
-    try {
-      setIsLoadingFeedbacks(true);
-      const res = await feedbackService.getCompanyFeedbackResponses();
-      const rawData = res.data?.data || [];
-      const data = rawData;
-      setFeedbacks(Array.isArray(data) ? data : []);
-    } catch {
-      setFeedbacks([]);
-    } finally {
-      setIsLoadingFeedbacks(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (authLoading || !canAccess) return;
-    const init = async () => {
-      await fetchFeedbacks();
-    };
-    init();
-  }, [authLoading, canAccess, fetchFeedbacks]);
+  const feedbacks = useMemo(() => feedbacksQueryResult?.data || [], [feedbacksQueryResult?.data]);
 
   const filteredFeedbacks = useMemo(() => {
     if (!searchFeedback.trim()) return feedbacks;
@@ -80,7 +57,7 @@ export default function FillIndustryFeedbackListPage() {
           <span className="text-sm">Memuat feedback...</span>
         </div>
       ) : filteredFeedbacks.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-24 text-text-muted gap-3 bg-white border border-border rounded-xl p-8 shadow-xs">
+        <div className="flex flex-col items-center justify-center py-24 text-text-muted gap-3 bg-white border border-border rounded-lg p-8 shadow-xs">
           <ClipboardList size={48} className="text-text-muted" />
           <p className="text-base font-bold text-navy">Belum ada feedback aktif</p>
           <p className="text-xs text-text-muted max-w-sm text-center">Saat ini belum ada formulir feedback industri yang berstatus aktif untuk diisi.</p>
@@ -88,7 +65,7 @@ export default function FillIndustryFeedbackListPage() {
       ) : (
         <div className="space-y-3">
           {filteredFeedbacks.map((fb) => (
-            <div key={fb.id} className="bg-white border border-border rounded-xl p-5 shadow-xs flex items-center justify-between gap-4 hover:border-border transition">
+            <div key={fb.id} className="bg-white border border-border rounded-lg p-5 shadow-xs flex items-center justify-between gap-4 hover:border-border transition">
               <div className="min-w-0 flex-1">
                 <h3 className="font-bold text-navy text-base">{fb.title}</h3>
                 <p className="text-xs text-text-muted mt-1">{fb.questions?.length || 0} Pertanyaan Evaluasi</p>

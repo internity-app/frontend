@@ -1,0 +1,241 @@
+import { useEffect, useState, useCallback, useRef } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { getEcho } from "@/lib/echo";
+import { useChatStore } from "@/stores/useChatStore";
+import { queryKeys } from "@/constants/queryKeys";
+import {
+  ChatRoom,
+  ChatMessage,
+  MessagesBatchDeletedEvent,
+  User,
+} from "@/types";
+
+interface TypingEventData {
+  userId: number;
+  userName: string;
+}
+
+export function useChatRealtime(
+  rooms: ChatRoom[],
+  activeRoomId: number | null,
+  currentUser: User | null
+) {
+  const queryClient = useQueryClient();
+  const setIsWsActive = useChatStore((state) => state.setIsWsActive);
+  const [typingUsers, setTypingUsers] = useState<Record<number, string>>({});
+  const typingTimeoutRef = useRef<Record<number, NodeJS.Timeout>>({});
+
+  // 1. Monitor Pusher connection state
+  useEffect(() => {
+    const echo = getEcho();
+    if (!echo || !echo.connector || !echo.connector.pusher) {
+      setIsWsActive(false);
+      return;
+    }
+
+    const pusher = echo.connector.pusher;
+    setIsWsActive(pusher.connection.state === "connected");
+
+    const handleConnected = () => setIsWsActive(true);
+    const handleDisconnected = () => setIsWsActive(false);
+
+    pusher.connection.bind("connected", handleConnected);
+    pusher.connection.bind("disconnected", handleDisconnected);
+    pusher.connection.bind("unavailable", handleDisconnected);
+    pusher.connection.bind("failed", handleDisconnected);
+
+    return () => {
+      pusher.connection.unbind("connected", handleConnected);
+      pusher.connection.unbind("disconnected", handleDisconnected);
+      pusher.connection.unbind("unavailable", handleDisconnected);
+      pusher.connection.unbind("failed", handleDisconnected);
+    };
+  }, [setIsWsActive]);
+
+  // 2. Subscribe to rooms for MessageSent and MessagesBatchDeleted events
+  useEffect(() => {
+    const echo = getEcho();
+    if (!echo || rooms.length === 0) return;
+
+    const subscriptions = rooms.map((room) => {
+      const channelName = `chat.room.${room.id}`;
+      const channel = echo.private(channelName);
+
+      const handleNewMessage = (payload: { message?: ChatMessage } | ChatMessage) => {
+        let newMsg: ChatMessage | null = null;
+        if ("id" in payload && typeof payload.id === "number") {
+          newMsg = payload as ChatMessage;
+        } else if ("message" in payload && typeof payload.message === "object" && payload.message !== null) {
+          newMsg = payload.message as ChatMessage;
+        }
+
+        if (!newMsg || !newMsg.id) return;
+
+        // Update messages query cache
+        queryClient.setQueriesData<ChatMessage[]>(
+          {
+            predicate: (query) => {
+              const key = query.queryKey;
+              return (
+                Array.isArray(key) &&
+                key[0] === "chat-messages" &&
+                Number(key[1]) === room.id
+              );
+            },
+          },
+          (oldData) => {
+            if (!oldData) return [newMsg!];
+            if (oldData.some((m) => m.id === newMsg!.id)) {
+              return oldData.map((m) => (m.id === newMsg!.id ? newMsg! : m));
+            }
+            return [newMsg!, ...oldData];
+          }
+        );
+
+        // Update rooms query cache
+        queryClient.setQueriesData<ChatRoom[]>(
+          {
+            predicate: (query) => {
+              const key = query.queryKey;
+              return Array.isArray(key) && key[0] === "chats";
+            },
+          },
+          (oldRooms) => {
+            if (!oldRooms) return oldRooms;
+
+            const roomIndex = oldRooms.findIndex((r) => r.id === room.id);
+            if (roomIndex === -1) return oldRooms;
+
+            const updatedRoom: ChatRoom = {
+              ...oldRooms[roomIndex],
+              last_message: newMsg
+                ? {
+                    id: newMsg.id,
+                    sender_id: newMsg.sender?.id,
+                    sender_name: newMsg.sender?.full_name,
+                    message: newMsg.message,
+                    attachment: newMsg.attachment,
+                    created_at: newMsg.created_at,
+                  }
+                : null,
+            };
+
+            const newRooms = [...oldRooms];
+            newRooms.splice(roomIndex, 1);
+            newRooms.unshift(updatedRoom);
+            return newRooms;
+          }
+        );
+
+        queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
+      };
+
+      const handleBatchDeleted = (payload: MessagesBatchDeletedEvent | { message_ids: number[] }) => {
+        const deletedIds =
+          "deleted_message_ids" in payload
+            ? payload.deleted_message_ids
+            : payload.message_ids || [];
+
+        if (!deletedIds || deletedIds.length === 0) return;
+
+        queryClient.setQueriesData<ChatMessage[]>(
+          {
+            predicate: (query) => {
+              const key = query.queryKey;
+              return (
+                Array.isArray(key) &&
+                key[0] === "chat-messages" &&
+                Number(key[1]) === room.id
+              );
+            },
+          },
+          (oldData) => {
+            if (!oldData) return oldData;
+            return oldData.filter((m) => !deletedIds.includes(m.id));
+          }
+        );
+
+        queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
+      };
+
+      channel.listen(".App.Events.MessageSent", handleNewMessage);
+      channel.listen("MessageSent", handleNewMessage);
+      channel.listen(".MessageSent", handleNewMessage);
+
+      channel.listen(".App.Events.MessagesBatchDeleted", handleBatchDeleted);
+      channel.listen("MessagesBatchDeleted", handleBatchDeleted);
+      channel.listen(".MessagesBatchDeleted", handleBatchDeleted);
+
+      return { name: channelName, channel };
+    });
+
+    return () => {
+      subscriptions.forEach(({ name }) => {
+        if (echo) echo.leave(name);
+      });
+    };
+  }, [rooms, queryClient]);
+
+  // 3. Typing indicator for active room
+  useEffect(() => {
+    if (!activeRoomId) return;
+
+    const echo = getEcho();
+    if (!echo) return;
+
+    const channelName = `chat.room.${activeRoomId}`;
+    const channel = echo.private(channelName);
+
+    const handleTypingWhisper = (data: TypingEventData) => {
+      if (!data || data.userId === currentUser?.id) return;
+
+      setTypingUsers((prev) => ({
+        ...prev,
+        [data.userId]: data.userName || "Seseorang",
+      }));
+
+      // Clear after 3 seconds of inactivity
+      if (typingTimeoutRef.current[data.userId]) {
+        clearTimeout(typingTimeoutRef.current[data.userId]);
+      }
+
+      typingTimeoutRef.current[data.userId] = setTimeout(() => {
+        setTypingUsers((prev) => {
+          const next = { ...prev };
+          delete next[data.userId];
+          return next;
+        });
+      }, 3000);
+    };
+
+    channel.listenForWhisper("typing", handleTypingWhisper);
+
+    return () => {
+      // Clear all active timers
+      Object.values(typingTimeoutRef.current).forEach(clearTimeout);
+      typingTimeoutRef.current = {};
+      setTypingUsers({});
+      channel.stopListeningForWhisper("typing", handleTypingWhisper);
+    };
+  }, [activeRoomId, currentUser?.id]);
+
+  // Send typing whisper to current active room
+  const sendTypingWhisper = useCallback(() => {
+    if (!activeRoomId || !currentUser) return;
+    const echo = getEcho();
+    if (!echo) return;
+
+    const channelName = `chat.room.${activeRoomId}`;
+    echo.private(channelName).whisper("typing", {
+      userId: currentUser.id,
+      userName: currentUser.full_name || currentUser.username || "User",
+    });
+  }, [activeRoomId, currentUser]);
+
+  const typingUserNames = activeRoomId ? Object.values(typingUsers) : [];
+
+  return {
+    sendTypingWhisper,
+    typingUserNames,
+  };
+}

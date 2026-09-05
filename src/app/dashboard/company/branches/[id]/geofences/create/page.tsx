@@ -6,11 +6,11 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuthStore } from "@/stores/useAuthStore";
-import PageHeader from "@/components/ui/PageHeader";
+import SubpageHeader from "@/components/ui/SubpageHeader";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Checkbox from "@/components/ui/Checkbox";
-import { MapPin, ArrowLeft, Save } from "lucide-react";
+import { MapPin, Save } from "lucide-react";
 import { geofenceSchema, GeofenceInput } from "@/schemas";
 import { useCreateGeofenceMutation } from "@/hooks/mutations/useGeofenceMutations";
 import { useCompanyBranchDetailQuery } from "@/hooks/queries/useCompanyQueries";
@@ -83,21 +83,10 @@ export default function CreateGeofencePage({ params }: { params: Promise<{ id: s
   return (
     <PermissionGate canAccess={canCreate} redirectTo={`/dashboard/company/branches/${branchId}/geofences`}>
       <div className="space-y-6 animate-in fade-in duration-200">
-        <div className="flex items-center gap-2 mb-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => router.push(isSchoolManagement ? `/dashboard/company/branches/${branchId}/geofences?company_id=${queryCompanyId}` : `/dashboard/company/branches/${branchId}/geofences`)}
-            className="flex items-center gap-1.5"
-          >
-            <ArrowLeft size={14} />
-            Batal
-          </Button>
-        </div>
-
-        <PageHeader
+        <SubpageHeader
           title="Tambah Titik Geofence"
           subtitle={`Atur area radius presensi baru untuk cabang ${branchDetail?.name || "..."}.`}
+          backUrl={isSchoolManagement ? `/dashboard/company/branches/${branchId}/geofences?company_id=${queryCompanyId}` : `/dashboard/company/branches/${branchId}/geofences`}
           icon={MapPin}
         />
 

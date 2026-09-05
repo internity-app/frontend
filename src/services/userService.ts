@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { User, Role, RoleAdmin, PaginatedMeta, PermissionItem, UserPayload, UpdateProfilePayload, ChangePasswordPayload, CreateRolePayload, UpdateRolePayload, QueryParams } from "@/types";
+import { User, Role, RoleAdmin, PaginatedMeta, PermissionItem, UserPayload, UpdateProfilePayload, CreateRolePayload, UpdateRolePayload, QueryParams } from "@/types";
 
 export const userService = {
   getUsers: async (params?: QueryParams) => {
@@ -18,18 +18,18 @@ export const userService = {
     return await api.put<{ data: User }>(`/v1/system/users/${id}`, data);
   },
 
-  updateProfile: async (data: UpdateProfilePayload | FormData) => {
-    if (data instanceof FormData) {
-      data.append("_method", "PUT");
-      return await api.post<{ data: User }>("/v1/auth/profile", data, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-    }
+  updateProfile: async (data: UpdateProfilePayload) => {
     return await api.put<{ data: User }>("/v1/auth/profile", data);
   },
 
-  changePassword: async (data: ChangePasswordPayload) => {
-    return await api.post<{ message: string }>("/v1/auth/change-password", data);
+  uploadAvatar: async (avatarFile: File) => {
+    const formData = new FormData();
+    formData.append("avatar", avatarFile);
+    formData.append("_method", "PUT");
+
+    return await api.post<{ data: User }>("/v1/auth/profile", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
   },
 
   deleteUser: async (id: number | string) => {
@@ -38,10 +38,6 @@ export const userService = {
 
   getRoles: async () => {
     return await api.get<{ data: RoleAdmin[] }>("/v1/system/roles");
-  },
-
-  getRoleById: async (id: number | string) => {
-    return await api.get<{ data: RoleAdmin }>(`/v1/system/roles/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   getAssignableRoles: async () => {

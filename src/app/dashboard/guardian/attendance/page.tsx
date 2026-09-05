@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Clock } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import PageHeader from "@/components/ui/PageHeader";
 import GuardianAttendanceTableComponent from "../_components/GuardianAttendanceTableComponent";
@@ -16,6 +17,7 @@ export default function GuardianAttendancePage() {
         <PageHeader 
           title="Pantau Kehadiran" 
           subtitle="Lihat riwayat kehadiran, lokasi absen, dan jam masuk anak Anda."
+          icon={Clock}
         />
         
         <GuardianAttendanceTableComponent />

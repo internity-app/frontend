@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useCallback, useMemo } from "react";
+import React, { useState, useCallback, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { placementSchema, PlacementInput } from "@/schemas";
@@ -11,16 +11,14 @@ import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import Modal from "@/components/ui/Modal";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { academicService, assessmentService, userService, placementService } from "@/services";
-import { Student, InternshipPeriod, Company, Role, SchoolAssessmentTemplate, User, StorePlacementPayload, SchoolSupervisor } from "@/types";
-import { MapPin, Save, Info, PlusCircle, CheckCircle2, RefreshCw } from "lucide-react";
+import { Student, InternshipPeriod, Company, SchoolAssessmentTemplate, StorePlacementPayload } from "@/types";
+import { MapPin, Save, Info, RefreshCw } from "lucide-react";
 import { useCreatePlacementMutation } from "@/hooks/mutations/usePlacementMutations";
 import { useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
-import { useAssignRoleMutation } from "@/hooks/mutations/useUserMutations";
-
-import Badge from "@/components/ui/Badge";
+import { useStudentsQuery } from "@/hooks/queries/useMonitoringQueries";
+import { useSupervisorsQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useSchoolTemplatesQuery } from "@/hooks/queries/useSchoolAssessmentTemplateQueries";
 import { useRecommendedCompaniesQuery } from "@/hooks/queries/usePlacementQueries";
 
 export default function CreatePlacementPage() {
@@ -35,14 +33,6 @@ export default function CreatePlacementPage() {
 
   const canCreate = hasPermission("placements:create");
   const createPlacementMutation = useCreatePlacementMutation();
-  const assignRoleMutation = useAssignRoleMutation();
-
-  const [isAssignRoleModalOpen, setIsAssignRoleModalOpen] = useState(false);
-  const [selectedUserToAssign, setSelectedUserToAssign] = useState("");
-  
-  const [isAssigningRole, setIsAssigningRole] = useState(false);
-  const [rolesList, setRolesList] = useState<Role[]>([]);
-  const [supervisors, setSupervisors] = useState<SchoolSupervisor[]>([]);
 
   const {
     register,
@@ -74,132 +64,95 @@ export default function CreatePlacementPage() {
   const schoolSupervisorId = watchedValues.school_supervisor_id;
   const assessmentTemplateId = watchedValues.school_assessment_template_id;
 
+  const { data: studentsQueryResult } = useStudentsQuery({ per_page: 50 });
+  const studentsList = useMemo(() => studentsQueryResult?.data || [], [studentsQueryResult?.data]);
 
-  const { data: periodsData, isLoading: isLoadingPeriods } = useInternshipPeriodsQuery({ per_page: 100 });
-      const { data: recommendedCompaniesRes } = useRecommendedCompaniesQuery(
-    { per_page: 5, major_id: selectedMajorId || undefined },
+  const { data: periodsData, isLoading: isLoadingPeriods } = useInternshipPeriodsQuery({ per_page: 50 });
+  const allPeriods: InternshipPeriod[] = useMemo(() => periodsData?.data || [], [periodsData]);
+
+  const { data: recommendedCompaniesRes } = useRecommendedCompaniesQuery(
+    { per_page: 50, major_id: selectedMajorId || undefined },
     placementType === "Industry" && !!selectedMajorId
   );
+  const recommendedCompanies = useMemo(() => recommendedCompaniesRes?.data || [], [recommendedCompaniesRes]);
 
-  const allPeriods: InternshipPeriod[] = useMemo(() => periodsData?.data || [], [periodsData]);
-      const recommendedCompanies = useMemo(() => recommendedCompaniesRes?.data || [], [recommendedCompaniesRes]);
+  const { data: rawSupervisors = [] } = useSupervisorsQuery();
 
-  
+  const { data: templatesRes } = useSchoolTemplatesQuery(
+    { per_page: 50, major_id: selectedMajorId },
+    !!selectedMajorId
+  );
+  const templatesList = useMemo(() => templatesRes?.data || [], [templatesRes]);
+
   const isLoadingMetadata = isLoadingPeriods;
 
-  
-  const fetchSupervisors = useCallback(async () => {
-    try {
-      const [supervisorsRes, usersRes] = await Promise.all([
-        academicService.getSupervisors({ per_page: 100 }),
-        userService.getUsers({ per_page: 100 }),
-      ]);
-      const usersData = (usersRes.data?.data || []) as User[];
-      const mapped: SchoolSupervisor[] = (supervisorsRes.data?.data || []).map((s: SchoolSupervisor) => {
-        const u = usersData.find((user) => user.id === s.user_id);
-        const rolesListMapped = (u?.roles || []).map((r) => (typeof r === "string" ? r : r.name));
-        return { ...s, roles: rolesListMapped };
+  const fetchStudentOptions = useCallback(
+    async ({ search: query }: { search: string; per_page?: number }): Promise<AsyncSelectOption<{ major_id?: number }>[]> => {
+      const q = query.toLowerCase().trim();
+      const filtered = studentsList.filter((s: Student) => {
+        const name = (s.full_name || "").toLowerCase();
+        const nis = (s.nis || s.student_number || "").toLowerCase();
+        return !q || name.includes(q) || nis.includes(q);
       });
-      setSupervisors(mapped);
-    } catch {
-    }
-  }, []);
-
-  useEffect(() => {
-    let isMounted = true;
-    (async () => {
-      await fetchSupervisors();
-      try {
-        const res = await userService.getRoles();
-        if (isMounted) setRolesList(res.data?.data || []);
-      } catch (err) {
-        console.error(err);
-      }
-    })();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [fetchSupervisors]);
-
-  const ineligibleSupervisors = useMemo(() => {
-    return supervisors.filter((s: SchoolSupervisor) => {
-      const roles = s.roles || [];
-      return !roles.includes("Pembimbing Sekolah");
-    });
-  }, [supervisors]);
-
-  const fetchStudentOptions = useCallback(async ({ search: query, per_page = 20 }: { search: string, per_page?: number }): Promise<AsyncSelectOption<{ major_id?: number }>[]> => {
-    const res = await academicService.getStudents({ search: query, per_page });
-    const list = res.data?.data || [];
-    return list.map((s: Student) => ({
-      value: String(s.id),
-      label: s.full_name || "Siswa",
-      sublabel: `NIS: ${s.nis || s.student_number || "-"}`,
-      raw: { major_id: s.major_id || s.class?.major_id || s.class?.major?.id },
-    }));
-  }, []);
-
-  const fetchCompanyOptions = useCallback(async ({ search: query }: { search: string }) => {
-    if (!selectedMajorId) return [];
-    try {
-      const res = await placementService.getRecommendedCompanies({ major_id: selectedMajorId });
-      const list = res.data?.data || [];
-      const filtered = list.filter((c: Company) =>
-        c.name.toLowerCase().includes(query.toLowerCase())
-      );
-      return filtered.map((c: Company) => ({
-        value: String(c.id),
-        label: c.name,
-        sublabel: `Kuota: ${c.student_quota || 0}`,
+      return filtered.slice(0, 20).map((s: Student) => ({
+        value: String(s.id),
+        label: s.full_name || "Siswa",
+        sublabel: `NIS: ${s.nis || s.student_number || "-"}`,
+        raw: { major_id: s.major_id || s.class?.major_id || s.class?.major?.id },
       }));
-    } catch {
-      return [];
-    }
-  }, [selectedMajorId]);
-
-  const fetchSupervisorOptions = useCallback(
-    async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
-      try {
-        let rList = rolesList;
-        if (rList.length === 0) {
-          const rRes = await userService.getRoles();
-          const data = rRes.data as { data?: Role[] } | Role[];
-          rList = (Array.isArray(data) ? data : (data?.data || [])) as Role[];
-        }
-        const targetRole = rList.find((r) => r.name === "Pembimbing Sekolah" || r.name.toLowerCase().includes("pembimbing"));
-        if (!targetRole?.id) return [];
-
-        const usersRes = await userService.getUsers({ role_id: targetRole.id, search: query, per_page });
-
-        const usersList: User[] = usersRes.data?.data || [];
-        const supPromises = usersList.map(u => academicService.getSupervisors({ search: u.full_name, per_page: 5 }).then(res => res.data?.data?.find(s => s.user_id === u.id)));
-        const resolvedSups = await Promise.all(supPromises);
-
-        return usersList.map((u: User, idx: number) => {
-          const s = resolvedSups[idx];
-          if (!s) return null;
-          return { value: String(s.id), label: u.full_name, sublabel: `NIP: ${s.employee_number || "-"}` };
-        }).filter(Boolean) as { value: string; label: string; sublabel: string }[];
-      } catch {
-        return [];
-      }
     },
-    [rolesList]
+    [studentsList]
   );
 
-  const fetchTemplateOptions = useCallback(async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
-    try {
-      const res = await assessmentService.getSchoolTemplates({ search: query, per_page, major_id: selectedMajorId });
-      const list = res.data?.data || [];
-      return list.map((t: SchoolAssessmentTemplate) => ({
+  const fetchCompanyOptions = useCallback(
+    async ({ search: query }: { search: string }) => {
+      if (!selectedMajorId) return [];
+      const q = query.toLowerCase().trim();
+      const filtered = recommendedCompanies.filter((c: Company) =>
+        c.name.toLowerCase().includes(q)
+      );
+      return filtered.slice(0, 20).map((c: Company) => ({
+        value: String(c.id),
+        label: c.name,
+        sublabel: c.available_quota !== undefined
+          ? `Sisa Kuota: ${c.available_quota}`
+          : `Kuota: ${c.student_quota || 0}`,
+      }));
+    },
+    [selectedMajorId, recommendedCompanies]
+  );
+
+  const fetchSupervisorOptions = useCallback(
+    async ({ search: query }: { search: string }) => {
+      const q = query.toLowerCase().trim();
+      const filtered = rawSupervisors.filter((s) => {
+        const name = (s.full_name || s.user?.full_name || "").toLowerCase();
+        const nip = (s.employee_number || "").toLowerCase();
+        return !q || name.includes(q) || nip.includes(q);
+      });
+      return filtered.slice(0, 20).map((s) => ({
+        value: String(s.id),
+        label: s.full_name || s.user?.full_name || "Guru",
+        sublabel: s.employee_number ? `NIP: ${s.employee_number}` : undefined,
+      }));
+    },
+    [rawSupervisors]
+  );
+
+  const fetchTemplateOptions = useCallback(
+    async ({ search: query }: { search: string }) => {
+      if (!selectedMajorId) return [];
+      const q = query.toLowerCase().trim();
+      const filtered = templatesList.filter((t: SchoolAssessmentTemplate) =>
+        t.name.toLowerCase().includes(q)
+      );
+      return filtered.slice(0, 20).map((t: SchoolAssessmentTemplate) => ({
         value: String(t.id),
         label: t.name,
       }));
-    } catch {
-      return [];
-    }
-  }, [selectedMajorId]);
+    },
+    [selectedMajorId, templatesList]
+  );
 
   const onSubmit = async (data: PlacementInput) => {
     if (data.placement_type === "Industry" && !data.company_id) {
@@ -220,48 +173,13 @@ export default function CreatePlacementPage() {
         school_assessment_template_id: data.school_assessment_template_id,
         start_date: data.start_date,
         end_date: data.end_date,
-        status: data.status,
+        status: data.placement_type === "Industry" ? (data.status || "Pending") : "Active",
         notes: data.notes?.trim() || null,
       };
 
       await createPlacementMutation.mutateAsync(payload);
       router.push("/dashboard/school/placements");
     } finally {}
-  };
-
-  const handleAssignRole = async () => {
-    if (!selectedUserToAssign) return;
-
-    const psRole = rolesList.find((r) => r.name === "Pembimbing Sekolah");
-    if (!psRole) {
-      return;
-    }
-
-    const targetSupervisor = supervisors.find((s) => String(s.id) === selectedUserToAssign);
-    if (!targetSupervisor?.user_id) {
-      return;
-    }
-
-    try {
-      setIsAssigningRole(true);
-      const payload = {
-        role_ids: [psRole.id],
-        action: "attach" as const,
-      };
-
-      await assignRoleMutation.mutateAsync({ id: Number(targetSupervisor.user_id), payload });
-      
-      await fetchSupervisors();
-
-      setValue("school_supervisor_id", targetSupervisor.id);
-      setSchoolSupervisorLabel(targetSupervisor.full_name || targetSupervisor.user?.full_name || "Guru");
-      setIsAssignRoleModalOpen(false);
-      setSelectedUserToAssign("");
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsAssigningRole(false);
-    }
   };
 
   if (authLoading || isLoadingMetadata) {
@@ -300,48 +218,61 @@ export default function CreatePlacementPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="space-y-1.5">
-                  <AsyncSelect<{ major_id?: number }>
-                    label="Siswa *"
-                    placeholder="Ketik untuk mencari siswa..."
-                    value={studentId || ""}
-                    initialLabel={studentLabel}
-                    onChange={(val, opt) => {
-                      setValue("student_id", Number(val));
-                      setStudentLabel(opt?.label || "");
-                      if (opt?.raw?.major_id) {
-                        setSelectedMajorId(opt.raw.major_id);
-                      } else {
-                        setSelectedMajorId(undefined);
-                      }
-                      setValue("school_assessment_template_id", 0);
-                      setAssessmentTemplateLabel("");
-                    }}
-                    fetchOptions={fetchStudentOptions}
-                    error={errors.student_id?.message}
-                  />
+                <AsyncSelect<{ major_id?: number }>
+                  label="Siswa *"
+                  placeholder="Ketik untuk mencari siswa..."
+                  value={studentId || ""}
+                  initialLabel={studentLabel}
+                  onChange={(val, opt) => {
+                    setValue("student_id", Number(val));
+                    setStudentLabel(opt?.label || "");
+                    if (opt?.raw?.major_id) {
+                      setSelectedMajorId(opt.raw.major_id);
+                    } else {
+                      setSelectedMajorId(undefined);
+                    }
+                    setValue("company_id", 0);
+                    setCompanyLabel("");
+                    setValue("school_assessment_template_id", 0);
+                    setAssessmentTemplateLabel("");
+                  }}
+                  fetchOptions={fetchStudentOptions}
+                  error={errors.student_id?.message}
+                />
               </div>
 
               <div>
-                  <Select
-                    label="Periode Pelaksanaan PKL *"
-                    id="internship_period_id"
-                    {...register("internship_period_id")}
-                    error={errors.internship_period_id?.message}
-                    options={[
-                      { value: 0, label: "Pilih Periode" },
-                      ...allPeriods.filter(p => p.is_active).map((p: InternshipPeriod) => ({
-                        value: String(p.id),
-                        label: p.name,
-                      })),
-                    ]}
-                  />
+                <Select
+                  label="Periode Pelaksanaan PKL *"
+                  id="internship_period_id"
+                  {...register("internship_period_id")}
+                  error={errors.internship_period_id?.message}
+                  options={[
+                    { value: 0, label: "Pilih Periode" },
+                    ...allPeriods.filter(p => p.is_active).map((p: InternshipPeriod) => ({
+                      value: String(p.id),
+                      label: p.name,
+                    })),
+                  ]}
+                />
               </div>
 
               <div>
                 <Select
                   label="Tipe Penempatan *"
                   id="placement_type"
-                  {...register("placement_type")}
+                  {...register("placement_type", {
+                    onChange: (e) => {
+                      const val = e.target.value;
+                      if (val === "School" || val === "Entrepreneurship") {
+                        setValue("status", "Active");
+                        setValue("company_id", 0);
+                        setCompanyLabel("");
+                      } else if (val === "Industry") {
+                        setValue("status", "Pending");
+                      }
+                    },
+                  })}
                   error={errors.placement_type?.message}
                   options={[
                     { value: "Industry", label: "Kemitraan Industri" },
@@ -355,56 +286,25 @@ export default function CreatePlacementPage() {
                 <div>
                   <AsyncSelect
                     label="Perusahaan Mitra *"
-                    placeholder="Ketik nama perusahaan mitra..."
+                    placeholder={selectedMajorId ? "Ketik nama perusahaan mitra..." : "Pilih siswa terlebih dahulu"}
                     value={companyId || ""}
                     initialLabel={companyLabel}
-                      onChange={(val, opt) => {
-                        setValue("company_id", Number(val));
-                        setCompanyLabel(opt?.label || "");
+                    disabled={!selectedMajorId}
+                    onChange={(val, opt) => {
+                      setValue("company_id", Number(val));
+                      setCompanyLabel(opt?.label || "");
                     }}
                     fetchOptions={fetchCompanyOptions}
                     error={errors.company_id?.message}
                   />
-                  {recommendedCompanies.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-2 items-center">
-                      <span className="text-xs text-text-muted">Rekomendasi:</span>
-                      {recommendedCompanies.map((c) => (
-                        <div 
-                          key={c.id} 
-                          onClick={() => {
-                            setValue("company_id", Number(c.id));
-                            setCompanyLabel(c.name);
-                          }}
-                        >
-                          <Badge 
-                            variant="neutral" 
-                            className="cursor-pointer hover:bg-navy hover:text-white transition-colors"
-                          >
-                            {c.name}
-                          </Badge>
-                        </div>
-                      ))}
-                    </div>
-                  )}
                 </div>
               ) : (
                 <div className="hidden"></div>
               )}
 
               <div>
-                <div className="flex justify-between items-center mb-1">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-navy">Guru Pembimbing Sekolah *</label>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => setIsAssignRoleModalOpen(true)}
-                    className="text-xs text-blue font-semibold flex items-center gap-1 hover:underline cursor-pointer p-0 h-auto"
-                  >
-                    <PlusCircle size={12} />
-                    Tugaskan Role
-                  </Button>
-                </div>
                 <AsyncSelect
+                  label="Guru Pembimbing Sekolah *"
                   placeholder="Ketik nama Guru Pembimbing..."
                   value={schoolSupervisorId || ""}
                   initialLabel={schoolSupervisorLabel}
@@ -420,9 +320,10 @@ export default function CreatePlacementPage() {
               <div className="space-y-1.5">
                 <AsyncSelect
                   label="Template Penilaian Sekolah *"
-                  placeholder="Ketik nama template penilaian..."
+                  placeholder={selectedMajorId ? "Ketik nama template penilaian..." : "Pilih siswa terlebih dahulu"}
                   value={assessmentTemplateId || ""}
                   initialLabel={assessmentTemplateLabel}
+                  disabled={!selectedMajorId}
                   onChange={(val, opt) => {
                     setValue("school_assessment_template_id", Number(val));
                     setAssessmentTemplateLabel(opt?.label || "");
@@ -457,15 +358,15 @@ export default function CreatePlacementPage() {
                   label="Status Awal Penempatan *"
                   id="status"
                   {...register("status")}
+                  disabled={placementType !== "Industry"}
                   error={errors.status?.message}
                   options={
                     placementType === "Industry"
                       ? [
-                          { value: "Draft", label: "Draf" },
                           { value: "Pending", label: "Menunggu Persetujuan Perusahaan" },
+                          { value: "Draft", label: "Draf" },
                         ]
                       : [
-                          { value: "Draft", label: "Draf" },
                           { value: "Active", label: "Aktif PKL" },
                         ]
                   }
@@ -507,65 +408,7 @@ export default function CreatePlacementPage() {
             </div>
           </form>
         </div>
-
-        <Modal
-          isOpen={isAssignRoleModalOpen}
-          onClose={() => {
-            setIsAssignRoleModalOpen(false);
-            setSelectedUserToAssign("");
-          }}
-          title="Tugaskan Role Pembimbing Sekolah ke Guru Sekolah"
-          size="md"
-          isSubmitting={assignRoleMutation.isPending}
-        >
-          <div className="space-y-4">
-            <p className="text-xs text-text-muted">
-              Pilih guru sekolah yang <strong>belum memiliki role Pembimbing Sekolah</strong> untuk diberikan akses role tersebut di sistem.
-            </p>
-            <Select
-              label="Pilih Guru Sekolah (Belum Memiliki Role Pembimbing Sekolah)"
-              value={selectedUserToAssign}
-              onChange={(e) => setSelectedUserToAssign(e.target.value)}
-              options={[
-                { value: "", label: "-- Pilih Guru Sekolah --" },
-                ...ineligibleSupervisors.map((s: SchoolSupervisor) => ({
-                  value: String(s.id),
-                  label: `${s.full_name || s.user?.full_name || "Guru"} ${s.employee_number ? `(${s.employee_number})` : ""}`,
-                })),
-              ]}
-            />
-            {ineligibleSupervisors.length === 0 && (
-              <p className="text-xs text-amber mt-1">Semua guru sudah memiliki role Pembimbing Sekolah.</p>
-            )}
-            <div className="flex items-center justify-end pt-4 border-t border-border gap-2">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setIsAssignRoleModalOpen(false);
-                  setSelectedUserToAssign("");
-                }}
-                disabled={assignRoleMutation.isPending || isAssigningRole}
-              >
-                Batal
-              </Button>
-              <Button
-                type="button"
-                variant="solid"
-                size="sm"
-                onClick={handleAssignRole}
-                disabled={assignRoleMutation.isPending || isAssigningRole || !selectedUserToAssign}
-                className="flex items-center gap-1.5 cursor-pointer"
-              >
-                <CheckCircle2 size={14} />
-                {assignRoleMutation.isPending ? "Menugaskan..." : "Tugaskan Role"}
-              </Button>
-            </div>
-          </div>
-        </Modal>
       </div>
     </PermissionGate>
   );
 }
-

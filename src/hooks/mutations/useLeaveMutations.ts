@@ -45,6 +45,7 @@ export const useUpdateLeaveMutation = (id: number | string) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.leaves() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.leaveDetail(id) });
     }
   });
 };

@@ -1,11 +1,17 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/stores/useAuthStore";
 import Sidebar from "@/components/layout/Sidebar";
 import Header from "@/components/layout/Header";
+import NotificationPermissionPrompt from "@/components/notifications/NotificationPermissionPrompt";
+import { notificationService } from "@/services/notificationService";
+import { listenToForegroundMessages } from "@/lib/firebase";
+import { toast } from "@/lib/toast";
+import { queryKeys } from "@/constants/queryKeys";
 import { Loader2 } from "lucide-react";
 
 const DraggableFloatingChat = dynamic(() => import("@/components/ui/DraggableFloatingChat"), { ssr: false });
@@ -18,6 +24,7 @@ export default function DashboardLayout({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { isAuthenticated, isLoading, hasPermission } = useAuthStore();
 
   useEffect(() => {
@@ -25,6 +32,75 @@ export default function DashboardLayout({
       router.push("/login");
     }
   }, [isLoading, isAuthenticated, router]);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const loginMsg = sessionStorage.getItem("login_message");
+      if (loginMsg) {
+        window.dispatchEvent(
+          new CustomEvent("api-toast", {
+            detail: {
+              title: "Berhasil Masuk",
+              message: loginMsg,
+              type: "success",
+              id: Math.random().toString(),
+            },
+          })
+        );
+        sessionStorage.removeItem("login_message");
+      }
+    }
+  }, []);
+
+  // Safe one-time FCM token sync per tab session
+  useEffect(() => {
+    if (!isAuthenticated || typeof window === "undefined") return;
+    const sessionSynced = sessionStorage.getItem("fcm_token_synced_session");
+    if (sessionSynced) return;
+
+    if ("Notification" in window && Notification.permission === "granted") {
+      const token = localStorage.getItem("fcm_token");
+      if (token) {
+        sessionStorage.setItem("fcm_token_synced_session", "true");
+        notificationService.registerDeviceToken({ fcm_token: token, device_type: "Web" }).catch(() => {});
+      }
+    }
+  }, [isAuthenticated]);
+
+  // Foreground FCM notification listener
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    let cleanupFn: (() => void) | null = null;
+    let isCancelled = false;
+
+    listenToForegroundMessages((payload) => {
+      const title =
+        payload.notification?.title ||
+        (payload.data?.title as string) ||
+        "Notifikasi Baru";
+      const message =
+        payload.notification?.body ||
+        (payload.data?.body as string) ||
+        "Anda memiliki notifikasi baru.";
+
+      toast.info(message, title);
+
+      queryClient.invalidateQueries({ queryKey: queryKeys.notifications() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.notificationUnreadCount() });
+    }).then((unsubscribe) => {
+      if (isCancelled) {
+        if (unsubscribe) unsubscribe();
+      } else {
+        cleanupFn = unsubscribe;
+      }
+    });
+
+    return () => {
+      isCancelled = true;
+      if (cleanupFn) cleanupFn();
+    };
+  }, [isAuthenticated, queryClient]);
 
   const canAccessChat = hasPermission("chat-messenger:read");
 
@@ -55,6 +131,7 @@ export default function DashboardLayout({
 
         <main className="flex-1 overflow-y-auto p-6 md:p-10 lg:p-12">
           <div className="mx-auto w-full max-w-full">
+            <NotificationPermissionPrompt />
             {children}
           </div>
         </main>

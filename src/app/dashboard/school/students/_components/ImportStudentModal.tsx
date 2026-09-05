@@ -7,10 +7,9 @@ import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table";
-import { monitoringService, systemService } from "@/services";
 import { ImportBatchItem } from "@/types";
-import { useImportStudentsMutation } from "@/hooks/mutations/useMonitoringMutations";
-import { handleSyncExport } from "@/lib/export";
+import { useImportStudentsMutation, useDownloadStudentTemplateMutation } from "@/hooks/mutations/useMonitoringMutations";
+import { useImportStatusQuery } from "@/hooks/queries/useMonitoringQueries";
 
 interface ImportStudentModalProps {
   isOpen: boolean;
@@ -25,65 +24,40 @@ export default function ImportStudentModal({
 }: ImportStudentModalProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
-  const [isDownloadingTemplate, setIsDownloadingTemplate] = useState(false);
+  const [batchId, setBatchId] = useState<number | string | null>(null);
+  const [initialBatch, setInitialBatch] = useState<ImportBatchItem | null>(null);
 
-  const [activeBatch, setActiveBatch] = useState<ImportBatchItem | null>(null);
-  const [isPolling, setIsPolling] = useState(false);
+  const downloadTemplateMutation = useDownloadStudentTemplateMutation();
+  const importStudentsMutation = useImportStudentsMutation();
+  const { data: polledBatch } = useImportStatusQuery(batchId, Boolean(batchId));
 
-  if (!isOpen && (selectedFile || isUploading || activeBatch || isPolling)) {
-    setSelectedFile(null);
-    setIsUploading(false);
-    setActiveBatch(null);
-    setIsPolling(false);
-  }
+  const activeBatch = polledBatch || initialBatch;
 
   useEffect(() => {
-    if (!isPolling || !activeBatch?.id) return;
+    if (activeBatch?.status === "completed") {
+      onSuccess?.();
+    }
+  }, [activeBatch?.status, onSuccess]);
 
-    let isMounted = true;
-    const interval = setInterval(async () => {
-      try {
-        const res = await systemService.getImportStatus(activeBatch.id);
-        if (!isMounted) return;
+  const isPolling = Boolean(
+    batchId &&
+    activeBatch &&
+    activeBatch.status !== "completed" &&
+    activeBatch.status !== "failed"
+  );
 
-        const batchData = res.data?.data || res.data;
-        if (batchData) {
-          setActiveBatch(batchData);
-          if (batchData.status === "completed" || batchData.status === "failed") {
-            setIsPolling(false);
-            if (batchData.status === "completed") {
-              onSuccess?.();
-            } else {
-              if (batchData.status === "failed" || (batchData.status === "completed" && batchData.failed_count > 0)) {
-                if (batchData.error_logs && batchData.error_logs.length > 0 && batchData.total_rows === 0) {
-                } else if (batchData.success_count > 0) {
-                }
-              }
-            }
-          }
-        }
-      } catch {
-      }
-    }, 2000);
-
-    return () => {
-      isMounted = false;
-      clearInterval(interval);
-    };
-  }, [isPolling, activeBatch?.id, onSuccess]);
+  if (!isOpen && (selectedFile || isUploading || initialBatch || batchId)) {
+    setSelectedFile(null);
+    setIsUploading(false);
+    setInitialBatch(null);
+    setBatchId(null);
+  }
 
   const handleDownloadTemplate = async () => {
     try {
-      setIsDownloadingTemplate(true);
-      await handleSyncExport({
-        triggerExport: () => monitoringService.downloadImportTemplate(),
-        defaultFilename: "student_import_template.xlsx",
-        successMessage: "Template impor berhasil diunduh."
-      });
+      await downloadTemplateMutation.mutateAsync();
     } catch (err: unknown) {
       console.error(err);
-    } finally {
-      setIsDownloadingTemplate(false);
     }
   };
 
@@ -93,8 +67,6 @@ export default function ImportStudentModal({
       setSelectedFile(file);
     }
   };
-
-  const importStudentsMutation = useImportStudentsMutation();
 
   const handleUploadSubmit = async () => {
     if (!selectedFile) {
@@ -106,8 +78,8 @@ export default function ImportStudentModal({
       const res = await importStudentsMutation.mutateAsync(selectedFile);
       const actualBatch = res?.data;
       if (actualBatch && actualBatch.id) {
-        setActiveBatch(actualBatch);
-        setIsPolling(true);
+        setInitialBatch(actualBatch);
+        setBatchId(actualBatch.id);
       } else {
         onSuccess?.();
         onClose();
@@ -141,7 +113,7 @@ export default function ImportStudentModal({
             variant="outline"
             size="sm"
             onClick={handleDownloadTemplate}
-            isLoading={isDownloadingTemplate}
+            isLoading={downloadTemplateMutation.isPending}
             className="shrink-0 gap-1.5"
           >
             <Download size={14} />

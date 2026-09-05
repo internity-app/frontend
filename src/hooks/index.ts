@@ -4,3 +4,4 @@ export * from "./usePagination";
 export * from "./useModalState";
 
 export * from "./useFileUpload";
+export * from "./useChatRealtime";

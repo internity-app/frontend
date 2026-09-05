@@ -39,7 +39,7 @@ export function StudentSchedulesCalendar({
 
   if (isLoading) {
     return (
-      <div className="bg-white border border-border/80 rounded-2xl shadow-xs overflow-hidden">
+      <div className="bg-white border border-border/80 rounded-lg shadow-xs overflow-hidden">
         <div className="p-4 sm:p-6 border-b border-border flex items-center justify-between">
           <div className="h-7 w-48 bg-bg animate-pulse rounded-md" />
           <div className="h-8 w-32 bg-bg animate-pulse rounded-md" />
@@ -63,11 +63,11 @@ export function StudentSchedulesCalendar({
   const emptyCellsBefore = Array.from({ length: startDayOfWeekIndex });
 
   return (
-    <div className="bg-white rounded-2xl border border-border/80 shadow-xs overflow-hidden">
+    <div className="bg-white rounded-lg border border-border/80 shadow-xs overflow-hidden">
       {/* Calendar Header with Controls */}
       <div className="p-4 sm:p-5 border-b border-border bg-white flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-teal/10 text-teal">
+          <div className="p-2 rounded-lg bg-teal/10 text-teal">
             <Sparkles size={20} />
           </div>
           <div>
@@ -88,7 +88,7 @@ export function StudentSchedulesCalendar({
             Bulan Ini
           </Button>
 
-          <div className="flex items-center rounded-xl border border-border bg-bg/50 p-1">
+          <div className="flex items-center rounded-lg border border-border bg-bg/50 p-1">
             <button
               type="button"
               onClick={onPrevMonth}

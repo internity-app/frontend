@@ -10,7 +10,7 @@ interface StudentInfoBannerProps {
 export default function StudentInfoBanner({ students = [], isLoading }: StudentInfoBannerProps) {
   if (isLoading) {
     return (
-      <div className="bg-white border border-border rounded-xl p-5 shadow-xs animate-pulse">
+      <div className="bg-white border border-border rounded-sm p-5 shadow-xs animate-pulse">
         <div className="h-5 w-40 bg-bg rounded mb-4"></div>
         <div className="space-y-3">
           <div className="h-4 bg-bg rounded w-full"></div>
@@ -23,7 +23,7 @@ export default function StudentInfoBanner({ students = [], isLoading }: StudentI
 
   if (students.length === 0) {
     return (
-      <div className="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-5 text-sm">
+      <div className="bg-amber-50 border border-amber-200 text-amber-800 rounded-sm p-5 text-sm">
         <p className="font-bold">Siswa Tidak Terhubung</p>
         <p className="text-xs text-amber-700/90 mt-1">
           Akun wali murid Anda belum terhubung dengan data siswa magang aktif di sistem. Silakan hubungi admin sekolah.
@@ -33,7 +33,7 @@ export default function StudentInfoBanner({ students = [], isLoading }: StudentI
   }
 
   return (
-    <div className="bg-white border border-border rounded-xl p-5 shadow-xs transition-all hover:shadow-md/5">
+    <div className="bg-white border border-border rounded-sm p-5 shadow-xs transition-all hover:shadow-md/5">
       <div className="flex items-center gap-2 mb-4 pb-2 border-b border-bg">
         <GraduationCap className="h-5 w-5 text-primary" />
         <h3 className="text-sm font-bold text-navy">Informasi Anak Anda</h3>

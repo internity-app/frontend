@@ -177,7 +177,10 @@ export const useAuthStore = create<AuthState>((set, get) => {
         remember_me: rememberMe,
       };
 
-      await api.post<LoginResponse>("/v1/auth/login", payload);
+      const res = await api.post<LoginResponse>("/v1/auth/login", payload);
+      if (typeof window !== "undefined" && res.data?.message) {
+        sessionStorage.setItem("login_message", res.data.message);
+      }
 
       const profileRes = await api.get("/v1/user");
       const userData = profileRes.data as User;

@@ -60,7 +60,7 @@ export function useUpdateRoleMutation() {
 export function useDeleteRoleMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, number | string>({
+  return useMutation<AxiosResponse<{ message?: string; data?: void }>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: (id) => userService.deleteRole(id),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.roles() });

@@ -71,14 +71,14 @@ export function GuardianJournalTableComponent({ onView, searchTerm = "" }: Guard
       />
 
       {isLoading ? (
-        <div className="flex justify-center items-center py-20 bg-white rounded-xl border border-border shadow-sm">
+        <div className="flex justify-center items-center py-20 bg-white rounded-lg border border-border shadow-sm">
           <div className="flex flex-col items-center">
             <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent mb-3"></div>
             <p className="text-sm font-semibold text-text-muted">Memuat jurnal harian...</p>
           </div>
         </div>
       ) : reports.length === 0 ? (
-        <div className="flex justify-center items-center py-20 bg-white rounded-xl border border-border shadow-sm">
+        <div className="flex justify-center items-center py-20 bg-white rounded-lg border border-border shadow-sm">
           <p className="text-sm text-text-muted italic">Belum ada jurnal harian.</p>
         </div>
       ) : (

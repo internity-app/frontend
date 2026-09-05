@@ -35,45 +35,33 @@ export function useFeedbackReportsQuery(params?: QueryParams, enabled = true) {
   );
 }
 
-export function useCompanyFeedbackDetailFallbackQuery(
+export function useCompanyFeedbackDetailQuery(
   id: number | string | null,
   params?: QueryParams,
   enabled = true,
 ) {
   return useQuery<Feedback | null>({
-    queryKey: [...queryKeys.companyFeedbackDetailFallback(id as number | string), params],
+    queryKey: queryKeys.companyFeedbackDetail(id ?? "", params),
     queryFn: async () => {
       if (!id) return null;
-      try {
-        const res = await feedbackService.getCompanyFeedbackResponseById(id, params);
-        return res.data || null;
-      } catch {
-        const resFallback = await feedbackService.getSchoolFeedbackById(id, params);
-        return resFallback.data || null;
-      }
+      const res = await feedbackService.getCompanyFeedbackResponseById(id, params);
+      return res.data || null;
     },
     enabled: enabled && Boolean(id),
   });
 }
 
-export function useSchoolFeedbackResponseDetailFallbackQuery(
+export function useSchoolFeedbackSupervisorDetailQuery(
   id: number | string | null,
   params?: QueryParams,
   enabled = true,
 ) {
   return useQuery<Feedback | null>({
-    queryKey: [...queryKeys.schoolFeedbackResponseDetailFallback(
-      id as number | string,
-    ), params],
+    queryKey: queryKeys.schoolFeedbackSupervisorDetail(id ?? "", params),
     queryFn: async () => {
       if (!id) return null;
-      try {
-        const res = await feedbackService.getSchoolFeedbackResponseById(id); // Wait, this gets responses, not feedbacks. So it does not take target_role/placement_id filters. But let's check.
-        return res.data || null;
-      } catch {
-        const resFallback = await feedbackService.getSchoolFeedbackById(id, params);
-        return resFallback.data || null;
-      }
+      const res = await feedbackService.getSchoolFeedbackResponseById(id, params);
+      return res.data || null;
     },
     enabled: enabled && Boolean(id),
   });
@@ -103,4 +91,26 @@ export function useAdminSchoolFeedbackResponseDetailQuery(
     },
     enabled: enabled && Boolean(id),
   });
+}
+
+export function useCompanyFeedbackResponsesQuery(
+  params?: QueryParams,
+  enabled = true,
+) {
+  return usePaginatedQuery<Feedback>(
+    queryKeys.companyFeedbackResponses(params),
+    () => feedbackService.getCompanyFeedbackResponses(params),
+    { enabled },
+  );
+}
+
+export function useSchoolAvailableFeedbacksQuery(
+  params?: QueryParams,
+  enabled = true,
+) {
+  return usePaginatedQuery<Feedback>(
+    queryKeys.schoolFeedbackResponses(params),
+    () => feedbackService.getSchoolFeedbackResponses(params),
+    { enabled },
+  );
 }

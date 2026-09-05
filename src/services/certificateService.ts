@@ -11,7 +11,11 @@ export const certificateService = {
   },
 
   deleteCompanyCertificate: async (id: number | string) => {
-    return await api.delete<ApiResponse<null>>(`/v1/company/certificates/${id}`);
+    return await api.delete<ApiResponse<void>>(`/v1/company/certificates/${id}`);
+  },
+
+  getCompanyCertificateById: async (id: number | string) => {
+    return await api.get<ApiResponse<CompanyCertificate>>(`/v1/company/certificates/${id}`);
   },
 
   getSchoolCertificates: async (params?: QueryParams) => {
@@ -28,10 +32,6 @@ export const certificateService = {
 
   deleteSchoolCertificate: async (id: number | string) => {
     return await api.delete<void>(`/v1/school/certificates/${id}`);
-  },
-
-  getSchoolCertificateById: async (id: number | string) => {
-    return await api.get<ApiResponse<SchoolCertificate>>(`/v1/school/certificates/${id}`);
   },
 
   getStudentCertificates: async (params?: QueryParams) => {

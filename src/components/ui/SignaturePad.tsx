@@ -100,7 +100,7 @@ export default function SignaturePad({ onSave, width = 400, height = 200 }: Sign
   return (
     <div className="flex flex-col items-center gap-3 w-full">
       <div 
-        className="w-full max-w-100 border-2 border-dashed border-border rounded-lg overflow-hidden bg-white hover:border-teal transition-colors"
+        className="w-full max-w-100 border-2 border-dashed border-border rounded-sm overflow-hidden bg-white hover:border-teal transition-colors"
         style={{ touchAction: "none" }}
       >
         <canvas

@@ -83,8 +83,11 @@ api.interceptors.response.use(
     const data = response.data;
 
     if (['post', 'put', 'patch', 'delete'].includes(response.config.method?.toLowerCase() || '')) {
-      const isRefresh = response.config.url?.includes('/refresh');
-      if (data && data.status === "success" && data.message && !isRefresh && typeof window !== "undefined") {
+      const url = response.config.url || "";
+      const isRefresh = url.includes('/refresh');
+      const isAuthTransition = url.includes('/login') || url.includes('/logout');
+
+      if (data && data.status === "success" && data.message && !isRefresh && !isAuthTransition && typeof window !== "undefined") {
         window.dispatchEvent(
           new CustomEvent("api-toast", {
             detail: {
@@ -95,6 +98,14 @@ api.interceptors.response.use(
             }
           })
         );
+      }
+
+      if (data && data.status === "success" && data.message && typeof window !== "undefined") {
+        if (url.includes('/login')) {
+          sessionStorage.setItem("login_message", data.message);
+        } else if (url.includes('/logout')) {
+          sessionStorage.setItem("logout_message", data.message);
+        }
       }
     }
 

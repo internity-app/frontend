@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Clock } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import AttendanceTableComponent from "../_components/AttendanceTableComponent";
 import PageHeader from "@/components/ui/PageHeader";
@@ -16,6 +17,7 @@ export default function StudentAttendanceHistoryPage() {
         <PageHeader 
           title="Riwayat Kehadiran (Absensi)" 
           subtitle="Pantau riwayat absensi harian dan status validasi kehadiran Anda."
+          icon={Clock}
         />
         <AttendanceTableComponent />
       </div>

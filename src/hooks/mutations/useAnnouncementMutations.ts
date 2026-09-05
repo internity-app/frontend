@@ -34,7 +34,7 @@ export function useUpdateAnnouncementMutation() {
 export function useDeleteAnnouncementMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<{ data: null }>, AxiosError<ApiErrorResponse>, number | string>({
+  return useMutation<AxiosResponse<{ message?: string; data?: void }>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id: number | string) => {
       return await systemService.deleteAnnouncement(id);
     },

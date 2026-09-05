@@ -9,11 +9,11 @@ import {
   QueryParams,
 } from "@/types";
 
-export function useAcademicYearsQuery(params?: QueryParams) {
+export function useAcademicYearsQuery(params?: QueryParams, enabled = true) {
   return usePaginatedQuery<AcademicYear>(
     queryKeys.academicYears(params),
     () => academicService.getAcademicYears(params),
-    { placeholderData: (previousData) => previousData },
+    { enabled, placeholderData: (previousData) => previousData },
   );
 }
 
@@ -29,11 +29,11 @@ export function useAcademicYearDetailQuery(id: number | string | null) {
   });
 }
 
-export function useInternshipPeriodsQuery(params?: QueryParams) {
+export function useInternshipPeriodsQuery(params?: QueryParams, enabled = true) {
   return usePaginatedQuery<InternshipPeriod>(
     queryKeys.periods(params),
     () => academicService.getInternshipPeriods(params),
-    { placeholderData: (previousData) => previousData },
+    { enabled, placeholderData: (previousData) => previousData },
   );
 }
 

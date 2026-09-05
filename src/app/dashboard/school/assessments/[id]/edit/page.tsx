@@ -1,143 +1,122 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, use } from "react";
 import { useRouter } from "next/navigation";
 import { Award, Loader2, AlertCircle } from "lucide-react";
-import { useAuthStore } from "@/stores/useAuthStore";
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { defenseAssessmentSchema, DefenseAssessmentInput } from "@/schemas";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
+import { useAuthStore } from "@/stores/useAuthStore";
 import { SchoolAssessmentTemplate } from "@/types";
 import { useUpdateDefenseAssessmentMutation } from "@/hooks/mutations/useDefenseAssessmentMutations";
 import { useDefenseAssessmentDetailQuery } from "@/hooks/queries/useDefenseAssessmentQueries";
-import { useParams } from "next/navigation";
 
-export default function EditDefenseAssessmentPage() {
+export default function EditDefenseAssessmentPage({ params }: { params: Promise<{ id: string }> }) {
+  const resolvedParams = use(params);
+  const id = Number(resolvedParams.id);
   const router = useRouter();
-  const params = useParams();
-  const id = Number(params.id);
   const { hasPermission } = useAuthStore();
   const updateDefenseAssessmentMutation = useUpdateDefenseAssessmentMutation();
   const { data: assessmentData, isLoading: isLoadingDetail } = useDefenseAssessmentDetailQuery(id);
 
   const canUpdate = hasPermission("sidang-assessments:update");
 
-  const [placementId, setPlacementId] = useState<string>("");
-  const [placementLabel, setPlacementLabel] = useState<string>("");
+  const student = assessmentData?.internship_placement?.student;
+  const placementLabel = student
+    ? `${student.full_name || "Siswa"} (NIS: ${student.student_number || "-"})`
+    : "Siswa PKL";
 
-  const [selectedTemplate, setSelectedTemplate] = useState<SchoolAssessmentTemplate | null>(null);
-  const isLoadingTemplate = false;
-
-  // Scores State: itemId -> score
-  const [scoresMap, setScoresMap] = useState<Record<number, number>>({});
-  const [generalNotes, setGeneralNotes] = useState("");
-  const [validationError, setValidationError] = useState<string | null>(null);
-
-
-
-
-
-  // Pre-fill data when assessmentData is loaded
-  const [prevAssessmentData, setPrevAssessmentData] = useState<typeof assessmentData | null>(null);
-
-  if (assessmentData && assessmentData !== prevAssessmentData) {
-    setPrevAssessmentData(assessmentData);
-    
-    const placementIdStr = String(assessmentData.internship_placement?.id || assessmentData.internship_placement_id);
-    setPlacementId(placementIdStr !== "undefined" ? placementIdStr : "");
-    const student = assessmentData.internship_placement?.student;
-    setPlacementLabel(student ? `${student.full_name || "Siswa"} (NIS: ${student.student_number || "-"})` : "Siswa PKL");
-
-    let template = null;
-    if (assessmentData.school_assessment_template) {
-      template = { ...assessmentData.school_assessment_template };
-      // If items are not eager-loaded or empty, reconstruct them from scores
-      if ((!template.items || template.items.length === 0) && assessmentData.scores) {
-        template.items = assessmentData.scores.map((s) => ({
-          id: s.school_assessment_template_item_id,
-          component_name: s.component_name || "",
-          weight: s.weight || 0,
-        }));
-      }
-      setSelectedTemplate(template);
+  const selectedTemplate = useMemo<SchoolAssessmentTemplate | null>(() => {
+    if (!assessmentData?.school_assessment_template) return null;
+    const template: SchoolAssessmentTemplate = { ...assessmentData.school_assessment_template };
+    if ((!template.items || template.items.length === 0) && assessmentData.scores) {
+      template.items = assessmentData.scores.map((s) => ({
+        id: s.school_assessment_template_item_id,
+        component_name: s.component_name || "",
+        weight: s.weight || 0,
+      }));
     }
+    return template;
+  }, [assessmentData]);
 
-    const initialScoreMap: Record<number, number> = {};
-    
-    const reconstructedItems = template?.items || assessmentData.school_assessment_template?.items;
-    
-    // Initialize with template items if available
-    if (reconstructedItems) {
-      reconstructedItems.forEach((item: { id: number }) => {
-        initialScoreMap[item.id] = 0;
+  const {
+    register,
+    handleSubmit,
+    reset,
+    control,
+    formState: { errors },
+  } = useForm<DefenseAssessmentInput>({
+    resolver: zodResolver(defenseAssessmentSchema),
+    defaultValues: {
+      internship_placement_id: 0,
+      scores: [],
+      notes: "",
+    },
+  });
+
+  const watchedScores = useWatch({ control, name: "scores" }) || [];
+
+  useEffect(() => {
+    if (assessmentData) {
+      const pId = Number(assessmentData.internship_placement?.id || assessmentData.internship_placement_id) || 0;
+      const templateItems = selectedTemplate?.items || assessmentData.school_assessment_template?.items || [];
+
+      const scoreItems: { template_item_id: number; score: number }[] = [];
+      templateItems.forEach((tItem: { id: number }) => {
+        const found = assessmentData.scores?.find(
+          (s) => (s.template_item?.id || s.school_assessment_template_item_id) === tItem.id
+        );
+        scoreItems.push({
+          template_item_id: tItem.id,
+          score: found ? Number(found.score) : 0,
+        });
+      });
+
+      reset({
+        internship_placement_id: pId,
+        scores: scoreItems,
+        notes: assessmentData.notes || "",
       });
     }
+  }, [assessmentData, selectedTemplate, reset]);
 
-    if (assessmentData.scores) {
-      assessmentData.scores.forEach((s) => {
-        if (s.template_item?.id || s.school_assessment_template_item_id) {
-          const id = s.template_item?.id || s.school_assessment_template_item_id;
-          if (id) initialScoreMap[id] = s.score;
-        }
-      });
-    }
-
-    setScoresMap(initialScoreMap);
-    setGeneralNotes(assessmentData.notes || "");
-  }
-
-  const handleScoreChange = (itemId: number, value: number) => {
-    const validVal = Math.min(100, Math.max(0, value));
-    setScoresMap((prev) => ({ ...prev, [itemId]: validVal }));
-  };
-
-  // Calculate weighted final score preview
   const calculatedFinalScore = selectedTemplate?.items
     ? selectedTemplate.items.reduce((acc, item) => {
-        const score = scoresMap[item.id] || 0;
+        const scoreObj = watchedScores.find((s) => s.template_item_id === item.id);
+        const score = scoreObj ? Number(scoreObj.score) || 0 : 0;
         return acc + (score * (item.weight || 0)) / 100;
       }, 0)
     : 0;
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!placementId) {
-      setValidationError("Silakan pilih siswa yang akan dinilai.");
-      return;
-    }
-    if (!selectedTemplate) {
-      setValidationError("Siswa belum memiliki rubrik penilaian sekolah.");
-      return;
-    }
-    setValidationError(null);
-
-    const detailsPayload = Object.entries(scoresMap).map(([itemId, score]) => ({
-      template_item_id: Number(itemId),
-      score: Number(score),
-    }));
-
-    const payload = {
-      internship_placement_id: Number(placementId),
-      scores: detailsPayload,
-      notes: generalNotes || undefined,
-    };
-
+  const onSubmit = async (data: DefenseAssessmentInput) => {
     try {
-      await updateDefenseAssessmentMutation.mutateAsync({ id, payload });
+      await updateDefenseAssessmentMutation.mutateAsync({
+        id,
+        payload: {
+          internship_placement_id: data.internship_placement_id,
+          scores: data.scores.map((s) => ({
+            template_item_id: s.template_item_id,
+            score: Number(s.score),
+          })),
+          notes: data.notes?.trim() || undefined,
+        },
+      });
       router.push("/dashboard/school/assessments");
-    } catch (err: unknown) {
-      console.error("Gagal menyimpan nilai sidang:", err);
+    } catch {
+      // Handled by Axios Interceptor & TanStack Query
     }
   };
 
   if (isLoadingDetail) {
     return (
       <div className="flex items-center justify-center h-64 text-text-muted text-sm gap-2">
-        <Loader2 size={24} className="animate-spin" />
+        <Loader2 size={24} className="animate-spin text-teal" />
         <span>Memuat data penilaian...</span>
       </div>
     );
@@ -153,7 +132,7 @@ export default function EditDefenseAssessmentPage() {
           icon={Award}
         />
 
-        <form noValidate onSubmit={handleSubmit} className="space-y-6">
+        <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
             <h3 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
               Identitas Peserta Sidang
@@ -174,13 +153,7 @@ export default function EditDefenseAssessmentPage() {
             </div>
           </div>
 
-          {/* Template Criteria & Score Inputs */}
-          {isLoadingTemplate ? (
-            <div className="rounded-lg border border-border bg-white p-12 text-center text-text-muted flex flex-col items-center justify-center gap-2">
-              <Loader2 size={24} className="animate-spin text-navy" />
-              <span className="text-xs font-medium">Memuat rubrik penilaian sekolah untuk siswa ini...</span>
-            </div>
-          ) : selectedTemplate ? (
+          {selectedTemplate ? (
             <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-3">
                 <div>
@@ -197,6 +170,10 @@ export default function EditDefenseAssessmentPage() {
                   <span className="text-base font-bold">{calculatedFinalScore.toFixed(2)}</span>
                 </div>
               </div>
+
+              {errors.scores?.message && (
+                <p className="text-xs text-danger">{errors.scores.message}</p>
+              )}
 
               <div className="space-y-4">
                 {selectedTemplate.items?.map((item, index) => (
@@ -221,15 +198,19 @@ export default function EditDefenseAssessmentPage() {
                           min={0}
                           max={100}
                           placeholder="0"
-                          value={scoresMap[item.id] ?? 0}
-                          onChange={(e) => handleScoreChange(item.id, Number(e.target.value))}
+                          {...register(`scores.${index}.score`, {
+                            valueAsNumber: true,
+                            min: { value: 0, message: "Minimal 0" },
+                            max: { value: 100, message: "Maksimal 100" },
+                          })}
+                          error={errors.scores?.[index]?.score?.message}
                         />
                       </div>
                     </div>
                   </div>
-              ))}
+                ))}
               </div>
-              
+
               <div className="pt-4 border-t border-border mt-6">
                 <label className="block text-sm font-semibold text-navy mb-2">
                   Catatan Umum / Kesimpulan (Opsional)
@@ -238,26 +219,20 @@ export default function EditDefenseAssessmentPage() {
                   rows={4}
                   className="w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-navy placeholder:text-text-muted focus:border-navy focus:outline-none focus:ring-1 focus:ring-navy transition-colors"
                   placeholder="Berikan catatan keseluruhan atau kesimpulan penilaian..."
-                  value={generalNotes}
-                  onChange={(e) => setGeneralNotes(e.target.value)}
+                  {...register("notes")}
                 />
               </div>
             </div>
-          ) : placementId ? (
+          ) : (
             <div className="rounded-lg border border-amber/20 bg-amber/10 p-6 text-amber flex items-start gap-3">
               <AlertCircle size={20} className="shrink-0 mt-0.5 text-amber" />
               <div>
                 <h4 className="text-sm font-bold">Rubrik Penilaian Sekolah Belum Ditentukan</h4>
                 <p className="text-xs mt-1 text-amber">
-                  Siswa yang Anda pilih belum di-assign Template Rubrik Sidang pada data Plotting Penempatan PKL.
-                  Silakan atur template penilaian di menu Plotting Penempatan terlebih dahulu.
+                  Siswa ini belum memiliki data Template Rubrik Sidang.
                 </p>
               </div>
             </div>
-          ) : null}
-
-          {validationError && (
-            <p className="text-xs text-danger text-right">{validationError}</p>
           )}
 
           <div className="flex items-center justify-end gap-3 pt-4">

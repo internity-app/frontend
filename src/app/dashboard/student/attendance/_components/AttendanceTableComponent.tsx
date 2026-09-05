@@ -1,13 +1,10 @@
 import React, { useState, useMemo } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TablePagination } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
-import Button from "@/components/ui/Button";
 import TableFilter, { FilterField } from "@/components/ui/TableFilter";
-import { Loader2, Eye } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { usePagination, useDebounce } from "@/hooks";
 import { useAttendancesQuery } from "@/hooks/queries/useAttendanceQueries";
-import { AttendanceRecord } from "@/types";
-import AttendanceDetailModal from "./AttendanceDetailModal";
 
 const FILTER_FIELDS: FilterField[] = [
   { type: "search", key: "search", label: "Pencarian", placeholder: "Cari berdasarkan keterangan..." },
@@ -17,7 +14,6 @@ const FILTER_FIELDS: FilterField[] = [
 
 export default function AttendanceTableComponent() {
   const { currentPage, perPage, setPaginationMeta, goToPage, setPerPage } = usePagination();
-  const [selectedRecord, setSelectedRecord] = useState<AttendanceRecord | null>(null);
   const [filters, setFilters] = useState<Record<string, string>>({ search: "", start_date: "", end_date: "" });
 
   const debouncedSearch = useDebounce(filters.search, 400);
@@ -75,13 +71,12 @@ export default function AttendanceTableComponent() {
                 <TableHead className="w-auto">Check-Out</TableHead>
                 <TableHead className="w-auto">Status</TableHead>
                 <TableHead className="w-auto">Verifikasi</TableHead>
-                <TableHead className="text-right w-auto">Aksi</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="h-32 text-center">
+                  <TableCell colSpan={6} className="h-32 text-center">
                     <div className="flex flex-col items-center justify-center text-text-muted">
                       <Loader2 className="h-6 w-6 animate-spin mb-2" />
                       <span>Memuat data...</span>
@@ -90,7 +85,7 @@ export default function AttendanceTableComponent() {
                 </TableRow>
               ) : attendances.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="h-32 text-center text-text-muted">
+                  <TableCell colSpan={6} className="h-32 text-center text-text-muted">
                     Belum ada data kehadiran.
                   </TableCell>
                 </TableRow>
@@ -150,11 +145,6 @@ export default function AttendanceTableComponent() {
                         {record.verification_status}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-right">
-                      <Button variant="ghost" size="icon-sm" onClick={() => setSelectedRecord(record)}>
-                        <Eye size={14} className="text-blue" />
-                      </Button>
-                    </TableCell>
                   </TableRow>
                 ))
               )}
@@ -172,12 +162,6 @@ export default function AttendanceTableComponent() {
             isLoading={isLoading}
           />
         </div>
-
-        <AttendanceDetailModal
-          isOpen={!!selectedRecord}
-          onClose={() => setSelectedRecord(null)}
-          attendance={selectedRecord}
-        />
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Award, Loader2 } from "lucide-react";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -16,23 +16,19 @@ import Textarea from "@/components/ui/Textarea";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-
-import { placementService, assessmentService } from "@/services";
 import { CompanyAssessmentTemplate, InternshipPlacement } from "@/types";
+import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
+import { useCompanyTemplatesQuery, useCompanyTemplateDetailQuery } from "@/hooks/queries/useCompanyAssessmentTemplateQueries";
 import { useCreateCompanyAssessmentMutation } from "@/hooks/mutations/useCompanyAssessmentMutations";
 
 export default function CreateCompanyAssessmentPage() {
   const router = useRouter();
   const { hasPermission } = useAuthStore();
 
-
   const canCreate = hasPermission("industry-assessments:create");
-
 
   const [placementLabel, setPlacementLabel] = useState<string>("");
   const [templateLabel, setTemplateLabel] = useState<string>("");
-  const [selectedTemplate, setSelectedTemplate] = useState<CompanyAssessmentTemplate | null>(null);
-  const [isLoadingTemplateDetail, setIsLoadingTemplateDetail] = useState(false);
 
   const {
     register,
@@ -58,54 +54,57 @@ export default function CreateCompanyAssessmentPage() {
   const placementId = useWatch({ control, name: "internship_placement_id" });
   const templateId = useWatch({ control, name: "company_assessment_template_id" });
 
-  const fetchPlacementOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
-    const res = await placementService.getPlacements({ status: "Active", search: query, per_page });
-    const list = res.data?.data || [];
-    return list.map((p: InternshipPlacement) => ({
+  const { data: placementsData } = usePlacementsQuery({ status: "Active", per_page: 20 });
+  const placements = useMemo(() => placementsData?.data || [], [placementsData?.data]);
+
+  const { data: templatesData } = useCompanyTemplatesQuery({ per_page: 20 });
+  const templates = useMemo(() => templatesData?.data || [], [templatesData?.data]);
+
+  const { data: selectedTemplate, isLoading: isLoadingTemplateDetail } = useCompanyTemplateDetailQuery(
+    templateId ? Number(templateId) : null,
+    Boolean(templateId)
+  );
+
+  const fetchPlacementOptions = useCallback(async ({ search: query }: { search: string }) => {
+    const q = query.toLowerCase();
+    const filtered = query
+      ? placements.filter((p: InternshipPlacement) =>
+          (p.student?.full_name?.toLowerCase() || "").includes(q) ||
+          (p.student?.student_number?.toLowerCase() || "").includes(q) ||
+          (p.student?.class?.name?.toLowerCase() || "").includes(q)
+        )
+      : placements;
+    return filtered.map((p: InternshipPlacement) => ({
       value: String(p.id),
       label: `${p.student?.full_name || "Siswa"} (NIS: ${p.student?.student_number || "-"}) — ${p.student?.class?.name || "Sekolah"}`,
     }));
-  }, []);
+  }, [placements]);
 
-  const fetchTemplateOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
-    const res = await assessmentService.getCompanyTemplates({ search: query, per_page });
-    const list = res.data?.data || [];
-    return list.map((t: CompanyAssessmentTemplate) => ({
+  const fetchTemplateOptions = useCallback(async ({ search: query }: { search: string }) => {
+    const q = query.toLowerCase();
+    const filtered = query
+      ? templates.filter((t: CompanyAssessmentTemplate) => t.name.toLowerCase().includes(q))
+      : templates;
+    return filtered.map((t: CompanyAssessmentTemplate) => ({
       value: String(t.id),
       label: `${t.name} (${t.items?.length || 0} Kriteria)`,
     }));
-  }, []);
+  }, [templates]);
 
   useEffect(() => {
-    const syncTemplate = async () => {
-      if (!templateId) {
-        setSelectedTemplate(null);
-        replace([]);
-        return;
-      }
-      try {
-        setIsLoadingTemplateDetail(true);
-        const res = await assessmentService.getCompanyTemplateById(Number(templateId));
-        const tpl = res.data;
-        setSelectedTemplate(tpl);
-        
-        if (tpl?.items) {
-          replace(
-            tpl.items.map((item: { id: number }) => ({
-              template_item_id: item.id,
-              score: 0,
-            }))
-          );
-        }
-      } catch (err) {
-        console.error("Gagal memuat template detail", err);
-      } finally {
-        setIsLoadingTemplateDetail(false);
-      }
-    };
-
-    syncTemplate();
-  }, [templateId, replace]);
+    if (!templateId) {
+      replace([]);
+      return;
+    }
+    if (selectedTemplate?.items) {
+      replace(
+        selectedTemplate.items.map((item: { id: number }) => ({
+          template_item_id: item.id,
+          score: 0,
+        }))
+      );
+    }
+  }, [templateId, selectedTemplate, replace]);
 
   const createAssessmentMutation = useCreateCompanyAssessmentMutation();
 

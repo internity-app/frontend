@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { MessageSquare } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import PageHeader from "@/components/ui/PageHeader";
 import GuardianFeedbackTableComponent from "./_components/GuardianFeedbackTableComponent";
@@ -16,6 +17,7 @@ export default function GuardianFeedbackPage() {
         <PageHeader 
           title="Feedback & Survei Kepuasan" 
           subtitle="Isi survei kepuasan pelaksanaan PKL sekolah untuk Wali Murid."
+          icon={MessageSquare}
         />
         
         <GuardianFeedbackTableComponent />

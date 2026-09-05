@@ -6,18 +6,15 @@ import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 
 
-import { WeeklyApproval, InternshipPlacement, DailyReport, Attendance } from "@/types";
-import { useDailyReportsQuery } from "@/hooks/queries/useJournalQueries";
+import { InternshipPlacement, DailyReport, Attendance } from "@/types";
+import { useDailyReportsQuery, useWeeklyApprovalDetailQuery } from "@/hooks/queries/useJournalQueries";
 import { useAttendancesQuery } from "@/hooks/queries/useAttendanceQueries";
 import { formatDate, formatTime } from "@/lib/utils";
 
 interface WeeklyReportDetailModalProps {
   isOpen: boolean;
   onClose: () => void;
-  report: WeeklyApproval | null;
-  
-  
-  
+  approvalId: number | null;
 }
 
 const getWeekDateRange = (placement: InternshipPlacement | undefined, weekNumber: number) => {
@@ -47,28 +44,31 @@ const getWeekDateRange = (placement: InternshipPlacement | undefined, weekNumber
 export default function WeeklyReportDetailModal({
   isOpen,
   onClose,
-  report,
-
-
-
+  approvalId,
 }: WeeklyReportDetailModalProps) {
+  const { data: fetchedApproval, isLoading: isLoadingApproval } = useWeeklyApprovalDetailQuery(
+    approvalId,
+    isOpen && Boolean(approvalId)
+  );
+
+  const report = fetchedApproval || null;
   const placement = report?.internship_placement;
   const dateRange = report ? getWeekDateRange(placement, report.week_number) : { start: "", end: "", text: "-" };
 
   const { data: reportsData, isLoading: isLoadingReports } = useDailyReportsQuery(
-    { start_date: dateRange.start, end_date: dateRange.end, per_page: 100 }
+    { start_date: dateRange.start, end_date: dateRange.end, per_page: 50 }
   );
 
   const { data: attendancesData, isLoading: isLoadingAttendances } = useAttendancesQuery(
-    { start_date: dateRange.start, end_date: dateRange.end, per_page: 100 },
+    { start_date: dateRange.start, end_date: dateRange.end, per_page: 50 },
     isOpen && Boolean(report) && Boolean(dateRange.start)
   );
 
-  const reports = Array.isArray(reportsData?.data) ? reportsData.data : (Array.isArray(reportsData) ? reportsData : []);
-  const attendances = Array.isArray(attendancesData?.data) ? attendancesData.data : (Array.isArray(attendancesData) ? attendancesData : []);
+  const reports = reportsData?.data || [];
+  const attendances = attendancesData?.data || [];
   const loading = isLoadingReports || isLoadingAttendances;
 
-  if (!isOpen || !report) return null;
+  if (!isOpen) return null;
 
   return (
     <Modal
@@ -78,6 +78,16 @@ export default function WeeklyReportDetailModal({
       size="4xl"
       className="flex flex-col max-h-[85vh] p-0"
     >
+      {isLoadingApproval && !report ? (
+        <div className="flex flex-col items-center justify-center p-16 space-y-3">
+          <RefreshCw size={28} className="text-teal animate-spin" />
+          <p className="text-xs text-text-muted">Memuat detail persetujuan mingguan...</p>
+        </div>
+      ) : !report ? (
+        <div className="text-center py-12 text-text-muted text-sm">
+          Data laporan mingguan tidak ditemukan.
+        </div>
+      ) : (
       <div className="flex flex-col h-full max-h-[calc(85vh-4rem)]">
         <div className="p-6 space-y-6 overflow-y-auto flex-1">
           <div className="p-4 border border-border rounded-lg bg-bg flex flex-wrap gap-4 items-center justify-between">
@@ -178,8 +188,9 @@ export default function WeeklyReportDetailModal({
           </Button>
         </div>
       </div>
-    </Modal>
-  );
+    )}
+  </Modal>
+);
 }
 
 

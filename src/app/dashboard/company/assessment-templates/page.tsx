@@ -4,8 +4,6 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
 
-import { companyService } from "@/services";
-
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import AsyncSelect from "@/components/ui/AsyncSelect";
@@ -21,6 +19,7 @@ import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce, useAlertModal } from "@/hooks";
 import { useCompanyTemplatesQuery } from "@/hooks/queries/useCompanyAssessmentTemplateQueries";
+import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
 import { useDeleteCompanyTemplateMutation } from "@/hooks/mutations/useCompanyAssessmentTemplateMutations";
 
 export default function CompanyAssessmentTemplatesPage() {
@@ -64,14 +63,18 @@ export default function CompanyAssessmentTemplatesPage() {
     }
   }, [templatesQueryResult, setPaginationMeta]);
 
-  const fetchCompanyOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
-    const res = await companyService.getCompanies({ search: query, per_page });
-    const list = res.data?.data || [];
-    return list.map((c: Company) => ({
+  const { data: companiesData } = useCompaniesQuery({ per_page: 20 });
+  const companies = useMemo(() => companiesData?.data || [], [companiesData?.data]);
+
+  const fetchCompanyOptions = useCallback(async ({ search: query }: { search: string }) => {
+    const filtered = query
+      ? companies.filter((c: Company) => c.name.toLowerCase().includes(query.toLowerCase()))
+      : companies;
+    return filtered.map((c: Company) => ({
       value: String(c.id),
       label: c.name,
     }));
-  }, []);
+  }, [companies]);
 
   const totalTemplatesCount = total || templatesList.length;
   const totalCompaniesCount = useMemo(() => {

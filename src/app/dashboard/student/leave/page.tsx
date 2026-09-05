@@ -4,10 +4,9 @@ import React, { useState } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
-import { PlusCircle } from "lucide-react";
+import { PlusCircle, FileText } from "lucide-react";
 import LeaveTableComponent from "./_components/LeaveTableComponent";
 import { LeaveDetailModal } from "./_components/LeaveDetailModal";
-import { Leave } from "@/types";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
 
@@ -16,7 +15,7 @@ export default function StudentLeavePage() {
   const canRead = hasPermission("leaves:read") && hasRoleType("student");
   const canCreate = hasPermission("leaves:create") && hasRoleType("student");
 
-  const [selectedLeave, setSelectedLeave] = useState<Leave | null>(null);
+  const [selectedLeaveId, setSelectedLeaveId] = useState<number | null>(null);
   const router = useRouter();
 
   return (
@@ -25,6 +24,7 @@ export default function StudentLeavePage() {
         <PageHeader 
           title="Pengajuan Izin & Sakit" 
           subtitle="Ajukan dan pantau status perizinan atau sakit Anda selama masa PKL."
+          icon={FileText}
           action={
             <PermissionGate canAccess={canCreate}>
               <Button variant="solid" onClick={() => router.push("/dashboard/student/leave/create")}>
@@ -35,12 +35,12 @@ export default function StudentLeavePage() {
           }
         />
 
-        <LeaveTableComponent onView={(leave) => setSelectedLeave(leave)} onEdit={(leave) => router.push(`/dashboard/student/leave/${leave.id}/edit`)} />
+        <LeaveTableComponent onView={(leave) => setSelectedLeaveId(leave.id)} onEdit={(leave) => router.push(`/dashboard/student/leave/${leave.id}/edit`)} />
 
         <LeaveDetailModal 
-          isOpen={!!selectedLeave}
-          onClose={() => setSelectedLeave(null)}
-          leave={selectedLeave}
+          isOpen={!!selectedLeaveId}
+          onClose={() => setSelectedLeaveId(null)}
+          leaveId={selectedLeaveId}
         />
       </div>
     </PermissionGate>

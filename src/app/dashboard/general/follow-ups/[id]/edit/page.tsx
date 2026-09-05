@@ -103,7 +103,7 @@ export default function EditFollowUpPage() {
         />
 
         <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          <div className="bg-white border border-border rounded-xl p-6 shadow-xs space-y-5">
+          <div className="bg-white border border-border rounded-lg p-6 shadow-xs space-y-5">
             <h2 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
               Informasi Penempatan & Pembinaan
             </h2>

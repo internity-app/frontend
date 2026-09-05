@@ -27,6 +27,10 @@ export const journalService = {
     return await api.post<ApiResponse<WeeklyApproval>>(`/v1/student/weekly-approvals/${id}/sign`, data);
   },
 
+  getWeeklyApprovalById: async (id: number | string) => {
+    return await api.get<ApiResponse<WeeklyApproval>>(`/v1/student/weekly-approvals/${id}`);
+  },
+
   getJournalReport: async (params?: QueryParams) => {
     return await api.get<PaginatedResponse<JournalReport>>("/v1/school/reports/daily-reports", { params });
   },
@@ -87,7 +91,7 @@ export const journalService = {
   },
 
   deleteDailyReport: async (id: number | string) => {
-    return await api.delete<ApiResponse<null>>(`/v1/student/daily-reports/${id}`);
+    return await api.delete<ApiResponse<void>>(`/v1/student/daily-reports/${id}`);
   },
 };
 

@@ -7,7 +7,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { useTodayAttendanceQuery } from "@/hooks/queries/useAttendanceQueries";
 import { useCheckInMutation, useCheckOutMutation } from "@/hooks/mutations/useAttendanceMutations";
 import Badge from "@/components/ui/Badge";
-import { Loader2, Smartphone } from "lucide-react";
+import { Loader2, Smartphone, Camera } from "lucide-react";
 import { useIsMobile } from "@/hooks/useIsMobile";
 
 import PageHeader from "@/components/ui/PageHeader";
@@ -43,12 +43,13 @@ export default function StudentAttendancePage() {
         <PageHeader 
           title="Kehadiran (Absensi)" 
           subtitle="Lakukan absensi harian Anda menggunakan fitur Smart Camera. Wajib berkedip untuk verifikasi Liveness." 
+          icon={Camera}
         />
 
         {isMobile === null ? (
           <div className="flex justify-center p-20"><Loader2 className="animate-spin text-text-muted w-8 h-8" /></div>
         ) : isMobile === false ? (
-          <div className="flex flex-col items-center justify-center p-12 bg-white rounded-xl border border-border shadow-sm text-center">
+          <div className="flex flex-col items-center justify-center p-12 bg-white rounded-lg border border-border shadow-sm text-center">
             <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mb-4">
               <Smartphone size={32} />
             </div>

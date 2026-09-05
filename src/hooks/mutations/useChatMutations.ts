@@ -2,9 +2,17 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AxiosError, AxiosResponse } from "axios";
 import { chatService } from "@/services/chatService";
 import { queryKeys } from "@/constants/queryKeys";
-import { ApiErrorResponse, ChatMessage } from "@/types";
+import {
+  ApiErrorResponse,
+  ChatMessage,
+  ChatRoom,
+  CreatePrivateRoomPayload,
+  CreateGroupRoomPayload,
+  BatchDeleteMessagesPayload,
+  BatchDeleteMessagesResponse,
+} from "@/types";
 
-export function useSendMessageMutation(activeRoomId: number | null) {
+export function useSendMessageMutation(activeRoomId: number | string | null) {
   const queryClient = useQueryClient();
 
   return useMutation<AxiosResponse<{ data: ChatMessage }>, AxiosError<ApiErrorResponse>, FormData>({
@@ -21,11 +29,18 @@ export function useSendMessageMutation(activeRoomId: number | null) {
   });
 }
 
-export function useUpdateMessageMutation(activeRoomId: number | null, onSuccessCallback?: () => void) {
+export function useUpdateMessageMutation(
+  activeRoomId: number | string | null,
+  onSuccessCallback?: () => void
+) {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<{ data: ChatMessage }>, AxiosError<ApiErrorResponse>, { id: number; message: string }>({
-    mutationFn: async (data: { id: number; message: string }) => {
+  return useMutation<
+    AxiosResponse<{ data: ChatMessage }>,
+    AxiosError<ApiErrorResponse>,
+    { id: number | string; message: string }
+  >({
+    mutationFn: async (data: { id: number | string; message: string }) => {
       return await chatService.updateMessage(data.id, { message: data.message });
     },
     onSuccess: () => {
@@ -38,11 +53,14 @@ export function useUpdateMessageMutation(activeRoomId: number | null, onSuccessC
   });
 }
 
-export function useDeleteMessageMutation(activeRoomId: number | null, onSuccessCallback?: () => void) {
+export function useDeleteMessageMutation(
+  activeRoomId: number | string | null,
+  onSuccessCallback?: () => void
+) {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<{ data: null }>, AxiosError<ApiErrorResponse>, number>({
-    mutationFn: async (id: number) => {
+  return useMutation<AxiosResponse<{ message?: string; data?: void }>, AxiosError<ApiErrorResponse>, number | string>({
+    mutationFn: async (id: number | string) => {
       return await chatService.deleteMessage(id);
     },
     onSuccess: () => {
@@ -56,14 +74,18 @@ export function useDeleteMessageMutation(activeRoomId: number | null, onSuccessC
 }
 
 export function useBatchDeleteMessagesMutation(
-  activeRoomId: number | null,
+  activeRoomId: number | string | null,
   onSuccessCallback?: () => void
 ) {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<{ data: null }>, AxiosError<ApiErrorResponse>, number[]>({
-    mutationFn: async (ids: number[]) => {
-      return await chatService.batchDeleteMessages(ids);
+  return useMutation<
+    AxiosResponse<{ data: BatchDeleteMessagesResponse }>,
+    AxiosError<ApiErrorResponse>,
+    BatchDeleteMessagesPayload | number[]
+  >({
+    mutationFn: async (payload: BatchDeleteMessagesPayload | number[]) => {
+      return await chatService.batchDeleteMessages(payload);
     },
     onSuccess: () => {
       if (activeRoomId) {
@@ -71,6 +93,38 @@ export function useBatchDeleteMessagesMutation(
       }
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
       if (onSuccessCallback) onSuccessCallback();
+    },
+  });
+}
+
+export function useCreatePrivateRoomMutation(onSuccessCallback?: (room: ChatRoom) => void) {
+  const queryClient = useQueryClient();
+
+  return useMutation<AxiosResponse<{ data: ChatRoom }>, AxiosError<ApiErrorResponse>, CreatePrivateRoomPayload>({
+    mutationFn: async (data: CreatePrivateRoomPayload) => {
+      return await chatService.createPrivateRoom(data);
+    },
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
+      if (res.data?.data && onSuccessCallback) {
+        onSuccessCallback(res.data.data);
+      }
+    },
+  });
+}
+
+export function useCreateGroupRoomMutation(onSuccessCallback?: (room: ChatRoom) => void) {
+  const queryClient = useQueryClient();
+
+  return useMutation<AxiosResponse<{ data: ChatRoom }>, AxiosError<ApiErrorResponse>, CreateGroupRoomPayload>({
+    mutationFn: async (data: CreateGroupRoomPayload) => {
+      return await chatService.createGroupRoom(data);
+    },
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
+      if (res.data?.data && onSuccessCallback) {
+        onSuccessCallback(res.data.data);
+      }
     },
   });
 }

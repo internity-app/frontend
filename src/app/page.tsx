@@ -27,14 +27,14 @@ export default function Home() {
           {isAuthenticated ? (
             <Link
               href="/dashboard"
-              className="px-4 py-2 text-sm font-bold bg-primary text-white rounded-md hover:bg-primary-hover transition-colors"
+              className="px-4 py-2 text-sm font-bold bg-primary text-white rounded-sm hover:bg-primary-hover transition-colors"
             >
               Dashboard
             </Link>
           ) : (
             <Link
               href="/login"
-              className="px-4 py-2 text-sm font-bold bg-primary text-white rounded-md hover:bg-primary-hover transition-colors"
+              className="px-4 py-2 text-sm font-bold bg-primary text-white rounded-sm hover:bg-primary-hover transition-colors"
             >
               Portal Login
             </Link>
@@ -69,19 +69,19 @@ export default function Home() {
             {isAuthenticated ? (
               <Link
                 href="/dashboard"
-                className="px-6 py-3.5 text-sm font-bold bg-primary text-white rounded-xl hover:bg-primary-hover transition-all flex items-center gap-2"
+                className="px-6 py-3.5 text-sm font-bold bg-primary text-white rounded-sm hover:bg-primary-hover transition-all flex items-center gap-2"
               >
                 Masuk Dashboard <ArrowRight size={18} />
               </Link>
             ) : (
               <Link
                 href="/login"
-                className="px-6 py-3.5 text-sm font-bold bg-primary text-white rounded-xl hover:bg-primary-hover transition-all flex items-center gap-2"
+                className="px-6 py-3.5 text-sm font-bold bg-primary text-white rounded-sm hover:bg-primary-hover transition-all flex items-center gap-2"
               >
                 Portal Login <ArrowRight size={18} />
               </Link>
             )}
-            <a href="#fitur" className="px-6 py-3.5 text-sm font-bold rounded-xl border flex items-center gap-2 transition-all bg-white border-border text-text-muted hover:bg-bg">
+            <a href="#fitur" className="px-6 py-3.5 text-sm font-bold rounded-sm border flex items-center gap-2 transition-all bg-white border-border text-text-muted hover:bg-bg">
               <Book size={18} /> Pelajari Lebih Lanjut
             </a>
           </div>
@@ -102,24 +102,24 @@ export default function Home() {
         </div>
 
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 text-left relative z-10">
-          <div className="group p-8 rounded-3xl bg-white border border-border/50 shadow-[0_2px_20px_rgb(0,0,0,0.02)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_20px_40px_-15px_rgba(15,131,137,0.15)] hover:border-primary/20">
-            <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center text-primary mb-6 transition-transform duration-300 group-hover:scale-110 group-hover:bg-primary group-hover:text-white shadow-sm">
+          <div className="group p-8 rounded-sm bg-white border border-border/50 shadow-[0_2px_20px_rgb(0,0,0,0.02)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_20px_40px_-15px_rgba(15,131,137,0.15)] hover:border-primary/20">
+            <div className="w-14 h-14 bg-primary/10 rounded-sm flex items-center justify-center text-primary mb-6 transition-transform duration-300 group-hover:scale-110 group-hover:bg-primary group-hover:text-white shadow-sm">
               <MapPin size={26} strokeWidth={2.5} />
             </div>
             <h3 className="font-bold text-xl mb-3 text-navy transition-colors group-hover:text-primary">Absensi Geofencing</h3>
             <p className="text-sm leading-relaxed text-text-muted">Pencatatan kehadiran siswa secara presisi yang divalidasi dengan radius lokasi perusahaan menggunakan teknologi geolokasi mutakhir.</p>
           </div>
           
-          <div className="group p-8 rounded-3xl bg-white border border-border/50 shadow-[0_2px_20px_rgb(0,0,0,0.02)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_20px_40px_-15px_rgba(6,24,43,0.15)] hover:border-navy/20">
-            <div className="w-14 h-14 bg-navy rounded-2xl flex items-center justify-center text-white mb-6 transition-transform duration-300 group-hover:scale-110 shadow-sm">
+          <div className="group p-8 rounded-sm bg-white border border-border/50 shadow-[0_2px_20px_rgb(0,0,0,0.02)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_20px_40px_-15px_rgba(6,24,43,0.15)] hover:border-navy/20">
+            <div className="w-14 h-14 bg-navy rounded-sm flex items-center justify-center text-white mb-6 transition-transform duration-300 group-hover:scale-110 shadow-sm">
               <Book size={26} strokeWidth={2.5} />
             </div>
             <h3 className="font-bold text-xl mb-3 text-navy transition-colors group-hover:text-navy">Jurnal Harian Digital</h3>
             <p className="text-sm leading-relaxed text-text-muted">Pelaporan aktivitas harian terstruktur yang terintegrasi langsung dengan dashboard pembimbing industri untuk persetujuan cepat.</p>
           </div>
           
-          <div className="group p-8 rounded-3xl bg-white border border-border/50 shadow-[0_2px_20px_rgb(0,0,0,0.02)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_20px_40px_-15px_rgba(15,131,137,0.15)] hover:border-primary/20">
-            <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center text-primary mb-6 transition-transform duration-300 group-hover:scale-110 group-hover:bg-primary group-hover:text-white shadow-sm">
+          <div className="group p-8 rounded-sm bg-white border border-border/50 shadow-[0_2px_20px_rgb(0,0,0,0.02)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_20px_40px_-15px_rgba(15,131,137,0.15)] hover:border-primary/20">
+            <div className="w-14 h-14 bg-primary/10 rounded-sm flex items-center justify-center text-primary mb-6 transition-transform duration-300 group-hover:scale-110 group-hover:bg-primary group-hover:text-white shadow-sm">
               <Building size={26} strokeWidth={2.5} />
             </div>
             <h3 className="font-bold text-xl mb-3 text-navy transition-colors group-hover:text-primary">Kemitraan DUDI</h3>

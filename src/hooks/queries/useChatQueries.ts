@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 import { chatService } from "@/services/chatService";
 import { queryKeys } from "@/constants/queryKeys";
-import { ApiErrorResponse, ChatRoom, ChatMessage } from "@/types";
+import { ApiErrorResponse, ChatRoom, ChatMessage, User } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 export function useChatRoomsQuery(perPage = DEFAULT_PAGE_SIZE, enabled = true) {
@@ -13,13 +13,12 @@ export function useChatRoomsQuery(perPage = DEFAULT_PAGE_SIZE, enabled = true) {
       return res.data?.data || [];
     },
     enabled,
-    refetchInterval: 10000,
   });
 }
 
 export function useChatMessagesQuery(
-  roomId: number | null,
-  perPage = DEFAULT_PAGE_SIZE,
+  roomId: number | string | null,
+  perPage = 50,
   isWsActive = false,
 ) {
   return useQuery<ChatMessage[], AxiosError<ApiErrorResponse>>({
@@ -33,6 +32,17 @@ export function useChatMessagesQuery(
       return res.data?.data || [];
     },
     enabled: !!roomId,
-    refetchInterval: isWsActive ? false : 5000,
+    refetchInterval: isWsActive ? false : 15000,
+  });
+}
+
+export function useChatContactsQuery(search = "", enabled = true) {
+  return useQuery<User[], AxiosError<ApiErrorResponse>>({
+    queryKey: queryKeys.chatContacts(search),
+    queryFn: async () => {
+      const res = await chatService.getContacts(search ? { search } : undefined);
+      return res.data?.data || [];
+    },
+    enabled,
   });
 }

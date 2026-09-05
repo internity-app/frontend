@@ -13,14 +13,15 @@ const JournalVerifyModal = dynamic(() => import("./_components/JournalVerifyModa
 import { DailyReport, QueryParams, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
-import { usePagination, useModalState } from "@/hooks";
+import { usePagination } from "@/hooks";
 import SearchInput from "@/components/ui/SearchInput";
 import { TablePagination } from "@/components/ui/Table";
-import { ClipboardCheck } from "lucide-react";
+import { ClipboardCheck, RefreshCw } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Modal from "@/components/ui/Modal";
 import { useValidateJournalQuery } from "@/hooks/queries/useValidateJournalQueries";
+import { useDailyReportDetailQuery } from "@/hooks/queries/useJournalQueries";
 import { useValidateDailyReportMutation } from "@/hooks/mutations/useValidateJournalMutations";
 import { JournalValidationFormData } from "@/schemas";
 
@@ -82,7 +83,13 @@ export default function ValidateJournalPage() {
 
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
-  const { isOpen: isDetailModalOpen, setIsOpen: setIsDetailModalOpen, selectedData: selectedJournal, setSelectedData: setSelectedJournal } = useModalState<DailyReport>();
+  const [selectedDetailJournalId, setSelectedDetailJournalId] = useState<number | null>(null);
+  const { data: journalDetail, isLoading: isJournalDetailLoading } = useDailyReportDetailQuery(
+    selectedDetailJournalId,
+    Boolean(selectedDetailJournalId)
+  );
+
+  const [selectedJournal, setSelectedJournal] = useState<DailyReport | null>(null);
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState<boolean>(false);
 
   const canRead = hasPermission("validate-daily-reports:read");
@@ -121,8 +128,7 @@ export default function ValidateJournalPage() {
   };
 
   const handleOpenDetail = (journal: DailyReport) => {
-    setSelectedJournal(journal);
-    setIsDetailModalOpen(true);
+    setSelectedDetailJournalId(journal.id);
   };
 
   const handleVerifySubmit = async (data: JournalValidationFormData) => {
@@ -241,43 +247,52 @@ export default function ValidateJournalPage() {
           />
         </div>
 
-        {isDetailModalOpen && selectedJournal && (
+        {selectedDetailJournalId !== null && (
           <Modal
-            isOpen={isDetailModalOpen}
-            onClose={() => setIsDetailModalOpen(false)}
+            isOpen={selectedDetailJournalId !== null}
+            onClose={() => setSelectedDetailJournalId(null)}
             title="Detail Jurnal Laporan Harian"
             size="lg"
           >
-            <div className="space-y-4">
-              <div className="bg-bg border border-border rounded-lg p-3 grid grid-cols-2 gap-2 text-sm">
-                <div>
-                  <span className="text-text-muted font-semibold uppercase block">Siswa</span>
-                  <span className="font-bold text-navy block">
-                    {selectedJournal.student_name ?? "Siswa"}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-text-muted font-semibold uppercase block">Status Jurnal</span>
-                  <span>{getStatusBadge(selectedJournal.report_status || "Submitted")}</span>
-                </div>
+            {isJournalDetailLoading ? (
+              <div className="flex flex-col items-center justify-center py-12 text-text-muted gap-2">
+                <RefreshCw size={24} className="animate-spin text-teal" />
+                <span className="text-xs font-medium">Memuat detail jurnal...</span>
               </div>
+            ) : journalDetail ? (
+              <div className="space-y-4">
+                <div className="bg-bg border border-border rounded-lg p-3 grid grid-cols-2 gap-2 text-sm">
+                  <div>
+                    <span className="text-text-muted font-semibold uppercase block">Siswa</span>
+                    <span className="font-bold text-navy block">
+                      {journalDetail.student_name || "Siswa"}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-text-muted font-semibold uppercase block">Status Jurnal</span>
+                    <span>{getStatusBadge(journalDetail.report_status || "Submitted")}</span>
+                  </div>
+                </div>
 
-              <div className="space-y-1">
-                <span className="text-sm font-semibold text-text-muted uppercase block">Deskripsi Pekerjaan</span>
-                <p className="text-base text-navy bg-bg border border-border p-3 rounded-lg leading-relaxed select-all">
-                  {selectedJournal.work_description}
-                </p>
-              </div>
-
-              {selectedJournal.feedback && (
                 <div className="space-y-1">
-                  <span className="text-sm font-semibold text-text-muted uppercase block">Catatan Pembimbing / Revisi</span>
-                  <p className="text-sm text-amber bg-amber/10 border border-amber/20 p-3 rounded-lg leading-relaxed">
-                    {selectedJournal.feedback}
+                  <span className="text-sm font-semibold text-text-muted uppercase block">Deskripsi Pekerjaan</span>
+                  <p className="text-base text-navy bg-bg border border-border p-3 rounded-lg leading-relaxed select-all">
+                    {journalDetail.work_description}
                   </p>
                 </div>
-              )}
-            </div>
+
+                {journalDetail.feedback && (
+                  <div className="space-y-1">
+                    <span className="text-sm font-semibold text-text-muted uppercase block">Catatan Pembimbing / Revisi</span>
+                    <p className="text-sm text-amber bg-amber/10 border border-amber/20 p-3 rounded-lg leading-relaxed">
+                      {journalDetail.feedback}
+                    </p>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="py-8 text-center text-sm text-text-muted">Data jurnal tidak ditemukan.</div>
+            )}
           </Modal>
         )}
 

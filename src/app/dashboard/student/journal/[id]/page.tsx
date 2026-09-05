@@ -2,11 +2,11 @@
 
 import React from "react";
 import { useParams, useRouter } from "next/navigation";
-import PageHeader from "@/components/ui/PageHeader";
+import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useDailyReportDetailQuery } from "@/hooks/queries/useJournalQueries";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { Calendar, Clock, FileText, Wrench, Lightbulb, AlertCircle, CheckCircle2, ArrowLeft } from "lucide-react";
+import { Calendar, Clock, FileText, Wrench, Lightbulb, AlertCircle, CheckCircle2 } from "lucide-react";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { getStorageUrl } from "@/lib/utils";
@@ -41,20 +41,16 @@ export default function StudentJournalDetailPage() {
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6">
-        <PageHeader 
+        <SubpageHeader 
           title="Detail Jurnal Harian" 
           subtitle="Rincian kegiatan jurnal PKL Anda"
-          action={
-            <Button variant="outline" onClick={() => router.back()}>
-              <ArrowLeft size={16} className="mr-2" />
-              Kembali
-            </Button>
-          }
+          backUrl="/dashboard/student/journal"
+          icon={FileText}
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
-            <div className="flex items-center justify-between p-5 border border-border rounded-xl bg-white shadow-sm">
+            <div className="flex items-center justify-between p-5 border border-border rounded-lg bg-white shadow-sm">
               <div>
                 <p className="text-xs text-text-muted mb-1 flex items-center gap-1 uppercase font-semibold"><Calendar size={12} /> Tanggal Kegiatan</p>
                 <p className="font-bold text-navy text-lg">{journal.report_date}</p>
@@ -65,7 +61,7 @@ export default function StudentJournalDetailPage() {
               </div>
             </div>
 
-            <div className="p-5 border border-border rounded-xl bg-white shadow-sm space-y-3">
+            <div className="p-5 border border-border rounded-lg bg-white shadow-sm space-y-3">
               <p className="text-xs text-text-muted mb-1 flex items-center gap-1 font-semibold uppercase"><FileText size={12} /> Deskripsi Pekerjaan</p>
               <p className="text-sm text-navy whitespace-pre-wrap leading-relaxed">
                 {journal.work_description}
@@ -73,22 +69,22 @@ export default function StudentJournalDetailPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-5 border border-border rounded-xl bg-white shadow-sm space-y-3">
+              <div className="p-5 border border-border rounded-lg bg-white shadow-sm space-y-3">
                 <p className="text-xs text-text-muted flex items-center gap-1 font-semibold uppercase"><Wrench size={12} /> Alat & Bahan</p>
                 <p className="text-sm text-navy">{journal.tools || "-"}</p>
               </div>
-              <div className="p-5 border border-border rounded-xl bg-white shadow-sm space-y-3">
+              <div className="p-5 border border-border rounded-lg bg-white shadow-sm space-y-3">
                 <p className="text-xs text-text-muted flex items-center gap-1 font-semibold uppercase"><Lightbulb size={12} /> Keterampilan (Skill)</p>
                 <p className="text-sm text-navy">{journal.skills || "-"}</p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-5 border border-danger/20 rounded-xl bg-danger/5 shadow-sm space-y-3">
+              <div className="p-5 border border-danger/20 rounded-lg bg-danger/5 shadow-sm space-y-3">
                 <p className="text-xs text-danger flex items-center gap-1 font-semibold uppercase"><AlertCircle size={12} /> Kendala</p>
                 <p className="text-sm text-danger">{journal.obstacles || "-"}</p>
               </div>
-              <div className="p-5 border border-success/20 rounded-xl bg-success/5 shadow-sm space-y-3">
+              <div className="p-5 border border-success/20 rounded-lg bg-success/5 shadow-sm space-y-3">
                 <p className="text-xs text-success flex items-center gap-1 font-semibold uppercase"><CheckCircle2 size={12} /> Solusi</p>
                 <p className="text-sm text-success">{journal.solutions || "-"}</p>
               </div>
@@ -96,7 +92,7 @@ export default function StudentJournalDetailPage() {
           </div>
 
           <div className="space-y-6">
-            <div className="flex flex-col gap-4 p-5 border border-border rounded-xl bg-white shadow-sm">
+            <div className="flex flex-col gap-4 p-5 border border-border rounded-lg bg-white shadow-sm">
               <div>
                 <p className="text-xs text-text-muted mb-2 font-semibold uppercase">Status Persetujuan</p>
                 <Badge
@@ -120,7 +116,7 @@ export default function StudentJournalDetailPage() {
               </div>
             </div>
 
-            <div className="flex flex-col gap-4 p-5 border border-border rounded-xl bg-white shadow-sm">
+            <div className="flex flex-col gap-4 p-5 border border-border rounded-lg bg-white shadow-sm">
               <p className="text-xs text-text-muted font-semibold uppercase">Foto Dokumentasi</p>
               {journal.attachments && journal.attachments.length > 0 ? (
                 <div className="space-y-3">

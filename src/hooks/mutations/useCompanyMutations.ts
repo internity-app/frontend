@@ -2,12 +2,23 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AxiosError, AxiosResponse } from "axios";
 import { companyService, placementService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
-import { Company, CompanyBranch, CompanySupervisorPayload, WorkSchedule, ApiErrorResponse, StoreBranchCalendarOverridePayload, UpdateAllocationPayload } from "@/types";
+import {
+  Company,
+  CompanyBranch,
+  CompanySupervisor,
+  CompanySupervisorPayload,
+  WorkSchedule,
+  ApiErrorResponse,
+  StoreBranchCalendarOverridePayload,
+  UpdateAllocationPayload,
+  BranchOverride,
+  InternshipPlacement,
+} from "@/types";
 
 export function useCreateCompanyMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, Partial<Company>>({
+  return useMutation<AxiosResponse<Company>, AxiosError<ApiErrorResponse>, Partial<Company>>({
     mutationFn: async (payload: Partial<Company>) => {
       return await companyService.createSchoolCompany(payload);
     },
@@ -20,7 +31,7 @@ export function useCreateCompanyMutation() {
 export function useUpdateCompanyMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<Company> }>({
+  return useMutation<AxiosResponse<Company>, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<Company> }>({
     mutationFn: async ({ id, payload }: { id: number | string; payload: Partial<Company> }) => {
       return await companyService.updateSchoolCompany(id, payload);
     },
@@ -34,7 +45,7 @@ export function useUpdateCompanyMutation() {
 export function useDeleteCompanyMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, number | string>({
+  return useMutation<AxiosResponse<void>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id: number | string) => {
       return await companyService.deleteSchoolCompany(id);
     },
@@ -47,7 +58,7 @@ export function useDeleteCompanyMutation() {
 export function useCreateCompanyBranchMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, Partial<CompanyBranch>>({
+  return useMutation<AxiosResponse<CompanyBranch>, AxiosError<ApiErrorResponse>, Partial<CompanyBranch>>({
     mutationFn: async (payload: Partial<CompanyBranch>) => {
       return await companyService.createBranch(payload);
     },
@@ -60,7 +71,7 @@ export function useCreateCompanyBranchMutation() {
 export function useUpdateCompanyBranchMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<CompanyBranch> }>({
+  return useMutation<AxiosResponse<CompanyBranch>, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<CompanyBranch> }>({
     mutationFn: async ({ id, payload }: { id: number | string; payload: Partial<CompanyBranch> }) => {
       return await companyService.updateBranch(id, payload);
     },
@@ -74,7 +85,7 @@ export function useUpdateCompanyBranchMutation() {
 export function useDeleteCompanyBranchMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, number | string>({
+  return useMutation<AxiosResponse<void>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id: number | string) => {
       return await companyService.deleteBranch(id);
     },
@@ -87,7 +98,7 @@ export function useDeleteCompanyBranchMutation() {
 export function useCreateCompanyShiftMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, Partial<WorkSchedule>>({
+  return useMutation<AxiosResponse<WorkSchedule>, AxiosError<ApiErrorResponse>, Partial<WorkSchedule>>({
     mutationFn: async (payload: Partial<WorkSchedule>) => {
       return await companyService.createShift(payload);
     },
@@ -100,7 +111,7 @@ export function useCreateCompanyShiftMutation() {
 export function useUpdateCompanyShiftMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<WorkSchedule> }>({
+  return useMutation<AxiosResponse<WorkSchedule>, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<WorkSchedule> }>({
     mutationFn: async ({ id, payload }: { id: number | string; payload: Partial<WorkSchedule> }) => {
       return await companyService.updateShift(id, payload);
     },
@@ -114,7 +125,7 @@ export function useUpdateCompanyShiftMutation() {
 export function useDeleteCompanyShiftMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, number | string>({
+  return useMutation<AxiosResponse<void>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id: number | string) => {
       return await companyService.deleteShift(id);
     },
@@ -127,7 +138,7 @@ export function useDeleteCompanyShiftMutation() {
 export function useCreateCompanyStaffMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, CompanySupervisorPayload>({
+  return useMutation<AxiosResponse<CompanySupervisor>, AxiosError<ApiErrorResponse>, CompanySupervisorPayload>({
     mutationFn: async (payload: CompanySupervisorPayload) => {
       return await companyService.createSupervisor(payload);
     },
@@ -141,7 +152,7 @@ export function useCreateCompanyStaffMutation() {
 export function useUpdateCompanyStaffMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<CompanySupervisorPayload> }>({
+  return useMutation<AxiosResponse<CompanySupervisor>, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<CompanySupervisorPayload> }>({
     mutationFn: async ({ id, payload }: { id: number | string; payload: Partial<CompanySupervisorPayload> }) => {
       return await companyService.updateSupervisor(id, payload);
     },
@@ -156,7 +167,7 @@ export function useUpdateCompanyStaffMutation() {
 export function useDeleteCompanyStaffMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, number | string>({
+  return useMutation<AxiosResponse<void>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id: number | string) => {
       return await companyService.deleteSupervisor(id);
     },
@@ -170,7 +181,7 @@ export function useDeleteCompanyStaffMutation() {
 export function useUpdateCompanyAllocationMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, { id: number | string; payload: UpdateAllocationPayload }>({
+  return useMutation<AxiosResponse<{ data: InternshipPlacement }>, AxiosError<ApiErrorResponse>, { id: number | string; payload: UpdateAllocationPayload }>({
     mutationFn: async ({ id, payload }: { id: number | string; payload: UpdateAllocationPayload }) => {
       return await placementService.updateAllocation(id, payload);
     },
@@ -188,7 +199,7 @@ export function useUpdateCompanyAllocationMutation() {
 export function useCreateCompanyBranchOverrideMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, StoreBranchCalendarOverridePayload>({
+  return useMutation<AxiosResponse<BranchOverride>, AxiosError<ApiErrorResponse>, StoreBranchCalendarOverridePayload>({
     mutationFn: async (payload: StoreBranchCalendarOverridePayload) => {
       return await companyService.createBranchCalendarOverride(payload);
     },
@@ -201,13 +212,14 @@ export function useCreateCompanyBranchOverrideMutation() {
 export function useUpdateCompanyBranchOverrideMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, { id: number | string; payload: StoreBranchCalendarOverridePayload }>({
+  return useMutation<AxiosResponse<BranchOverride>, AxiosError<ApiErrorResponse>, { id: number | string; payload: StoreBranchCalendarOverridePayload }>({
     mutationFn: async ({ id, payload }) => {
       return await companyService.updateBranchCalendarOverride(id, payload);
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.schedules() });
       queryClient.invalidateQueries({ queryKey: queryKeys.scheduleDetail(variables.id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.branchOverrideDetail(variables.id) });
     },
   });
 }
@@ -215,7 +227,7 @@ export function useUpdateCompanyBranchOverrideMutation() {
 export function useDeleteCompanyBranchOverrideMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, number | string>({
+  return useMutation<AxiosResponse<void>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id: number | string) => {
       return await companyService.deleteBranchCalendarOverride(id);
     },

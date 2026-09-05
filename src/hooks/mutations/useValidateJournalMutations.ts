@@ -19,20 +19,6 @@ export function useValidateDailyReportMutation() {
   });
 }
 
-export function useValidateWeeklyApprovalMutation() {
-  const queryClient = useQueryClient();
-
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, { id: number | string; data: WeeklyValidationFormData | Partial<WeeklyValidationFormData> }>({
-    mutationFn: async ({ id, data }) => {
-      return await journalService.validateWeeklyApproval(id, data);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.validate() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.weeklyApprovals() });
-    },
-  });
-}
-
 export function useSignWeeklyApprovalMutation() {
   const queryClient = useQueryClient();
 

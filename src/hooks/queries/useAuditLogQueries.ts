@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { systemService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
@@ -14,6 +15,21 @@ export function useAuditLogsQuery(
   );
 }
 
+export function useAuditLogDetailQuery(
+  id: number | string | null,
+  enabled: boolean = true,
+) {
+  return useQuery<AuditLog | null>({
+    queryKey: queryKeys.auditLogDetail(id || 0),
+    queryFn: async () => {
+      if (!id) return null;
+      const res = await systemService.getAuditLogById(id);
+      return res.data?.data || null;
+    },
+    enabled: Boolean(id) && enabled,
+  });
+}
+
 export function useLoginHistoriesQuery(
   params?: QueryParams,
   enabled: boolean = true,
@@ -24,3 +40,19 @@ export function useLoginHistoriesQuery(
     { enabled, placeholderData: (previousData) => previousData },
   );
 }
+
+export function useLoginHistoryDetailQuery(
+  id: number | string | null,
+  enabled: boolean = true,
+) {
+  return useQuery<LoginHistory | null>({
+    queryKey: queryKeys.loginHistoryDetail(id || 0),
+    queryFn: async () => {
+      if (!id) return null;
+      const res = await systemService.getLoginHistoryById(id);
+      return res.data?.data || null;
+    },
+    enabled: Boolean(id) && enabled,
+  });
+}
+

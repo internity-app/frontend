@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { ShieldCheck, RefreshCw, Users, FileEdit, TrendingUp, Award, BookOpen, CheckCircle2, UserCheck, CalendarCheck, Clock, Building2, Camera, ClipboardList as IconClipboardList, PenTool } from "lucide-react";
+import { RefreshCw, Users, FileEdit, TrendingUp, Award, BookOpen, CheckCircle2, UserCheck, CalendarCheck, Clock, Building2, Camera, ClipboardList as IconClipboardList, PenTool } from "lucide-react";
 
 import StatCard from "@/components/ui/StatCard";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table";
@@ -19,11 +19,18 @@ import Select from "@/components/ui/Select";
 import { Cell, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, LineChart, Line, CartesianGrid } from 'recharts';
 
 export default function DashboardPage() {
-  const { user, isLoading: authLoading } = useAuthStore();
+  const { user, isLoading: authLoading, hasRoleType, hasRole } = useAuthStore();
+  const isStudent = hasRoleType("student") || hasRole("Siswa");
+  const isGuardian = hasRoleType("guardian") || hasRole("Orang Tua") || hasRole("OrangTua");
+  const canFilterPeriod = !authLoading && !isStudent && !isGuardian;
+
   const [selectedYearId, setSelectedYearId] = useState<string>("");
   const [selectedPeriodId, setSelectedPeriodId] = useState<string>("");
 
-  const { data: yearsData, isLoading: isLoadingYears } = useAcademicYearsQuery({ per_page: 50 });
+  const { data: yearsData, isLoading: isLoadingYears } = useAcademicYearsQuery(
+    { per_page: 50 },
+    canFilterPeriod
+  );
 
   const years = useMemo(() => yearsData?.data || [], [yearsData?.data]);
 
@@ -35,10 +42,13 @@ export default function DashboardPage() {
 
   const effectiveYearId = selectedYearId || activeYearId;
 
-  const { data: periodsData, isLoading: isLoadingPeriods } = useInternshipPeriodsQuery({
-    academic_year_id: effectiveYearId || undefined,
-    per_page: 50,
-  });
+  const { data: periodsData, isLoading: isLoadingPeriods } = useInternshipPeriodsQuery(
+    {
+      academic_year_id: effectiveYearId || undefined,
+      per_page: 50,
+    },
+    canFilterPeriod && Boolean(effectiveYearId)
+  );
 
   const periods = useMemo(() => periodsData?.data || [], [periodsData?.data]);
 
@@ -69,14 +79,19 @@ export default function DashboardPage() {
     ];
   }, [periods]);
 
+  const isPeriodFilterReady = !canFilterPeriod || (!isLoadingYears && !isLoadingPeriods);
+  const isDashboardEnabled = !authLoading && isPeriodFilterReady;
+
   const { data: dashboardData, isLoading: isDashboardLoading } = useDashboardQuery(
-    !authLoading,
+    isDashboardEnabled,
     effectivePeriodId || undefined
   );
 
-  const shouldFilterByPeriod = dashboardData && (dashboardData.role === "school" || dashboardData.role === "admin" || dashboardData.role === "company");
+  const shouldFilterByPeriod =
+    dashboardData &&
+    (dashboardData.role === "school" || dashboardData.role === "admin" || dashboardData.role === "company");
 
-  if (authLoading || isDashboardLoading) {
+  if (authLoading || (canFilterPeriod && !isPeriodFilterReady) || isDashboardLoading) {
     return (
       <div className="flex h-[60vh] flex-col items-center justify-center space-y-3 animate-in fade-in">
         <RefreshCw size={32} className="text-primary animate-spin" />
@@ -92,44 +107,42 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200 pb-10">
-      <div className="relative overflow-hidden rounded-lg bg-linear-to-r from-navy via-navy/95 to-primary p-6 md:p-8 text-white shadow-sm">
-        <div className="relative z-5 max-w-2xl space-y-3">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-white/10 border border-white/20 text-white text-xs font-semibold backdrop-blur-sm">
-            <ShieldCheck size={14} className="text-primary" />
-            <span>Portal Sistem Jurnal PKL</span>
-          </div>
-          <div className="space-y-1">
-            <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">
+      <div className="rounded-sm border border-border border-l-4 border-l-primary bg-linear-to-r from-primary/[0.04] via-white to-white p-5 sm:p-6 shadow-xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-navy">
               Selamat datang kembali, {user?.full_name || "Pengguna"}
             </h1>
-            <p className="text-xs md:text-sm text-white/80 leading-relaxed">
-              Anda masuk sebagai <span className="font-semibold text-white">{primaryRole}</span>. Pantau statistik operasional, laporan jurnal harian, dan presensi siswa PKL dalam satu tampilan terpadu.
-            </p>
+            <span className="inline-flex items-center rounded-sm bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary border border-primary/20">
+              {primaryRole}
+            </span>
           </div>
+          <p className="text-sm text-text-muted leading-relaxed max-w-2xl">
+            Pantau ringkasan aktivitas operasional, laporan jurnal harian, dan presensi siswa PKL secara terpadu.
+          </p>
         </div>
-        <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/5 blur-2xl pointer-events-none"></div>
-        <div className="absolute -right-32 -bottom-32 h-64 w-64 rounded-full bg-primary/20 blur-3xl pointer-events-none"></div>
-      </div>
 
-      {shouldFilterByPeriod && (
-        <div className="bg-white p-4 rounded-xl border border-border shadow-sm flex flex-col md:flex-row items-center gap-4">
-          <span className="text-sm font-semibold text-navy shrink-0">Filter Data:</span>
-          <div className="flex flex-col md:flex-row gap-4 w-full md:w-auto">
-            <Select
-              value={effectiveYearId}
-              onChange={(e) => handleYearChange(e.target.value)}
-              options={yearOptions}
-              disabled={isLoadingYears}
-            />
-            <Select
-              value={effectivePeriodId}
-              onChange={(e) => setSelectedPeriodId(e.target.value)}
-              options={periodOptions}
-              disabled={isLoadingPeriods || !effectiveYearId || periods.length === 0}
-            />
+        {shouldFilterByPeriod && (
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-4 lg:pt-0 border-t lg:border-t-0 border-border shrink-0">
+            <div className="w-full sm:w-48">
+              <Select
+                value={effectiveYearId}
+                onChange={(e) => handleYearChange(e.target.value)}
+                options={yearOptions}
+                disabled={isLoadingYears}
+              />
+            </div>
+            <div className="w-full sm:w-48">
+              <Select
+                value={effectivePeriodId}
+                onChange={(e) => setSelectedPeriodId(e.target.value)}
+                options={periodOptions}
+                disabled={isLoadingPeriods || !effectiveYearId || periods.length === 0}
+              />
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {dashboardData && (
         <>
@@ -210,7 +223,7 @@ function SchoolAnalyticsPanel({ data }: { data: SchoolDashboardData | null }) {
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
                     <XAxis dataKey="major_name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748B' }} interval={0} angle={-25} textAnchor="end" />
                     <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
-                    <Tooltip cursor={{ fill: '#F1F5F9' }} contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
+                    <Tooltip cursor={{ fill: '#F1F5F9' }} contentStyle={{ borderRadius: '4px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
                     <Bar dataKey="placement_count" name="Siswa" radius={[4, 4, 0, 0]}>
                       {placementsByMajor.map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
@@ -237,7 +250,7 @@ function SchoolAnalyticsPanel({ data }: { data: SchoolDashboardData | null }) {
                     <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
                     <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
                     <Tooltip 
-                      contentStyle={{ borderRadius: '8px', border: '1px solid #E2E8F0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} 
+                      contentStyle={{ borderRadius: '4px', border: '1px solid #E2E8F0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} 
                       formatter={(value: unknown) => `${(value as number) || 0} Siswa`}
                     />
                     <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
@@ -342,7 +355,7 @@ function CompanyAnalyticsPanel({ data, primaryRole }: { data: CompanyDashboardDa
                   <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
                   <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
                   <Tooltip 
-                    contentStyle={{ borderRadius: '8px', border: '1px solid #E2E8F0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                    contentStyle={{ borderRadius: '4px', border: '1px solid #E2E8F0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
                     formatter={(value: unknown) => `${(value as number) || 0} Siswa`}
                   />
                   <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
@@ -411,7 +424,7 @@ function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | Guardian
       <div className="space-y-6">
         <StudentInfoBanner students={studentsResponse?.data || []} isLoading={isLoadingStudent} />
         
-        <div className="bg-white border border-border rounded-xl p-5 shadow-sm space-y-4">
+        <div className="bg-white border border-border rounded-lg p-5 shadow-sm space-y-4">
           <div className="flex items-center gap-2 border-b border-bg pb-3">
             <TrendingUp size={18} className="text-primary" />
             <h3 className="text-sm font-bold text-navy">Rekapitulasi Statistik Magang Anak Anda</h3>

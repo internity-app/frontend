@@ -6,6 +6,7 @@ export const schoolCompanySchema = z.object({
   website: z.string().optional(),
   student_quota: z.coerce.number().min(0, "Kuota siswa tidak boleh negatif"),
   partnership_status: z.string().min(1, "Status kemitraan wajib diisi"),
+  admin_supervisor_id: z.coerce.number().optional().nullable(),
 });
 
 export type SchoolCompanyInput = z.infer<typeof schoolCompanySchema>;
@@ -117,3 +118,22 @@ export const geofenceSchema = z.object({
 });
 
 export type GeofenceInput = z.infer<typeof geofenceSchema>;
+
+export const companyAdminSchema = z
+  .object({
+    username: z.string().min(3, "Username minimal 3 karakter"),
+    full_name: z.string().min(1, "Nama lengkap wajib diisi"),
+    email: z.string().email("Format email tidak valid"),
+    phone_number: z.string().optional(),
+    position: z.string().optional(),
+    password: z.string().min(8, "Password minimal 8 karakter"),
+    password_confirmation: z.string().min(1, "Konfirmasi password wajib diisi"),
+    company_id: z.coerce.number().min(1, "Perusahaan wajib dipilih"),
+  })
+  .refine((data) => data.password === data.password_confirmation, {
+    message: "Konfirmasi password tidak cocok",
+    path: ["password_confirmation"],
+  });
+
+export type CompanyAdminInput = z.infer<typeof companyAdminSchema>;
+

@@ -140,7 +140,7 @@ export default function Toast({
           opacity: dragOffsetX !== 0 ? Math.max(1 - Math.abs(dragOffsetX) / 250, 0) : undefined,
           cursor: isDragging ? "grabbing" : "grab",
         }}
-        className={`group relative flex w-80 sm:w-96 select-text overflow-hidden rounded-xl border bg-white/95 backdrop-blur-md p-3.5 shadow-2xl transition-all duration-200 ease-out ${
+        className={`group relative flex w-80 sm:w-96 select-text overflow-hidden rounded-lg border bg-white/95 backdrop-blur-md p-3.5 shadow-2xl transition-all duration-200 ease-out ${
           currentStyle.border
         } ${
           animate && dragOffsetX === 0

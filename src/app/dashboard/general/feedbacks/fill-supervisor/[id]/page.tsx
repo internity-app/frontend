@@ -1,14 +1,13 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { Send, Loader2, User as UserIcon, Building2, FileText } from "lucide-react";
+import { Send, Loader2, User as UserIcon, Building2, FileText, CheckCircle2 } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { fillFeedbackFormSchema, FillFeedbackFormInput } from "@/schemas";
 import { useAuthStore } from "@/stores/useAuthStore";
 
-import { placementService } from "@/services";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
@@ -17,8 +16,9 @@ import Textarea from "@/components/ui/Textarea";
 import Badge from "@/components/ui/Badge";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { FeedbackQuestion, InternshipPlacement } from "@/types";
-import { useSchoolFeedbackResponseDetailFallbackQuery } from "@/hooks/queries/useFeedbackQueries";
+import { useSchoolFeedbackSupervisorDetailQuery } from "@/hooks/queries/useFeedbackQueries";
 import { useCreateSchoolFeedbackResponseMutation } from "@/hooks/mutations/useFeedbackMutations";
+import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
 
 export default function FillSupervisorFeedbackDetailPage() {
   const router = useRouter();
@@ -47,7 +47,7 @@ export default function FillSupervisorFeedbackDetailPage() {
   const selectedPlacementId = useWatch({ control, name: "internship_placement_id" });
   const watchAnswers = useWatch({ control, name: "answers" }) || {};
 
-  const { data: activeFeedback, isLoading: isLoadingFeedback } = useSchoolFeedbackResponseDetailFallbackQuery(
+  const { data: activeFeedback, isLoading: isLoadingFeedback } = useSchoolFeedbackSupervisorDetailQuery(
     feedbackId,
     selectedPlacementId ? { internship_placement_id: Number(selectedPlacementId) } : undefined,
     !authLoading && canAccess && Boolean(feedbackId)
@@ -68,15 +68,30 @@ export default function FillSupervisorFeedbackDetailPage() {
     }
   }, [activeFeedback, setValue]);
 
-  const fetchPlacementsOptions = async (params: { search: string; per_page?: number }) => {
-    const res = await placementService.getPlacements({ status: "Active", ...params });
-    const list = res.data?.data || res.data || [];
-    return list.map((p: InternshipPlacement) => ({
-      value: String(p.id),
-      label: `${p.student?.full_name || `Siswa #${p.student_id}`} — ${p.company?.name || "Perusahaan"}`,
-      raw: p
-    }));
-  };
+  const { data: placementsData } = usePlacementsQuery(
+    { status: "Active", per_page: 20 },
+    !authLoading && canAccess
+  );
+  const placementsList = useMemo(() => placementsData?.data || [], [placementsData?.data]);
+
+  const fetchPlacementsOptions = useCallback(
+    async (params: { search: string; per_page?: number }) => {
+      const q = (params.search || "").toLowerCase().trim();
+      const filtered = q
+        ? placementsList.filter(
+            (p: InternshipPlacement) =>
+              (p.student?.full_name || "").toLowerCase().includes(q) ||
+              (p.company?.name || "").toLowerCase().includes(q)
+          )
+        : placementsList;
+      return filtered.map((p: InternshipPlacement) => ({
+        value: String(p.id),
+        label: `${p.student?.full_name || `Siswa #${p.student_id}`} — ${p.company?.name || "Perusahaan"}`,
+        raw: p,
+      }));
+    },
+    [placementsList]
+  );
 
   const handleAnswerChange = (questionId: number, value: string) => {
     if (activeFeedback?.is_submitted) return;
@@ -138,7 +153,7 @@ export default function FillSupervisorFeedbackDetailPage() {
         />
 
         <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          <div className="bg-white border border-border rounded-xl p-6 shadow-xs space-y-4">
+          <div className="bg-white border border-border rounded-lg p-6 shadow-xs space-y-4">
             <h2 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3 flex items-center gap-2">
               <UserIcon size={16} />
               Pilih Siswa PKL Binaan
@@ -167,9 +182,16 @@ export default function FillSupervisorFeedbackDetailPage() {
             )}
           </div>
 
+          {activeFeedback?.is_submitted && (
+            <div className="p-4 bg-blue/10 border border-blue/20 rounded-lg flex items-center gap-3 text-blue text-sm font-medium">
+              <CheckCircle2 size={18} className="shrink-0 text-blue" />
+              <span>Anda telah mengisi dan mengirim feedback ini untuk siswa yang dipilih. Formulir ini dalam mode hanya-baca (tidak dapat diubah kembali).</span>
+            </div>
+          )}
+
           <div className="space-y-4">
             {(activeFeedback.questions || []).map((q: FeedbackQuestion, idx: number) => (
-              <div key={q.id} className="bg-white border border-border rounded-xl p-5 shadow-xs space-y-4">
+              <div key={q.id} className="bg-white border border-border rounded-lg p-5 shadow-xs space-y-4">
                 <div className="flex items-start justify-between gap-3 border-b border-border pb-3">
                   <label className="text-sm font-bold text-navy">
                     {idx + 1}. {q.question}

@@ -14,8 +14,7 @@ export default function EditLeavePage({ params }: { params: Promise<{ id: string
   const resolvedParams = use(params);
   const id = resolvedParams.id;
   
-  const { data: response, isLoading } = useLeaveDetailQuery(id);
-  const leaveData = response?.data?.data;
+  const { data: leaveData, isLoading } = useLeaveDetailQuery(id);
 
   if (isLoading) {
     return (

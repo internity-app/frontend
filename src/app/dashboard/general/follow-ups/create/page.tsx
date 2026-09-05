@@ -1,13 +1,12 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { followUpSchema, FollowUpInput } from "@/schemas";
 import { useAuthStore } from "@/stores/useAuthStore";
 
-import { placementService } from "@/services";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import AsyncSelect from "@/components/ui/AsyncSelect";
@@ -17,6 +16,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { FileText } from "lucide-react";
 import { InternshipPlacement } from "@/types";
 import { useCreateFollowUpMutation } from "@/hooks/mutations/useFollowUpMutations";
+import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
 
 export default function CreateFollowUpPage() {
   const { hasPermission } = useAuthStore();
@@ -51,14 +51,29 @@ export default function CreateFollowUpPage() {
   const category = watchedValues.category;
   const status = watchedValues.status;
 
-  const fetchPlacementOptions = useCallback(async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
-    const res = await placementService.getPlacements({ status: "Active", search: query, per_page });
-    const list = res.data?.data || [];
-    return list.map((p: InternshipPlacement) => ({
-      value: String(p.id),
-      label: `${p.student?.full_name || `Siswa #${p.student_id}`} — ${p.company?.name || "Perusahaan"}`,
-    }));
-  }, []);
+  const { data: placementsData } = usePlacementsQuery(
+    { status: "Active", per_page: 20 },
+    canCreate
+  );
+  const placementsList = useMemo(() => placementsData?.data || [], [placementsData?.data]);
+
+  const fetchPlacementOptions = useCallback(
+    async ({ search: query }: { search: string; per_page?: number }) => {
+      const q = query.toLowerCase().trim();
+      const filtered = q
+        ? placementsList.filter(
+            (p: InternshipPlacement) =>
+              (p.student?.full_name || "").toLowerCase().includes(q) ||
+              (p.company?.name || "").toLowerCase().includes(q)
+          )
+        : placementsList;
+      return filtered.map((p: InternshipPlacement) => ({
+        value: String(p.id),
+        label: `${p.student?.full_name || `Siswa #${p.student_id}`} — ${p.company?.name || "Perusahaan"}`,
+      }));
+    },
+    [placementsList]
+  );
 
   const onSubmit = async (data: FollowUpInput) => {
     try {
@@ -83,7 +98,7 @@ export default function CreateFollowUpPage() {
         />
 
         <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          <div className="bg-white border border-border rounded-xl p-6 shadow-xs space-y-5">
+          <div className="bg-white border border-border rounded-lg p-6 shadow-xs space-y-5">
             <h2 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
               Informasi Penempatan & Pembinaan
             </h2>

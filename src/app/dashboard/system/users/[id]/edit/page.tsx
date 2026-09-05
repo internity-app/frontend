@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -14,7 +14,6 @@ import Select from "@/components/ui/Select";
 import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { companyService, guardianService } from "@/services";
 import { User, Role, ClassModel, Major, Company, CompanyBranch, Guardian } from "@/types";
 import { Edit, RefreshCw, Save } from "lucide-react";
 import Checkbox from "@/components/ui/Checkbox";
@@ -23,9 +22,8 @@ import { useUpdateUserMutation } from "@/hooks/mutations/useUserMutations";
 import { useUserDetailQuery } from "@/hooks/queries/useUserQueries";
 import { useAssignableRolesQuery } from "@/hooks/queries/useRbacQueries";
 import { useClassesQuery, useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
-import { useQuery } from "@tanstack/react-query";
-import { AxiosResponse, AxiosError } from "axios";
-import { ApiErrorResponse } from "@/types";
+import { useCompaniesQuery, useCompanyBranchesQuery } from "@/hooks/queries/useCompanyQueries";
+import { useGuardiansQuery } from "@/hooks/queries/useGuardianQueries";
 
 const getRoleCategory = (role: Role): string => {
   const type = role.role_type?.toLowerCase();
@@ -83,7 +81,7 @@ export default function EditUserPage() {
   const { data: userData, isLoading: isLoadingUser } = useUserDetailQuery(Number(userId));
   const { data: assignableRoles = [], isLoading: isLoadingRoles } = useAssignableRolesQuery(canUpdate);
   const { data: classesData, isLoading: isLoadingClasses } = useClassesQuery({ per_page: 50 });
-  const { data: majorsData, isLoading: isLoadingMajors } = useMajorsQuery({ per_page: 20 });
+  const { data: majorsData, isLoading: isLoadingMajors } = useMajorsQuery({ per_page: 50 });
 
   const targetUser: User | null = userData || null;
   const classesList: ClassModel[] = classesData?.data || [];
@@ -91,40 +89,41 @@ export default function EditUserPage() {
 
   const isMetadataLoading = isLoadingUser || isLoadingRoles || isLoadingClasses || isLoadingMajors;
 
-  // AsyncSelect Fetchers dengan per_page: 20
-  const fetchCompaniesOptions = useCallback(async ({ search: searchQuery, per_page = 20 }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
-    try {
-      const res = await companyService.getCompanies({
-        search: searchQuery || undefined,
-        per_page,
-      });
-      const list = res.data?.data || [];
-      return list.map((c: Company) => ({
+  const { data: companiesData } = useCompaniesQuery({ per_page: 20 });
+  const companies = useMemo(() => companiesData?.data || [], [companiesData?.data]);
+
+  const fetchCompaniesOptions = useCallback(
+    async ({ search: searchQuery }: { search: string; per_page?: number }): Promise<AsyncSelectOption[]> => {
+      const q = searchQuery.toLowerCase();
+      const filtered = searchQuery
+        ? companies.filter((c: Company) => c.name.toLowerCase().includes(q))
+        : companies;
+      return filtered.map((c: Company) => ({
         value: String(c.id),
         label: c.name,
         sublabel: undefined,
       }));
-    } catch {
-      return [];
-    }
-  }, []);
+    },
+    [companies]
+  );
 
-  const fetchGuardiansOptions = useCallback(async ({ search: searchQuery, per_page = 20 }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
-    try {
-      const res = await guardianService.getGuardians({
-        search: searchQuery || undefined,
-        per_page,
-      });
-      const list = res.data?.data || [];
-      return list.map((g: Guardian) => ({
+  const { data: guardiansData } = useGuardiansQuery({ per_page: 20 });
+  const guardians = useMemo(() => guardiansData?.data || [], [guardiansData?.data]);
+
+  const fetchGuardiansOptions = useCallback(
+    async ({ search: searchQuery }: { search: string; per_page?: number }): Promise<AsyncSelectOption[]> => {
+      const q = searchQuery.toLowerCase();
+      const filtered = searchQuery
+        ? guardians.filter((g: Guardian) => (g.full_name || "").toLowerCase().includes(q))
+        : guardians;
+      return filtered.map((g: Guardian) => ({
         value: String(g.id),
         label: g.full_name ? `${g.full_name} (${g.relationship || "Wali"})` : `Wali #${g.id}`,
         sublabel: g.phone_number || undefined,
       }));
-    } catch {
-      return [];
-    }
-  }, []);
+    },
+    [guardians]
+  );
 
   useEffect(() => {
     const init = async () => {
@@ -192,12 +191,11 @@ export default function EditUserPage() {
   const guardianIdValue = useWatch({ control, name: "guardian_id" });
   const watchedIsActive = useWatch({ control, name: "is_active" });
 
-  const { data: companyBranchesRes } = useQuery<AxiosResponse<{ data: CompanyBranch[] }>, AxiosError<ApiErrorResponse>>({
-    queryKey: ["companyBranches", companyIdValue],
-    queryFn: () => companyService.getBranches({ company_id: Number(companyIdValue) }),
-    enabled: !!companyIdValue,
-  });
-  const companyBranchesList = companyBranchesRes?.data?.data || [];
+  const { data: companyBranchesRes } = useCompanyBranchesQuery(
+    companyIdValue ? { company_id: Number(companyIdValue), per_page: 50 } : undefined,
+    Boolean(companyIdValue)
+  );
+  const companyBranchesList = companyBranchesRes?.data || [];
 
   const selectedRoles = assignableRoles.filter((r: Role) => selectedRoleIds.includes(r.id));
   const selectedRoleNames = selectedRoles.map((r: Role) => r.name);

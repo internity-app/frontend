@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useForm, Controller, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Info, CheckCircle2 } from "lucide-react";
@@ -8,9 +8,9 @@ import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import Input from "@/components/ui/Input";
 import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
-import { placementService } from "@/services";
-import { Placement } from "@/types";
+import { InternshipPlacement } from "@/types";
 import { manualAttendanceSchema, ManualAttendanceFormData } from "@/schemas";
+import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
 
 interface ManualAttendanceModalProps {
   isOpen: boolean;
@@ -42,6 +42,9 @@ export default function ManualAttendanceModal({
   const manualDate = useWatch({ control, name: "date" });
   const selectedStudentId = useWatch({ control, name: "student_id" });
 
+  const { data: placementsData } = usePlacementsQuery({ status: "Active", per_page: 20 }, isOpen);
+  const placements = useMemo(() => placementsData?.data || [], [placementsData?.data]);
+
   useEffect(() => {
     if (isOpen) {
       const timer = setTimeout(() => {
@@ -52,36 +55,33 @@ export default function ManualAttendanceModal({
     }
   }, [isOpen, reset]);
 
+  const fetchStudentOptions = useCallback(async ({ search }: { search: string }): Promise<AsyncSelectOption[]> => {
+    const q = search.trim().toLowerCase();
+    const filtered = q
+      ? placements.filter((p: InternshipPlacement) =>
+          (p.student?.full_name?.toLowerCase() || "").includes(q) ||
+          (p.student?.student_number?.toLowerCase() || "").includes(q) ||
+          (p.company?.name?.toLowerCase() || "").includes(q)
+        )
+      : placements;
+    return filtered.map((p: InternshipPlacement) => {
+      const student = p.student;
+      const studentName = student?.full_name ?? "Siswa";
+      const studentNis = student?.student_number ? `NIS: ${student.student_number}` : "";
+      const classNameStr = student?.class?.name ? ` • Kelas: ${student.class.name}` : "";
+      const companyName = p.company?.name ? ` (${p.company.name})` : "";
+      const sublabelStr = [studentNis, classNameStr, companyName].filter(Boolean).join("").trim();
+
+      return {
+        value: String(p.id),
+        label: studentName,
+        sublabel: sublabelStr || "Siswa PKL",
+        raw: p,
+      };
+    });
+  }, [placements]);
+
   if (!isOpen) return null;
-
-  const fetchStudentOptions = async ({ search }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
-    try {
-      const res = await placementService.getPlacements({
-        status: "Active",
-        search: search.trim() || undefined,
-        per_page: 50
-      });
-      const placements = res.data?.data || res.data || [];
-      return placements.map((p: Placement) => {
-        const student = p.student;
-        const studentName = student?.full_name ?? "Siswa";
-        const studentNis = student?.student_number ? `NIS: ${student.student_number}` : "";
-        const classNameStr = student?.class?.name ? ` • Kelas: ${student.class.name}` : "";
-        const companyName = p.company?.name ? ` (${p.company.name})` : "";
-        const sublabelStr = [studentNis, classNameStr, companyName].filter(Boolean).join("").trim();
-
-        return {
-          value: String(p.id),
-          label: studentName,
-          sublabel: sublabelStr || "Siswa PKL",
-          raw: p
-        };
-      });
-    } catch (err) {
-      console.error("Gagal mengambil daftar siswa aktif untuk absensi manual:", err);
-      return [];
-    }
-  };
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Absensi Manual (HP Siswa Rusak/Hilang)" size="md">

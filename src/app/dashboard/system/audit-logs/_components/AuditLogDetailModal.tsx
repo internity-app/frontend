@@ -1,23 +1,41 @@
-"use client";
-
-import { Server } from "lucide-react";
+import { Server, RefreshCw } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import { AuditLog } from "@/types";
 import Modal from "@/components/ui/Modal";
+import { useAuditLogDetailQuery } from "@/hooks/queries/useAuditLogQueries";
 
 interface AuditLogDetailModalProps {
-  selectedLog: AuditLog | null;
-  setSelectedLog: (log: AuditLog | null) => void;
+  logId?: number | null;
+  selectedLog?: AuditLog | null;
+  setSelectedLog?: (log: AuditLog | null) => void;
+  onClose?: () => void;
   formatTimestamp: (dateStr?: string | null) => string;
 }
 
 export default function AuditLogDetailModal({
-  selectedLog,
+  logId,
+  selectedLog: initialLog,
   setSelectedLog,
+  onClose,
   formatTimestamp,
 }: AuditLogDetailModalProps) {
-  if (!selectedLog) return null;
+  const effectiveId = logId || initialLog?.id || null;
+  const isOpen = Boolean(logId || initialLog);
+
+  const { data: fetchedLog, isLoading } = useAuditLogDetailQuery(
+    effectiveId,
+    isOpen && Boolean(effectiveId)
+  );
+
+  const selectedLog = fetchedLog || initialLog;
+
+  const handleClose = () => {
+    if (setSelectedLog) setSelectedLog(null);
+    if (onClose) onClose();
+  };
+
+  if (!isOpen) return null;
 
   const getActionBadge = (action: string) => {
     const act = (action || "").toLowerCase();
@@ -33,15 +51,25 @@ export default function AuditLogDetailModal({
     return <Badge variant="neutral">{action || "-"}</Badge>;
   };
 
-  const executorName = selectedLog.user?.full_name ?? "-";
+  const executorName = selectedLog?.user?.full_name ?? "-";
 
   return (
     <Modal
-      isOpen={!!selectedLog}
-      onClose={() => setSelectedLog(null)}
+      isOpen={isOpen}
+      onClose={handleClose}
       title="Detail Jejak Audit Database"
       size="lg"
     >
+      {isLoading && !selectedLog ? (
+        <div className="flex flex-col items-center justify-center p-12 space-y-3">
+          <RefreshCw size={28} className="text-teal animate-spin" />
+          <p className="text-xs text-text-muted">Memuat detail jejak audit...</p>
+        </div>
+      ) : !selectedLog ? (
+        <div className="text-center py-10 text-text-muted text-sm">
+          Data jejak audit tidak ditemukan.
+        </div>
+      ) : (
       <div className="space-y-4">
         <div className="flex items-center gap-3 pb-3 border-b border-border">
           <div className="p-2.5 rounded-full bg-teal/10 text-teal">
@@ -96,8 +124,9 @@ export default function AuditLogDetailModal({
           )}
         </div>
       </div>
+      )}
       <div className="flex items-center justify-end pt-4 mt-6 border-t border-border">
-        <Button variant="ghost" size="sm" onClick={() => setSelectedLog(null)}>
+        <Button variant="ghost" size="sm" onClick={handleClose}>
           Tutup
         </Button>
       </div>

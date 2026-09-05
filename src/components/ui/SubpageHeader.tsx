@@ -17,7 +17,7 @@ interface SubpageHeaderProps {
 export default function SubpageHeader({ title, subtitle, backUrl, icon: Icon, action }: SubpageHeaderProps) {
   const router = useRouter();
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between bg-white border border-border p-5 rounded-lg shadow-sm gap-4">
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between bg-white border border-border p-5 rounded-sm shadow-sm gap-4">
       <div className="flex items-center gap-4">
         <Button
           variant="outline"

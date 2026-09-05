@@ -1,24 +1,19 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { Menu, User, ChevronDown, Settings, LogOut, Megaphone, MessageSquare, ArrowRight, Loader2, Users, User as UserIcon } from "lucide-react";
+import { Menu, User, ChevronDown, Settings, LogOut, Megaphone, MessageSquare, ArrowRight, Loader2, Users, User as UserIcon, Bell, CheckCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useChatRoomsQuery } from "@/hooks/queries/useChatQueries";
+import { useNotificationUnreadCountQuery, useNotificationsQuery } from "@/hooks/queries/useNotificationQueries";
+import { useMarkNotificationReadMutation, useBatchReadNotificationsMutation } from "@/hooks/mutations/useNotificationMutations";
 import { useChatStore } from "@/stores/useChatStore";
-import { getRecipientInfo, formatMessageTime } from "@/app/dashboard/general/chats/_components/chatUtils";
-import { api } from "@/lib/api";
+import { getRecipientInfo, formatMessageTime } from "@/lib/chatUtils";
+import { useAnnouncementsQuery } from "@/hooks/queries/useAnnouncementQueries";
 import { MENU_CONFIG } from "@/constants/menuConfig";
 import { getStorageUrl } from "@/lib/utils";
+import { AppNotification, Announcement } from "@/types";
 import React from "react";
-
-interface Announcement {
-  id: number;
-  type?: string;
-  created_at?: string;
-  title: string;
-  content?: string;
-}
 
 interface HeaderProps {
   onMenuToggle: () => void;
@@ -28,6 +23,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [announcementsOpen, setAnnouncementsOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
 
   const { user, logout, hasPermission, hasRole } = useAuthStore();
   const pathname = usePathname();
@@ -81,40 +77,55 @@ export default function Header({ onMenuToggle }: HeaderProps) {
 
   const canReadAnnouncements = hasPermission("announcements:read");
 
-  const [recentAnnouncements, setRecentAnnouncements] = useState<Announcement[]>([]);
-  const [isLoadingAnnouncements, setIsLoadingAnnouncements] = useState(false);
-
-  useEffect(() => {
-    if (!canReadAnnouncements || !announcementsOpen) return;
-
-    let isMounted = true;
-    const fetchAnnouncements = async () => {
-      try {
-        setIsLoadingAnnouncements(true);
-        const res = await api.get<{ data: { data: Announcement[] } | Announcement[] }>("/v1/school/announcements", { params: { page: 1 } });
-        if (!isMounted) return;
-        const responseData = res.data?.data || res.data || {};
-        const data = Array.isArray(responseData) ? responseData : (responseData.data || []);
-        setRecentAnnouncements(data.slice(0, 4));
-      } catch (err) {
-        console.error("Gagal mengambil pengumuman:", err);
-      } finally {
-        if (isMounted) setIsLoadingAnnouncements(false);
-      }
-    };
-
-    fetchAnnouncements();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [canReadAnnouncements, announcementsOpen]);
+  const { data: announcementsData, isLoading: isLoadingAnnouncements } = useAnnouncementsQuery(
+    { per_page: 4, page: 1 },
+    canReadAnnouncements && announcementsOpen
+  );
+  const recentAnnouncements = announcementsData?.data || [];
 
   const canAccessChat =
     hasRole("Super Admin") ||
     hasPermission("chat-messenger:read");
 
   const { data: recentRooms = [], isLoading: isLoadingRecentRooms } = useChatRoomsQuery(4, canAccessChat && chatOpen);
+
+  const { data: unreadCount = 0 } = useNotificationUnreadCountQuery(!!user);
+  const { data: notificationsData, isLoading: isLoadingNotifications } = useNotificationsQuery(
+    { per_page: 5, page: 1 },
+    !!user && notificationsOpen
+  );
+  const recentNotifications = notificationsData?.data || [];
+  const markReadMutation = useMarkNotificationReadMutation();
+  const batchReadMutation = useBatchReadNotificationsMutation();
+
+  const handleNotificationClick = (notif: AppNotification) => {
+    if (!notif.is_read) {
+      markReadMutation.mutate(notif.id);
+    }
+    setNotificationsOpen(false);
+
+    switch (notif.type) {
+      case "WeeklyApproval":
+        router.push("/dashboard/company/validate-weekly");
+        break;
+      case "DailyReportReminder":
+        router.push("/dashboard/student/journal");
+        break;
+      case "Attendance":
+      case "AttendanceReminder":
+        router.push("/dashboard/student/attendance");
+        break;
+      case "Announcement":
+        router.push("/dashboard/general/announcements/view");
+        break;
+      case "Chat":
+        router.push("/dashboard/general/chats");
+        break;
+      default:
+        router.push("/dashboard/general/notifications");
+        break;
+    }
+  };
 
   return (
     <header className="relative z-30 flex h-20 items-center justify-between border-b border-border bg-white px-4 md:px-6 shadow-sm">
@@ -143,12 +154,13 @@ export default function Header({ onMenuToggle }: HeaderProps) {
       </div>
 
       <div className="relative ml-auto flex items-center gap-2 sm:gap-3 shrink-0">
-        {(dropdownOpen || announcementsOpen || chatOpen) && (
+        {(dropdownOpen || announcementsOpen || chatOpen || notificationsOpen) && (
           <div
             onClick={() => {
               setDropdownOpen(false);
               setAnnouncementsOpen(false);
               setChatOpen(false);
+              setNotificationsOpen(false);
             }}
             className="fixed inset-0 z-30 bg-transparent cursor-default"
           ></div>
@@ -160,6 +172,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
               onClick={() => {
                 setChatOpen(!chatOpen);
                 setAnnouncementsOpen(false);
+                setNotificationsOpen(false);
                 setDropdownOpen(false);
               }}
               className={`relative flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full border transition-all duration-200 cursor-pointer ${chatOpen
@@ -176,7 +189,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
             </button>
 
             {chatOpen && (
-              <div className="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-20 sm:top-full mt-2 sm:w-80 md:w-96 origin-top-right rounded-xl border border-border bg-white p-4 shadow-xl z-9999 animate-in fade-in zoom-in-95 duration-150">
+              <div className="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-20 sm:top-full mt-2 sm:w-80 md:w-96 origin-top-right rounded-lg border border-border bg-white p-4 shadow-xl z-9999 animate-in fade-in zoom-in-95 duration-150">
                 <div className="flex items-center justify-between pb-3 border-b border-border">
                   <div className="flex items-center gap-2">
                     <div className="p-1.5 rounded-lg bg-bg text-teal">
@@ -260,23 +273,25 @@ export default function Header({ onMenuToggle }: HeaderProps) {
               onClick={() => {
                 setAnnouncementsOpen(!announcementsOpen);
                 setChatOpen(false);
+                setNotificationsOpen(false);
                 setDropdownOpen(false);
               }}
               className={`relative flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full border transition-all duration-200 cursor-pointer ${announcementsOpen
-                  ? "border-danger bg-bg text-danger shadow-xs"
+                  ? "border-amber bg-bg text-amber shadow-xs"
                   : "border-border bg-bg text-text-muted hover:bg-bg hover:border-border"
                 }`}
               title="Pengumuman & Lowongan PKL"
             >
               <Megaphone size={18} />
-              <span className="absolute top-1.5 right-1.5 md:top-2 md:right-2 flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-danger opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-danger"></span>
-              </span>
+              {recentAnnouncements.length > 0 && (
+                <span className="absolute top-1.5 right-1.5 md:top-2 md:right-2 flex h-2 w-2">
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-amber"></span>
+                </span>
+              )}
             </button>
 
             {announcementsOpen && (
-              <div className="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-20 sm:top-full mt-2 sm:w-80 md:w-96 origin-top-right rounded-xl border border-border bg-white p-4 shadow-xl z-9999 animate-in fade-in zoom-in-95 duration-150">
+              <div className="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-20 sm:top-full mt-2 sm:w-80 md:w-96 origin-top-right rounded-lg border border-border bg-white p-4 shadow-xl z-9999 animate-in fade-in zoom-in-95 duration-150">
                 <div className="flex items-center justify-between pb-3 border-b border-border">
                   <div className="flex items-center gap-2">
                     <div className="p-1.5 rounded-lg bg-bg text-danger">
@@ -320,12 +335,12 @@ export default function Header({ onMenuToggle }: HeaderProps) {
                             {item.created_at ? new Date(item.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short" }) : ""}
                           </span>
                         </div>
-                        <h5 className="text-xs font-bold text-navy group-hover:text-primary transition line-clamp-1">
+                        <h5 className="font-bold text-navy text-xs group-hover:text-blue transition line-clamp-1">
                           {item.title}
                         </h5>
                         {item.content && (
-                          <p className="text-xs text-text-muted line-clamp-2 leading-tight">
-                            {item.content.replace(/<[^>]*>?/gm, '')}
+                          <p className="text-xs text-text-muted line-clamp-2 leading-relaxed">
+                            {item.content}
                           </p>
                         )}
                       </Link>
@@ -348,10 +363,116 @@ export default function Header({ onMenuToggle }: HeaderProps) {
           </div>
         )}
 
+        <div className="relative">
+          <button
+            onClick={() => {
+              setNotificationsOpen(!notificationsOpen);
+              setAnnouncementsOpen(false);
+              setChatOpen(false);
+              setDropdownOpen(false);
+            }}
+            className={`relative flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full border transition-all duration-200 cursor-pointer ${
+              notificationsOpen
+                ? "border-teal bg-bg text-teal shadow-xs"
+                : "border-border bg-bg text-text-muted hover:bg-bg hover:border-border"
+            }`}
+            title="Notifikasi"
+          >
+            <Bell size={18} />
+            {unreadCount > 0 && (
+              <span className="absolute -top-1 -right-1 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-danger text-[10px] font-bold text-white shadow-xs">
+                {unreadCount > 99 ? "99+" : unreadCount}
+              </span>
+            )}
+          </button>
+
+          {notificationsOpen && (
+            <div className="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-20 sm:top-full mt-2 sm:w-80 md:w-96 origin-top-right rounded-lg border border-border bg-white p-4 shadow-xl z-9999 animate-in fade-in zoom-in-95 duration-150">
+              <div className="flex items-center justify-between pb-3 border-b border-border">
+                <div className="flex items-center gap-2">
+                  <div className="p-1.5 rounded-lg bg-bg text-teal">
+                    <Bell size={16} />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-navy text-sm">Notifikasi</h4>
+                    <p className="text-xs text-text-muted">
+                      {unreadCount > 0 ? `${unreadCount} belum dibaca` : "Semua sudah dibaca"}
+                    </p>
+                  </div>
+                </div>
+                {unreadCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => batchReadMutation.mutate({ all: true })}
+                    disabled={batchReadMutation.isPending}
+                    className="text-xs font-semibold text-teal hover:underline cursor-pointer flex items-center gap-1"
+                  >
+                    <CheckCheck size={14} />
+                    Tandai semua dibaca
+                  </button>
+                )}
+              </div>
+
+              <div className="py-2.5 space-y-2 max-h-64 md:max-h-72 overflow-y-auto">
+                {isLoadingNotifications ? (
+                  <div className="py-6 text-center text-xs text-text-muted">
+                    Memuat notifikasi...
+                  </div>
+                ) : recentNotifications.length === 0 ? (
+                  <div className="py-6 text-center text-xs text-text-muted">
+                    Belum ada notifikasi.
+                  </div>
+                ) : (
+                  recentNotifications.map((notif: AppNotification) => (
+                    <div
+                      key={notif.id}
+                      onClick={() => handleNotificationClick(notif)}
+                      className={`p-2.5 rounded-lg border transition space-y-1 cursor-pointer ${
+                        notif.is_read
+                          ? "border-border/60 bg-white hover:bg-bg"
+                          : "border-teal/30 bg-teal/5 hover:bg-teal/10"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-xs font-bold text-navy leading-tight">
+                          {notif.title}
+                        </span>
+                        <span className="text-[10px] font-mono text-text-muted shrink-0">
+                          {notif.created_at
+                            ? new Date(notif.created_at).toLocaleDateString("id-ID", {
+                                day: "numeric",
+                                month: "short",
+                              })
+                            : ""}
+                        </span>
+                      </div>
+                      <p className="text-xs text-text-muted line-clamp-2 leading-relaxed">
+                        {notif.content || notif.body}
+                      </p>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              <div className="pt-2 border-t border-border">
+                <Link
+                  href="/dashboard/general/notifications"
+                  onClick={() => setNotificationsOpen(false)}
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-navy px-4 py-2.5 text-xs font-bold text-white hover:bg-navy/90 transition cursor-pointer"
+                >
+                  Lihat Semua Notifikasi
+                  <ArrowRight size={14} />
+                </Link>
+              </div>
+            </div>
+          )}
+        </div>
+
         <button
           onClick={() => {
             setDropdownOpen(!dropdownOpen);
             setAnnouncementsOpen(false);
+            setNotificationsOpen(false);
             setChatOpen(false);
           }}
           className="relative z-30 flex items-center gap-2 sm:gap-3 rounded-lg p-1.5 sm:p-2 hover:bg-bg transition border border-transparent hover:border-border cursor-pointer"
@@ -400,6 +521,15 @@ export default function Header({ onMenuToggle }: HeaderProps) {
           </div>
 
           <div className="space-y-0.5">
+            <Link
+              href="/dashboard/general/notifications"
+              onClick={() => setDropdownOpen(false)}
+              className="flex items-center gap-2.5 rounded-md px-3 py-2 text-xs md:text-base font-medium text-text-muted hover:bg-bg hover:text-navy transition cursor-pointer"
+            >
+              <Bell size={14} className="text-text-muted" />
+              Notifikasi
+            </Link>
+
             <Link
               href="/dashboard/system/settings"
               onClick={() => setDropdownOpen(false)}

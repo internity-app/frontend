@@ -39,6 +39,7 @@ export default function AsyncSelect<T = unknown>({
   const [selectedLabel, setSelectedLabel] = useState<string>(initialLabel ?? "");
   const [isLoading, setIsLoading] = useState(false);
   const [dropUp, setDropUp] = useState(false);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -82,12 +83,20 @@ export default function AsyncSelect<T = unknown>({
     const timer = setTimeout(async () => {
       try {
         setIsLoading(true);
+        setFetchError(null);
         const res = await fetchOptions({ search: searchQuery.trim(), per_page: 20 });
         if (isMounted) {
           setOptions(res || []);
         }
       } catch (err) {
         console.error("Gagal mengambil data pilihan dropdown async:", err);
+        if (isMounted) {
+          const errMsg =
+            (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+            (err as Error)?.message ||
+            "Gagal memuat opsi pilihan.";
+          setFetchError(errMsg);
+        }
       } finally {
         if (isMounted) {
           setIsLoading(false);
@@ -204,7 +213,11 @@ export default function AsyncSelect<T = unknown>({
           </div>
 
           <div className="max-h-56 overflow-y-auto space-y-1 custom-scrollbar pr-0.5">
-            {isLoading && filteredOptions.length === 0 ? (
+            {fetchError ? (
+              <div className="py-4 px-3 text-center text-xs font-medium text-danger bg-danger/5 rounded-md">
+                Gagal memuat opsi: {fetchError}
+              </div>
+            ) : isLoading && filteredOptions.length === 0 ? (
               <div className="py-6 text-center text-xs font-medium text-text-muted flex items-center justify-center gap-2">
                 <Loader2 size={14} className="animate-spin text-teal" />
                 Mencari data yang sesuai...

@@ -1,13 +1,13 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { academicService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
-import { AcademicYearPayload, InternshipPeriodPayload, ApiErrorResponse } from "@/types";
+import { AcademicYear, AcademicYearPayload, InternshipPeriod, InternshipPeriodPayload, ApiErrorResponse } from "@/types";
 import { AxiosError, AxiosResponse } from "axios";
 
 export function useCreateAcademicYearMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, AcademicYearPayload>({
+  return useMutation<AxiosResponse<AcademicYear>, AxiosError<ApiErrorResponse>, AcademicYearPayload>({
     mutationFn: async (payload) => {
       return await academicService.createAcademicYear(payload);
     },
@@ -21,7 +21,7 @@ export function useCreateAcademicYearMutation() {
 export function useUpdateAcademicYearMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, { id: number | string; payload: AcademicYearPayload }>({
+  return useMutation<AxiosResponse<AcademicYear>, AxiosError<ApiErrorResponse>, { id: number | string; payload: AcademicYearPayload }>({
     mutationFn: async ({ id, payload }) => {
       return await academicService.updateAcademicYear(id, payload);
     },
@@ -36,7 +36,7 @@ export function useUpdateAcademicYearMutation() {
 export function useDeleteAcademicYearMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, number | string>({
+  return useMutation<AxiosResponse<void>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id) => {
       return await academicService.deleteAcademicYear(id);
     },
@@ -50,7 +50,7 @@ export function useDeleteAcademicYearMutation() {
 export function useCreateInternshipPeriodMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, InternshipPeriodPayload>({
+  return useMutation<AxiosResponse<InternshipPeriod>, AxiosError<ApiErrorResponse>, InternshipPeriodPayload>({
     mutationFn: async (payload) => {
       return await academicService.createInternshipPeriod(payload);
     },
@@ -64,7 +64,7 @@ export function useCreateInternshipPeriodMutation() {
 export function useUpdateInternshipPeriodMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, { id: number | string; payload: InternshipPeriodPayload }>({
+  return useMutation<AxiosResponse<InternshipPeriod>, AxiosError<ApiErrorResponse>, { id: number | string; payload: InternshipPeriodPayload }>({
     mutationFn: async ({ id, payload }) => {
       return await academicService.updateInternshipPeriod(id, payload);
     },
@@ -79,7 +79,7 @@ export function useUpdateInternshipPeriodMutation() {
 export function useDeleteInternshipPeriodMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, number | string>({
+  return useMutation<AxiosResponse<void>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id) => {
       return await academicService.deleteInternshipPeriod(id);
     },

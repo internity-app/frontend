@@ -194,7 +194,7 @@ export default function LeavesTableComponent() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-border overflow-hidden shadow-sm">
+      <div className="bg-white rounded-lg border border-border overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
         <Table>
           <TableHeader className="w-auto">

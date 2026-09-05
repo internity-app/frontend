@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Award } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import PageHeader from "@/components/ui/PageHeader";
 import GuardianGradesTableComponent from "../_components/GuardianGradesTableComponent";
@@ -16,6 +17,7 @@ export default function GuardianGradesPage() {
         <PageHeader 
           title="Pantau Nilai & Sertifikat" 
           subtitle="Lihat rekapitulasi nilai akhir dan unduh sertifikat PKL anak Anda."
+          icon={Award}
         />
         
         <GuardianGradesTableComponent />

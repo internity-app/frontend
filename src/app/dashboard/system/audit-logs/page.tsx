@@ -227,12 +227,14 @@ export default function AuditLogsPage() {
         )}
 
         <AuditLogDetailModal
+          logId={auditModal.selectedData?.id || null}
           selectedLog={auditModal.selectedData}
           setSelectedLog={(log) => (log ? auditModal.openView(log) : auditModal.closeModal())}
           formatTimestamp={formatTimestamp}
         />
 
         <LoginHistoryDetailModal
+          historyId={loginModal.selectedData?.id || null}
           selectedLoginHistory={loginModal.selectedData}
           setSelectedLoginHistory={(history) => (history ? loginModal.openView(history) : loginModal.closeModal())}
           formatTimestamp={formatTimestamp}

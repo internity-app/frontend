@@ -27,10 +27,7 @@ export default function EditSchoolFeedbackPage() {
   const params = useParams();
   const id = Number(params.id);
 
-
-
-
-  const canUpdate = hasPermission("feedbacks:update");
+  const canUpdate = hasPermission("feedbacks:create");
 
   const { data: feedbackDetail, isLoading: isDetailLoading } = useFeedbackDetailQuery(id, !authLoading && canUpdate);
   const updateFeedbackMutation = useUpdateFeedbackMutation();

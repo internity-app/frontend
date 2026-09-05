@@ -16,10 +16,11 @@ import SignaturePad from "@/components/ui/SignaturePad";
 import { useAlertModal } from "@/hooks";
 import { getStorageUrl } from "@/lib/utils";
 import { APP_CONFIG } from "@/config/appConfig";
-import { Role, UpdateProfilePayload } from "@/types";
+import { UpdateProfilePayload, UserProfile } from "@/types";
 import { useMasterSignatureQuery } from "@/hooks/queries/useSettingsQueries";
 import {
   useUpdateProfileMutation,
+  useUploadAvatarMutation,
   useUploadSignatureMutation,
   useDeleteSignatureMutation,
 } from "@/hooks/mutations/useSettingsMutations";
@@ -67,6 +68,7 @@ export default function PengaturanPage() {
 
   const { data: signatureUrl, isLoading: isFetchingSignature } = useMasterSignatureQuery();
   const updateProfileMutation = useUpdateProfileMutation();
+  const uploadAvatarMutation = useUploadAvatarMutation();
   const uploadSignatureMutation = useUploadSignatureMutation();
   const deleteSignatureMutation = useDeleteSignatureMutation();
   const [signatureBlob, setSignatureBlob] = React.useState<Blob | null>(null);
@@ -134,8 +136,6 @@ export default function PengaturanPage() {
     fileInputRef.current?.click();
   };
 
-  const [isUploadingAvatar, setIsUploadingAvatar] = React.useState(false);
-
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -148,31 +148,22 @@ export default function PengaturanPage() {
       return;
     }
 
-    setIsUploadingAvatar(true);
     try {
-      if (user?.id) {
-        const formData = new FormData();
-        formData.append("avatar", file);
-        formData.append("full_name", user.full_name || "");
-        formData.append("email", user.email || "");
-
-        await updateProfileMutation.mutateAsync(formData);
-      }
+      await uploadAvatarMutation.mutateAsync(file);
       await refreshProfile();
-      setIsUploadingAvatar(false);
     } catch {
-      setIsUploadingAvatar(false);
+      // Handled centrally by Axios Interceptor & queryClient
+    } finally {
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
     }
   };
 
   const firstRole = user?.roles?.[0];
-  const roleName = firstRole
-    ? typeof firstRole === "string"
-      ? firstRole
-      : (firstRole as Role).name
-    : "Peran Pengguna";
+  const roleName = typeof firstRole === "string" ? firstRole : firstRole?.name || "Peran Pengguna";
 
-  const profileMeta = user?.profile || {};
+  const profileMeta: UserProfile = user?.profile || {};
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
@@ -205,7 +196,7 @@ export default function PengaturanPage() {
                 className="relative group h-24 w-24 rounded-full border-4 border-white bg-bg flex items-center justify-center overflow-hidden cursor-pointer select-none shadow-md hover:border-border transition duration-200"
                 title="Klik untuk mengubah foto profil"
               >
-                {isUploadingAvatar ? (
+                {uploadAvatarMutation.isPending ? (
                   <div className="absolute inset-0 bg-white/80 flex items-center justify-center">
                     <RefreshCw size={24} className="text-text-muted animate-spin" />
                   </div>

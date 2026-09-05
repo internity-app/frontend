@@ -15,4 +15,9 @@ export const questionnaireFormSchema = z.object({
   questions: z.array(questionnaireQuestionSchema).min(1, "Minimal harus ada 1 butir soal pertanyaan"),
 });
 
+export const fillQuestionnaireSchema = z.object({
+  answers: z.record(z.string(), z.string()),
+});
+
 export type QuestionnaireFormInput = z.infer<typeof questionnaireFormSchema>;
+export type FillQuestionnaireInput = z.infer<typeof fillQuestionnaireSchema>;

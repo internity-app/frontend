@@ -50,14 +50,6 @@ export const placementService = {
     return await api.put<{ data: InternshipPlacement }>(`/v1/company/allocations/${id}`, data);
   },
 
-  getGraduations: async (params?: QueryParams) => {
-    return await api.get<{ data: InternshipPlacement[]; meta?: PaginatedMeta }>("/v1/school/placements", { params });
-  },
-
-  updateGraduationStatus: async (id: number | string, data: { status: string; notes?: string }) => {
-    return await api.put<{ data: InternshipPlacement }>(`/v1/school/placements/${id}`, data);
-  },
-
   finalizeGraduation: async (id: number | string) => {
     return await api.post<{ data: InternshipPlacement }>(`/v1/school/placements/${id}/finalize`);
   },

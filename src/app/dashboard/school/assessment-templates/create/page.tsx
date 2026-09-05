@@ -32,7 +32,7 @@ export default function CreateSchoolAssessmentTemplatePage() {
 
   const canCreate = hasPermission("school-assessment-templates:create");
 
-  const { data: majorsQueryResult, isLoading: isMajorsLoading } = useMajorsQuery({ per_page: 100 }, canCreate);
+  const { data: majorsQueryResult, isLoading: isMajorsLoading } = useMajorsQuery({ per_page: 50 }, canCreate);
   const majorsList: Major[] = majorsQueryResult?.data || [];
 
   const {

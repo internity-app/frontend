@@ -12,16 +12,11 @@ import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import Modal from "@/components/ui/Modal";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { academicService, userService } from "@/services";
-import { Major, Role, User, SchoolSupervisor, AssignRolePayload } from "@/types";
-import { GraduationCap, Save, X, RefreshCw, PlusCircle, CheckCircle2 } from "lucide-react";
-import { useClassDetailQuery, useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
+import { Major } from "@/types";
+import { GraduationCap, Save, X, RefreshCw } from "lucide-react";
+import { useClassDetailQuery, useMajorsQuery, useSupervisorsQuery } from "@/hooks/queries/useMajorClassQueries";
 import { useUpdateClassMutation } from "@/hooks/mutations/useMajorClassMutations";
-import { useAssignRoleMutation } from "@/hooks/mutations/useUserMutations";
-
-
 
 export default function EditClassPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -34,16 +29,11 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
   const { data: targetClass, isLoading: isClassLoading } = useClassDetailQuery(classId);
   const homeroomTeacherLabel = homeroomTeacherLabelState || targetClass?.homeroom_teacher?.full_name || "";
 
-  // Quick Assign Role Modal state
-  const [isAssignRoleModalOpen, setIsAssignRoleModalOpen] = useState(false);
-  const [selectedUserToAssign, setSelectedUserToAssign] = useState("");
-  const [rolesList, setRolesList] = useState<Role[]>([]);
-
   const canUpdate = hasPermission("classes:update");
   const { data: majorsQueryResult } = useMajorsQuery({ per_page: 50 });
   const updateClassMutation = useUpdateClassMutation();
-  const assignRoleMutation = useAssignRoleMutation();
 
+  const { data: rawSupervisors = [] } = useSupervisorsQuery({ role: "wali_kelas" });
   const majors = majorsQueryResult?.data || [];
 
   const {
@@ -64,86 +54,42 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
 
   const homeroomTeacherId = useWatch({ control, name: "homeroom_teacher_id" });
 
-
-  const [supervisors, setSupervisors] = useState<SchoolSupervisor[]>([]);
-
-  const fetchSupervisors = useCallback(async () => {
-    try {
-      const [supervisorsRes, usersRes] = await Promise.all([
-        academicService.getSupervisors(),
-        userService.getUsers(),
-      ]);
-      const usersData = (usersRes.data?.data || []) as User[];
-      const mapped: SchoolSupervisor[] = (supervisorsRes.data?.data || []).map((s: SchoolSupervisor) => {
-        const u = usersData.find((user) => user.id === s.user_id);
-        const rolesListMapped = (u?.roles || []).map((r) => (typeof r === "string" ? r : r.name));
-        return { ...s, roles: rolesListMapped };
-      });
-      setSupervisors(mapped);
-    } catch {
-      // Handled by TanStack Query & Axios Interceptor
-    }
-  }, []);
-
-  useEffect(() => {
-    const init = async () => {
-      await fetchSupervisors();
-    };
-    init();
-
-    userService
-      .getRoles()
-      .then((res: { data?: { data?: Role[] } }) => {
-        const rolesData = res.data?.data || res.data || [];
-        setRolesList(Array.isArray(rolesData) ? (rolesData as Role[]) : []);
-      })
-      .catch(() => {});
-  }, [fetchSupervisors]);
-
   useEffect(() => {
     if (targetClass && majors.length > 0) {
       setValue("level", String(targetClass.level ?? ""));
       setValue("name", targetClass.name ?? "");
-      const mId = targetClass.major?.id ? String(targetClass.major.id) : targetClass.major_id ? String(targetClass.major_id) : "";
+      const mId = targetClass.major?.id
+        ? String(targetClass.major.id)
+        : targetClass.major_id
+        ? String(targetClass.major_id)
+        : "";
       setValue("major_id", mId, { shouldValidate: true });
-      
+
       const teacherObj = targetClass.homeroom_teacher;
-      const teacherVal = teacherObj?.id ? String(teacherObj.id) : targetClass.homeroom_teacher_id ? String(targetClass.homeroom_teacher_id) : "";
+      const teacherVal = teacherObj?.id
+        ? String(teacherObj.id)
+        : targetClass.homeroom_teacher_id
+        ? String(targetClass.homeroom_teacher_id)
+        : "";
       setValue("homeroom_teacher_id", teacherVal);
     }
   }, [targetClass, majors.length, setValue]);
 
   const fetchTeacherOptions = useCallback(
-    async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
-      try {
-        const rList = rolesList.length > 0 ? rolesList : (((await userService.getRoles()).data?.data || []) as Role[]);
-        const targetRole = rList.find((r) => r.name === "Wali Kelas" || r.name.toLowerCase().includes("wali"));
-        if (!targetRole?.id) return [];
-
-        const [usersRes, supervisorsRes] = await Promise.all([
-          userService.getUsers({ role_id: targetRole.id, search: query, per_page }),
-          academicService.getSupervisors(),
-        ]);
-
-        const usersList = (usersRes.data?.data || usersRes.data || []) as User[];
-        const supervisorsList = (supervisorsRes.data?.data || supervisorsRes.data || []) as SchoolSupervisor[];
-
-        return usersList
-          .map((u: User) => {
-            const s = supervisorsList.find((x) => Number(x.user_id) === u.id);
-            if (!s) return null;
-            return {
-              value: String(s.id),
-              label: u.full_name,
-              sublabel: `NIP: ${(s.employee_number as string) || "-"}`,
-            };
-          })
-          .filter(Boolean) as { value: string; label: string; sublabel: string }[];
-      } catch {
-        return [];
-      }
+    async ({ search: query }: { search: string }) => {
+      const q = query.toLowerCase().trim();
+      const filtered = rawSupervisors.filter((s) => {
+        const name = (s.full_name || s.user?.full_name || "").toLowerCase();
+        const nip = (s.employee_number || "").toLowerCase();
+        return !q || name.includes(q) || nip.includes(q);
+      });
+      return filtered.slice(0, 20).map((s) => ({
+        value: String(s.id),
+        label: s.full_name || s.user?.full_name || "Guru",
+        sublabel: s.employee_number ? `NIP: ${s.employee_number}` : undefined,
+      }));
     },
-    [rolesList]
+    [rawSupervisors]
   );
 
   const onSubmit = async (data: ClassFormInput) => {
@@ -163,66 +109,6 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
       // Handled by TanStack Query & Axios Interceptor
     }
   };
-
-  const handleAssignRole = async () => {
-    if (!selectedUserToAssign) return;
-
-    const psRole = rolesList.find((r) => r.name === "Wali Kelas");
-    if (!psRole) {
-      return;
-    }
-
-    const targetSupervisor = supervisors.find((s) => String(s.id) === selectedUserToAssign);
-    if (!targetSupervisor?.user_id) {
-      return;
-    }
-
-    try {
-      const userRes = await userService.getUserById(targetSupervisor.user_id);
-      const userData = userRes.data;
-
-      const currentRoleNames: string[] = (userData.roles || [])
-        .map((r) => {
-          if (typeof r === "string") return r;
-          if (r && typeof r === "object" && "name" in r) return r.name;
-          return "";
-        })
-        .filter(Boolean);
-
-      const roleIds = rolesList.filter((r) => currentRoleNames.includes(r.name)).map((r) => r.id);
-
-      if (!roleIds.includes(psRole.id)) {
-        roleIds.push(psRole.id);
-      }
-
-      const payload: AssignRolePayload = {
-        role_ids: roleIds,
-      };
-
-      if (targetSupervisor.employee_number) {
-        payload.nip = targetSupervisor.employee_number;
-      }
-
-      await assignRoleMutation.mutateAsync({
-        id: targetSupervisor.user_id,
-        payload,
-      });
-
-      await fetchSupervisors();
-
-      setValue("homeroom_teacher_id", String(targetSupervisor.id));
-      setHomeroomTeacherLabel((targetSupervisor.full_name as string) || "Guru");
-      setIsAssignRoleModalOpen(false);
-      setSelectedUserToAssign("");
-    } catch {
-      // Handled by TanStack Query & Axios Interceptor
-    }
-  };
-
-  const ineligibleSupervisors = supervisors.filter((s: SchoolSupervisor) => {
-    const roles = s.roles || [];
-    return !roles.includes("Wali Kelas");
-  });
 
   if (isClassLoading) {
     return (
@@ -291,25 +177,15 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
             />
 
             <div>
-              <div className="flex justify-between items-center mb-1">
-                <label className="block text-xs font-bold uppercase tracking-wider text-navy">Wali Kelas</label>
-                <Button
-                  variant="ghost"
-                  type="button"
-                  onClick={() => setIsAssignRoleModalOpen(true)}
-                  className="text-xs text-blue font-semibold flex items-center gap-1 hover:underline cursor-pointer"
-                >
-                  <PlusCircle size={12} />
-                  Tugaskan Role
-                </Button>
-              </div>
-
+              <label className="block text-xs font-bold uppercase tracking-wider text-navy mb-1">
+                Wali Kelas
+              </label>
               <AsyncSelect
                 placeholder="Ketik nama Wali Kelas..."
                 value={homeroomTeacherId || ""}
                 initialLabel={homeroomTeacherLabel}
                 onChange={(val, opt) => {
-                  setValue("homeroom_teacher_id", val);
+                  setValue("homeroom_teacher_id", val, { shouldValidate: true });
                   setHomeroomTeacherLabel(opt?.label || "");
                 }}
                 fetchOptions={fetchTeacherOptions}
@@ -341,54 +217,6 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
             </div>
           </form>
         </div>
-
-        <Modal
-          isOpen={isAssignRoleModalOpen}
-          onClose={() => setIsAssignRoleModalOpen(false)}
-          title="Tugaskan Role Wali Kelas"
-          size="md"
-          isSubmitting={assignRoleMutation.isPending}
-        >
-          <div className="space-y-4">
-            <p className="text-xs text-text-muted">
-              Pilih guru sekolah yang <strong>belum memiliki role Wali Kelas</strong> untuk diberikan akses role tersebut di sistem.
-            </p>
-
-            <Select
-              label="Pilih Wali Kelas"
-              value={selectedUserToAssign}
-              onChange={(e) => setSelectedUserToAssign(e.target.value)}
-              options={[
-                { value: "", label: "-- Pilih Guru --" },
-                ...ineligibleSupervisors.map((s: SchoolSupervisor) => ({
-                  value: String(s.id),
-                  label: `${s.full_name || s.user?.full_name || "Guru"} ${s.employee_number ? `(${s.employee_number})` : ""}`,
-                })),
-              ]}
-            />
-
-            {ineligibleSupervisors.length === 0 && (
-              <p className="text-xs text-amber mt-1">Semua guru sudah memiliki role Wali Kelas.</p>
-            )}
-
-            <div className="flex items-center justify-end mt-6 pt-4 border-t border-border gap-2">
-              <Button type="button" variant="ghost" size="sm" onClick={() => setIsAssignRoleModalOpen(false)} disabled={assignRoleMutation.isPending}>
-                Batal
-              </Button>
-              <Button
-                type="button"
-                variant="solid"
-                size="sm"
-                onClick={handleAssignRole}
-                disabled={assignRoleMutation.isPending || !selectedUserToAssign}
-                className="flex items-center gap-1.5 cursor-pointer"
-              >
-                <CheckCircle2 size={14} />
-                {assignRoleMutation.isPending ? "Menugaskan..." : "Tugaskan Role"}
-              </Button>
-            </div>
-          </div>
-        </Modal>
       </div>
     </PermissionGate>
   );

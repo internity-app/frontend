@@ -19,7 +19,6 @@ import Badge from "@/components/ui/Badge";
 
 import { Building2, PlusCircle, BookmarkCheck, UserPlus } from "lucide-react";
 import { CompaniesTableComponent } from "./_components/CompaniesTableComponent";
-const CreateCompanyAdminModal = dynamic(() => import("./_components/CreateCompanyAdminModal").then(mod => mod.CreateCompanyAdminModal), { ssr: false });
 const CompanyDetailModal = dynamic(() => import("./_components/CompanyDetailModal").then(mod => mod.CompanyDetailModal), { ssr: false });
 import PermissionGate from "@/components/auth/PermissionGate";
 import { AxiosError } from "axios";
@@ -56,8 +55,6 @@ export default function CompaniesPage() {
     company: null,
     quota: 0,
   });
-
-  const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
 
   const canRead = hasPermission("companies:read");
   const canCreate = hasPermission("companies:create");
@@ -219,7 +216,7 @@ export default function CompaniesPage() {
                 <Button
                   variant="outline"
                   size="md"
-                  onClick={() => setIsAdminModalOpen(true)}
+                  onClick={() => router.push("/dashboard/school/companies/create-admin")}
                   className="flex items-center gap-1.5 shrink-0 w-full sm:w-auto shadow-sm"
                 >
                   <UserPlus size={14} className="text-teal" />
@@ -318,11 +315,6 @@ export default function CompaniesPage() {
         <CompanyDetailModal 
           companyId={selectedCompanyDetail ? Number(selectedCompanyDetail.id) : null} 
           onClose={() => setSelectedCompanyDetail(null)} 
-        />
-
-        <CreateCompanyAdminModal
-          isOpen={isAdminModalOpen}
-          onClose={() => setIsAdminModalOpen(false)}
         />
       </div>
     </PermissionGate>

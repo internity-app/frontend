@@ -101,14 +101,14 @@ export default function AlertModal({
       ></div>
 
       <div 
-        className={`relative z-10 w-full max-w-sm overflow-hidden rounded-lg border border-border bg-white p-6 shadow-2xl transition-all duration-300 transform text-center ${
+        className={`relative z-10 w-full max-w-sm overflow-hidden rounded-sm border border-border bg-white p-6 shadow-2xl transition-all duration-300 transform text-center ${
           animate 
             ? "scale-100 opacity-100 translate-y-0" 
             : "scale-95 opacity-0 translate-y-4"
         }`}
       >
         
-        <div className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full border ${colorClass}`}>
+        <div className={`mx-auto flex h-16 w-16 items-center justify-center rounded-sm border ${colorClass}`}>
           {icon}
         </div>
 

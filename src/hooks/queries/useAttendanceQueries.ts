@@ -3,7 +3,7 @@ import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { attendanceService } from "@/services/attendanceService";
 import { leaveService } from "@/services/leaveService";
 import { queryKeys } from "@/constants/queryKeys";
-import { AttendanceRecord, QueryParams } from "@/types";
+import { AttendanceRecord, Leave, QueryParams } from "@/types";
 
 export function useAttendancesQuery(params?: QueryParams, enabled = true) {
   return usePaginatedQuery<AttendanceRecord>(
@@ -24,10 +24,14 @@ export function useTodayAttendanceQuery(enabled = true) {
   });
 }
 
-export function useLeaveDetailQuery(id: number | string) {
-  return useQuery({
-    queryKey: ["leaves", "detail", id],
-    queryFn: () => leaveService.getLeaveDetail(id),
-    enabled: !!id
+export function useLeaveDetailQuery(id: number | string | null, enabled = true) {
+  return useQuery<Leave | null>({
+    queryKey: queryKeys.leaveDetail(id || 0),
+    queryFn: async () => {
+      if (!id) return null;
+      const res = await leaveService.getLeaveDetail(id);
+      return res.data?.data || null;
+    },
+    enabled: Boolean(id) && enabled,
   });
 }

@@ -1,13 +1,13 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { academicService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
-import { MajorPayload, ClassPayload, ApiErrorResponse } from "@/types";
+import { Major, ClassModel, MajorPayload, ClassPayload, ApiErrorResponse } from "@/types";
 import { AxiosError, AxiosResponse } from "axios";
 
 export function useCreateMajorMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, MajorPayload>({
+  return useMutation<AxiosResponse<Major>, AxiosError<ApiErrorResponse>, MajorPayload>({
     mutationFn: async (payload) => {
       return await academicService.createMajor(payload);
     },
@@ -22,7 +22,7 @@ export function useCreateMajorMutation() {
 export function useUpdateMajorMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, { id: number | string; payload: MajorPayload }>({
+  return useMutation<AxiosResponse<Major>, AxiosError<ApiErrorResponse>, { id: number | string; payload: MajorPayload }>({
     mutationFn: async ({ id, payload }) => {
       return await academicService.updateMajor(id, payload);
     },
@@ -38,7 +38,7 @@ export function useUpdateMajorMutation() {
 export function useDeleteMajorMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, number | string>({
+  return useMutation<AxiosResponse<void>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id) => {
       return await academicService.deleteMajor(id);
     },
@@ -53,7 +53,7 @@ export function useDeleteMajorMutation() {
 export function useCreateClassMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, ClassPayload>({
+  return useMutation<AxiosResponse<ClassModel>, AxiosError<ApiErrorResponse>, ClassPayload>({
     mutationFn: async (payload) => {
       return await academicService.createClass(payload);
     },
@@ -68,7 +68,7 @@ export function useCreateClassMutation() {
 export function useUpdateClassMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, { id: number | string; payload: ClassPayload }>({
+  return useMutation<AxiosResponse<ClassModel>, AxiosError<ApiErrorResponse>, { id: number | string; payload: ClassPayload }>({
     mutationFn: async ({ id, payload }) => {
       return await academicService.updateClass(id, payload);
     },
@@ -84,7 +84,7 @@ export function useUpdateClassMutation() {
 export function useDeleteClassMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, number | string>({
+  return useMutation<AxiosResponse<void>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id) => {
       return await academicService.deleteClass(id);
     },

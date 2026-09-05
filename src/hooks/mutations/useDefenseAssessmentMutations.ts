@@ -2,7 +2,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { assessmentService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { AxiosError, AxiosResponse } from "axios";
-import { SchoolAssessment, ApiErrorResponse, SchoolAssessmentPayload } from "@/types";
+import { SchoolAssessment, ApiErrorResponse, SchoolAssessmentPayload, QueryParams } from "@/types";
+import { handleSyncExport } from "@/lib/export";
 
 export function useCreateDefenseAssessmentMutation() {
   const queryClient = useQueryClient();
@@ -29,3 +30,16 @@ export function useUpdateDefenseAssessmentMutation() {
     },
   });
 }
+
+export function useExportAssessmentsReportMutation() {
+  return useMutation<void, AxiosError<ApiErrorResponse>, { params?: QueryParams; format: "excel" | "pdf" }>({
+    mutationFn: async ({ params, format }) => {
+      const fullParams = { ...params, format };
+      await handleSyncExport({
+        triggerExport: () => assessmentService.exportAssessmentsReport(fullParams),
+        successMessage: `Berkas rekap nilai (${format.toUpperCase()}) berhasil diunduh.`,
+      });
+    },
+  });
+}
+

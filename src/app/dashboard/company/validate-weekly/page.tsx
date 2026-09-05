@@ -90,7 +90,8 @@ export default function ValidateWeeklyPage() {
 
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
-  const { isOpen: isDetailModalOpen, setIsOpen: setIsDetailModalOpen, selectedData: detailData, setSelectedData: setDetailData } = useModalState<WeeklyApproval>();
+  const [selectedDetailApprovalId, setSelectedDetailApprovalId] = useState<number | null>(null);
+  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const { isOpen: isVerifyModalOpen, setIsOpen: setIsVerifyModalOpen, selectedData: verifyData, setSelectedData: setVerifyData } = useModalState<WeeklyApproval>();
 
   const canRead = hasPermission("weekly-approvals:read");
@@ -100,8 +101,8 @@ export default function ValidateWeeklyPage() {
     setPage(1);
   }, [selectedClassId, selectedMajorId, schoolStatus, companyStatus, debouncedSearch, effectivePeriodId, setPage]);
 
-  const { data: majorsData } = useMajorsQuery({ per_page: 100 });
-  const { data: classesData } = useClassesQuery({ per_page: 100 });
+  const { data: majorsData } = useMajorsQuery({ per_page: 50 });
+  const { data: classesData } = useClassesQuery({ per_page: 50 });
   
   const allMajors = useMemo(() => majorsData?.data || [], [majorsData]);
   const allClasses = useMemo(() => classesData?.data || [], [classesData]);
@@ -160,7 +161,7 @@ export default function ValidateWeeklyPage() {
   };
 
   const handleOpenDetail = (app: WeeklyApproval) => {
-    setDetailData(app);
+    setSelectedDetailApprovalId(app.id);
     setIsDetailModalOpen(true);
   };
 
@@ -294,16 +295,17 @@ export default function ValidateWeeklyPage() {
           />
         </div>
 
-        {detailData && (
-          <WeeklyDetailModal
-            isOpen={isDetailModalOpen}
-            onClose={() => setIsDetailModalOpen(false)}
-            selectedApproval={detailData}
-            getWeekDateRange={getWeekDateRange}
-            canValidate={canValidate}
-            handleOpenVerify={handleOpenVerify}
-          />
-        )}
+        <WeeklyDetailModal
+          isOpen={isDetailModalOpen}
+          onClose={() => {
+            setIsDetailModalOpen(false);
+            setSelectedDetailApprovalId(null);
+          }}
+          approvalId={selectedDetailApprovalId}
+          getWeekDateRange={getWeekDateRange}
+          canValidate={canValidate}
+          handleOpenVerify={handleOpenVerify}
+        />
 
         {verifyData && (
           <WeeklyVerifyModal

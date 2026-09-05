@@ -6,7 +6,6 @@ import { GitFork, Tag, Check, BookOpen, Save, X, RefreshCw } from "lucide-react"
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { mapMajorCategorySchema, MapMajorCategoryInput } from "@/schemas";
-import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Button from "@/components/ui/Button";
@@ -14,9 +13,9 @@ import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuthStore } from "@/stores/useAuthStore";
-import { academicService } from "@/services";
 import { Major } from "@/types";
 import { useCategoriesQuery } from "@/hooks/queries/useCategoryQueries";
+import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
 import { useMapMajorCategoriesMutation } from "@/hooks/mutations/useCategoryMutations";
 
 export default function MapMajorCategoryPage() {
@@ -27,10 +26,12 @@ export default function MapMajorCategoryPage() {
 
   const [selectedMajorLabel, setSelectedMajorLabel] = useState<string>("");
 
-  const { data: categoriesQueryResult, isLoading: isLoadingCategories } = useCategoriesQuery({ per_page: 100 });
+  const { data: categoriesQueryResult, isLoading: isLoadingCategories } = useCategoriesQuery({ per_page: 50 });
+  const { data: majorsQueryResult } = useMajorsQuery({ per_page: 20 });
   const mapMajorMutation = useMapMajorCategoriesMutation();
 
   const allCategories = useMemo(() => categoriesQueryResult?.data || [], [categoriesQueryResult?.data]);
+  const majorsList = useMemo(() => majorsQueryResult?.data || [], [majorsQueryResult?.data]);
 
   const {
     handleSubmit,
@@ -48,20 +49,20 @@ export default function MapMajorCategoryPage() {
   const selectedMajorId = useWatch({ control, name: "major_id" });
   const selectedCategoryIds = useWatch({ control, name: "category_ids" }) || [];
 
-  const fetchMajorOptions = useCallback(async ({ search: searchQuery, per_page = DEFAULT_PAGE_SIZE }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
-    try {
-      const res = await academicService.getMajors({ per_page, search: searchQuery });
-      const data = res.data?.data || res.data || [];
-      const majors = Array.isArray(data) ? data : [];
-      return majors.map((m: Major) => ({
+  const fetchMajorOptions = useCallback(
+    async ({ search: searchQuery }: { search: string; per_page?: number }): Promise<AsyncSelectOption[]> => {
+      const q = searchQuery.toLowerCase().trim();
+      const filtered = majorsList.filter((m: Major) =>
+        !q || m.name.toLowerCase().includes(q) || (m.code || "").toLowerCase().includes(q)
+      );
+      return filtered.map((m: Major) => ({
         value: String(m.id),
         label: `${m.code ? `[${m.code}] ` : ""}${m.name}`,
         sublabel: m.name,
       }));
-    } catch {
-      return [];
-    }
-  }, []);
+    },
+    [majorsList]
+  );
 
   useEffect(() => {
     if (!selectedMajorId) {

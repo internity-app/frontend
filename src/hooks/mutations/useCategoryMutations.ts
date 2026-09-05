@@ -38,7 +38,7 @@ export function useUpdateCategoryMutation() {
 export function useDeleteCategoryMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, number | string>({
+  return useMutation<AxiosResponse<{ message?: string }>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id) => {
       return await categoryService.deleteCategory(id);
     },
@@ -53,7 +53,7 @@ export function useDeleteCategoryMutation() {
 export function useMapMajorCategoriesMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, { majorId: number | string; payload: MapMajorCategoryPayload }>({
+  return useMutation<AxiosResponse<{ message?: string }>, AxiosError<ApiErrorResponse>, { majorId: number | string; payload: MapMajorCategoryPayload }>({
     mutationFn: async ({ majorId, payload }) => {
       return await categoryService.mapMajorCategories(majorId, payload);
     },
@@ -67,7 +67,7 @@ export function useMapMajorCategoriesMutation() {
 export function useMapCompanyCategoriesMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, { companyId: number | string; payload: MapCompanyCategoryPayload }>({
+  return useMutation<AxiosResponse<{ message?: string }>, AxiosError<ApiErrorResponse>, { companyId: number | string; payload: MapCompanyCategoryPayload }>({
     mutationFn: async ({ companyId, payload }) => {
       return await categoryService.mapCompanyCategories(companyId, payload);
     },

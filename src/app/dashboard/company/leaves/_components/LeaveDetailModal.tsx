@@ -17,7 +17,7 @@ interface LeaveDetailModalProps {
 }
 
 export default function LeaveDetailModal({ isOpen, onClose, leaveId }: LeaveDetailModalProps) {
-  const { data: leave, isLoading } = useLeaveDetailQuery(leaveId as number);
+  const { data: leave, isLoading } = useLeaveDetailQuery(leaveId, isOpen && Boolean(leaveId));
 
   const getStatusBadgeVariant = (status: VerificationStatus) => {
     switch (status) {

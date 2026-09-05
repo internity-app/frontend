@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { useForm } from "react-hook-form";
@@ -26,7 +25,6 @@ interface ApiError {
 
 export default function LoginPage() {
   const { login, isAuthenticated, isLoading: authLoading } = useAuthStore();
-  const router = useRouter();
 
   const {
     register,
@@ -43,15 +41,16 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (!authLoading && isAuthenticated) {
-      router.replace("/dashboard");
+      window.location.assign("/dashboard");
     }
-  }, [authLoading, isAuthenticated, router]);
+  }, [authLoading, isAuthenticated]);
 
   const [isLoading, setIsLoading] = useState(false);
 
   const [alertOpen, setAlertOpen] = useState(false);
   const [alertTitle, setAlertTitle] = useState("");
   const [alertMessage, setAlertMessage] = useState("");
+  const [alertType, setAlertType] = useState<"success" | "error" | "info" | "warning">("error");
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -75,6 +74,7 @@ export default function LoginPage() {
         (async () => {
           setAlertTitle("Berhasil");
           setAlertMessage(successMsg);
+          setAlertType("success");
           setAlertOpen(true);
         })();
         sessionStorage.removeItem("alert_message_success");
@@ -82,9 +82,14 @@ export default function LoginPage() {
     }
   }, []);
 
-  const triggerAlert = (title: string, message: string) => {
+  const triggerAlert = (
+    title: string,
+    message: string,
+    type: "success" | "error" | "info" | "warning" = "error"
+  ) => {
     setAlertTitle(title);
     setAlertMessage(message);
+    setAlertType(type);
     setAlertOpen(true);
   };
 
@@ -96,13 +101,13 @@ export default function LoginPage() {
 
       const searchParams = new URLSearchParams(window.location.search);
       const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
-      router.push(callbackUrl);
+      window.location.assign(callbackUrl);
     } catch (error) {
       const err = error as ApiError;
       console.error("Login failed:", err);
 
       if (!err.response) {
-        triggerAlert("Kesalahan Jaringan", "Tidak dapat terhubung ke server backend. Pastikan server aktif.");
+        triggerAlert("Kesalahan Jaringan", "Tidak dapat terhubung ke server backend. Pastikan server aktif.", "error");
       }
       setIsLoading(false);
     }
@@ -115,52 +120,40 @@ export default function LoginPage() {
         onClose={() => setAlertOpen(false)}
         title={alertTitle}
         message={alertMessage}
-        type="error"
+        type={alertType}
       />
 
-      <div className="absolute inset-0 -z-30 bg-gradient-to-br from-zinc-50 via-white to-teal-50"></div>
-      
-      <div className="absolute top-[-20%] right-[-10%] -z-20 h-[600px] w-[600px] rounded-full bg-teal/10 blur-[120px] animate-pulse" style={{ animationDuration: '8s' }}></div>
-      <div className="absolute bottom-[-20%] left-[-10%] -z-20 h-[700px] w-[700px] rounded-full bg-primary/10 blur-[150px] animate-pulse" style={{ animationDuration: '12s' }}></div>
-      <div className="absolute top-[30%] left-[40%] -z-20 h-[500px] w-[500px] rounded-full bg-blue-400/5 blur-[100px] animate-pulse" style={{ animationDuration: '10s' }}></div>
+      <div className="absolute inset-0 -z-30 bg-bg"></div>
 
-      <div
-        className="absolute inset-0 -z-10 opacity-40 pointer-events-none"
-        style={{
-          backgroundImage: "radial-gradient(#94a3b8 1px, transparent 1px)",
-          backgroundSize: "32px 32px",
-        }}
-      ></div>
-
-      <div className="my-auto z-10 flex w-full max-w-5xl min-h-145 grid-cols-1 overflow-hidden rounded-lg border border-border/80 bg-white shadow-2xl md:grid md:grid-cols-2 justify-center">
-        <div className="relative hidden flex-col justify-between bg-navy p-16 text-white md:flex overflow-hidden">
+      <div className="my-auto z-10 flex w-full max-w-4xl min-h-135 grid-cols-1 overflow-hidden rounded-sm border border-border bg-white shadow-lg md:grid md:grid-cols-2 justify-center">
+        <div className="relative hidden flex-col justify-between bg-navy p-12 text-white md:flex overflow-hidden">
           <div className="z-10 flex items-center gap-3">
-            <Image src="/InternityLogoWhiteBG.svg" alt="Logo" width={40} height={40} className="h-10 w-auto rounded-md" priority />
-            <span className="text-xl font-bold tracking-tight text-bg">Internity</span>
+            <Image src="/InternityLogoWhiteBG.svg" alt="Logo" width={36} height={36} className="h-9 w-auto rounded-xs" priority />
+            <span className="text-xl font-bold tracking-tight text-white">Internity</span>
           </div>
 
-          <div className="z-10 mt-16 max-w-sm space-y-5">
-            <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-bg">
-              Fast, Efficient, and Productive.
+          <div className="z-10 max-w-sm space-y-4">
+            <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-white">
+              Selamat Datang Kembali
             </h1>
-            <p className="text-sm text-bg leading-relaxed">
+            <p className="text-xs text-white/80 leading-relaxed">
               Digitalisasi jurnal harian, absensi geofencing, dan rekap penilaian PKL dalam satu genggaman terintegrasi.
             </p>
           </div>
 
-          <div className="absolute -bottom-24 -left-24 h-80 w-80 rounded-full border border-navy opacity-50"></div>
-          <div className="absolute -bottom-12 -left-12 h-80 w-80 rounded-full border border-navy opacity-60"></div>
-          <div className="absolute -bottom-48 -right-12 h-96 w-96 rounded-full border border-navy opacity-30"></div>
+          <div className="z-10 text-xs text-white/60">
+            Sistem Informasi & Digitalisasi Jurnal PKL Terintegrasi
+          </div>
         </div>
 
-        <div className="flex flex-col justify-center px-8 py-16 sm:px-16 md:py-20 bg-white">
-          <div className="w-full max-w-sm mx-auto space-y-8">
+        <div className="flex flex-col justify-center px-8 py-12 sm:px-12 md:py-16 bg-white">
+          <div className="w-full max-w-sm mx-auto space-y-6">
             <div>
-              <h2 className="text-3xl font-bold text-navy tracking-tight">Selamat Datang</h2>
-              <p className="text-sm text-text-muted mt-1.5">Masuk untuk melanjutkan ke portal PKL</p>
+              <h2 className="text-2xl font-bold text-navy tracking-tight">Masuk ke Akun</h2>
+              <p className="text-xs text-text-muted mt-1">Masuk untuk melanjutkan ke portal PKL</p>
             </div>
 
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <Input
                 label="Email atau Username"
                 type="text"
@@ -200,15 +193,15 @@ export default function LoginPage() {
                 type="submit"
                 isLoading={isLoading}
                 variant="solid"
-                className="w-full py-3"
+                className="w-full py-2.5 rounded-sm"
               >
                 {isLoading ? "Menghubungkan..." : "Masuk"}
               </Button>
             </form>
 
-            <div className="text-center text-xs text-text-muted pt-2">
+            <div className="text-center text-xs text-text-muted pt-2 border-t border-border">
               Belum memiliki akun?{" "}
-              <a href="#" className="font-semibold text-navy hover:underline">
+              <a href="#" className="font-semibold text-primary hover:underline">
                 Hubungi Hubin Sekolah
               </a>
             </div>
@@ -216,7 +209,7 @@ export default function LoginPage() {
         </div>
       </div>
 
-      <span className="text-sm text-text-muted select-none mt-4 text-center">
+      <span className="text-xs text-text-muted select-none mt-4 text-center">
         Copyright © Internity | Hak Cipta Dilindungi Undang-Undang
       </span>
     </div>

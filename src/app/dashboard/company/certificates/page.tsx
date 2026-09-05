@@ -5,7 +5,6 @@ import Select from "@/components/ui/Select";
 import { useState, useEffect, useMemo } from "react";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useRouter } from "next/navigation";
-import { placementService} from "@/services";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SearchInput from "@/components/ui/SearchInput";
@@ -17,16 +16,20 @@ import { useAlertModal } from "@/hooks/useAlertModal";
 import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { Award, Plus, FileText, CheckCircle2, Building2, Trash2 } from "lucide-react";
-import { CompanyCertificate, InternshipPlacement, QueryParams, ApiErrorResponse } from "@/types";
+import { Award, Plus, FileText, CheckCircle2, Building2, Trash2, RefreshCw } from "lucide-react";
+import { CompanyCertificate, QueryParams, ApiErrorResponse } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
-import { usePagination, useDebounce, useModalState } from "@/hooks";
+import { usePagination, useDebounce } from "@/hooks";
 import { getStorageUrl } from "@/lib/utils";
 import { AxiosError } from "axios";
 
 
 import { CompanyCertificatesTableComponent } from "./_components/CompanyCertificatesTableComponent";
-import { useCompanyCertificatesQuery } from "@/hooks/queries/useCompanyCertificateQueries";
+import {
+  useCompanyCertificatesQuery,
+  useCompanyCertificateDetailQuery,
+} from "@/hooks/queries/useCompanyCertificateQueries";
+import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
 import { useDeleteCompanyCertificateMutation } from "@/hooks/mutations/useCompanyCertificateMutations";
 
 export default function CompanyCertificatesPage() {
@@ -97,9 +100,9 @@ export default function CompanyCertificatesPage() {
     setPage(1);
   }, [debouncedSearch, effectivePeriodId, setPage]);
 
-
-  const detailModal = useModalState<CompanyCertificate>();
-  const [placementsList, setPlacementsList] = useState<InternshipPlacement[]>([]);
+  const [selectedCertId, setSelectedCertId] = useState<number | null>(null);
+  const { data: placementsData } = usePlacementsQuery({ status: "Active", per_page: 50 });
+  const activePlacementsCount = placementsData?.meta?.total ?? (placementsData?.data?.length || 0);
 
   const queryParams = useMemo(() => {
     const p: QueryParams = { page, per_page: perPage };
@@ -112,6 +115,11 @@ export default function CompanyCertificatesPage() {
 
   const deleteCertificateMutation = useDeleteCompanyCertificateMutation();
 
+  const { data: certDetail, isLoading: isLoadingDetail } = useCompanyCertificateDetailQuery(
+    selectedCertId,
+    Boolean(selectedCertId)
+  );
+
   const certsList: CompanyCertificate[] = useMemo(() => certsQueryResult?.data || [], [certsQueryResult?.data]);
 
   useEffect(() => {
@@ -119,20 +127,6 @@ export default function CompanyCertificatesPage() {
       setPaginationMeta(certsQueryResult.meta);
     }
   }, [certsQueryResult, setPaginationMeta]);
-
-  useEffect(() => {
-    let mounted = true;
-    const fetchPlacements = async () => {
-      try {
-        const res = await placementService.getPlacements({ status: "Active", per_page: DEFAULT_PAGE_SIZE });
-        if (mounted) setPlacementsList(res.data?.data || []);
-      } catch (err) {
-        console.error(err);
-      }
-    };
-    fetchPlacements();
-    return () => { mounted = false; };
-  }, []);
 
   const handleDeleteClick = (cert: CompanyCertificate | number) => {
     const targetCert = typeof cert === "number" ? certsList.find((c) => c.id === cert) || null : cert;
@@ -150,7 +144,7 @@ export default function CompanyCertificatesPage() {
     if (!certToDelete) return;
     try {
       await deleteCertificateMutation.mutateAsync(certToDelete.id);
-      if (detailModal.selectedData?.id === certToDelete.id) detailModal.closeModal();
+      if (selectedCertId === certToDelete.id) setSelectedCertId(null);
     } catch (err: unknown) {
       console.error("Failed to delete certificate:", err);
     } finally {
@@ -210,7 +204,7 @@ export default function CompanyCertificatesPage() {
           />
           <StatCard
             title="Siswa Magang Aktif"
-            value={placementsList.length}
+            value={activePlacementsCount}
             icon={Building2}
           />
         </div>
@@ -251,7 +245,7 @@ export default function CompanyCertificatesPage() {
               const target = certsList.find((c) => c.id === id);
               if (target) handleDeleteClick(target);
             }}
-            onDetail={(cert) => detailModal.openView(cert)}
+            onDetail={(cert) => setSelectedCertId(cert.id)}
           />
 
           <TablePagination
@@ -266,72 +260,86 @@ export default function CompanyCertificatesPage() {
           />
         </div>
 
-        {detailModal.isOpen && detailModal.selectedData && (
+        {selectedCertId !== null && (
           <Modal
-            isOpen={detailModal.isOpen}
-            onClose={detailModal.closeModal}
+            isOpen={selectedCertId !== null}
+            onClose={() => setSelectedCertId(null)}
             title="Detail Sertifikat Industri"
             size="lg"
           >
-            <div className="space-y-5 pt-1">
-              <div className="p-4 rounded-lg bg-teal/10 border border-teal/20 flex items-center justify-between">
-                <div>
-                  <h4 className="text-base font-bold text-navy">
-                    {detailModal.selectedData.internship_placement?.student?.user?.full_name || "Siswa PKL"}
-                  </h4>
-                  <p className="text-xs text-text-muted font-mono">
-                    Nomor: {detailModal.selectedData.certificate_number || "Nomor Belum Diatur"}
-                  </p>
-                </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={detailModal.closeModal}
-                >
-                  Tutup
-                </Button>
+            {isLoadingDetail ? (
+              <div className="flex flex-col items-center justify-center p-12 space-y-3">
+                <RefreshCw size={28} className="text-teal animate-spin" />
+                <p className="text-xs text-text-muted">Memuat detail sertifikat...</p>
               </div>
-
-              <div className="grid grid-cols-2 gap-4 text-xs">
-                <div className="p-3 bg-bg rounded-lg border border-border">
-                  <span className="text-text-muted block">Tanggal Terbit:</span>
-                  <span className="font-bold text-navy">{detailModal.selectedData.issue_date || "-"}</span>
-                </div>
-                <div className="p-3 bg-bg rounded-lg border border-border">
-                  <span className="text-text-muted block">Status File:</span>
-                  <span className="font-bold text-teal">
-                    {typeof detailModal.selectedData.file === "object" && detailModal.selectedData.file?.url ? "File PDF Terunggah" : "Draf"}
-                  </span>
-                </div>
-              </div>
-
-              {typeof detailModal.selectedData.file === "object" && detailModal.selectedData.file?.url && (
-                <div className="pt-2">
-                  <a
-                    href={getStorageUrl(String(detailModal.selectedData.file.url))}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <Button variant="solid" className="w-full flex items-center justify-center gap-2 cursor-pointer">
-                      <FileText size={16} /> Unduh & Lihat Berkas Sertifikat (PDF)
-                    </Button>
-                  </a>
-                </div>
-              )}
-
-              {canDelete && (
-                <div className="pt-3 border-t border-border flex justify-end">
+            ) : certDetail ? (
+              <div className="space-y-5 pt-1">
+                <div className="p-4 rounded-lg bg-teal/10 border border-teal/20 flex items-center justify-between">
+                  <div>
+                    <h4 className="text-base font-bold text-navy">
+                      {certDetail.internship_placement?.student?.user?.full_name || "Siswa PKL"}
+                    </h4>
+                    <p className="text-xs text-text-muted font-mono">
+                      Nomor: {certDetail.certificate_number || "Nomor Belum Diatur"}
+                    </p>
+                  </div>
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
-                    onClick={() => handleDeleteClick(detailModal.selectedData!)}
-                    className="text-danger hover:bg-danger/10 flex items-center gap-1.5 cursor-pointer"
+                    onClick={() => setSelectedCertId(null)}
                   >
-                    <Trash2 size={14} /> Hapus Sertifikat
+                    Tutup
                   </Button>
                 </div>
-              )}
-            </div>
+
+                <div className="grid grid-cols-2 gap-4 text-xs">
+                  <div className="p-3 bg-bg rounded-lg border border-border">
+                    <span className="text-text-muted block">Tanggal Terbit:</span>
+                    <span className="font-bold text-navy">{certDetail.issue_date || "-"}</span>
+                  </div>
+                  <div className="p-3 bg-bg rounded-lg border border-border">
+                    <span className="text-text-muted block">Status File:</span>
+                    <span className="font-bold text-teal">
+                      {typeof certDetail.file === "object" && certDetail.file?.url ? "File PDF Terunggah" : "Draf"}
+                    </span>
+                  </div>
+                </div>
+
+                {typeof certDetail.file === "object" && certDetail.file?.url && (
+                  <div className="pt-2">
+                    <a
+                      href={getStorageUrl(String(certDetail.file.url))}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <Button variant="solid" className="w-full flex items-center justify-center gap-2 cursor-pointer">
+                        <FileText size={16} /> Unduh & Lihat Berkas Sertifikat (PDF)
+                      </Button>
+                    </a>
+                  </div>
+                )}
+
+                {canDelete && (
+                  <div className="pt-3 border-t border-border flex justify-end">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        handleDeleteClick(certDetail);
+                        setSelectedCertId(null);
+                      }}
+                      className="text-danger hover:bg-danger/10 flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Trash2 size={14} /> Hapus Sertifikat
+                    </Button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="text-center py-10 text-text-muted text-sm">
+                Data sertifikat tidak ditemukan.
+              </div>
+            )}
           </Modal>
         )}
       </div>

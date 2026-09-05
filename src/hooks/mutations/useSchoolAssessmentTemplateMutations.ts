@@ -34,7 +34,7 @@ export function useUpdateSchoolTemplateMutation() {
 export function useDeleteSchoolTemplateMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, number | string>({
+  return useMutation<AxiosResponse<void>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id: number | string) => {
       return await assessmentService.deleteSchoolTemplate(id);
     },

@@ -49,7 +49,7 @@ export default function SchoolAssessmentTemplatesPage() {
     setPage(1);
   }, [debouncedSearch, selectedMajorFilter, setPage]);
 
-  const { data: majorsQueryResult } = useMajorsQuery({ per_page: DEFAULT_PAGE_SIZE }, canRead);
+  const { data: majorsQueryResult } = useMajorsQuery({ per_page: 50 }, canRead);
   const majorsList: Major[] = majorsQueryResult?.data || [];
 
   const queryParams = useMemo(() => {

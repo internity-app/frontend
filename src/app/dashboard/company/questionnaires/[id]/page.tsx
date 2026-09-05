@@ -1,17 +1,16 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { questionnaireService } from "@/services";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Badge from "@/components/ui/Badge";
 import StatCard from "@/components/ui/StatCard";
 
 import { HelpCircle, FileText, Building2, CheckCircle2 } from "lucide-react";
-import { CompanyQuestionnaire, CompanyQuestionnaireQuestion } from "@/types";
+import { CompanyQuestionnaireQuestion } from "@/types";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { useCompanyQuestionnaireDetailQuery } from "@/hooks/queries/useCompanyQuestionnaireQueries";
 
 export default function QuestionnaireDetailPage() {
   const { isLoading: authLoading, hasPermission } = useAuthStore();
@@ -20,30 +19,10 @@ export default function QuestionnaireDetailPage() {
 
   const canRead = hasPermission("company-questionnaires:read");
 
-  const [questionnaire, setQuestionnaire] = useState<CompanyQuestionnaire | null>(null);
-  const [isDetailLoading, setIsDetailLoading] = useState(true);
-
-  useEffect(() => {
-    if (authLoading || !id || !canRead) return;
-    let isMounted = true;
-
-    const fetchDetail = async () => {
-      try {
-        setIsDetailLoading(true);
-        const qRes = await questionnaireService.getQuestionnaireById(id);
-        if (isMounted) {
-          setQuestionnaire(qRes.data);
-        }
-      } catch (err) {
-        console.error("Gagal mengambil detail kuesioner:", err);
-      } finally {
-        if (isMounted) setIsDetailLoading(false);
-      }
-    };
-
-    fetchDetail();
-    return () => { isMounted = false; };
-  }, [authLoading, id, canRead]);
+  const { data: questionnaire, isLoading: isDetailLoading } = useCompanyQuestionnaireDetailQuery(
+    id,
+    !authLoading && Boolean(id) && canRead
+  );
 
   if (isDetailLoading) {
     return (
@@ -56,7 +35,7 @@ export default function QuestionnaireDetailPage() {
 
   if (!questionnaire) {
     return (
-      <div className="flex min-h-80 flex-col items-center justify-center p-8 text-center bg-white rounded-2xl border border-border">
+      <div className="flex min-h-80 flex-col items-center justify-center p-8 text-center bg-white rounded-lg border border-border">
         <HelpCircle size={48} className="text-text-muted mb-3" />
         <h3 className="text-lg font-bold text-navy">Kuesioner Tidak Ditemukan</h3>
         <p className="text-sm text-text-muted max-w-sm mt-1">
@@ -96,7 +75,7 @@ export default function QuestionnaireDetailPage() {
         </div>
 
         {/* Questions List */}
-        <div className="rounded-2xl border border-border bg-white p-6 shadow-xs space-y-4">
+        <div className="rounded-lg border border-border bg-white p-6 shadow-xs space-y-4">
           <h2 className="text-base font-bold text-navy border-b border-border pb-3 flex items-center gap-2">
             <FileText size={18} className="text-text-muted" />
             Daftar Pertanyaan Kuesioner
@@ -150,7 +129,7 @@ export default function QuestionnaireDetailPage() {
                   }
 
                   return (
-                    <div key={String(q.id || idx)} className="p-4 rounded-xl border border-border bg-bg space-y-2">
+                    <div key={String(q.id || idx)} className="p-4 rounded-lg border border-border bg-bg space-y-2">
                       <div className="flex items-start justify-between gap-2">
                         <span className="text-xs font-bold font-mono text-text-muted bg-white border border-border px-2 py-0.5 rounded">
                           #{idx + 1}

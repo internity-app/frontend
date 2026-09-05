@@ -1,7 +1,6 @@
 "use client";
-import dynamic from "next/dynamic";
 
-import { useEffect, useState, useMemo, } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -16,20 +15,12 @@ import Select from "@/components/ui/Select";
 import { Calendar, UserCheck, PlusCircle, ShieldAlert, ArrowLeft } from "lucide-react";
 import { BranchOverridesTable } from "./_components/BranchOverridesTable";
 import { StudentSchedulesCalendar } from "./_components/StudentSchedulesCalendar";
-const BranchOverrideModal = dynamic(() => import("./_components/BranchOverrideModal").then(mod => mod.BranchOverrideModal), { ssr: false });
-const StudentOverrideModal = dynamic(() => import("./_components/StudentOverrideModal").then(mod => mod.StudentOverrideModal), { ssr: false });
-import { BranchOverride, ScheduleDay, InternshipPlacement, CompanyBranch, QueryParams, StoreBranchCalendarOverridePayload, StoreStudentOverridePayload } from "@/types";
-import { usePagination, useAlertModal, useModalState } from "@/hooks";
-import { useCompanyBranchOverridesQuery, useCompanyBranchesQuery } from "@/hooks/queries/useCompanyQueries";
+import { BranchOverride, InternshipPlacement, CompanyBranch, QueryParams } from "@/types";
+import { usePagination, useAlertModal } from "@/hooks";
+import { useCompanyBranchOverridesQuery, useCompanyBranchesQuery, useCompanyAllocationsQuery } from "@/hooks/queries/useCompanyQueries";
 import { useMonitoringMonthlySchedulesQuery } from "@/hooks/queries/useMonitoringQueries";
-import {
-  useCreateCompanyBranchOverrideMutation,
-  useUpdateCompanyBranchOverrideMutation,
-  useDeleteCompanyBranchOverrideMutation,
-} from "@/hooks/mutations/useCompanyMutations";
-import { useOverrideStudentScheduleMutation } from "@/hooks/mutations/useMonitoringMutations";
+import { useDeleteCompanyBranchOverrideMutation } from "@/hooks/mutations/useCompanyMutations";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
-import { placementService } from "@/services";
 
 export default function SchedulesPage() {
   const [selectedYearId, setSelectedYearId] = useState<string>("");
@@ -119,8 +110,6 @@ export default function SchedulesPage() {
     setSelectedYear(now.getFullYear());
   };
 
-  const branchModal = useModalState<BranchOverride | null>();
-  const studentModal = useModalState<ScheduleDay | null>();
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
 
   const branchPagination = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
@@ -175,8 +164,6 @@ export default function SchedulesPage() {
      
   }, [branchQueryResult, branchPagination]);
 
-  const createBranchMutation = useCreateCompanyBranchOverrideMutation();
-  const updateBranchMutation = useUpdateCompanyBranchOverrideMutation();
   const deleteBranchMutation = useDeleteCompanyBranchOverrideMutation();
 
   const [selectedPlacementId, setSelectedPlacementId] = useState<number | null>(null);
@@ -194,8 +181,6 @@ export default function SchedulesPage() {
   const { data: studentQueryResult, isLoading: isStudentLoading } =
     useMonitoringMonthlySchedulesQuery(studentQueryParams, !!selectedPlacementId);
   const studentDays = studentQueryResult?.days || [];
-
-  const overrideStudentMutation = useOverrideStudentScheduleMutation();
 
   const canRead = hasPermission("schedules-override:read");
   const canCreate = hasPermission("schedules-override:create");
@@ -219,30 +204,24 @@ export default function SchedulesPage() {
     });
   };
 
-  const onBranchSubmit = async (data: StoreBranchCalendarOverridePayload) => {
-    if (branchModal.selectedData) {
-      await updateBranchMutation.mutateAsync({ id: branchModal.selectedData.id, payload: data });
-    } else {
-      await createBranchMutation.mutateAsync(data);
-    }
-    branchModal.closeModal();
-  };
+  const allocationsParams = useMemo(() => {
+    const p: QueryParams = { per_page: 20 };
+    if (activeCompanyId) p.company_id = activeCompanyId;
+    if (effectivePeriodId) p.internship_period_id = effectivePeriodId;
+    return p;
+  }, [activeCompanyId, effectivePeriodId]);
 
-  const onStudentSubmit = async (data: StoreStudentOverridePayload) => {
-    await overrideStudentMutation.mutateAsync(data);
-    studentModal.closeModal();
-  };
+  const { data: allocationsData } = useCompanyAllocationsQuery(allocationsParams, Boolean(activeCompanyId));
+  const allocationsList = useMemo(() => allocationsData?.data || [], [allocationsData?.data]);
 
-  const fetchPlacements = async (params: { search: string; per_page?: number }) => {
-    const apiParams: QueryParams = { ...params, per_page: params.per_page || DEFAULT_PAGE_SIZE };
-    if (activeCompanyId) {
-      apiParams.company_id = activeCompanyId;
-    }
-    if (effectivePeriodId) {
-      apiParams.internship_period_id = effectivePeriodId;
-    }
-    const res = await placementService.getAllocations(apiParams);
-    return (res.data?.data || []).map((p: InternshipPlacement) => ({
+  const fetchPlacements = async ({ search: query }: { search: string }) => {
+    const q = query.toLowerCase();
+    const filtered = query
+      ? allocationsList.filter((p: InternshipPlacement) =>
+          (p.student?.full_name?.toLowerCase() || "").includes(q)
+        )
+      : allocationsList;
+    return filtered.map((p: InternshipPlacement) => ({
       label: p.student?.full_name || "Unknown",
       value: p.id.toString(),
     }));
@@ -312,24 +291,6 @@ export default function SchedulesPage() {
           isLoading={deleteBranchMutation.isPending}
         />
 
-        <BranchOverrideModal
-          isOpen={branchModal.isOpen}
-          onClose={branchModal.closeModal}
-          data={branchModal.selectedData || null}
-          onSubmit={onBranchSubmit}
-          isPending={createBranchMutation.isPending || updateBranchMutation.isPending}
-          activeCompanyId={activeCompanyId || undefined}
-        />
-
-        <StudentOverrideModal
-          isOpen={studentModal.isOpen}
-          onClose={studentModal.closeModal}
-          placementId={selectedPlacementId!}
-          data={studentModal.selectedData || null}
-          onSubmit={onStudentSubmit}
-          isPending={overrideStudentMutation.isPending}
-        />
-
         {isSchoolManagement && (
           <div className="flex items-center gap-2 mb-2">
             <Button
@@ -354,7 +315,12 @@ export default function SchedulesPage() {
                 <Button
                   variant="solid"
                   size="md"
-                  onClick={() => branchModal.openCreate()}
+                  onClick={() => {
+                    const createUrl = companyId
+                      ? `/dashboard/company/schedules/create?company_id=${companyId}`
+                      : "/dashboard/company/schedules/create";
+                    router.push(createUrl);
+                  }}
                   className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
                 >
                   <PlusCircle size={14} />
@@ -365,7 +331,7 @@ export default function SchedulesPage() {
           }
         />
 
-        <div className="bg-white border border-border/80 p-4 rounded-xl shadow-xs space-y-4">
+        <div className="bg-white border border-border/80 p-4 rounded-lg shadow-xs space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Select
               label="Tahun Ajaran"
@@ -384,7 +350,7 @@ export default function SchedulesPage() {
           </div>
 
           <div className="border-t border-border pt-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="bg-bg/80 p-1.5 rounded-xl border border-border flex w-full sm:w-auto shadow-2xs gap-1">
+            <div className="bg-bg/80 p-1.5 rounded-lg border border-border flex w-full sm:w-auto shadow-2xs gap-1">
               <button
                 type="button"
                 className={`flex-1 sm:flex-initial px-5 py-2 text-xs md:text-sm font-bold rounded-lg flex items-center justify-center gap-2 transition-all cursor-pointer ${
@@ -452,7 +418,12 @@ export default function SchedulesPage() {
             <BranchOverridesTable
               data={branchOverrides}
               isLoading={isBranchLoading}
-              onEdit={(item) => branchModal.openEdit(item)}
+              onEdit={(item) => {
+                const editUrl = companyId
+                  ? `/dashboard/company/schedules/${item.id}/edit?company_id=${companyId}`
+                  : `/dashboard/company/schedules/${item.id}/edit`;
+                router.push(editUrl);
+              }}
               onDelete={handleDeleteBranch}
               canUpdate={canUpdate}
               canDelete={canDelete}
@@ -476,7 +447,13 @@ export default function SchedulesPage() {
           <StudentSchedulesCalendar
             data={studentDays}
             isLoading={isStudentLoading && !!selectedPlacementId}
-            onEdit={(item) => studentModal.openEdit(item)}
+            onEdit={(item) => {
+              if (!selectedPlacementId) return;
+              const overrideUrl = companyId
+                ? `/dashboard/company/schedules/students/${selectedPlacementId}/override?company_id=${companyId}&date=${item.date}`
+                : `/dashboard/company/schedules/students/${selectedPlacementId}/override?date=${item.date}`;
+              router.push(overrideUrl);
+            }}
             canUpdate={canUpdate}
             selectedMonth={selectedMonth}
             selectedYear={selectedYear}

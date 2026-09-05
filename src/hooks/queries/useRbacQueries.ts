@@ -5,11 +5,11 @@ import { queryKeys } from "@/constants/queryKeys";
 import { RoleAdmin, Role, PermissionItem } from "@/types";
 
 export function useRolesQuery() {
-  return useQuery({
+  return useQuery<{ data: RoleAdmin[] }>({
     queryKey: queryKeys.roles(),
     queryFn: async () => {
       const res = await userService.getRoles();
-      return res.data || null;
+      return res.data;
     },
     placeholderData: (previousData) => previousData,
   });

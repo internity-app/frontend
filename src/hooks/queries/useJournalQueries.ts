@@ -16,15 +16,31 @@ export function useWeeklyApprovalsQuery(params?: QueryParams) {
   );
 }
 import { useQuery } from "@tanstack/react-query";
-export function useDailyReportDetailQuery(id: number | string) {
+export function useDailyReportDetailQuery(id: number | string | null, enabled: boolean = true) {
   return useQuery<DailyReport | null>({
-    queryKey: ["dailyReports", "detail", id],
+    queryKey: queryKeys.dailyReportDetail(id || 0),
     queryFn: async () => {
       if (!id) return null;
       const res = await journalService.getDailyReportDetail(id);
-      return (res.data as unknown as DailyReport) || null;
+      return res.data?.data || null;
     },
-    enabled: !!id
+    enabled: Boolean(id) && enabled
   });
 }
+
+export function useWeeklyApprovalDetailQuery(
+  id: number | string | null,
+  enabled: boolean = true,
+) {
+  return useQuery<WeeklyApproval | null>({
+    queryKey: queryKeys.weeklyApprovalDetail(id || 0),
+    queryFn: async () => {
+      if (!id) return null;
+      const res = await journalService.getWeeklyApprovalById(id);
+      return res.data?.data || null;
+    },
+    enabled: Boolean(id) && enabled,
+  });
+}
+
 

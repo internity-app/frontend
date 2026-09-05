@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -11,21 +12,16 @@ import SearchInput from "@/components/ui/SearchInput";
 import { TablePagination } from "@/components/ui/Table";
 import { PlusCircle, FileText } from "lucide-react";
 import DocumentationTable from "./_components/DocumentationTable";
-import DocumentationFormModal from "./_components/DocumentationFormModal";
 import { Documentation, QueryParams } from "@/types";
-import { usePagination, useAlertModal, useModalState } from "@/hooks";
+import { usePagination, useAlertModal } from "@/hooks";
 import { useStudentDocumentationsQuery } from "@/hooks/queries/useDocumentationQueries";
-import {
-  useCreateDocumentationMutation,
-  useUpdateDocumentationMutation,
-  useDeleteDocumentationMutation,
-} from "@/hooks/mutations/useDocumentationMutations";
+import { useDeleteDocumentationMutation } from "@/hooks/mutations/useDocumentationMutations";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 export default function StudentDocumentationsPage() {
+  const router = useRouter();
   const { hasPermission } = useAuthStore();
 
-  const formModal = useModalState<Documentation>();
   const pagination = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearch = useDebounce(searchTerm, 400);
@@ -54,8 +50,6 @@ export default function StudentDocumentationsPage() {
 
   const { data: queryResult, isLoading } = useStudentDocumentationsQuery(queryParams);
 
-  const createMutation = useCreateDocumentationMutation();
-  const updateMutation = useUpdateDocumentationMutation();
   const deleteMutation = useDeleteDocumentationMutation();
 
   const documentations = queryResult?.data || [];
@@ -65,29 +59,6 @@ export default function StudentDocumentationsPage() {
       pagination.setPaginationMeta(queryResult.meta);
     }
   }, [queryResult, pagination]);
-
-  const handleOpenCreate = () => {
-    formModal.openCreate();
-  };
-
-  const handleOpenEdit = (item: Documentation) => {
-    formModal.openEdit(item);
-  };
-
-  const handleFormSubmit = async (formData: FormData) => {
-    try {
-      if (formModal.selectedData) {
-        await updateMutation.mutateAsync({
-          id: formModal.selectedData.id,
-          payload: formData,
-        });
-      } else {
-        await createMutation.mutateAsync(formData);
-      }
-      formModal.closeModal();
-    } catch {
-    }
-  };
 
   const handleDeleteClick = (item: Documentation) => {
     showAlert({
@@ -131,7 +102,7 @@ export default function StudentDocumentationsPage() {
             <PermissionGate canAccess={canCreate}>
               <Button
                 variant="solid"
-                onClick={handleOpenCreate}
+                onClick={() => router.push("/dashboard/student/documentations/create")}
                 className="flex items-center gap-1.5 cursor-pointer"
               >
                 <PlusCircle size={16} />
@@ -158,7 +129,7 @@ export default function StudentDocumentationsPage() {
               isLoading={isLoading}
               canUpdate={canUpdate}
               canDelete={canDelete}
-              onEdit={handleOpenEdit}
+              onEdit={(item) => router.push(`/dashboard/student/documentations/${item.id}/edit`)}
               onDelete={handleDeleteClick}
             />
           </div>
@@ -175,14 +146,6 @@ export default function StudentDocumentationsPage() {
             />
           )}
         </div>
-
-        <DocumentationFormModal
-          isOpen={formModal.isOpen}
-          onClose={formModal.closeModal}
-          selectedItem={formModal.selectedData}
-          onSubmit={handleFormSubmit}
-          isPending={createMutation.isPending || updateMutation.isPending}
-        />
       </div>
     </PermissionGate>
   );

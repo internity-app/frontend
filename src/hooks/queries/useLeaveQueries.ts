@@ -15,13 +15,14 @@ export const useLeavesQuery = (params?: QueryParams) => {
   });
 };
 
-export const useLeaveDetailQuery = (id: number | string) => {
-  return useQuery<Leave, AxiosError<ApiErrorResponse>>({
-    queryKey: [...queryKeys.leaves(), id],
+export const useLeaveDetailQuery = (id: number | string | null, enabled: boolean = true) => {
+  return useQuery<Leave | null, AxiosError<ApiErrorResponse>>({
+    queryKey: queryKeys.leaveDetail(id || 0),
     queryFn: async () => {
-      const { data } = await leaveService.getLeaveById(id);
-      return data;
+      if (!id) return null;
+      const res = await leaveService.getLeaveById(id);
+      return res.data?.data || null;
     },
-    enabled: !!id,
+    enabled: Boolean(id) && enabled,
   });
 };

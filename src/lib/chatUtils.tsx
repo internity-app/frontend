@@ -1,33 +1,67 @@
 import React from "react";
-import { ChatRoom, User } from "@/types";
+import { ChatRoom, ChatMember, User } from "@/types";
 
-export const getRecipientInfo = (room: ChatRoom, currentUser: User | null) => {
+export function getRecipientInfo(
+  room: ChatRoom,
+  currentUser: { id: number; full_name?: string } | User | null
+): ChatMember {
   if (room.type === "private") {
-    const recipient = room.members.find((m) => m.id !== currentUser?.id);
-    return recipient || { id: 0, full_name: room.creator_name || "User", role_type: "User" };
+    const recipient = room.members?.find((m) => m.id !== currentUser?.id);
+    return (
+      recipient || {
+        id: 0,
+        full_name: room.creator_name || "User",
+        role_type: "User",
+      }
+    );
   }
-  return { id: 0, full_name: room.name || "Grup Chat", role_type: "Group" };
-};
+  return {
+    id: 0,
+    full_name: room.name || "Grup Chat",
+    role_type: "Group",
+  };
+}
 
-export const formatMessageTime = (dateStr: string) => {
+export function formatMessageTime(dateStr: string): string {
   try {
     const date = new Date(dateStr);
-    return date.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+    return date.toLocaleTimeString("id-ID", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
   } catch {
     return "";
   }
-};
+}
 
-export const formatMessageDate = (dateStr: string) => {
+export function formatMessageDate(dateStr: string): string {
   try {
     const date = new Date(dateStr);
-    return date.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" });
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    if (date.toDateString() === today.toDateString()) {
+      return "Hari Ini";
+    }
+    if (date.toDateString() === yesterday.toDateString()) {
+      return "Kemarin";
+    }
+
+    return date.toLocaleDateString("id-ID", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: date.getFullYear() !== today.getFullYear() ? "numeric" : undefined,
+    });
   } catch {
     return "";
   }
-};
+}
 
-export const renderRoleBadge = (roleType: string | { name: string; id?: number } | null | undefined) => {
+export function renderRoleBadge(
+  roleType: string | { name: string; id?: number } | null | undefined
+): React.ReactNode {
   if (!roleType) return null;
 
   const roleStr = typeof roleType === "string" ? roleType : roleType.name;
@@ -72,8 +106,10 @@ export const renderRoleBadge = (roleType: string | { name: string; id?: number }
   }
 
   return (
-    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs uppercase font-bold tracking-wider ${colorClass}`}>
+    <span
+      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs uppercase font-bold tracking-wider ${colorClass}`}
+    >
       {displayName}
     </span>
   );
-};
+}

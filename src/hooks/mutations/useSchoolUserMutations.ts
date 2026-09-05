@@ -2,12 +2,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/queryKeys";
 import { userService } from "@/services";
 import { AxiosResponse, AxiosError } from "axios";
-import { SchoolUserPayload, ApiErrorResponse } from "@/types";
+import { SchoolUserPayload, ApiErrorResponse, User } from "@/types";
 
 export function useCreateSchoolUserMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, SchoolUserPayload>({
+  return useMutation<AxiosResponse<{ data: User }>, AxiosError<ApiErrorResponse>, SchoolUserPayload>({
     mutationFn: async (payload: SchoolUserPayload) => {
       return await userService.createUser(payload);
     },
@@ -21,7 +21,7 @@ export function useCreateSchoolUserMutation() {
 export function useUpdateSchoolUserMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, { id: number | string; payload: SchoolUserPayload }>({
+  return useMutation<AxiosResponse<{ data: User }>, AxiosError<ApiErrorResponse>, { id: number | string; payload: SchoolUserPayload }>({
     mutationFn: async ({ id, payload }: { id: number | string; payload: SchoolUserPayload }) => {
       return await userService.updateUser(id, payload);
     },
@@ -36,7 +36,7 @@ export function useUpdateSchoolUserMutation() {
 export function useDeleteSchoolUserMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, number | string>({
+  return useMutation<AxiosResponse<{ message?: string }>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id: number | string) => {
       return await userService.deleteUser(id);
     },

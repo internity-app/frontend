@@ -1,13 +1,14 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { monitoringService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
-import { StudentPayload, ApiErrorResponse, ImportBatchItem, StoreStudentOverridePayload } from "@/types";
+import { Student, StudentOverride, StudentPayload, ApiErrorResponse, ImportBatchItem, StoreStudentOverridePayload } from "@/types";
 import { AxiosResponse, AxiosError } from "axios";
+import { handleSyncExport } from "@/lib/export";
 
 export function useCreateMonitoringStudentMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, StudentPayload>({
+  return useMutation<AxiosResponse<{ data: Student }>, AxiosError<ApiErrorResponse>, StudentPayload>({
     mutationFn: async (payload: StudentPayload) => {
       return await monitoringService.createStudent(payload);
     },
@@ -21,7 +22,7 @@ export function useCreateMonitoringStudentMutation() {
 export function useUpdateMonitoringStudentMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, { id: number | string; payload: StudentPayload }>({
+  return useMutation<AxiosResponse<{ data: Student }>, AxiosError<ApiErrorResponse>, { id: number | string; payload: StudentPayload }>({
     mutationFn: async ({ id, payload }: { id: number | string; payload: StudentPayload }) => {
       return await monitoringService.updateStudent(id, payload);
     },
@@ -36,7 +37,7 @@ export function useUpdateMonitoringStudentMutation() {
 export function useDeleteMonitoringStudentMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, number | string>({
+  return useMutation<AxiosResponse<{ message?: string }>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id: number | string) => {
       return await monitoringService.deleteStudent(id);
     },
@@ -60,12 +61,24 @@ export function useImportStudentsMutation() {
 export function useOverrideStudentScheduleMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, StoreStudentOverridePayload>({
+  return useMutation<AxiosResponse<StudentOverride>, AxiosError<ApiErrorResponse>, StoreStudentOverridePayload>({
     mutationFn: async (payload: StoreStudentOverridePayload) => {
       return await monitoringService.overrideStudentSchedule(payload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.schedules() });
+    },
+  });
+}
+
+export function useDownloadStudentTemplateMutation() {
+  return useMutation<void, AxiosError<ApiErrorResponse>, void>({
+    mutationFn: async () => {
+      await handleSyncExport({
+        triggerExport: () => monitoringService.downloadImportTemplate(),
+        defaultFilename: "student_import_template.xlsx",
+        successMessage: "Template impor berhasil diunduh.",
+      });
     },
   });
 }

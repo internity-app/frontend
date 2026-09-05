@@ -6,7 +6,6 @@ import { Building2, Tag, Check, Save, X, RefreshCw } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { mapCompanyCategorySchema, MapCompanyCategoryInput } from "@/schemas";
-import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Button from "@/components/ui/Button";
@@ -14,9 +13,9 @@ import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuthStore } from "@/stores/useAuthStore";
-import { companyService } from "@/services";
 import { Company } from "@/types";
 import { useCategoriesQuery } from "@/hooks/queries/useCategoryQueries";
+import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
 import { useMapCompanyCategoriesMutation } from "@/hooks/mutations/useCategoryMutations";
 
 export default function MapCompanyCategoryPage() {
@@ -26,12 +25,13 @@ export default function MapCompanyCategoryPage() {
   const canUpdate = hasPermission("categories:update");
 
   const [selectedCompanyLabel, setSelectedCompanyLabel] = useState<string>("");
-  const [allCompanies, setAllCompanies] = useState<Company[]>([]);
 
-  const { data: categoriesQueryResult, isLoading: isLoadingCategories } = useCategoriesQuery({ per_page: 100 });
+  const { data: categoriesQueryResult, isLoading: isLoadingCategories } = useCategoriesQuery({ per_page: 50 });
+  const { data: companiesQueryResult } = useCompaniesQuery({ per_page: 20 });
   const mapCompanyMutation = useMapCompanyCategoriesMutation();
 
   const allCategories = useMemo(() => categoriesQueryResult?.data || [], [categoriesQueryResult?.data]);
+  const companiesList = useMemo(() => companiesQueryResult?.data || [], [companiesQueryResult?.data]);
 
   const {
     handleSubmit,
@@ -49,29 +49,20 @@ export default function MapCompanyCategoryPage() {
   const selectedCompanyId = useWatch({ control, name: "company_id" });
   const selectedCategoryIds = useWatch({ control, name: "category_ids" }) || [];
 
-  const fetchCompanyOptions = useCallback(async ({ search: searchQuery, per_page = DEFAULT_PAGE_SIZE }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
-    try {
-      const res = await companyService.getSchoolCompanies({ per_page, search: searchQuery });
-      const resData = res.data as { data?: Company[] } | Company[];
-      const companyList: Company[] = Array.isArray(resData) ? resData : (resData?.data || []);
-
-      setAllCompanies((prev) => {
-        const merged = [...prev];
-        companyList.forEach((c) => {
-          if (!merged.some((p) => p.id === c.id)) merged.push(c);
-        });
-        return merged;
-      });
-
-      return companyList.map((c: Company) => ({
+  const fetchCompanyOptions = useCallback(
+    async ({ search: searchQuery }: { search: string; per_page?: number }): Promise<AsyncSelectOption[]> => {
+      const q = searchQuery.toLowerCase().trim();
+      const filtered = companiesList.filter((c: Company) =>
+        !q || c.name.toLowerCase().includes(q) || (c.email || "").toLowerCase().includes(q)
+      );
+      return filtered.map((c: Company) => ({
         value: String(c.id),
         label: c.name,
         sublabel: c.email || (c.partnership_status ? `Status: ${c.partnership_status}` : undefined),
       }));
-    } catch {
-      return [];
-    }
-  }, []);
+    },
+    [companiesList]
+  );
 
   useEffect(() => {
     if (!selectedCompanyId) {
@@ -85,7 +76,7 @@ export default function MapCompanyCategoryPage() {
       .filter((cat) => (cat.companies || []).some((c) => c.id === companyIdNum))
       .map((cat) => cat.id);
     setValue("category_ids", mappedCatIds);
-  }, [selectedCompanyId, allCompanies, allCategories, setValue]);
+  }, [selectedCompanyId, allCategories, setValue]);
 
   const handleToggleCategory = (catId: number) => {
     const current = selectedCategoryIds;

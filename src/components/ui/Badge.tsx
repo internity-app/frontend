@@ -16,7 +16,7 @@ export default function Badge({ children, variant = "neutral", className = "" }:
   };
 
   return (
-    <span className={`inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold ${styles[variant]} ${className}`}>
+    <span className={`inline-flex items-center rounded-sm border px-2.5 py-0.5 text-xs font-semibold ${styles[variant]} ${className}`}>
       {children}
     </span>
   );

@@ -100,7 +100,7 @@ export default function SchoolSidangAssessmentsPage() {
   }, [page, perPage, debouncedSearch, effectivePeriodId]);
 
   const { data: assessmentsQueryResult, isLoading: isLoadingAssessments, error } = useDefenseAssessmentsQuery(queryParams, canRead);
-  const { data: templatesQueryResult } = useSchoolTemplatesQuery({ per_page: DEFAULT_PAGE_SIZE }, canRead);
+  const { data: templatesQueryResult } = useSchoolTemplatesQuery({ per_page: 50 }, canRead);
 
   const assessmentsList: SchoolAssessment[] = assessmentsQueryResult?.data || [];
   const templatesList: SchoolAssessmentTemplate[] = templatesQueryResult?.data || [];

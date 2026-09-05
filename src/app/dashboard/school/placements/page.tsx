@@ -2,7 +2,6 @@
 import dynamic from "next/dynamic";
 
 import { useEffect, useState, useMemo, useCallback } from "react";
-import { academicService, companyService, placementService, userService } from "@/services";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useRouter } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -17,18 +16,20 @@ import StatCard from "@/components/ui/StatCard";
 const PlacementDetailModal = dynamic(() => import("./_components/PlacementDetailModal"), { ssr: false });
 const ImportPlacementModal = dynamic(() => import("./_components/ImportPlacementModal"), { ssr: false });
 import { PlacementsTableComponent } from "./_components/PlacementsTableComponent";
-import { InternshipPlacement, Company, QueryParams, SchoolSupervisor, Role, User, ApiErrorResponse } from "@/types";
+import { InternshipPlacement, Company, QueryParams, SchoolSupervisor, User, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE, queryKeys } from "@/constants";
 import { usePagination, useModalState, useAlertModal } from "@/hooks";
 import { useQueryClient } from "@tanstack/react-query";
-import { handleSyncExport } from "@/lib/export";
 import { TablePagination } from "@/components/ui/Table";
 import { MapPin, PlusCircle, Download, Loader2, CheckCircle2, RefreshCw } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
 import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
-import { useDeletePlacementMutation } from "@/hooks/mutations/usePlacementMutations";
+import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
+import { useSupervisorsQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useUsersQuery } from "@/hooks/queries/useUserQueries";
+import { useDeletePlacementMutation, useExportPlacementsMutation } from "@/hooks/mutations/usePlacementMutations";
 
 export default function PlacementsPage() {
   const { hasPermission } = useAuthStore();
@@ -43,8 +44,6 @@ export default function PlacementsPage() {
   const [filterSupervisor, setFilterSupervisor] = useState("");
   const [filterSupervisorLabel, setFilterSupervisorLabel] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
-  const [isExporting, setIsExporting] = useState(false);
-  const [rolesList, setRolesList] = useState<Role[]>([]);
 
   const debouncedSearch = useDebounce(searchTerm, 400);
 
@@ -126,6 +125,26 @@ export default function PlacementsPage() {
 
   const { data: placementsQueryResult, isLoading: isPlacementsLoading, error: placementsError } = usePlacementsQuery(placementQueryParams);
   const deletePlacementMutation = useDeletePlacementMutation();
+  const exportPlacementsMutation = useExportPlacementsMutation();
+
+  const { data: companiesQueryResult } = useCompaniesQuery({ per_page: 20 });
+  const companiesList = useMemo(() => companiesQueryResult?.data || [], [companiesQueryResult?.data]);
+
+  const { data: rawSupervisors = [] } = useSupervisorsQuery();
+  const { data: usersQueryResult } = useUsersQuery({ per_page: 20 });
+
+  const supervisorsList = useMemo(() => {
+    const usersData = (usersQueryResult?.data || []) as User[];
+    return rawSupervisors.map((s: SchoolSupervisor) => {
+      const u = usersData.find((user) => user.id === s.user_id);
+      const fullName = u?.full_name || s.full_name || s.user?.full_name || "Guru Pembimbing";
+      return {
+        value: String(s.id),
+        label: fullName,
+        sublabel: s.employee_number ? `NIP: ${s.employee_number}` : "-",
+      };
+    });
+  }, [rawSupervisors, usersQueryResult]);
 
   const hasActiveFilter = !!(searchTerm || filterCompany || filterSupervisor || filterStatus);
   const handleResetFilter = () => {
@@ -145,55 +164,46 @@ export default function PlacementsPage() {
     }
   }, [placementsQueryResult, setPaginationMeta]);
 
-  
-  const fetchCompanyOptions = useCallback(async ({ search: query, per_page = DEFAULT_PAGE_SIZE }: { search: string, per_page?: number }) => {
-    const res = await companyService.getSchoolCompanies({ search: query, per_page });
-    const list = res.data?.data || [];
-    return list.map((c: Company) => ({
-      value: String(c.id),
-      label: c.name,
-    }));
-  }, []);
+  const fetchCompanyOptions = useCallback(
+    async ({ search: query }: { search: string; per_page?: number }) => {
+      const q = query.toLowerCase().trim();
+      const filtered = companiesList.filter((c: Company) =>
+        !q || c.name.toLowerCase().includes(q)
+      );
+      return filtered.map((c: Company) => ({
+        value: String(c.id),
+        label: c.name,
+      }));
+    },
+    [companiesList]
+  );
 
   const fetchSupervisorOptions = useCallback(
-    async ({ search: query, per_page = DEFAULT_PAGE_SIZE }: { search: string, per_page?: number }) => {
-      try {
-        let rList = rolesList;
-        if (rList.length === 0) {
-          const rRes = await userService.getRoles();
-          const rObj = rRes.data as { data?: Role[] };
-          rList = (Array.isArray(rObj?.data) ? rObj.data : Array.isArray(rRes.data) ? rRes.data : []) as Role[];
-          setRolesList(rList);
-        }
-        const targetRole = rList.find((r) => r.name === "Pembimbing Sekolah" || r.name.toLowerCase().includes("pembimbing"));
-        if (!targetRole?.id) return [];
-
-        const [usersRes, supervisorsRes] = await Promise.all([
-          userService.getUsers({ role_id: targetRole.id, search: query, per_page }),
-          academicService.getSupervisors({ per_page: 100 }),
-        ]);
-
-        const usersList: User[] = usersRes.data?.data || [];
-        const supervisorsList: SchoolSupervisor[] = supervisorsRes.data?.data || [];
-
-        return usersList
-          .map((u: User) => {
-            const s = supervisorsList.find((x) => Number(x.user_id) === u.id);
-            if (!s) return null;
-            return {
-              value: String(s.id),
-              label: u.full_name,
-              sublabel: `NIP: ${s.employee_number || "-"}`,
-            };
-          })
-          .filter(Boolean) as { value: string; label: string; sublabel: string }[];
-      } catch (err) {
-        console.error(err);
-        return [];
-      }
+    async ({ search: query }: { search: string; per_page?: number }) => {
+      const q = query.toLowerCase().trim();
+      return supervisorsList.filter(
+        (s) =>
+          !q ||
+          s.label.toLowerCase().includes(q) ||
+          s.sublabel.toLowerCase().includes(q)
+      );
     },
-    [rolesList]
+    [supervisorsList]
   );
+
+  const handleExport = async (format: "excel" | "pdf") => {
+    try {
+      const params: QueryParams = {};
+      if (filterCompany) params.company_id = filterCompany;
+      if (filterStatus) params.status = filterStatus;
+      if (searchTerm.trim()) params.search = searchTerm.trim();
+      if (effectivePeriodId) params.internship_period_id = effectivePeriodId;
+
+      await exportPlacementsMutation.mutateAsync({ params, format });
+    } catch (err: unknown) {
+      console.error(err);
+    }
+  };
 
   const handleDeleteRequest = (id: number | string) => {
     setPlacementToDelete(id);
@@ -268,57 +278,21 @@ export default function PlacementsPage() {
                 <Button
                   variant="solid"
                   size="md"
-                  onClick={async () => {
-                    try {
-                      setIsExporting(true);
-                      const params: QueryParams = { format: "excel" };
-                      if (filterCompany) params.company_id = filterCompany;
-                      if (filterStatus) params.status = filterStatus;
-                      if (searchTerm.trim()) params.search = searchTerm.trim();
-                      if (effectivePeriodId) params.internship_period_id = effectivePeriodId;
-
-                      await handleSyncExport({
-                        triggerExport: () => placementService.exportPlacementsReport(params),
-                        successMessage: "Data penempatan magang (Excel) berhasil diunduh.",
-                      });
-                    } catch (err: unknown) {
-                      console.error(err);
-                    } finally {
-                      setIsExporting(false);
-                    }
-                  }}
-                  disabled={isExporting || isPlacementsLoading}
+                  onClick={() => handleExport("excel")}
+                  disabled={exportPlacementsMutation.isPending || isPlacementsLoading}
                   className="flex items-center gap-2 shadow-sm bg-success hover:bg-success/90 border-none"
                 >
-                  {isExporting ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+                  {exportPlacementsMutation.isPending ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
                   Ekspor Excel
                 </Button>
                 <Button
                   variant="outline"
                   size="md"
-                  onClick={async () => {
-                      try {
-                        setIsExporting(true);
-                        const params: QueryParams = { format: "pdf" };
-                        if (filterCompany) params.company_id = filterCompany;
-                        if (filterStatus) params.status = filterStatus;
-                        if (searchTerm.trim()) params.search = searchTerm.trim();
-                        if (effectivePeriodId) params.internship_period_id = effectivePeriodId;
-
-                        await handleSyncExport({
-                        triggerExport: () => placementService.exportPlacementsReport(params),
-                        successMessage: "Data penempatan magang (PDF) berhasil diunduh.",
-                      });
-                    } catch (err: unknown) {
-                      console.error(err);
-                    } finally {
-                      setIsExporting(false);
-                    }
-                  }}
-                  disabled={isExporting || isPlacementsLoading}
+                  onClick={() => handleExport("pdf")}
+                  disabled={exportPlacementsMutation.isPending || isPlacementsLoading}
                   className="flex items-center gap-2 shadow-sm"
                 >
-                  {isExporting ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+                  {exportPlacementsMutation.isPending ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
                   Ekspor PDF
                 </Button>
               </PermissionGate>

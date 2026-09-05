@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,11 +15,10 @@ import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuthStore } from "@/stores/useAuthStore";
 
-
-import { guardianService } from "@/services";
-import { ClassItem, Guardian, Major } from "@/types";
+import { ClassItem, Major } from "@/types";
 
 import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useGuardiansQuery } from "@/hooks/queries/useGuardianQueries";
 import { useCreateMonitoringStudentMutation } from "@/hooks/mutations/useMonitoringMutations";
 
 export default function CreateStudentPage() {
@@ -28,13 +27,14 @@ export default function CreateStudentPage() {
   const { hasPermission } = useAuthStore();
   const canCreate = hasPermission("students:create");
 
-
   const { data: majorsQueryResult } = useMajorsQuery({ per_page: 50 });
   const { data: classesQueryResult } = useClassesQuery({ per_page: 50 });
+  const { data: guardiansQueryResult } = useGuardiansQuery({ per_page: 20 });
   const createStudentMutation = useCreateMonitoringStudentMutation();
 
-  const majorList: Major[] = majorsQueryResult?.data || [];
-  const classList: ClassItem[] = classesQueryResult?.data || [];
+  const majorList: Major[] = useMemo(() => majorsQueryResult?.data || [], [majorsQueryResult?.data]);
+  const classList: ClassItem[] = useMemo(() => classesQueryResult?.data || [], [classesQueryResult?.data]);
+  const guardiansList = useMemo(() => guardiansQueryResult?.data || [], [guardiansQueryResult?.data]);
   const [guardianLabel, setGuardianLabel] = useState("");
 
   const {
@@ -63,20 +63,22 @@ export default function CreateStudentPage() {
   const selectedClassId = useWatch({ control, name: "class_id" });
   const selectedGuardianId = useWatch({ control, name: "guardian_id" });
 
-  const fetchGuardianOptions = useCallback(async ({ search: query, per_page = 20 }: { search: string, per_page?: number }) => {
-    try {
-      const res = await guardianService.getGuardians({ search: query, per_page });
-      const raw = res.data?.data;
-      const list = Array.isArray(raw) ? (raw as Guardian[]) : [];
-      return list.map((g) => ({
+  const fetchGuardianOptions = useCallback(
+    async ({ search: query }: { search: string; per_page?: number }) => {
+      const q = query.toLowerCase().trim();
+      const filtered = guardiansList.filter((g) => {
+        const name = (g.full_name || "").toLowerCase();
+        const phone = (g.phone_number || "").toLowerCase();
+        return !q || name.includes(q) || phone.includes(q);
+      });
+      return filtered.map((g) => ({
         value: String(g.id),
         label: g.full_name || "-",
         sublabel: `Hubungan: ${g.relationship || "Wali"} | Telp: ${g.phone_number || "-"}`,
       }));
-    } catch {
-      return [];
-    }
-  }, []);
+    },
+    [guardiansList]
+  );
 
   const onSubmit = async (data: StudentProfileInput) => {
     try {

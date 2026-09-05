@@ -46,7 +46,7 @@ export default function GuardianGradesTableComponent() {
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={11} className="h-32 text-center">
+                <TableCell colSpan={9} className="h-32 text-center">
                   <div className="flex flex-col items-center justify-center text-text-muted">
                     <Loader2 className="h-6 w-6 animate-spin mb-2" />
                     <span>Memuat data...</span>
@@ -55,7 +55,7 @@ export default function GuardianGradesTableComponent() {
               </TableRow>
             ) : certificates.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={11} className="h-32 text-center text-text-muted">
+                <TableCell colSpan={9} className="h-32 text-center text-text-muted">
                   Belum ada nilai atau sertifikat yang diterbitkan.
                 </TableCell>
               </TableRow>

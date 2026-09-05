@@ -1,21 +1,20 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyAssessmentTemplateSchema, CompanyAssessmentTemplateInput } from "@/schemas";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 import Input from "@/components/ui/Input";
 import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
 import Button from "@/components/ui/Button";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { companyService } from "@/services";
 import { Company } from "@/types";
 import { Plus, Trash2, Layers } from "lucide-react";
+import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
 import { useCreateCompanyTemplateMutation } from "@/hooks/mutations/useCompanyAssessmentTemplateMutations";
 
 export default function CreateCompanyAssessmentTemplatePage() {
@@ -60,19 +59,19 @@ export default function CreateCompanyAssessmentTemplatePage() {
   const totalWeight = watchItems.reduce((acc: number, curr: { weight: number }) => acc + (Number(curr.weight) || 0), 0);
 
 
-  const fetchCompanyOptions = useCallback(async ({ search: query, per_page = DEFAULT_PAGE_SIZE }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
-    try {
-      const res = await companyService.getCompanies({ per_page, search: query });
-      const list = res.data?.data || [];
-      return list.map((c: Company) => ({
-        value: String(c.id),
-        label: c.name,
-        sublabel: c.email || undefined,
-      }));
-    } catch {
-      return [];
-    }
-  }, []);
+  const { data: companiesData } = useCompaniesQuery({ per_page: 20 });
+  const companies = useMemo(() => companiesData?.data || [], [companiesData?.data]);
+
+  const fetchCompanyOptions = useCallback(async ({ search: query }: { search: string }): Promise<AsyncSelectOption[]> => {
+    const filtered = query
+      ? companies.filter((c: Company) => c.name.toLowerCase().includes(query.toLowerCase()))
+      : companies;
+    return filtered.map((c: Company) => ({
+      value: String(c.id),
+      label: c.name,
+      sublabel: c.email || undefined,
+    }));
+  }, [companies]);
 
   const onSubmit = async (data: CompanyAssessmentTemplateInput) => {
     if (totalWeight !== 100) {

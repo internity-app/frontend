@@ -36,3 +36,10 @@ export const sendChatMessageSchema = z.object({
 });
 
 export type SendChatMessageFormValues = z.infer<typeof sendChatMessageSchema>;
+
+export const createChatGroupSchema = z.object({
+  name: z.string().trim().min(1, "Nama grup wajib diisi").max(100, "Nama grup maksimal 100 karakter"),
+  member_ids: z.array(z.number()).min(1, "Pilih minimal 1 anggota untuk membuat grup"),
+});
+
+export type CreateChatGroupInput = z.infer<typeof createChatGroupSchema>;

@@ -1,7 +1,9 @@
 "use client";
 
-import React, { useEffect, useState, use, useCallback } from "react";
+import React, { useEffect, useState, use, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useAuthStore } from "@/stores/useAuthStore";
 
 import Button from "@/components/ui/Button";
@@ -14,95 +16,97 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { Building2, Save, X, RefreshCw } from "lucide-react";
 
 import { Company, CompanySupervisor } from "@/types";
-import { useCompanyDetailQuery } from "@/hooks/queries/useCompanyQueries";
+import { useCompanyDetailQuery, useCompanySupervisorsQuery } from "@/hooks/queries/useCompanyQueries";
 import { useUpdateCompanyMutation } from "@/hooks/mutations/useCompanyMutations";
-import { companyService } from "@/services";
+import { schoolCompanySchema, SchoolCompanyInput } from "@/schemas";
 
 export default function EditCompanyPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
   const companyId = resolvedParams.id;
   const { hasPermission } = useAuthStore();
-
   const router = useRouter();
 
-  // Company Form Fields
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [website, setWebsite] = useState("");
-  const [studentQuota, setStudentQuota] = useState(0);
-  const [partnershipStatus, setPartnershipStatus] = useState("Active");
-  const [adminSupervisorId, setAdminSupervisorId] = useState<string>("");
-  const [adminSupervisorLabel, setAdminSupervisorLabel] = useState<string>("");
+  const [selectedAdminSupervisorLabel, setSelectedAdminSupervisorLabel] = useState<string>("");
   const canUpdate = hasPermission("companies:update");
 
   const { data: companyDetail, isLoading: isDetailLoading } = useCompanyDetailQuery(companyId);
+  const { data: supervisorsQueryResult } = useCompanySupervisorsQuery(
+    companyId,
+    { per_page: 20 },
+    Boolean(companyId)
+  );
+  const supervisorsList = useMemo(() => supervisorsQueryResult || [], [supervisorsQueryResult]);
   const updateCompanyMutation = useUpdateCompanyMutation();
 
-  const fetchAdminOptions = useCallback(async ({ search: searchQuery, per_page = 20 }: { search: string, per_page?: number }): Promise<AsyncSelectOption[]> => {
-    try {
-      const res = await companyService.getSchoolCompanySupervisors(companyId, {
-        search: searchQuery || undefined,
-        per_page,
-      });
-      const list = res.data?.data || [];
-      return list
-        .filter((staff: CompanySupervisor) => staff.role?.name?.toLowerCase().includes("admin perusahaan"))
+  const adminSupervisorLabel =
+    selectedAdminSupervisorLabel ||
+    companyDetail?.admin_supervisor?.full_name ||
+    companyDetail?.admin_supervisor?.username ||
+    (companyDetail?.admin_supervisor_id ? "Terpilih" : "");
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    control,
+    reset,
+    formState: { errors },
+  } = useForm<SchoolCompanyInput>({
+    resolver: zodResolver(schoolCompanySchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      website: "",
+      student_quota: 0,
+      partnership_status: "Active",
+      admin_supervisor_id: null,
+    },
+  });
+
+  const adminSupervisorId = useWatch({ control, name: "admin_supervisor_id" });
+  const partnershipStatus = useWatch({ control, name: "partnership_status" });
+
+  const fetchAdminOptions = useCallback(
+    async ({ search: searchQuery }: { search: string; per_page?: number }): Promise<AsyncSelectOption[]> => {
+      const q = searchQuery.toLowerCase().trim();
+      return supervisorsList
+        .filter((staff: CompanySupervisor) =>
+          staff.role?.name?.toLowerCase().includes("admin perusahaan") &&
+          (!q || (staff.full_name || staff.username || "").toLowerCase().includes(q))
+        )
         .map((staff: CompanySupervisor) => ({
           value: String(staff.id),
           label: staff.full_name || staff.username || "Unknown Admin",
         }));
-    } catch {
-      return [];
-    }
-  }, [companyId]);
-
+    },
+    [supervisorsList]
+  );
 
   // Populate company detail on query load
   useEffect(() => {
-    const init = async () => {
-      if (companyDetail) {
-        setName(companyDetail.name || "");
-        setEmail(companyDetail.email ?? "");
-        setWebsite(companyDetail.website ?? "");
-        setStudentQuota(companyDetail.student_quota ?? 0);
-        setPartnershipStatus(companyDetail.partnership_status ?? "Active");
-        if (companyDetail.admin_supervisor_id) {
-          setAdminSupervisorId(String(companyDetail.admin_supervisor_id));
-          if (companyDetail.admin_supervisor) {
-            setAdminSupervisorLabel(companyDetail.admin_supervisor.full_name || companyDetail.admin_supervisor.username || "Terpilih");
-          } else {
-            setAdminSupervisorLabel("Terpilih");
-          }
-        } else {
-          setAdminSupervisorId("");
-          setAdminSupervisorLabel("");
-        }
-      }
-    };
-    init();
-  }, [companyDetail]);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!name.trim()) {
-      return;
+    if (companyDetail) {
+      reset({
+        name: companyDetail.name || "",
+        email: companyDetail.email ?? "",
+        website: companyDetail.website ?? "",
+        student_quota: companyDetail.student_quota ?? 0,
+        partnership_status: companyDetail.partnership_status ?? "Active",
+        admin_supervisor_id: companyDetail.admin_supervisor_id ? Number(companyDetail.admin_supervisor_id) : null,
+      });
     }
+  }, [companyDetail, reset]);
 
-    if (studentQuota < 0) {
-      return;
-    }
-
+  const onSubmit = async (data: SchoolCompanyInput) => {
     try {
       await updateCompanyMutation.mutateAsync({
         id: companyId,
         payload: {
-          name: name.trim(),
-          email: email.trim() || undefined,
-          website: website.trim() || undefined,
-          student_quota: studentQuota,
-          partnership_status: partnershipStatus,
-          admin_supervisor_id: adminSupervisorId ? Number(adminSupervisorId) : null,
+          name: data.name.trim(),
+          email: data.email?.trim() || undefined,
+          website: data.website?.trim() || undefined,
+          student_quota: Number(data.student_quota),
+          partnership_status: data.partnership_status,
+          admin_supervisor_id: data.admin_supervisor_id ? Number(data.admin_supervisor_id) : null,
         } as Partial<Company>,
       });
 
@@ -132,7 +136,7 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
         />
 
         <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-4">
               <h4 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-2">
                 Profil Instansi & Perusahaan
@@ -143,18 +147,17 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
                   <Input
                     label="Nama Instansi / Perusahaan *"
                     type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    {...register("name")}
+                    error={errors.name?.message}
                     placeholder="cth. PT. Solusi Teknologi Nusantara"
-                    required
                   />
                 </div>
                 <div>
                   <Input
                     label="Email Kantor Pusat (Opsional)"
                     type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    {...register("email")}
+                    error={errors.email?.message}
                     placeholder="cth. contact@perusahaan.com"
                   />
                 </div>
@@ -163,8 +166,8 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
                   <Input
                     label="Website Resmi (Opsional)"
                     type="text"
-                    value={website}
-                    onChange={(e) => setWebsite(e.target.value)}
+                    {...register("website")}
+                    error={errors.website?.message}
                     placeholder="cth. www.perusahaan.com"
                   />
                 </div>
@@ -174,13 +177,10 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
                     label="Kuota Penerimaan Siswa *"
                     type="number"
                     min={0}
-                    value={studentQuota}
-                    onChange={(e) => setStudentQuota(Math.max(0, parseInt(e.target.value) || 0))}
-                    required
+                    {...register("student_quota")}
+                    error={errors.student_quota?.message}
                   />
                 </div>
-
-
 
                 <div className="space-y-1.5">
                   <label className="text-sm font-bold text-navy">
@@ -188,13 +188,14 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
                   </label>
                   <Select
                     value={partnershipStatus}
-                    onChange={(e) => setPartnershipStatus(e.target.value)}
+                    onChange={(e) => setValue("partnership_status", e.target.value)}
                     options={[
                       { value: "Active", label: "Perusahaan Aktif" },
                       { value: "Pending", label: "Pending" },
                       { value: "Expired", label: "Expired" },
                       { value: "Suspended", label: "Suspended" }
                     ]}
+                    error={errors.partnership_status?.message}
                   />
                 </div>
               </div>
@@ -209,11 +210,11 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
                   <AsyncSelect
                     label="Pilih Admin Utama Perusahaan (Opsional)"
                     placeholder="Pilih Admin Perusahaan"
-                    value={adminSupervisorId}
+                    value={adminSupervisorId ? String(adminSupervisorId) : ""}
                     initialLabel={adminSupervisorLabel}
                     onChange={(val, opt) => {
-                      setAdminSupervisorId(val);
-                      if (opt) setAdminSupervisorLabel(opt.label);
+                      setValue("admin_supervisor_id", val ? Number(val) : null);
+                      if (opt) setSelectedAdminSupervisorLabel(opt.label);
                     }}
                     fetchOptions={fetchAdminOptions}
                   />

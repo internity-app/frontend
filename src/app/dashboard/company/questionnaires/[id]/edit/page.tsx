@@ -1,12 +1,11 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { questionnaireFormSchema, QuestionnaireFormInput } from "@/schemas";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { companyService } from "@/services";
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -19,6 +18,7 @@ import { QUESTION_TYPE_OPTIONS } from "@/constants";
 import { HelpCircle, Plus, Trash2, FileText, Loader2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useCompanyQuestionnaireDetailQuery } from "@/hooks/queries/useCompanyQuestionnaireQueries";
+import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
 import { useUpdateCompanyQuestionnaireMutation } from "@/hooks/mutations/useCompanyQuestionnaireMutations";
 
 export default function EditCompanyQuestionnairePage() {
@@ -105,11 +105,15 @@ export default function EditCompanyQuestionnairePage() {
     }
   }, [questionnaireDetail, setValue]);
 
-  const fetchCompanyOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
-    const res = await companyService.getCompanies({ search: query, per_page });
-    const list = res.data?.data || [];
-    return list.map((c: Company) => ({ value: String(c.id), label: c.name }));
-  }, []);
+  const { data: companiesData } = useCompaniesQuery({ per_page: 20 });
+  const companies = useMemo(() => companiesData?.data || [], [companiesData?.data]);
+
+  const fetchCompanyOptions = useCallback(async ({ search: query }: { search: string }) => {
+    const filtered = query
+      ? companies.filter((c: Company) => c.name.toLowerCase().includes(query.toLowerCase()))
+      : companies;
+    return filtered.map((c: Company) => ({ value: String(c.id), label: c.name }));
+  }, [companies]);
 
   const handleAddOption = (questionIndex: number) => {
     const currentQuestions = [...watchQuestions];

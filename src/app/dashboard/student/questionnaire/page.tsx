@@ -5,6 +5,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import PageHeader from "@/components/ui/PageHeader";
 import StudentQuestionnaireTableComponent from "./_components/StudentQuestionnaireTableComponent";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { HelpCircle } from "lucide-react";
 
 export default function StudentQuestionnairePage() {
   const { hasPermission, hasRoleType } = useAuthStore();
@@ -16,6 +17,7 @@ export default function StudentQuestionnairePage() {
         <PageHeader 
           title="Kuesioner & Evaluasi" 
           subtitle="Isi kuesioner yang diberikan oleh industri tempat Anda melaksanakan PKL."
+          icon={HelpCircle}
         />
         
         <StudentQuestionnaireTableComponent />

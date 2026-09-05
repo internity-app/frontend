@@ -161,7 +161,7 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
             className="space-y-6"
           >
             {companyName && (
-              <div className="p-3.5 rounded-xl border border-border bg-bg flex items-center justify-between">
+              <div className="p-3.5 rounded-lg border border-border bg-bg flex items-center justify-between">
                 <div>
                   <span className="text-xs text-text-muted font-medium">Perusahaan Mitra:</span>
                   <p className="text-sm font-bold text-navy flex items-center gap-2 mt-0.5">
@@ -262,7 +262,7 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
                         <span className="text-xs text-danger mt-1 font-normal">{errors.company_branch_ids.message}</span>
                       )}
                     </label>
-                    <div className={`grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3.5 rounded-xl border ${errors.company_branch_ids ? 'border-danger bg-danger/5' : 'border-border bg-bg'}`}>
+                    <div className={`grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3.5 rounded-lg border ${errors.company_branch_ids ? 'border-danger bg-danger/5' : 'border-border bg-bg'}`}>
                       {branches.map((b) => {
                         const bId = Number(b.id);
                         const isChecked = selectedBranchIds.includes(bId);

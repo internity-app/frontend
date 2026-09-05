@@ -13,8 +13,8 @@ export const forgotPasswordSchema = z.object({
 export const resetPasswordSchema = z
   .object({
     email: z.string().min(1, "Alamat email wajib diisi").email("Format email tidak valid"),
-    token: z.string().min(1, "Kode OTP verifikasi wajib diisi").length(6, "Kode OTP harus tepat 6 karakter"),
-    password: z.string().min(6, "Kata sandi baru minimal 6 karakter"),
+    token: z.string().trim().min(1, "Kode OTP verifikasi wajib diisi").length(6, "Kode OTP harus tepat 6 karakter"),
+    password: z.string().min(8, "Kata sandi baru minimal 8 karakter"),
     password_confirmation: z.string().min(1, "Konfirmasi kata sandi wajib diisi"),
   })
   .refine((data) => data.password === data.password_confirmation, {

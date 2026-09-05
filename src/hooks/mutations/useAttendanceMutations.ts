@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { attendanceService } from "@/services/attendanceService";
 import { queryKeys } from "@/constants/queryKeys";
-import { AttendanceRecord, ApiErrorResponse } from "@/types";
+import { AttendanceRecord, ApiErrorResponse, QueryParams } from "@/types";
 import { AxiosError, AxiosResponse } from "axios";
+import { handleAsyncExport } from "@/lib/export";
 
 export function useCheckInMutation() {
   const queryClient = useQueryClient();
@@ -24,6 +25,16 @@ export function useCheckOutMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.attendances() });
       queryClient.invalidateQueries({ queryKey: queryKeys.attendanceToday() });
+    },
+  });
+}
+
+export function useExportAttendanceReportMutation() {
+  return useMutation<void, AxiosError<ApiErrorResponse>, QueryParams>({
+    mutationFn: async (params) => {
+      await handleAsyncExport({
+        triggerExport: () => attendanceService.exportAttendanceReport(params),
+      });
     },
   });
 }

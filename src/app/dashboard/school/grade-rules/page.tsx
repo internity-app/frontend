@@ -1,7 +1,7 @@
 "use client";
-import dynamic from "next/dynamic";
 
 import { useState, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
 import PermissionGate from "@/components/auth/PermissionGate";
 import PageHeader from "@/components/ui/PageHeader";
@@ -9,10 +9,9 @@ import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import { PlusCircle, Calculator } from "lucide-react";
 import { GradeRulesTableComponent } from "./_components/GradeRulesTableComponent";
-const GradeRuleModal = dynamic(() => import("./_components/GradeRuleModal").then(mod => mod.GradeRuleModal), { ssr: false });
 import { GradeRule, QueryParams, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
-import { usePagination, useAlertModal, useModalState } from "@/hooks";
+import { usePagination, useAlertModal } from "@/hooks";
 import { TablePagination } from "@/components/ui/Table";
 import { useGradeRulesQuery } from "@/hooks/queries/useGradeRuleQueries";
 import { useDeleteGradeRuleMutation } from "@/hooks/mutations/useGradeRuleMutations";
@@ -20,6 +19,7 @@ import AlertModal from "@/components/ui/AlertModal";
 import { useDebounce } from "@/hooks/useDebounce";
 
 export default function GradeRulesPage() {
+  const router = useRouter();
   const { hasPermission } = useAuthStore();
   
   const canRead = hasPermission("assessment-templates:read");
@@ -33,15 +33,6 @@ export default function GradeRulesPage() {
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [ruleToDelete, setRuleToDelete] = useState<GradeRule | null>(null);
-
-  const {
-    isOpen: isModalOpen,
-    mode: modalMode,
-    selectedData: selectedRule,
-    openCreate,
-    openEdit,
-    closeModal: closeRuleModal,
-  } = useModalState<GradeRule>();
 
   const queryParams = useMemo(() => {
     const p: QueryParams = {
@@ -100,13 +91,6 @@ export default function GradeRulesPage() {
           isLoading={deleteMutation.isPending}
         />
 
-        <GradeRuleModal
-          isOpen={isModalOpen}
-          mode={modalMode}
-          gradeRule={selectedRule}
-          onClose={closeRuleModal}
-        />
-
         <PageHeader
           title="Aturan Predikat Nilai"
           subtitle="Kelola rentang nilai dan predikat kelulusan untuk penilaian akhir PKL siswa."
@@ -115,7 +99,7 @@ export default function GradeRulesPage() {
             <PermissionGate canAccess={canCreate}>
               <Button
                 variant="solid"
-                onClick={() => openCreate()}
+                onClick={() => router.push("/dashboard/school/grade-rules/create")}
                 className="flex items-center gap-2"
               >
                 <PlusCircle size={16} />
@@ -143,7 +127,7 @@ export default function GradeRulesPage() {
             isLoading={isLoading}
             canUpdate={canUpdate}
             canDelete={canDelete}
-            onEdit={openEdit}
+            onEdit={(rule) => router.push(`/dashboard/school/grade-rules/${rule.id}/edit`)}
             onDelete={handleDelete}
             error={error as AxiosError<ApiErrorResponse> | null}
           />

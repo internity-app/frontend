@@ -12,15 +12,15 @@ import SearchInput from "@/components/ui/SearchInput";
 import { TablePagination } from "@/components/ui/Table";
 import { Loader2, ClipboardList, Download } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { academicService, assessmentService } from "@/services";
 import { GradeSummaryTableComponent } from "./_components/GradeSummaryTableComponent";
 import { Major, ClassModel, QueryParams, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
-import { handleSyncExport } from "@/lib/export";
 
 import { useGradeSummaryQuery } from "@/hooks/queries/useGradeSummaryQueries";
+import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useExportAssessmentsReportMutation } from "@/hooks/mutations/useDefenseAssessmentMutations";
 import Select from "@/components/ui/Select";
 
 export default function RekapNilaiPage() {
@@ -91,25 +91,33 @@ export default function RekapNilaiPage() {
     setPage(1);
   }, [selectedMajorId, selectedClassId, debouncedSearch, effectivePeriodId, setPage]);
 
-  const fetchMajorOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
-    const res = await academicService.getMajors({ search: query, per_page });
-    const list = res.data?.data || [];
-    return list.map((m: Major) => ({
+  const { data: majorsData } = useMajorsQuery({ per_page: 20 });
+  const majors = useMemo(() => majorsData?.data || [], [majorsData?.data]);
+
+  const { data: classesData } = useClassesQuery(
+    selectedMajorId ? { major_id: selectedMajorId, per_page: 20 } : { per_page: 20 }
+  );
+  const classes = useMemo(() => classesData?.data || [], [classesData?.data]);
+
+  const fetchMajorOptions = useCallback(async ({ search: query }: { search: string }) => {
+    const filtered = query
+      ? majors.filter((m: Major) => m.name.toLowerCase().includes(query.toLowerCase()))
+      : majors;
+    return filtered.map((m: Major) => ({
       value: String(m.id),
       label: m.name,
     }));
-  }, []);
+  }, [majors]);
 
-  const fetchClassOptions = useCallback(async ({ search: query, per_page = 10 }: { search: string, per_page?: number }) => {
-    const params: QueryParams = { search: query, per_page };
-    if (selectedMajorId) params.major_id = selectedMajorId;
-    const res = await academicService.getClasses(params);
-    const list = res.data?.data || [];
-    return list.map((c: ClassModel) => ({
+  const fetchClassOptions = useCallback(async ({ search: query }: { search: string }) => {
+    const filtered = query
+      ? classes.filter((c: ClassModel) => c.name.toLowerCase().includes(query.toLowerCase()))
+      : classes;
+    return filtered.map((c: ClassModel) => ({
       value: String(c.id),
       label: c.name,
     }));
-  }, [selectedMajorId]);
+  }, [classes]);
 
   const queryParams = useMemo(() => {
     const p: QueryParams = { page, per_page: perPage };
@@ -132,21 +140,19 @@ export default function RekapNilaiPage() {
   }, [queryResult, setPaginationMeta]);
 
   const [isExportingFormat, setIsExportingFormat] = useState<string | null>(null);
+  const exportMutation = useExportAssessmentsReportMutation();
 
   const handleExportAssessmentBackend = async (format: "excel" | "pdf") => {
     try {
       setIsExportingFormat(format);
 
-      const params: QueryParams = { format };
+      const params: QueryParams = {};
       if (selectedMajorId) params.major_id = selectedMajorId;
       if (selectedClassId) params.class_id = selectedClassId;
       if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
       if (effectivePeriodId) params.internship_period_id = effectivePeriodId;
 
-      await handleSyncExport({
-        triggerExport: () => assessmentService.exportAssessmentsReport(params),
-        successMessage: `Berkas rekap nilai (${format.toUpperCase()}) berhasil diunduh.`,
-      });
+      await exportMutation.mutateAsync({ params, format });
     } catch (err: unknown) {
       console.error(err);
     } finally {
@@ -168,20 +174,20 @@ export default function RekapNilaiPage() {
                   variant="solid"
                   size="md"
                   onClick={() => handleExportAssessmentBackend("excel")}
-                  disabled={isCompiling || isExportingFormat !== null}
+                  disabled={isCompiling || isExportingFormat !== null || exportMutation.isPending}
                   className="flex items-center gap-2 shadow-sm bg-success hover:bg-success/90 border-none cursor-pointer"
                 >
-                  {isExportingFormat === "excel" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+                  {isExportingFormat === "excel" || (exportMutation.isPending && isExportingFormat === "excel") ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
                   Ekspor Excel
                 </Button>
                 <Button
                   variant="outline"
                   size="md"
                   onClick={() => handleExportAssessmentBackend("pdf")}
-                  disabled={isCompiling || isExportingFormat !== null}
+                  disabled={isCompiling || isExportingFormat !== null || exportMutation.isPending}
                   className="flex items-center gap-2 cursor-pointer"
                 >
-                  {isExportingFormat === "pdf" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+                  {isExportingFormat === "pdf" || (exportMutation.isPending && isExportingFormat === "pdf") ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
                   Ekspor PDF
                 </Button>
               </div>

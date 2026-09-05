@@ -10,7 +10,8 @@ import { GuardianDashboardData } from "@/types";
 import StudentInfoBanner from "../_components/StudentInfoBanner";
 import { 
   Building2, 
-  AlertCircle 
+  AlertCircle,
+  Users
 } from "lucide-react";
 
 export default function GuardianOverviewPage() {
@@ -36,15 +37,16 @@ export default function GuardianOverviewPage() {
         <PageHeader 
           title="Dashboard Anak" 
           subtitle="Ringkasan profil, informasi penempatan magang, dan statistik anak Anda."
+          icon={Users}
         />
         
         {isLoading ? (
           <div className="space-y-6 animate-pulse">
-            <div className="h-28 bg-white border border-border rounded-xl"></div>
-            <div className="h-64 bg-white border border-border rounded-xl"></div>
+            <div className="h-28 bg-white border border-border rounded-lg"></div>
+            <div className="h-64 bg-white border border-border rounded-lg"></div>
           </div>
         ) : students.length === 0 ? (
-          <div className="rounded-xl border border-border bg-white p-8 text-center text-text-muted">
+          <div className="rounded-lg border border-border bg-white p-8 text-center text-text-muted">
             <AlertCircle className="mx-auto h-12 w-12 text-amber-500 mb-3" />
             <h3 className="text-base font-bold text-navy mb-1">Data Anak Tidak Ditemukan</h3>
             <p className="text-sm max-w-md mx-auto">
@@ -57,7 +59,7 @@ export default function GuardianOverviewPage() {
             <StudentInfoBanner students={students} isLoading={false} />
 
             {/* Card 2: Status Penempatan & Rekapitulasi PKL */}
-            <div className="bg-white border border-border rounded-xl p-5 shadow-xs space-y-4">
+            <div className="bg-white border border-border rounded-lg p-5 shadow-xs space-y-4">
               <div className="flex items-center gap-2 border-b border-bg pb-3">
                 <Building2 size={18} className="text-primary" />
                 <h3 className="text-sm font-bold text-navy">Status Penempatan & Rekapitulasi PKL</h3>

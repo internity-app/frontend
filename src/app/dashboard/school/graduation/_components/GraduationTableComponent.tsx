@@ -12,7 +12,6 @@ import PermissionGate from "@/components/auth/PermissionGate";
 interface GraduationTableComponentProps {
   placements: InternshipPlacement[];
   isLoading: boolean;
-  selectedPlacement: InternshipPlacement | null;
   onSelectPlacement: (placement: InternshipPlacement) => void;
   onTriggerFinalize: (placement: InternshipPlacement) => void;
   canUpdate?: boolean;
@@ -22,7 +21,6 @@ interface GraduationTableComponentProps {
 export function GraduationTableComponent({
   placements,
   isLoading,
-  selectedPlacement,
   onSelectPlacement,
   onTriggerFinalize,
   canUpdate = false,
@@ -59,7 +57,6 @@ export function GraduationTableComponent({
           </TableRow>
         ) : (
           placements.map((p) => {
-            const isSelected = selectedPlacement?.id === p.id;
             const isCompleted = p.status === "Completed" || p.status === "Finalized";
 
             const placementTypeVal = p.placement_type;
@@ -75,9 +72,7 @@ export function GraduationTableComponent({
               <TableRow
                 key={p.id}
                 onClick={() => onSelectPlacement(p)}
-                className={`hover:bg-bg/80 transition-all duration-200 cursor-pointer ${
-                  isSelected ? "bg-blue/10" : ""
-                }`}
+                className="hover:bg-bg/80 transition-all duration-200 cursor-pointer"
               >
                 <TableCell className="font-bold text-navy">
                   <div className="flex items-center gap-2">

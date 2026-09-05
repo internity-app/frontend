@@ -8,12 +8,13 @@ import { useAuthStore } from "@/stores/useAuthStore";
 
 import { WeeklyApproval, InternshipPlacement, DailyReport, Attendance } from "@/types";
 import { useMonitoringDailyReportsQuery, useMonitoringAttendancesQuery } from "@/hooks/queries/useMonitoringQueries";
+import { useWeeklyApprovalDetailQuery } from "@/hooks/queries/useJournalQueries";
 import { formatDate, formatTime } from "@/lib/utils";
 
 interface WeeklyDetailModalProps {
   isOpen: boolean;
   onClose: () => void;
-  selectedApproval: WeeklyApproval | null;
+  approvalId: number | null;
   getWeekDateRange: (placement: InternshipPlacement | undefined, weekNumber: number) => { text: string; start: string; end: string };
   canValidate: boolean;
   handleOpenVerify: (app: WeeklyApproval) => void;
@@ -22,7 +23,7 @@ interface WeeklyDetailModalProps {
 export function WeeklyDetailModal({
   isOpen,
   onClose,
-  selectedApproval,
+  approvalId,
   getWeekDateRange,
   canValidate,
   handleOpenVerify
@@ -31,6 +32,10 @@ export function WeeklyDetailModal({
   const isSchool = hasRoleType("school");
   const isCompany = hasRoleType("company");
 
+  const { data: selectedApproval, isLoading: isLoadingApproval } = useWeeklyApprovalDetailQuery(
+    approvalId,
+    isOpen && Boolean(approvalId)
+  );
   const placement = selectedApproval?.internship_placement;
   const dateRange = selectedApproval ? getWeekDateRange(placement, selectedApproval.week_number) : { start: "", end: "", text: "-" };
   const studentId = placement?.student?.id;
@@ -49,7 +54,7 @@ export function WeeklyDetailModal({
   const attendances = Array.isArray(attendancesData?.data) ? attendancesData.data : (Array.isArray(attendancesData) ? attendancesData : []);
   const loading = isLoadingReports || isLoadingAttendances;
 
-  if (!isOpen || !selectedApproval) return null;
+  if (!isOpen) return null;
 
   return (
     <Modal
@@ -59,6 +64,16 @@ export function WeeklyDetailModal({
       size="4xl"
       className="flex flex-col max-h-[85vh] p-0"
     >
+      {isLoadingApproval && !selectedApproval ? (
+        <div className="flex flex-col items-center justify-center p-16 space-y-3">
+          <RefreshCw size={28} className="text-teal animate-spin" />
+          <p className="text-xs text-text-muted">Memuat data jurnal mingguan...</p>
+        </div>
+      ) : !selectedApproval ? (
+        <div className="text-center py-12 text-text-muted text-sm">
+          Data laporan mingguan tidak ditemukan.
+        </div>
+      ) : (
       <div className="flex flex-col h-full max-h-[calc(85vh-4rem)]">
         <div className="p-6 space-y-6 overflow-y-auto flex-1">
           <div className="p-4 border border-border rounded-lg bg-bg flex flex-wrap gap-4 items-center justify-between">
@@ -173,6 +188,7 @@ export function WeeklyDetailModal({
           )}
         </div>
       </div>
+      )}
     </Modal>
   );
 }

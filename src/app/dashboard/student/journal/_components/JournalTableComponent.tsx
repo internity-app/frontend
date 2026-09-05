@@ -85,20 +85,20 @@ export function JournalTableComponent({ onEdit, onView, searchTerm = "" }: Journ
       />
 
       {isLoading ? (
-        <div className="flex justify-center items-center py-20 bg-white rounded-xl border border-border shadow-sm">
+        <div className="flex justify-center items-center py-20 bg-white rounded-lg border border-border shadow-sm">
           <div className="flex flex-col items-center">
             <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent mb-3"></div>
             <p className="text-sm font-semibold text-text-muted">Memuat jurnal harian...</p>
           </div>
         </div>
       ) : reports.length === 0 ? (
-        <div className="flex justify-center items-center py-20 bg-white rounded-xl border border-border shadow-sm">
+        <div className="flex justify-center items-center py-20 bg-white rounded-lg border border-border shadow-sm">
           <p className="text-sm text-text-muted italic">Belum ada jurnal harian.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {reports.map((report) => (
-            <div key={report.id} className="group relative flex flex-col bg-white rounded-2xl border border-border overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+            <div key={report.id} className="group relative flex flex-col bg-white rounded-lg border border-border overflow-hidden shadow-sm hover:shadow-md transition-shadow">
               {/* Status Badge overlay */}
               <div className="absolute top-3 right-3 z-10">
                 <Badge
@@ -180,7 +180,7 @@ export function JournalTableComponent({ onEdit, onView, searchTerm = "" }: Journ
       )}
 
       {/* Pagination wrapper */}
-      <div className="bg-white px-5 py-4 rounded-xl border border-border shadow-sm">
+      <div className="bg-white px-5 py-4 rounded-lg border border-border shadow-sm">
         <TablePagination
           current_page={currentPage}
           last_page={response?.meta?.last_page || 1}

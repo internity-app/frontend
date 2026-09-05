@@ -1,13 +1,12 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyCertificateSchema, CompanyCertificateInput } from "@/schemas";
-import { placementService } from "@/services";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Button from "@/components/ui/Button";
@@ -17,8 +16,8 @@ import PermissionGate from "@/components/auth/PermissionGate";
 
 import { Award, Plus, Upload } from "lucide-react";
 import { InternshipPlacement } from "@/types";
-import { DEFAULT_PAGE_SIZE } from "@/constants";
 
+import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
 import { useCreateCompanyCertificateMutation } from "@/hooks/mutations/useCompanyCertificateMutations";
 
 export default function CreateCompanyCertificatePage() {
@@ -46,14 +45,23 @@ export default function CreateCompanyCertificatePage() {
 
   const createCertificateMutation = useCreateCompanyCertificateMutation();
 
-  const fetchPlacementOptions = useCallback(async ({ search: query, per_page = DEFAULT_PAGE_SIZE }: { search: string, per_page?: number }) => {
-    const res = await placementService.getPlacements({ status: "Active", search: query, per_page });
-    const list = res.data?.data || [];
-    return list.map((p: InternshipPlacement) => ({
+  const { data: placementsData } = usePlacementsQuery({ status: "Active", per_page: 20 });
+  const placements = useMemo(() => placementsData?.data || [], [placementsData?.data]);
+
+  const fetchPlacementOptions = useCallback(async ({ search: query }: { search: string }) => {
+    const q = query.toLowerCase();
+    const filtered = query
+      ? placements.filter((p: InternshipPlacement) =>
+          (p.student?.full_name?.toLowerCase() || "").includes(q) ||
+          (p.student?.student_number?.toLowerCase() || "").includes(q) ||
+          (p.company?.name?.toLowerCase() || "").includes(q)
+        )
+      : placements;
+    return filtered.map((p: InternshipPlacement) => ({
       value: String(p.id),
       label: `${p.student?.full_name ?? "Siswa"} (NIS: ${p.student?.student_number ?? "-"}) — ${p.company?.name ?? "Perusahaan"}`,
     }));
-  }, []);
+  }, [placements]);
 
   const onSubmit = async (data: CompanyCertificateInput) => {
     if (!selectedFile) {

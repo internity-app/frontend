@@ -1,71 +1,77 @@
-﻿import Echo from "laravel-echo";
+import Echo from "laravel-echo";
 import Pusher from "pusher-js";
 import { getAccessToken } from "./authToken";
 
-if (typeof window !== "undefined") {
-  (window as Window & typeof globalThis & { Pusher: typeof Pusher }).Pusher = Pusher;
+declare global {
+  interface Window {
+    Pusher: typeof Pusher;
+    Echo: Echo<"reverb">;
+  }
 }
 
-let echoInstance: ReturnType<typeof createEchoInstance> | null = null;
-let currentToken: string | null = null;
+let echoInstance: Echo<"reverb"> | null = null;
 
-function createEchoInstance(activeToken: string) {
-  const reverbHost = process.env.NEXT_PUBLIC_REVERB_HOST || (typeof window !== "undefined" ? window.location.hostname : "localhost");
-  const reverbPort = process.env.NEXT_PUBLIC_REVERB_PORT ? Number(process.env.NEXT_PUBLIC_REVERB_PORT) : 8080;
-  const isHttps = process.env.NEXT_PUBLIC_REVERB_SCHEME === "https";
-
-  return new Echo({
-    broadcaster: "reverb",
-    key: process.env.NEXT_PUBLIC_REVERB_APP_KEY || "internity_key",
-    wsHost: reverbHost,
-    wsPort: reverbPort,
-    wssPort: reverbPort,
-    forceTLS: isHttps,
-    enabledTransports: ["ws", "wss"],
-    authEndpoint: "/api/broadcasting/auth",
-    auth: {
-      headers: {
-        Authorization: `Bearer ${activeToken}`,
-        Accept: "application/json",
-      },
-    },
-  });
-}
-
-export const getEcho = (token?: string | null) => {
+export function getEcho(): Echo<"reverb"> | null {
   if (typeof window === "undefined") return null;
 
-  const activeToken = token || getAccessToken();
-  if (!activeToken) {
-    if (echoInstance) {
-      echoInstance.disconnect();
-      echoInstance = null;
-    }
-    return null;
-  }
-
-  if (echoInstance && currentToken === activeToken) {
-    return echoInstance;
-  }
-
   if (echoInstance) {
-    echoInstance.disconnect();
-  }
-
-  try {
-    echoInstance = createEchoInstance(activeToken);
-    currentToken = activeToken;
     return echoInstance;
-  } catch (err) {
-    console.error("Laravel Echo connection error:", err);
-    return null;
   }
-};
 
-export const disconnectEcho = () => {
+  window.Pusher = Pusher;
+
+  echoInstance = new Echo({
+    broadcaster: "reverb",
+    key: process.env.NEXT_PUBLIC_REVERB_APP_KEY || "internity_key",
+    wsHost: process.env.NEXT_PUBLIC_REVERB_HOST || window.location.hostname,
+    wsPort: process.env.NEXT_PUBLIC_REVERB_PORT ? Number(process.env.NEXT_PUBLIC_REVERB_PORT) : 8080,
+    wssPort: process.env.NEXT_PUBLIC_REVERB_PORT ? Number(process.env.NEXT_PUBLIC_REVERB_PORT) : 8080,
+    forceTLS: (process.env.NEXT_PUBLIC_REVERB_SCHEME || "http") === "https",
+    enabledTransports: ["ws", "wss"],
+    authorizer: (channel: { name: string }) => {
+      return {
+        authorize: (
+          socketId: string,
+          callback: (error: Error | null, authData: { auth: string; channel_data?: string } | null) => void
+        ) => {
+          const currentToken = getAccessToken();
+          fetch("/api/broadcasting/auth", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+              Authorization: `Bearer ${currentToken}`,
+              "X-Client-Type": "web",
+            },
+            body: JSON.stringify({
+              socket_id: socketId,
+              channel_name: channel.name,
+            }),
+          })
+            .then((response) => {
+              if (!response.ok) {
+                throw new Error(`Broadcasting auth failed with status ${response.status}`);
+              }
+              return response.json();
+            })
+            .then((data: { auth: string; channel_data?: string }) => {
+              callback(null, data);
+            })
+            .catch((error: Error) => {
+              callback(error, null);
+            });
+        },
+      };
+    },
+  });
+
+  window.Echo = echoInstance;
+  return echoInstance;
+}
+
+export function disconnectEcho(): void {
   if (echoInstance) {
     echoInstance.disconnect();
     echoInstance = null;
-    currentToken = null;
   }
-};
+}

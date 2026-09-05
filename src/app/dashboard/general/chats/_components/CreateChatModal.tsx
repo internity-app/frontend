@@ -1,20 +1,21 @@
-﻿"use client";
+"use client";
 
-import React, { useState, useEffect } from "react";
-import Image from "next/image";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { User as UserIcon, Loader2, Users, CheckSquare, Square, X } from "lucide-react";
-import { AxiosResponse, AxiosError } from "axios";
-import { User, ApiErrorResponse } from "@/types";
-import { chatService } from "@/services";
-import { queryKeys } from "@/constants/queryKeys";
+import React, { useState } from "react";
+import { Users, User as UserIcon, CheckSquare, Square, Loader2 } from "lucide-react";
+import { User } from "@/types";
+import { useChatContactsQuery } from "@/hooks/queries/useChatQueries";
+import {
+  useCreatePrivateRoomMutation,
+  useCreateGroupRoomMutation,
+} from "@/hooks/mutations/useChatMutations";
+import { useDebounce } from "@/hooks/useDebounce";
+import { renderRoleBadge } from "@/lib/chatUtils";
 import Modal from "@/components/ui/Modal";
-import SearchInput from "@/components/ui/SearchInput";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import { renderRoleBadge } from "./chatUtils";
-import { useAuthStore } from "@/stores/useAuthStore";
-import { useDebounce } from "@/hooks/useDebounce";
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { createChatGroupSchema, CreateChatGroupInput } from "@/schemas";
 
 interface CreateChatModalProps {
   isOpen: boolean;
@@ -27,252 +28,266 @@ export default function CreateChatModal({
   onClose,
   onChatCreated,
 }: CreateChatModalProps) {
-  const { user: currentUser } = useAuthStore();
-  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<"private" | "group">("private");
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 300);
 
-  const [groupName, setGroupName] = useState("");
-  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
-  const [contacts, setContacts] = useState<User[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-
-  const createPrivateMutation = useMutation<
-    AxiosResponse<{ data?: { id: number }; id?: number }>,
-    AxiosError<ApiErrorResponse>,
-    number
-  >({
-    mutationFn: (recipientId) => chatService.createPrivateRoom({ recipient_id: recipientId }),
-    onSuccess: (res) => {
-      const room = res.data?.data || res.data;
-      if (room && room.id) {
-        queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
-        onChatCreated(room.id);
-        handleClose();
-      }
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    reset,
+    control,
+    formState: { errors },
+  } = useForm<CreateChatGroupInput>({
+    resolver: zodResolver(createChatGroupSchema),
+    defaultValues: {
+      name: "",
+      member_ids: [],
     },
   });
 
-  const createGroupMutation = useMutation<
-    AxiosResponse<{ data?: { id: number }; id?: number }>,
-    AxiosError<ApiErrorResponse>,
-    { name: string; member_ids: number[] }
-  >({
-    mutationFn: (data) => chatService.createGroupRoom(data),
-    onSuccess: (res) => {
-      const room = res.data?.data || res.data;
-      if (room && room.id) {
-        queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
-        onChatCreated(room.id);
-        handleClose();
-      }
-    },
-  });
+  const watchedMemberIds = useWatch({ control, name: "member_ids" }) || [];
+
+  const getContactRole = (contact: User) => {
+    if (!contact.roles || contact.roles.length === 0) return "User";
+    const firstRole = contact.roles[0];
+    return typeof firstRole === "string" ? firstRole : firstRole.name;
+  };
 
   const handleClose = () => {
     setSearch("");
-    setContacts([]);
-    setSelectedIds(new Set());
-    setGroupName("");
+    reset();
     setActiveTab("private");
     onClose();
   };
 
-  useEffect(() => {
-    if (!isOpen) return;
+  // Queries & Mutations
+  const { data: contacts = [], isLoading: isLoadingContacts } = useChatContactsQuery(
+    debouncedSearch.trim(),
+    isOpen
+  );
 
-    let isMounted = true;
-    const fetchContacts = async () => {
-      try {
-        setIsLoading(true);
-        const res = await chatService.getContacts({ search: debouncedSearch.trim() });
-        if (!isMounted) return;
+  const createPrivateMutation = useCreatePrivateRoomMutation((room) => {
+    onChatCreated(room.id);
+    handleClose();
+  });
 
-        const allUsers = (res.data?.data || res.data || []) as User[];
-        setContacts(allUsers);
-      } catch (err: unknown) {
-        console.error("Gagal mencari kontak", err);
-      } finally {
-        if (isMounted) setIsLoading(false);
-      }
-    };
+  const createGroupMutation = useCreateGroupRoomMutation((room) => {
+    onChatCreated(room.id);
+    handleClose();
+  });
 
-    fetchContacts();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [debouncedSearch, isOpen, currentUser]);
-
-  const handleStartGroup = () => {
-    if (!groupName.trim() || selectedIds.size < 1) {
-      return;
-    }
-    createGroupMutation.mutate({ name: groupName.trim(), member_ids: Array.from(selectedIds) });
+  const handleToggleMember = (id: number) => {
+    const current = watchedMemberIds;
+    const next = current.includes(id) ? current.filter((mId) => mId !== id) : [...current, id];
+    setValue("member_ids", next, { shouldValidate: true });
   };
 
-  const toggleSelection = (id: number) => {
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+  const handleCreatePrivate = (contact: User) => {
+    if (createPrivateMutation.isPending) return;
+    createPrivateMutation.mutate({ recipient_id: contact.id });
   };
 
-  if (!isOpen) return null;
-
-  const isSubmitting = createPrivateMutation.isPending || createGroupMutation.isPending;
+  const onSubmitGroup = (data: CreateChatGroupInput) => {
+    if (createGroupMutation.isPending) return;
+    createGroupMutation.mutate(data);
+  };
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title="Buat Obrolan Baru" size="lg">
-      <div className="flex border-b border-border mb-4">
-        <Button
-          variant="ghost"
-          onClick={() => setActiveTab("private")}
-          className={`flex-1 py-3 text-sm font-bold border-b-2 transition-all rounded-none ${
-            activeTab === "private"
-              ? "border-primary text-primary"
-              : "border-transparent text-text-muted hover:text-navy hover:bg-bg/50"
-          }`}
-        >
-          <UserIcon size={16} className="inline mr-2" />
-          Chat Pribadi
-        </Button>
-        <Button
-          variant="ghost"
-          onClick={() => setActiveTab("group")}
-          className={`flex-1 py-3 text-sm font-bold border-b-2 transition-all rounded-none ${
-            activeTab === "group"
-              ? "border-primary text-primary"
-              : "border-transparent text-text-muted hover:text-navy hover:bg-bg/50"
-          }`}
-        >
-          <Users size={16} className="inline mr-2" />
-          Grup Chat
-        </Button>
-      </div>
-
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title="Mulai Percakapan Baru"
+      size="md"
+    >
       <div className="space-y-4">
-        {activeTab === "group" && (
-          <div>
-            <label className="block text-sm font-bold text-navy mb-1.5">Nama Grup *</label>
-            <Input
-              type="text"
-              placeholder="Masukkan nama grup..."
-              value={groupName}
-              onChange={(e) => setGroupName(e.target.value)}
-            />
-          </div>
-        )}
-
-        <div>
-          <label className="block text-sm font-bold text-navy mb-1.5">
-            {activeTab === "private" ? "Cari Kontak Terkait" : "Cari Anggota Grup"}
-          </label>
-          <SearchInput
-            placeholder="Cari nama atau username..."
-            value={search}
-            onChange={setSearch}
-          />
+        {/* Tab Switching */}
+        <div className="flex rounded-lg bg-bg p-1 border border-border">
+          <button
+            type="button"
+            onClick={() => setActiveTab("private")}
+            className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-semibold rounded-lg transition-all ${
+              activeTab === "private"
+                ? "bg-white text-teal shadow-xs"
+                : "text-muted hover:text-navy"
+            }`}
+          >
+            <UserIcon size={14} />
+            <span>Pesan Pribadi</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("group")}
+            className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-semibold rounded-lg transition-all ${
+              activeTab === "group"
+                ? "bg-white text-teal shadow-xs"
+                : "text-muted hover:text-navy"
+            }`}
+          >
+            <Users size={14} />
+            <span>Buat Grup</span>
+          </button>
         </div>
 
-        {activeTab === "group" && selectedIds.size > 0 && (
-          <div className="flex flex-wrap gap-2 max-h-24 overflow-y-auto">
-            {Array.from(selectedIds).map((id) => {
-              const u = contacts.find((c) => c.id === id);
-              return (
-                <span
-                  key={id}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/10 text-primary text-xs font-bold rounded-full"
-                >
-                  {u ? u.full_name : `User #${id}`}
-                  <X size={14} className="cursor-pointer hover:text-danger" onClick={() => toggleSelection(id)} />
-                </span>
-              );
-            })}
-          </div>
-        )}
-
-        <div className="max-h-75 overflow-y-auto border border-border rounded-lg bg-bg/20 custom-sidebar-scroll">
-          {isLoading ? (
-            <div className="flex justify-center py-10">
-              <Loader2 className="w-6 h-6 animate-spin text-primary" />
+        {/* Tab Content */}
+        {activeTab === "private" ? (
+          <div className="space-y-3">
+            {/* Search */}
+            <div>
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Cari nama kontak atau email..."
+              />
             </div>
-          ) : contacts.length === 0 ? (
-            <div className="text-center py-10 text-sm text-text-muted italic">
-              Kontak terkait tidak ditemukan.
-            </div>
-          ) : (
-            <div className="divide-y divide-border">
-              {contacts.map((contact) => (
-                <div
-                  key={contact.id}
-                  onClick={() =>
-                    activeTab === "private"
-                      ? createPrivateMutation.mutate(contact.id)
-                      : toggleSelection(contact.id)
-                  }
-                  className={`flex items-center gap-4 p-3 hover:bg-white cursor-pointer transition ${
-                    isSubmitting && activeTab === "private" ? "opacity-50 pointer-events-none" : ""
-                  }`}
-                >
-                  {activeTab === "group" && (
-                    <div className="text-text-muted">
-                      {selectedIds.has(contact.id) ? (
-                        <CheckSquare size={20} className="text-primary" />
-                      ) : (
-                        <Square size={20} />
-                      )}
-                    </div>
-                  )}
 
-                  {contact.avatar ? (
-                    <Image
-                      src={contact.avatar}
-                      alt={contact.full_name}
-                      width={40}
-                      height={40}
-                      unoptimized
-                      className="w-10 h-10 rounded-full object-cover shadow-sm"
-                    />
-                  ) : (
-                    <div className="w-10 h-10 bg-primary/10 text-primary rounded-full flex items-center justify-center shadow-sm">
-                      <UserIcon size={18} />
-                    </div>
-                  )}
-
-                  <div className="flex-1 min-w-0">
-                    <h4 className="font-bold text-navy truncate text-sm">{contact.full_name}</h4>
-                    <span className="text-xs text-text-muted truncate">@{contact.username}</span>
-                  </div>
-
-                  <div className="shrink-0 flex">
-                    {contact.roles && contact.roles.length > 0 && renderRoleBadge(contact.roles[0])}
-                  </div>
+            {/* Contacts list */}
+            <div className="max-h-72 overflow-y-auto divide-y divide-border/60 border border-border rounded-lg">
+              {isLoadingContacts ? (
+                <div className="p-4 flex items-center justify-center gap-2 text-xs text-muted">
+                  <Loader2 size={16} className="animate-spin text-teal" />
+                  <span>Memuat kontak...</span>
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {activeTab === "group" && (
-          <div className="flex justify-end pt-2">
-            <Button
-              variant="solid"
-              onClick={handleStartGroup}
-              disabled={isSubmitting || selectedIds.size === 0 || !groupName.trim()}
-              className="px-6 py-2 rounded-xl shadow-md bg-linear-to-r from-primary to-teal-500 text-white font-bold"
-            >
-              {createGroupMutation.isPending ? (
-                <Loader2 size={16} className="animate-spin inline mr-2" />
+              ) : contacts.length === 0 ? (
+                <div className="p-8 text-center text-muted text-xs">
+                  <UserIcon size={24} className="mx-auto mb-2 text-muted/60" />
+                  <p className="font-medium text-navy">Tidak ada kontak ditemukan</p>
+                  <p className="mt-0.5">Coba cari dengan nama atau kata kunci lain.</p>
+                </div>
               ) : (
-                <Users size={16} className="inline mr-2" />
+                contacts.map((contact) => (
+                  <button
+                    key={contact.id}
+                    type="button"
+                    disabled={createPrivateMutation.isPending}
+                    onClick={() => handleCreatePrivate(contact)}
+                    className="w-full text-left p-3 flex items-center justify-between gap-3 hover:bg-bg/60 transition-colors disabled:opacity-50"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-9 h-9 rounded-full bg-teal/15 text-teal flex items-center justify-center font-bold text-xs shrink-0">
+                        {contact.full_name
+                          ?.split(" ")
+                          .map((w) => w[0])
+                          .slice(0, 2)
+                          .join("")
+                          .toUpperCase() || "U"}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-navy truncate">
+                          {contact.full_name}
+                        </p>
+                        <p className="text-[11px] text-muted truncate">
+                          {contact.email}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="shrink-0">
+                      {renderRoleBadge(getContactRole(contact))}
+                    </div>
+                  </button>
+                ))
               )}
-              Buat Grup ({selectedIds.size} Anggota)
-            </Button>
+            </div>
           </div>
+        ) : (
+          <form noValidate onSubmit={handleSubmit(onSubmitGroup)} className="space-y-3">
+            {/* Group Name */}
+            <div>
+              <label className="block text-xs font-semibold text-navy mb-1">
+                Nama Grup <span className="text-danger">*</span>
+              </label>
+              <Input
+                {...register("name")}
+                placeholder="Contoh: Tim PKL Batch 1"
+                error={errors.name?.message}
+              />
+            </div>
+
+            {/* Search contacts for group */}
+            <div>
+              <label className="block text-xs font-semibold text-navy mb-1">
+                Pilih Anggota ({watchedMemberIds.length} dipilih) <span className="text-danger">*</span>
+              </label>
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Cari anggota untuk ditambahkan..."
+              />
+              {errors.member_ids?.message && (
+                <p className="text-xs text-danger mt-1">{errors.member_ids.message}</p>
+              )}
+            </div>
+
+            {/* Multi-select contacts */}
+            <div className="max-h-56 overflow-y-auto divide-y divide-border/60 border border-border rounded-lg">
+              {isLoadingContacts ? (
+                <div className="p-4 flex items-center justify-center gap-2 text-xs text-muted">
+                  <Loader2 size={16} className="animate-spin text-teal" />
+                  <span>Memuat kontak...</span>
+                </div>
+              ) : contacts.length === 0 ? (
+                <div className="p-6 text-center text-muted text-xs">
+                  Tidak ada kontak yang dapat dipilih.
+                </div>
+              ) : (
+                contacts.map((contact) => {
+                  const isChecked = watchedMemberIds.includes(contact.id);
+                  return (
+                    <div
+                      key={contact.id}
+                      onClick={() => handleToggleMember(contact.id)}
+                      className={`p-2.5 flex items-center justify-between gap-2 cursor-pointer hover:bg-bg/60 transition-colors ${
+                        isChecked ? "bg-teal/5" : ""
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="text-teal shrink-0">
+                          {isChecked ? (
+                            <CheckSquare size={16} className="text-teal" />
+                          ) : (
+                            <Square size={16} className="text-muted" />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-navy truncate">
+                            {contact.full_name}
+                          </p>
+                          <p className="text-[10px] text-muted truncate">
+                            {contact.email}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="shrink-0">
+                        {renderRoleBadge(getContactRole(contact))}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            {/* Footer Buttons */}
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleClose}
+              >
+                Batal
+              </Button>
+              <Button
+                type="submit"
+                variant="solid"
+                size="sm"
+                isLoading={createGroupMutation.isPending}
+                disabled={createGroupMutation.isPending}
+              >
+                Buat Grup
+              </Button>
+            </div>
+          </form>
         )}
       </div>
     </Modal>

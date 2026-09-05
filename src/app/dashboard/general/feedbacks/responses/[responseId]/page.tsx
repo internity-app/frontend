@@ -67,7 +67,7 @@ export default function FeedbackResponseDetailPage() {
         />
 
         {/* Responder & Context Details */}
-        <div className="bg-white border border-border rounded-xl p-6 shadow-xs grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="bg-white border border-border rounded-lg p-6 shadow-xs grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-4">
             <h3 className="text-sm font-bold text-navy uppercase tracking-wider flex items-center gap-2">
               <User size={16} className="text-primary" />
@@ -129,7 +129,7 @@ export default function FeedbackResponseDetailPage() {
 
           <div className="space-y-4">
             {answers.length === 0 ? (
-              <div className="bg-white border border-border rounded-xl p-8 text-center text-text-muted italic">
+              <div className="bg-white border border-border rounded-lg p-8 text-center text-text-muted italic">
                 Tidak ada jawaban yang terekam.
               </div>
             ) : (
@@ -138,7 +138,7 @@ export default function FeedbackResponseDetailPage() {
                 const answerText = ans.answer_text || "-";
 
                 return (
-                  <div key={ans.id || idx} className="bg-white border border-border rounded-xl p-5 shadow-xs space-y-3">
+                  <div key={ans.id || idx} className="bg-white border border-border rounded-lg p-5 shadow-xs space-y-3">
                     <div className="flex justify-between items-start gap-4">
                       <h4 className="text-sm font-bold text-navy leading-relaxed">
                         {idx + 1}. {questionText}

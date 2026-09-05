@@ -12,7 +12,6 @@ import {
   CompanyAssessmentTemplatePayload,
   SchoolAssessmentPayload,
   CompanyAssessmentPayload,
-  SubmitAssessmentPayload,
   ExportResponse,
   GradeRule,
   GradeRulePayload
@@ -85,14 +84,6 @@ export const assessmentService = {
 
   createCompanyAssessment: async (data: CompanyAssessmentPayload) => {
     return await api.post<CompanyAssessment>("/v1/company/assessments", data);
-  },
-
-  getAssessments: async (params?: QueryParams) => {
-    return await api.get<{ data: (SchoolAssessment | CompanyAssessment)[]; meta?: PaginatedMeta }>("/v1/school/assessments", { params });
-  },
-
-  submitAssessment: async (data: SubmitAssessmentPayload) => {
-    return await api.post<AssessmentReport>("/v1/school/assessments", data);
   },
 
   exportAssessmentsReport: async (params?: QueryParams) => {

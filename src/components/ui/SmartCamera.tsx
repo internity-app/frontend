@@ -284,7 +284,7 @@ export default function SmartCamera({ onCapture, isLoading = false, buttonText =
 
   return (
     <div className="flex flex-col items-center gap-4 w-full h-full">
-      <div className="relative w-full h-full flex-1 bg-slate-900 rounded-xl overflow-hidden shadow-lg border-2 border-slate-800">
+      <div className="relative w-full h-full flex-1 bg-slate-900 rounded-lg overflow-hidden shadow-lg border-2 border-slate-800">
         {!isModelLoaded && (
           <div className="absolute inset-0 flex flex-col items-center justify-center text-white/70 bg-slate-900 z-10">
             <Loader2 className="animate-spin mb-2" size={32} />
@@ -357,7 +357,7 @@ export default function SmartCamera({ onCapture, isLoading = false, buttonText =
         <Button 
           onClick={handleCapture} 
           disabled={isLoading}
-          className="w-full h-14 text-base rounded-xl transition-all duration-300 flex items-center justify-center gap-2 bg-navy hover:bg-navy/90 text-white shadow-md hover:shadow-lg"
+          className="w-full h-14 text-base rounded-lg transition-all duration-300 flex items-center justify-center gap-2 bg-navy hover:bg-navy/90 text-white shadow-md hover:shadow-lg"
         >
           {isLoading ? (
             <Loader2 className="animate-spin" size={20} />

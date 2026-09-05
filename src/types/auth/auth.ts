@@ -24,6 +24,18 @@ export interface LoginPayload {
 }
 
 export interface LoginResponse {
+  token?: string;
+  user?: User;
+  message?: string;
+}
+
+export interface ForgotPasswordPayload {
+  email: string;
+}
+
+export interface ResetPasswordPayload {
+  email: string;
   token: string;
-  user: User;
+  password: string;
+  password_confirmation: string;
 }

@@ -3,13 +3,13 @@ import { AxiosError, AxiosResponse } from "axios";
 import { placementService } from "@/services/placementService";
 import { assessmentService } from "@/services/assessmentService";
 import { queryKeys } from "@/constants/queryKeys";
-import { handleAsyncExport } from "@/lib/export";
-import { ApiErrorResponse, StorePlacementPayload, UpdatePlacementPayload, ImportBatchItem } from "@/types";
+import { handleAsyncExport, handleSyncExport } from "@/lib/export";
+import { ApiErrorResponse, InternshipPlacement, StorePlacementPayload, UpdatePlacementPayload, ImportBatchItem, QueryParams } from "@/types";
 
 export function useCreatePlacementMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, StorePlacementPayload>({
+  return useMutation<AxiosResponse<{ data: InternshipPlacement }>, AxiosError<ApiErrorResponse>, StorePlacementPayload>({
     mutationFn: async (payload: StorePlacementPayload) => {
       return await placementService.createPlacement(payload);
     },
@@ -22,7 +22,7 @@ export function useCreatePlacementMutation() {
 export function useUpdatePlacementMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, { id: number | string; payload: UpdatePlacementPayload }>({
+  return useMutation<AxiosResponse<{ data: InternshipPlacement }>, AxiosError<ApiErrorResponse>, { id: number | string; payload: UpdatePlacementPayload }>({
     mutationFn: async ({ id, payload }: { id: number | string; payload: UpdatePlacementPayload }) => {
       return await placementService.updatePlacement(id, payload);
     },
@@ -36,7 +36,7 @@ export function useUpdatePlacementMutation() {
 export function useDeletePlacementMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, number | string>({
+  return useMutation<AxiosResponse<{ message?: string }>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id: number | string) => {
       return await placementService.deletePlacement(id);
     },
@@ -71,6 +71,30 @@ export function useExportStudentSummaryMutation() {
     mutationFn: async (studentId) => {
       return await handleAsyncExport({
         triggerExport: () => assessmentService.exportStudentSummary(studentId),
+      });
+    },
+  });
+}
+
+export function useExportPlacementsMutation() {
+  return useMutation<void, AxiosError<ApiErrorResponse>, { params?: QueryParams; format: "excel" | "pdf" }>({
+    mutationFn: async ({ params, format }) => {
+      const fullParams = { ...params, format };
+      await handleSyncExport({
+        triggerExport: () => placementService.exportPlacementsReport(fullParams),
+        successMessage: `Data penempatan magang (${format.toUpperCase()}) berhasil diunduh.`,
+      });
+    },
+  });
+}
+
+export function useDownloadPlacementTemplateMutation() {
+  return useMutation<void, AxiosError<ApiErrorResponse>, void>({
+    mutationFn: async () => {
+      await handleSyncExport({
+        triggerExport: () => placementService.downloadImportTemplate(),
+        defaultFilename: "template_import_penempatan.xlsx",
+        successMessage: "Template impor berhasil diunduh.",
       });
     },
   });

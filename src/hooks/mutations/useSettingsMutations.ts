@@ -2,13 +2,24 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { userService, systemService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { AxiosResponse, AxiosError } from "axios";
-import { ApiErrorResponse, UpdateProfilePayload } from "@/types";
+import { ApiErrorResponse, UpdateProfilePayload, User } from "@/types";
 
 export function useUpdateProfileMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, UpdateProfilePayload | FormData>({
-    mutationFn: (data) => userService.updateProfile(data),
+  return useMutation<AxiosResponse<{ data: User }>, AxiosError<ApiErrorResponse>, UpdateProfilePayload>({
+    mutationFn: (payload: UpdateProfilePayload) => userService.updateProfile(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile() });
+    },
+  });
+}
+
+export function useUploadAvatarMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation<AxiosResponse<{ data: User }>, AxiosError<ApiErrorResponse>, File>({
+    mutationFn: (avatarFile: File) => userService.uploadAvatar(avatarFile),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.profile() });
     },
@@ -18,7 +29,7 @@ export function useUpdateProfileMutation() {
 export function useUploadSignatureMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, FormData>({
+  return useMutation<AxiosResponse<{ file_path: string }>, AxiosError<ApiErrorResponse>, FormData>({
     mutationFn: (formData: FormData) => systemService.uploadSignature(formData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.signature() });
@@ -29,7 +40,7 @@ export function useUploadSignatureMutation() {
 export function useDeleteSignatureMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, void>({
+  return useMutation<AxiosResponse<{ message?: string; data?: void }>, AxiosError<ApiErrorResponse>, void>({
     mutationFn: () => systemService.deleteSignature(),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.signature() });

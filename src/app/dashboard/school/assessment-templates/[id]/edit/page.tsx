@@ -33,7 +33,7 @@ export default function EditSchoolAssessmentTemplatePage() {
   const canUpdate = hasPermission("school-assessment-templates:update");
 
 
-  const { data: majorsQueryResult, isLoading: isMajorsLoading } = useMajorsQuery({ per_page: 100 }, canUpdate);
+  const { data: majorsQueryResult, isLoading: isMajorsLoading } = useMajorsQuery({ per_page: 50 }, canUpdate);
   const majorsList: Major[] = majorsQueryResult?.data || [];
 
   const { data: templateDetail, isLoading: isTemplateLoading } = useSchoolTemplateDetailQuery(templateId, !authLoading && canUpdate);

@@ -1,10 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { journalService } from "@/services/journalService";
 import { queryKeys } from "@/constants/queryKeys";
-import { DailyReport } from "@/types";
+import { DailyReport, QueryParams } from "@/types";
 import { DailyReportFormData } from "@/schemas/journalSchema";
 import { AxiosError, AxiosResponse } from "axios";
-import { ApiErrorResponse } from "@/types";
+import { ApiErrorResponse, ApiResponse } from "@/types";
+import { handleAsyncExport } from "@/lib/export";
 
 export function useCreateDailyReportMutation() {
   const queryClient = useQueryClient();
@@ -32,10 +33,20 @@ export function useUpdateDailyReportMutation(id: number) {
 export function useDeleteDailyReportMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<{ data: null }>, AxiosError<ApiErrorResponse>, number>({
+  return useMutation<AxiosResponse<ApiResponse<void>>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: (id) => journalService.deleteDailyReport(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.dailyReports() });
+    },
+  });
+}
+
+export function useExportJournalReportMutation() {
+  return useMutation<void, AxiosError<ApiErrorResponse>, QueryParams>({
+    mutationFn: async (params) => {
+      await handleAsyncExport({
+        triggerExport: () => journalService.exportJournalReport(params),
+      });
     },
   });
 }

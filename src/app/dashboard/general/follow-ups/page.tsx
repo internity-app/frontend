@@ -19,12 +19,12 @@ import { TablePagination } from "@/components/ui/Table";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { Plus, MessageSquareWarning, CheckCircle2, AlertCircle } from "lucide-react";
+import { Plus, MessageSquareWarning, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import { AxiosError } from "axios";
 import { FollowUp, QueryParams, ApiErrorResponse } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce, useModalState } from "@/hooks";
-import { useFollowUpsQuery } from "@/hooks/queries/useFollowUpQueries";
+import { useFollowUpsQuery, useFollowUpDetailQuery } from "@/hooks/queries/useFollowUpQueries";
 import { useDeleteFollowUpMutation } from "@/hooks/mutations/useFollowUpMutations";
 import { usePlacementDetailQuery } from "@/hooks/queries/usePlacementQueries";
 
@@ -103,7 +103,7 @@ export default function FollowUpsPage() {
   const [categoryFilter, setCategoryFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
 
-  const { selectedData: selectedFollowUp, setSelectedData: setSelectedFollowUp } = useModalState<FollowUp>();
+  const { selectedData: selectedFollowUpId, setSelectedData: setSelectedFollowUpId } = useModalState<number>();
 
   useEffect(() => {
     setPage(1);
@@ -121,9 +121,14 @@ export default function FollowUpsPage() {
   const { data: followUpsQueryResult, isLoading, error } = useFollowUpsQuery(queryParams, canRead);
   const deleteFollowUpMutation = useDeleteFollowUpMutation();
 
+  const { data: selectedFollowUp, isLoading: isLoadingDetail } = useFollowUpDetailQuery(
+    selectedFollowUpId,
+    Boolean(selectedFollowUpId && canRead)
+  );
+
   const { data: placementDetail, isLoading: isLoadingPlacement } = usePlacementDetailQuery(
     selectedFollowUp?.internship_placement_id || null,
-    !!selectedFollowUp && canRead
+    Boolean(selectedFollowUp?.internship_placement_id && canRead)
   );
 
   const followUps = useMemo(() => followUpsQueryResult?.data || [], [followUpsQueryResult]);
@@ -153,7 +158,7 @@ export default function FollowUpsPage() {
       onConfirm: async () => {
         try {
           await deleteFollowUpMutation.mutateAsync(id);
-          if (selectedFollowUp?.id === id) setSelectedFollowUp(null);
+          if (selectedFollowUp?.id === id) setSelectedFollowUpId(null);
         } finally {
           closeAlert();
 
@@ -256,7 +261,7 @@ export default function FollowUpsPage() {
             error={error as AxiosError<ApiErrorResponse> | null}
             canUpdate={canUpdate}
             canDelete={canDelete}
-            onDetail={(f) => setSelectedFollowUp(f)}
+            onDetail={(f) => setSelectedFollowUpId(f.id)}
             onEdit={(f) => router.push(`/dashboard/general/follow-ups/${f.id}/edit`)}
             onDelete={(id, studentName) => handleDelete(id, studentName)}
           />
@@ -273,11 +278,15 @@ export default function FollowUpsPage() {
         </div>
 
         <Modal
-          isOpen={!!selectedFollowUp}
-          onClose={() => setSelectedFollowUp(null)}
+          isOpen={Boolean(selectedFollowUpId)}
+          onClose={() => setSelectedFollowUpId(null)}
           title="Detail Catatan Pembinaan Siswa"
         >
-          {selectedFollowUp && (
+          {isLoadingDetail ? (
+            <div className="flex items-center justify-center py-12">
+              <Loader2 size={24} className="animate-spin text-text-muted" />
+            </div>
+          ) : selectedFollowUp ? (
             <div className="space-y-4 text-sm text-navy">
               <div className="border-b border-border pb-3">
                 <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Nama Siswa / Pembimbing</span>
@@ -318,7 +327,7 @@ export default function FollowUpsPage() {
 
               {isLoadingPlacement ? (
                 <div className="border-t border-border pt-3 flex items-center gap-2 text-sm text-text-muted">
-                  <div className="animate-spin h-3 w-3 border-2 border-text-muted border-t-transparent rounded-full"></div>
+                  <Loader2 size={14} className="animate-spin text-text-muted" />
                   Memuat data periode PKL...
                 </div>
               ) : placementDetail ? (
@@ -331,10 +340,14 @@ export default function FollowUpsPage() {
               ) : null}
 
               <div className="pt-4 border-t border-border flex justify-end">
-                <Button variant="outline" onClick={() => setSelectedFollowUp(null)}>
+                <Button variant="outline" onClick={() => setSelectedFollowUpId(null)}>
                   Tutup
                 </Button>
               </div>
+            </div>
+          ) : (
+            <div className="py-8 text-center text-sm text-text-muted">
+              Data catatan pembinaan tidak ditemukan.
             </div>
           )}
         </Modal>

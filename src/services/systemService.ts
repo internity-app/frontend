@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { Announcement, Feedback, FollowUp, AuditLog, LoginHistory, PaginatedMeta, ImportBatchItem, QueryParams, FeedbackPayload, DashboardData, ExportResponse, StoreFollowUpPayload } from "@/types";
+import { Announcement, AuditLog, LoginHistory, PaginatedMeta, ImportBatchItem, QueryParams, DashboardData, ExportResponse } from "@/types";
 
 export const systemService = {
   getAnnouncements: async (params?: QueryParams) => {
@@ -23,47 +23,23 @@ export const systemService = {
   },
 
   deleteAnnouncement: async (id: number | string) => {
-    return await api.delete(`/v1/school/announcements/${id}`);
-  },
-
-  getFeedbacks: async (params?: QueryParams) => {
-    return await api.get<{ data: Feedback[]; meta?: PaginatedMeta }>("/v1/school/feedbacks", { params });
-  },
-
-  createFeedback: async (data: FeedbackPayload) => {
-    return await api.post<{ data: Feedback }>("/v1/school/feedbacks", data);
-  },
-
-  updateFeedback: async (id: number | string, data: FeedbackPayload) => {
-    return await api.put<{ data: Feedback }>(`/v1/school/feedbacks/${id}`, data);
-  },
-
-  deleteFeedback: async (id: number | string) => {
-    return await api.delete(`/v1/school/feedbacks/${id}`);
-  },
-
-  getFollowUps: async (params?: QueryParams) => {
-    return await api.get<{ data: FollowUp[]; meta?: PaginatedMeta }>("/v1/school/follow-ups", { params });
-  },
-
-  createFollowUp: async (data: StoreFollowUpPayload) => {
-    return await api.post<{ data: FollowUp }>("/v1/school/follow-ups", data);
-  },
-
-  updateFollowUp: async (id: number | string, data: StoreFollowUpPayload) => {
-    return await api.put<{ data: FollowUp }>(`/v1/school/follow-ups/${id}`, data);
-  },
-
-  deleteFollowUp: async (id: number | string) => {
-    return await api.delete(`/v1/school/follow-ups/${id}`);
+    return await api.delete<{ message?: string; data?: void }>(`/v1/school/announcements/${id}`);
   },
 
   getAuditLogs: async (params?: QueryParams) => {
     return await api.get<{ data: AuditLog[]; meta?: PaginatedMeta }>("/v1/system/audit-logs", { params });
   },
 
+  getAuditLogById: async (id: number | string) => {
+    return await api.get<{ data: AuditLog }>(`/v1/system/audit-logs/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+  },
+
   getLoginHistories: async (params?: QueryParams) => {
     return await api.get<{ data: LoginHistory[]; meta?: PaginatedMeta }>("/v1/system/login-histories", { params });
+  },
+
+  getLoginHistoryById: async (id: number | string) => {
+    return await api.get<{ data: LoginHistory }>(`/v1/system/login-histories/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   getExportStatus: async (id: number | string) => {
@@ -72,10 +48,6 @@ export const systemService = {
 
   getImportStatus: async (id: number | string) => {
     return await api.get<{ data: ImportBatchItem }>(`/v1/system/imports/${id}`);
-  },
-
-  getCalendarInfo: async (params?: QueryParams) => {
-    return await api.get<{ data: Record<string, string | number | boolean | object | null> }>("/v1/system/calendar-info", { params });
   },
 
   getSignature: async () => {

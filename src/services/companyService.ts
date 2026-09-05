@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { Company, CompanyBranch, WorkSchedule, PaginatedMeta, CompanyQuestionnaire, QueryParams, CompanySupervisor, CompanySupervisorPayload, StoreBranchCalendarOverridePayload, Geofence, GeofencePayload, BranchOverride, QuestionnairePayload, AttendanceReport, DailyReport } from "@/types";
+import { Company, CompanyBranch, WorkSchedule, PaginatedMeta, CompanyQuestionnaire, QueryParams, CompanySupervisor, CompanySupervisorPayload, StoreBranchCalendarOverridePayload, Geofence, GeofencePayload, BranchOverride, QuestionnairePayload, ApiResponse } from "@/types";
 export const companyService = {
   getCompanies: async (params?: QueryParams) => {
     return await api.get<{ data: Company[]; meta?: PaginatedMeta }>("/v1/school/companies", { params });
@@ -65,24 +65,8 @@ export const companyService = {
     return await api.delete<void>(`/v1/company/supervisors/${id}`);
   },
 
-  getStaffs: async (params?: QueryParams) => {
-    return await api.get<{ data: CompanySupervisor[]; meta?: PaginatedMeta }>("/v1/company/supervisors", { params });
-  },
-
-  createStaff: async (data: CompanySupervisorPayload) => {
-    return await api.post<CompanySupervisor>("/v1/company/supervisors", data);
-  },
-
-  updateStaff: async (id: number | string, data: Partial<CompanySupervisorPayload>) => {
-    return await api.put<CompanySupervisor>(`/v1/company/supervisors/${id}`, data);
-  },
-
   getStaffById: async (id: number | string) => {
     return await api.get<CompanySupervisor>(`/v1/company/supervisors/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
-  },
-
-  deleteStaff: async (id: number | string) => {
-    return await api.delete<void>(`/v1/company/supervisors/${id}`);
   },
 
   getShifts: async (params?: QueryParams) => {
@@ -101,16 +85,16 @@ export const companyService = {
     return await api.delete<void>(`/v1/company/work-schedules/${id}`);
   },
 
-  getWorkSchedules: async (params?: QueryParams) => {
-    return await api.get<{ data: WorkSchedule[]; meta?: PaginatedMeta }>("/v1/company/work-schedules", { params });
-  },
-
   getWorkScheduleById: async (id: number | string) => {
     return await api.get<WorkSchedule>(`/v1/company/work-schedules/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   getBranchCalendarOverrides: async (params?: QueryParams) => {
     return await api.get<{ data: BranchOverride[]; meta?: PaginatedMeta }>("/v1/company/branch-calendar-overrides", { params });
+  },
+
+  getBranchCalendarOverrideById: async (id: number | string) => {
+    return await api.get<ApiResponse<BranchOverride>>(`/v1/company/branch-calendar-overrides/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   createBranchCalendarOverride: async (data: StoreBranchCalendarOverridePayload) => {
@@ -143,22 +127,6 @@ export const companyService = {
 
   deleteQuestionnaire: async (id: number | string) => {
     return await api.delete<void>(`/v1/company/questionnaires/${id}`);
-  },
-
-  getProfile: async () => {
-    return await api.get<Company>("/v1/company/profile");
-  },
-
-  updateProfile: async (data: Partial<Company>) => {
-    return await api.put<Company>("/v1/company/profile", data);
-  },
-
-  getCompanyAttendanceReports: async (params?: QueryParams) => {
-    return await api.get<{ data: AttendanceReport[]; meta?: PaginatedMeta }>("/v1/company/reports/attendances", { params });
-  },
-
-  getCompanyDailyReports: async (params?: QueryParams) => {
-    return await api.get<{ data: DailyReport[]; meta?: PaginatedMeta }>("/v1/company/reports/daily-reports", { params });
   },
 
   getGeofences: async (params?: QueryParams) => {

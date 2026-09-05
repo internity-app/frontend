@@ -34,7 +34,7 @@ export function useUpdateFollowUpMutation() {
 export function useDeleteFollowUpMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<null>, AxiosError<ApiErrorResponse>, number | string>({
+  return useMutation<AxiosResponse<{ message?: string; data?: void }>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id: number | string) => {
       return await followUpService.deleteSchoolFollowUp(id);
     },

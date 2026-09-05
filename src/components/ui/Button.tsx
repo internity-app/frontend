@@ -15,7 +15,7 @@ export default function Button({
   disabled,
   ...props
 }: ButtonProps) {
-  const baseStyles = "inline-flex items-center justify-center font-semibold rounded-md transition duration-200 outline-none focus:ring-2 focus:ring-[rgba(12,73,201,0.3)] focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer";
+  const baseStyles = "inline-flex items-center justify-center font-semibold rounded-sm transition duration-200 outline-none focus:ring-2 focus:ring-[rgba(12,73,201,0.3)] focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer";
   
   const variants = {
     solid: "bg-primary text-white hover:bg-primary-hover hover:shadow-sm",

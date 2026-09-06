@@ -8,21 +8,19 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
-import Modal from "@/components/ui/Modal";
-import Badge from "@/components/ui/Badge";
 import StatCard from "@/components/ui/StatCard";
 import AlertModal from "@/components/ui/AlertModal";
 import { useAlertModal } from "@/hooks/useAlertModal";
 import { TablePagination } from "@/components/ui/Table";
-import { FileText, Trash2, Plus, CheckCircle2, ShieldCheck, Award } from "lucide-react";
+import { Plus, CheckCircle2, ShieldCheck, Award } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { SchoolCertificatesTableComponent } from "./_components/SchoolCertificatesTableComponent";
+import { SchoolCertificateDetailModal } from "./_components/SchoolCertificateDetailModal";
 import { SchoolCertificate, QueryParams, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
-import { getStorageUrl } from "@/lib/utils";
 import { useSchoolCertificatesQuery } from "@/hooks/queries/useSchoolCertificateQueries";
 import {
   useSignSchoolCertificateMutation,
@@ -280,92 +278,16 @@ export default function SertifikatPage() {
 
 
 
-        {selectedCert && (
-          <Modal
-            isOpen={Boolean(selectedCert)}
-            onClose={() => setSelectedCert(null)}
-            title="Detail Sertifikat Kelulusan"
-            size="lg"
-          >
-            <div className="space-y-5 pt-1">
-              <div className="p-4 rounded-lg bg-info/5 border border-info/20 flex items-center justify-between">
-                <div>
-                  <h4 className="text-base font-bold text-navy">
-                    {selectedCert.internship_placement?.student?.user?.full_name}
-                  </h4>
-                  <p className="text-xs text-text-muted font-mono">
-                    Nomor: {selectedCert.certificate_number}
-                  </p>
-                </div>
-                <Badge variant={selectedCert.status === "Active" || selectedCert.status === "Signed" || selectedCert.signature_path ? "success" : "warning"}>
-                  {selectedCert.status === "Active" || selectedCert.status === "Signed" || selectedCert.signature_path ? "Signed & Valid" : "Menunggu Ttd"}
-                </Badge>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4 text-xs">
-                <div className="p-3 bg-bg rounded-lg border border-border">
-                  <span className="text-text-muted block">Predikat Kelulusan:</span>
-                  <span className="font-bold text-navy">{selectedCert.predicate}</span>
-                </div>
-                <div className="p-3 bg-bg rounded-lg border border-border">
-                  <span className="text-text-muted block">Nilai Akhir Rata-Rata:</span>
-                  <span className="font-bold text-navy">{selectedCert.final_score}</span>
-                </div>
-              </div>
-
-              {!selectedCert.signature_path && selectedCert.status !== "Active" && selectedCert.status !== "Signed" && (
-                <div className="p-4 rounded-lg bg-amber-50 border border-amber-200 space-y-3">
-                  <div className="flex items-start gap-2.5 text-amber-800 text-xs">
-                    <ShieldCheck size={18} className="text-amber-600 shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-bold text-amber-900">Sertifikat Belum Memiliki Tanda Tangan Digital Kepsek</p>
-                      <p className="text-amber-700 leading-relaxed">
-                        Lakukan otorisasi penandatanganan digital Kepala Sekolah untuk mengaktifkan berkas sertifikat ini secara legal.
-                      </p>
-                    </div>
-                  </div>
-
-                  <Button
-                    variant="solid"
-                    onClick={() => handleSignCertificate(selectedCert.id)}
-                    disabled={signCertificateMutation.isPending}
-                    isLoading={signCertificateMutation.isPending}
-                    className="w-full flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <ShieldCheck size={16} /> Tandatangani Sertifikat Sekarang
-                  </Button>
-                </div>
-              )}
-
-              {(selectedCert.pdf_path || (typeof selectedCert.file === "object" && selectedCert.file ? selectedCert.file.url : undefined)) && (
-                <div className="pt-2">
-                  <a
-                    href={getStorageUrl(String(selectedCert.pdf_path || (typeof selectedCert.file === "object" && selectedCert.file ? selectedCert.file.url : "")))}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <Button variant="outline" className="w-full flex items-center justify-center gap-2 cursor-pointer">
-                      <FileText size={16} /> Unduh & Lihat Berkas Sertifikat (PDF)
-                    </Button>
-                  </a>
-                </div>
-              )}
-
-              {canDelete && (
-                <div className="pt-3 border-t border-border flex justify-end">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => handleDeleteCertificate(selectedCert)}
-                    className="text-danger hover:bg-danger/10 flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Trash2 size={14} /> Batalkan & Hapus Sertifikat
-                  </Button>
-                </div>
-              )}
-            </div>
-          </Modal>
-        )}
+        <SchoolCertificateDetailModal
+          certificateId={selectedCert?.id || null}
+          initialData={selectedCert}
+          isOpen={Boolean(selectedCert)}
+          onClose={() => setSelectedCert(null)}
+          onSign={handleSignCertificate}
+          onDelete={handleDeleteCertificate}
+          isSignPending={signCertificateMutation.isPending}
+          canDelete={canDelete}
+        />
       </div>
     </PermissionGate>
   );

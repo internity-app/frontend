@@ -22,6 +22,10 @@ export const certificateService = {
     return await api.get<PaginatedResponse<SchoolCertificate>>("/v1/school/certificates", { params });
   },
 
+  getSchoolCertificateById: async (id: number | string) => {
+    return await api.get<ApiResponse<SchoolCertificate>>(`/v1/school/certificates/${id}`);
+  },
+
   generateCertificate: async (data: Partial<SchoolCertificate> | FormData) => {
     return await api.post<SchoolCertificate>("/v1/school/certificates/generate", data);
   },

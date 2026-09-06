@@ -10,6 +10,8 @@ import {
   InternshipPlacement,
   QueryParams,
   BranchOverride,
+  AttendanceReport,
+  DailyReport,
 } from "@/types";
 
 export function useCompaniesQuery(params?: QueryParams) {
@@ -164,6 +166,28 @@ export function useCompanySupervisorsQuery(
     },
     enabled: Boolean(companyId) && enabled,
   });
+}
+
+export function useCompanyAttendanceReportQuery(
+  params?: QueryParams,
+  enabled: boolean = true,
+) {
+  return usePaginatedQuery<AttendanceReport>(
+    queryKeys.companyAttendanceReports(params),
+    () => companyService.getCompanyAttendanceReport(params),
+    { enabled, placeholderData: (previousData) => previousData },
+  );
+}
+
+export function useCompanyDailyReportQuery(
+  params?: QueryParams,
+  enabled: boolean = true,
+) {
+  return usePaginatedQuery<DailyReport>(
+    queryKeys.companyDailyReports(params),
+    () => companyService.getCompanyDailyReport(params),
+    { enabled, placeholderData: (previousData) => previousData },
+  );
 }
 
 

@@ -30,6 +30,10 @@ export const leaveService = {
   verifyLeave: async (id: number | string, data: { status: "Approved" | "Rejected" | "Pending" }) => {
     return await api.post<ApiResponse<Leave>>(`/v1/student/leaves/${id}/verify`, data);
   },
+
+  deleteLeave: async (id: number | string) => {
+    return await api.delete<ApiResponse<null>>(`/v1/student/leaves/${id}`);
+  },
 };
 
 

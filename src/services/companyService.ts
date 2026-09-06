@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { Company, CompanyBranch, WorkSchedule, PaginatedMeta, CompanyQuestionnaire, QueryParams, CompanySupervisor, CompanySupervisorPayload, StoreBranchCalendarOverridePayload, Geofence, GeofencePayload, BranchOverride, QuestionnairePayload, ApiResponse } from "@/types";
+import { Company, CompanyBranch, WorkSchedule, PaginatedMeta, CompanyQuestionnaire, QueryParams, CompanySupervisor, CompanySupervisorPayload, StoreBranchCalendarOverridePayload, Geofence, GeofencePayload, BranchOverride, QuestionnairePayload, ApiResponse, AttendanceReport, DailyReport } from "@/types";
 export const companyService = {
   getCompanies: async (params?: QueryParams) => {
     return await api.get<{ data: Company[]; meta?: PaginatedMeta }>("/v1/school/companies", { params });
@@ -147,5 +147,13 @@ export const companyService = {
 
   deleteGeofence: async (id: number | string) => {
     return await api.delete<void>(`/v1/company/geofences/${id}`);
+  },
+
+  getCompanyAttendanceReport: async (params?: QueryParams) => {
+    return await api.get<{ data: AttendanceReport[]; meta?: PaginatedMeta }>("/v1/company/reports/attendances", { params });
+  },
+
+  getCompanyDailyReport: async (params?: QueryParams) => {
+    return await api.get<{ data: DailyReport[]; meta?: PaginatedMeta }>("/v1/company/reports/daily-reports", { params });
   },
 };

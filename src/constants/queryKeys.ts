@@ -75,8 +75,12 @@ export const queryKeys = {
   validateJournal: (params?: QueryParams) => params ? (["validate", "journal", params] as const) : (["validate", "journal"] as const),
   validateWeekly: (params?: QueryParams) => params ? (["validate", "weekly", params] as const) : (["validate", "weekly"] as const),
   schoolCertificates: (params?: QueryParams) => params ? (["certificates", "school", params] as const) : (["certificates", "school"] as const),
+  schoolCertificateDetail: (id: number | string) => ["certificates", "school", id] as const,
   companyCertificates: (params?: QueryParams) => params ? (["certificates", "company", params] as const) : (["certificates", "company"] as const),
   companyCertificateDetail: (id: number | string) => ["certificates", "company", id] as const,
+
+  companyAttendanceReports: (params?: QueryParams) => params ? (["company", "reports", "attendance", params] as const) : (["company", "reports", "attendance"] as const),
+  companyDailyReports: (params?: QueryParams) => params ? (["company", "reports", "daily", params] as const) : (["company", "reports", "daily"] as const),
 
   attendanceReport: (params?: QueryParams) => params ? (["reports", "attendance", params] as const) : (["reports", "attendance"] as const),
   journalReport: (params?: QueryParams) => params ? (["reports", "journal", params] as const) : (["reports", "journal"] as const),

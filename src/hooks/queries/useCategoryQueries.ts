@@ -20,6 +20,15 @@ export function useCategoryDetailQuery(id: number | string | null) {
     queryKey: queryKeys.categoryDetail(targetId),
     queryFn: async () => {
       if (!targetId) return null;
+      try {
+        const res = await categoryService.getCategoryById(targetId);
+        if (res.data?.data) {
+          return res.data.data;
+        }
+      } catch {
+        // Graceful fallback if backend endpoint does not implement show method
+      }
+
       const res = await categoryService.getCategories({
         per_page: DEFAULT_PAGE_SIZE,
       });

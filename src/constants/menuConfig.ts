@@ -146,6 +146,12 @@ export const MENU_CONFIG: MenuItem[] = [
   {
     name: "Aktivitas & Laporan",
     icon: Activity,
+    show: (isSA, checkRole, checkPerm, checkRoleType) =>
+      isSA ||
+      checkPerm("rekap-attendances:read") ||
+      checkPerm("rekap-daily-reports:read") ||
+      (checkPerm("follow-ups:read") && !!(checkRoleType && checkRoleType("school"))) ||
+      (!!(checkRoleType && checkRoleType("company")) && (checkPerm("validate-attendances:read") || checkPerm("validate-daily-reports:read"))),
     subItems: [
       {
         name: "Rekap Kehadiran",
@@ -156,6 +162,16 @@ export const MENU_CONFIG: MenuItem[] = [
         name: "Rekap Jurnal Harian",
         href: "/dashboard/school/reports/journal",
         show: (isSA, checkRole, checkPerm) => checkPerm("rekap-daily-reports:read"),
+      },
+      {
+        name: "Laporan Kehadiran (Industri)",
+        href: "/dashboard/company/reports/attendance",
+        show: (isSA, checkRole, checkPerm, checkRoleType) => isSA || (checkPerm("validate-attendances:read") && !!(checkRoleType && checkRoleType("company"))),
+      },
+      {
+        name: "Laporan Jurnal (Industri)",
+        href: "/dashboard/company/reports/journal",
+        show: (isSA, checkRole, checkPerm, checkRoleType) => isSA || (checkPerm("validate-daily-reports:read") && !!(checkRoleType && checkRoleType("company"))),
       },
       {
         name: "Catatan Pembinaan",

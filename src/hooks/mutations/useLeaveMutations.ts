@@ -49,3 +49,16 @@ export const useUpdateLeaveMutation = (id: number | string) => {
     }
   });
 };
+
+export const useDeleteLeaveMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<AxiosResponse<ApiResponse<null>>, AxiosError<ApiErrorResponse>, number | string>({
+    mutationFn: async (id: number | string) => {
+      return await leaveService.deleteLeave(id);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.leaves() });
+    },
+  });
+};

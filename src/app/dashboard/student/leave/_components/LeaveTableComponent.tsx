@@ -9,7 +9,7 @@ import { Leave } from "@/types";
 import { useLeavesQuery } from "@/hooks/queries/useLeaveQueries";
 import { usePagination } from "@/hooks/usePagination";
 
-import { FileText, Loader2, CheckCircle2, Clock, XCircle, Eye, Edit3 } from "lucide-react";
+import { FileText, Loader2, CheckCircle2, Clock, XCircle, Eye, Edit3, Trash2 } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 
 const STATUS_OPTIONS = [
@@ -28,9 +28,10 @@ const FILTER_FIELDS: FilterField[] = [
 interface LeaveTableProps {
   onView?: (leave: Leave) => void;
   onEdit?: (leave: Leave) => void;
+  onDelete?: (leave: Leave) => void;
 }
 
-export default function LeaveTableComponent({ onView, onEdit }: LeaveTableProps = {}) {
+export default function LeaveTableComponent({ onView, onEdit, onDelete }: LeaveTableProps = {}) {
   const { currentPage, perPage, setPaginationMeta, goToPage, setPerPage } = usePagination();
   const [filters, setFilters] = useState<Record<string, string>>({
     start_date: "", end_date: "", school_approval_status: "", company_approval_status: "",
@@ -162,6 +163,17 @@ export default function LeaveTableComponent({ onView, onEdit }: LeaveTableProps 
                         {onEdit && leave.school_approval_status !== "Approved" && leave.company_approval_status !== "Approved" && (
                           <Button variant="ghost" size="icon-sm" onClick={() => onEdit(leave)} className="p-1.5 text-text-muted hover:text-warning hover:bg-bg rounded transition-colors" title="Edit">
                             <Edit3 size={16} />
+                          </Button>
+                        )}
+                        {onDelete && leave.school_approval_status === "Pending" && leave.company_approval_status === "Pending" && (
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            onClick={() => onDelete(leave)}
+                            className="p-1.5 text-danger hover:bg-danger/10 rounded transition-colors"
+                            title="Batalkan Pengajuan Izin"
+                          >
+                            <Trash2 size={16} />
                           </Button>
                         )}
                       </div>

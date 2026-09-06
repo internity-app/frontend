@@ -145,3 +145,11 @@ export const userSettingsProfileSchema = z.object({
 
 export type UserSettingsProfileInput = z.infer<typeof userSettingsProfileSchema>;
 
+export const profileSettingsSchema = z.object({
+  full_name: z.string().min(1, "Nama lengkap wajib diisi"),
+  email: z.string().email("Format email tidak valid"),
+  phone_number: z.string().optional(),
+});
+
+export type ProfileSettingsInput = z.infer<typeof profileSettingsSchema>;
+

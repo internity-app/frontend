@@ -12,9 +12,9 @@ export interface UpdateProfilePayload {
 }
 
 export interface ChangePasswordPayload {
-  old_password?: string;
-  new_password?: string;
-  password_confirmation?: string;
+  current_password: string;
+  password: string;
+  password_confirmation: string;
 }
 
 export interface LoginPayload {

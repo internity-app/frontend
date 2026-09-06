@@ -4,7 +4,12 @@ import React, { useEffect, useRef } from "react";
 import Image from "next/image";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { userSettingsProfileSchema, UserSettingsProfileInput } from "@/schemas";
+import {
+  profileSettingsSchema,
+  ProfileSettingsInput,
+  changePasswordSchema,
+  ChangePasswordInput,
+} from "@/schemas";
 import { useAuthStore } from "@/stores/useAuthStore";
 
 import Input from "@/components/ui/Input";
@@ -20,6 +25,7 @@ import { UpdateProfilePayload, UserProfile } from "@/types";
 import { useMasterSignatureQuery } from "@/hooks/queries/useSettingsQueries";
 import {
   useUpdateProfileMutation,
+  useChangePasswordMutation,
   useUploadAvatarMutation,
   useUploadSignatureMutation,
   useDeleteSignatureMutation,
@@ -50,24 +56,36 @@ export default function PengaturanPage() {
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
 
   const {
-    register,
-    handleSubmit,
-    setValue,
-    formState: { errors },
-  } = useForm<UserSettingsProfileInput>({
-    resolver: zodResolver(userSettingsProfileSchema),
+    register: registerProfile,
+    handleSubmit: handleSubmitProfile,
+    setValue: setProfileValue,
+    formState: { errors: profileErrors },
+  } = useForm<ProfileSettingsInput>({
+    resolver: zodResolver(profileSettingsSchema),
     defaultValues: {
       full_name: "",
       email: "",
       phone_number: "",
+    },
+  });
+
+  const {
+    register: registerPassword,
+    handleSubmit: handleSubmitPassword,
+    reset: resetPasswordForm,
+    formState: { errors: passwordErrors },
+  } = useForm<ChangePasswordInput>({
+    resolver: zodResolver(changePasswordSchema),
+    defaultValues: {
       current_password: "",
-      new_password: "",
-      confirm_password: "",
+      password: "",
+      password_confirmation: "",
     },
   });
 
   const { data: signatureUrl, isLoading: isFetchingSignature } = useMasterSignatureQuery();
   const updateProfileMutation = useUpdateProfileMutation();
+  const changePasswordMutation = useChangePasswordMutation();
   const uploadAvatarMutation = useUploadAvatarMutation();
   const uploadSignatureMutation = useUploadSignatureMutation();
   const deleteSignatureMutation = useDeleteSignatureMutation();
@@ -75,29 +93,50 @@ export default function PengaturanPage() {
 
   useEffect(() => {
     if (user) {
-      setValue("full_name", user.full_name ?? "");
-      setValue("email", user.email ?? "");
-      setValue("phone_number", user.phone_number ?? "");
+      setProfileValue("full_name", user.full_name ?? "");
+      setProfileValue("email", user.email ?? "");
+      setProfileValue("phone_number", user.phone_number ?? "");
     }
-  }, [user, setValue]);
+  }, [user, setProfileValue]);
 
-  const onSubmit = async (data: UserSettingsProfileInput) => {
+  const onProfileSubmit = async (data: ProfileSettingsInput) => {
     try {
       const payload: UpdateProfilePayload = {
         phone_number: data.phone_number || null,
       };
 
-      if (data.new_password) {
-        payload.password = data.new_password;
-        payload.password_confirmation = data.confirm_password;
-      }
-
       await updateProfileMutation.mutateAsync(payload);
       await refreshProfile();
-
-      setValue("new_password", "");
-      setValue("confirm_password", "");
+      showAlert({
+        title: "Profil Berhasil Diperbarui",
+        message: "Data kontak profil Anda berhasil disimpan.",
+        variant: "success",
+      });
     } catch {
+      // Handled centrally
+    }
+  };
+
+  const onPasswordSubmit = async (data: ChangePasswordInput) => {
+    try {
+      await changePasswordMutation.mutateAsync({
+        current_password: data.current_password,
+        password: data.password,
+        password_confirmation: data.password_confirmation,
+      });
+      resetPasswordForm();
+      showAlert({
+        title: "Kata Sandi Berhasil Diubah",
+        message: "Kata sandi Anda telah berhasil diperbarui. Sesi akun Anda telah diakhiri demi keamanan, silakan masuk kembali.",
+        variant: "success",
+        confirmText: "Ke Halaman Login",
+        onConfirm: () => {
+          useAuthStore.getState().clearAuth();
+          window.location.href = "/login";
+        },
+      });
+    } catch {
+      // Handled centrally
     }
   };
 
@@ -285,13 +324,13 @@ export default function PengaturanPage() {
               </h3>
             </div>
 
-            <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+            <form noValidate onSubmit={handleSubmitProfile(onProfileSubmit)} className="space-y-6">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Input
                   label="Nama Lengkap"
                   disabled
                   id="full_name"
-                  {...register("full_name")}
+                  {...registerProfile("full_name")}
                   className="bg-bg cursor-not-allowed opacity-80"
                 />
 
@@ -299,8 +338,8 @@ export default function PengaturanPage() {
                   label="Nomor Telepon"
                   type="tel"
                   id="phone_number"
-                  {...register("phone_number")}
-                  error={errors.phone_number?.message}
+                  {...registerProfile("phone_number")}
+                  error={profileErrors.phone_number?.message}
                   placeholder="Contoh: 0812xxxxxxxx"
                 />
 
@@ -316,39 +355,9 @@ export default function PengaturanPage() {
                   label="Email"
                   disabled
                   id="email"
-                  {...register("email")}
+                  {...registerProfile("email")}
                   className="bg-bg cursor-not-allowed opacity-80 font-mono"
                 />
-              </div>
-
-              <div className="border-t border-border pt-5 space-y-4">
-                <h4 className="text-sm font-bold text-navy flex items-center gap-1.5 uppercase tracking-wider">
-                  <Lock size={14} className="text-text-muted" />
-                  Ganti Password Keamanan
-                </h4>
-                <p className="text-sm text-text-muted">
-                  Kosongkan isian di bawah ini jika Anda tidak ingin memperbarui password.
-                </p>
-
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <Input
-                    label="Password Baru"
-                    type="password"
-                    id="new_password"
-                    {...register("new_password")}
-                    error={errors.new_password?.message}
-                    placeholder="Minimal 6 karakter"
-                  />
-
-                  <Input
-                    label="Konfirmasi Password Baru"
-                    type="password"
-                    id="confirm_password"
-                    {...register("confirm_password")}
-                    error={errors.confirm_password?.message}
-                    placeholder="Ulangi password baru"
-                  />
-                </div>
               </div>
 
               <div className="flex justify-end pt-3 border-t border-border">
@@ -360,7 +369,68 @@ export default function PengaturanPage() {
                   className="flex items-center gap-1.5 cursor-pointer"
                 >
                   <Save size={14} />
-                  Simpan Perubahan
+                  Simpan Profil
+                </Button>
+              </div>
+            </form>
+          </div>
+
+          <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
+            <div className="border-b border-border pb-3 flex items-center gap-2">
+              <Lock size={18} className="text-navy" />
+              <div>
+                <h3 className="text-sm font-bold text-navy uppercase tracking-wider">
+                  Ganti Kata Sandi
+                </h3>
+                <p className="text-xs text-text-muted mt-0.5">
+                  Perbarui kata sandi Anda secara berkala demi keamanan akun.
+                </p>
+              </div>
+            </div>
+
+            <form noValidate onSubmit={handleSubmitPassword(onPasswordSubmit)} className="space-y-4">
+              <Input
+                label="Kata Sandi Saat Ini"
+                type="password"
+                id="current_password"
+                {...registerPassword("current_password")}
+                error={passwordErrors.current_password?.message}
+                placeholder="Masukkan kata sandi lama Anda"
+                required
+              />
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Input
+                  label="Kata Sandi Baru"
+                  type="password"
+                  id="password"
+                  {...registerPassword("password")}
+                  error={passwordErrors.password?.message}
+                  placeholder="Minimal 8 karakter"
+                  required
+                />
+
+                <Input
+                  label="Konfirmasi Kata Sandi Baru"
+                  type="password"
+                  id="password_confirmation"
+                  {...registerPassword("password_confirmation")}
+                  error={passwordErrors.password_confirmation?.message}
+                  placeholder="Ulangi kata sandi baru"
+                  required
+                />
+              </div>
+
+              <div className="flex justify-end pt-3 border-t border-border">
+                <Button
+                  type="submit"
+                  variant="solid"
+                  disabled={changePasswordMutation.isPending}
+                  isLoading={changePasswordMutation.isPending}
+                  className="flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Save size={14} />
+                  Perbarui Kata Sandi
                 </Button>
               </div>
             </form>

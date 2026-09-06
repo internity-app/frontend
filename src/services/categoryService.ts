@@ -10,6 +10,10 @@ export const categoryService = {
     return await api.post<{ data: Category }>("/v1/school/categories", data);
   },
 
+  getCategoryById: async (id: number | string) => {
+    return await api.get<{ data: Category }>(`/v1/school/categories/${id}`);
+  },
+
   updateCategory: async (id: number | string, data: UpdateCategoryPayload) => {
     return await api.put<{ data: Category }>(`/v1/school/categories/${id}`, data);
   },

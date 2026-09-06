@@ -22,6 +22,18 @@ export const resetPasswordSchema = z
     path: ["password_confirmation"],
   });
 
+export const changePasswordSchema = z
+  .object({
+    current_password: z.string().min(1, "Kata sandi saat ini wajib diisi"),
+    password: z.string().min(8, "Kata sandi baru minimal 8 karakter"),
+    password_confirmation: z.string().min(1, "Konfirmasi kata sandi wajib diisi"),
+  })
+  .refine((data) => data.password === data.password_confirmation, {
+    message: "Konfirmasi kata sandi tidak cocok dengan kata sandi baru",
+    path: ["password_confirmation"],
+  });
+
 export type LoginInput = z.infer<typeof loginSchema>;
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;

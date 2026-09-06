@@ -13,17 +13,16 @@ import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { Plus, Trash2, BookOpen } from "lucide-react";
+import { ROLE_IDS } from "@/constants";
 import { Major } from "@/types";
 import { useCreateSchoolTemplateMutation } from "@/hooks/mutations/useSchoolAssessmentTemplateMutations";
 import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
 
 export default function CreateSchoolAssessmentTemplatePage() {
-  const { hasPermission, user } = useAuthStore();
+  const { hasPermission, hasRole, user } = useAuthStore();
   const router = useRouter();
 
-  const isKaprog = user?.roles?.some(role => 
-    typeof role === 'string' && (role.toLowerCase().includes("kaprog") || role.toLowerCase().includes("keprodi"))
-  ) ?? false;
+  const isKaprog = hasRole(ROLE_IDS.KAPROG);
 
   const userMajorId = user?.profile?.major_id;
 

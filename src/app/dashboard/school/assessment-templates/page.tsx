@@ -15,7 +15,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { SchoolTemplatesTableComponent } from "./_components/SchoolTemplatesTableComponent";
 import { AxiosError } from "axios";
 import { Major, SchoolAssessmentTemplate, QueryParams, ApiErrorResponse } from "@/types";
-import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { DEFAULT_PAGE_SIZE, ROLE_IDS } from "@/constants";
 import { usePagination, useDebounce, useAlertModal } from "@/hooks";
 import { useSchoolTemplatesQuery } from "@/hooks/queries/useSchoolAssessmentTemplateQueries";
 import { useDeleteSchoolTemplateMutation } from "@/hooks/mutations/useSchoolAssessmentTemplateMutations";
@@ -24,12 +24,10 @@ import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
 import { Plus, Layers, BookOpen } from "lucide-react";
 
 export default function SchoolAssessmentTemplatesPage() {
-  const { hasPermission, user } = useAuthStore();
+  const { hasPermission, hasRole } = useAuthStore();
   const router = useRouter();
 
-  const isKaprog = user?.roles?.some(role => 
-    typeof role === 'string' && (role.toLowerCase().includes("kaprog") || role.toLowerCase().includes("keprodi"))
-  ) ?? false;
+  const isKaprog = hasRole(ROLE_IDS.KAPROG);
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [templateToDelete, setTemplateToDelete] = useState<SchoolAssessmentTemplate | null>(null);

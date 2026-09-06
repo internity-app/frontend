@@ -15,6 +15,7 @@ import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuthStore } from "@/stores/useAuthStore";
+import { ROLE_IDS } from "@/constants";
 import { useMajorDetailQuery, useSupervisorsQuery } from "@/hooks/queries/useMajorClassQueries";
 import { useUpdateMajorMutation } from "@/hooks/mutations/useMajorClassMutations";
 
@@ -29,7 +30,7 @@ export default function EditMajorPage({ params }: { params: Promise<{ id: string
   const { data: majorData, isLoading: isMajorLoading } = useMajorDetailQuery(majorId);
   const updateMajorMutation = useUpdateMajorMutation();
 
-  const { data: rawSupervisors = [] } = useSupervisorsQuery({ role: "kaprog" });
+  const { data: rawSupervisors = [] } = useSupervisorsQuery({ role_id: ROLE_IDS.KAPROG });
 
   const [headOfMajorLabelState, setHeadOfMajorLabel] = useState("");
   const headOfMajorLabel = headOfMajorLabelState || majorData?.head_of_major?.full_name || "";

@@ -13,6 +13,7 @@ import Select from "@/components/ui/Select";
 import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { ROLE_IDS } from "@/constants";
 import { Role, ClassModel, Major, Company, CompanyBranch, Guardian } from "@/types";
 import { UserPlus, RefreshCw, Plus } from "lucide-react";
 import Checkbox from "@/components/ui/Checkbox";
@@ -84,24 +85,20 @@ export default function CreateUserPage() {
   const isMetadataLoading = isLoadingRoles || isLoadingClasses || isLoadingMajors;
 
   const selectedRoles = assignableRoles.filter((r: Role) => selectedRoleIds.includes(r.id));
-  const selectedRoleNames = selectedRoles.map((r: Role) => r.name);
   const selectedRoleTypes = selectedRoles.map((r: Role) => r.role_type?.toLowerCase() ?? "");
 
-  const isSiswa = selectedRoleNames.some((name: string) => name.toLowerCase() === "siswa") || selectedRoleTypes.includes("student");
+  const isSiswa = selectedRoleIds.includes(ROLE_IDS.SISWA) || selectedRoleTypes.includes("student");
   const isOrangTua =
-    selectedRoleNames.some((name: string) => name.toLowerCase() === "orang tua" || name.toLowerCase() === "orangtua") ||
+    selectedRoleIds.includes(ROLE_IDS.ORANG_TUA) ||
     selectedRoleTypes.includes("guardian");
   const isSchoolStaff = selectedRoleTypes.includes("school");
   const isCompanyStaff = selectedRoleTypes.includes("company");
-  const isCompanyAdmin = selectedRoleNames.some((name: string) => name.toLowerCase().includes("admin perusahaan"));
+  const isCompanyAdmin = selectedRoleIds.includes(ROLE_IDS.ADMIN_PERUSAHAAN);
 
   const showNisField = isSiswa;
   const showNipField = isSchoolStaff;
-  const showClassField = isSiswa || selectedRoleNames.some((name: string) => name.toLowerCase().includes("wali kelas"));
-  const showMajorField = selectedRoleNames.some((name: string) => {
-    const n = name.toLowerCase();
-    return n.includes("kaprog") || n.includes("kaprodi");
-  });
+  const showClassField = isSiswa || selectedRoleIds.includes(ROLE_IDS.WALI_KELAS);
+  const showMajorField = selectedRoleIds.includes(ROLE_IDS.KAPROG);
   const showCompanyField = isCompanyStaff;
 
   const { data: companiesData } = useCompaniesQuery({ per_page: 20 });

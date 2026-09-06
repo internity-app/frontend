@@ -18,7 +18,7 @@ const ImportPlacementModal = dynamic(() => import("./_components/ImportPlacement
 import { PlacementsTableComponent } from "./_components/PlacementsTableComponent";
 import { InternshipPlacement, Company, QueryParams, SchoolSupervisor, User, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
-import { DEFAULT_PAGE_SIZE, queryKeys } from "@/constants";
+import { DEFAULT_PAGE_SIZE, queryKeys, ROLE_IDS } from "@/constants";
 import { usePagination, useModalState, useAlertModal } from "@/hooks";
 import { useQueryClient } from "@tanstack/react-query";
 import { TablePagination } from "@/components/ui/Table";
@@ -130,7 +130,7 @@ export default function PlacementsPage() {
   const { data: companiesQueryResult } = useCompaniesQuery({ per_page: 20 });
   const companiesList = useMemo(() => companiesQueryResult?.data || [], [companiesQueryResult?.data]);
 
-  const { data: rawSupervisors = [] } = useSupervisorsQuery();
+  const { data: rawSupervisors = [] } = useSupervisorsQuery({ role_id: ROLE_IDS.PEMBIMBING_SEKOLAH });
   const { data: usersQueryResult } = useUsersQuery({ per_page: 20 });
 
   const supervisorsList = useMemo(() => {

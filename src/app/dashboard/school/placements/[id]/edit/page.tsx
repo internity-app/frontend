@@ -14,6 +14,7 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Student, InternshipPeriod, Company, SchoolAssessmentTemplate, UpdatePlacementPayload } from "@/types";
 import { MapPin, Save, Info, RefreshCw } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { ROLE_IDS } from "@/constants";
 import { usePlacementDetailQuery, useRecommendedCompaniesQuery } from "@/hooks/queries/usePlacementQueries";
 import { useUpdatePlacementMutation } from "@/hooks/mutations/usePlacementMutations";
 import { useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
@@ -95,7 +96,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
   );
   const recommendedCompanies = useMemo(() => recommendedCompaniesRes?.data || [], [recommendedCompaniesRes]);
 
-  const { data: rawSupervisors = [] } = useSupervisorsQuery();
+  const { data: rawSupervisors = [] } = useSupervisorsQuery({ role_id: ROLE_IDS.PEMBIMBING_SEKOLAH });
 
   const { data: templatesRes } = useSchoolTemplatesQuery(
     { per_page: 50, major_id: selectedMajorId },

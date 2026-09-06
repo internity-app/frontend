@@ -14,6 +14,7 @@ import Select from "@/components/ui/Select";
 import Checkbox from "@/components/ui/Checkbox";
 import { UserPlus, Save, RefreshCw } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { ROLE_IDS } from "@/constants";
 import { Role, ClassModel, Major } from "@/types";
 import { useSchoolUserDetailQuery } from "@/hooks/queries/useSchoolUserQueries";
 import { useUpdateSchoolUserMutation } from "@/hooks/mutations/useSchoolUserMutations";
@@ -22,16 +23,6 @@ import { useClassesQuery, useMajorsQuery } from "@/hooks/queries/useMajorClassQu
 
 const isSchoolRole = (r: Role) => {
   return r.role_type === "school";
-};
-
-const isKaprogRole = (roleName: string) => {
-  const n = roleName.toLowerCase();
-  return n.includes("kaprog") || n.includes("kaprodi") || n.includes("head of major") || n.includes("kepala program");
-};
-
-const isWaliKelasRole = (roleName: string) => {
-  const n = roleName.toLowerCase();
-  return n.includes("wali kelas") || n.includes("homeroom");
 };
 
 export default function EditSchoolUserPage({ params }: { params: Promise<{ id: string }> }) {
@@ -93,6 +84,9 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
       const userRolesRaw = userData.roles || [];
         const matchedRoleIds = userRolesRaw
           .map((r) => {
+            if (typeof r === "object" && r && "id" in r && typeof r.id === "number") {
+              return r.id;
+            }
             const roleName = typeof r === "string" ? r : r.name;
             if (!roleName) return 0;
             const found = schoolRoles.find((role) => role.name.toLowerCase() === roleName.toLowerCase());
@@ -118,17 +112,8 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
     }
   }, [userData, schoolRoles, reset]);
 
-  const selectedRoles = useMemo(() => {
-    return schoolRoles.filter((r: Role) => selectedRoleIds.includes(r.id));
-  }, [schoolRoles, selectedRoleIds]);
-
-  const showClassField = useMemo(() => {
-    return selectedRoles.some((r) => isWaliKelasRole(r.name));
-  }, [selectedRoles]);
-
-  const showMajorField = useMemo(() => {
-    return selectedRoles.some((r) => isKaprogRole(r.name));
-  }, [selectedRoles]);
+  const showClassField = selectedRoleIds.includes(ROLE_IDS.WALI_KELAS);
+  const showMajorField = selectedRoleIds.includes(ROLE_IDS.KAPROG);
 
   const handleRoleToggle = (roleId: number) => {
     const current = selectedRoleIds;

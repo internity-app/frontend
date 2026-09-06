@@ -14,6 +14,7 @@ import AsyncSelect from "@/components/ui/AsyncSelect";
 import { useCreateUserMutation } from "@/hooks/mutations/useUserMutations";
 import { useAssignableRolesQuery } from "@/hooks/queries/useUserQueries";
 import { companyService } from "@/services";
+import { ROLE_IDS } from "@/constants";
 import { UserPayload } from "@/types";
 import { Building2, UserPlus, Save, X, Info, ShieldAlert } from "lucide-react";
 
@@ -28,7 +29,7 @@ function CreateCompanyAdminForm() {
 
   const adminPerusahaanRole = useMemo(() => {
     return Array.isArray(rolesRes)
-      ? rolesRes.find((r) => r.name === "Admin Perusahaan")
+      ? rolesRes.find((r) => r.id === ROLE_IDS.ADMIN_PERUSAHAAN || r.name === "Admin Perusahaan")
       : undefined;
   }, [rolesRes]);
 

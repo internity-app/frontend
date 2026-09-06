@@ -13,6 +13,7 @@ import Select from "@/components/ui/Select";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { ROLE_IDS } from "@/constants";
 import { Major } from "@/types";
 import { GraduationCap, Save, X, RefreshCw } from "lucide-react";
 import { useClassDetailQuery, useMajorsQuery, useSupervisorsQuery } from "@/hooks/queries/useMajorClassQueries";
@@ -33,7 +34,7 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
   const { data: majorsQueryResult } = useMajorsQuery({ per_page: 50 });
   const updateClassMutation = useUpdateClassMutation();
 
-  const { data: rawSupervisors = [] } = useSupervisorsQuery({ role: "wali_kelas" });
+  const { data: rawSupervisors = [] } = useSupervisorsQuery({ role_id: ROLE_IDS.WALI_KELAS });
   const majors = majorsQueryResult?.data || [];
 
   const {

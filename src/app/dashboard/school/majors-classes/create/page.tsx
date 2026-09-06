@@ -15,6 +15,7 @@ import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuthStore } from "@/stores/useAuthStore";
+import { ROLE_IDS } from "@/constants";
 import { useCreateMajorMutation } from "@/hooks/mutations/useMajorClassMutations";
 import { useSupervisorsQuery } from "@/hooks/queries/useMajorClassQueries";
 
@@ -25,7 +26,7 @@ export default function CreateMajorPage() {
   const canCreate = hasPermission("classes:create");
   const createMajorMutation = useCreateMajorMutation();
 
-  const { data: rawSupervisors = [] } = useSupervisorsQuery({ role: "kaprog" });
+  const { data: rawSupervisors = [] } = useSupervisorsQuery({ role_id: ROLE_IDS.KAPROG });
   const [headOfMajorLabel, setHeadOfMajorLabel] = useState("");
 
   const {

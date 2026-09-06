@@ -12,6 +12,7 @@ import Select from "@/components/ui/Select";
 import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { ROLE_IDS } from "@/constants";
 import { Student, InternshipPeriod, Company, SchoolAssessmentTemplate, StorePlacementPayload } from "@/types";
 import { MapPin, Save, Info, RefreshCw } from "lucide-react";
 import { useCreatePlacementMutation } from "@/hooks/mutations/usePlacementMutations";
@@ -76,7 +77,7 @@ export default function CreatePlacementPage() {
   );
   const recommendedCompanies = useMemo(() => recommendedCompaniesRes?.data || [], [recommendedCompaniesRes]);
 
-  const { data: rawSupervisors = [] } = useSupervisorsQuery();
+  const { data: rawSupervisors = [] } = useSupervisorsQuery({ role_id: ROLE_IDS.PEMBIMBING_SEKOLAH });
 
   const { data: templatesRes } = useSchoolTemplatesQuery(
     { per_page: 50, major_id: selectedMajorId },

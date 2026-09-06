@@ -1,5 +1,6 @@
 export * from "../config/appConfig";
 export * from "./queryKeys";
+export * from "./roles";
 
 export const GENDER_OPTIONS = [
   { value: "L", label: "Laki-Laki" },

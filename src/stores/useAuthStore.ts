@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { User, LoginPayload, LoginResponse } from "@/types";
 import { api, ensureTokenRefreshed } from "@/lib/api";
+import { RoleId, ROLE_NAMES } from "@/constants";
 
 export interface RoleEntry {
   roleType: string;
@@ -25,7 +26,7 @@ export interface AuthState {
   refreshProfile: () => Promise<void>;
   
   hasPermission: (permission: string) => boolean;
-  hasRole: (roleName: string) => boolean;
+  hasRole: (role: string | RoleId) => boolean;
   hasRoleType: (roleType: string) => boolean;
 }
 
@@ -231,10 +232,19 @@ export const useAuthStore = create<AuthState>((set, get) => {
       }
     },
 
-    hasRole: (roleName: string) => {
+    hasRole: (role: string | RoleId) => {
       const user = get().user;
       if (!user || !user.roles || user.roles.length === 0) return false;
-      const target = roleName.toLowerCase();
+      if (typeof role === "number") {
+        const expectedName = ROLE_NAMES[role];
+        if (!expectedName) return false;
+        const target = expectedName.toLowerCase();
+        return (user.roles).some((r) => {
+          if (typeof r === "object" && r && "id" in r && r.id === role) return true;
+          return getRoleName(r).toLowerCase() === target;
+        });
+      }
+      const target = role.toLowerCase();
       return (user.roles).some((r) => getRoleName(r).toLowerCase() === target);
     },
 

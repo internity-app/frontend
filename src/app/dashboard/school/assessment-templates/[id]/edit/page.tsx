@@ -14,21 +14,20 @@ import Button from "@/components/ui/Button";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { Major, SchoolAssessmentTemplate } from "@/types";
+import { ROLE_IDS } from "@/constants";
 import { Plus, Trash2, BookOpen, Loader2 } from "lucide-react";
 import { useSchoolTemplateDetailQuery } from "@/hooks/queries/useSchoolAssessmentTemplateQueries";
 import { useUpdateSchoolTemplateMutation } from "@/hooks/mutations/useSchoolAssessmentTemplateMutations";
 import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
 
 export default function EditSchoolAssessmentTemplatePage() {
-  const { hasPermission, isLoading: authLoading, user } = useAuthStore();
+  const { hasPermission, isLoading: authLoading, hasRole } = useAuthStore();
 
   const router = useRouter();
   const params = useParams();
   const templateId = Number(params.id);
 
-  const isKaprog = user?.roles?.some(role => 
-    typeof role === 'string' && (role.toLowerCase().includes("kaprog") || role.toLowerCase().includes("keprodi"))
-  ) ?? false;
+  const isKaprog = hasRole(ROLE_IDS.KAPROG);
 
   const canUpdate = hasPermission("school-assessment-templates:update");
 

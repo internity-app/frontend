@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { placementSchema, PlacementInput } from "@/schemas";
@@ -9,18 +9,20 @@ import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
-import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
+import AsyncSelect from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { ROLE_IDS } from "@/constants";
-import { Student, InternshipPeriod, Company, SchoolAssessmentTemplate, StorePlacementPayload } from "@/types";
+import { Student, InternshipPeriod, StorePlacementPayload } from "@/types";
 import { MapPin, Save, Info, RefreshCw } from "lucide-react";
 import { useCreatePlacementMutation } from "@/hooks/mutations/usePlacementMutations";
 import { useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
-import { useStudentsQuery } from "@/hooks/queries/useMonitoringQueries";
-import { useSupervisorsQuery } from "@/hooks/queries/useMajorClassQueries";
-import { useSchoolTemplatesQuery } from "@/hooks/queries/useSchoolAssessmentTemplateQueries";
-import { useRecommendedCompaniesQuery } from "@/hooks/queries/usePlacementQueries";
+import {
+  useStudentOptionsFetcher,
+  useRecommendedCompanyOptionsFetcher,
+  useSupervisorOptionsFetcher,
+  useSchoolTemplateOptionsFetcher,
+} from "@/hooks/queries/useSelectOptionsQueries";
 
 export default function CreatePlacementPage() {
   const { hasPermission, isLoading: authLoading } = useAuthStore();
@@ -65,95 +67,16 @@ export default function CreatePlacementPage() {
   const schoolSupervisorId = watchedValues.school_supervisor_id;
   const assessmentTemplateId = watchedValues.school_assessment_template_id;
 
-  const { data: studentsQueryResult } = useStudentsQuery({ per_page: 50 });
-  const studentsList = useMemo(() => studentsQueryResult?.data || [], [studentsQueryResult?.data]);
-
   const { data: periodsData, isLoading: isLoadingPeriods } = useInternshipPeriodsQuery({ per_page: 50 });
   const allPeriods: InternshipPeriod[] = useMemo(() => periodsData?.data || [], [periodsData]);
 
-  const { data: recommendedCompaniesRes } = useRecommendedCompaniesQuery(
-    { per_page: 50, major_id: selectedMajorId || undefined },
-    placementType === "Industry" && !!selectedMajorId
-  );
-  const recommendedCompanies = useMemo(() => recommendedCompaniesRes?.data || [], [recommendedCompaniesRes]);
-
-  const { data: rawSupervisors = [] } = useSupervisorsQuery({ role_id: ROLE_IDS.PEMBIMBING_SEKOLAH });
-
-  const { data: templatesRes } = useSchoolTemplatesQuery(
-    { per_page: 50, major_id: selectedMajorId },
-    !!selectedMajorId
-  );
-  const templatesList = useMemo(() => templatesRes?.data || [], [templatesRes]);
-
   const isLoadingMetadata = isLoadingPeriods;
 
-  const fetchStudentOptions = useCallback(
-    async ({ search: query }: { search: string; per_page?: number }): Promise<AsyncSelectOption<{ major_id?: number }>[]> => {
-      const q = query.toLowerCase().trim();
-      const filtered = studentsList.filter((s: Student) => {
-        const name = (s.full_name || "").toLowerCase();
-        const nis = (s.nis || s.student_number || "").toLowerCase();
-        return !q || name.includes(q) || nis.includes(q);
-      });
-      return filtered.slice(0, 20).map((s: Student) => ({
-        value: String(s.id),
-        label: s.full_name || "Siswa",
-        sublabel: `NIS: ${s.nis || s.student_number || "-"}`,
-        raw: { major_id: s.major_id || s.class?.major_id || s.class?.major?.id },
-      }));
-    },
-    [studentsList]
-  );
-
-  const fetchCompanyOptions = useCallback(
-    async ({ search: query }: { search: string }) => {
-      if (!selectedMajorId) return [];
-      const q = query.toLowerCase().trim();
-      const filtered = recommendedCompanies.filter((c: Company) =>
-        c.name.toLowerCase().includes(q)
-      );
-      return filtered.slice(0, 20).map((c: Company) => ({
-        value: String(c.id),
-        label: c.name,
-        sublabel: c.available_quota !== undefined
-          ? `Sisa Kuota: ${c.available_quota}`
-          : `Kuota: ${c.student_quota || 0}`,
-      }));
-    },
-    [selectedMajorId, recommendedCompanies]
-  );
-
-  const fetchSupervisorOptions = useCallback(
-    async ({ search: query }: { search: string }) => {
-      const q = query.toLowerCase().trim();
-      const filtered = rawSupervisors.filter((s) => {
-        const name = (s.full_name || s.user?.full_name || "").toLowerCase();
-        const nip = (s.employee_number || "").toLowerCase();
-        return !q || name.includes(q) || nip.includes(q);
-      });
-      return filtered.slice(0, 20).map((s) => ({
-        value: String(s.id),
-        label: s.full_name || s.user?.full_name || "Guru",
-        sublabel: s.employee_number ? `NIP: ${s.employee_number}` : undefined,
-      }));
-    },
-    [rawSupervisors]
-  );
-
-  const fetchTemplateOptions = useCallback(
-    async ({ search: query }: { search: string }) => {
-      if (!selectedMajorId) return [];
-      const q = query.toLowerCase().trim();
-      const filtered = templatesList.filter((t: SchoolAssessmentTemplate) =>
-        t.name.toLowerCase().includes(q)
-      );
-      return filtered.slice(0, 20).map((t: SchoolAssessmentTemplate) => ({
-        value: String(t.id),
-        label: t.name,
-      }));
-    },
-    [selectedMajorId, templatesList]
-  );
+  const fetchStudentOptions = useStudentOptionsFetcher();
+  const fetchCompanyOptions = useRecommendedCompanyOptionsFetcher(selectedMajorId);
+  const fetchSupervisorOptions = useSupervisorOptionsFetcher({ role_id: ROLE_IDS.PEMBIMBING_SEKOLAH });
+  const templateParams = useMemo(() => (selectedMajorId ? { major_id: selectedMajorId } : undefined), [selectedMajorId]);
+  const fetchTemplateOptions = useSchoolTemplateOptionsFetcher(templateParams);
 
   const onSubmit = async (data: PlacementInput) => {
     if (data.placement_type === "Industry" && !data.company_id) {
@@ -219,7 +142,7 @@ export default function CreatePlacementPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="space-y-1.5">
-                <AsyncSelect<{ major_id?: number }>
+                <AsyncSelect<Student>
                   label="Siswa *"
                   placeholder="Ketik untuk mencari siswa..."
                   value={studentId || ""}
@@ -227,8 +150,9 @@ export default function CreatePlacementPage() {
                   onChange={(val, opt) => {
                     setValue("student_id", Number(val));
                     setStudentLabel(opt?.label || "");
-                    if (opt?.raw?.major_id) {
-                      setSelectedMajorId(opt.raw.major_id);
+                    const majorId = opt?.raw?.major_id || opt?.raw?.class?.major_id || opt?.raw?.class?.major?.id;
+                    if (majorId) {
+                      setSelectedMajorId(majorId);
                     } else {
                       setSelectedMajorId(undefined);
                     }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, Save } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
@@ -17,7 +17,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { ROLE_IDS } from "@/constants";
 import { useCreateMajorMutation } from "@/hooks/mutations/useMajorClassMutations";
-import { useSupervisorsQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useSupervisorOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
 
 export default function CreateMajorPage() {
   const router = useRouter();
@@ -26,7 +26,6 @@ export default function CreateMajorPage() {
   const canCreate = hasPermission("classes:create");
   const createMajorMutation = useCreateMajorMutation();
 
-  const { data: rawSupervisors = [] } = useSupervisorsQuery({ role_id: ROLE_IDS.KAPROG });
   const [headOfMajorLabel, setHeadOfMajorLabel] = useState("");
 
   const {
@@ -47,22 +46,7 @@ export default function CreateMajorPage() {
 
   const headOfMajorId = useWatch({ control, name: "head_of_major_id" });
 
-  const fetchKaprogOptions = useCallback(
-    async ({ search: query }: { search: string }) => {
-      const q = query.toLowerCase().trim();
-      const filtered = rawSupervisors.filter((s) => {
-        const name = (s.full_name || s.user?.full_name || "").toLowerCase();
-        const nip = (s.employee_number || "").toLowerCase();
-        return !q || name.includes(q) || nip.includes(q);
-      });
-      return filtered.slice(0, 20).map((s) => ({
-        value: String(s.id),
-        label: s.full_name || s.user?.full_name || "Guru",
-        sublabel: s.employee_number ? `NIP: ${s.employee_number}` : undefined,
-      }));
-    },
-    [rawSupervisors]
-  );
+  const fetchKaprogOptions = useSupervisorOptionsFetcher({ role_id: ROLE_IDS.KAPROG });
 
   const onSubmit = async (data: MajorFormInput) => {
     try {

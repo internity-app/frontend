@@ -25,7 +25,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
   const [chatOpen, setChatOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
 
-  const { user, logout, hasPermission, hasRole } = useAuthStore();
+  const { user, logout, hasPermission, hasRole, hasRoleType } = useAuthStore();
   const pathname = usePathname();
   const router = useRouter();
   const setActiveRoomId = useChatStore((state) => state.setActiveRoomId);
@@ -106,12 +106,14 @@ export default function Header({ onMenuToggle }: HeaderProps) {
 
     switch (notif.type) {
       case "WeeklyApproval":
-        router.push("/dashboard/company/validate-weekly");
+        router.push("/dashboard/general/weekly-reports");
         break;
       case "DailyReportReminder":
-        router.push("/dashboard/student/journal");
+        router.push("/dashboard/general/journals");
         break;
       case "Attendance":
+        router.push(hasRoleType("student") ? "/dashboard/student/attendance" : "/dashboard/general/attendances");
+        break;
       case "AttendanceReminder":
         router.push("/dashboard/student/attendance");
         break;

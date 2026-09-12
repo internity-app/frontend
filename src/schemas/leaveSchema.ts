@@ -20,13 +20,14 @@ export const leaveSchema = z
     start_time: z.string().optional().nullable(),
     end_time: z.string().optional().nullable(),
     reason: z.string().min(1, "Alasan wajib diisi").max(2000, "Alasan terlalu panjang (maksimal 2000 karakter)"),
-    proof_file: z.custom<FileList>().refine((files) => {
+    attachment_file: z.custom<FileList>().refine((files) => {
       if (!files || files.length === 0) return true;
       if (typeof window !== "undefined") {
         return files[0] instanceof File;
       }
       return true;
     }, "File tidak valid").optional(),
+    proof_file: z.custom<FileList>().optional(),
   })
   .refine((data) => {
     if (singleDayTypes.includes(data.leave_type as (typeof singleDayTypes)[number])) {

@@ -20,10 +20,11 @@ export function useSchoolCertificateDetailQuery(id: number | string | null) {
 
   return useQuery<SchoolCertificate | null>({
     queryKey: queryKeys.schoolCertificateDetail(targetId),
-    queryFn: async () => {
+    queryFn: async (): Promise<SchoolCertificate | null> => {
       if (!targetId) return null;
       const res = await certificateService.getSchoolCertificateById(targetId);
-      return res.data?.data || null;
+      const resObj = res.data as unknown as ({ data?: SchoolCertificate } & SchoolCertificate);
+      return resObj?.data ?? (resObj?.id ? resObj : null);
     },
     enabled: Boolean(targetId),
   });

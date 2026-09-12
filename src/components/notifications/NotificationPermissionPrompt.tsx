@@ -3,12 +3,13 @@
 import React, { useState, useEffect } from "react";
 import { Bell, X, Loader2 } from "lucide-react";
 import { requestNotificationPermissionAndGetToken, isNotificationSupported } from "@/lib/firebase";
-import { notificationService } from "@/services/notificationService";
+import { useRegisterDeviceTokenMutation } from "@/hooks/mutations/useNotificationMutations";
 import { toast } from "@/lib/toast";
 
 export default function NotificationPermissionPrompt() {
   const [visible, setVisible] = useState(false);
   const [isRequesting, setIsRequesting] = useState(false);
+  const registerDeviceTokenMutation = useRegisterDeviceTokenMutation();
 
   useEffect(() => {
     let isMounted = true;
@@ -33,7 +34,7 @@ export default function NotificationPermissionPrompt() {
       isMounted = false;
     };
   }, []);
-
+  
   const handleEnable = async () => {
     if (isRequesting) return;
 
@@ -43,7 +44,7 @@ export default function NotificationPermissionPrompt() {
 
       if (token) {
         try {
-          await notificationService.registerDeviceToken({ fcm_token: token, device_type: "Web" });
+          await registerDeviceTokenMutation.mutateAsync({ fcm_token: token, device_type: "Web" });
           localStorage.setItem("last_synced_fcm_token", token);
           toast.success("Notifikasi web berhasil diaktifkan.", "Notifikasi Aktif");
         } catch {

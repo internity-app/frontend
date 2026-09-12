@@ -11,17 +11,27 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useDashboardQuery } from "@/hooks/queries/useDashboardQueries";
 import { SchoolDashboardData, CompanyDashboardData, StudentDashboardData, GuardianDashboardData } from "@/types";
 import { useTodayAttendanceQuery } from "@/hooks/queries/useAttendanceQueries";
-import { useMonitoringStudentsQuery } from "@/hooks/queries/useMonitoringQueries";
 import StudentInfoBanner from "./guardian/_components/StudentInfoBanner";
 import Badge from "@/components/ui/Badge";
 import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
 import Select from "@/components/ui/Select";
 import { Cell, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, LineChart, Line, CartesianGrid } from 'recharts';
+import NotificationPermissionPrompt from "@/components/notifications/NotificationPermissionPrompt";
 
 export default function DashboardPage() {
   const { user, isLoading: authLoading, hasRoleType, hasRole } = useAuthStore();
-  const isStudent = hasRoleType("student") || hasRole("Siswa");
-  const isGuardian = hasRoleType("guardian") || hasRole("Orang Tua") || hasRole("OrangTua");
+  const isStudent = Boolean(
+    user?.roles?.some((r) => {
+      const name = typeof r === "string" ? r : r.name;
+      return ["siswa", "student"].includes(name.toLowerCase());
+    }) || hasRoleType("student") || hasRole("Siswa")
+  );
+  const isGuardian = Boolean(
+    user?.roles?.some((r) => {
+      const name = typeof r === "string" ? r : r.name;
+      return ["orang tua", "orangtua", "guardian"].includes(name.toLowerCase());
+    }) || hasRoleType("guardian") || hasRole("Orang Tua") || hasRole("OrangTua")
+  );
   const canFilterPeriod = !authLoading && !isStudent && !isGuardian;
 
   const [selectedYearId, setSelectedYearId] = useState<string>("");
@@ -106,61 +116,64 @@ export default function DashboardPage() {
     : (primaryRoleRaw?.name || "Pengguna Dashboard");
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200 pb-10">
-      <div className="rounded-sm border border-border border-l-4 border-l-primary bg-linear-to-r from-primary/[0.04] via-white to-white p-5 sm:p-6 shadow-xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-navy">
-              Selamat datang kembali, {user?.full_name || "Pengguna"}
-            </h1>
-            <span className="inline-flex items-center rounded-sm bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary border border-primary/20">
-              {primaryRole}
-            </span>
+    <>
+      <NotificationPermissionPrompt />
+
+      <div className="space-y-6 animate-in fade-in duration-200 pb-10">
+        <div className="rounded-sm border border-border border-l-4 border-l-primary bg-linear-to-r from-primary/4 via-white to-white p-5 sm:p-6 shadow-xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-navy">
+                Selamat datang kembali, {user?.full_name || "Pengguna"}
+              </h1>
+              <span className="inline-flex items-center rounded-sm bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary border border-primary/20">
+                {primaryRole}
+              </span>
+            </div>
+            <p className="text-sm text-text-muted leading-relaxed max-w-2xl">
+              Pantau ringkasan aktivitas operasional, laporan jurnal harian, dan presensi siswa PKL secara terpadu.
+            </p>
           </div>
-          <p className="text-sm text-text-muted leading-relaxed max-w-2xl">
-            Pantau ringkasan aktivitas operasional, laporan jurnal harian, dan presensi siswa PKL secara terpadu.
-          </p>
+
+          {shouldFilterByPeriod && (
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-4 lg:pt-0 border-t lg:border-t-0 border-border shrink-0">
+              <div className="w-full sm:w-48">
+                <Select
+                  value={effectiveYearId}
+                  onChange={(e) => handleYearChange(e.target.value)}
+                  options={yearOptions}
+                  disabled={isLoadingYears}
+                />
+              </div>
+              <div className="w-full sm:w-48">
+                <Select
+                  value={effectivePeriodId}
+                  onChange={(e) => setSelectedPeriodId(e.target.value)}
+                  options={periodOptions}
+                  disabled={isLoadingPeriods || !effectiveYearId || periods.length === 0}
+                />
+              </div>
+            </div>
+          )}
         </div>
 
-        {shouldFilterByPeriod && (
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-4 lg:pt-0 border-t lg:border-t-0 border-border shrink-0">
-            <div className="w-full sm:w-48">
-              <Select
-                value={effectiveYearId}
-                onChange={(e) => handleYearChange(e.target.value)}
-                options={yearOptions}
-                disabled={isLoadingYears}
-              />
-            </div>
-            <div className="w-full sm:w-48">
-              <Select
-                value={effectivePeriodId}
-                onChange={(e) => setSelectedPeriodId(e.target.value)}
-                options={periodOptions}
-                disabled={isLoadingPeriods || !effectiveYearId || periods.length === 0}
-              />
-            </div>
+        {dashboardData && (
+          <>
+            <SchoolAnalyticsPanel data={dashboardData as SchoolDashboardData} />
+            <CompanyAnalyticsPanel data={dashboardData as CompanyDashboardData} primaryRole={primaryRole} />
+            <StudentAnalyticsPanel data={dashboardData as StudentDashboardData} />
+          </>
+        )}
+        
+        {!dashboardData && (
+          <div className="p-4 bg-red-100 text-red-700 rounded-md">
+            Dashboard Data is empty or null.
           </div>
         )}
       </div>
-
-      {dashboardData && (
-        <>
-          <SchoolAnalyticsPanel data={dashboardData as SchoolDashboardData} />
-          <CompanyAnalyticsPanel data={dashboardData as CompanyDashboardData} primaryRole={primaryRole} />
-          <StudentAnalyticsPanel data={dashboardData as StudentDashboardData} />
-        </>
-      )}
-      
-      {!dashboardData && (
-        <div className="p-4 bg-red-100 text-red-700 rounded-md">
-          Dashboard Data is empty or null.
-        </div>
-      )}
-    </div>
+    </>
   );
 }
-
 
 const COLORS = ['#14b8a6', '#0ea5e9', '#8b5cf6', '#f59e0b', '#ec4899', '#10b981', '#6366f1'];
 
@@ -409,10 +422,6 @@ function CompanyAnalyticsPanel({ data, primaryRole }: { data: CompanyDashboardDa
 function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | GuardianDashboardData | null }) {
   const isGuardian = data?.role === "guardian";
   const { data: todayData, isLoading: isLoadingToday } = useTodayAttendanceQuery(!isGuardian);
-  const { data: studentsResponse, isLoading: isLoadingStudent } = useMonitoringStudentsQuery(
-    { per_page: 50 },
-    { enabled: isGuardian }
-  );
 
   if (!data || (data.role !== 'student' && data.role !== 'guardian')) return null;
 
@@ -422,7 +431,7 @@ function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | Guardian
 
     return (
       <div className="space-y-6">
-        <StudentInfoBanner students={studentsResponse?.data || []} isLoading={isLoadingStudent} />
+        <StudentInfoBanner students={studentsList} />
         
         <div className="bg-white border border-border rounded-lg p-5 shadow-sm space-y-4">
           <div className="flex items-center gap-2 border-b border-bg pb-3">
@@ -434,6 +443,7 @@ function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | Guardian
               <thead className="w-auto">
                 <tr className="border-b border-bg text-[10px] text-text-muted font-bold uppercase tracking-wider">
                   <th className="py-2.5 pr-4">Nama Anak</th>
+                  <th className="py-2.5 px-4">Penempatan PKL</th>
                   <th className="py-2.5 px-4 text-center">Hadir Tepat Waktu</th>
                   <th className="py-2.5 px-4 text-center">Keterlambatan</th>
                   <th className="py-2.5 px-4 text-center">Sakit / Izin</th>
@@ -445,9 +455,22 @@ function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | Guardian
                   const att = childData.attendance_summary || { present: 0, late: 0, sick: 0, permission: 0, alfa: 0 };
                   const jour = childData.journal_summary || { total_submitted: 0, approved: 0, pending: 0, rejected: 0 };
 
+                  const pType = childData.placement?.placement_type;
+                  let placementLabel = "-";
+                  if (pType === "School") {
+                    placementLabel = childData.placement?.school_name || "Sekolah";
+                  } else if (pType === "Entrepreneurship") {
+                    placementLabel = "Usaha/Wirausaha";
+                  } else if (childData.placement) {
+                    const comp = childData.placement.company_name ?? "";
+                    const branch = childData.placement.branch_name ? ` (${childData.placement.branch_name})` : "";
+                    placementLabel = comp ? `${comp}${branch}` : "-";
+                  }
+
                   return (
                     <tr key={childData.student_name} className="hover:bg-bg/20 transition-colors">
                       <td className="py-3 pr-4 font-bold text-navy">{childData.student_name}</td>
+                      <td className="py-3 px-4 font-semibold text-text">{placementLabel}</td>
                       <td className="py-3 px-4 font-bold text-center text-teal">{att.present} Hari</td>
                       <td className="py-3 px-4 font-bold text-center text-amber">{att.late} Hari</td>
                       <td className="py-3 px-4 font-bold text-center text-indigo">{(att.sick ?? 0) + (att.permission ?? 0)} Hari</td>
@@ -591,11 +614,11 @@ function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | Guardian
           <Camera size={24} />
           <span className="font-semibold text-sm">Absen Hari Ini</span>
         </Link>
-        <Link href="/dashboard/student/attendance/history" className="bg-white border border-border hover:bg-bg rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm text-navy">
+        <Link href="/dashboard/general/attendances" className="bg-white border border-border hover:bg-bg rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm text-navy">
           <IconClipboardList size={24} className="text-primary" />
           <span className="font-semibold text-sm">Riwayat Absen</span>
         </Link>
-        <Link href="/dashboard/student/journal/create" className="bg-white border border-border hover:bg-bg rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm text-navy">
+        <Link href="/dashboard/general/journals/create" className="bg-white border border-border hover:bg-bg rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm text-navy">
           <PenTool size={24} className="text-primary" />
           <span className="font-semibold text-sm">Tulis Jurnal Sekarang</span>
         </Link>

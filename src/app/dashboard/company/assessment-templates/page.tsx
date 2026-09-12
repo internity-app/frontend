@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
 
@@ -14,12 +14,12 @@ import AlertModal from "@/components/ui/AlertModal";
 import { Plus, Layers, Building2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { AssessmentTemplatesTableComponent as CompanyAssessmentTemplatesTableComponent } from "./_components/AssessmentTemplatesTableComponent";
-import { CompanyAssessmentTemplate, Company, QueryParams, ApiErrorResponse } from "@/types";
+import { CompanyAssessmentTemplate, QueryParams, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce, useAlertModal } from "@/hooks";
 import { useCompanyTemplatesQuery } from "@/hooks/queries/useCompanyAssessmentTemplateQueries";
-import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
+import { useCompanyOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
 import { useDeleteCompanyTemplateMutation } from "@/hooks/mutations/useCompanyAssessmentTemplateMutations";
 
 export default function CompanyAssessmentTemplatesPage() {
@@ -63,18 +63,7 @@ export default function CompanyAssessmentTemplatesPage() {
     }
   }, [templatesQueryResult, setPaginationMeta]);
 
-  const { data: companiesData } = useCompaniesQuery({ per_page: 20 });
-  const companies = useMemo(() => companiesData?.data || [], [companiesData?.data]);
-
-  const fetchCompanyOptions = useCallback(async ({ search: query }: { search: string }) => {
-    const filtered = query
-      ? companies.filter((c: Company) => c.name.toLowerCase().includes(query.toLowerCase()))
-      : companies;
-    return filtered.map((c: Company) => ({
-      value: String(c.id),
-      label: c.name,
-    }));
-  }, [companies]);
+  const fetchCompanyOptions = useCompanyOptionsFetcher();
 
   const totalTemplatesCount = total || templatesList.length;
   const totalCompaniesCount = useMemo(() => {

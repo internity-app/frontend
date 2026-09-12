@@ -7,6 +7,9 @@ import Button from "@/components/ui/Button";
 import { Edit2, Trash2, ExternalLink } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { getStorageUrl } from "@/lib/utils";
+import Modal from "@/components/ui/Modal";
+import Image from "next/image";
+import { useState } from "react";
 
 interface DocumentationTableProps {
   data: Documentation[];
@@ -25,6 +28,8 @@ export default function DocumentationTable({
   onEdit,
   onDelete,
 }: DocumentationTableProps) {
+  const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
+
   if (isLoading) {
     return (
       <div className="p-8 text-center text-text-muted">
@@ -70,7 +75,8 @@ export default function DocumentationTable({
   };
 
   return (
-    <Table>
+    <>
+      <Table>
       <TableHeader className="w-auto">
         <TableRow>
           <TableHead className="w-12 text-center">No</TableHead>
@@ -108,20 +114,41 @@ export default function DocumentationTable({
               </TableCell>
               <TableCell className="w-64">
                 {item.attachment ? (
-                  <a
-                    href={getStorageUrl(item.attachment.file_path)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs text-blue hover:underline font-mono"
-                  >
-                    <ExternalLink size={12} />
-                    <span className="max-w-[150px] truncate" title={item.attachment.file_name}>
-                      {item.attachment.file_name}
-                    </span>
-                    <span className="text-[10px] text-text-muted">
-                      ({formatFileSize(item.attachment.file_size)})
-                    </span>
-                  </a>
+                  (() => {
+                    const url = getStorageUrl(item.attachment.file_path);
+                    const isImage = /\.(jpg|jpeg|png)$/i.test(item.attachment.file_path);
+                    
+                    const LinkContent = (
+                      <>
+                        <ExternalLink size={12} />
+                        <span className="max-w-[150px] truncate" title={item.attachment.file_name}>
+                          {item.attachment.file_name}
+                        </span>
+                        <span className="text-[10px] text-text-muted">
+                          ({formatFileSize(item.attachment.file_size)})
+                        </span>
+                      </>
+                    );
+
+                    return isImage ? (
+                      <button
+                        type="button"
+                        onClick={() => setPreviewImageUrl(url)}
+                        className="inline-flex items-center gap-1.5 text-xs text-blue hover:underline font-mono text-left"
+                      >
+                        {LinkContent}
+                      </button>
+                    ) : (
+                      <a
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs text-blue hover:underline font-mono"
+                      >
+                        {LinkContent}
+                      </a>
+                    );
+                  })()
                 ) : (
                   <span className="text-text-muted text-xs italic">-</span>
                 )}
@@ -163,6 +190,29 @@ export default function DocumentationTable({
           ))
         )}
       </TableBody>
-    </Table>
+      </Table>
+
+      {/* Image Preview Modal */}
+      <Modal
+        isOpen={!!previewImageUrl}
+        onClose={() => setPreviewImageUrl(null)}
+        title="Lampiran Dokumentasi"
+      >
+        <div className="flex flex-col items-center justify-center p-4 min-h-[300px]">
+          {previewImageUrl ? (
+            <div className="relative w-full max-w-2xl aspect-auto min-h-[400px]">
+              <Image
+                src={previewImageUrl}
+                alt="Lampiran"
+                fill
+                className="object-contain rounded-lg"
+              />
+            </div>
+          ) : (
+            <span className="text-sm text-text-muted">Gagal memuat gambar</span>
+          )}
+        </div>
+      </Modal>
+    </>
   );
 }

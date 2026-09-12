@@ -70,7 +70,6 @@ export function useMonitoringMonthlySchedulesQuery(
   });
 }
 
-export const useStudentsQuery = useMonitoringStudentsQuery;
 
 export function useImportStatusQuery(id: number | string | null, enabled = true) {
   return useQuery<ImportBatchItem | null>({

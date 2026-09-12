@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useMemo } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
 
@@ -15,10 +15,9 @@ import AsyncSelect from "@/components/ui/AsyncSelect";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { Award, Plus, Upload } from "lucide-react";
-import { InternshipPlacement } from "@/types";
 
-import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
 import { useCreateCompanyCertificateMutation } from "@/hooks/mutations/useCompanyCertificateMutations";
+import { useCompanyAllocationOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
 
 export default function CreateCompanyCertificatePage() {
   const router = useRouter();
@@ -45,23 +44,7 @@ export default function CreateCompanyCertificatePage() {
 
   const createCertificateMutation = useCreateCompanyCertificateMutation();
 
-  const { data: placementsData } = usePlacementsQuery({ status: "Active", per_page: 20 });
-  const placements = useMemo(() => placementsData?.data || [], [placementsData?.data]);
-
-  const fetchPlacementOptions = useCallback(async ({ search: query }: { search: string }) => {
-    const q = query.toLowerCase();
-    const filtered = query
-      ? placements.filter((p: InternshipPlacement) =>
-          (p.student?.full_name?.toLowerCase() || "").includes(q) ||
-          (p.student?.student_number?.toLowerCase() || "").includes(q) ||
-          (p.company?.name?.toLowerCase() || "").includes(q)
-        )
-      : placements;
-    return filtered.map((p: InternshipPlacement) => ({
-      value: String(p.id),
-      label: `${p.student?.full_name ?? "Siswa"} (NIS: ${p.student?.student_number ?? "-"}) — ${p.company?.name ?? "Perusahaan"}`,
-    }));
-  }, [placements]);
+  const fetchPlacementOptions = useCompanyAllocationOptionsFetcher({ status: "Active" });
 
   const onSubmit = async (data: CompanyCertificateInput) => {
     if (!selectedFile) {

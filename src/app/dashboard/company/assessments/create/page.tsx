@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Award, Loader2 } from "lucide-react";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -16,10 +16,12 @@ import Textarea from "@/components/ui/Textarea";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { CompanyAssessmentTemplate, InternshipPlacement } from "@/types";
-import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
-import { useCompanyTemplatesQuery, useCompanyTemplateDetailQuery } from "@/hooks/queries/useCompanyAssessmentTemplateQueries";
+import { useCompanyTemplateDetailQuery } from "@/hooks/queries/useCompanyAssessmentTemplateQueries";
 import { useCreateCompanyAssessmentMutation } from "@/hooks/mutations/useCompanyAssessmentMutations";
+import {
+  useCompanyAllocationOptionsFetcher,
+  useCompanyTemplateOptionsFetcher,
+} from "@/hooks/queries/useSelectOptionsQueries";
 
 export default function CreateCompanyAssessmentPage() {
   const router = useRouter();
@@ -54,42 +56,13 @@ export default function CreateCompanyAssessmentPage() {
   const placementId = useWatch({ control, name: "internship_placement_id" });
   const templateId = useWatch({ control, name: "company_assessment_template_id" });
 
-  const { data: placementsData } = usePlacementsQuery({ status: "Active", per_page: 20 });
-  const placements = useMemo(() => placementsData?.data || [], [placementsData?.data]);
-
-  const { data: templatesData } = useCompanyTemplatesQuery({ per_page: 20 });
-  const templates = useMemo(() => templatesData?.data || [], [templatesData?.data]);
-
   const { data: selectedTemplate, isLoading: isLoadingTemplateDetail } = useCompanyTemplateDetailQuery(
     templateId ? Number(templateId) : null,
     Boolean(templateId)
   );
 
-  const fetchPlacementOptions = useCallback(async ({ search: query }: { search: string }) => {
-    const q = query.toLowerCase();
-    const filtered = query
-      ? placements.filter((p: InternshipPlacement) =>
-          (p.student?.full_name?.toLowerCase() || "").includes(q) ||
-          (p.student?.student_number?.toLowerCase() || "").includes(q) ||
-          (p.student?.class?.name?.toLowerCase() || "").includes(q)
-        )
-      : placements;
-    return filtered.map((p: InternshipPlacement) => ({
-      value: String(p.id),
-      label: `${p.student?.full_name || "Siswa"} (NIS: ${p.student?.student_number || "-"}) — ${p.student?.class?.name || "Sekolah"}`,
-    }));
-  }, [placements]);
-
-  const fetchTemplateOptions = useCallback(async ({ search: query }: { search: string }) => {
-    const q = query.toLowerCase();
-    const filtered = query
-      ? templates.filter((t: CompanyAssessmentTemplate) => t.name.toLowerCase().includes(q))
-      : templates;
-    return filtered.map((t: CompanyAssessmentTemplate) => ({
-      value: String(t.id),
-      label: `${t.name} (${t.items?.length || 0} Kriteria)`,
-    }));
-  }, [templates]);
+  const fetchPlacementOptions = useCompanyAllocationOptionsFetcher({ status: "Active" });
+  const fetchTemplateOptions = useCompanyTemplateOptionsFetcher();
 
   useEffect(() => {
     if (!templateId) {

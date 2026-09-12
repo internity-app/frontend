@@ -24,11 +24,11 @@ export function useMajorDetailQuery(id: number | string | null) {
   });
 }
 
-export function useClassesQuery(params?: QueryParams) {
+export function useClassesQuery(params?: QueryParams, enabled = true) {
   return usePaginatedQuery<ClassModel>(
     queryKeys.classes(params),
     () => academicService.getClasses(params),
-    { placeholderData: (previousData) => previousData },
+    { enabled, placeholderData: (previousData) => previousData },
   );
 }
 

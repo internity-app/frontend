@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { Users, Plus, Upload, RefreshCw } from "lucide-react";
+import { Users, Plus, Upload } from "lucide-react";
 import { queryKeys } from "@/constants/queryKeys";
 
 import PageHeader from "@/components/ui/PageHeader";
@@ -11,6 +11,7 @@ import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
+import FilterContainer from "@/components/ui/FilterContainer";
 import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
 
@@ -176,8 +177,12 @@ export default function StudentManagementPage() {
           }
         />
 
-        <div className="bg-white border border-border p-4 rounded-lg shadow-sm mb-4 flex flex-col md:flex-row gap-4 md:items-center">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 flex-1">
+        <FilterContainer
+          hasActiveFilters={hasActiveFilter}
+          onReset={handleResetFilter}
+          className="mb-4"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
             <SearchInput
               placeholder="Cari NIS, Nama Siswa, atau Email..."
               value={searchQuery}
@@ -199,17 +204,7 @@ export default function StudentManagementPage() {
               onChange={(e) => setSelectedStatus(e.target.value)}
             />
           </div>
-          {hasActiveFilter && (
-            <Button
-              variant="outline"
-              onClick={handleResetFilter}
-              className="shrink-0 w-full md:w-auto flex justify-center items-center h-10"
-            >
-              <RefreshCw size={14} className="mr-2" />
-              Reset Filter
-            </Button>
-          )}
-        </div>
+        </FilterContainer>
 
         <div className="bg-white border border-border rounded-lg shadow-sm overflow-hidden">
           <StudentTableComponent

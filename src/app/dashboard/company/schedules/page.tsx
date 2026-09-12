@@ -15,9 +15,10 @@ import Select from "@/components/ui/Select";
 import { Calendar, UserCheck, PlusCircle, ShieldAlert, ArrowLeft } from "lucide-react";
 import { BranchOverridesTable } from "./_components/BranchOverridesTable";
 import { StudentSchedulesCalendar } from "./_components/StudentSchedulesCalendar";
-import { BranchOverride, InternshipPlacement, CompanyBranch, QueryParams } from "@/types";
+import { BranchOverride, CompanyBranch, QueryParams } from "@/types";
 import { usePagination, useAlertModal } from "@/hooks";
-import { useCompanyBranchOverridesQuery, useCompanyBranchesQuery, useCompanyAllocationsQuery } from "@/hooks/queries/useCompanyQueries";
+import { useCompanyBranchOverridesQuery, useCompanyBranchesQuery } from "@/hooks/queries/useCompanyQueries";
+import { useCompanyAllocationOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
 import { useMonitoringMonthlySchedulesQuery } from "@/hooks/queries/useMonitoringQueries";
 import { useDeleteCompanyBranchOverrideMutation } from "@/hooks/mutations/useCompanyMutations";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
@@ -205,27 +206,13 @@ export default function SchedulesPage() {
   };
 
   const allocationsParams = useMemo(() => {
-    const p: QueryParams = { per_page: 20 };
+    const p: QueryParams = {};
     if (activeCompanyId) p.company_id = activeCompanyId;
     if (effectivePeriodId) p.internship_period_id = effectivePeriodId;
     return p;
   }, [activeCompanyId, effectivePeriodId]);
 
-  const { data: allocationsData } = useCompanyAllocationsQuery(allocationsParams, Boolean(activeCompanyId));
-  const allocationsList = useMemo(() => allocationsData?.data || [], [allocationsData?.data]);
-
-  const fetchPlacements = async ({ search: query }: { search: string }) => {
-    const q = query.toLowerCase();
-    const filtered = query
-      ? allocationsList.filter((p: InternshipPlacement) =>
-          (p.student?.full_name?.toLowerCase() || "").includes(q)
-        )
-      : allocationsList;
-    return filtered.map((p: InternshipPlacement) => ({
-      label: p.student?.full_name || "Unknown",
-      value: p.id.toString(),
-    }));
-  };
+  const fetchPlacements = useCompanyAllocationOptionsFetcher(allocationsParams);
 
 
   if (isSchoolManagement && !companyId) {

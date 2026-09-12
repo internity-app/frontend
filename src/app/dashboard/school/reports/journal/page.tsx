@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
 
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -12,15 +12,16 @@ import { usePagination } from "@/hooks";
 import Button from "@/components/ui/Button";
 import { TablePagination, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Input from "@/components/ui/Input";
+import FilterContainer from "@/components/ui/FilterContainer";
 import Select from "@/components/ui/Select";
-import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
+import AsyncSelect from "@/components/ui/AsyncSelect";
 import SearchInput from "@/components/ui/SearchInput";
 import Badge from "@/components/ui/Badge";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useJournalReportQuery } from "@/hooks/queries/useReportQueries";
 import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
-import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
+import { useCompanyOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
 import { useExportJournalReportMutation } from "@/hooks/mutations/useJournalMutations";
 
 export default function JournalReportPage() {
@@ -95,15 +96,7 @@ export default function JournalReportPage() {
 
   const { data: majorsData } = useMajorsQuery({ per_page: 50 });
   const { data: classesData } = useClassesQuery({ per_page: 50 });
-  const { data: companiesData } = useCompaniesQuery({ per_page: 20 });
-  const companies = useMemo(() => companiesData?.data || [], [companiesData?.data]);
-  
-  const fetchCompanyOptions = useCallback(async ({ search: query }: { search: string }): Promise<AsyncSelectOption[]> => {
-    const filtered = query
-      ? companies.filter((c) => c.name.toLowerCase().includes(query.toLowerCase()))
-      : companies;
-    return filtered.map((c) => ({ value: String(c.id), label: c.name }));
-  }, [companies]);
+  const fetchCompanyOptions = useCompanyOptionsFetcher();
 
   const allMajors = useMemo(() => majorsData?.data || [], [majorsData]);
   const allClasses = useMemo(() => classesData?.data || [], [classesData]);
@@ -204,7 +197,20 @@ export default function JournalReportPage() {
           }
         />
 
-        <div className="bg-white border border-border p-5 rounded-lg shadow-sm space-y-4">
+        <FilterContainer
+          hasActiveFilters={Boolean(startDate || endDate || selectedMajorId || selectedClassId || selectedCompanyId || selectedStatus || search || selectedYearId || selectedPeriodId)}
+          onReset={() => {
+            setStartDate("");
+            setEndDate("");
+            setSelectedMajorId("");
+            setSelectedClassId("");
+            setSelectedCompanyId("");
+            setSelectedStatus("");
+            setSearch("");
+            setSelectedYearId("");
+            setSelectedPeriodId("");
+          }}
+        >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="w-full">
               <Select
@@ -259,7 +265,7 @@ export default function JournalReportPage() {
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-2 border-t border-border">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
@@ -288,26 +294,8 @@ export default function JournalReportPage() {
                 onChange={(e) => setEndDate(e.target.value)}
               />
             </div>
-
-            <div className="flex items-end">
-              <Button
-                variant="ghost"
-                className="w-full text-text-muted cursor-pointer"
-                onClick={() => {
-                  setStartDate("");
-                  setEndDate("");
-                  setSelectedMajorId("");
-                  setSelectedClassId("");
-                  setSelectedCompanyId("");
-                  setSelectedStatus("");
-                  setSearch("");
-                }}
-              >
-                Reset Filter
-              </Button>
-            </div>
           </div>
-        </div>
+        </FilterContainer>
 
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <Table>

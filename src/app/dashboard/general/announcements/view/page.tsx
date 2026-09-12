@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
@@ -151,9 +152,25 @@ export default function ViewAnnouncementsPage() {
                         <h3 className="text-base font-bold text-navy line-clamp-2" title={item.title}>
                           {item.title}
                         </h3>
-                        <p className="text-xs text-text-muted font-semibold">
-                          Oleh: <span className="text-navy">{authorName}</span>
-                        </p>
+                        <div className="flex items-center gap-2 pt-1">
+                          {item.creator?.avatar ? (
+                            <img
+                              src={getStorageUrl(item.creator.avatar)}
+                              alt={authorName}
+                              className="w-5 h-5 rounded-full object-cover border border-border"
+                            />
+                          ) : (
+                            <div className="w-5 h-5 rounded-full bg-teal/10 text-teal flex items-center justify-center text-[10px] font-bold">
+                              {authorName.charAt(0).toUpperCase()}
+                            </div>
+                          )}
+                          <span className="text-xs text-navy font-semibold truncate max-w-[150px]">{authorName}</span>
+                          {item.creator?.role_name && (
+                            <span className="text-[10px] font-mono bg-bg border border-border px-1.5 py-0.5 rounded text-text-muted shrink-0">
+                              {item.creator.role_name}
+                            </span>
+                          )}
+                        </div>
                       </div>
 
                       <p className="text-xs text-navy leading-relaxed line-clamp-3">
@@ -247,8 +264,31 @@ export default function ViewAnnouncementsPage() {
                     {selectedAnnouncement.title}
                   </h2>
 
-                  <div className="text-xs text-text-muted font-semibold border-b border-border pb-2">
-                    Dipublikasikan oleh: <span className="text-navy font-bold">{selectedAnnouncement.creator?.full_name || "Sekolah"}</span>
+                  <div className="flex items-center gap-2.5 border-b border-border pb-3 pt-1">
+                    {selectedAnnouncement.creator?.avatar ? (
+                      <img
+                        src={getStorageUrl(selectedAnnouncement.creator.avatar)}
+                        alt={selectedAnnouncement.creator?.full_name || "Creator"}
+                        className="w-8 h-8 rounded-full object-cover border border-border"
+                      />
+                    ) : (
+                      <div className="w-8 h-8 rounded-full bg-teal/10 text-teal flex items-center justify-center text-xs font-bold">
+                        {(selectedAnnouncement.creator?.full_name || "S").charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <div className="text-[11px] text-text-muted">Dipublikasikan oleh:</div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-bold text-navy">
+                          {selectedAnnouncement.creator?.full_name || "Sekolah"}
+                        </span>
+                        {selectedAnnouncement.creator?.role_name && (
+                          <span className="text-[11px] font-mono bg-teal/10 text-teal border border-teal/20 px-2 py-0.5 rounded-full font-medium">
+                            {selectedAnnouncement.creator.role_name}
+                          </span>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </div>
 

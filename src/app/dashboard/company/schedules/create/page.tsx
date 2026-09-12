@@ -14,7 +14,7 @@ import Textarea from "@/components/ui/Textarea";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { branchCalendarOverrideSchema, BranchCalendarOverrideInput } from "@/schemas";
 import { useCreateCompanyBranchOverrideMutation } from "@/hooks/mutations/useCompanyMutations";
-import { useCompanyBranchesQuery } from "@/hooks/queries/useCompanyQueries";
+import { useCompanyBranchOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
 import { useAuthStore } from "@/stores/useAuthStore";
 
 export default function CreateBranchCalendarOverridePage() {
@@ -67,21 +67,8 @@ export default function CreateBranchCalendarOverridePage() {
     }
   };
 
-  const { data: branchesData } = useCompanyBranchesQuery(
-    activeCompanyId ? { company_id: activeCompanyId, per_page: 20 } : { per_page: 20 }
-  );
-  const branches = useMemo(() => branchesData?.data || [], [branchesData?.data]);
-
-  const fetchBranches = async ({ search: query }: { search: string }) => {
-    const q = query.toLowerCase();
-    const filtered = query
-      ? branches.filter((b) => b.name.toLowerCase().includes(q))
-      : branches;
-    return filtered.map((b) => ({
-      label: b.name,
-      value: b.id.toString(),
-    }));
-  };
+  const branchParams = useMemo(() => (activeCompanyId ? { company_id: activeCompanyId } : undefined), [activeCompanyId]);
+  const fetchBranches = useCompanyBranchOptionsFetcher(branchParams);
 
   return (
     <PermissionGate canAccess={canCreate} redirectTo={backUrl}>

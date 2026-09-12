@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { userService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { AxiosResponse, AxiosError } from "axios";
-import { ApiErrorResponse, UserPayload, AssignRolePayload, User } from "@/types";
+import { ApiErrorResponse, UserPayload, User } from "@/types";
 
 export function useCreateUserMutation() {
   const queryClient = useQueryClient();
@@ -46,36 +46,3 @@ export function useDeleteUserMutation() {
   });
 }
 
-export function useAssignRoleMutation() {
-  const queryClient = useQueryClient();
-
-  return useMutation<AxiosResponse<{ data: User }>, AxiosError<ApiErrorResponse>, { id: number; payload: AssignRolePayload }>({
-    mutationFn: ({ id, payload }) =>
-      userService.updateUser(id, {
-        role_ids: payload.role_ids,
-        nip: payload.nip,
-      }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.users() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.supervisors() });
-    },
-  });
-}
-
-export const useUpdateUserWithProfileMutation = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation<
-    AxiosResponse<{ data: User }>,
-    AxiosError<ApiErrorResponse>,
-    { id: number; payload: Partial<UserPayload> }
-  >({
-    mutationFn: async ({ id, payload }) => {
-      return await userService.updateUser(id, payload);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.users() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.supervisors() });
-    },
-  });
-};

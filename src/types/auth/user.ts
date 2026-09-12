@@ -30,6 +30,8 @@ export interface User {
   avatar: string | null;
   roles: (string | import("../system/role").Role)[];
   permissions: string[];
+  role_name?: string | null;
+  role_types?: string[];
   is_active?: boolean;
   locale?: "id" | "en";
   position?: string;

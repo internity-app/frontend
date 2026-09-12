@@ -1,5 +1,4 @@
 "use client";
-import dynamic from "next/dynamic";
 
 import React, { useState, useEffect, useMemo } from "react";
 import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
@@ -23,9 +22,8 @@ import { useDefenseAssessmentsQuery } from "@/hooks/queries/useDefenseAssessment
 import { useSchoolTemplatesQuery } from "@/hooks/queries/useSchoolAssessmentTemplateQueries";
 
 import { DefenseAssessmentsTableComponent } from "./_components/DefenseAssessmentsTableComponent";
-const DefenseAssessmentDetailModal = dynamic(() => import("./_components/DefenseAssessmentDetailModal").then(mod => mod.DefenseAssessmentDetailModal), { ssr: false });
 
-export default function SchoolSidangAssessmentsPage() {
+export default function SchoolAssessmentsPage() {
   const [selectedYearId, setSelectedYearId] = useState<string>("");
   const [selectedPeriodId, setSelectedPeriodId] = useState<string>("");
 
@@ -90,8 +88,6 @@ export default function SchoolSidangAssessmentsPage() {
     setPage(1);
   }, [debouncedSearch, effectivePeriodId, setPage]);
 
-  const [selectedAssessmentId, setSelectedAssessmentId] = useState<number | null>(null);
-
   const queryParams = useMemo(() => {
     const p: QueryParams = { page, per_page: perPage };
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
@@ -121,14 +117,14 @@ export default function SchoolSidangAssessmentsPage() {
       <div className="space-y-6 animate-in fade-in duration-200">
         <PageHeader
           title="Penilaian Sekolah"
-          subtitle="Input nilai komprehensif presentasi, laporan ilmiah, dan hasil tanya jawab sidang PKL oleh penguji sekolah."
+          subtitle="Input nilai komprehensif presentasi, laporan ilmiah, dan hasil tanya jawab Penilaian Sekolah PKL oleh penguji sekolah."
           icon={Award}
           action={
             <PermissionGate canAccess={canCreate}>
               <Link href="/dashboard/school/assessments/create">
                 <Button variant="solid" className="flex items-center gap-1.5 shrink-0">
                   <Plus size={16} />
-                  Input Nilai Sidang Baru
+                  Input Nilai Penilaian Sekolah Baru
                 </Button>
               </Link>
             </PermissionGate>
@@ -137,8 +133,8 @@ export default function SchoolSidangAssessmentsPage() {
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <StatCard title="Total Siswa Diuji" value={totalAssessmentsCount} icon={CheckCircle2} />
-          <StatCard title="Rata-rata Nilai Sidang" value={`${avgScore} / 100`} icon={Award} />
-          <StatCard title="Rubrik Sidang Terdaftar" value={`${templatesList.length} Rubrik`} icon={Layers} />
+          <StatCard title="Rata-rata Nilai Penilaian Sekolah" value={`${avgScore} / 100`} icon={Award} />
+          <StatCard title="Rubrik Penilaian Sekolah Terdaftar" value={`${templatesList.length} Rubrik`} icon={Layers} />
         </div>
 
         <div className="bg-white border border-border p-4 rounded-lg shadow-sm">
@@ -173,7 +169,7 @@ export default function SchoolSidangAssessmentsPage() {
             isLoading={isLoadingAssessments}
             error={error as AxiosError<ApiErrorResponse> | null}
             canUpdate={canUpdate}
-            onDetail={(item) => setSelectedAssessmentId(item.id)}
+            onDetail={(item) => router.push(`/dashboard/school/assessments/${item.id}`)}
             onEdit={(item) => router.push(`/dashboard/school/assessments/${item.id}/edit`)}
           />
 
@@ -188,13 +184,6 @@ export default function SchoolSidangAssessmentsPage() {
             isLoading={isLoadingAssessments}
           />
         </div>
-
-        {selectedAssessmentId && (
-          <DefenseAssessmentDetailModal
-            assessmentId={selectedAssessmentId}
-            onClose={() => setSelectedAssessmentId(null)}
-          />
-        )}
       </div>
     </PermissionGate>
   );

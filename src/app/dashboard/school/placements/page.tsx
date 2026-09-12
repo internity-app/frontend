@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 
-import { useEffect, useState, useMemo, useCallback } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useRouter } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -10,25 +10,24 @@ import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import AlertModal from "@/components/ui/AlertModal";
+import FilterContainer from "@/components/ui/FilterContainer";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 
 const PlacementDetailModal = dynamic(() => import("./_components/PlacementDetailModal"), { ssr: false });
 const ImportPlacementModal = dynamic(() => import("./_components/ImportPlacementModal"), { ssr: false });
 import { PlacementsTableComponent } from "./_components/PlacementsTableComponent";
-import { InternshipPlacement, Company, QueryParams, SchoolSupervisor, User, ApiErrorResponse } from "@/types";
+import { InternshipPlacement, QueryParams, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE, queryKeys, ROLE_IDS } from "@/constants";
 import { usePagination, useModalState, useAlertModal } from "@/hooks";
 import { useQueryClient } from "@tanstack/react-query";
 import { TablePagination } from "@/components/ui/Table";
-import { MapPin, PlusCircle, Download, Loader2, CheckCircle2, RefreshCw } from "lucide-react";
+import { MapPin, PlusCircle, Download, Loader2, CheckCircle2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
 import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
-import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
-import { useSupervisorsQuery } from "@/hooks/queries/useMajorClassQueries";
-import { useUsersQuery } from "@/hooks/queries/useUserQueries";
+import { useCompanyOptionsFetcher, useSupervisorOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
 import { useDeletePlacementMutation, useExportPlacementsMutation } from "@/hooks/mutations/usePlacementMutations";
 
 export default function PlacementsPage() {
@@ -127,24 +126,6 @@ export default function PlacementsPage() {
   const deletePlacementMutation = useDeletePlacementMutation();
   const exportPlacementsMutation = useExportPlacementsMutation();
 
-  const { data: companiesQueryResult } = useCompaniesQuery({ per_page: 20 });
-  const companiesList = useMemo(() => companiesQueryResult?.data || [], [companiesQueryResult?.data]);
-
-  const { data: rawSupervisors = [] } = useSupervisorsQuery({ role_id: ROLE_IDS.PEMBIMBING_SEKOLAH });
-  const { data: usersQueryResult } = useUsersQuery({ per_page: 20 });
-
-  const supervisorsList = useMemo(() => {
-    const usersData = (usersQueryResult?.data || []) as User[];
-    return rawSupervisors.map((s: SchoolSupervisor) => {
-      const u = usersData.find((user) => user.id === s.user_id);
-      const fullName = u?.full_name || s.full_name || s.user?.full_name || "Guru Pembimbing";
-      return {
-        value: String(s.id),
-        label: fullName,
-        sublabel: s.employee_number ? `NIP: ${s.employee_number}` : "-",
-      };
-    });
-  }, [rawSupervisors, usersQueryResult]);
 
   const hasActiveFilter = !!(searchTerm || filterCompany || filterSupervisor || filterStatus);
   const handleResetFilter = () => {
@@ -164,32 +145,8 @@ export default function PlacementsPage() {
     }
   }, [placementsQueryResult, setPaginationMeta]);
 
-  const fetchCompanyOptions = useCallback(
-    async ({ search: query }: { search: string; per_page?: number }) => {
-      const q = query.toLowerCase().trim();
-      const filtered = companiesList.filter((c: Company) =>
-        !q || c.name.toLowerCase().includes(q)
-      );
-      return filtered.map((c: Company) => ({
-        value: String(c.id),
-        label: c.name,
-      }));
-    },
-    [companiesList]
-  );
-
-  const fetchSupervisorOptions = useCallback(
-    async ({ search: query }: { search: string; per_page?: number }) => {
-      const q = query.toLowerCase().trim();
-      return supervisorsList.filter(
-        (s) =>
-          !q ||
-          s.label.toLowerCase().includes(q) ||
-          s.sublabel.toLowerCase().includes(q)
-      );
-    },
-    [supervisorsList]
-  );
+  const fetchCompanyOptions = useCompanyOptionsFetcher();
+  const fetchSupervisorOptions = useSupervisorOptionsFetcher({ role_id: ROLE_IDS.PEMBIMBING_SEKOLAH });
 
   const handleExport = async (format: "excel" | "pdf") => {
     try {
@@ -324,7 +281,11 @@ export default function PlacementsPage() {
           />
         </div>
 
-        <div className="bg-white border border-border p-4 rounded-lg shadow-sm space-y-3">
+        <FilterContainer
+          hasActiveFilters={hasActiveFilter}
+          onReset={handleResetFilter}
+          className="mb-4"
+        >
           <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 pt-1">
             <div className="w-full">
               <Select
@@ -395,16 +356,8 @@ export default function PlacementsPage() {
                 fetchOptions={fetchSupervisorOptions}
               />
             </div>
-            {hasActiveFilter && (
-              <div className="flex justify-end pt-2">
-                <Button variant="outline" size="sm" onClick={handleResetFilter}>
-                  <RefreshCw size={14} className="mr-2" />
-                  Reset Filter
-                </Button>
-              </div>
-            )}
           </div>
-        </div>
+        </FilterContainer>
 
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <PlacementsTableComponent

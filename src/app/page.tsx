@@ -56,11 +56,11 @@ export default function Home() {
         
         <main className="relative z-10 flex flex-col items-center text-center px-6 pt-27 pb-30 max-w-7xl mx-auto space-y-9">
           <div className="space-y-4 max-w-130">
-            <h1 className="text-[clamp(2rem,5vw,3.5rem)] font-extrabold tracking-[-0.03em] leading-[1.15] text-navy mb-4">
+            <h1 className="text-[clamp(1.75rem,5vw,3rem)] font-extrabold tracking-[-0.03em] leading-[1.15] text-navy mb-4">
               Jurnal PKL <span className="text-primary">Digital</span>
             </h1>
 
-            <p className="text-[clamp(0.95rem,2vw,1.15rem)] leading-[1.7] text-text-muted font-medium mx-auto">
+            <p className="text-[clamp(0.875rem,2vw,1rem)] leading-[1.6] text-text-muted font-medium mx-auto">
               Platform manajemen Praktek Kerja Lapangan terintegrasi. Mencatat laporan harian, absensi berbasis geolokasi, hingga evaluasi langsung.
             </p>
           </div>

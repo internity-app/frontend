@@ -7,7 +7,9 @@ export const certificateService = {
   },
 
   createCompanyCertificate: async (data: FormData) => {
-    return await api.post<ApiResponse<CompanyCertificate>>("/v1/company/certificates", data);
+    return await api.post<ApiResponse<CompanyCertificate>>("/v1/company/certificates", data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
   },
 
   deleteCompanyCertificate: async (id: number | string) => {
@@ -43,6 +45,8 @@ export const certificateService = {
   },
 
   getStudentCertificateDetail: async (id: number | string) => {
-    return await api.get<ApiResponse<SchoolCertificate>>(`/v1/student/certificates/${id}`);
+    return await api.get<SchoolCertificate>(`/v1/student/certificates/${id}`, {
+      headers: { "X-Show-Toast-On-Error": "true" },
+    });
   },
 };

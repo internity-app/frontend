@@ -12,6 +12,7 @@ import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
+import FilterContainer from "@/components/ui/FilterContainer";
 import StatCard from "@/components/ui/StatCard";
 const SchoolUserDetailModal = dynamic(() => import("./_components/SchoolUserDetailModal"), { ssr: false });
 import { SchoolUsersTableComponent } from "./_components/SchoolUsersTableComponent";
@@ -21,7 +22,7 @@ import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useAlertModal, useModalState } from "@/hooks";
 
 import { TablePagination } from "@/components/ui/Table";
-import { Building2, UserPlus, ShieldCheck, Users, RefreshCw } from "lucide-react";
+import { Building2, UserPlus, ShieldCheck, Users } from "lucide-react";
 import { useSchoolUsersQuery, useSchoolRolesQuery } from "@/hooks/queries/useSchoolUserQueries";
 import { useDeleteSchoolUserMutation } from "@/hooks/mutations/useSchoolUserMutations";
 
@@ -135,8 +136,16 @@ export default function SchoolUsersPage() {
           <StatCard title="Peran Tipe Sekolah" value={schoolRolesData.length} icon={ShieldCheck} />
         </div>
 
-        <div className="bg-white border border-border p-4 rounded-lg shadow-sm mb-4 flex flex-col md:flex-row gap-4 md:items-center">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1">
+        <FilterContainer
+          hasActiveFilters={Boolean(searchTerm || filterRoleId)}
+          onReset={() => {
+            setSearchTerm("");
+            setFilterRoleId("");
+            setCurrentPage(1);
+          }}
+          className="mb-4"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
             <SearchInput
               placeholder="Cari nama, NIP, email staf..."
               value={searchTerm}
@@ -157,21 +166,7 @@ export default function SchoolUsersPage() {
               />
             </div>
           </div>
-          {(searchTerm || filterRoleId) && (
-            <Button
-              variant="outline"
-              onClick={() => {
-                setSearchTerm("");
-                setFilterRoleId("");
-                setCurrentPage(1);
-              }}
-              className="shrink-0 w-full md:w-auto flex justify-center items-center h-10"
-            >
-              <RefreshCw size={14} className="mr-2" />
-              Reset Filter
-            </Button>
-          )}
-        </div>
+        </FilterContainer>
 
         <div className="bg-white border border-border rounded-lg shadow-sm overflow-hidden">
           <SchoolUsersTableComponent

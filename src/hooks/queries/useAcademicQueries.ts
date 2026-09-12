@@ -5,7 +5,6 @@ import { queryKeys } from "@/constants/queryKeys";
 import {
   AcademicYear,
   InternshipPeriod,
-  SchoolSupervisor,
   QueryParams,
 } from "@/types";
 
@@ -49,13 +48,3 @@ export function useInternshipPeriodDetailQuery(id: number | string | null) {
   });
 }
 
-export function useSupervisorsQuery(params?: QueryParams, enabled = true) {
-  return useQuery<{ data: SchoolSupervisor[] }>({
-    queryKey: queryKeys.supervisors(params),
-    queryFn: async () => {
-      const res = await academicService.getSupervisors(params);
-      return { data: res.data.data || [] };
-    },
-    enabled,
-  });
-}

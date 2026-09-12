@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import { Announcement, ApiErrorResponse } from "@/types";
@@ -7,6 +8,7 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { Edit2, Eye, Trash2, Megaphone, Calendar, FileText, Info } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { getStorageUrl } from "@/lib/utils";
 
 interface AnnouncementsTableComponentProps {
   announcements: Announcement[];
@@ -115,7 +117,27 @@ export function AnnouncementsTableComponent({
                 </TableCell>
 
                 <TableCell className="text-xs font-semibold text-navy">
-                  {authorName}
+                  <div className="flex items-center gap-2">
+                    {item.creator?.avatar ? (
+                      <img
+                        src={getStorageUrl(item.creator.avatar)}
+                        alt={authorName}
+                        className="w-6 h-6 rounded-full object-cover border border-border shrink-0"
+                      />
+                    ) : (
+                      <div className="w-6 h-6 rounded-full bg-teal/10 text-teal flex items-center justify-center text-[10px] font-bold shrink-0">
+                        {authorName.charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-navy truncate">{authorName}</div>
+                      {item.creator?.role_name && (
+                        <div className="text-[10px] font-mono text-text-muted font-normal">
+                          {item.creator.role_name}
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </TableCell>
 
                 <TableCell className="text-xs text-text-muted max-w-xs truncate">

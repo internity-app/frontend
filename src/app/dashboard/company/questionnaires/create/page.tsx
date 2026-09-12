@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,11 +13,10 @@ import Select from "@/components/ui/Select";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import Checkbox from "@/components/ui/Checkbox";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { Company } from "@/types";
 import { QUESTION_TYPE_OPTIONS } from "@/constants";
 import { HelpCircle, Plus, Trash2, FileText } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
+import { useCompanyOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
 import { useCreateCompanyQuestionnaireMutation } from "@/hooks/mutations/useCompanyQuestionnaireMutations";
 
 export default function CreateCompanyQuestionnairePage() {
@@ -56,15 +55,7 @@ export default function CreateCompanyQuestionnairePage() {
 
   const selectedCompanyId = useWatch({ control, name: "company_id" });
   const watchQuestions = useWatch({ control, name: "questions" }) || [];
-  const { data: companiesData } = useCompaniesQuery({ per_page: 20 });
-  const companies = useMemo(() => companiesData?.data || [], [companiesData?.data]);
-
-  const fetchCompanyOptions = useCallback(async ({ search: query }: { search: string }) => {
-    const filtered = query
-      ? companies.filter((c: Company) => c.name.toLowerCase().includes(query.toLowerCase()))
-      : companies;
-    return filtered.map((c: Company) => ({ value: String(c.id), label: c.name }));
-  }, [companies]);
+  const fetchCompanyOptions = useCompanyOptionsFetcher();
 
   const handleAddOption = (questionIndex: number) => {
     const currentQuestions = [...watchQuestions];

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,13 +8,12 @@ import { companyAssessmentTemplateSchema, CompanyAssessmentTemplateInput } from 
 import { useAuthStore } from "@/stores/useAuthStore";
 
 import Input from "@/components/ui/Input";
-import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
+import AsyncSelect from "@/components/ui/AsyncSelect";
 import Button from "@/components/ui/Button";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { Company } from "@/types";
 import { Plus, Trash2, Layers } from "lucide-react";
-import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
+import { useCompanyOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
 import { useCreateCompanyTemplateMutation } from "@/hooks/mutations/useCompanyAssessmentTemplateMutations";
 
 export default function CreateCompanyAssessmentTemplatePage() {
@@ -58,20 +57,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
   const selectedCompanyId = useWatch({ control, name: "company_id" });
   const totalWeight = watchItems.reduce((acc: number, curr: { weight: number }) => acc + (Number(curr.weight) || 0), 0);
 
-
-  const { data: companiesData } = useCompaniesQuery({ per_page: 20 });
-  const companies = useMemo(() => companiesData?.data || [], [companiesData?.data]);
-
-  const fetchCompanyOptions = useCallback(async ({ search: query }: { search: string }): Promise<AsyncSelectOption[]> => {
-    const filtered = query
-      ? companies.filter((c: Company) => c.name.toLowerCase().includes(query.toLowerCase()))
-      : companies;
-    return filtered.map((c: Company) => ({
-      value: String(c.id),
-      label: c.name,
-      sublabel: c.email || undefined,
-    }));
-  }, [companies]);
+  const fetchCompanyOptions = useCompanyOptionsFetcher();
 
   const onSubmit = async (data: CompanyAssessmentTemplateInput) => {
     if (totalWeight !== 100) {

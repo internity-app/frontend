@@ -22,7 +22,7 @@ export interface SyncExportJobOptions {
 /**
  * Robustly parses filename from Content-Disposition header conforming to RFC 6266 and RFC 5987.
  */
-export function getFilenameFromContentDisposition(
+function getFilenameFromContentDisposition(
   contentDisposition?: string | null,
   fallback = "export-file"
 ): string {

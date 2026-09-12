@@ -2,10 +2,6 @@ export * from "../config/appConfig";
 export * from "./queryKeys";
 export * from "./roles";
 
-export const GENDER_OPTIONS = [
-  { value: "L", label: "Laki-Laki" },
-  { value: "P", label: "Perempuan" },
-] as const;
 
 export const HOLIDAY_POLICY_OPTIONS = [
   { value: "AllHolidays", label: "Semua Hari Libur (Nasional & Kolektif)" },

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,8 +11,7 @@ import { Plus, Award } from "lucide-react";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { InternshipPlacement } from "@/types";
-import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
+import { usePlacementOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
 import { useGenerateSchoolCertificateMutation } from "@/hooks/mutations/useSchoolCertificateMutations";
 
 export default function CreateSchoolCertificatePage() {
@@ -36,23 +35,7 @@ export default function CreateSchoolCertificatePage() {
   const [generatePlacementLabel, setGeneratePlacementLabel] = useState("");
 
   const generateCertificateMutation = useGenerateSchoolCertificateMutation();
-  const { data: placementsData } = usePlacementsQuery({ status: "Active", per_page: 20 });
-  const placements = useMemo(() => placementsData?.data || [], [placementsData?.data]);
-
-  const fetchPlacementOptions = useCallback(async ({ search: query }: { search: string }) => {
-    const q = query.toLowerCase();
-    const filtered = query
-      ? placements.filter((p: InternshipPlacement) =>
-          (p.student?.full_name?.toLowerCase() || "").includes(q) ||
-          (p.student?.student_number?.toLowerCase() || "").includes(q) ||
-          (p.company?.name?.toLowerCase() || "").includes(q)
-        )
-      : placements;
-    return filtered.map((p: InternshipPlacement) => ({
-      value: String(p.id),
-      label: `${p.student?.full_name ?? `#${p.student_id}`} (NIS: ${p.student?.student_number ?? "-"}) — ${p.company?.name ?? "Industri"}`,
-    }));
-  }, [placements]);
+  const fetchPlacementOptions = usePlacementOptionsFetcher({ status: "Active" });
 
   const handleGenerateCertificate = async (data: GenerateCertificateInput) => {
     try {

@@ -6,7 +6,7 @@ import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import { SchoolCertificate } from "@/types";
 import { useSchoolCertificateDetailQuery } from "@/hooks/queries/useSchoolCertificateQueries";
-import { getStorageUrl } from "@/lib/utils";
+import { getStorageUrl, formatDate, formatDateTime } from "@/lib/utils";
 import {
   Award,
   Calendar,
@@ -18,6 +18,9 @@ import {
   ShieldCheck,
   Trash2,
   User,
+  ExternalLink,
+  Download,
+  Building2
 } from "lucide-react";
 
 interface SchoolCertificateDetailModalProps {
@@ -43,36 +46,32 @@ export function SchoolCertificateDetailModal({
 }: SchoolCertificateDetailModalProps) {
   const { data: detailData, isLoading } = useSchoolCertificateDetailQuery(certificateId);
 
-  const cert = detailData || initialData;
-
   if (!isOpen) return null;
 
-  const student = cert?.internship_placement?.student || cert?.student;
-  const studentName = student?.full_name || cert?.student_name || "Siswa PKL";
+  const cert = detailData || initialData;
+  const placement = initialData?.internship_placement || detailData?.internship_placement;
+  const student = placement?.student;
+
+  const studentName = student?.user?.full_name || "Siswa PKL";
   const studentNis = student?.student_number || "-";
-  const className = student?.class?.name || "-";
-  const majorName = student?.class?.major?.name || "-";
+  const classNameStr = student?.class?.name || "-";
+  const majorNameStr = student?.class?.major?.name || "-";
 
-  const isSigned =
-    cert?.status === "Active" ||
-    cert?.status === "Signed" ||
-    Boolean(cert?.signature_path || cert?.signed_at || (cert?.digital_signatures && cert.digital_signatures.length > 0));
-
-  const pdfUrl =
-    cert?.pdf_path ||
-    (typeof cert?.file === "object" && cert?.file ? cert.file.url : undefined);
+  const isSigned = cert?.status === "Active" || cert?.status === "Signed" || cert?.status === "Issued";
+  const filePath = cert?.file?.file_path || initialData?.file?.file_path;
+  const pdfUrl = filePath ? getStorageUrl(filePath) : null;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Detail Sertifikat Kelulusan" size="lg">
+    <Modal isOpen={isOpen} onClose={onClose} title="Rincian Sertifikat Kelulusan Sekolah" size="lg">
       {isLoading && !cert ? (
-        <div className="flex items-center justify-center py-12">
-          <Loader2 size={24} className="animate-spin text-teal" />
-          <span className="ml-2 text-xs text-text-muted">Memuat rincian sertifikat...</span>
+        <div className="flex flex-col items-center justify-center py-12 space-y-2">
+          <Loader2 size={28} className="animate-spin text-teal" />
+          <span className="text-xs text-text-muted">Memuat rincian sertifikat...</span>
         </div>
       ) : cert ? (
         <div className="space-y-5 pt-1">
           {/* Header Card */}
-          <div className="p-4 rounded-sm bg-bg border border-border flex items-start justify-between gap-4">
+          <div className="p-4 rounded-lg bg-bg border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <User size={16} className="text-teal" />
@@ -81,9 +80,11 @@ export function SchoolCertificateDetailModal({
               <p className="text-xs text-text-muted font-mono">NIS: {studentNis}</p>
               <div className="flex items-center gap-2 text-xs text-text-muted">
                 <GraduationCap size={14} />
-                <span>{className}</span>
-                <span>•</span>
-                <span>{majorName}</span>
+                <span>{classNameStr}</span>
+              </div>
+              <div className="flex items-center gap-2 text-xs text-text-muted">
+                <Building2 size={14} />
+                <span>{majorNameStr}</span>
               </div>
             </div>
             <Badge variant={isSigned ? "success" : "warning"} className="shrink-0">
@@ -99,8 +100,8 @@ export function SchoolCertificateDetailModal({
 
           {/* Details Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div className="p-3 bg-white rounded-sm border border-border space-y-1">
-              <span className="text-text-muted flex items-center gap-1.5">
+            <div className="p-3 bg-white rounded-md border border-border space-y-1">
+              <span className="text-text-muted flex items-center gap-1.5 font-medium">
                 <Hash size={13} className="text-text-muted" /> Nomor Sertifikat:
               </span>
               <span className="font-mono font-bold text-navy text-sm block">
@@ -108,41 +109,29 @@ export function SchoolCertificateDetailModal({
               </span>
             </div>
 
-            <div className="p-3 bg-white rounded-sm border border-border space-y-1">
-              <span className="text-text-muted flex items-center gap-1.5">
+            <div className="p-3 bg-white rounded-md border border-border space-y-1">
+              <span className="text-text-muted flex items-center gap-1.5 font-medium">
                 <Calendar size={13} className="text-text-muted" /> Tanggal Diterbitkan:
               </span>
               <span className="font-bold text-navy text-sm block">
-                {cert.issue_date
-                  ? new Date(cert.issue_date).toLocaleDateString("id-ID", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    })
-                  : cert.created_at
-                  ? new Date(cert.created_at).toLocaleDateString("id-ID", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    })
-                  : "-"}
+                {formatDate(cert.issue_date || cert.created_at)}
               </span>
             </div>
 
-            <div className="p-3 bg-white rounded-sm border border-border space-y-1">
-              <span className="text-text-muted flex items-center gap-1.5">
-                <Award size={13} className="text-text-muted" /> Nilai Akhir:
+            <div className="p-3 bg-white rounded-md border border-border space-y-1">
+              <span className="text-text-muted flex items-center gap-1.5 font-medium">
+                <Award size={13} className="text-text-muted" /> Nilai Akhir PKL:
               </span>
               <span className="font-bold text-navy text-sm block">
                 {cert.final_score !== null && cert.final_score !== undefined
-                  ? `${Number(cert.final_score).toFixed(2)} / 100`
+                  ? `${Number(cert.final_score).toFixed(1)} / 100`
                   : "-"}
               </span>
             </div>
 
-            <div className="p-3 bg-white rounded-sm border border-border space-y-1">
-              <span className="text-text-muted flex items-center gap-1.5">
-                <ShieldCheck size={13} className="text-text-muted" /> Predikat:
+            <div className="p-3 bg-white rounded-md border border-border space-y-1">
+              <span className="text-text-muted flex items-center gap-1.5 font-medium">
+                <ShieldCheck size={13} className="text-text-muted" /> Predikat Kelulusan:
               </span>
               <span className="font-bold text-navy text-sm block">
                 {cert.predicate || "-"}
@@ -151,32 +140,33 @@ export function SchoolCertificateDetailModal({
           </div>
 
           {/* Digital Signatures Status */}
-          {cert.digital_signatures && cert.digital_signatures.length > 0 && (
-            <div className="p-3 bg-bg rounded-sm border border-border space-y-2">
+          {cert.digital_signatures && cert.digital_signatures.length > 0 ? (
+            <div className="p-3 bg-bg rounded-md border border-border space-y-2">
               <span className="text-xs font-semibold text-navy flex items-center gap-1.5">
                 <ShieldCheck size={14} className="text-teal" /> Riwayat Tanda Tangan Digital:
               </span>
-              <div className="space-y-1 text-xs">
+              <div className="space-y-1.5 text-xs">
                 {cert.digital_signatures.map((sig) => (
                   <div
                     key={sig.id}
-                    className="flex justify-between items-center bg-white p-2 rounded-sm border border-border"
+                    className="p-3 bg-white rounded-md border border-emerald-100 flex items-start gap-2.5"
                   >
-                    <span className="text-text-muted font-mono">Otorisasi ID #{sig.id}</span>
-                    <span className="font-medium text-navy">
-                      {sig.created_at
-                        ? new Date(sig.created_at).toLocaleString("id-ID")
-                        : "Telah Ditandatangani"}
-                    </span>
+                    <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
+                    <div className="min-w-0 space-y-0.5">
+                      <p className="font-bold text-navy">{sig.signer_name || `Penandatangan #${sig.id}`}</p>
+                      {sig.signer_nip && <p className="text-text-muted font-mono">NIP: {sig.signer_nip}</p>}
+                      {sig.provider && <p className="text-text-muted">Provider: {sig.provider}</p>}
+                      {sig.signed_at && <p className="text-text-muted font-mono">{formatDateTime(sig.signed_at)}</p>}
+                    </div>
                   </div>
                 ))}
               </div>
             </div>
-          )}
+          ) : null}
 
           {/* Unsigned Action Banner */}
           {!isSigned && onSign && (
-            <div className="p-4 rounded-sm bg-amber-50 border border-amber-200 space-y-3">
+            <div className="p-4 rounded-md bg-amber-50 border border-amber-200 space-y-3">
               <div className="flex items-start gap-2.5 text-amber-800 text-xs">
                 <ShieldCheck size={18} className="text-amber-600 shrink-0 mt-0.5" />
                 <div>
@@ -202,32 +192,54 @@ export function SchoolCertificateDetailModal({
           )}
 
           {/* PDF Download Button */}
-          {pdfUrl && (
-            <div className="pt-2">
-              <a href={getStorageUrl(String(pdfUrl))} target="_blank" rel="noreferrer">
-                <Button
-                  variant="outline"
-                  className="w-full flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <FileText size={16} /> Unduh & Lihat Berkas Sertifikat (PDF)
-                </Button>
-              </a>
+          {pdfUrl ? (
+            <div className="p-4 bg-bg border border-border rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-teal/10 text-teal rounded-md">
+                  <FileText size={20} />
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-navy">
+                    {cert.file?.file_name || "Sertifikat_Sekolah.pdf"}
+                  </p>
+                  <p className="text-[11px] text-text-muted">Berkas resmi PDF terunggah</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <a href={pdfUrl} target="_blank" rel="noreferrer">
+                  <Button variant="outline" size="sm">
+                    <ExternalLink size={13} className="mr-1" /> Buka
+                  </Button>
+                </a>
+                <a href={pdfUrl} download>
+                  <Button variant="solid" size="sm">
+                    <Download size={13} className="mr-1" /> Unduh
+                  </Button>
+                </a>
+              </div>
             </div>
-          )}
+          ) : null}
 
           {/* Footer Actions */}
-          {canDelete && onDelete && (
-            <div className="pt-3 border-t border-border flex justify-end">
+          <div className="pt-3 border-t border-border flex items-center justify-between">
+            <Button variant="outline" size="sm" onClick={onClose}>
+              Tutup
+            </Button>
+
+            {canDelete && onDelete && (
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => onDelete(cert)}
+                onClick={() => {
+                  onDelete(cert);
+                  onClose();
+                }}
                 className="text-danger hover:bg-danger/10 flex items-center gap-1.5 cursor-pointer"
               >
                 <Trash2 size={14} /> Batalkan & Hapus Sertifikat
               </Button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       ) : null}
     </Modal>

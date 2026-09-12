@@ -13,6 +13,7 @@ import { TablePagination, Table, TableHeader, TableBody, TableRow, TableHead, Ta
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import SearchInput from "@/components/ui/SearchInput";
+import FilterContainer from "@/components/ui/FilterContainer";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import PermissionGate from "@/components/auth/PermissionGate";
 
@@ -122,7 +123,16 @@ export default function CompanyAttendanceReportPage() {
         />
 
         {/* Filters Card */}
-        <div className="bg-white border border-border p-4 rounded-sm shadow-sm space-y-4">
+        <FilterContainer
+          hasActiveFilters={Boolean(startDate || endDate || search || selectedYearId || selectedPeriodId)}
+          onReset={() => {
+            setStartDate("");
+            setEndDate("");
+            setSearch("");
+            setSelectedYearId("");
+            setSelectedPeriodId("");
+          }}
+        >
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
               <label className="text-xs font-semibold text-text-muted mb-1 block">Tahun Ajaran</label>
@@ -163,32 +173,14 @@ export default function CompanyAttendanceReportPage() {
             </div>
           </div>
 
-          <div className="pt-2 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div className="w-full sm:w-80">
-              <SearchInput
-                value={search}
-                onChange={(val) => setSearch(val)}
-                placeholder="Cari nama siswa atau NIS..."
-              />
-            </div>
-
-            {(startDate || endDate || search || selectedYearId || selectedPeriodId) && (
-              <button
-                type="button"
-                onClick={() => {
-                  setStartDate("");
-                  setEndDate("");
-                  setSearch("");
-                  setSelectedYearId("");
-                  setSelectedPeriodId("");
-                }}
-                className="text-xs text-text-muted hover:text-navy cursor-pointer font-medium"
-              >
-                Reset Filter
-              </button>
-            )}
+          <div className="w-full sm:w-80">
+            <SearchInput
+              value={search}
+              onChange={(val) => setSearch(val)}
+              placeholder="Cari nama siswa atau NIS..."
+            />
           </div>
-        </div>
+        </FilterContainer>
 
         {/* Table Card */}
         <div className="overflow-hidden border border-border rounded-sm bg-white shadow-sm">

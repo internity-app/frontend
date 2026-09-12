@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback, useMemo, use } from "react";
+import { useEffect, useState, useMemo, use } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -16,12 +16,11 @@ import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuthStore } from "@/stores/useAuthStore";
 
-import { ClassItem, Major } from "@/types";
-
 import { useMonitoringStudentDetailQuery } from "@/hooks/queries/useMonitoringQueries";
-import { useUpdateMonitoringStudentMutation } from "@/hooks/mutations/useMonitoringMutations";
 import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
-import { useGuardiansQuery } from "@/hooks/queries/useGuardianQueries";
+import { useGuardianOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
+import { useUpdateMonitoringStudentMutation } from "@/hooks/mutations/useMonitoringMutations";
+import { Major, ClassModel as ClassItem } from "@/types";
 
 export default function EditStudentPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -34,12 +33,11 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
   const { data: studentData, isLoading: isStudentLoading } = useMonitoringStudentDetailQuery(studentId);
   const { data: majorsQueryResult, isLoading: isMajorsLoading } = useMajorsQuery({ per_page: 50 });
   const { data: classesQueryResult, isLoading: isClassesLoading } = useClassesQuery({ per_page: 50 });
-  const { data: guardiansQueryResult } = useGuardiansQuery({ per_page: 20 });
   const updateStudentMutation = useUpdateMonitoringStudentMutation();
 
   const majorList: Major[] = useMemo(() => majorsQueryResult?.data || [], [majorsQueryResult?.data]);
   const classList: ClassItem[] = useMemo(() => classesQueryResult?.data || [], [classesQueryResult?.data]);
-  const guardiansList = useMemo(() => guardiansQueryResult?.data || [], [guardiansQueryResult?.data]);
+  const fetchGuardianOptions = useGuardianOptionsFetcher();
   const [guardianLabelState, setGuardianLabel] = useState("");
   const guardianLabel = guardianLabelState || studentData?.guardian?.full_name || "";
 
@@ -68,23 +66,6 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
   const selectedMajorId = useWatch({ control, name: "major_id" });
   const selectedClassId = useWatch({ control, name: "class_id" });
   const selectedGuardianId = useWatch({ control, name: "guardian_id" });
-
-  const fetchGuardianOptions = useCallback(
-    async ({ search: query }: { search: string; per_page?: number }) => {
-      const q = query.toLowerCase().trim();
-      const filtered = guardiansList.filter((g) => {
-        const name = (g.full_name || "").toLowerCase();
-        const phone = (g.phone_number || "").toLowerCase();
-        return !q || name.includes(q) || phone.includes(q);
-      });
-      return filtered.map((g) => ({
-        value: String(g.id),
-        label: g.full_name || "-",
-        sublabel: `Hubungan: ${g.relationship || "Wali"} | Telp: ${g.phone_number || "-"}`,
-      }));
-    },
-    [guardiansList]
-  );
 
   // Populate form as soon as studentData is available
   useEffect(() => {

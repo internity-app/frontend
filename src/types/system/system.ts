@@ -23,7 +23,14 @@ export interface Announcement {
   created_at?: string;
   updated_at?: string;
   created_by?: number;
-  creator?: User | { id: number; full_name: string; email: string } | null;
+  creator?: User | {
+    id: number;
+    full_name: string;
+    email: string;
+    avatar?: string | null;
+    role_name?: string | null;
+    role_types?: string[];
+  } | null;
   author?: User | null;
   target_major?: Major | null;
   majors?: Major[];

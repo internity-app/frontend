@@ -112,6 +112,7 @@ export const queryKeys = {
   weeklyApprovalDetail: (id: number | string) => ["weekly-approvals", id] as const,
   attendances: (params?: QueryParams) => params ? (["attendances", params] as const) : (["attendances"] as const),
   attendanceToday: () => ["attendance-today"] as const,
+  attendanceDetail: (id: number | string) => ["attendances", id] as const,
   leaves: (params?: QueryParams) => params ? (["leaves", params] as const) : (["leaves"] as const),
   leaveDetail: (id: number | string) => ["leaves", id] as const,
   validate: () => ["validate"] as const,

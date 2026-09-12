@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -14,9 +14,8 @@ import Textarea from "@/components/ui/Textarea";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { FileText } from "lucide-react";
-import { InternshipPlacement } from "@/types";
 import { useCreateFollowUpMutation } from "@/hooks/mutations/useFollowUpMutations";
-import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
+import { usePlacementOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
 
 export default function CreateFollowUpPage() {
   const { hasPermission } = useAuthStore();
@@ -51,29 +50,7 @@ export default function CreateFollowUpPage() {
   const category = watchedValues.category;
   const status = watchedValues.status;
 
-  const { data: placementsData } = usePlacementsQuery(
-    { status: "Active", per_page: 20 },
-    canCreate
-  );
-  const placementsList = useMemo(() => placementsData?.data || [], [placementsData?.data]);
-
-  const fetchPlacementOptions = useCallback(
-    async ({ search: query }: { search: string; per_page?: number }) => {
-      const q = query.toLowerCase().trim();
-      const filtered = q
-        ? placementsList.filter(
-            (p: InternshipPlacement) =>
-              (p.student?.full_name || "").toLowerCase().includes(q) ||
-              (p.company?.name || "").toLowerCase().includes(q)
-          )
-        : placementsList;
-      return filtered.map((p: InternshipPlacement) => ({
-        value: String(p.id),
-        label: `${p.student?.full_name || `Siswa #${p.student_id}`} — ${p.company?.name || "Perusahaan"}`,
-      }));
-    },
-    [placementsList]
-  );
+  const fetchPlacementOptions = usePlacementOptionsFetcher({ status: "Active" });
 
   const onSubmit = async (data: FollowUpInput) => {
     try {

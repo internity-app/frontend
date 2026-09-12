@@ -25,10 +25,6 @@ export function getStorageUrl(path?: string | null): string {
   cleanPath = cleanPath.startsWith("/") ? cleanPath.slice(1) : cleanPath;
   const storagePath = cleanPath.startsWith("storage/") ? cleanPath : `storage/${cleanPath}`;
 
-  if (typeof window !== "undefined") {
-    return `${window.location.origin}/${storagePath}`;
-  }
-  
   return `/${storagePath}`;
 }
 
@@ -73,9 +69,6 @@ export function formatDateTime(dateString?: string | null): string {
   });
 }
 
-export function formatJoinedDate(dateString?: string | null): string {
-  return formatDate(dateString);
-}
 
 export function getTimeGreeting(): string {
   const hour = new Date().getHours();
@@ -479,3 +472,11 @@ export function getErrorMessage(err: unknown, fallbackMessage = "Terjadi kesalah
   const resolved = resolveApiError(err, { fallbackMessage });
   return resolved.message || fallbackMessage;
 }
+
+export function formatFileSize(bytes?: number | null): string {
+  if (!bytes || bytes <= 0) return "-";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+

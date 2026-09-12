@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
 import { useAuthStore } from "@/stores/useAuthStore";
 
@@ -9,17 +9,18 @@ import Button from "@/components/ui/Button";
 
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import SearchInput from "@/components/ui/SearchInput";
+import FilterContainer from "@/components/ui/FilterContainer";
 import { TablePagination } from "@/components/ui/Table";
 import { Loader2, ClipboardList, Download } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { GradeSummaryTableComponent } from "./_components/GradeSummaryTableComponent";
-import { Major, ClassModel, QueryParams, ApiErrorResponse } from "@/types";
+import { QueryParams, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
 
 import { useGradeSummaryQuery } from "@/hooks/queries/useGradeSummaryQueries";
-import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useMajorOptionsFetcher, useClassOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
 import { useExportAssessmentsReportMutation } from "@/hooks/mutations/useDefenseAssessmentMutations";
 import Select from "@/components/ui/Select";
 
@@ -83,7 +84,7 @@ export default function RekapNilaiPage() {
   const [selectedClassLabel, setSelectedClassLabel] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearch = useDebounce(searchTerm, 400);
-  const [statusFilter, setStatusFilter] = useState("Completed");
+  const [statusFilter, setStatusFilter] = useState("");
 
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
 
@@ -91,33 +92,9 @@ export default function RekapNilaiPage() {
     setPage(1);
   }, [selectedMajorId, selectedClassId, debouncedSearch, effectivePeriodId, setPage]);
 
-  const { data: majorsData } = useMajorsQuery({ per_page: 20 });
-  const majors = useMemo(() => majorsData?.data || [], [majorsData?.data]);
-
-  const { data: classesData } = useClassesQuery(
-    selectedMajorId ? { major_id: selectedMajorId, per_page: 20 } : { per_page: 20 }
-  );
-  const classes = useMemo(() => classesData?.data || [], [classesData?.data]);
-
-  const fetchMajorOptions = useCallback(async ({ search: query }: { search: string }) => {
-    const filtered = query
-      ? majors.filter((m: Major) => m.name.toLowerCase().includes(query.toLowerCase()))
-      : majors;
-    return filtered.map((m: Major) => ({
-      value: String(m.id),
-      label: m.name,
-    }));
-  }, [majors]);
-
-  const fetchClassOptions = useCallback(async ({ search: query }: { search: string }) => {
-    const filtered = query
-      ? classes.filter((c: ClassModel) => c.name.toLowerCase().includes(query.toLowerCase()))
-      : classes;
-    return filtered.map((c: ClassModel) => ({
-      value: String(c.id),
-      label: c.name,
-    }));
-  }, [classes]);
+  const fetchMajorOptions = useMajorOptionsFetcher();
+  const classParams = useMemo(() => (selectedMajorId ? { major_id: selectedMajorId } : undefined), [selectedMajorId]);
+  const fetchClassOptions = useClassOptionsFetcher(classParams);
 
   const queryParams = useMemo(() => {
     const p: QueryParams = { page, per_page: perPage };
@@ -195,86 +172,84 @@ export default function RekapNilaiPage() {
           }
         />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-4 bg-white border border-border rounded-lg p-4 shadow-sm">
-          <div className="w-full">
-            <Select
-              value={effectiveYearId}
-              onChange={(e) => handleYearChange(e.target.value)}
-              options={yearOptions}
-              disabled={isLoadingYears}
-            />
+        <FilterContainer
+          hasActiveFilters={Boolean(searchTerm || selectedMajorId || selectedClassId || statusFilter || effectiveYearId || effectivePeriodId)}
+          onReset={() => {
+            setSearchTerm("");
+            setSelectedMajorId("");
+            setSelectedMajorLabel("");
+            setSelectedClassId("");
+            setSelectedClassLabel("");
+            setStatusFilter("");
+            setSelectedPeriodId("");
+          }}
+          className="mb-4"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div className="w-full">
+              <Select
+                value={effectiveYearId}
+                onChange={(e) => handleYearChange(e.target.value)}
+                options={yearOptions}
+                disabled={isLoadingYears}
+              />
+            </div>
+            <div className="w-full">
+              <Select
+                value={effectivePeriodId}
+                onChange={(e) => setSelectedPeriodId(e.target.value)}
+                options={periodOptions}
+                disabled={isLoadingPeriods || !effectiveYearId || periods.length === 0}
+              />
+            </div>
           </div>
-          <div className="w-full">
-            <Select
-              value={effectivePeriodId}
-              onChange={(e) => setSelectedPeriodId(e.target.value)}
-              options={periodOptions}
-              disabled={isLoadingPeriods || !effectiveYearId || periods.length === 0}
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 w-full">
+            <div>
+              <SearchInput
+                placeholder="Cari siswa, NIS, perusahaan..."
+                value={searchTerm}
+                onChange={setSearchTerm}
+              />
+            </div>
+            <div>
+              <AsyncSelect
+                placeholder="Semua Jurusan"
+                value={selectedMajorId}
+                initialLabel={selectedMajorLabel}
+                onChange={(val, opt) => {
+                  setSelectedMajorId(val);
+                  setSelectedMajorLabel(opt?.label || "");
+                  setSelectedClassId("");
+                  setSelectedClassLabel("");
+                }}
+                fetchOptions={fetchMajorOptions}
+              />
+            </div>
+            <div>
+              <AsyncSelect
+                placeholder="Semua Kelas"
+                value={selectedClassId}
+                initialLabel={selectedClassLabel}
+                onChange={(val, opt) => {
+                  setSelectedClassId(val);
+                  setSelectedClassLabel(opt?.label || "");
+                }}
+                fetchOptions={fetchClassOptions}
+              />
+            </div>
+            <div>
+              <Select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                options={[
+                  { value: "", label: "Semua Status" },
+                  { value: "Active", label: "Aktif" },
+                  { value: "Completed", label: "Telah Diarsipkan (Completed)" },
+                ]}
+              />
+            </div>
           </div>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 bg-white border border-border rounded-lg p-4 shadow-sm">
-          <div>
-            <SearchInput
-              placeholder="Cari siswa, NIS, perusahaan..."
-              value={searchTerm}
-              onChange={setSearchTerm}
-            />
-          </div>
-          <div>
-            <AsyncSelect
-              placeholder="Semua Jurusan"
-              value={selectedMajorId}
-              initialLabel={selectedMajorLabel}
-              onChange={(val, opt) => {
-                setSelectedMajorId(val);
-                setSelectedMajorLabel(opt?.label || "");
-                setSelectedClassId("");
-                setSelectedClassLabel("");
-              }}
-              fetchOptions={fetchMajorOptions}
-            />
-          </div>
-          <div>
-            <AsyncSelect
-              placeholder="Semua Kelas"
-              value={selectedClassId}
-              initialLabel={selectedClassLabel}
-              onChange={(val, opt) => {
-                setSelectedClassId(val);
-                setSelectedClassLabel(opt?.label || "");
-              }}
-              fetchOptions={fetchClassOptions}
-            />
-          </div>
-          <div>
-            <Select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              options={[
-                { value: "", label: "Semua Status" },
-                { value: "Active", label: "Aktif" },
-                { value: "Completed", label: "Telah Diarsipkan (Completed)" },
-              ]}
-            />
-          </div>
-          <div>
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setSearchTerm("");
-                setSelectedMajorId("");
-                setSelectedMajorLabel("");
-                setSelectedClassId("");
-                setSelectedClassLabel("");
-                setStatusFilter("");
-              }}
-              className="w-full text-text-muted h-10.5 cursor-pointer"
-            >
-              Reset Filter
-            </Button>
-          </div>
-        </div>
+        </FilterContainer>
 
         <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
           <GradeSummaryTableComponent

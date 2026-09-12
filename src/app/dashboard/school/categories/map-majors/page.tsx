@@ -1,21 +1,21 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { GitFork, Tag, Check, BookOpen, Save, X, RefreshCw } from "lucide-react";
+import { GitFork, Tag, Check, BookOpen, Save, X, RefreshCw, Info, CheckSquare, Search } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { mapMajorCategorySchema, MapMajorCategoryInput } from "@/schemas";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Button from "@/components/ui/Button";
-import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
+import AsyncSelect from "@/components/ui/AsyncSelect";
+import SearchInput from "@/components/ui/SearchInput";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuthStore } from "@/stores/useAuthStore";
-import { Major } from "@/types";
-import { useCategoriesQuery } from "@/hooks/queries/useCategoryQueries";
-import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useCategoriesQuery, useCategoriesByMajorQuery } from "@/hooks/queries/useCategoryQueries";
+import { useMajorOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
 import { useMapMajorCategoriesMutation } from "@/hooks/mutations/useCategoryMutations";
 
 export default function MapMajorCategoryPage() {
@@ -25,13 +25,13 @@ export default function MapMajorCategoryPage() {
   const canUpdate = hasPermission("categories:update");
 
   const [selectedMajorLabel, setSelectedMajorLabel] = useState<string>("");
+  const [inPageSearch, setInPageSearch] = useState<string>("");
 
-  const { data: categoriesQueryResult, isLoading: isLoadingCategories } = useCategoriesQuery({ per_page: 50 });
-  const { data: majorsQueryResult } = useMajorsQuery({ per_page: 20 });
+  const { data: categoriesQueryResult, isLoading: isLoadingCategories } = useCategoriesQuery({ per_page: 100 });
   const mapMajorMutation = useMapMajorCategoriesMutation();
 
   const allCategories = useMemo(() => categoriesQueryResult?.data || [], [categoriesQueryResult?.data]);
-  const majorsList = useMemo(() => majorsQueryResult?.data || [], [majorsQueryResult?.data]);
+  const fetchMajorOptions = useMajorOptionsFetcher();
 
   const {
     handleSubmit,
@@ -49,20 +49,7 @@ export default function MapMajorCategoryPage() {
   const selectedMajorId = useWatch({ control, name: "major_id" });
   const selectedCategoryIds = useWatch({ control, name: "category_ids" }) || [];
 
-  const fetchMajorOptions = useCallback(
-    async ({ search: searchQuery }: { search: string; per_page?: number }): Promise<AsyncSelectOption[]> => {
-      const q = searchQuery.toLowerCase().trim();
-      const filtered = majorsList.filter((m: Major) =>
-        !q || m.name.toLowerCase().includes(q) || (m.code || "").toLowerCase().includes(q)
-      );
-      return filtered.map((m: Major) => ({
-        value: String(m.id),
-        label: `${m.code ? `[${m.code}] ` : ""}${m.name}`,
-        sublabel: m.name,
-      }));
-    },
-    [majorsList]
-  );
+  const { data: mappedCategories, isLoading: isLoadingMapped } = useCategoriesByMajorQuery(selectedMajorId);
 
   useEffect(() => {
     if (!selectedMajorId) {
@@ -70,18 +57,35 @@ export default function MapMajorCategoryPage() {
       return;
     }
 
-    const majorIdNum = Number(selectedMajorId);
-    const currentlyMappedCatIds = allCategories
-      .filter((cat) => (cat.majors || []).some((m) => m.id === majorIdNum))
-      .map((cat) => cat.id);
+    if (mappedCategories) {
+      const mappedIds = mappedCategories.map((cat) => cat.id);
+      setValue("category_ids", mappedIds);
+    }
+  }, [selectedMajorId, mappedCategories, setValue]);
 
-    setValue("category_ids", currentlyMappedCatIds);
-  }, [selectedMajorId, allCategories, setValue]);
+  const displayedCategories = useMemo(() => {
+    if (!inPageSearch.trim()) return allCategories;
+    const q = inPageSearch.toLowerCase();
+    return allCategories.filter(
+      (cat) =>
+        cat.name.toLowerCase().includes(q) ||
+        (cat.description && cat.description.toLowerCase().includes(q))
+    );
+  }, [allCategories, inPageSearch]);
 
   const handleToggleCategory = (catId: number) => {
     const current = selectedCategoryIds;
     const next = current.includes(catId) ? current.filter((id) => id !== catId) : [...current, catId];
     setValue("category_ids", next);
+  };
+
+  const handleSelectAll = () => {
+    const allIds = allCategories.map((cat) => cat.id);
+    setValue("category_ids", allIds);
+  };
+
+  const handleClearAll = () => {
+    setValue("category_ids", []);
   };
 
   const onSubmit = async (data: MapMajorCategoryInput) => {
@@ -92,6 +96,7 @@ export default function MapMajorCategoryPage() {
       });
       router.push("/dashboard/school/categories");
     } catch {
+      // Handled by TanStack Query & Axios Interceptor
     }
   };
 
@@ -104,6 +109,14 @@ export default function MapMajorCategoryPage() {
           backUrl="/dashboard/school/categories"
           icon={GitFork}
         />
+
+        {/* Info Callout */}
+        <div className="bg-teal/5 border border-teal/20 rounded-lg p-4 flex items-start gap-3">
+          <Info size={18} className="text-teal mt-0.5 shrink-0" />
+          <div className="text-xs text-navy leading-relaxed">
+            <span className="font-bold">Panduan Pemetaan Jurusan:</span> Tentukan kategori bidang keahlian apa saja yang dipelajari pada jurusan ini. Sistem penempatan PKL hanya akan mencocokkan siswa jurusan ini dengan industri mitra yang memiliki kategori yang sesuai.
+          </div>
+        </div>
 
         <div className="bg-white border border-border rounded-lg p-6 shadow-sm space-y-6">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -132,23 +145,48 @@ export default function MapMajorCategoryPage() {
             </div>
 
             <div className="space-y-3 pt-2 border-t border-border">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
                 <label className="text-xs font-bold uppercase tracking-wider text-navy flex items-center gap-2">
                   <Tag size={16} className="text-teal" />
                   Kategori Keahlian Sektor Terhubung ({selectedCategoryIds.length} terpilih)
+                  {isLoadingMapped && <RefreshCw size={12} className="text-teal animate-spin ml-1" />}
                 </label>
-                {selectedCategoryIds.length > 0 && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setValue("category_ids", [])}
-                    className="text-xs font-semibold text-danger hover:underline cursor-pointer h-auto px-2 py-1"
-                  >
-                    Reset Pilihan
-                  </Button>
+                {selectedMajorId && allCategories.length > 0 && (
+                  <div className="flex items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleSelectAll}
+                      className="text-xs font-semibold text-teal hover:underline cursor-pointer h-auto px-2 py-1 gap-1"
+                    >
+                      <CheckSquare size={12} />
+                      Pilih Semua
+                    </Button>
+                    {selectedCategoryIds.length > 0 && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleClearAll}
+                        className="text-xs font-semibold text-danger hover:underline cursor-pointer h-auto px-2 py-1"
+                      >
+                        Reset Pilihan
+                      </Button>
+                    )}
+                  </div>
                 )}
               </div>
+
+              {selectedMajorId && allCategories.length > 6 && (
+                <div className="w-full">
+                  <SearchInput
+                    placeholder="Cari kategori di daftar ini..."
+                    value={inPageSearch}
+                    onChange={setInPageSearch}
+                  />
+                </div>
+              )}
 
               {isLoadingCategories ? (
                 <div className="flex h-32 flex-col items-center justify-center gap-2 text-text-muted border border-border rounded-lg">
@@ -164,9 +202,14 @@ export default function MapMajorCategoryPage() {
                 <div className="p-8 text-center text-text-muted text-xs border border-border rounded-lg bg-bg">
                   Belum ada data master kategori terdaftar di sekolah.
                 </div>
+              ) : displayedCategories.length === 0 ? (
+                <div className="p-8 text-center text-text-muted text-xs border border-border rounded-lg bg-bg">
+                  <Search size={20} className="mx-auto mb-1.5 text-text-muted opacity-50" />
+                  Tidak ditemukan kategori yang cocok dengan pencarian &ldquo;{inPageSearch}&rdquo;.
+                </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                  {allCategories.map((cat) => {
+                  {displayedCategories.map((cat) => {
                     const isChecked = selectedCategoryIds.includes(cat.id);
                     return (
                       <div
@@ -183,12 +226,7 @@ export default function MapMajorCategoryPage() {
                             <div className={`p-2 rounded-md ${isChecked ? "bg-teal text-white" : "bg-bg text-text-muted"}`}>
                               <Tag size={16} />
                             </div>
-                            <div>
-                              <div className="text-xs font-bold text-navy">{cat.name}</div>
-                              {cat.slug && (
-                                <div className="text-xs font-mono text-teal font-semibold">{cat.slug}</div>
-                              )}
-                            </div>
+                            <div className="text-xs font-bold text-navy">{cat.name}</div>
                           </div>
                           {isChecked && (
                             <div className="rounded-full bg-teal p-1 text-white shrink-0">
@@ -238,3 +276,5 @@ export default function MapMajorCategoryPage() {
     </PermissionGate>
   );
 }
+
+

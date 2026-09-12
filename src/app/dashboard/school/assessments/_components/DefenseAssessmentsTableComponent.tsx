@@ -30,7 +30,7 @@ export function DefenseAssessmentsTableComponent({
       <TableHeader className="w-auto">
         <TableRow>
           <TableHead className="w-auto">NAMA SISWA</TableHead>
-          <TableHead className="w-auto">RUBRIK SIDANG</TableHead>
+          <TableHead className="w-auto">RUBRIK Penilaian Sekolah</TableHead>
           <TableHead className="w-auto">SKOR TOTAL</TableHead>
           <TableHead className="w-auto">TANGGAL UJIAN</TableHead>
           <TableHead className="text-right">AKSI</TableHead>
@@ -60,7 +60,7 @@ export function DefenseAssessmentsTableComponent({
             const studentData = item.internship_placement?.student;
             const studentName = studentData?.full_name || "Siswa PKL";
             const studentNis = studentData?.student_number || "-";
-            const templateName = item.school_assessment_template?.name || "Template Sidang Sekolah";
+            const templateName = item.school_assessment_template?.name || "Template Penilaian Sekolah Sekolah";
             const formattedDate = item.created_at
               ? new Date(item.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })
               : "-";

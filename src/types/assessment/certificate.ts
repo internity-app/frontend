@@ -1,38 +1,50 @@
 import { InternshipPlacement } from "../placement/placement";
-import { FileEntry } from "../system/common";
 
 export interface DigitalSignature {
   id: number;
-  user_id: number;
-  signature_file_id: number;
-  signature_file?: FileEntry;
+  signer_name?: string;
+  signer_nip?: string;
+  provider?: string;
+  signature_hash?: string;
+  signed_at?: string;
+  status?: string;
+  user_id?: number;
+  signature_file_id?: number;
   created_at?: string;
+}
+
+export interface CertificateFile {
+  id: number | null;
+  file_path?: string | null;
+  file_name?: string | null;
+  file_size?: number | null;
+  name?: string | null;
+  url?: string | null;
+  size?: number | null;
 }
 
 export interface Certificate {
   id: number;
   internship_placement_id: number;
   internship_placement?: InternshipPlacement;
-  type?: string;
+  type?: "School" | "Company" | string;
   certificate_number?: string | null;
   issue_date?: string | null;
   final_score?: number | null;
   predicate?: string | null;
-  file?: {
-    id: number | null;
-    name: string | null;
-    url: string | null;
-    size: number | null;
-  } | null;
+  file?: CertificateFile | null;
   status: "Draft" | "Signed" | "Issued" | "Revoked" | "Active" | string;
   digital_signatures?: DigitalSignature[];
   created_at?: string;
-  placement_detail?: InternshipPlacement;
+  updated_at?: string;
+
+  // Legacy/optional fallback fields for back-compatibility with other certificate pages
   student?: { full_name?: string; student_number?: string; class?: { name?: string; major?: { name?: string } } };
+  student_name?: string;
   pdf_path?: string;
   signature_path?: string | null;
   signed_at?: string | null;
-  student_name?: string;
+  placement_detail?: InternshipPlacement;
 }
 
 export interface CertificatePayload {
@@ -41,5 +53,6 @@ export interface CertificatePayload {
   issue_date?: string;
   type?: string;
 }
+
 export type CompanyCertificate = Certificate;
 export type SchoolCertificate = Certificate;

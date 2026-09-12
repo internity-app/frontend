@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { resetPasswordSchema, ResetPasswordInput } from "@/schemas";
-import { authService } from "@/services";
+import { useResetPasswordMutation, useForgotPasswordMutation } from "@/hooks/mutations/useAuthMutations";
 import { toast } from "@/lib/toast";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -39,9 +39,11 @@ function ResetPasswordForm() {
   const emailParam = searchParams.get("email") ?? "";
   const tokenParam = searchParams.get("token") ?? "";
 
-  const [isLoading, setIsLoading] = useState(false);
+  const resetPasswordMutation = useResetPasswordMutation();
+  const forgotPasswordMutation = useForgotPasswordMutation();
+  const isLoading = resetPasswordMutation.isPending;
+  const isResending = forgotPasswordMutation.isPending;
   const [resendCooldown, setResendCooldown] = useState(0);
-  const [isResending, setIsResending] = useState(false);
 
   const {
     register,
@@ -113,8 +115,7 @@ function ResetPasswordForm() {
     if (resendCooldown > 0 || isResending) return;
 
     try {
-      setIsResending(true);
-      await authService.forgotPassword({ email: email.trim() });
+      await forgotPasswordMutation.mutateAsync({ email: email.trim() });
       toast.success("Kode verifikasi OTP baru telah dikirimkan ke email Anda.", "Kode Terkirim");
       setResendCooldown(60);
     } catch (error) {
@@ -123,17 +124,14 @@ function ResetPasswordForm() {
         err.response?.data?.message ||
         "Gagal mengirim ulang kode verifikasi OTP. Pastikan email valid.";
       toast.error(errorMsg, "Gagal Mengirim");
-    } finally {
-      setIsResending(false);
     }
   };
 
   const onSubmit = async (data: ResetPasswordInput) => {
     if (isLoading) return;
-    setIsLoading(true);
 
     try {
-      await authService.resetPassword({
+      await resetPasswordMutation.mutateAsync({
         token: data.token.trim().toUpperCase(),
         email: data.email.trim(),
         password: data.password,
@@ -159,8 +157,6 @@ function ResetPasswordForm() {
       } else {
         triggerAlert("Kesalahan Jaringan", "Tidak dapat terhubung ke server. Periksa jaringan internet Anda.");
       }
-
-      setIsLoading(false);
     }
   };
 

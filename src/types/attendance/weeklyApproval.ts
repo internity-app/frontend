@@ -9,6 +9,18 @@ export interface WeeklyApproval {
   company_status: "Approved" | "Pending" | "Rejected" | string;
   school_signature_file_id: number | null;
   company_signature_file_id: number | null;
+  school_signature?: {
+    id: number;
+    file_path: string;
+    file_name: string;
+    file_size?: number | null;
+  } | null;
+  company_signature?: {
+    id: number;
+    file_path: string;
+    file_name: string;
+    file_size?: number | null;
+  } | null;
   approved_at: string | null;
   created_at: string;
   updated_at: string;

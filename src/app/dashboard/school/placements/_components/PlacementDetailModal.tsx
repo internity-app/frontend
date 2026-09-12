@@ -3,11 +3,8 @@
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
-import { Download, Loader2, ExternalLink } from "lucide-react";
-import { useExportDocumentationsMutation, useExportStudentSummaryMutation } from "@/hooks/mutations/usePlacementMutations";
+import { Loader2 } from "lucide-react";
 import { usePlacementDetailQuery } from "@/hooks/queries/usePlacementQueries";
-import { useStudentDocumentationsQuery } from "@/hooks/queries/useDocumentationQueries";
-import { getStorageUrl } from "@/lib/utils";
 
 interface PlacementDetailModalProps {
   placementId: number | null;
@@ -15,13 +12,7 @@ interface PlacementDetailModalProps {
 }
 
 export default function PlacementDetailModal({ placementId, onClose }: PlacementDetailModalProps) {
-  const exportDocMutation = useExportDocumentationsMutation();
-  const exportSummaryMutation = useExportStudentSummaryMutation();
   const { data: placement, isLoading } = usePlacementDetailQuery(placementId);
-  const { data: docsQueryResult, isLoading: isDocsLoading } = useStudentDocumentationsQuery(
-    { internship_placement_id: placementId || 0, per_page: 50 },
-    { enabled: Boolean(placementId) }
-  );
 
   if (!placementId) return null;
 
@@ -46,7 +37,8 @@ export default function PlacementDetailModal({ placementId, onClose }: Placement
   };
 
   return (
-    <Modal
+    <>
+      <Modal
       isOpen={!!placementId}
       onClose={onClose}
       title="Detail Penempatan Siswa"
@@ -150,85 +142,9 @@ export default function PlacementDetailModal({ placementId, onClose }: Placement
             </div>
           )}
 
-          {/* Berkas Dokumentasi PKL */}
-          <div className="col-span-2 border-t border-border pt-3">
-            <span className="block text-xs font-bold text-text-muted uppercase tracking-wider mb-2">Berkas Dokumentasi PKL</span>
-            {isDocsLoading ? (
-              <div className="flex items-center gap-2 text-xs text-text-muted py-1">
-                <Loader2 size={12} className="animate-spin text-teal" />
-                <span>Memuat berkas dokumentasi...</span>
-              </div>
-            ) : !docsQueryResult?.data || docsQueryResult.data.length === 0 ? (
-              <p className="text-xs text-text-muted italic py-1">Siswa belum mengunggah berkas dokumentasi.</p>
-            ) : (
-              <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
-                {docsQueryResult.data.map((doc) => (
-                  <div key={doc.id} className="flex justify-between items-center gap-3 p-2 bg-bg rounded border border-border">
-                    <div className="space-y-0.5 min-w-0">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-semibold text-xs text-navy truncate block max-w-[200px]" title={doc.title}>
-                          {doc.title}
-                        </span>
-                        <span className={`inline-flex rounded border px-1.5 py-0.5 text-[9px] font-bold ${
-                          doc.category === "Report" ? "bg-green-50 text-green-700 border-green-200" :
-                          doc.category === "Presentation" ? "bg-amber-50 text-amber-700 border-amber-200" :
-                          doc.category === "Event" ? "bg-blue-50 text-blue-700 border-blue-200" :
-                          "bg-gray-50 text-gray-700 border-gray-200"
-                        }`}>
-                          {doc.category === "Report" ? "Laporan" :
-                           doc.category === "Presentation" ? "Presentasi" :
-                           doc.category === "Event" ? "Kegiatan" : "Aktivitas"}
-                        </span>
-                      </div>
-                      {doc.description && (
-                        <p className="text-[10px] text-text-muted line-clamp-1" title={doc.description}>
-                          {doc.description}
-                        </p>
-                      )}
-                    </div>
-                    {doc.attachment && (
-                      <a
-                        href={getStorageUrl(doc.attachment.file_path)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] text-blue hover:underline whitespace-nowrap"
-                      >
-                        <ExternalLink size={11} />
-                        Lihat Berkas
-                      </a>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
-        </div>
 
-        <div className="pt-4 border-t border-border flex justify-between items-center flex-wrap gap-3">
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => exportDocMutation.mutateAsync({ internship_placement_id: placement.id })}
-              disabled={exportDocMutation.isPending}
-              className="flex items-center gap-1.5"
-            >
-              {exportDocMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
-              Dokumentasi (ZIP)
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => exportSummaryMutation.mutateAsync(placement.student_id)}
-              disabled={exportSummaryMutation.isPending}
-              className="flex items-center gap-1.5"
-            >
-              {exportSummaryMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
-              Laporan Nilai (PDF)
-            </Button>
-          </div>
+        <div className="pt-4 border-t border-border flex justify-end">
           <Button
             type="button"
             variant="outline"
@@ -236,11 +152,12 @@ export default function PlacementDetailModal({ placementId, onClose }: Placement
             className="cursor-pointer"
           >
             Tutup
-            </Button>
-          </div>
+          </Button>
+        </div>
         </>
         )}
       </div>
-    </Modal>
+      </Modal>
+    </>
   );
 }

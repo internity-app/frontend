@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
@@ -13,10 +13,11 @@ import Checkbox from "@/components/ui/Checkbox";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { Company, CompanyBranch, CompanySupervisorPayload } from "@/types";
+import { CompanyBranch, CompanySupervisorPayload } from "@/types";
 import { Users, Save, X, Building2, UserPlus, UserCheck } from "lucide-react";
 import { useCreateCompanyStaffMutation } from "@/hooks/mutations/useCompanyMutations";
-import { useCompaniesQuery, useCompanyBranchesQuery } from "@/hooks/queries/useCompanyQueries";
+import { useCompanyBranchesQuery } from "@/hooks/queries/useCompanyQueries";
+import { useCompanyOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
 
 export default function CreateCompanyStaffPage() {
   const { user, hasPermission, hasRole, isLoading: authLoading } = useAuthStore();
@@ -32,9 +33,6 @@ export default function CreateCompanyStaffPage() {
     queryCompanyId || userProfileCompId || ""
   );
   const [companyName, setCompanyName] = useState("");
-
-  const { data: companiesData } = useCompaniesQuery({ per_page: 20 });
-  const companies = useMemo(() => companiesData?.data || [], [companiesData?.data]);
 
   const { data: branchesData } = useCompanyBranchesQuery(
     selectedCompanyId ? { company_id: selectedCompanyId, per_page: 50 } : undefined,
@@ -67,15 +65,7 @@ export default function CreateCompanyStaffPage() {
   const watchedValues = useWatch({ control });
   const selectedBranchIds = watchedValues.company_branch_ids;
 
-  const fetchCompanyOptions = useCallback(async ({ search: query }: { search: string }) => {
-    const filtered = query
-      ? companies.filter((c: Company) => c.name.toLowerCase().includes(query.toLowerCase()))
-      : companies;
-    return filtered.map((c: Company) => ({
-      value: String(c.id),
-      label: c.name,
-    }));
-  }, [companies]);
+  const fetchCompanyOptions = useCompanyOptionsFetcher();
 
   const handleToggleBranch = (branchId: number) => {
     const prev = selectedBranchIds || [];

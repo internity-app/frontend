@@ -1,7 +1,7 @@
 "use client";
-import dynamic from "next/dynamic";
 
 import React, { useState, useEffect, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
 import Select from "@/components/ui/Select";
 import Link from "next/link";
@@ -23,9 +23,9 @@ import { useCompanyAssessmentsQuery } from "@/hooks/queries/useCompanyAssessment
 import { useCompanyTemplatesQuery } from "@/hooks/queries/useCompanyAssessmentTemplateQueries";
 
 import { CompanyAssessmentsTableComponent } from "./_components/CompanyAssessmentsTableComponent";
-const CompanyAssessmentDetailModal = dynamic(() => import("./_components/CompanyAssessmentDetailModal").then(mod => mod.CompanyAssessmentDetailModal), { ssr: false });
 
 export default function CompanyAssessmentsPage() {
+  const router = useRouter();
   const { hasPermission, hasRoleType } = useAuthStore();
 
   const canRead = hasPermission("industry-assessments:read");
@@ -87,8 +87,6 @@ export default function CompanyAssessmentsPage() {
   useEffect(() => {
     setPage(1);
   }, [debouncedSearch, effectivePeriodId, setPage]);
-
-  const [selectedAssessmentId, setSelectedAssessmentId] = useState<number | null>(null);
 
   const queryParams = useMemo(() => {
     const p: QueryParams = { page, per_page: perPage };
@@ -196,7 +194,7 @@ export default function CompanyAssessmentsPage() {
             assessments={assessmentsList}
             isLoading={isLoadingAssessments}
             error={error as AxiosError<ApiErrorResponse> | null}
-            onDetail={(item) => setSelectedAssessmentId(item.id)}
+            onDetail={(item) => router.push(`/dashboard/company/assessments/${item.id}`)}
           />
 
           <TablePagination
@@ -210,13 +208,6 @@ export default function CompanyAssessmentsPage() {
             isLoading={isLoadingAssessments}
           />
         </div>
-
-        {selectedAssessmentId && (
-          <CompanyAssessmentDetailModal
-            assessmentId={selectedAssessmentId}
-            onClose={() => setSelectedAssessmentId(null)}
-          />
-        )}
       </div>
     </PermissionGate>
   );

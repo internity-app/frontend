@@ -8,6 +8,7 @@ export interface ChatAttachment {
   id: number;
   file_path: string;
   file_name: string;
+  file_size?: number | null;
 }
 
 export interface ChatMessage {
@@ -32,6 +33,7 @@ export interface ChatRoomLastMessage {
     id: number;
     file_name: string;
     file_path: string;
+    file_size?: number | null;
   } | null;
   created_at: string;
 }

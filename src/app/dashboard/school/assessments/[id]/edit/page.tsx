@@ -135,7 +135,7 @@ export default function EditDefenseAssessmentPage({ params }: { params: Promise<
         <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
             <h3 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
-              Identitas Peserta Sidang
+              Identitas Peserta Penilaian Sekolah
             </h3>
 
             <div className="space-y-1.5 max-w-xl">
@@ -229,7 +229,7 @@ export default function EditDefenseAssessmentPage({ params }: { params: Promise<
               <div>
                 <h4 className="text-sm font-bold">Rubrik Penilaian Sekolah Belum Ditentukan</h4>
                 <p className="text-xs mt-1 text-amber">
-                  Siswa ini belum memiliki data Template Rubrik Sidang.
+                  Siswa ini belum memiliki data Template Rubrik Penilaian Sekolah.
                 </p>
               </div>
             </div>

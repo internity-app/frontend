@@ -7,8 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/stores/useAuthStore";
 import Sidebar from "@/components/layout/Sidebar";
 import Header from "@/components/layout/Header";
-import NotificationPermissionPrompt from "@/components/notifications/NotificationPermissionPrompt";
-import { notificationService } from "@/services/notificationService";
+import { useRegisterDeviceTokenMutation } from "@/hooks/mutations/useNotificationMutations";
 import { listenToForegroundMessages } from "@/lib/firebase";
 import { toast } from "@/lib/toast";
 import { queryKeys } from "@/constants/queryKeys";
@@ -26,6 +25,7 @@ export default function DashboardLayout({
   const router = useRouter();
   const queryClient = useQueryClient();
   const { isAuthenticated, isLoading, hasPermission } = useAuthStore();
+  const registerDeviceTokenMutation = useRegisterDeviceTokenMutation();
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -62,10 +62,10 @@ export default function DashboardLayout({
       const token = localStorage.getItem("fcm_token");
       if (token) {
         sessionStorage.setItem("fcm_token_synced_session", "true");
-        notificationService.registerDeviceToken({ fcm_token: token, device_type: "Web" }).catch(() => {});
+        registerDeviceTokenMutation.mutate({ fcm_token: token, device_type: "Web" });
       }
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, registerDeviceTokenMutation]);
 
   // Foreground FCM notification listener
   useEffect(() => {
@@ -131,7 +131,6 @@ export default function DashboardLayout({
 
         <main className="flex-1 overflow-y-auto p-6 md:p-10 lg:p-12">
           <div className="mx-auto w-full max-w-full">
-            <NotificationPermissionPrompt />
             {children}
           </div>
         </main>

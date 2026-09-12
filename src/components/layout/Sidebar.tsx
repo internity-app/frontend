@@ -51,23 +51,6 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     const computed: MenuItem[] = [];
 
     MENU_CONFIG.forEach(group => {
-      if (!isSuperAdmin) {
-        const isStudent = hasRoleType("student") || hasRole("Siswa");
-        const isGuardian = hasRoleType("guardian") || hasRole("Orang Tua") || hasRole("OrangTua");
-
-        if (isStudent) {
-          if (group.name !== "Dashboard" && group.name !== "Kegiatan PKL Siswa" && !group.href?.startsWith("/dashboard/student")) {
-            return;
-          }
-        }
-
-        if (isGuardian) {
-          if (group.name !== "Dashboard" && group.name !== "Pantau Anak" && !group.href?.startsWith("/dashboard/guardian")) {
-            return;
-          }
-        }
-      }
-
       if (group.show && !group.show(isSuperAdmin, hasRole, hasPermission, hasRoleType)) {
         return;
       }
@@ -241,7 +224,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                         : ""
                     }`}>
                       {item.subItems.map((sub: SubMenuItem) => {
-                        const isSubActive = pathname === sub.href;
+                        const isSubActive = pathname === sub.href || (sub.href !== "/dashboard" && pathname.startsWith(sub.href + "/"));
                         return (
                           <Link
                             key={sub.name}
@@ -269,7 +252,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
               );
             }
 
-            const isActive = pathname === item.href;
+            const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href + "/"));
             return (
               <Link
                 key={item.name}

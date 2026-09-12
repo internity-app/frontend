@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { forgotPasswordSchema, ForgotPasswordInput } from "@/schemas";
-import { authService } from "@/services";
+import { useForgotPasswordMutation } from "@/hooks/mutations/useAuthMutations";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import AlertModal from "@/components/ui/AlertModal";
@@ -33,7 +33,8 @@ interface AlertConfig {
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(false);
+  const forgotPasswordMutation = useForgotPasswordMutation();
+  const isLoading = forgotPasswordMutation.isPending;
 
   const {
     register,
@@ -75,10 +76,9 @@ export default function ForgotPasswordPage() {
 
   const onSubmit = async (data: ForgotPasswordInput) => {
     if (isLoading) return;
-    setIsLoading(true);
 
     try {
-      await authService.forgotPassword({ email: data.email.trim() });
+      await forgotPasswordMutation.mutateAsync({ email: data.email.trim() });
 
       triggerAlert(
         "Kode OTP Terkirim",
@@ -103,8 +103,6 @@ export default function ForgotPasswordPage() {
       } else {
         triggerAlert("Gagal Koneksi", "Tidak dapat terhubung ke server. Periksa koneksi internet Anda.");
       }
-
-      setIsLoading(false);
     }
   };
 

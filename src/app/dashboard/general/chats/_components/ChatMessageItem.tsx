@@ -5,6 +5,8 @@ import { Edit2, Trash2, FileText, Download, MoreVertical, Check, CheckCheck } fr
 import { ChatMessage, User } from "@/types";
 import { formatMessageTime, renderRoleBadge } from "@/lib/chatUtils";
 import { getStorageUrl } from "@/lib/utils";
+import Modal from "@/components/ui/Modal";
+import Image from "next/image";
 
 interface ChatMessageItemProps {
   message: ChatMessage;
@@ -25,6 +27,7 @@ export default function ChatMessageItem({
   canDeleteMessage,
 }: ChatMessageItemProps) {
   const [showMenu, setShowMenu] = useState(false);
+  const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
 
   const isImageAttachment = (fileName: string) => {
     return /\.(jpg|jpeg|png|gif|webp)$/i.test(fileName);
@@ -38,7 +41,8 @@ export default function ChatMessageItem({
   const canDelete = (isOwn || canDeleteMessage) && Boolean(onDelete);
 
   return (
-    <div
+    <>
+      <div
       className={`group flex flex-col mb-3 ${
         isOwn ? "items-end" : "items-start"
       }`}
@@ -126,10 +130,9 @@ export default function ChatMessageItem({
           {message.attachment && (
             <div className="mb-2">
               {isImageAttachment(message.attachment.file_name) ? (
-                <a
-                  href={attachmentUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  type="button"
+                  onClick={() => setPreviewImageUrl(attachmentUrl)}
                   className="block overflow-hidden rounded-sm border border-white/20 relative max-w-xs hover:opacity-95 transition-opacity"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -138,7 +141,7 @@ export default function ChatMessageItem({
                     alt={message.attachment.file_name}
                     className="max-h-60 w-auto object-cover rounded-sm"
                   />
-                </a>
+                </button>
               ) : (
                 <a
                   href={attachmentUrl}
@@ -191,5 +194,28 @@ export default function ChatMessageItem({
         </div>
       </div>
     </div>
+      
+      {/* Image Preview Modal */}
+      <Modal
+        isOpen={!!previewImageUrl}
+        onClose={() => setPreviewImageUrl(null)}
+        title="Lampiran Gambar"
+      >
+        <div className="flex flex-col items-center justify-center p-4 min-h-[300px]">
+          {previewImageUrl ? (
+            <div className="relative w-full max-w-2xl aspect-auto min-h-[400px]">
+              <Image
+                src={previewImageUrl}
+                alt="Lampiran"
+                fill
+                className="object-contain rounded-lg"
+              />
+            </div>
+          ) : (
+            <span className="text-sm text-text-muted">Gagal memuat gambar</span>
+          )}
+        </div>
+      </Modal>
+    </>
   );
 }

@@ -7,6 +7,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { User, Eye, CheckCircle2, AlertCircle, ShieldCheck } from "lucide-react";
+import { formatDate } from "@/lib/utils";
 
 interface SchoolCertificatesTableComponentProps {
   certificates: SchoolCertificate[];
@@ -57,10 +58,11 @@ export function SchoolCertificatesTableComponent({
           </TableRow>
         ) : (
           certificates.map((cert: SchoolCertificate) => {
-            const student = cert.internship_placement?.student;
-            const studentName = student?.user?.full_name ?? "Siswa PKL";
-            const studentNis = student?.student_number ?? "-";
-            const isSigned = cert.status === "Active" || cert.status === "Signed" || Boolean(cert.signature_path || cert.signed_at);
+            const placement = cert.internship_placement;
+            const student = placement?.student;
+            const studentName = student?.user?.full_name || "Siswa PKL";
+            const studentNis = student?.student_number || "-";
+            const isSigned = cert.status === "Active" || cert.status === "Signed" || cert.status === "Issued";
 
             return (
               <TableRow
@@ -83,13 +85,13 @@ export function SchoolCertificatesTableComponent({
                 </TableCell>
                 <TableCell className="text-xs text-navy">
                   <p className="font-mono font-bold text-navy">{cert.certificate_number || "Draf Belum Terbit"}</p>
-                  <p className="text-xs text-text-muted">
-                    {cert.issue_date || (cert.created_at ? new Date(cert.created_at).toLocaleDateString("id-ID") : "-")}
-                  </p>
+                  <p className="text-xs text-text-muted">{formatDate(cert.issue_date || cert.created_at)}</p>
                 </TableCell>
                 <TableCell className="text-xs">
                   <p className="font-bold text-navy">
-                    {cert.final_score ? Number(cert.final_score).toFixed(2) : "-"} / 100
+                    {cert.final_score !== null && cert.final_score !== undefined
+                      ? `${Number(cert.final_score).toFixed(1)} / 100`
+                      : "-"}
                   </p>
                   <span className="text-xs text-text-muted">{cert.predicate || "-"}</span>
                 </TableCell>

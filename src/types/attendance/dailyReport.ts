@@ -15,12 +15,18 @@ export interface DailyReport {
   skills: string | null;
   obstacles: string | null;
   solutions: string | null;
-  report_status: "Approved" | "Revision" | "Rejected" | "Submitted" | "Pending" | string;
+  report_status: "Draft" | "Submitted" | "Pending" | "Approved" | "Revision" | "Rejected";
   verified_by: number | null;
   verified_at: string | null;
   verifier: {
     id: number;
     full_name: string;
+    signature?: {
+      id: number;
+      file_path: string;
+      file_name: string;
+      file_size: number;
+    } | null;
   } | null;
   feedback: string | null;
   attachments: {

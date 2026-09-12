@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
 
@@ -14,12 +14,12 @@ import { TablePagination } from "@/components/ui/Table";
 import { Plus, FileText, CheckCircle2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { QuestionnairesTableComponent } from "./_components/QuestionnairesTableComponent";
-import { CompanyQuestionnaire, Company, QueryParams, ApiErrorResponse } from "@/types";
+import { CompanyQuestionnaire, QueryParams, ApiErrorResponse } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { AxiosError } from "axios";
 import { usePagination, useDebounce, useAlertModal } from "@/hooks";
 import { useCompanyQuestionnairesQuery } from "@/hooks/queries/useCompanyQuestionnaireQueries";
-import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
+import { useCompanyOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
 import { useDeleteCompanyQuestionnaireMutation } from "@/hooks/mutations/useCompanyQuestionnaireMutations";
 
 export default function CompanyQuestionnairesPage() {
@@ -68,18 +68,7 @@ export default function CompanyQuestionnairesPage() {
     }
   }, [questionnairesQueryResult, setPaginationMeta]);
 
-  const { data: companiesData } = useCompaniesQuery({ per_page: 20 });
-  const companies = useMemo(() => companiesData?.data || [], [companiesData?.data]);
-
-  const fetchCompanyOptions = useCallback(async ({ search: query }: { search: string }) => {
-    const filtered = query
-      ? companies.filter((c: Company) => c.name.toLowerCase().includes(query.toLowerCase()))
-      : companies;
-    return filtered.map((c: Company) => ({
-      value: String(c.id),
-      label: c.name,
-    }));
-  }, [companies]);
+  const fetchCompanyOptions = useCompanyOptionsFetcher();
 
   const totalQuestionnairesCount = total || questionnairesList.length;
 

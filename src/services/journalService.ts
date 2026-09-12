@@ -8,11 +8,11 @@ export const journalService = {
   },
 
   getDailyReportDetail: async (id: number | string) => {
-    return await api.get<ApiResponse<DailyReport>>(`/v1/student/daily-reports/${id}`);
+    return await api.get<DailyReport>(`/v1/student/daily-reports/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
   validateDailyReport: async (id: number | string, data: JournalValidationFormData) => {
-    return await api.post<ApiResponse<DailyReport>>(`/v1/student/daily-reports/${id}/verify`, data);
+    return await api.post<DailyReport>(`/v1/student/daily-reports/${id}/verify`, data);
   },
 
   getWeeklyApprovals: async (params?: QueryParams) => {
@@ -28,7 +28,9 @@ export const journalService = {
   },
 
   getWeeklyApprovalById: async (id: number | string) => {
-    return await api.get<ApiResponse<WeeklyApproval>>(`/v1/student/weekly-approvals/${id}`);
+    return await api.get<WeeklyApproval>(`/v1/student/weekly-approvals/${id}`, {
+      headers: { "X-Show-Toast-On-Error": "true" },
+    });
   },
 
   getJournalReport: async (params?: QueryParams) => {
@@ -52,12 +54,12 @@ export const journalService = {
             formData.append("attachments[]", file);
           });
         }
-      } else if (value !== undefined && value !== null) {
+      } else if (value !== undefined && value !== null && value !== "") {
         formData.append(key, String(value));
       }
     });
 
-    return await api.post<ApiResponse<DailyReport>>('/v1/student/daily-reports', formData, {
+    return await api.post<DailyReport>('/v1/student/daily-reports', formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
@@ -78,12 +80,12 @@ export const journalService = {
             formData.append("attachments[]", file);
           });
         }
-      } else if (value !== undefined && value !== null) {
+      } else if (value !== undefined && value !== null && value !== "") {
         formData.append(key, String(value));
       }
     });
 
-    return await api.post<ApiResponse<DailyReport>>(`/v1/student/daily-reports/${id}`, formData, {
+    return await api.post<DailyReport>(`/v1/student/daily-reports/${id}`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
@@ -91,7 +93,7 @@ export const journalService = {
   },
 
   deleteDailyReport: async (id: number | string) => {
-    return await api.delete<ApiResponse<void>>(`/v1/student/daily-reports/${id}`);
+    return await api.delete<void>(`/v1/student/daily-reports/${id}`);
   },
 };
 

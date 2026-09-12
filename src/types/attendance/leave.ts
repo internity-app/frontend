@@ -15,11 +15,13 @@ export interface Leave {
   school_approval_status: VerificationStatus;
   company_approval_status: VerificationStatus;
   attachment_file_id?: number | null;
+  attachment_file_path?: string | null;
   attachment_url?: string | null;
   attachment?: {
     id: number;
     file_path: string;
     file_name: string;
+    file_size?: number | null;
   } | null;
   school_verified_by?: number | null;
   school_verified_by_user?: {

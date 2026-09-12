@@ -1,0 +1,238 @@
+"use client";
+
+import { use } from "react";
+import Link from "next/link";
+import SubpageHeader from "@/components/ui/SubpageHeader";
+import PermissionGate from "@/components/auth/PermissionGate";
+import Badge from "@/components/ui/Badge";
+import Button from "@/components/ui/Button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table";
+import { useAuthStore } from "@/stores/useAuthStore";
+import { useCompanyAssessmentDetailQuery } from "@/hooks/queries/useCompanyAssessmentQueries";
+import { usePlacementDetailQuery } from "@/hooks/queries/usePlacementQueries";
+import { formatDate } from "@/lib/utils";
+import {
+  Award,
+  User,
+  Calendar,
+  Layers,
+  Building,
+  CheckCircle2,
+  Loader2,
+  Briefcase,
+  MessageSquare,
+} from "lucide-react";
+
+export default function CompanyAssessmentDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const resolvedParams = use(params);
+  const id = resolvedParams.id;
+
+  const { hasPermission } = useAuthStore();
+  const canRead = hasPermission("industry-assessments:read");
+
+  const { data: assessment, isLoading: isLoadingAssessment, error } = useCompanyAssessmentDetailQuery(id, canRead);
+  const { data: placementData, isLoading: isLoadingPlacement } = usePlacementDetailQuery(assessment?.internship_placement_id || null, !!assessment?.internship_placement_id);
+
+  const isLoading = isLoadingAssessment || isLoadingPlacement;
+
+  const placement = placementData || assessment?.internship_placement;
+  const studentData = placement?.student;
+  const studentName = studentData?.full_name ?? "Siswa PKL";
+  const studentNis = studentData?.student_number ?? "-";
+  const studentClass = studentData?.class?.name ?? "-";
+  const studentMajor = studentData?.class?.major?.name ?? "-";
+
+  const templateName = assessment?.company_assessment_template?.name ?? "Rubrik Evaluasi Industri";
+  const totalScore = Number(assessment?.total_score ?? 0);
+  const scoresList = assessment?.scores ?? [];
+
+  const companyName = placement?.company?.name ?? "DUDI Mitra";
+  const branchName = placement?.company_branch?.name ?? "-";
+
+  const getScoreBadge = (score: number) => {
+    if (score >= 85) return <Badge variant="success">Sangat Baik (A)</Badge>;
+    if (score >= 75) return <Badge variant="info">Baik (B)</Badge>;
+    if (score >= 60) return <Badge variant="warning">Cukup (C)</Badge>;
+    return <Badge variant="danger">Kurang (D)</Badge>;
+  };
+
+  return (
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard/company/assessments">
+      <div className="space-y-6 animate-in fade-in duration-200">
+        <SubpageHeader
+          title="Detail Penilaian Pembimbing Industri"
+          subtitle="Rincian hasil evaluasi kinerja, kedisiplinan, keahlian teknis, dan etika kerja siswa PKL di industri."
+          backUrl="/dashboard/company/assessments"
+          icon={Award}
+        />
+
+        {isLoading ? (
+          <div className="flex flex-col items-center justify-center p-16 bg-white border border-border rounded-xl shadow-2xs">
+            <Loader2 className="animate-spin text-teal h-9 w-9 mb-3" />
+            <p className="text-sm font-medium text-text-muted">Memuat rincian penilaian industri...</p>
+          </div>
+        ) : error || !assessment ? (
+          <div className="p-8 text-center bg-white border border-border rounded-xl shadow-2xs space-y-3">
+            <Award size={36} className="text-danger mx-auto opacity-70" />
+            <h3 className="text-base font-bold text-navy">Data Penilaian Tidak Ditemukan</h3>
+            <p className="text-xs text-text-muted max-w-md mx-auto">
+              Penilaian industri dengan ID ini tidak dapat diakses atau telah dihapus.
+            </p>
+            <Link href="/dashboard/company/assessments">
+              <Button variant="outline" size="sm">
+                Kembali ke Daftar Penilaian
+              </Button>
+            </Link>
+          </div>
+        ) : (
+          <div className="space-y-6">
+            {/* Header Profil Siswa & Skor Utama */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Info Siswa & Industri */}
+              <div className="md:col-span-2 bg-white border border-border rounded-xl p-5 shadow-2xs space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-3 bg-teal/10 text-teal rounded-xl shrink-0">
+                    <User size={22} />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold text-navy">{studentName}</h3>
+                    <p className="text-xs text-text-muted font-mono">
+                      NIS: {studentNis}
+                    </p>
+                    <p className="text-xs text-text-muted font-mono">
+                      Kelas: {studentClass}
+                    </p>
+                    <p className="text-xs text-text-muted font-mono">
+                      Jurusan: {studentMajor}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-border text-xs">
+                  <div className="flex items-center gap-2 text-text-muted">
+                    <Building size={15} className="text-teal shrink-0" />
+                    <span>Instansi: <strong className="text-navy">{companyName} {branchName !== "-" ? `(${branchName})` : ""}</strong></span>
+                  </div>
+                  <div className="flex items-center gap-2 text-text-muted">
+                    <Layers size={15} className="text-teal shrink-0" />
+                    <span>Rubrik: <strong className="text-navy">{templateName}</strong></span>
+                  </div>
+                  <div className="flex items-center gap-2 text-text-muted">
+                    <Calendar size={15} className="text-teal shrink-0" />
+                    <span>Tanggal Penilaian: <strong className="text-navy">{formatDate(assessment.created_at)}</strong></span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Skor Total Card */}
+              <div className="bg-white border border-border rounded-xl p-5 shadow-2xs space-y-4 flex flex-col justify-between">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs uppercase tracking-wider font-semibold text-text-muted">
+                    Total Skor Industri
+                  </span>
+                  <Award size={20} className="text-teal" />
+                </div>
+
+                <div>
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-4xl font-extrabold font-mono tracking-tight text-navy">
+                      {totalScore.toFixed(1)}
+                    </span>
+                    <span className="text-sm font-semibold text-text-muted">/ 100</span>
+                  </div>
+                  <div className="mt-2">
+                    {getScoreBadge(totalScore)}
+                  </div>
+                </div>
+
+                <div className="text-[11px] text-text-muted flex items-center gap-1.5 pt-2 border-t border-border">
+                  <CheckCircle2 size={13} className="text-teal shrink-0" />
+                  <span>Evaluasi resmi pembimbing industri</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Rincian Aspek Kriteria Penilaian */}
+            <div className="bg-white border border-border rounded-xl shadow-2xs overflow-hidden">
+              <div className="px-5 py-4 border-b border-border bg-bg/40 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Briefcase size={18} className="text-teal" />
+                  <h4 className="text-sm font-bold text-navy">
+                    Rincian Aspek Kinerja & Pembobotan Skor
+                  </h4>
+                </div>
+                <span className="text-xs text-text-muted font-medium">
+                  {scoresList.length} Aspek Dinilai
+                </span>
+              </div>
+
+              {scoresList.length === 0 ? (
+                <div className="p-8 text-center text-xs text-text-muted">
+                  Rincian aspek kriteria penilaian belum tersedia.
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="w-12 text-center">No</TableHead>
+                        <TableHead>Aspek / Kompetensi Industri</TableHead>
+                        <TableHead className="w-28 text-center">Bobot</TableHead>
+                        <TableHead className="w-28 text-right">Skor Aspek</TableHead>
+                        <TableHead className="w-32 text-right">Skor Terbobot</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {scoresList.map((item, index) => {
+                        const scoreNum = Number(item.score ?? 0);
+                        const weightNum = Number(item.weight ?? 0);
+                        const weightedScore = weightNum > 0 ? (scoreNum * weightNum) / 100 : scoreNum;
+
+                        return (
+                          <TableRow key={item.id ?? index}>
+                            <TableCell className="text-center font-mono text-xs text-text-muted">
+                              {index + 1}
+                            </TableCell>
+                            <TableCell className="font-semibold text-navy text-xs">
+                              {item.component_name ?? `Aspek #${index + 1}`}
+                            </TableCell>
+                            <TableCell className="text-center font-mono text-xs text-text-muted">
+                              {weightNum > 0 ? `${weightNum}%` : "-"}
+                            </TableCell>
+                            <TableCell className="text-right font-mono font-bold text-xs text-navy">
+                              {scoreNum.toFixed(1)}
+                            </TableCell>
+                            <TableCell className="text-right font-mono font-bold text-xs text-teal">
+                              {weightNum > 0 ? weightedScore.toFixed(2) : scoreNum.toFixed(1)}
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </div>
+              )}
+            </div>
+
+            {/* Catatan Kesimpulan Evaluasi Industri jika ada */}
+            {assessment.notes && (
+              <div className="bg-white border border-border rounded-xl p-5 shadow-2xs space-y-2">
+                <div className="flex items-center gap-2 text-navy font-bold text-sm">
+                  <MessageSquare size={16} className="text-teal" />
+                  <span>Catatan & Rekomendasi Pembimbing Industri</span>
+                </div>
+                <div className="bg-bg border border-border rounded-lg p-3.5 text-xs text-navy leading-relaxed whitespace-pre-wrap">
+                  {assessment.notes}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </PermissionGate>
+  );
+}

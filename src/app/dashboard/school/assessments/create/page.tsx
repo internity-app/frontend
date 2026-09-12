@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useEffect, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Award, Loader2, AlertCircle } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
@@ -17,7 +17,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { SchoolAssessmentTemplate, InternshipPlacement } from "@/types";
 import { useCreateDefenseAssessmentMutation } from "@/hooks/mutations/useDefenseAssessmentMutations";
 import { useSchoolTemplateDetailQuery } from "@/hooks/queries/useSchoolAssessmentTemplateQueries";
-import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
+import { usePlacementOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
 
 export default function CreateDefenseAssessmentPage() {
   const router = useRouter();
@@ -67,31 +67,7 @@ export default function CreateDefenseAssessmentPage() {
     }
   }, [fetchedTemplate, inlineTemplate, setValue]);
 
-  const { data: placementsData } = usePlacementsQuery(
-    { status: "Active", per_page: 20 },
-    canCreate
-  );
-  const placementsList = useMemo(() => placementsData?.data || [], [placementsData?.data]);
-
-  const fetchPlacementOptions = useCallback(
-    async ({ search: query }: { search: string; per_page?: number }) => {
-      const q = query.toLowerCase().trim();
-      const filtered = q
-        ? placementsList.filter(
-            (p: InternshipPlacement) =>
-              (p.student?.full_name || "").toLowerCase().includes(q) ||
-              (p.student?.student_number || "").includes(q) ||
-              (p.student?.class?.name || "").toLowerCase().includes(q)
-          )
-        : placementsList;
-      return filtered.map((p: InternshipPlacement) => ({
-        value: String(p.id),
-        label: `${p.student?.full_name} (NIS: ${p.student?.student_number}) — ${p.student?.class?.name}`,
-        raw: p,
-      }));
-    },
-    [placementsList]
-  );
+  const fetchPlacementOptions = usePlacementOptionsFetcher({ status: "Active" });
 
   const handlePlacementSelect = (val: string, rawPlacement?: InternshipPlacement) => {
     const numId = Number(val) || 0;
@@ -159,7 +135,7 @@ export default function CreateDefenseAssessmentPage() {
         <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
             <h3 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
-              Identitas Peserta Sidang
+              Identitas Peserta Penilaian Sekolah
             </h3>
 
             <div className="space-y-1.5 max-w-xl">
@@ -261,7 +237,7 @@ export default function CreateDefenseAssessmentPage() {
               <div>
                 <h4 className="text-sm font-bold">Rubrik Penilaian Sekolah Belum Ditentukan</h4>
                 <p className="text-xs mt-1 text-amber">
-                  Siswa yang Anda pilih belum di-assign Template Rubrik Sidang pada data Plotting Penempatan PKL.
+                  Siswa yang Anda pilih belum di-assign Template Rubrik Penilaian Sekolah pada data Plotting Penempatan PKL.
                   Silakan atur template penilaian di menu Plotting Penempatan terlebih dahulu.
                 </p>
               </div>

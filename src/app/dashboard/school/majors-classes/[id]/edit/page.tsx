@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, use } from "react";
+import { useState, useEffect, use } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, Save, RefreshCw } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
@@ -16,7 +16,8 @@ import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuthStore } from "@/stores/useAuthStore";
 import { ROLE_IDS } from "@/constants";
-import { useMajorDetailQuery, useSupervisorsQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useMajorDetailQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useSupervisorOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
 import { useUpdateMajorMutation } from "@/hooks/mutations/useMajorClassMutations";
 
 export default function EditMajorPage({ params }: { params: Promise<{ id: string }> }) {
@@ -30,7 +31,6 @@ export default function EditMajorPage({ params }: { params: Promise<{ id: string
   const { data: majorData, isLoading: isMajorLoading } = useMajorDetailQuery(majorId);
   const updateMajorMutation = useUpdateMajorMutation();
 
-  const { data: rawSupervisors = [] } = useSupervisorsQuery({ role_id: ROLE_IDS.KAPROG });
 
   const [headOfMajorLabelState, setHeadOfMajorLabel] = useState("");
   const headOfMajorLabel = headOfMajorLabelState || majorData?.head_of_major?.full_name || "";
@@ -67,22 +67,7 @@ export default function EditMajorPage({ params }: { params: Promise<{ id: string
     }
   }, [majorData, setValue]);
 
-  const fetchKaprogOptions = useCallback(
-    async ({ search: query }: { search: string }) => {
-      const q = query.toLowerCase().trim();
-      const filtered = rawSupervisors.filter((s) => {
-        const name = (s.full_name || s.user?.full_name || "").toLowerCase();
-        const nip = (s.employee_number || "").toLowerCase();
-        return !q || name.includes(q) || nip.includes(q);
-      });
-      return filtered.slice(0, 20).map((s) => ({
-        value: String(s.id),
-        label: s.full_name || s.user?.full_name || "Guru",
-        sublabel: s.employee_number ? `NIP: ${s.employee_number}` : undefined,
-      }));
-    },
-    [rawSupervisors]
-  );
+  const fetchKaprogOptions = useSupervisorOptionsFetcher({ role_id: ROLE_IDS.KAPROG });
 
   const onSubmit = async (data: MajorFormInput) => {
     try {

@@ -1,9 +1,9 @@
 import React from "react";
-import { Student } from "@/types";
+import { Student, StudentDashboardData } from "@/types";
 import { GraduationCap } from "lucide-react";
 
 interface StudentInfoBannerProps {
-  students?: Student[];
+  students?: (Student | StudentDashboardData)[];
   isLoading?: boolean;
 }
 
@@ -49,13 +49,14 @@ export default function StudentInfoBanner({ students = [], isLoading }: StudentI
             </tr>
           </thead>
           <tbody className="divide-y divide-bg text-navy">
-            {students.map((student) => {
-              const studentName = student.user?.full_name ?? student.full_name ?? "-";
-              const studentNis = student.student_number ?? student.nis ?? "-";
-              const className = student.class?.name ?? "-";
-              const majorName = student.class?.major?.name ?? "-";
+            {students.map((item, index) => {
+              const studentName = "student_name" in item ? item.student_name : (item.user?.full_name ?? item.full_name ?? "-");
+              const studentNis = (item as unknown as Record<string, string>).student_number ?? (item as unknown as Record<string, string>).nis ?? "-";
+              const className = (item as unknown as Record<string, string>).class_name ?? (item as unknown as Record<string, Record<string, string>>).class?.name ?? "-";
+              const majorName = (item as unknown as Record<string, string>).major_name ?? (item as unknown as Record<string, Record<string, Record<string, string>>>).class?.major?.name ?? "-";
+              const key = ("id" in item ? item.id : null) || index;
               return (
-                <tr key={student.id} className="hover:bg-bg/20 transition-colors">
+                <tr key={key} className="hover:bg-bg/20 transition-colors">
                   <td className="py-3 pr-4 font-bold text-navy">{studentName}</td>
                   <td className="py-3 px-4 font-mono font-semibold text-xs">{studentNis}</td>
                   <td className="py-3 px-4 font-semibold">{className}</td>

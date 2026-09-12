@@ -1,6 +1,6 @@
 "use client";
 
-import React, { use, useEffect, useMemo } from "react";
+import React, { use, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,7 +15,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 
 import { studentScheduleOverrideSchema, StudentScheduleOverrideInput } from "@/schemas";
 import { usePlacementDetailQuery } from "@/hooks/queries/usePlacementQueries";
-import { useCompanyShiftsQuery } from "@/hooks/queries/useCompanyQueries";
+import { useCompanyShiftOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
 import { useOverrideStudentScheduleMutation } from "@/hooks/mutations/useMonitoringMutations";
 import { useAuthStore } from "@/stores/useAuthStore";
 
@@ -79,19 +79,7 @@ export default function StudentScheduleOverridePage({
     }
   };
 
-  const { data: shiftsData } = useCompanyShiftsQuery({ per_page: 20 });
-  const shifts = useMemo(() => shiftsData?.data || [], [shiftsData?.data]);
-
-  const fetchWorkSchedules = async ({ search: query }: { search: string }) => {
-    const q = query.toLowerCase();
-    const filtered = query
-      ? shifts.filter((s) => s.name.toLowerCase().includes(q))
-      : shifts;
-    return filtered.map((s) => ({
-      label: `${s.name} (${s.check_in_start} - ${s.check_out_end})`,
-      value: s.id.toString(),
-    }));
-  };
+  const fetchWorkSchedules = useCompanyShiftOptionsFetcher();
 
   if (isPlacementLoading) {
     return (

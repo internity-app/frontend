@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState, useEffect, useCallback, Suspense } from "react";
+import React, { useMemo, useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,7 +13,8 @@ import Button from "@/components/ui/Button";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import { useCreateUserMutation } from "@/hooks/mutations/useUserMutations";
 import { useAssignableRolesQuery } from "@/hooks/queries/useUserQueries";
-import { companyService } from "@/services";
+import { useCompanyDetailQuery } from "@/hooks/queries/useCompanyQueries";
+import { useCompanyOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
 import { ROLE_IDS } from "@/constants";
 import { UserPayload } from "@/types";
 import { Building2, UserPlus, Save, X, Info, ShieldAlert } from "lucide-react";
@@ -23,7 +24,7 @@ function CreateCompanyAdminForm() {
   const searchParams = useSearchParams();
   const initialCompanyIdParam = searchParams.get("company_id");
 
-  const [companyLabel, setCompanyLabel] = useState("");
+  const [customCompanyLabel, setCustomCompanyLabel] = useState<string | null>(null);
   const { data: rolesRes, isLoading: isRolesLoading } = useAssignableRolesQuery();
   const createUserMutation = useCreateUserMutation();
 
@@ -58,37 +59,18 @@ function CreateCompanyAdminForm() {
     name: "company_id",
   });
 
-  useEffect(() => {
-    if (initialCompanyIdParam) {
-      const numId = Number(initialCompanyIdParam);
-      if (numId > 0) {
-        companyService
-          .getSchoolCompanyById(numId)
-          .then((res) => {
-            const comp = res.data;
-            if (comp?.name) {
-              setCompanyLabel(comp.name);
-              setValue("company_id", comp.id, { shouldValidate: true });
-            }
-          })
-          .catch(() => {
-            // Abaikan jika tidak ditemukan
-          });
-      }
-    }
-  }, [initialCompanyIdParam, setValue]);
+  const initialCompanyId = initialCompanyIdParam ? Number(initialCompanyIdParam) : null;
+  const { data: initialCompany } = useCompanyDetailQuery(initialCompanyId, Boolean(initialCompanyId));
 
-  const fetchCompanyOptions = useCallback(
-    async ({ search: query, per_page = 20 }: { search: string; per_page?: number }) => {
-      const res = await companyService.getCompanies({ search: query, per_page });
-      const list = res.data?.data || [];
-      return list.map((c) => ({
-        value: String(c.id),
-        label: c.name,
-      }));
-    },
-    []
-  );
+  const companyLabel = customCompanyLabel ?? (initialCompany?.name || "");
+
+  useEffect(() => {
+    if (initialCompany?.id) {
+      setValue("company_id", initialCompany.id, { shouldValidate: true });
+    }
+  }, [initialCompany, setValue]);
+
+  const fetchCompanyOptions = useCompanyOptionsFetcher();
 
   const onSubmit = async (data: CompanyAdminInput) => {
     if (!adminPerusahaanRole) return;
@@ -148,7 +130,7 @@ function CreateCompanyAdminForm() {
               initialLabel={companyLabel}
               onChange={(val, opt) => {
                 setValue("company_id", Number(val), { shouldValidate: true });
-                setCompanyLabel(opt?.label || "");
+                setCustomCompanyLabel(opt?.label || "");
               }}
               fetchOptions={fetchCompanyOptions}
               error={errors.company_id?.message}

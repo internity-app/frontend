@@ -1,5 +1,6 @@
 "use client";
 
+import React from "react";
 import { AxiosError } from "axios";
 import { CompanyCertificate, ApiErrorResponse } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
@@ -7,6 +8,7 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { User, Eye, Trash2, CheckCircle2, Download } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
+import { getStorageUrl, formatDate } from "@/lib/utils";
 
 interface CompanyCertificatesTableComponentProps {
   certificates: CompanyCertificate[];
@@ -58,11 +60,13 @@ export function CompanyCertificatesTableComponent({
         ) : (
           certificates.map((cert) => {
             const placement = cert.internship_placement;
-            const studentName = placement?.student?.user?.full_name ?? "Siswa PKL";
-            const studentNis = placement?.student?.student_number ?? "-";
-            const studentClass = placement?.student?.class;
-            const majorName = studentClass?.major?.name ?? "-";
-            const fileUrl = typeof cert.file === "object" ? cert.file?.url : null;
+            const student = placement?.student;
+            const studentName = student?.user?.full_name || "Siswa PKL";
+            const studentNis = student?.student_number || "-";
+            const classNameStr = student?.class?.name || "";
+            const majorNameStr = student?.class?.major?.name || "-";
+            const filePath = cert.file?.file_path;
+            const fileUrl = filePath ? getStorageUrl(filePath) : null;
 
             return (
               <TableRow key={cert.id}>
@@ -80,11 +84,18 @@ export function CompanyCertificatesTableComponent({
                   </div>
                 </TableCell>
                 <TableCell className="text-xs text-navy font-medium">
-                  {majorName}
+                  <div>
+                    <span>{majorNameStr}</span>
+                    {classNameStr && (
+                      <span className="block text-text-muted text-[11px] font-mono">
+                        {classNameStr}
+                      </span>
+                    )}
+                  </div>
                 </TableCell>
                 <TableCell className="text-xs text-navy">
-                  <p className="font-mono font-bold text-navy">{cert.certificate_number ?? "Nomor Belum Diatur"}</p>
-                  <p className="text-xs text-text-muted">{cert.issue_date ?? (cert.created_at ? new Date(cert.created_at).toLocaleDateString("id-ID") : "-")}</p>
+                  <p className="font-mono font-bold text-navy">{cert.certificate_number || "Belum Diatur"}</p>
+                  <p className="text-xs text-text-muted">{formatDate(cert.issue_date || cert.created_at)}</p>
                 </TableCell>
                 <TableCell className="text-xs">
                   {fileUrl ? (
@@ -98,11 +109,7 @@ export function CompanyCertificatesTableComponent({
                 <TableCell className="text-xs">
                   <div className="flex items-center justify-end gap-1.5">
                     {fileUrl && (
-                      <a
-                        href={String(fileUrl)}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
+                      <a href={fileUrl} target="_blank" rel="noreferrer">
                         <Button variant="outline" size="icon-sm" title="Unduh / Lihat Sertifikat">
                           <Download size={13} className="text-teal" />
                         </Button>

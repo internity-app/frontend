@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -16,7 +16,8 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { ROLE_IDS } from "@/constants";
 import { Major } from "@/types";
 import { GraduationCap, Save, X, RefreshCw } from "lucide-react";
-import { useMajorsQuery, useSupervisorsQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useSupervisorOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
 import { useCreateClassMutation } from "@/hooks/mutations/useMajorClassMutations";
 
 export default function CreateClassPage() {
@@ -29,7 +30,6 @@ export default function CreateClassPage() {
   const { data: majorsQueryResult, isLoading: isMajorsLoading } = useMajorsQuery({ per_page: 50 });
   const createClassMutation = useCreateClassMutation();
 
-  const { data: rawSupervisors = [] } = useSupervisorsQuery({ role_id: ROLE_IDS.WALI_KELAS });
   const majors = majorsQueryResult?.data || [];
 
   const {
@@ -50,22 +50,7 @@ export default function CreateClassPage() {
 
   const homeroomTeacherId = useWatch({ control, name: "homeroom_teacher_id" });
 
-  const fetchTeacherOptions = useCallback(
-    async ({ search: query }: { search: string }) => {
-      const q = query.toLowerCase().trim();
-      const filtered = rawSupervisors.filter((s) => {
-        const name = (s.full_name || s.user?.full_name || "").toLowerCase();
-        const nip = (s.employee_number || "").toLowerCase();
-        return !q || name.includes(q) || nip.includes(q);
-      });
-      return filtered.slice(0, 20).map((s) => ({
-        value: String(s.id),
-        label: s.full_name || s.user?.full_name || "Guru",
-        sublabel: s.employee_number ? `NIP: ${s.employee_number}` : undefined,
-      }));
-    },
-    [rawSupervisors]
-  );
+  const fetchTeacherOptions = useSupervisorOptionsFetcher({ role_id: ROLE_IDS.WALI_KELAS });
 
   const onSubmit = async (data: ClassFormInput) => {
     try {

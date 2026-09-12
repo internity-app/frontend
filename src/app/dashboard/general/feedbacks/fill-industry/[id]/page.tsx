@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { Send, Loader2, User as UserIcon, Building2, FileText, CheckCircle2 } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
@@ -15,10 +15,10 @@ import Select from "@/components/ui/Select";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import Badge from "@/components/ui/Badge";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { FeedbackQuestion, InternshipPlacement } from "@/types";
+import { FeedbackQuestion } from "@/types";
 import { useCompanyFeedbackDetailQuery } from "@/hooks/queries/useFeedbackQueries";
 import { useCreateCompanyFeedbackResponseMutation } from "@/hooks/mutations/useFeedbackMutations";
-import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
+import { usePlacementOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
 
 export default function FillIndustryFeedbackDetailPage() {
   const router = useRouter();
@@ -68,30 +68,7 @@ export default function FillIndustryFeedbackDetailPage() {
     }
   }, [activeFeedback, setValue]);
 
-  const { data: placementsData } = usePlacementsQuery(
-    { status: "Active", per_page: 20 },
-    !authLoading && canAccess
-  );
-  const placementsList = useMemo(() => placementsData?.data || [], [placementsData?.data]);
-
-  const fetchPlacementsOptions = useCallback(
-    async (params: { search: string; per_page?: number }) => {
-      const q = (params.search || "").toLowerCase().trim();
-      const filtered = q
-        ? placementsList.filter(
-            (p: InternshipPlacement) =>
-              (p.student?.full_name || "").toLowerCase().includes(q) ||
-              (p.company?.name || "").toLowerCase().includes(q)
-          )
-        : placementsList;
-      return filtered.map((p: InternshipPlacement) => ({
-        value: String(p.id),
-        label: `${p.student?.full_name || `Siswa #${p.student_id}`} — ${p.company?.name || "Perusahaan"}`,
-        raw: p,
-      }));
-    },
-    [placementsList]
-  );
+  const fetchPlacementsOptions = usePlacementOptionsFetcher({ status: "Active" });
 
   const handleAnswerChange = (questionId: number, value: string) => {
     if (activeFeedback?.is_submitted) return;

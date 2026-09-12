@@ -20,6 +20,7 @@ interface AsyncSelectProps<T = unknown> {
   error?: string;
   initialLabel?: string;
   className?: string;
+  filterLocal?: boolean;
 }
 
 export default function AsyncSelect<T = unknown>({
@@ -31,7 +32,8 @@ export default function AsyncSelect<T = unknown>({
   disabled = false,
   error,
   initialLabel,
-  className = ""
+  className = "",
+  filterLocal = false,
 }: AsyncSelectProps<T>) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -120,7 +122,8 @@ export default function AsyncSelect<T = unknown>({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const filteredOptions = useMemo(() => {
+  const displayedOptions = useMemo(() => {
+    if (!filterLocal) return options;
     const q = searchQuery.trim().toLowerCase();
     if (!q) return options;
     return options.filter((opt) => {
@@ -129,7 +132,7 @@ export default function AsyncSelect<T = unknown>({
       const valueMatch = String(opt.value).toLowerCase().includes(q);
       return labelMatch || sublabelMatch || valueMatch;
     });
-  }, [options, searchQuery]);
+  }, [options, searchQuery, filterLocal]);
 
   const handleSelect = (opt: AsyncSelectOption<T>) => {
     setSelectedLabel(opt.label);
@@ -217,17 +220,17 @@ export default function AsyncSelect<T = unknown>({
               <div className="py-4 px-3 text-center text-xs font-medium text-danger bg-danger/5 rounded-md">
                 Gagal memuat opsi: {fetchError}
               </div>
-            ) : isLoading && filteredOptions.length === 0 ? (
+            ) : isLoading && displayedOptions.length === 0 ? (
               <div className="py-6 text-center text-xs font-medium text-text-muted flex items-center justify-center gap-2">
                 <Loader2 size={14} className="animate-spin text-teal" />
                 Mencari data yang sesuai...
               </div>
-            ) : filteredOptions.length === 0 ? (
+            ) : displayedOptions.length === 0 ? (
               <div className="py-5 text-center text-xs font-medium text-text-muted">
                 Tidak ada data aktif yang cocok dengan &quot;{searchQuery}&quot;
               </div>
             ) : (
-              filteredOptions.map((opt) => {
+              displayedOptions.map((opt) => {
                 const isSelected = String(opt.value) === String(value);
                 return (
                   <div

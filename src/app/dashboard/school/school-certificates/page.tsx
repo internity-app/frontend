@@ -1,8 +1,8 @@
 "use client";
+
 import React, { useState, useEffect, useMemo } from "react";
-
+import { useRouter } from "next/navigation";
 import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
-
 import { useAuthStore } from "@/stores/useAuthStore";
 
 import Button from "@/components/ui/Button";
@@ -26,13 +26,10 @@ import {
   useSignSchoolCertificateMutation,
   useDeleteSchoolCertificateMutation,
 } from "@/hooks/mutations/useSchoolCertificateMutations";
-import { useRouter } from "next/navigation";
 
 export default function SertifikatPage() {
   const { hasPermission } = useAuthStore();
-
   const router = useRouter();
-
 
   const canRead = hasPermission("certificates:read");
   const canCreate = hasPermission("certificates:create");
@@ -44,7 +41,6 @@ export default function SertifikatPage() {
   const [selectedPeriodId, setSelectedPeriodId] = useState<string>("");
 
   const { data: yearsData, isLoading: isLoadingYears } = useAcademicYearsQuery({ per_page: 50 });
-
   const years = useMemo(() => yearsData?.data || [], [yearsData?.data]);
 
   const activeYearId = useMemo(() => {
@@ -114,7 +110,7 @@ export default function SertifikatPage() {
   const signCertificateMutation = useSignSchoolCertificateMutation();
   const deleteCertificateMutation = useDeleteSchoolCertificateMutation();
 
-  const certificates: SchoolCertificate[] = useMemo(() => certsQueryResult?.data || [], [certsQueryResult]);
+  const certificates: SchoolCertificate[] = useMemo(() => certsQueryResult?.data || [], [certsQueryResult?.data]);
 
   useEffect(() => {
     if (certsQueryResult?.meta) {
@@ -123,11 +119,11 @@ export default function SertifikatPage() {
   }, [certsQueryResult, setPaginationMeta]);
 
   const signedCount = useMemo(
-    () => certificates.filter((c) => c.status === "Active" || c.status === "Signed" || Boolean(c.signature_path)).length,
+    () => certificates.filter((c) => c.status === "Active" || c.status === "Signed" || c.status === "Issued").length,
     [certificates]
   );
   const draftCount = useMemo(
-    () => certificates.filter((c) => c.status === "Draft" || !c.signature_path).length,
+    () => certificates.filter((c) => c.status === "Draft").length,
     [certificates]
   );
 
@@ -275,8 +271,6 @@ export default function SertifikatPage() {
             isLoading={isLoadingCerts}
           />
         </div>
-
-
 
         <SchoolCertificateDetailModal
           certificateId={selectedCert?.id || null}

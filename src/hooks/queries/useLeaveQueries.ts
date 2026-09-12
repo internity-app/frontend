@@ -21,7 +21,7 @@ export const useLeaveDetailQuery = (id: number | string | null, enabled: boolean
     queryFn: async () => {
       if (!id) return null;
       const res = await leaveService.getLeaveById(id);
-      return res.data?.data || null;
+      return res.data || null;
     },
     enabled: Boolean(id) && enabled,
   });

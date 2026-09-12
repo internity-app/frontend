@@ -2,24 +2,27 @@
 
 import { useParams } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
-
 import PermissionGate from "@/components/auth/PermissionGate";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { FileText, RefreshCw } from "lucide-react";
+import { FileText, RefreshCw, Download, Loader2 } from "lucide-react";
 import { useAssessmentReportQuery } from "@/hooks/queries/useGradeSummaryQueries";
 import { usePlacementDetailQuery } from "@/hooks/queries/usePlacementQueries";
+import { useExportDocumentationsMutation, useExportStudentSummaryMutation } from "@/hooks/mutations/usePlacementMutations";
 import Button from "@/components/ui/Button";
+import { toast } from "@/lib/toast";
 
 export default function GradeSummaryDetailPage() {
   const params = useParams();
   const id = params.id as string;
 
   const { hasPermission } = useAuthStore();
-
   const canRead = hasPermission("final-scores:read");
 
   const { data: report, isLoading: isLoadingReport } = useAssessmentReportQuery(id, canRead);
   const { data: placementResult, isLoading: isLoadingPlacement } = usePlacementDetailQuery(id, canRead);
+
+  const exportDocMutation = useExportDocumentationsMutation();
+  const exportSummaryMutation = useExportStudentSummaryMutation();
 
   const placement = placementResult;
 
@@ -32,6 +35,24 @@ export default function GradeSummaryDetailPage() {
   }
   
   const predicate = report?.predicate || (finalScore ? (finalScore >= 90 ? "Sangat Baik (A)" : finalScore >= 80 ? "Baik (B)" : finalScore >= 70 ? "Cukup (C)" : "Kurang (D)") : "-");
+
+  const handleExportDoc = async () => {
+    if (!placement?.id) return;
+    try {
+      await exportDocMutation.mutateAsync({ internship_placement_id: placement.id });
+    } catch {
+      toast.info("Belum ada berkas dokumentasi foto kegiatan PKL yang terunggah untuk siswa ini.");
+    }
+  };
+
+  const handleExportSummary = async () => {
+    if (!placement?.student_id) return;
+    try {
+      await exportSummaryMutation.mutateAsync(placement.student_id);
+    } catch {
+      toast.info("Gagal mengekspor Laporan Nilai PDF.");
+    }
+  };
 
   if (isLoadingReport || isLoadingPlacement) {
     return (
@@ -53,6 +74,11 @@ export default function GradeSummaryDetailPage() {
     );
   }
 
+  const isCompleted = placement?.status === "Completed";
+  const pdfButtonTooltip = !isCompleted
+    ? "Laporan Nilai PDF hanya dapat diunduh jika status PKL siswa Selesai (Completed)"
+    : "Unduh Rapor Hasil Nilai PDF";
+
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard/school/grade-summary">
       <div className="w-full space-y-6 animate-in fade-in duration-200">
@@ -61,6 +87,36 @@ export default function GradeSummaryDetailPage() {
           subtitle="Detail penilaian dari sekolah dan perusahaan untuk siswa ini."
           icon={FileText}
           backUrl="/dashboard/school/grade-summary"
+          action={
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleExportDoc}
+                disabled={exportDocMutation.isPending || !placement}
+                className="flex items-center gap-1.5"
+                title="Unduh Paket Foto Dokumentasi Kegiatan PKL (ZIP)"
+              >
+                {exportDocMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+                Dokumentasi (ZIP)
+              </Button>
+
+              <span title={pdfButtonTooltip}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleExportSummary}
+                  disabled={exportSummaryMutation.isPending || !isCompleted}
+                  className="flex items-center gap-1.5"
+                >
+                  {exportSummaryMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+                  Laporan Nilai (PDF)
+                </Button>
+              </span>
+            </div>
+          }
         />
 
         <div className="bg-white border border-border rounded-lg shadow-sm p-6 space-y-8">

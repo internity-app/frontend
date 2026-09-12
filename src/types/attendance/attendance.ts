@@ -17,7 +17,23 @@ export interface Attendance {
   check_out_latitude?: string | null;
   check_out_longitude?: string | null;
   check_in_file_id?: number | null;
+  check_in_file_path?: string | null;
+  check_in_file_url?: string | null;
+  check_in_file?: {
+    id: number;
+    file_path: string;
+    file_name: string;
+    file_size?: number | null;
+  } | null;
   check_out_file_id?: number | null;
+  check_out_file_path?: string | null;
+  check_out_file_url?: string | null;
+  check_out_file?: {
+    id: number;
+    file_path: string;
+    file_name: string;
+    file_size?: number | null;
+  } | null;
   geofence_id?: number | null;
   distance_meter?: number | null;
   is_inside_geofence?: boolean | null;

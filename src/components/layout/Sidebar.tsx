@@ -116,7 +116,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
       <div 
         className={`hidden md:block shrink-0 transition-all duration-300 ease-in-out ${
-          isCollapsed ? "w-20" : "w-72"
+          isCollapsed ? "w-16" : "w-72"
         }`}
       ></div>
 
@@ -125,12 +125,12 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           isOpen ? "translate-x-0" : "-translate-x-full"
         } ${
           isCollapsed 
-            ? "w-72 md:w-20 hover:md:w-72 group/sidebar shadow-lg hover:shadow-xl md:z-40 md:fixed md:left-0 md:top-0 md:bottom-0" 
+            ? "w-72 md:w-16 hover:md:w-72 group/sidebar shadow-lg hover:shadow-xl md:z-40 md:fixed md:left-0 md:top-0 md:bottom-0" 
             : "w-72 md:z-30 md:fixed md:left-0 md:top-0 md:bottom-0"
         }`}
       >
         <div className={`flex flex-col items-center justify-center border-b border-white/10 px-4 relative transition-all duration-300 shrink-0 ${
-          isCollapsed ? "py-4 md:py-6" : "py-2"
+          isCollapsed ? "py-4 md:py-5" : "py-2.5"
         }`}>
           <Image 
             src="/InternityLogoWhiteBG.svg" 
@@ -139,12 +139,12 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             height={96}
             priority={true}
             className={`w-auto transition-all duration-300 ${
-              isCollapsed ? "h-12 md:h-8 group-hover/sidebar:md:h-20" : "h-24"
+              isCollapsed ? "h-10 md:h-7 group-hover/sidebar:md:h-16" : "h-20"
             }`} 
           />
-          <span className={`text-2xl font-extrabold text-white tracking-tight transition-all duration-300 ${
+          <span className={`text-xl font-extrabold text-white tracking-tight transition-all duration-300 ${
             isCollapsed 
-              ? "opacity-100 md:opacity-0 group-hover/sidebar:md:opacity-100 md:w-auto md:max-w-50 overflow-hidden whitespace-nowrap" 
+              ? "opacity-100 md:opacity-0 group-hover/sidebar:md:opacity-100 md:w-auto md:max-w-44 overflow-hidden whitespace-nowrap" 
               : "w-auto"
           }`}>
             Internity
@@ -152,7 +152,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
           <button 
             onClick={toggleCollapse}
-            className={`hidden md:flex absolute top-4 right-4 rounded-sm p-1.5 text-white/60 hover:bg-white/10 cursor-pointer transition-opacity duration-300 ${
+            className={`hidden md:flex absolute top-3.5 right-3.5 rounded-sm p-1.5 text-white/60 hover:bg-white/10 cursor-pointer transition-opacity duration-300 ${
               isCollapsed ? "opacity-0 group-hover/sidebar:opacity-100" : "opacity-100"
             }`}
             title={isCollapsed ? "Pin Sidebar" : "Collapse Sidebar"}
@@ -162,18 +162,18 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
           <button 
             onClick={onClose}
-            className="absolute top-4 right-4 rounded-sm p-1.5 text-white/60 hover:bg-white/10 md:hidden"
+            className="absolute top-3.5 right-3.5 rounded-sm p-1.5 text-white/60 hover:bg-white/10 md:hidden"
           >
             <X size={18} />
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1.5 px-4.5 py-5 overflow-y-auto overflow-x-hidden no-scrollbar">
+        <nav className="flex-1 space-y-1.5 px-3 py-4 overflow-y-auto overflow-x-hidden no-scrollbar">
           {visibleMenuItems.map((item: MenuItem & { isTitle?: boolean }) => {
             if (item.isTitle) {
               return (
-                <div key={item.name} className="pt-4 pb-2">
-                  <span className={`px-4 text-xs font-bold text-white/50 uppercase tracking-wider ${isCollapsed ? "hidden md:hidden group-hover/sidebar:md:block" : "block"}`}>
+                <div key={item.name} className="pt-3 pb-1.5">
+                  <span className={`px-3 text-[11px] font-bold text-white/50 uppercase tracking-wider ${isCollapsed ? "hidden md:hidden group-hover/sidebar:md:block" : "block"}`}>
                     {item.name}
                   </span>
                 </div>
@@ -187,17 +187,17 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
               const isAnySubActive = item.subItems.some((sub: SubMenuItem) => pathname === sub.href);
 
               return (
-                <div key={item.name} className="space-y-1.5">
+                <div key={item.name} className="space-y-1">
                   <button
                     onClick={() => handleToggleMenu(item.name)}
-                    className={`w-full flex items-center justify-between gap-3.5 rounded-md px-4.5 py-3 text-sm font-semibold transition cursor-pointer text-start ${
+                    className={`relative w-full flex items-center justify-between gap-3 rounded-sm px-3.5 py-2.5 text-xs md:text-sm font-semibold transition cursor-pointer text-start ${
                       isAnySubActive
                         ? "bg-white/10 text-white"
                         : "text-white/65 hover:bg-white/5 hover:text-white"
                     }`}
                   >
-                    <div className="flex items-center gap-3.5">
-                      {Icon && <Icon size={18} className="shrink-0" />}
+                    <div className="flex items-center gap-3">
+                      {Icon && <Icon size={17} className="shrink-0" />}
                       <span className={`transition-all duration-300 ${
                         isCollapsed 
                           ? "opacity-100 md:opacity-0 group-hover/sidebar:md:opacity-100 md:w-auto overflow-hidden whitespace-nowrap" 
@@ -207,18 +207,18 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                       </span>
                     </div>
                     {isSubOpen ? (
-                      <ChevronUp size={16} className={`text-white/45 shrink-0 transition-opacity duration-300 ${
+                      <ChevronUp size={15} className={`text-white/45 shrink-0 transition-opacity duration-300 ${
                         isCollapsed ? "opacity-100 md:opacity-0 group-hover/sidebar:md:opacity-100" : "opacity-100"
                       }`} />
                     ) : (
-                      <ChevronDown size={16} className={`text-white/45 shrink-0 transition-opacity duration-300 ${
+                      <ChevronDown size={15} className={`text-white/45 shrink-0 transition-opacity duration-300 ${
                         isCollapsed ? "opacity-100 md:opacity-0 group-hover/sidebar:md:opacity-100" : "opacity-100"
                       }`} />
                     )}
                   </button>
 
                   {isSubOpen && (
-                    <div className={`pl-3 space-y-1.5 transition-all duration-200 ${
+                    <div className={`ml-4 border-l border-white/15 pl-2.5 space-y-1 transition-all duration-200 ${
                       isCollapsed 
                         ? "md:max-h-0 md:opacity-0 md:overflow-hidden group-hover/sidebar:md:opacity-100 group-hover/sidebar:md:max-h-125 group-hover/sidebar:md:overflow-visible" 
                         : ""
@@ -230,12 +230,15 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                             key={sub.name}
                             href={sub.href}
                             onClick={onClose}
-                            className={`flex items-center gap-2 rounded-md pl-10 pr-4 py-2.5 text-xs md:text-sm font-medium transition ${
+                            className={`relative flex items-center gap-2 rounded-sm px-3 py-2 text-xs md:text-sm font-medium transition ${
                               isSubActive
                                 ? "text-white font-semibold bg-teal/15"
                                 : "text-white/65 hover:text-white hover:bg-white/5"
                             }`}
                           >
+                            {isSubActive && (
+                              <span className="absolute -left-2.5 top-1/2 -translate-y-1/2 w-1 h-4 bg-teal rounded-r"></span>
+                            )}
                             <span className={`transition-all duration-300 ${
                               isCollapsed 
                                 ? "opacity-100 md:opacity-0 group-hover/sidebar:md:opacity-100 md:w-auto overflow-hidden whitespace-nowrap" 
@@ -258,13 +261,16 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                 key={item.name}
                 href={item.href || "#"}
                 onClick={onClose}
-                className={`flex items-center gap-3.5 rounded-md px-4.5 py-3 text-sm font-semibold transition ${
+                className={`relative flex items-center gap-3 rounded-sm px-3.5 py-2.5 text-xs md:text-sm font-semibold transition ${
                   isActive
                     ? "bg-teal/15 text-white"
                     : "text-white/65 hover:bg-white/5 hover:text-white"
                 }`}
               >
-                {Icon && <Icon size={18} className="shrink-0" />}
+                {isActive && (
+                  <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-teal rounded-r"></span>
+                )}
+                {Icon && <Icon size={17} className="shrink-0" />}
                 <span className={`transition-all duration-300 ${
                   isCollapsed 
                     ? "opacity-100 md:opacity-0 group-hover/sidebar:md:opacity-100 md:w-auto overflow-hidden whitespace-nowrap" 
@@ -280,7 +286,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         <div className="border-t border-white/10 px-4.5 py-4 space-y-1.5 shrink-0 bg-navy">
           <Link
             href="/dashboard/system/settings"
-            className={`flex items-center gap-3.5 rounded-md px-4.5 py-3 text-sm font-semibold transition ${
+            className={`flex items-center gap-3.5 rounded-sm px-4.5 py-3 text-sm font-semibold transition ${
               pathname === "/dashboard/system/settings"
                 ? "bg-teal/15 text-white"
                 : "text-white/65 hover:bg-white/5 hover:text-white"
@@ -297,7 +303,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           </Link>
           <button
             onClick={handleSidebarLogout}
-            className="flex w-full items-center gap-3.5 rounded-md px-4.5 py-3 text-sm font-semibold text-danger hover:text-danger/80 transition hover:bg-white/5 text-left cursor-pointer"
+            className="flex w-full items-center gap-3.5 rounded-sm px-4.5 py-3 text-sm font-semibold text-danger hover:text-danger/80 transition hover:bg-white/5 text-left cursor-pointer"
           >
             <LogOut size={18} className="shrink-0" />
             <span className={`transition-all duration-300 ${

@@ -1,15 +1,23 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { attendanceService } from "@/services/attendanceService";
 import { queryKeys } from "@/constants/queryKeys";
-import { AttendanceRecord, ApiErrorResponse, QueryParams } from "@/types";
+import {
+  AttendanceRecord,
+  ApiErrorResponse,
+  QueryParams,
+  VerifyAttendancePayload,
+  CheckInPayload,
+  CheckOutPayload,
+  ForceCheckoutPayload,
+  ManualAttendancePayload,
+} from "@/types";
 import { AxiosError, AxiosResponse } from "axios";
 import { handleAsyncExport } from "@/lib/export";
-import { VerifyAttendanceFormData, ForceCheckoutFormData, ManualAttendanceFormData } from "@/schemas";
 
 export function useCheckInMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<AttendanceRecord>, AxiosError<ApiErrorResponse>, FormData>({
+  return useMutation<AxiosResponse<AttendanceRecord>, AxiosError<ApiErrorResponse>, FormData | CheckInPayload>({
     mutationFn: (data) => attendanceService.checkIn(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.attendances() });
@@ -21,7 +29,7 @@ export function useCheckInMutation() {
 export function useCheckOutMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<AttendanceRecord>, AxiosError<ApiErrorResponse>, FormData>({
+  return useMutation<AxiosResponse<AttendanceRecord>, AxiosError<ApiErrorResponse>, FormData | CheckOutPayload>({
     mutationFn: (data) => attendanceService.checkOut(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.attendances() });
@@ -33,7 +41,7 @@ export function useCheckOutMutation() {
 export function useVerifyAttendanceMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<AttendanceRecord>, AxiosError<ApiErrorResponse>, { id: number | string; data: VerifyAttendanceFormData }>({
+  return useMutation<AxiosResponse<AttendanceRecord>, AxiosError<ApiErrorResponse>, { id: number | string; data: VerifyAttendancePayload }>({
     mutationFn: async ({ id, data }) => {
       return await attendanceService.verifyAttendance(id, data);
     },
@@ -50,7 +58,7 @@ export function useVerifyAttendanceMutation() {
 export function useForceCheckoutMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<AttendanceRecord>, AxiosError<ApiErrorResponse>, { id: number | string; data: ForceCheckoutFormData }>({
+  return useMutation<AxiosResponse<AttendanceRecord>, AxiosError<ApiErrorResponse>, { id: number | string; data: ForceCheckoutPayload }>({
     mutationFn: async ({ id, data }) => {
       return await attendanceService.forceCheckout(id, data);
     },
@@ -67,7 +75,7 @@ export function useForceCheckoutMutation() {
 export function useManualAttendanceMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<AttendanceRecord>, AxiosError<ApiErrorResponse>, ManualAttendanceFormData>({
+  return useMutation<AxiosResponse<AttendanceRecord>, AxiosError<ApiErrorResponse>, ManualAttendancePayload>({
     mutationFn: async (data) => {
       return await attendanceService.manualCheckin(data);
     },

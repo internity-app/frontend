@@ -49,3 +49,8 @@ export interface LeavePayload {
   end_time?: string;
   attachment?: File;
 }
+
+export interface VerifyLeavePayload {
+  id?: number | string;
+  status: VerificationStatus;
+}

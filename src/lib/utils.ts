@@ -69,15 +69,6 @@ export function formatDateTime(dateString?: string | null): string {
   });
 }
 
-
-export function getTimeGreeting(): string {
-  const hour = new Date().getHours();
-  if (hour >= 5 && hour < 11) return "Pagi";
-  if (hour >= 11 && hour < 15) return "Siang";
-  if (hour >= 15 && hour < 18) return "Sore";
-  return "Malam";
-}
-
 export function getRoleCategory(roleName: string): string {
   const name = roleName.toLowerCase();
   if (name === "siswa") return "siswa";

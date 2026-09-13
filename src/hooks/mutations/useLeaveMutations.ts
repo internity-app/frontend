@@ -1,25 +1,21 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/queryKeys";
 import { leaveService } from "@/services";
-import { ApiErrorResponse } from "@/types";
-import { Leave } from "@/types";
+import { ApiErrorResponse, Leave, LeavePayload, VerifyLeavePayload, VerificationStatus } from "@/types";
 import { AxiosError, AxiosResponse } from "axios";
-
-interface VerifyLeavePayload {
-  id: number | string;
-  status: "Approved" | "Rejected";
-}
 
 export const useVerifyLeaveMutation = () => {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<Leave>, AxiosError<ApiErrorResponse>, VerifyLeavePayload>({
-    mutationFn: async (data) => {
-      return await leaveService.verifyLeave(data.id, { status: data.status });
+  return useMutation<AxiosResponse<Leave>, AxiosError<ApiErrorResponse>, { id: number | string; status: VerificationStatus }>({
+    mutationFn: async ({ id, status }) => {
+      return await leaveService.verifyLeave(id, { status });
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.leaves() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.leaveDetail(variables.id) });
+      if (variables.id) {
+        queryClient.invalidateQueries({ queryKey: queryKeys.leaveDetail(variables.id) });
+      }
     }
   });
 };
@@ -27,7 +23,7 @@ export const useVerifyLeaveMutation = () => {
 export const useCreateLeaveMutation = () => {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<Leave>, AxiosError<ApiErrorResponse>, FormData>({
+  return useMutation<AxiosResponse<Leave>, AxiosError<ApiErrorResponse>, FormData | LeavePayload>({
     mutationFn: async (data) => {
       return await leaveService.createLeave(data);
     },
@@ -40,7 +36,7 @@ export const useCreateLeaveMutation = () => {
 export const useUpdateLeaveMutation = (id: number | string) => {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<Leave>, AxiosError<ApiErrorResponse>, FormData>({
+  return useMutation<AxiosResponse<Leave>, AxiosError<ApiErrorResponse>, FormData | LeavePayload>({
     mutationFn: async (data) => {
       return await leaveService.updateLeave(id, data);
     },

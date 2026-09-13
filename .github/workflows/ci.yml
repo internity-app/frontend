@@ -30,4 +30,6 @@ jobs:
         run: npm run lint
 
       - name: Verify Production Build
+        env:
+          BACKEND_API_URL: http://127.0.0.1:8080/api
         run: npm run build

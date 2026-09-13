@@ -45,11 +45,52 @@ export interface Attendance {
   created_at?: string;
 }
 
+export interface CheckInPayload {
+  latitude: number | string;
+  longitude: number | string;
+  attendance_location?: string;
+  geofence_id?: number;
+  notes?: string;
+  selfie_image?: File;
+  file_id?: number;
+}
+
+export interface CheckOutPayload {
+  latitude: number | string;
+  longitude: number | string;
+  attendance_location?: string;
+  notes?: string;
+  selfie_image?: File;
+  file_id?: number;
+}
+
+export interface VerifyAttendancePayload {
+  verification_status: "Approved" | "Rejected" | "Pending";
+  notes?: string;
+}
+
+export interface ForceCheckoutPayload {
+  check_out_time?: string;
+  check_out_at?: string;
+  notes?: string;
+}
+
+export interface ManualAttendancePayload {
+  internship_placement_id?: number;
+  student_id?: number;
+  date?: string;
+  attendance_date?: string;
+  check_in_at?: string;
+  check_out_at?: string;
+  notes?: string;
+}
+
 export interface AttendancePayload {
   attendance_location: string;
-  latitude: number;
-  longitude: number;
-  selfie_image?: File | string;
+  latitude: number | string;
+  longitude: number | string;
+  selfie_image?: File;
+  file_id?: number;
   notes?: string;
 }
 

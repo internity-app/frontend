@@ -5,8 +5,6 @@ import { queryKeys } from "@/constants/queryKeys";
 import {
   Student,
   QueryParams,
-  DailyReport,
-  Attendance,
   StudentMonthlySchedule,
   ImportBatchItem,
 } from "@/types";
@@ -32,28 +30,6 @@ export function useMonitoringStudentDetailQuery(id: number | string | null) {
     },
     enabled: Boolean(id),
   });
-}
-
-export function useMonitoringDailyReportsQuery(
-  params?: QueryParams,
-  enabled = true,
-) {
-  return usePaginatedQuery<DailyReport>(
-    [...queryKeys.students(params), "daily-reports"],
-    () => monitoringService.getDailyReports(params),
-    { enabled, placeholderData: (previousData) => previousData },
-  );
-}
-
-export function useMonitoringAttendancesQuery(
-  params?: QueryParams,
-  enabled = true,
-) {
-  return usePaginatedQuery<Attendance>(
-    [...queryKeys.students(params), "attendances"],
-    () => monitoringService.getAttendances(params),
-    { enabled, placeholderData: (previousData) => previousData },
-  );
 }
 
 export function useMonitoringMonthlySchedulesQuery(

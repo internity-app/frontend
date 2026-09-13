@@ -4,10 +4,13 @@ import { companyService, placementService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import {
   Company,
+  CompanyPayload,
   CompanyBranch,
+  CompanyBranchPayload,
   CompanySupervisor,
   CompanySupervisorPayload,
   WorkSchedule,
+  WorkSchedulePayload,
   ApiErrorResponse,
   StoreBranchCalendarOverridePayload,
   UpdateAllocationPayload,
@@ -18,8 +21,8 @@ import {
 export function useCreateCompanyMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<Company>, AxiosError<ApiErrorResponse>, Partial<Company>>({
-    mutationFn: async (payload: Partial<Company>) => {
+  return useMutation<AxiosResponse<Company>, AxiosError<ApiErrorResponse>, CompanyPayload>({
+    mutationFn: async (payload: CompanyPayload) => {
       return await companyService.createSchoolCompany(payload);
     },
     onSuccess: () => {
@@ -31,8 +34,8 @@ export function useCreateCompanyMutation() {
 export function useUpdateCompanyMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<Company>, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<Company> }>({
-    mutationFn: async ({ id, payload }: { id: number | string; payload: Partial<Company> }) => {
+  return useMutation<AxiosResponse<Company>, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<CompanyPayload> }>({
+    mutationFn: async ({ id, payload }: { id: number | string; payload: Partial<CompanyPayload> }) => {
       return await companyService.updateSchoolCompany(id, payload);
     },
     onSuccess: (_, variables) => {
@@ -58,8 +61,8 @@ export function useDeleteCompanyMutation() {
 export function useCreateCompanyBranchMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<CompanyBranch>, AxiosError<ApiErrorResponse>, Partial<CompanyBranch>>({
-    mutationFn: async (payload: Partial<CompanyBranch>) => {
+  return useMutation<AxiosResponse<CompanyBranch>, AxiosError<ApiErrorResponse>, CompanyBranchPayload>({
+    mutationFn: async (payload: CompanyBranchPayload) => {
       return await companyService.createBranch(payload);
     },
     onSuccess: () => {
@@ -71,8 +74,8 @@ export function useCreateCompanyBranchMutation() {
 export function useUpdateCompanyBranchMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<CompanyBranch>, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<CompanyBranch> }>({
-    mutationFn: async ({ id, payload }: { id: number | string; payload: Partial<CompanyBranch> }) => {
+  return useMutation<AxiosResponse<CompanyBranch>, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<CompanyBranchPayload> }>({
+    mutationFn: async ({ id, payload }: { id: number | string; payload: Partial<CompanyBranchPayload> }) => {
       return await companyService.updateBranch(id, payload);
     },
     onSuccess: (_, variables) => {
@@ -98,8 +101,8 @@ export function useDeleteCompanyBranchMutation() {
 export function useCreateCompanyShiftMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<WorkSchedule>, AxiosError<ApiErrorResponse>, Partial<WorkSchedule>>({
-    mutationFn: async (payload: Partial<WorkSchedule>) => {
+  return useMutation<AxiosResponse<WorkSchedule>, AxiosError<ApiErrorResponse>, WorkSchedulePayload>({
+    mutationFn: async (payload: WorkSchedulePayload) => {
       return await companyService.createShift(payload);
     },
     onSuccess: () => {
@@ -111,8 +114,8 @@ export function useCreateCompanyShiftMutation() {
 export function useUpdateCompanyShiftMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<WorkSchedule>, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<WorkSchedule> }>({
-    mutationFn: async ({ id, payload }: { id: number | string; payload: Partial<WorkSchedule> }) => {
+  return useMutation<AxiosResponse<WorkSchedule>, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<WorkSchedulePayload> }>({
+    mutationFn: async ({ id, payload }: { id: number | string; payload: Partial<WorkSchedulePayload> }) => {
       return await companyService.updateShift(id, payload);
     },
     onSuccess: (_, variables) => {

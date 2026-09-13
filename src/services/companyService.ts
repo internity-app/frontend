@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { Company, CompanyBranch, WorkSchedule, PaginatedMeta, CompanyQuestionnaire, QueryParams, CompanySupervisor, CompanySupervisorPayload, StoreBranchCalendarOverridePayload, Geofence, GeofencePayload, BranchOverride, QuestionnairePayload, ApiResponse, AttendanceReport, DailyReport } from "@/types";
+import { Company, CompanyPayload, CompanyBranch, CompanyBranchPayload, WorkSchedule, WorkSchedulePayload, PaginatedMeta, CompanyQuestionnaire, QueryParams, CompanySupervisor, CompanySupervisorPayload, StoreBranchCalendarOverridePayload, Geofence, GeofencePayload, BranchOverride, QuestionnairePayload, ApiResponse, AttendanceReport, DailyReport } from "@/types";
 export const companyService = {
   getCompanies: async (params?: QueryParams) => {
     return await api.get<{ data: Company[]; meta?: PaginatedMeta }>("/v1/school/companies", { params });
@@ -13,11 +13,11 @@ export const companyService = {
     return await api.get<Company>(`/v1/school/companies/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
-  createSchoolCompany: async (data: Partial<Company>) => {
+  createSchoolCompany: async (data: CompanyPayload) => {
     return await api.post<Company>("/v1/school/companies", data);
   },
 
-  updateSchoolCompany: async (id: number | string, data: Partial<Company>) => {
+  updateSchoolCompany: async (id: number | string, data: Partial<CompanyPayload>) => {
     return await api.put<Company>(`/v1/school/companies/${id}`, data);
   },
 
@@ -37,11 +37,11 @@ export const companyService = {
     return await api.get<CompanyBranch>(`/v1/company/branches/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
   },
 
-  createBranch: async (data: Partial<CompanyBranch>) => {
+  createBranch: async (data: CompanyBranchPayload) => {
     return await api.post<CompanyBranch>("/v1/company/branches", data);
   },
 
-  updateBranch: async (id: number | string, data: Partial<CompanyBranch>) => {
+  updateBranch: async (id: number | string, data: Partial<CompanyBranchPayload>) => {
     return await api.put<CompanyBranch>(`/v1/company/branches/${id}`, data);
   },
 
@@ -73,11 +73,11 @@ export const companyService = {
     return await api.get<{ data: WorkSchedule[]; meta?: PaginatedMeta }>("/v1/company/work-schedules", { params });
   },
 
-  createShift: async (data: Partial<WorkSchedule>) => {
+  createShift: async (data: WorkSchedulePayload) => {
     return await api.post<WorkSchedule>("/v1/company/work-schedules", data);
   },
 
-  updateShift: async (id: number | string, data: Partial<WorkSchedule>) => {
+  updateShift: async (id: number | string, data: Partial<WorkSchedulePayload>) => {
     return await api.put<WorkSchedule>(`/v1/company/work-schedules/${id}`, data);
   },
 

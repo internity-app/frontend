@@ -15,10 +15,11 @@ export interface CompanyBranch {
 }
 
 export interface CompanyBranchPayload {
+  company_id?: number;
   name: string;
   address?: string;
-  latitude?: number;
-  longitude?: number;
+  latitude?: number | string;
+  longitude?: number | string;
   geofence_radius?: number;
   holiday_policy?: string;
 }

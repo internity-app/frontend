@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { placementService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
-import { InternshipPlacement, QueryParams, Company } from "@/types";
+import { InternshipPlacement, QueryParams } from "@/types";
 
 export function usePlacementsQuery(
   params?: QueryParams,
@@ -28,15 +28,4 @@ export function usePlacementDetailQuery(
     },
     enabled: Boolean(id) && enabled,
   });
-}
-
-export function useRecommendedCompaniesQuery(
-  params?: QueryParams,
-  enabled: boolean = true,
-) {
-  return usePaginatedQuery<Company>(
-    queryKeys.recommendedCompanies(params),
-    () => placementService.getRecommendedCompanies(params),
-    { enabled, placeholderData: (previousData) => previousData },
-  );
 }

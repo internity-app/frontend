@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { userService, systemService, authService } from "@/services";
+import { userService, systemService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { AxiosResponse, AxiosError } from "axios";
-import { ApiErrorResponse, UpdateProfilePayload, User, ChangePasswordPayload, ApiResponse } from "@/types";
+import { ApiErrorResponse, UpdateProfilePayload, User } from "@/types";
 
 export function useUpdateProfileMutation() {
   const queryClient = useQueryClient();
@@ -45,11 +45,5 @@ export function useDeleteSignatureMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.signature() });
     },
-  });
-}
-
-export function useChangePasswordMutation() {
-  return useMutation<AxiosResponse<ApiResponse<null>>, AxiosError<ApiErrorResponse>, ChangePasswordPayload>({
-    mutationFn: (payload: ChangePasswordPayload) => authService.changePassword(payload),
   });
 }

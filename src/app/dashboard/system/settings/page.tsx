@@ -24,9 +24,9 @@ import { getStorageUrl } from "@/lib/utils";
 import { APP_CONFIG } from "@/config/appConfig";
 import { UpdateProfilePayload, UserProfile } from "@/types";
 import { useMasterSignatureQuery } from "@/hooks/queries/useSettingsQueries";
+import { useChangePasswordMutation } from "@/hooks/mutations/useAuthMutations";
 import {
   useUpdateProfileMutation,
-  useChangePasswordMutation,
   useUploadAvatarMutation,
   useUploadSignatureMutation,
   useDeleteSignatureMutation,

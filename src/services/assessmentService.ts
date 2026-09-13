@@ -12,7 +12,6 @@ import {
   CompanyAssessmentTemplatePayload,
   SchoolAssessmentPayload,
   CompanyAssessmentPayload,
-  ExportResponse,
   GradeRule,
   GradeRulePayload
 } from "@/types";
@@ -88,10 +87,6 @@ export const assessmentService = {
 
   exportAssessmentsReport: async (params?: QueryParams) => {
     return await api.get<Blob>("/v1/school/reports/assessments/export", { params, responseType: "blob" });
-  },
-
-  exportStudentSummary: async (studentId: number | string) => {
-    return await api.get<ExportResponse>(`/v1/school/reports/students/${studentId}`);
   },
 
   getGradeSummary: async (params?: QueryParams) => {

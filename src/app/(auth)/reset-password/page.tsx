@@ -116,14 +116,9 @@ function ResetPasswordForm() {
 
     try {
       await forgotPasswordMutation.mutateAsync({ email: email.trim() });
-      toast.success("Kode verifikasi OTP baru telah dikirimkan ke email Anda.", "Kode Terkirim");
       setResendCooldown(60);
-    } catch (error) {
-      const err = error as ApiError;
-      const errorMsg =
-        err.response?.data?.message ||
-        "Gagal mengirim ulang kode verifikasi OTP. Pastikan email valid.";
-      toast.error(errorMsg, "Gagal Mengirim");
+    } catch {
+      // Error toast is handled automatically by Axios Interceptor
     }
   };
 

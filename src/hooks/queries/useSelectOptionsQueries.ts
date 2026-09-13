@@ -49,7 +49,7 @@ export function useCompanyOptionsFetcher(defaultParams?: QueryParams) {
       return list.map((c) => ({
         value: String(c.id),
         label: c.name,
-        sublabel: c.email || (c as unknown as { address?: string }).address || undefined,
+        sublabel: c.email || undefined,
         raw: c,
       }));
     },

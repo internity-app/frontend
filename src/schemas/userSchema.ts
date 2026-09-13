@@ -59,22 +59,6 @@ export const schoolUserFormSchema = z.object({
 
 export type SchoolUserFormInput = z.infer<typeof schoolUserFormSchema>;
 
-export const schoolUserAccountSchema = z.object({
-  username: z.string().min(3, "Username minimal 3 karakter"),
-  email: z.string().email("Format email tidak valid"),
-  full_name: z.string().min(1, "Nama lengkap wajib diisi"),
-  phone_number: z.string().optional(),
-  password: z.string().optional().refine((val) => !val || val.length === 0 || val.length >= 6, { message: "Password minimal 6 karakter" }),
-  password_confirmation: z.string().optional(),
-  role_id: z.string().optional(),
-  is_active: z.boolean().optional(),
-  nip: z.string().optional(),
-  position: z.string().optional(),
-  major_id: z.string().optional(),
-});
-
-export type SchoolUserAccountInput = z.infer<typeof schoolUserAccountSchema>;
-
 export const studentProfileSchema = z.object({
   username: z.string().min(3, "Username minimal 3 karakter"),
   email: z.string().email("Format email tidak valid"),
@@ -124,26 +108,6 @@ export const guardianProfileSchema = z.object({
   });
 
 export type GuardianProfileInput = z.infer<typeof guardianProfileSchema>;
-
-export const userSettingsProfileSchema = z.object({
-  full_name: z.string().min(1, "Nama lengkap wajib diisi"),
-  email: z.string().email("Format email tidak valid"),
-  phone_number: z.string().optional(),
-  current_password: z.string().optional(),
-  new_password: z.string().min(6, "Password baru minimal 6 karakter").optional().or(z.literal("")),
-  confirm_password: z.string().optional(),
-  locale: z.enum(["id", "en"]).optional(),
-}).refine((data) => {
-  if (data.new_password && data.new_password.length > 0) {
-    return data.new_password === data.confirm_password;
-  }
-  return true;
-}, {
-  message: "Konfirmasi password tidak cocok dengan password baru",
-  path: ["confirm_password"],
-});
-
-export type UserSettingsProfileInput = z.infer<typeof userSettingsProfileSchema>;
 
 export const profileSettingsSchema = z.object({
   full_name: z.string().min(1, "Nama lengkap wajib diisi"),

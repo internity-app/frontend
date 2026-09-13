@@ -12,7 +12,7 @@ import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import { useCreateUserMutation } from "@/hooks/mutations/useUserMutations";
-import { useAssignableRolesQuery } from "@/hooks/queries/useUserQueries";
+import { useAssignableRolesQuery } from "@/hooks/queries/useRbacQueries";
 import { useCompanyDetailQuery } from "@/hooks/queries/useCompanyQueries";
 import { useCompanyOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
 import { ROLE_IDS } from "@/constants";

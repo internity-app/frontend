@@ -2,10 +2,6 @@ import { api } from "@/lib/api";
 import { QueryParams, PaginatedResponse, Leave, LeavePayload, VerifyLeavePayload } from "@/types";
 
 export const leaveService = {
-  getLeaveDetail: async (id: number | string) => {
-    return await api.get<Leave>(`/v1/student/leaves/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
-  },
-
   updateLeave: async (id: number | string, data: FormData | LeavePayload) => {
     if (data instanceof FormData) {
       data.append('_method', 'PUT');

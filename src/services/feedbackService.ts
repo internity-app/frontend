@@ -2,10 +2,6 @@ import { api } from "@/lib/api";
 import { FeedbackPayload, FeedbackResponsePayload, Feedback, FeedbackResponse, QueryParams, PaginatedResponse } from "@/types";
 
 export const feedbackService = {
-  getFeedbacks: async (params?: QueryParams) => {
-    return await api.get<PaginatedResponse<Feedback>>("/v1/school/feedbacks", { params });
-  },
-
   getSchoolFeedbacks: async (params?: QueryParams) => {
     return await api.get<PaginatedResponse<Feedback>>("/v1/school/feedbacks", { params });
   },

@@ -4,7 +4,6 @@ import { systemService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { TrashedFile, QueryParams, ApiResponse, ApiErrorResponse } from "@/types";
 import { AxiosError, AxiosResponse } from "axios";
-import { toast } from "@/lib/toast";
 
 export function useFileTrashQuery(
   params?: QueryParams,
@@ -22,8 +21,7 @@ export function useRestoreFileTrashMutation() {
 
   return useMutation<AxiosResponse<ApiResponse<TrashedFile>>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: (id: number | string) => systemService.restoreTrashedFile(id),
-    onSuccess: (res) => {
-      toast.success(res.data?.message || "File berhasil dipulihkan dari tempat sampah.");
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["file-trash"] });
     },
   });
@@ -34,8 +32,7 @@ export function useForceDeleteFileTrashMutation() {
 
   return useMutation<AxiosResponse<ApiResponse<void>>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: (id: number | string) => systemService.forceDeleteTrashedFile(id),
-    onSuccess: (res) => {
-      toast.success(res.data?.message || "File berhasil dihapus permanen.");
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["file-trash"] });
     },
   });

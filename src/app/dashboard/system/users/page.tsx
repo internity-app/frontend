@@ -19,7 +19,8 @@ import { User, Role, QueryParams, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 import { TablePagination } from "@/components/ui/Table";
 import { Users, UserPlus, ShieldAlert } from "lucide-react";
-import { useUsersQuery, useAssignableRolesQuery } from "@/hooks/queries/useUserQueries";
+import { useUsersQuery } from "@/hooks/queries/useUserQueries";
+import { useAssignableRolesQuery } from "@/hooks/queries/useRbacQueries";
 import { useDeleteUserMutation } from "@/hooks/mutations/useUserMutations";
 
 export default function UsersPage() {

@@ -397,11 +397,13 @@ export default function LeavesTableComponent() {
                               "-"}
                           </div>
                           <div className="text-xs text-text-muted font-mono">
-                            NIS:{" "}
-                            {leave.internship_placement?.student?.student_number || "-"}
-                            {leave.internship_placement?.student?.class?.name
-                              ? ` • ${leave.internship_placement.student.class.name}`
-                              : ""}
+                            NIS: {leave.internship_placement?.student?.student_number || "-"}
+                          </div>
+                          <div className="text-xs text-text-muted font-mono">
+                            Kelas: {leave.internship_placement?.student?.class?.name}
+                          </div>
+                          <div className="text-xs text-text-muted font-mono">
+                            Jurusan: {leave.internship_placement?.student?.class?.major?.name}
                           </div>
                         </TableCell>
                       )}
@@ -583,9 +585,9 @@ export default function LeavesTableComponent() {
         onClose={() => setPreviewImageUrl(null)}
         title="Berkas Bukti / Lampiran"
       >
-        <div className="flex flex-col items-center justify-center p-4 min-h-[300px]">
+        <div className="flex flex-col items-center justify-center p-4 min-h-75">
           {previewImageUrl ? (
-            <div className="relative w-full max-w-2xl aspect-auto min-h-[400px]">
+            <div className="relative w-full max-w-2xl aspect-auto min-h-100">
               <Image
                 src={previewImageUrl}
                 alt="Bukti Lampiran"

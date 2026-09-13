@@ -1,11 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
-import { Edit2, Trash2, FileText, Download, MoreVertical, Check, CheckCheck } from "lucide-react";
+import { Edit2, Trash2, MoreVertical, Check, CheckCheck } from "lucide-react";
 import { ChatMessage, User } from "@/types";
 import { formatMessageTime, renderRoleBadge } from "@/lib/chatUtils";
 import { getStorageUrl } from "@/lib/utils";
 import Modal from "@/components/ui/Modal";
+import FileViewer from "@/components/ui/FileViewer";
 import Image from "next/image";
 
 interface ChatMessageItemProps {
@@ -28,10 +29,6 @@ export default function ChatMessageItem({
 }: ChatMessageItemProps) {
   const [showMenu, setShowMenu] = useState(false);
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
-
-  const isImageAttachment = (fileName: string) => {
-    return /\.(jpg|jpeg|png|gif|webp)$/i.test(fileName);
-  };
 
   const attachmentUrl = message.attachment?.file_path
     ? getStorageUrl(message.attachment.file_path)
@@ -127,40 +124,14 @@ export default function ChatMessageItem({
           }`}
         >
           {/* Attachment Preview */}
-          {message.attachment && (
+          {message.attachment && attachmentUrl && (
             <div className="mb-2">
-              {isImageAttachment(message.attachment.file_name) ? (
-                <button
-                  type="button"
-                  onClick={() => setPreviewImageUrl(attachmentUrl)}
-                  className="block overflow-hidden rounded-sm border border-white/20 relative max-w-xs hover:opacity-95 transition-opacity"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={attachmentUrl}
-                    alt={message.attachment.file_name}
-                    className="max-h-60 w-auto object-cover rounded-sm"
-                  />
-                </button>
-              ) : (
-                <a
-                  href={attachmentUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  download={message.attachment.file_name}
-                  className={`flex items-center gap-2 p-2.5 rounded-sm border transition-colors ${
-                    isOwn
-                      ? "bg-white/10 border-white/20 text-white hover:bg-white/20"
-                      : "bg-bg border-border text-navy hover:bg-border/40"
-                  }`}
-                >
-                  <FileText size={18} className="shrink-0" />
-                  <span className="truncate max-w-[150px] font-medium">
-                    {message.attachment.file_name}
-                  </span>
-                  <Download size={14} className="shrink-0 ml-auto" />
-                </a>
-              )}
+              <FileViewer
+                fileUrl={attachmentUrl}
+                fileName={message.attachment.file_name}
+                fileSize={message.attachment.file_size}
+                variant="button"
+              />
             </div>
           )}
 

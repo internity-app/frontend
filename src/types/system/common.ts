@@ -47,6 +47,7 @@ export interface FileEntry {
   file_url?: string;
   url?: string;
   original_name?: string;
+  mime_type?: string | null;
 }
 
 export interface QueryParams {

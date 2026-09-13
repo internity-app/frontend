@@ -62,6 +62,8 @@ export function SchoolCertificatesTableComponent({
             const student = placement?.student;
             const studentName = student?.user?.full_name || "Siswa PKL";
             const studentNis = student?.student_number || "-";
+            const classNameStr = student?.class?.name;
+            const majorNameStr = student?.class?.major?.name;
             const isSigned = cert.status === "Active" || cert.status === "Signed" || cert.status === "Issued";
 
             return (
@@ -80,6 +82,16 @@ export function SchoolCertificatesTableComponent({
                       <span className="block text-xs font-mono font-normal text-text-muted">
                         NIS: {studentNis}
                       </span>
+                      {classNameStr && classNameStr !== "-" && (
+                        <span className="block text-xs font-normal text-text-muted">
+                          Kelas: {classNameStr}
+                        </span>
+                      )}
+                      {majorNameStr && majorNameStr !== "-" && (
+                        <span className="block text-xs font-normal text-text-muted">
+                          Jurusan: {majorNameStr}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </TableCell>

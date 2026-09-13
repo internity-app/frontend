@@ -113,16 +113,21 @@ export function GradesTableComponent({
                 </TableCell>
 
                 <TableCell>
-                  <div className="min-w-0">
+                  <div className="min-w-0 space-y-0.5">
                     <span className="font-bold text-navy block truncate max-w-52 text-sm">
                       {studentName}
                     </span>
                     <span className="text-xs text-text-muted block font-mono">
-                      NIS: {studentNis} {classNameStr !== "-" ? `| ${classNameStr}` : ""}
+                      NIS: {studentNis}
                     </span>
-                    {majorNameStr && (
-                      <span className="text-[11px] text-text-muted block font-sans truncate">
-                        {majorNameStr}
+                    {classNameStr && classNameStr !== "-" && (
+                      <span className="text-xs text-text-muted block">
+                        Kelas: {classNameStr}
+                      </span>
+                    )}
+                    {majorNameStr && majorNameStr !== "-" && (
+                      <span className="text-xs text-text-muted block font-sans truncate">
+                        Jurusan: {majorNameStr}
                       </span>
                     )}
                   </div>

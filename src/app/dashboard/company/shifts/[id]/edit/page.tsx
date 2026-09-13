@@ -58,10 +58,8 @@ export default function EditShiftPage({ params }: { params: Promise<{ id: string
     defaultValues: {
       name: "",
       company_branch_id: 0,
-      check_in_start: "07:00",
-      check_in_end: "09:00",
-      check_out_start: "16:00",
-      check_out_end: "19:00",
+      work_start_time: "08:00",
+      work_end_time: "17:00",
       late_after: "08:15",
       is_monday: true,
       is_tuesday: true,
@@ -83,10 +81,8 @@ export default function EditShiftPage({ params }: { params: Promise<{ id: string
       setValue("name", data.name ?? "");
       setValue("is_active", Boolean(data.is_active));
 
-      setValue("check_in_start", data.check_in_start ? String(data.check_in_start).substring(0, 5) : "");
-      setValue("check_in_end", data.check_in_end ? String(data.check_in_end).substring(0, 5) : "");
-      setValue("check_out_start", data.check_out_start ? String(data.check_out_start).substring(0, 5) : "");
-      setValue("check_out_end", data.check_out_end ? String(data.check_out_end).substring(0, 5) : "");
+      setValue("work_start_time", data.work_start_time ? String(data.work_start_time).substring(0, 5) : "");
+      setValue("work_end_time", data.work_end_time ? String(data.work_end_time).substring(0, 5) : "");
       setValue("late_after", data.late_after ? String(data.late_after).substring(0, 5) : "");
       
       setValue("is_monday", Boolean(data.is_monday));
@@ -106,10 +102,8 @@ export default function EditShiftPage({ params }: { params: Promise<{ id: string
       const payload: Record<string, string | number | boolean | null | undefined | string[]> = {
         company_branch_id: Number(data.company_branch_id),
         name: data.name.trim(),
-        check_in_start: data.check_in_start,
-        check_in_end: data.check_in_end,
-        check_out_start: data.check_out_start,
-        check_out_end: data.check_out_end,
+        work_start_time: data.work_start_time,
+        work_end_time: data.work_end_time,
         late_after: data.late_after,
         is_active: data.is_active,
         is_monday: data.is_monday,
@@ -208,39 +202,23 @@ export default function EditShiftPage({ params }: { params: Promise<{ id: string
               />
 
               <Input
-                label="Jam Mulai Check-in *"
-                id="checkInStart"
+                label="Jam Masuk Resmi *"
+                id="workStartTime"
                 type="time"
-                {...register("check_in_start")}
-                error={errors.check_in_start?.message}
+                {...register("work_start_time")}
+                error={errors.work_start_time?.message}
               />
 
               <Input
-                label="Jam Selesai Check-in *"
-                id="checkInEnd"
+                label="Jam Pulang Resmi *"
+                id="workEndTime"
                 type="time"
-                {...register("check_in_end")}
-                error={errors.check_in_end?.message}
+                {...register("work_end_time")}
+                error={errors.work_end_time?.message}
               />
 
               <Input
-                label="Jam Mulai Check-out *"
-                id="checkOutStart"
-                type="time"
-                {...register("check_out_start")}
-                error={errors.check_out_start?.message}
-              />
-
-              <Input
-                label="Jam Selesai Check-out *"
-                id="checkOutEnd"
-                type="time"
-                {...register("check_out_end")}
-                error={errors.check_out_end?.message}
-              />
-
-              <Input
-                label="Toleransi Telat (Batas Check-in Normal) *"
+                label="Batas Toleransi Terlambat (Batas Check-in On-Time) *"
                 id="lateAfter"
                 type="time"
                 {...register("late_after")}

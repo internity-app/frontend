@@ -1,0 +1,94 @@
+"use client";
+
+import { useState } from "react";
+import { ZoomIn, ZoomOut, RotateCcw, Download, FileText } from "lucide-react";
+import Modal from "@/components/ui/Modal";
+import Button from "@/components/ui/Button";
+
+interface FilePreviewModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  fileUrl: string;
+  fileName?: string;
+  fileSize?: number | null;
+}
+
+export default function FilePreviewModal({
+  isOpen,
+  onClose,
+  fileUrl,
+  fileName = "Preview Gambar",
+  fileSize,
+}: FilePreviewModalProps) {
+  const [scale, setScale] = useState<number>(1);
+
+  const handleZoomIn = () => setScale((prev) => Math.min(prev + 0.25, 3));
+  const handleZoomOut = () => setScale((prev) => Math.max(prev - 0.25, 0.5));
+  const handleResetZoom = () => setScale(1);
+
+  const formatSize = (bytes?: number | null) => {
+    if (!bytes) return "";
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  };
+
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} title={fileName} size="lg">
+      <div className="space-y-4">
+        {/* Controls Header */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+          <div className="flex items-center gap-2 text-xs text-text-muted">
+            <FileText size={14} className="text-teal" />
+            <span className="font-mono text-navy truncate max-w-xs">{fileName}</span>
+            {fileSize ? <span>({formatSize(fileSize)})</span> : null}
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <Button variant="outline" size="icon-sm" onClick={handleZoomOut} title="Perkecil">
+              <ZoomOut size={14} />
+            </Button>
+            <span className="font-mono text-xs text-navy w-12 text-center">
+              {Math.round(scale * 100)}%
+            </span>
+            <Button variant="outline" size="icon-sm" onClick={handleZoomIn} title="Perbesar">
+              <ZoomIn size={14} />
+            </Button>
+            <Button variant="ghost" size="icon-sm" onClick={handleResetZoom} title="Reset Scale">
+              <RotateCcw size={14} />
+            </Button>
+            <a
+              href={fileUrl}
+              download={fileName}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center h-8 px-2.5 text-xs font-medium rounded-md border border-border bg-surface text-navy hover:bg-bg transition-colors"
+              title="Unduh Berkas"
+            >
+              <Download size={14} className="mr-1 text-teal" />
+              Unduh
+            </a>
+          </div>
+        </div>
+
+        {/* Image Display Area */}
+        <div className="relative w-full min-h-[300px] max-h-[70vh] overflow-auto rounded-lg bg-bg border border-border flex items-center justify-center p-4">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={fileUrl}
+            alt={fileName}
+            style={{ transform: `scale(${scale})`, transition: "transform 0.15s ease-out" }}
+            className="max-w-full max-h-[60vh] object-contain rounded shadow-sm select-none"
+          />
+        </div>
+
+        {/* Footer */}
+        <div className="flex justify-end pt-2">
+          <Button variant="solid" size="sm" onClick={onClose}>
+            Tutup
+          </Button>
+        </div>
+      </div>
+    </Modal>
+  );
+}

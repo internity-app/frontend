@@ -382,7 +382,7 @@ export function useCompanyShiftOptionsFetcher(defaultParams?: QueryParams) {
       return list.map((s) => ({
         value: String(s.id),
         label: s.name,
-        sublabel: `${s.check_in_start || "-"} - ${s.check_out_end || "-"}`,
+        sublabel: `${s.work_start_time || "-"} - ${s.work_end_time || "-"}`,
         raw: s,
       }));
     },

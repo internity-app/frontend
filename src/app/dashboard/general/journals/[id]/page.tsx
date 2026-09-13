@@ -16,6 +16,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { getStorageUrl, formatDate } from "@/lib/utils";
 import { JournalValidationFormData } from "@/schemas/journalSchema";
 import { JournalVerifyModal } from "../_components/JournalVerifyModal";
+import FileViewer from "@/components/ui/FileViewer";
 
 import {
   BookOpen,
@@ -33,7 +34,6 @@ import {
   Trash2,
   CheckSquare,
   Loader2,
-  ExternalLink,
 } from "lucide-react";
 import Image from "next/image";
 
@@ -203,7 +203,7 @@ export default function JournalDetailPage({ params }: { params: Promise<{ id: st
                       <GraduationCap size={12} /> Kelas & Jurusan
                     </span>
                     <p className="text-sm font-medium text-navy">
-                      {journal.class_name || "-"} {journal.major_name ? `(${journal.major_name})` : ""}
+                      {journal.class_name || "-"} - {journal.major_name || "-"}
                     </p>
                   </div>
                   <div className="space-y-1">
@@ -289,51 +289,29 @@ export default function JournalDetailPage({ params }: { params: Promise<{ id: st
             {/* Attachments Gallery */}
             <div className="p-5 border border-border rounded-lg bg-white shadow-xs space-y-3">
               <h3 className="text-xs text-text-muted font-semibold uppercase tracking-wider">
-                Dokumentasi / Foto Kegiatan
+                Dokumentasi / Foto Kegiatan & Lampiran
               </h3>
               {journal.attachments && journal.attachments.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                <div className="flex flex-wrap gap-3">
                   {journal.attachments.map((file) => {
                     const fileUrl = getStorageUrl(file.file_path);
 
                     return (
-                      <div
+                      <FileViewer
                         key={file.id}
-                        className="group relative border border-border rounded-lg overflow-hidden bg-bg/20 shadow-xs hover:border-primary transition-all"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setPreviewImageUrl(fileUrl)}
-                          className="block relative aspect-video overflow-hidden w-full text-left"
-                          title="Buka gambar penuh"
-                        >
-                          <Image
-                            src={fileUrl}
-                            alt={file.file_name}
-                            fill
-                            sizes="(max-width: 768px) 100vw, 33vw"
-                            className="object-cover group-hover:scale-105 transition-transform duration-200"
-                            onError={(e) => {
-                              (e.target as HTMLElement).style.display = "none";
-                            }}
-                          />
-                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white gap-1 text-xs font-semibold">
-                            <ExternalLink size={14} /> Lihat Foto
-                          </div>
-                        </button>
-                        <div className="p-2 bg-white border-t border-border">
-                          <p className="text-xs font-medium text-navy truncate" title={file.file_name}>
-                            {file.file_name}
-                          </p>
-                        </div>
-                      </div>
+                        fileUrl={fileUrl}
+                        fileName={file.file_name}
+                        mimeType={file.mime_type}
+                        fileSize={file.file_size}
+                        variant="button"
+                      />
                     );
                   })}
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center p-8 bg-bg/40 rounded-lg border border-dashed border-border text-text-muted">
                   <FileText size={28} className="mb-1 opacity-40" />
-                  <span className="text-xs">Tidak ada lampiran foto dokumentasi pada laporan ini.</span>
+                  <span className="text-xs">Tidak ada lampiran foto/dokumen pada laporan ini.</span>
                 </div>
               )}
             </div>
@@ -441,9 +419,9 @@ export default function JournalDetailPage({ params }: { params: Promise<{ id: st
           onClose={() => setPreviewImageUrl(null)}
           title="Dokumentasi / Foto Kegiatan"
         >
-          <div className="flex flex-col items-center justify-center p-4 min-h-[300px]">
+          <div className="flex flex-col items-center justify-center p-4 min-h-75">
             {previewImageUrl ? (
-              <div className="relative w-full max-w-2xl aspect-auto min-h-[400px]">
+              <div className="relative w-full max-w-2xl aspect-auto min-h-100">
                 <Image
                   src={previewImageUrl}
                   alt="Dokumentasi Jurnal"

@@ -42,9 +42,9 @@ export function ShiftsTableComponent({
         <TableRow>
           <TableHead className="w-auto">Nama Shift</TableHead>
           <TableHead className="w-auto">Kantor Cabang</TableHead>
-          <TableHead className="w-auto">Batas Check-in</TableHead>
-          <TableHead className="w-auto">Batas Check-out</TableHead>
-          <TableHead className="w-auto">Toleransi Telat</TableHead>
+          <TableHead className="w-auto">Jam Masuk</TableHead>
+          <TableHead className="w-auto">Jam Pulang</TableHead>
+          <TableHead className="w-auto">Toleransi Terlambat</TableHead>
           <TableHead className="w-auto">Hari Kerja</TableHead>
           <TableHead className="w-auto">Status</TableHead>
           <TableHead className="w-28 text-center">Aksi</TableHead>
@@ -81,11 +81,11 @@ export function ShiftsTableComponent({
                 </div>
               </TableCell>
               <TableCell className="text-text-muted">{getBranchName(shift.company_branch_id)}</TableCell>
-              <TableCell className="font-mono text-text-muted text-xs">
-                {formatTime(shift.check_in_start)} s/d {formatTime(shift.check_in_end)}
+              <TableCell className="font-mono text-navy text-xs font-semibold">
+                {formatTime(shift.work_start_time)}
               </TableCell>
-              <TableCell className="font-mono text-text-muted text-xs">
-                {formatTime(shift.check_out_start)} s/d {formatTime(shift.check_out_end)}
+              <TableCell className="font-mono text-navy text-xs font-semibold">
+                {formatTime(shift.work_end_time)}
               </TableCell>
               <TableCell className="font-mono text-warning font-bold text-xs">
                 {formatTime(shift.late_after)}

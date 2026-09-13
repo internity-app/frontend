@@ -1,15 +1,15 @@
 "use client";
 
 import React from "react";
-import { useRouter } from "next/navigation";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { LogOut, Eye, CheckCircle2, AlertTriangle, Clock, Loader2 } from "lucide-react";
+import FileViewer from "@/components/ui/FileViewer";
+import { LogOut, CheckCircle2, AlertTriangle, Clock, Loader2, MapPin, Building } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { AttendanceRecord, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
-import { formatTime, formatDate } from "@/lib/utils";
+import { formatTime, formatDate, getStorageUrl } from "@/lib/utils";
 import { useAuthStore } from "@/stores/useAuthStore";
 
 interface AttendancesTableComponentProps {
@@ -33,7 +33,6 @@ export function AttendancesTableComponent({
   onOpenForceCheckout,
   error,
 }: AttendancesTableComponentProps) {
-  const router = useRouter();
   const { hasRoleType } = useAuthStore();
   const isStudent = hasRoleType("student");
 
@@ -70,19 +69,20 @@ export function AttendancesTableComponent({
     return <Badge variant="warning">Pending</Badge>;
   };
 
-  const colSpanCount = isStudent ? 6 : 7;
+  const colSpanCount = isStudent ? 7 : 8;
 
   return (
     <Table>
       <TableHeader className="w-auto">
         <TableRow>
           <TableHead className="text-center w-12">No</TableHead>
-          {!isStudent && <TableHead className="w-auto">Siswa</TableHead>}
-          <TableHead className="w-auto">Tanggal</TableHead>
-          <TableHead className="w-auto">Waktu (Masuk / Pulang)</TableHead>
+          {!isStudent && <TableHead className="w-auto">Siswa & Tempat PKL</TableHead>}
+          <TableHead className="w-auto">Tanggal & Lokasi</TableHead>
+          <TableHead className="w-auto">Check-In (Masuk)</TableHead>
+          <TableHead className="w-auto">Check-Out (Pulang)</TableHead>
           <TableHead className="w-auto">Status Kehadiran</TableHead>
           <TableHead className="w-auto">Status Validasi</TableHead>
-          <TableHead className="text-right w-44">Aksi</TableHead>
+          <TableHead className="text-right w-32">Aksi</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -115,14 +115,27 @@ export function AttendancesTableComponent({
         ) : (
           attendances.map((att, index) => {
             const rowNumber = index + 1 + (currentPage - 1) * perPage;
-            const student = att.internship_placement?.student;
+            const placement = att.internship_placement;
+            const student = placement?.student;
             const studentName = student?.full_name ?? "Siswa";
             const studentNis = student?.student_number ?? "-";
             const majorClassName = student?.class?.name ?? "-";
+            const companyName = placement?.company?.name;
+            const companyBranchName = placement?.company_branch?.name;
 
             const checkInTime = att.check_in_at;
             const checkOutTime = att.check_out_at;
             const needsForceOut = !!checkInTime && !checkOutTime;
+
+            const checkInFileUrl =
+              att.check_in_file?.file_path ||
+              att.check_in_file_url ||
+              att.check_in_file_path;
+
+            const checkOutFileUrl =
+              att.check_out_file?.file_path ||
+              att.check_out_file_url ||
+              att.check_out_file_path;
 
             return (
               <TableRow key={att.id}>
@@ -132,31 +145,101 @@ export function AttendancesTableComponent({
 
                 {!isStudent && (
                   <TableCell>
-                    <div className="min-w-0">
+                    <div className="min-w-0 space-y-0.5">
                       <span className="font-bold text-navy block truncate max-w-52 text-sm">
                         {studentName}
                       </span>
                       <span className="text-xs text-text-muted block font-mono">
-                        NIS: {studentNis} {majorClassName && majorClassName !== "-" ? `&bull; ${majorClassName}` : ""}
+                        NIS: {studentNis}
                       </span>
+                      {majorClassName && majorClassName !== "-" && (
+                        <span className="text-xs text-text-muted block">
+                          Kelas: {majorClassName}
+                        </span>
+                      )}
+                      {student?.class?.major?.name && (
+                        <span className="text-xs text-text-muted block">
+                          Jurusan: {student.class.major.name}
+                        </span>
+                      )}
+                      {companyName && (
+                        <span className="text-[11px] text-slate-500 block truncate max-w-52 pt-0.5" title={companyBranchName || companyName}>
+                          <Building size={11} className="inline mr-1 text-primary shrink-0" />
+                          {companyBranchName || companyName}
+                        </span>
+                      )}
                     </div>
                   </TableCell>
                 )}
 
-                <TableCell className="font-mono text-sm text-navy whitespace-nowrap">
-                  {formatDate(att.attendance_date || att.created_at)}
+                <TableCell>
+                  <div className="space-y-1">
+                    <span className="font-mono text-sm text-navy block font-semibold whitespace-nowrap">
+                      {formatDate(att.attendance_date || att.created_at)}
+                    </span>
+                    <div className="flex flex-wrap items-center gap-1">
+                      <Badge variant="neutral" className="text-[11px] px-1.5 py-0.5">
+                        <MapPin size={10} className="mr-1 text-teal" />
+                        {att.attendance_location}
+                      </Badge>
+                      {att.is_inside_geofence !== null && att.is_inside_geofence !== undefined && (
+                        <Badge
+                          variant={att.is_inside_geofence ? "success" : "warning"}
+                          className="text-[10px] px-1.5 py-0.5"
+                        >
+                          {att.is_inside_geofence ? "Dalam Radius" : "Luar Radius"}
+                        </Badge>
+                      )}
+                      {att.distance_meter !== null && att.distance_meter !== undefined && (
+                        <span className="text-[10px] text-text-muted font-mono">{att.distance_meter}m</span>
+                      )}
+                    </div>
+                  </div>
                 </TableCell>
 
-                <TableCell className="font-mono text-xs text-navy">
-                  <div className="space-y-0.5">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-teal font-semibold">Masuk:</span>
-                      <span>{formatTime(checkInTime)}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-amber font-semibold">Pulang:</span>
-                      <span>{formatTime(checkOutTime)}</span>
-                    </div>
+                {/* Check-In Column */}
+                <TableCell>
+                  <div className="flex flex-col items-start gap-1.5">
+                    <span className="font-mono text-xs font-bold text-teal whitespace-nowrap">
+                      {formatTime(checkInTime)}
+                    </span>
+                    {checkInFileUrl && (
+                      <FileViewer
+                        fileUrl={getStorageUrl(checkInFileUrl)}
+                        fileName={att.check_in_file?.file_name || `Selfie Check-In (${studentName})`}
+                        fileSize={att.check_in_file?.file_size}
+                        variant="thumbnail"
+                        label="Foto Masuk"
+                      />
+                    )}
+                    {att.check_in_notes && (
+                      <p className="text-[11px] text-teal-900 bg-teal/10 p-1 rounded border border-teal/20 line-clamp-2 max-w-44" title={att.check_in_notes}>
+                        &quot;{att.check_in_notes}&quot;
+                      </p>
+                    )}
+                  </div>
+                </TableCell>
+
+                {/* Check-Out Column */}
+                <TableCell>
+                  <div className="flex flex-col items-start gap-1.5">
+                    <span className="font-mono text-xs font-bold text-amber whitespace-nowrap">
+                      {checkOutTime ? formatTime(checkOutTime) : "Belum Out"}
+                    </span>
+                    {checkOutFileUrl && (
+                      <FileViewer
+                        fileUrl={getStorageUrl(checkOutFileUrl)}
+                        fileName={att.check_out_file?.file_name || `Selfie Check-Out (${studentName})`}
+                        fileSize={att.check_out_file?.file_size}
+                        variant="thumbnail"
+                        label="Foto Pulang"
+                      />
+                    )}
+                    {att.check_out_notes && (
+                      <p className="text-[11px] text-amber-900 bg-amber/10 p-1 rounded border border-amber/20 line-clamp-2 max-w-44" title={att.check_out_notes}>
+                        &quot;{att.check_out_notes}&quot;
+                      </p>
+                    )}
                   </div>
                 </TableCell>
 
@@ -179,20 +262,16 @@ export function AttendancesTableComponent({
                         <CheckCircle2 size={11} /> Lembur
                       </span>
                     )}
+                    {att.notes && (
+                      <p className="text-[11px] text-text-muted italic line-clamp-1 max-w-36" title={att.notes}>
+                        {att.notes}
+                      </p>
+                    )}
                   </div>
                 </TableCell>
 
                 <TableCell className="text-right">
                   <div className="flex items-center justify-end gap-1.5 flex-wrap">
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      onClick={() => router.push(`/dashboard/general/attendances/${att.id}`)}
-                      title="Lihat Detail Presensi"
-                    >
-                      <Eye size={14} className="text-primary" />
-                    </Button>
-
                     {canValidate && needsForceOut && onOpenForceCheckout && (
                       <PermissionGate canAccess={canValidate}>
                         <Button

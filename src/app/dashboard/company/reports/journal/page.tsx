@@ -297,9 +297,9 @@ export default function CompanyJournalReportPage() {
                       <TableCell>
                         <div className="space-y-0.5">
                           <p className="text-xs font-bold text-navy">{row.student_name || "Siswa PKL"}</p>
-                          <p className="text-[11px] text-text-muted font-mono">
-                            NIS: {row.nis || "-"} • {row.class_name || "-"}
-                          </p>
+                          <p className="text-[11px] text-text-muted font-mono">NIS: {row.nis || "-"}</p>
+                          {row.class_name && <p className="text-[11px] text-text-muted">Kelas: {row.class_name}</p>}
+                          {row.major_name && <p className="text-[11px] text-text-muted">Jurusan: {row.major_name}</p>}
                         </div>
                       </TableCell>
                       <TableCell>

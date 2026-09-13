@@ -49,11 +49,9 @@ export type CompanyStaffInput = z.infer<typeof companyStaffSchema>;
 
 export const companyShiftSchema = z.object({
   name: z.string().min(1, "Nama shift / jadwal kerja wajib diisi"),
-  check_in_start: z.string().regex(/^\d{2}:\d{2}$/, "Format jam tidak valid (HH:MM)"),
-  check_in_end: z.string().regex(/^\d{2}:\d{2}$/, "Format jam tidak valid (HH:MM)"),
-  check_out_start: z.string().regex(/^\d{2}:\d{2}$/, "Format jam tidak valid (HH:MM)"),
-  check_out_end: z.string().regex(/^\d{2}:\d{2}$/, "Format jam tidak valid (HH:MM)"),
-  late_after: z.string().regex(/^\d{2}:\d{2}$/, "Format jam tidak valid (HH:MM)"),
+  work_start_time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Format jam tidak valid (HH:MM)"),
+  work_end_time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Format jam tidak valid (HH:MM)"),
+  late_after: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Format jam tidak valid (HH:MM)"),
   company_branch_id: z.coerce.number().min(1, "Pilih cabang"),
   is_monday: z.boolean().optional(),
   is_tuesday: z.boolean().optional(),

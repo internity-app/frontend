@@ -625,11 +625,15 @@ function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | Guardian
                 </div>
                 <div className="flex justify-between border-b border-border pb-2">
                   <span className="text-text-muted">Jam Masuk</span>
-                  <span className="font-medium text-navy">{todayData?.work_schedule?.check_in_start || "-"}</span>
+                  <span className="font-medium text-navy">{todayData?.work_schedule?.work_start_time || "-"}</span>
                 </div>
                 <div className="flex justify-between border-b border-border pb-2">
                   <span className="text-text-muted">Jam Pulang</span>
-                  <span className="font-medium text-navy">{todayData?.work_schedule?.check_out_start || "-"}</span>
+                  <span className="font-medium text-navy">{todayData?.work_schedule?.work_end_time || "-"}</span>
+                </div>
+                <div className="flex justify-between border-b border-border pb-2">
+                  <span className="text-text-muted">Toleransi Terlambat</span>
+                  <span className="font-medium text-warning font-mono">{todayData?.work_schedule?.late_after || "-"}</span>
                 </div>
                 <div className="flex justify-between pt-2">
                   <span className="text-text-muted">Status Anda</span>

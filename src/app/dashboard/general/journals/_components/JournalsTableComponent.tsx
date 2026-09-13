@@ -240,7 +240,7 @@ export default function JournalsTableComponent() {
       >
         <div className="flex flex-col md:flex-row md:items-center gap-3">
           {/* Keyword Search */}
-          <div className="flex-1 min-w-[200px]">
+          <div className="flex-1 min-w-50">
             <SearchInput
               value={search}
               onChange={setSearch}
@@ -326,10 +326,10 @@ export default function JournalsTableComponent() {
           <TableHeader>
             <TableRow>
               <TableHead className="w-12 text-center">No</TableHead>
-              {!isStudent && <TableHead className="min-w-[180px]">Siswa</TableHead>}
+              {!isStudent && <TableHead className="min-w-45">Siswa</TableHead>}
               <TableHead className="w-28 whitespace-nowrap">Tanggal</TableHead>
               <TableHead className="w-28 whitespace-nowrap">Waktu</TableHead>
-              <TableHead className="min-w-[240px]">Aktivitas / Kegiatan</TableHead>
+              <TableHead className="min-w-60">Aktivitas / Kegiatan</TableHead>
               <TableHead className="w-36">Alat / Tools</TableHead>
               <TableHead className="w-28 text-center">Status</TableHead>
               <TableHead className="w-28 text-right">Aksi</TableHead>
@@ -376,11 +376,17 @@ export default function JournalsTableComponent() {
                     {!isStudent && (
                       <TableCell>
                         <div className="min-w-0">
-                          <span className="font-bold text-navy block text-sm truncate max-w-[220px]">
-                            {journal.student_name || "Siswa"}
+                          <span className="font-bold text-navy block text-sm truncate max-w-55">
+                            {journal.student_name}
                           </span>
                           <span className="text-xs text-text-muted block font-mono">
-                            NIS: {journal.nis || "-"} {journal.class_name ? `• ${journal.class_name}` : ""}
+                            NIS: {journal.nis}
+                          </span>
+                          <span className="text-xs text-text-muted block font-mono">
+                            Kelas: {journal.class_name}
+                          </span>
+                          <span className="text-xs text-text-muted block font-mono">
+                            Jurusan: {journal.major_name}
                           </span>
                         </div>
                       </TableCell>
@@ -402,7 +408,7 @@ export default function JournalsTableComponent() {
                       </p>
                     </TableCell>
 
-                    <TableCell className="text-xs text-text-muted font-mono max-w-[140px] truncate" title={journal.tools || "-"}>
+                    <TableCell className="text-xs text-text-muted font-mono max-w-35 truncate" title={journal.tools || "-"}>
                       {journal.tools || "-"}
                     </TableCell>
 

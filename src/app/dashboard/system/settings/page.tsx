@@ -16,6 +16,7 @@ import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import PageHeader from "@/components/ui/PageHeader";
+import FileViewer from "@/components/ui/FileViewer";
 import AlertModal from "@/components/ui/AlertModal";
 import SignaturePad from "@/components/ui/SignaturePad";
 import { useAlertModal } from "@/hooks";
@@ -453,20 +454,14 @@ export default function PengaturanPage() {
                 <p className="text-sm text-text-muted">
                   Tanda tangan Anda telah didaftarkan di sistem. Tanda tangan ini akan ditempelkan pada dokumen persetujuan laporan mingguan siswa secara otomatis.
                 </p>
-                <div className="flex flex-col items-center justify-center p-6 border border-border rounded-lg bg-bg">
-                  <div className="bg-white p-4 border border-border rounded shadow-sm max-w-xs overflow-hidden">
-                    <Image
-                      src={getStorageUrl(signatureUrl)}
-                      alt="Tanda Tangan"
-                      width={300}
-                      height={150}
-                      unoptimized
-                      className="max-h-36 object-contain"
-                    />
-                  </div>
-                  <span className="text-xs text-text-muted font-mono mt-3 font-semibold">
-                    signature.png
-                  </span>
+                <div className="flex flex-col items-center justify-center p-6 border border-border rounded-lg bg-bg space-y-3">
+                  <FileViewer
+                    fileUrl={getStorageUrl(signatureUrl)}
+                    fileName="signature.png"
+                    mimeType="image/png"
+                    variant="button"
+                    label="Preview Master Tanda Tangan"
+                  />
                 </div>
                 <div className="flex justify-end pt-3 border-t border-border">
                   <Button

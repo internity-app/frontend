@@ -4,6 +4,8 @@ export { default as Badge } from "./Badge";
 export { default as Button } from "./Button";
 export { default as Checkbox } from "./Checkbox";
 export { default as FileUpload } from "./FileUpload";
+export { default as FileViewer } from "./FileViewer";
+export { default as FilePreviewModal } from "./FilePreviewModal";
 export { default as GlobalToastManager } from "./GlobalToastManager";
 export { default as Input } from "./Input";
 export { default as LoadingScreen } from "./LoadingScreen";

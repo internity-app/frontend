@@ -121,6 +121,7 @@ export function WeeklyReportsTableComponent({
             const studentName = placement?.student?.full_name ?? "Siswa";
             const studentNis = placement?.student?.student_number ?? "-";
             const classNameStr = placement?.student?.class?.name ?? "-";
+            const majorNameStr = placement?.student?.class?.major?.name;
             const companyName = placement?.company?.name ?? "-";
             const branchName = placement?.company_branch?.name ?? "Pusat";
             const dateRangeText = getWeekDateRange(placement?.start_date, app.week_number);
@@ -139,13 +140,23 @@ export function WeeklyReportsTableComponent({
 
                 {!isStudent && (
                   <TableCell>
-                    <div className="min-w-0">
+                    <div className="min-w-0 space-y-0.5">
                       <span className="font-bold text-navy block truncate max-w-52 text-sm">
                         {studentName}
                       </span>
                       <span className="text-xs text-text-muted block font-mono">
-                        NIS: {studentNis} {classNameStr && classNameStr !== "-" ? `| ${classNameStr}` : ""}
+                        NIS: {studentNis}
                       </span>
+                      {classNameStr && classNameStr !== "-" && (
+                        <span className="text-xs text-text-muted block">
+                          Kelas: {classNameStr}
+                        </span>
+                      )}
+                      {majorNameStr && majorNameStr !== "-" && (
+                        <span className="text-xs text-text-muted block">
+                          Jurusan: {majorNameStr}
+                        </span>
+                      )}
                     </div>
                   </TableCell>
                 )}

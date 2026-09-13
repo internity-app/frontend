@@ -333,27 +333,27 @@ export default function CompanyShiftsPage() {
 
                 <div className="border-t border-border pt-3 grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Batas Check-in</span>
-                    <span className="text-navy font-mono block">
-                      {formatTime(shiftDetail.check_in_start)} s/d {formatTime(shiftDetail.check_in_end)}
+                    <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Jam Masuk Resmi</span>
+                    <span className="text-navy font-mono font-semibold block">
+                      {formatTime(shiftDetail.work_start_time)}
                     </span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Batas Check-out</span>
-                    <span className="text-navy font-mono block">
-                      {formatTime(shiftDetail.check_out_start)} s/d {formatTime(shiftDetail.check_out_end)}
+                    <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Jam Pulang Resmi</span>
+                    <span className="text-navy font-mono font-semibold block">
+                      {formatTime(shiftDetail.work_end_time)}
                     </span>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Mulai Dianggap Terlambat</span>
+                    <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Batas Toleransi Terlambat</span>
                     <span className="text-warning font-bold font-mono block">{formatTime(shiftDetail.late_after)}</span>
                   </div>
                   <div className="space-y-1">
                     <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Status Keaktifan</span>
-                    <Badge variant="neutral">{shiftDetail.is_active ? "Aktif" : "Non-aktif"}</Badge>
+                    <Badge variant={shiftDetail.is_active ? "success" : "neutral"}>{shiftDetail.is_active ? "Aktif" : "Non-aktif"}</Badge>
                   </div>
                 </div>
 

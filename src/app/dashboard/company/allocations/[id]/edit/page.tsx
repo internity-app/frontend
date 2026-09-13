@@ -270,8 +270,8 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
                   options={[
                     { value: 0, label: !branchId || branchId === 0 ? "-- Pilih kantor cabang terlebih dahulu --" : "-- Pilih Shift Kerja --" },
                     ...filteredSchedules.map((s: WorkSchedule) => {
-                      const checkInTime = s.check_in_start ? s.check_in_start.substring(0, 5) : "";
-                      const checkOutTime = s.check_out_end ? s.check_out_end.substring(0, 5) : "";
+                      const checkInTime = s.work_start_time ? s.work_start_time.substring(0, 5) : "";
+                      const checkOutTime = s.work_end_time ? s.work_end_time.substring(0, 5) : "";
                       return { value: Number(s.id), label: `${s.name} (${checkInTime} - ${checkOutTime})` };
                     }),
                   ]}

@@ -35,10 +35,12 @@ export interface Attendance {
     file_size?: number | null;
   } | null;
   geofence_id?: number | null;
-  distance_meter?: number | null;
+  distance_meter?: number | string | null;
   is_inside_geofence?: boolean | null;
   is_overtime: boolean;
   notes?: string | null;
+  check_in_notes?: string | null;
+  check_out_notes?: string | null;
   attendance_date?: string | null;
   created_at?: string;
 }
@@ -63,10 +65,8 @@ export interface TodayAttendanceResponse {
   }[];
   work_schedule: {
     name: string;
-    check_in_start: string;
-    check_in_end: string;
-    check_out_start: string;
-    check_out_end: string;
+    work_start_time: string;
+    work_end_time: string;
     late_after: string;
   } | null;
   attendance: Attendance | null;

@@ -55,6 +55,8 @@ export function CompanyAssessmentsTableComponent({
             const studentData = item.internship_placement?.student;
             const studentName = studentData?.full_name ?? "Siswa PKL";
             const studentNis = studentData?.student_number ?? "-";
+            const classNameStr = studentData?.class?.name;
+            const majorNameStr = studentData?.class?.major?.name;
             const templateName = item.company_assessment_template?.name ?? "-";
             const formattedDate = item.created_at
               ? new Date(item.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })
@@ -72,6 +74,16 @@ export function CompanyAssessmentsTableComponent({
                       <span className="block text-xs font-mono font-normal text-text-muted">
                         NIS: {studentNis}
                       </span>
+                      {classNameStr && classNameStr !== "-" && (
+                        <span className="block text-xs font-normal text-text-muted">
+                          Kelas: {classNameStr}
+                        </span>
+                      )}
+                      {majorNameStr && majorNameStr !== "-" && (
+                        <span className="block text-xs font-normal text-text-muted">
+                          Jurusan: {majorNameStr}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </TableCell>

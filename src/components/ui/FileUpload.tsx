@@ -11,7 +11,7 @@ interface FileUploadProps {
   fileName?: string;
 }
 
-export default function FileUpload({ onFileChange, accept = ".jpg,.jpeg,.png,.pdf,.doc,.docx", label = "Upload File", fileName }: FileUploadProps) {
+export default function FileUpload({ onFileChange, accept = ".jpg,.jpeg,.png,.pdf,.doc,.docx,.xlsx", label = "Upload File", fileName }: FileUploadProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   return (

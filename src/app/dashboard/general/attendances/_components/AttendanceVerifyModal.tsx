@@ -168,9 +168,9 @@ export default function AttendanceVerifyModal({
                   <span className="font-bold block">
                     Peringatan: Presensi ini terdeteksi menggunakan Mock Location (GPS Tiruan / Palsu).
                   </span>
-                  {selectedAttendance.notes ? (
+                  {selectedAttendance.notes || selectedAttendance.check_in_notes ? (
                     <p className="text-amber-800">
-                      <strong>Catatan Siswa:</strong> &quot;{selectedAttendance.notes}&quot;
+                      <strong>Catatan Siswa:</strong> &quot;{selectedAttendance.check_in_notes || selectedAttendance.notes}&quot;
                     </p>
                   ) : (
                     <p className="text-amber-800/80 italic">
@@ -178,6 +178,24 @@ export default function AttendanceVerifyModal({
                     </p>
                   )}
                 </div>
+              </div>
+            )}
+
+            {/* Catatan Check-in & Check-out Siswa */}
+            {(selectedAttendance.check_in_notes || selectedAttendance.check_out_notes) && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                {selectedAttendance.check_in_notes && (
+                  <div className="bg-teal/5 border border-teal/20 rounded-lg p-2.5 space-y-1">
+                    <span className="font-bold text-teal block">Catatan Check-In:</span>
+                    <p className="text-navy">{selectedAttendance.check_in_notes}</p>
+                  </div>
+                )}
+                {selectedAttendance.check_out_notes && (
+                  <div className="bg-amber/5 border border-amber/20 rounded-lg p-2.5 space-y-1">
+                    <span className="font-bold text-amber block">Catatan Check-Out:</span>
+                    <p className="text-navy">{selectedAttendance.check_out_notes}</p>
+                  </div>
+                )}
               </div>
             )}
 

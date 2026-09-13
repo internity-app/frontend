@@ -5,10 +5,12 @@ import { useAuthStore } from "@/stores/useAuthStore";
 
 import PermissionGate from "@/components/auth/PermissionGate";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { Archive, RefreshCw } from "lucide-react";
+import { Archive, RefreshCw, Download, Loader2 } from "lucide-react";
 import { useAssessmentReportQuery } from "@/hooks/queries/useGradeSummaryQueries";
 import { usePlacementDetailQuery } from "@/hooks/queries/usePlacementQueries";
+import { useExportDocumentationsMutation, useExportStudentSummaryMutation } from "@/hooks/mutations/usePlacementMutations";
 import Button from "@/components/ui/Button";
+import { toast } from "@/lib/toast";
 
 export default function GraduationArchiveDetailPage() {
   const params = useParams();
@@ -21,7 +23,32 @@ export default function GraduationArchiveDetailPage() {
   const { data: report, isLoading: isLoadingReport } = useAssessmentReportQuery(id, canRead);
   const { data: placementResult, isLoading: isLoadingPlacement } = usePlacementDetailQuery(id, canRead);
 
+  const exportDocMutation = useExportDocumentationsMutation();
+  const exportSummaryMutation = useExportStudentSummaryMutation();
+
   const placement = placementResult;
+  const studentId = placement?.student_id || placement?.student?.id;
+
+  const handleExportDoc = async () => {
+    if (!placement?.id) return;
+    try {
+      await exportDocMutation.mutateAsync({ internship_placement_id: placement.id });
+    } catch {
+      toast.info("Belum ada berkas dokumentasi foto kegiatan PKL yang terunggah untuk siswa ini.");
+    }
+  };
+
+  const handleExportSummary = async () => {
+    if (!studentId) {
+      toast.error("ID siswa tidak ditemukan.");
+      return;
+    }
+    try {
+      await exportSummaryMutation.mutateAsync(studentId);
+    } catch {
+      toast.info("Gagal mengekspor Laporan Nilai PDF.");
+    }
+  };
 
   const schoolScore = report?.school_assessment?.total_score ?? null;
   const companyScore = report?.company_assessment?.total_score ?? null;
@@ -32,6 +59,11 @@ export default function GraduationArchiveDetailPage() {
   }
   
   const predicate = report?.predicate || (finalScore ? (finalScore >= 90 ? "Sangat Baik (A)" : finalScore >= 80 ? "Baik (B)" : finalScore >= 70 ? "Cukup (C)" : "Kurang (D)") : "-");
+
+  const canExportPdf = Boolean(studentId);
+  const pdfButtonTooltip = canExportPdf
+    ? "Unduh Rapor Hasil Nilai PDF"
+    : "ID siswa tidak ditemukan untuk unduh PDF";
 
   if (isLoadingReport || isLoadingPlacement) {
     return (
@@ -61,6 +93,35 @@ export default function GraduationArchiveDetailPage() {
           subtitle="Detail catatan akhir dan nilai dari penempatan PKL yang telah selesai (diarsipkan)."
           icon={Archive}
           backUrl="/dashboard/school/graduation"
+          action={
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleExportDoc}
+                disabled={exportDocMutation.isPending || !placement}
+                className="flex items-center gap-1.5 cursor-pointer"
+                title="Unduh Paket Foto Dokumentasi Kegiatan PKL (ZIP)"
+              >
+                {exportDocMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+                Dokumentasi (ZIP)
+              </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleExportSummary}
+                disabled={exportSummaryMutation.isPending || !canExportPdf}
+                className="flex items-center gap-1.5 cursor-pointer"
+                title={pdfButtonTooltip}
+              >
+                {exportSummaryMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+                Laporan Nilai (PDF)
+              </Button>
+            </div>
+          }
         />
 
         <div className="bg-bg/40 border border-border rounded-lg shadow-sm p-6 space-y-8 relative overflow-hidden">

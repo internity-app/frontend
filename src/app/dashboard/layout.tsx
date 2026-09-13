@@ -59,11 +59,18 @@ export default function DashboardLayout({
     if (sessionSynced) return;
 
     if ("Notification" in window && Notification.permission === "granted") {
-      const token = localStorage.getItem("fcm_token");
-      if (token) {
-        sessionStorage.setItem("fcm_token_synced_session", "true");
-        registerDeviceTokenMutation.mutate({ fcm_token: token, device_type: "Web" });
-      }
+      const syncToken = async () => {
+        let token = localStorage.getItem("fcm_token");
+        if (!token) {
+          const { requestNotificationPermissionAndGetToken } = await import("@/lib/firebase");
+          token = await requestNotificationPermissionAndGetToken();
+        }
+        if (token) {
+          sessionStorage.setItem("fcm_token_synced_session", "true");
+          registerDeviceTokenMutation.mutate({ fcm_token: token, device_type: "Web" });
+        }
+      };
+      syncToken();
     }
   }, [isAuthenticated, registerDeviceTokenMutation]);
 

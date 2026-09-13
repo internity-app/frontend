@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowLeft, Users, Trash2, Wifi, WifiOff } from "lucide-react";
+import { ArrowLeft, Users, Trash2 } from "lucide-react";
 import { ChatRoom, User } from "@/types";
 import { getRecipientInfo, renderRoleBadge } from "@/lib/chatUtils";
 import Button from "@/components/ui/Button";
@@ -10,7 +10,7 @@ import AlertModal from "@/components/ui/AlertModal";
 interface ChatRoomHeaderProps {
   room: ChatRoom;
   currentUser: User | null;
-  isWsActive: boolean;
+  isWsActive?: boolean;
   typingUserNames: string[];
   onBack: () => void;
   onClearRoomMessages?: () => void;
@@ -21,7 +21,6 @@ interface ChatRoomHeaderProps {
 export default function ChatRoomHeader({
   room,
   currentUser,
-  isWsActive,
   typingUserNames,
   onBack,
   onClearRoomMessages,
@@ -67,16 +66,13 @@ export default function ChatRoomHeader({
           </div>
 
           {/* Text details */}
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-navy truncate max-w-[200px] sm:max-w-xs md:max-w-md">
-                {displayName}
-              </h3>
-              {renderRoleBadge(isGroup ? "Grup" : recipient.role_type)}
-            </div>
+          <div className="min-w-0 flex flex-col justify-center">
+            <h3 className="text-sm font-bold text-navy truncate max-w-[200px] sm:max-w-xs md:max-w-md leading-tight">
+              {displayName}
+            </h3>
 
-            {/* Subtitle / Status */}
-            <div className="flex items-center gap-1.5 text-[11px] text-muted leading-tight">
+            {/* Subtitle / Role / Status */}
+            <div className="flex items-center gap-1.5 text-[11px] text-muted leading-tight mt-0.5">
               {typingUserNames.length > 0 ? (
                 <span className="text-teal font-medium flex items-center gap-1 animate-pulse">
                   <span className="w-1.5 h-1.5 rounded-full bg-teal" />
@@ -84,19 +80,8 @@ export default function ChatRoomHeader({
                 </span>
               ) : (
                 <div className="flex items-center gap-1.5">
-                  {isGroup ? (
-                    <span>{memberCount} anggota</span>
-                  ) : isWsActive ? (
-                    <span className="flex items-center gap-1 text-emerald-600 font-medium">
-                      <Wifi size={12} />
-                      Realtime aktif
-                    </span>
-                  ) : (
-                    <span className="flex items-center gap-1 text-muted">
-                      <WifiOff size={12} />
-                      Tersambung
-                    </span>
-                  )}
+                  {renderRoleBadge(isGroup ? "Grup" : recipient.role_type)}
+                  {isGroup && <span>• {memberCount} anggota</span>}
                 </div>
               )}
             </div>

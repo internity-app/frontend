@@ -184,10 +184,6 @@ export default function Header({ onMenuToggle }: HeaderProps) {
               title="Konsultasi Chat"
             >
               <MessageSquare size={18} />
-              <span className="absolute top-1.5 right-1.5 md:top-2 md:right-2 flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-teal"></span>
-              </span>
             </button>
 
             {chatOpen && (

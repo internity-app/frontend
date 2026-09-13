@@ -45,10 +45,15 @@ export default function GradeSummaryDetailPage() {
     }
   };
 
+  const studentId = placement?.student_id || placement?.student?.id;
+
   const handleExportSummary = async () => {
-    if (!placement?.student_id) return;
+    if (!studentId) {
+      toast.error("ID siswa tidak ditemukan.");
+      return;
+    }
     try {
-      await exportSummaryMutation.mutateAsync(placement.student_id);
+      await exportSummaryMutation.mutateAsync(studentId);
     } catch {
       toast.info("Gagal mengekspor Laporan Nilai PDF.");
     }
@@ -74,10 +79,10 @@ export default function GradeSummaryDetailPage() {
     );
   }
 
-  const isCompleted = placement?.status === "Completed";
-  const pdfButtonTooltip = !isCompleted
-    ? "Laporan Nilai PDF hanya dapat diunduh jika status PKL siswa Selesai (Completed)"
-    : "Unduh Rapor Hasil Nilai PDF";
+  const canExportPdf = Boolean(studentId);
+  const pdfButtonTooltip = canExportPdf
+    ? "Unduh Rapor Hasil Nilai PDF"
+    : "ID siswa tidak ditemukan untuk unduh PDF";
 
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard/school/grade-summary">
@@ -95,26 +100,25 @@ export default function GradeSummaryDetailPage() {
                 size="sm"
                 onClick={handleExportDoc}
                 disabled={exportDocMutation.isPending || !placement}
-                className="flex items-center gap-1.5"
+                className="flex items-center gap-1.5 cursor-pointer"
                 title="Unduh Paket Foto Dokumentasi Kegiatan PKL (ZIP)"
               >
                 {exportDocMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
                 Dokumentasi (ZIP)
               </Button>
 
-              <span title={pdfButtonTooltip}>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleExportSummary}
-                  disabled={exportSummaryMutation.isPending || !isCompleted}
-                  className="flex items-center gap-1.5"
-                >
-                  {exportSummaryMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
-                  Laporan Nilai (PDF)
-                </Button>
-              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleExportSummary}
+                disabled={exportSummaryMutation.isPending || !canExportPdf}
+                className="flex items-center gap-1.5 cursor-pointer"
+                title={pdfButtonTooltip}
+              >
+                {exportSummaryMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+                Laporan Nilai (PDF)
+              </Button>
             </div>
           }
         />

@@ -34,7 +34,7 @@ export default function KelulusanPage() {
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 400);
-  const [statusFilter, setStatusFilter] = useState("Active");
+  const [statusFilter, setStatusFilter] = useState("");
   const [selectedYearId, setSelectedYearId] = useState<string>("");
   const [selectedPeriodId, setSelectedPeriodId] = useState<string>("");
 

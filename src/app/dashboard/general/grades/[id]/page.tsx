@@ -145,10 +145,11 @@ export default function GradeDetailPage({ params }: { params: Promise<{ id: stri
   const filePath = certificate.file?.file_path;
   const downloadUrl = filePath ? getStorageUrl(filePath) : null;
 
-  const isCompleted = effectivePlacement?.status === "Completed";
-  const pdfButtonTooltip = !isCompleted
-    ? "Laporan Nilai PDF hanya dapat diunduh jika status PKL siswa Selesai (Completed)"
-    : "Unduh Rapor Hasil Nilai PDF";
+  const studentIdForPdf = student?.id || placement?.student_id || certificate?.internship_placement?.student_id;
+  const canExportPdf = Boolean(studentIdForPdf);
+  const pdfButtonTooltip = canExportPdf
+    ? "Unduh Rapor Hasil Nilai PDF"
+    : "ID siswa tidak ditemukan untuk unduh PDF";
 
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
@@ -173,19 +174,18 @@ export default function GradeDetailPage({ params }: { params: Promise<{ id: stri
                 Dokumentasi (ZIP)
               </Button>
 
-              <span title={pdfButtonTooltip}>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleExportSummary}
-                  disabled={exportSummaryMutation.isPending || !isCompleted}
-                  className="flex items-center gap-1.5 cursor-pointer"
-                >
-                  {exportSummaryMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
-                  Laporan Nilai (PDF)
-                </Button>
-              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleExportSummary}
+                disabled={exportSummaryMutation.isPending || !canExportPdf}
+                className="flex items-center gap-1.5 cursor-pointer"
+                title={pdfButtonTooltip}
+              >
+                {exportSummaryMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+                Laporan Nilai (PDF)
+              </Button>
 
               {downloadUrl && (
                 <a href={downloadUrl} target="_blank" rel="noreferrer">

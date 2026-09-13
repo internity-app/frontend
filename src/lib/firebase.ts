@@ -68,13 +68,31 @@ export const requestNotificationPermissionAndGetToken = async (): Promise<string
       return null;
     }
 
-    let swRegistration = await navigator.serviceWorker.getRegistration("/firebase-messaging-sw.js");
+    const registrations = await navigator.serviceWorker.getRegistrations();
+    let swRegistration = registrations.find((reg) =>
+      reg.active?.scriptURL.includes("firebase-messaging-sw.js") ||
+      reg.installing?.scriptURL.includes("firebase-messaging-sw.js") ||
+      reg.waiting?.scriptURL.includes("firebase-messaging-sw.js")
+    );
+
     if (!swRegistration) {
-      swRegistration = await navigator.serviceWorker.register("/firebase-messaging-sw.js");
+      swRegistration = await navigator.serviceWorker.register("/firebase-messaging-sw.js", { scope: "/" });
     } else {
       await swRegistration.update();
     }
-    await navigator.serviceWorker.ready;
+
+    if (swRegistration.installing || swRegistration.waiting) {
+      await new Promise<void>((resolve) => {
+        const sw = swRegistration!.installing || swRegistration!.waiting;
+        if (!sw) return resolve();
+        sw.addEventListener("statechange", function handler(e: Event) {
+          if ((e.target as ServiceWorker).state === "activated") {
+            sw.removeEventListener("statechange", handler);
+            resolve();
+          }
+        });
+      });
+    }
 
     const msg = await getFirebaseMessaging();
     if (!msg) {
@@ -83,10 +101,33 @@ export const requestNotificationPermissionAndGetToken = async (): Promise<string
     }
 
     const vapidKey = process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY || undefined;
-    const token = await getToken(msg, {
-      serviceWorkerRegistration: swRegistration,
-      vapidKey: vapidKey || undefined,
-    });
+
+    let token: string | null = null;
+    try {
+      token = await getToken(msg, {
+        serviceWorkerRegistration: swRegistration,
+        vapidKey: vapidKey || undefined,
+      });
+    } catch (err: unknown) {
+      console.warn("[FCM] Initial getToken attempt failed:", err);
+      // Auto-cleanup stale push subscriptions if present
+      if (swRegistration && swRegistration.pushManager) {
+        try {
+          const existingSub = await swRegistration.pushManager.getSubscription();
+          if (existingSub) {
+            console.log("[FCM] Unsubscribing stale push subscription...");
+            await existingSub.unsubscribe();
+            token = await getToken(msg, {
+              serviceWorkerRegistration: swRegistration,
+              vapidKey: vapidKey || undefined,
+            });
+          }
+        } catch (retryErr) {
+          console.error("[FCM] Retry after unsubscribe failed:", retryErr);
+        }
+      }
+      if (!token) throw err;
+    }
 
     if (token) {
       localStorage.setItem("fcm_token", token);

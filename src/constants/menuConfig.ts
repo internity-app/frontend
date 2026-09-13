@@ -90,7 +90,7 @@ export const MANAGEMENT_MENUS: MenuItem[] = [
   {
     name: "Operasional Perusahaan",
     icon: Building2,
-    show: (isSA, _, __, checkRoleType) => isSA || !!(checkRoleType && checkRoleType("company")),
+    show: (isSA, _, __, checkRoleType) => !!(checkRoleType && checkRoleType("company")),
     subItems: [
       {
         name: "Profil Perusahaan",
@@ -310,10 +310,16 @@ export const MANAGEMENT_MENUS: MenuItem[] = [
         name: "Jejak Audit",
         href: "/dashboard/system/audit-logs",
         show: (isSA, _, checkPerm) => isSA || checkPerm("audit-logs:read"),
+      },
+      {
+        name: "Tempat Sampah File",
+        href: "/dashboard/system/file-trash",
+        show: (isSA) => isSA,
       }
     ]
   }
 ];
+
 
 /**
  * 3. MENU KEGIATAN PKL SISWA (KHUSUS ROLE TYPE: STUDENT)

@@ -129,4 +129,6 @@ export const queryKeys = {
   notificationDetail: (id: number | string) => ["notifications", id] as const,
   notificationUnreadCount: () => ["notifications", "unread-count"] as const,
   importStatus: (id: number | string) => ["import-status", id] as const,
+  fileTrash: (params?: QueryParams) => params ? (["file-trash", params] as const) : (["file-trash"] as const),
 };
+

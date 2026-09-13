@@ -177,16 +177,51 @@ export default function DashboardPage() {
 
 const COLORS = ['#14b8a6', '#0ea5e9', '#8b5cf6', '#f59e0b', '#ec4899', '#10b981', '#6366f1'];
 
+const formatIndonesianDay = (day: string): string => {
+  if (!day) return "";
+  const dayMap: Record<string, string> = {
+    Mon: "Senin",
+    Tue: "Selasa",
+    Wed: "Rabu",
+    Thu: "Kamis",
+    Fri: "Jumat",
+    Sat: "Sabtu",
+    Sun: "Minggu",
+    Sen: "Senin",
+    Sel: "Selasa",
+    Rab: "Rabu",
+    Kam: "Kamis",
+    Jum: "Jumat",
+    Sab: "Sabtu",
+    Min: "Minggu",
+    Monday: "Senin",
+    Tuesday: "Selasa",
+    Wednesday: "Rabu",
+    Thursday: "Kamis",
+    Friday: "Jumat",
+    Saturday: "Sabtu",
+    Sunday: "Minggu",
+  };
+  return dayMap[day] || day;
+};
+
 function SchoolAnalyticsPanel({ data }: { data: SchoolDashboardData | null }) {
-  const placementsByMajor = useMemo(() => data?.placements_by_major || [], [data]);
+  const placementsByMajor = useMemo(() => data?.placements_by_major || [], [data?.placements_by_major]);
   const totalPlacementsCount = useMemo(() => 
     placementsByMajor.reduce((acc, m) => acc + (m.placement_count || m.count || 0), 0),
   [placementsByMajor]);
 
+  const trend = useMemo(() => {
+    const rawTrend = data?.attendance_trend || [];
+    return rawTrend.map((item) => ({
+      ...item,
+      day: formatIndonesianDay(item.day),
+    }));
+  }, [data?.attendance_trend]);
+
   if (!data || (data.role !== "school" && data.role !== "admin" && data.role !== "system")) return null;
 
   const hasSupervision = data.supervision && data.supervision.assigned_placements !== undefined;
-  const trend = data.attendance_trend || [];
   const activities = data.recent_activities || [];
 
   return (
@@ -315,10 +350,17 @@ function SchoolAnalyticsPanel({ data }: { data: SchoolDashboardData | null }) {
   );
 }
 function CompanyAnalyticsPanel({ data, primaryRole }: { data: CompanyDashboardData | null, primaryRole?: string }) {
+  const trend = useMemo(() => {
+    const rawTrend = data?.attendance_trend || [];
+    return rawTrend.map((item) => ({
+      ...item,
+      day: formatIndonesianDay(item.day),
+    }));
+  }, [data?.attendance_trend]);
+
   if (!data || data.role !== "company") return null;
 
   const pendingVerification = data.pending_verification || { journals: 0, attendances: 0, leaves: 0 };
-  const trend = data.attendance_trend || [];
   const activeStudentsTitle = primaryRole === "Admin Perusahaan" 
     ? "Total Siswa PKL di Perusahaan" 
     : "Total Siswa Bimbingan";

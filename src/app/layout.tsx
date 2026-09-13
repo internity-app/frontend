@@ -14,7 +14,7 @@ const lexend = Lexend({
 });
 
 export const metadata: Metadata = {
-  title: "Internity App - Portal Jurnal PKL",
+  title: "Internity Web Portal",
   description: "Sistem Informasi & Digitalisasi Jurnal PKL Terintegrasi",
 };
 

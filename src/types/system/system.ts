@@ -119,3 +119,21 @@ export interface ExportResponse {
   download_url?: string;
   error_message?: string;
 }
+
+export interface TrashedFile {
+  id: number;
+  original_name: string;
+  file_path: string;
+  file_size?: number;
+  mime_type?: string;
+  category?: string;
+  document_type?: string;
+  uploader?: {
+    id: number;
+    full_name: string;
+  } | null;
+  deleted_at?: string;
+  days_remaining?: number;
+  auto_purge_at?: string;
+}
+

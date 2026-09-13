@@ -69,8 +69,14 @@ export function useExportDocumentationsMutation() {
 export function useExportStudentSummaryMutation() {
   return useMutation<void, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (studentId) => {
-      return await handleAsyncExport({
-        triggerExport: () => assessmentService.exportStudentSummary(studentId),
+      return await handleSyncExport({
+        triggerExport: () =>
+          assessmentService.exportAssessmentsReport({
+            format: "pdf",
+            student_id: studentId,
+          }),
+        defaultFilename: `laporan_nilai_${studentId}.pdf`,
+        successMessage: "Laporan Nilai PDF berhasil diunduh.",
       });
     },
   });

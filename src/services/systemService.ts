@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { Announcement, AuditLog, LoginHistory, PaginatedMeta, ImportBatchItem, QueryParams, DashboardData, ExportResponse } from "@/types";
+import { Announcement, AuditLog, LoginHistory, PaginatedMeta, ImportBatchItem, QueryParams, DashboardData, ExportResponse, TrashedFile, ApiResponse } from "@/types";
 
 export const systemService = {
   getAnnouncements: async (params?: QueryParams) => {
@@ -67,4 +67,17 @@ export const systemService = {
   getDashboardData: async (params?: QueryParams) => {
     return await api.get<{ data?: DashboardData } | DashboardData>("/v1/dashboard", { params });
   },
+
+  getTrashedFiles: async (params?: QueryParams) => {
+    return await api.get<{ data: TrashedFile[]; meta?: PaginatedMeta }>("/v1/system/trash/files", { params });
+  },
+
+  restoreTrashedFile: async (id: number | string) => {
+    return await api.post<ApiResponse<TrashedFile>>(`/v1/system/trash/files/${id}/restore`);
+  },
+
+  forceDeleteTrashedFile: async (id: number | string) => {
+    return await api.delete<ApiResponse<void>>(`/v1/system/trash/files/${id}/force`);
+  },
 };
+

@@ -57,6 +57,11 @@ export default function NotificationPermissionPrompt() {
             "Izin notifikasi diblokir oleh browser. Anda dapat mengubahnya di pengaturan situs browser.",
             "Izin Ditolak"
           );
+        } else {
+          toast.error(
+            "Gagal mendaftarkan Web Push (Push Service Error). Pastikan VAPID Key terkonfigurasi di env, serta browser Anda mengizinkan Push Service (bukan Mode Penyamaran/Incognito atau Brave Shields).",
+            "Registration Failed"
+          );
         }
         setVisible(false);
       }

@@ -11,7 +11,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useDashboardQuery } from "@/hooks/queries/useDashboardQueries";
 import { SchoolDashboardData, CompanyDashboardData, StudentDashboardData, GuardianDashboardData } from "@/types";
 import { useTodayAttendanceQuery } from "@/hooks/queries/useAttendanceQueries";
-import StudentInfoBanner from "./guardian/_components/StudentInfoBanner";
+import GuardianHeroStatusCard from "./guardian/_components/GuardianHeroStatusCard";
+import GuardianStudentSelectorPills from "./guardian/_components/GuardianStudentSelectorPills";
 import Badge from "@/components/ui/Badge";
 import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
 import Select from "@/components/ui/Select";
@@ -464,66 +465,122 @@ function CompanyAnalyticsPanel({ data, primaryRole }: { data: CompanyDashboardDa
 function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | GuardianDashboardData | null }) {
   const isGuardian = data?.role === "guardian";
   const { data: todayData, isLoading: isLoadingToday } = useTodayAttendanceQuery(!isGuardian);
+  const [selectedChildIndex, setSelectedChildIndex] = useState(0);
 
   if (!data || (data.role !== 'student' && data.role !== 'guardian')) return null;
 
   if (isGuardian) {
     const guardianData = data as GuardianDashboardData;
     const studentsList = guardianData.students || [];
+    const activeStudent = studentsList[selectedChildIndex] || studentsList[0];
+
+    const activeAtt = activeStudent?.attendance_summary || { present: 0, late: 0, sick: 0, permission: 0, alfa: 0 };
+    const activeJour = activeStudent?.journal_summary || { total_submitted: 0, approved: 0, pending: 0, rejected: 0 };
 
     return (
       <div className="space-y-6">
-        <StudentInfoBanner students={studentsList} />
+        {studentsList.length > 1 && (
+          <GuardianStudentSelectorPills
+            students={studentsList}
+            selectedIndex={selectedChildIndex}
+            onSelected={setSelectedChildIndex}
+          />
+        )}
+
+        {activeStudent && (
+          <GuardianHeroStatusCard studentData={activeStudent} isGuardian={true} />
+        )}
+
+        {/* Stat Cards for Active Student */}
+        {activeStudent && (
+          <div className="space-y-3">
+            {studentsList.length > 1 && (
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-bold text-navy uppercase tracking-wider">
+                  Ringkasan Statistik Activity PKL: <span className="text-primary font-bold">{activeStudent.student_name}</span>
+                </h3>
+              </div>
+            )}
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              <StatCard 
+                title="Kehadiran Tepat Waktu" 
+                value={`${activeAtt.present} Hari`} 
+                icon={CheckCircle2} 
+                scopeNote={studentsList.length > 1 ? `Presensi ${activeStudent.student_name}` : "Total Hadir (On Time)"}
+              />
+              <StatCard 
+                title="Keterlambatan" 
+                value={`${activeAtt.late} Hari`} 
+                icon={Clock} 
+                scopeNote={studentsList.length > 1 ? `Presensi ${activeStudent.student_name}` : "Total Terlambat"}
+              />
+              <StatCard 
+                title="Izin & Sakit" 
+                value={`${(activeAtt.sick ?? 0) + (activeAtt.permission ?? 0)} Hari`} 
+                icon={CalendarCheck} 
+                scopeNote={studentsList.length > 1 ? `Pengajuan ${activeStudent.student_name}` : "Sakit / Izin Resmi"}
+              />
+              <StatCard 
+                title="Jurnal Disetujui" 
+                value={`${activeJour.approved} Jurnal`} 
+                icon={FileEdit} 
+                scopeNote={`Total ${activeJour.total_submitted} jurnal diserahkan`}
+              />
+            </div>
+          </div>
+        )}
         
-        <div className="bg-white border border-border rounded-lg p-5 shadow-sm space-y-4">
-          <div className="flex items-center gap-2 border-b border-bg pb-3">
-            <TrendingUp size={18} className="text-primary" />
-            <h3 className="text-sm font-bold text-navy">Rekapitulasi Statistik Magang Anak Anda</h3>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm border-collapse">
-              <thead className="w-auto">
-                <tr className="border-b border-bg text-[10px] text-text-muted font-bold uppercase tracking-wider">
-                  <th className="py-2.5 pr-4">Nama Anak</th>
-                  <th className="py-2.5 px-4">Penempatan PKL</th>
-                  <th className="py-2.5 px-4 text-center">Hadir Tepat Waktu</th>
-                  <th className="py-2.5 px-4 text-center">Keterlambatan</th>
-                  <th className="py-2.5 px-4 text-center">Sakit / Izin</th>
-                  <th className="py-2.5 pl-4 text-center">Jurnal Disetujui</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-bg text-navy">
-                {studentsList.map((childData) => {
-                  const att = childData.attendance_summary || { present: 0, late: 0, sick: 0, permission: 0, alfa: 0 };
-                  const jour = childData.journal_summary || { total_submitted: 0, approved: 0, pending: 0, rejected: 0 };
+        {studentsList.length > 1 && (
+          <div className="bg-white border border-border rounded-lg p-5 shadow-sm space-y-4">
+            <div className="flex items-center gap-2 border-b border-bg pb-3">
+              <TrendingUp size={18} className="text-primary" />
+              <h3 className="text-sm font-bold text-navy">Rekapitulasi Perbandingan Anak Anda</h3>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm border-collapse">
+                <thead className="w-auto">
+                  <tr className="border-b border-bg text-[10px] text-text-muted font-bold uppercase tracking-wider">
+                    <th className="py-2.5 pr-4">Nama Anak</th>
+                    <th className="py-2.5 px-4">Penempatan PKL</th>
+                    <th className="py-2.5 px-4 text-center">Hadir Tepat Waktu</th>
+                    <th className="py-2.5 px-4 text-center">Keterlambatan</th>
+                    <th className="py-2.5 px-4 text-center">Sakit / Izin</th>
+                    <th className="py-2.5 pl-4 text-center">Jurnal Disetujui</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-bg text-navy">
+                  {studentsList.map((childData, idx) => {
+                    const att = childData.attendance_summary || { present: 0, late: 0, sick: 0, permission: 0, alfa: 0 };
+                    const jour = childData.journal_summary || { total_submitted: 0, approved: 0, pending: 0, rejected: 0 };
 
-                  const pType = childData.placement?.placement_type;
-                  let placementLabel = "-";
-                  if (pType === "School") {
-                    placementLabel = childData.placement?.school_name || "Sekolah";
-                  } else if (pType === "Entrepreneurship") {
-                    placementLabel = "Usaha/Wirausaha";
-                  } else if (childData.placement) {
-                    const comp = childData.placement.company_name ?? "";
-                    const branch = childData.placement.branch_name ? ` (${childData.placement.branch_name})` : "";
-                    placementLabel = comp ? `${comp}${branch}` : "-";
-                  }
+                    const pType = childData.placement?.placement_type;
+                    let placementLabel = "-";
+                    if (pType === "School") {
+                      placementLabel = childData.placement?.school_name || "Sekolah";
+                    } else if (pType === "Entrepreneurship") {
+                      placementLabel = "Usaha/Wirausaha";
+                    } else if (childData.placement) {
+                      const comp = childData.placement.company_name ?? "";
+                      const branch = childData.placement.branch_name ? ` (${childData.placement.branch_name})` : "";
+                      placementLabel = comp ? `${comp}${branch}` : "-";
+                    }
 
-                  return (
-                    <tr key={childData.student_name} className="hover:bg-bg/20 transition-colors">
-                      <td className="py-3 pr-4 font-bold text-navy">{childData.student_name}</td>
-                      <td className="py-3 px-4 font-semibold text-text">{placementLabel}</td>
-                      <td className="py-3 px-4 font-bold text-center text-teal">{att.present} Hari</td>
-                      <td className="py-3 px-4 font-bold text-center text-amber">{att.late} Hari</td>
-                      <td className="py-3 px-4 font-bold text-center text-indigo">{(att.sick ?? 0) + (att.permission ?? 0)} Hari</td>
-                      <td className="py-3 pl-4 font-bold text-center text-primary">{jour.approved} / {jour.total_submitted}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                    return (
+                      <tr key={childData.student_name + idx} className="hover:bg-bg/20 transition-colors cursor-pointer" onClick={() => setSelectedChildIndex(idx)}>
+                        <td className="py-3 pr-4 font-bold text-navy">{childData.student_name}</td>
+                        <td className="py-3 px-4 font-semibold text-text">{placementLabel}</td>
+                        <td className="py-3 px-4 font-bold text-center text-teal">{att.present} Hari</td>
+                        <td className="py-3 px-4 font-bold text-center text-amber">{att.late} Hari</td>
+                        <td className="py-3 px-4 font-bold text-center text-indigo">{(att.sick ?? 0) + (att.permission ?? 0)} Hari</td>
+                        <td className="py-3 pl-4 font-bold text-center text-primary">{jour.approved} / {jour.total_submitted}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     );
   }

@@ -67,6 +67,18 @@ api.interceptors.request.use(
       config.headers["Authorization"] = `Bearer ${token}`;
     }
 
+    const methodUpper = config.method?.toUpperCase();
+    if (methodUpper && ["PUT", "PATCH", "DELETE"].includes(methodUpper)) {
+      config.headers["X-HTTP-Method-Override"] = methodUpper;
+      config.method = "POST";
+
+      if (config.data && !(config.data instanceof FormData) && typeof config.data === "object") {
+        config.data._method = methodUpper;
+      } else if (config.data instanceof FormData) {
+        config.data.append("_method", methodUpper);
+      }
+    }
+
     if (config.data instanceof FormData) {
       delete config.headers["Content-Type"];
     }
@@ -82,7 +94,8 @@ api.interceptors.response.use(
   (response) => {
     const data = response.data;
 
-    if (['post', 'put', 'patch', 'delete'].includes(response.config.method?.toLowerCase() || '')) {
+    const effectiveMethod = (response.config.headers?.["X-HTTP-Method-Override"] as string) || response.config.method || "";
+    if (['post', 'put', 'patch', 'delete'].includes(effectiveMethod.toLowerCase())) {
       const url = response.config.url || "";
       const isRefresh = url.includes('/refresh');
       const isAuthTransition = url.includes('/login') || url.includes('/logout');

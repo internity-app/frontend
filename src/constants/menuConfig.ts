@@ -1,6 +1,6 @@
 import { 
   LayoutDashboard, BookOpen, Megaphone, ClipboardList, 
-  ShieldCheck, Users, Building2, UserCheck, Activity, GraduationCap, FileText, FileUp
+  ShieldCheck, Users, Building2, UserCheck, Activity, GraduationCap, FileText, FileUp, CalendarCheck
 } from "lucide-react";
 import React from "react";
 
@@ -339,6 +339,12 @@ export const STUDENT_MENUS: MenuItem[] = [
     show: (_, __, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("student")) && checkPerm("attendances:read"),
   },
   {
+    name: "Jadwal & Shift PKL",
+    href: "/dashboard/student/schedule",
+    icon: CalendarCheck,
+    show: (_, __, ___, checkRoleType) => !!(checkRoleType && checkRoleType("student")),
+  },
+  {
     name: "Riwayat Absensi",
     href: "/dashboard/general/attendances",
     icon: ClipboardList,
@@ -398,6 +404,12 @@ export const GUARDIAN_MENUS: MenuItem[] = [
     href: "/dashboard/general/attendances",
     icon: Activity,
     show: (_, __, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("guardian")) && checkPerm("attendances:read"),
+  },
+  {
+    name: "Jadwal PKL Anak",
+    href: "/dashboard/guardian/schedule",
+    icon: CalendarCheck,
+    show: (_, __, ___, checkRoleType) => !!(checkRoleType && checkRoleType("guardian")),
   },
   {
     name: "Pantau Izin",

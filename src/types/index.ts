@@ -41,3 +41,4 @@ export * from "./chat";
 export * from "./system/followUp";
 export * from "./documentation/documentation";
 export * from "./notification";
+export * from "./student/studentSchedule";

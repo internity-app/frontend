@@ -49,6 +49,9 @@ export const queryKeys = {
   placements: (params?: QueryParams) => params ? (["placements", params] as const) : (["placements"] as const),
   placementDetail: (id: number | string) => ["placements", id] as const,
   recommendedCompanies: (params?: QueryParams) => params ? (["recommended-companies", params] as const) : (["recommended-companies"] as const),
+  studentSchedule: (params?: QueryParams) => params ? (["student-schedule", params] as const) : (["student-schedule"] as const),
+  guardianSchedule: (studentId?: number | string, params?: QueryParams) => (["guardian-schedule", studentId, params] as const),
+
 
   announcements: (params?: QueryParams) => params ? (["announcements", params] as const) : (["announcements"] as const),
   announcementDetail: (id: number | string) => ["announcements", id] as const,

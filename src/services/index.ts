@@ -20,3 +20,4 @@ export * from "./schoolService";
 export * from "./documentationService";
 export * from "./notificationService";
 export * from "./authService";
+export * from "./studentScheduleService";

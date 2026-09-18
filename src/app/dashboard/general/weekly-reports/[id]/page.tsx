@@ -9,16 +9,12 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { WeeklySignModal } from "../_components/WeeklySignModal";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useWeeklyApprovalDetailQuery, useDailyReportsQuery } from "@/hooks/queries/useJournalQueries";
-import { useAttendancesQuery } from "@/hooks/queries/useAttendanceQueries";
-import { getStorageUrl, formatDate, formatTime } from "@/lib/utils";
-import { DailyReport, AttendanceRecord } from "@/types";
+import { useWeeklyApprovalDetailQuery } from "@/hooks/queries/useJournalQueries";
+import { getStorageUrl, formatDate } from "@/lib/utils";
 import {
   Calendar,
   User,
   Building2,
-  FileText,
-  ClipboardCheck,
   CheckCircle2,
   Clock,
   XCircle,
@@ -75,30 +71,8 @@ export default function WeeklyReportDetailPage() {
     };
   }, [placement?.start_date, approval?.week_number]);
 
-  // Fetch Daily Reports for this specific week
-  const { data: dailyReportsData, isLoading: isLoadingReports } = useDailyReportsQuery(
-    {
-      student_id: student?.id,
-      start_date: dateRange.start || undefined,
-      end_date: dateRange.end || undefined,
-      per_page: 50,
-    },
-    Boolean(approval && dateRange.start)
-  );
-
-  // Fetch Attendance records for this specific week
-  const { data: attendancesData, isLoading: isLoadingAttendances } = useAttendancesQuery(
-    {
-      student_id: student?.id,
-      start_date: dateRange.start || undefined,
-      end_date: dateRange.end || undefined,
-      per_page: 50,
-    },
-    Boolean(approval && dateRange.start)
-  );
-
-  const dailyReports: DailyReport[] = dailyReportsData?.data || [];
-  const attendances: AttendanceRecord[] = attendancesData?.data || [];
+  // Fetch Daily Reports & Attendances dihapus karena backend API /v1/student/weekly-approvals/1
+  // tidak memberikan data tersebut (fokus ke persetujuan mingguan saja).
 
   const canSignThisApproval =
     canValidate &&
@@ -226,164 +200,6 @@ export default function WeeklyReportDetailPage() {
                     <Badge variant="warning">Proses Pengesahan</Badge>
                   )}
                 </div>
-              </div>
-            </div>
-
-            {/* Daily Activities & Attendance Breakdown */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Left Column: Daily Reports */}
-              <div className="bg-white border border-border rounded-lg shadow-sm p-5 space-y-4">
-                <div className="flex items-center justify-between border-b border-border pb-3">
-                  <div className="flex items-center gap-2">
-                    <FileText size={18} className="text-primary" />
-                    <h4 className="font-bold text-navy text-sm md:text-base">
-                      Jurnal Aktivitas Harian
-                    </h4>
-                  </div>
-                  <span className="text-xs text-text-muted font-mono">
-                    {dailyReports.length} Catatan
-                  </span>
-                </div>
-
-                {isLoadingReports ? (
-                  <div className="flex flex-col py-12 justify-center items-center gap-2 text-text-muted text-xs">
-                    <Loader2 size={20} className="animate-spin text-primary" />
-                    <span>Memuat laporan harian...</span>
-                  </div>
-                ) : dailyReports.length === 0 ? (
-                  <div className="text-center py-12 text-text-muted text-xs italic">
-                    Belum ada entri jurnal harian yang dicatat pada minggu ini.
-                  </div>
-                ) : (
-                  <div className="space-y-3.5 max-h-[500px] overflow-y-auto pr-1">
-                    {dailyReports.map((rep: DailyReport) => (
-                      <div
-                        key={rep.id}
-                        className="p-3.5 border border-border rounded-lg bg-bg/40 space-y-2 hover:bg-bg/80 transition"
-                      >
-                        <div className="flex justify-between items-center text-xs">
-                          <span className="font-bold text-navy font-mono">
-                            {formatDate(rep.report_date)}
-                          </span>
-                          <span
-                            className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold border ${
-                              rep.report_status === "Approved"
-                                ? "bg-success/10 text-success border-success/20"
-                                : rep.report_status === "Rejected"
-                                ? "bg-danger/10 text-danger border-danger/20"
-                                : rep.report_status === "Revision"
-                                ? "bg-warning/10 text-warning border-warning/20"
-                                : "bg-warning/10 text-warning border-warning/20"
-                            }`}
-                          >
-                            {rep.report_status}
-                          </span>
-                        </div>
-
-                        <p className="text-xs text-navy leading-relaxed font-medium">
-                          {rep.work_description}
-                        </p>
-
-                        {(rep.tools || rep.skills) && (
-                          <div className="text-xs text-text-muted pt-1 border-t border-border/50 flex flex-wrap gap-x-3 gap-y-1">
-                            {rep.tools && (
-                              <span>
-                                <b>Alat:</b> {rep.tools}
-                              </span>
-                            )}
-                            {rep.skills && (
-                              <span>
-                                <b>Keahlian:</b> {rep.skills}
-                              </span>
-                            )}
-                          </div>
-                        )}
-
-                        {(rep.obstacles || rep.solutions) && (
-                          <div className="text-xs text-text-muted bg-warning/5 p-2 rounded border border-warning/10 space-y-0.5">
-                            {rep.obstacles && (
-                              <div>
-                                <span className="font-semibold text-warning">Kendala:</span>{" "}
-                                {rep.obstacles}
-                              </div>
-                            )}
-                            {rep.solutions && (
-                              <div>
-                                <span className="font-semibold text-success">Solusi:</span>{" "}
-                                {rep.solutions}
-                              </div>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Right Column: Attendance Records */}
-              <div className="bg-white border border-border rounded-lg shadow-sm p-5 space-y-4">
-                <div className="flex items-center justify-between border-b border-border pb-3">
-                  <div className="flex items-center gap-2">
-                    <ClipboardCheck size={18} className="text-primary" />
-                    <h4 className="font-bold text-navy text-sm md:text-base">
-                      Rekap Kehadiran Harian
-                    </h4>
-                  </div>
-                  <span className="text-xs text-text-muted font-mono">
-                    {attendances.length} Hari Presensi
-                  </span>
-                </div>
-
-                {isLoadingAttendances ? (
-                  <div className="flex flex-col py-12 justify-center items-center gap-2 text-text-muted text-xs">
-                    <Loader2 size={20} className="animate-spin text-primary" />
-                    <span>Memuat riwayat kehadiran...</span>
-                  </div>
-                ) : attendances.length === 0 ? (
-                  <div className="text-center py-12 text-text-muted text-xs italic">
-                    Belum ada catatan kehadiran pada minggu ini.
-                  </div>
-                ) : (
-                  <div className="space-y-2.5 max-h-[500px] overflow-y-auto pr-1">
-                    {attendances.map((att: AttendanceRecord) => (
-                      <div
-                        key={att.id}
-                        className="p-3 border border-border rounded-lg bg-bg/40 flex items-center justify-between gap-4 hover:bg-bg/80 transition"
-                      >
-                        <div className="min-w-0">
-                          <span className="font-bold text-navy font-mono text-xs block">
-                            {formatDate(att.check_in_at || att.created_at)}
-                          </span>
-                          <span className="text-xs text-text-muted font-mono block">
-                            Masuk: {formatTime(att.check_in_at) || "-"} | Pulang:{" "}
-                            {formatTime(att.check_out_at) || "-"}
-                          </span>
-                        </div>
-
-                        <div className="shrink-0">
-                          <span
-                            className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold border ${
-                              att.attendance_status === "Present"
-                                ? "bg-success/10 text-success border-success/20"
-                                : att.attendance_status === "Sick" || att.attendance_status === "Permission"
-                                ? "bg-info/10 text-info border-info/20"
-                                : "bg-danger/10 text-danger border-danger/20"
-                            }`}
-                          >
-                            {att.attendance_status === "Present"
-                              ? "Hadir"
-                              : att.attendance_status === "Sick"
-                              ? "Sakit"
-                              : att.attendance_status === "Permission"
-                              ? "Izin"
-                              : att.attendance_status}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
               </div>
             </div>
 

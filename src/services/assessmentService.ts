@@ -13,7 +13,8 @@ import {
   SchoolAssessmentPayload,
   CompanyAssessmentPayload,
   GradeRule,
-  GradeRulePayload
+  GradeRulePayload,
+  ExportResponse
 } from "@/types";
 
 export const assessmentService = {
@@ -89,6 +90,9 @@ export const assessmentService = {
     return await api.get<Blob>("/v1/school/reports/assessments/export", { params, responseType: "blob" });
   },
 
+  exportStudentSummary: async (id: number | string) => {
+    return await api.get<ExportResponse>(`/v1/school/reports/students/${id}`);
+  },
   getGradeSummary: async (params?: QueryParams) => {
     return await api.get<{ data: InternshipPlacement[]; meta?: PaginatedMeta }>("/v1/school/placements", { params });
   },

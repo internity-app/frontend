@@ -3,7 +3,7 @@ import { assessmentService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { AxiosError, AxiosResponse } from "axios";
 import { SchoolAssessment, ApiErrorResponse, SchoolAssessmentPayload, QueryParams } from "@/types";
-import { handleSyncExport } from "@/lib/export";
+import { handleSyncExport, handleAsyncExport } from "@/lib/export";
 
 export function useCreateDefenseAssessmentMutation() {
   const queryClient = useQueryClient();
@@ -37,7 +37,23 @@ export function useExportAssessmentsReportMutation() {
       const fullParams = { ...params, format };
       await handleSyncExport({
         triggerExport: () => assessmentService.exportAssessmentsReport(fullParams),
-        successMessage: `Berkas rekap nilai (${format.toUpperCase()}) berhasil diunduh.`,
+        successMessage: `Berkas rekap nilai (${format.toUpperCase()}) berhasil diekspor.`,
+      });
+    },
+  });
+}
+
+export function useExportStudentSummaryMutation() {
+  return useMutation<void, Error, number | string>({
+    mutationFn: async (id) => {
+      await handleAsyncExport({
+        triggerExport: () => assessmentService.exportStudentSummary(id),
+        successMessage: "Berkas laporan nilai siswa sedang dipersiapkan di background.",
+      });
+    },
+    onError: (error) => {
+      import("@/lib/toast").then(({ toast }) => {
+        toast.error(error.message || "Gagal memulai ekspor rapor siswa.");
       });
     },
   });

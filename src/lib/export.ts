@@ -56,6 +56,8 @@ export async function handleAsyncExport(options: AsyncExportJobOptions): Promise
     defaultFilename = "export-file",
   } = options;
 
+  toast.info("Proses ekspor sedang berjalan di latar belakang. Silakan tunggu...", "Memproses");
+
   const res = await triggerExport();
   const rawData = res.data;
 
@@ -103,6 +105,8 @@ export async function handleAsyncExport(options: AsyncExportJobOptions): Promise
 
 export async function handleSyncExport(options: SyncExportJobOptions): Promise<void> {
   const { triggerExport, defaultFilename = "export-file", successMessage, action = "download" } = options;
+
+  toast.info("Sedang menyiapkan berkas. Silakan tunggu...", "Memproses");
 
   let res;
   try {

@@ -20,6 +20,7 @@ export const leaveSchema = z
     start_time: z.string().optional().nullable(),
     end_time: z.string().optional().nullable(),
     reason: z.string().min(1, "Alasan wajib diisi").max(2000, "Alasan terlalu panjang (maksimal 2000 karakter)"),
+    internship_placement_id: z.number().optional().nullable(),
     attachment_file: z.custom<FileList>().refine((files) => {
       if (!files || files.length === 0) return true;
       if (typeof window !== "undefined") {

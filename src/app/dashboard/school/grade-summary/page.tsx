@@ -6,12 +6,12 @@ import { useAuthStore } from "@/stores/useAuthStore";
 
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
-
+import { useExportAssessmentsReportMutation } from "@/hooks/mutations/useDefenseAssessmentMutations";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import SearchInput from "@/components/ui/SearchInput";
 import FilterContainer from "@/components/ui/FilterContainer";
 import { TablePagination } from "@/components/ui/Table";
-import { Loader2, ClipboardList, Download } from "lucide-react";
+import { ClipboardList } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { GradeSummaryTableComponent } from "./_components/GradeSummaryTableComponent";
 import { QueryParams, ApiErrorResponse } from "@/types";
@@ -21,14 +21,14 @@ import { usePagination, useDebounce } from "@/hooks";
 
 import { useGradeSummaryQuery } from "@/hooks/queries/useGradeSummaryQueries";
 import { useMajorOptionsFetcher, useClassOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
-import { useExportAssessmentsReportMutation } from "@/hooks/mutations/useDefenseAssessmentMutations";
 import Select from "@/components/ui/Select";
 
 export default function RekapNilaiPage() {
   const { hasPermission } = useAuthStore();
 
   const canRead = hasPermission("final-scores:read");
-  const canExport = hasPermission("final-scores:export");
+
+  const { mutate: exportReport, isPending: isExporting } = useExportAssessmentsReportMutation();
 
   const [selectedYearId, setSelectedYearId] = useState<string>("");
   const [selectedPeriodId, setSelectedPeriodId] = useState<string>("");
@@ -116,26 +116,7 @@ export default function RekapNilaiPage() {
     }
   }, [queryResult, setPaginationMeta]);
 
-  const [isExportingFormat, setIsExportingFormat] = useState<string | null>(null);
-  const exportMutation = useExportAssessmentsReportMutation();
 
-  const handleExportAssessmentBackend = async (format: "excel" | "pdf") => {
-    try {
-      setIsExportingFormat(format);
-
-      const params: QueryParams = {};
-      if (selectedMajorId) params.major_id = selectedMajorId;
-      if (selectedClassId) params.class_id = selectedClassId;
-      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
-      if (effectivePeriodId) params.internship_period_id = effectivePeriodId;
-
-      await exportMutation.mutateAsync({ params, format });
-    } catch (err: unknown) {
-      console.error(err);
-    } finally {
-      setIsExportingFormat(null);
-    }
-  };
 
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
@@ -145,30 +126,24 @@ export default function RekapNilaiPage() {
           subtitle="Penyatuan nilai industri dari pembimbing perusahaan dan nilai ujian sidang dari penguji sekolah."
           icon={ClipboardList}
           action={
-            <PermissionGate canAccess={canExport}>
-              <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
-                <Button
-                  variant="solid"
-                  size="md"
-                  onClick={() => handleExportAssessmentBackend("excel")}
-                  disabled={isCompiling || isExportingFormat !== null || exportMutation.isPending}
-                  className="flex items-center gap-2 shadow-sm bg-success hover:bg-success/90 border-none cursor-pointer"
-                >
-                  {isExportingFormat === "excel" || (exportMutation.isPending && isExportingFormat === "excel") ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
-                  Ekspor Excel
-                </Button>
-                <Button
-                  variant="outline"
-                  size="md"
-                  onClick={() => handleExportAssessmentBackend("pdf")}
-                  disabled={isCompiling || isExportingFormat !== null || exportMutation.isPending}
-                  className="flex items-center gap-2 cursor-pointer"
-                >
-                  {isExportingFormat === "pdf" || (exportMutation.isPending && isExportingFormat === "pdf") ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
-                  Ekspor PDF
-                </Button>
-              </div>
-            </PermissionGate>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => exportReport({ params: queryParams, format: "excel" })}
+                disabled={isExporting}
+              >
+                Ekspor Excel
+              </Button>
+              <Button
+                variant="solid"
+                size="sm"
+                onClick={() => exportReport({ params: queryParams, format: "pdf" })}
+                disabled={isExporting}
+              >
+                Ekspor PDF
+              </Button>
+            </div>
           }
         />
 

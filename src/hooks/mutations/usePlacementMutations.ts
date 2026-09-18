@@ -1,9 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AxiosError, AxiosResponse } from "axios";
 import { placementService } from "@/services/placementService";
-import { assessmentService } from "@/services/assessmentService";
 import { queryKeys } from "@/constants/queryKeys";
-import { handleAsyncExport, handleSyncExport } from "@/lib/export";
+import { handleSyncExport, handleAsyncExport } from "@/lib/export";
 import { ApiErrorResponse, InternshipPlacement, StorePlacementPayload, UpdatePlacementPayload, ImportBatchItem, QueryParams } from "@/types";
 
 export function useCreatePlacementMutation() {
@@ -56,31 +55,7 @@ export function useImportPlacementsMutation() {
   });
 }
 
-export function useExportDocumentationsMutation() {
-  return useMutation<void, AxiosError<ApiErrorResponse>, { internship_placement_id?: number | string; class_id?: number | string }>({
-    mutationFn: async (params) => {
-      return await handleAsyncExport({
-        triggerExport: () => placementService.exportDocumentations(params),
-      });
-    },
-  });
-}
 
-export function useExportStudentSummaryMutation() {
-  return useMutation<void, AxiosError<ApiErrorResponse>, number | string>({
-    mutationFn: async (studentId) => {
-      return await handleSyncExport({
-        triggerExport: () =>
-          assessmentService.exportAssessmentsReport({
-            format: "pdf",
-            student_id: studentId,
-          }),
-        defaultFilename: `laporan_nilai_${studentId}.pdf`,
-        successMessage: "Laporan Nilai PDF berhasil diunduh.",
-      });
-    },
-  });
-}
 
 export function useExportPlacementsMutation() {
   return useMutation<void, AxiosError<ApiErrorResponse>, { params?: QueryParams; format: "excel" | "pdf" }>({
@@ -101,6 +76,22 @@ export function useDownloadPlacementTemplateMutation() {
         triggerExport: () => placementService.downloadImportTemplate(),
         defaultFilename: "template_import_penempatan.xlsx",
         successMessage: "Template impor berhasil diunduh.",
+      });
+    },
+  });
+}
+
+export function useExportDocumentationsMutation() {
+  return useMutation<void, Error, { params: { internship_placement_id?: number | string; class_id?: number | string } }>({
+    mutationFn: async ({ params }) => {
+      await handleAsyncExport({
+        triggerExport: () => placementService.exportDocumentations(params),
+        successMessage: "Berkas zip dokumentasi sedang dipersiapkan di background.",
+      });
+    },
+    onError: (error) => {
+      import("@/lib/toast").then(({ toast }) => {
+        toast.error(error.message || "Gagal memulai ekspor dokumentasi.");
       });
     },
   });

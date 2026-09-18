@@ -4,12 +4,12 @@ import { useParams } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
 import PermissionGate from "@/components/auth/PermissionGate";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { FileText, RefreshCw, Download, Loader2 } from "lucide-react";
+import { FileText, RefreshCw } from "lucide-react";
 import { useAssessmentReportQuery } from "@/hooks/queries/useGradeSummaryQueries";
 import { usePlacementDetailQuery } from "@/hooks/queries/usePlacementQueries";
-import { useExportDocumentationsMutation, useExportStudentSummaryMutation } from "@/hooks/mutations/usePlacementMutations";
 import Button from "@/components/ui/Button";
-import { toast } from "@/lib/toast";
+import { useExportStudentSummaryMutation } from "@/hooks/mutations/useDefenseAssessmentMutations";
+import { useExportDocumentationsMutation } from "@/hooks/mutations/usePlacementMutations";
 
 export default function GradeSummaryDetailPage() {
   const params = useParams();
@@ -21,8 +21,10 @@ export default function GradeSummaryDetailPage() {
   const { data: report, isLoading: isLoadingReport } = useAssessmentReportQuery(id, canRead);
   const { data: placementResult, isLoading: isLoadingPlacement } = usePlacementDetailQuery(id, canRead);
 
-  const exportDocMutation = useExportDocumentationsMutation();
-  const exportSummaryMutation = useExportStudentSummaryMutation();
+  const { mutate: exportDocs, isPending: isExportingDocs } = useExportDocumentationsMutation();
+  const { mutate: exportStudentSummary, isPending: isExportingSummary } = useExportStudentSummaryMutation();
+
+
 
   const placement = placementResult;
 
@@ -36,28 +38,7 @@ export default function GradeSummaryDetailPage() {
   
   const predicate = report?.predicate || (finalScore ? (finalScore >= 90 ? "Sangat Baik (A)" : finalScore >= 80 ? "Baik (B)" : finalScore >= 70 ? "Cukup (C)" : "Kurang (D)") : "-");
 
-  const handleExportDoc = async () => {
-    if (!placement?.id) return;
-    try {
-      await exportDocMutation.mutateAsync({ internship_placement_id: placement.id });
-    } catch {
-      toast.info("Belum ada berkas dokumentasi foto kegiatan PKL yang terunggah untuk siswa ini.");
-    }
-  };
 
-  const studentId = placement?.student_id || placement?.student?.id;
-
-  const handleExportSummary = async () => {
-    if (!studentId) {
-      toast.error("ID siswa tidak ditemukan.");
-      return;
-    }
-    try {
-      await exportSummaryMutation.mutateAsync(studentId);
-    } catch {
-      toast.info("Gagal mengekspor Laporan Nilai PDF.");
-    }
-  };
 
   if (isLoadingReport || isLoadingPlacement) {
     return (
@@ -79,11 +60,6 @@ export default function GradeSummaryDetailPage() {
     );
   }
 
-  const canExportPdf = Boolean(studentId);
-  const pdfButtonTooltip = canExportPdf
-    ? "Unduh Rapor Hasil Nilai PDF"
-    : "ID siswa tidak ditemukan untuk unduh PDF";
-
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard/school/grade-summary">
       <div className="w-full space-y-6 animate-in fade-in duration-200">
@@ -93,30 +69,21 @@ export default function GradeSummaryDetailPage() {
           icon={FileText}
           backUrl="/dashboard/school/grade-summary"
           action={
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2 mt-4 sm:mt-0">
               <Button
-                type="button"
                 variant="outline"
                 size="sm"
-                onClick={handleExportDoc}
-                disabled={exportDocMutation.isPending || !placement}
-                className="flex items-center gap-1.5 cursor-pointer"
-                title="Unduh Paket Foto Dokumentasi Kegiatan PKL (ZIP)"
+                onClick={() => exportDocs({ params: { internship_placement_id: Number(id) } })}
+                disabled={isExportingDocs}
               >
-                {exportDocMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
                 Dokumentasi (ZIP)
               </Button>
-
               <Button
-                type="button"
-                variant="outline"
+                variant="solid"
                 size="sm"
-                onClick={handleExportSummary}
-                disabled={exportSummaryMutation.isPending || !canExportPdf}
-                className="flex items-center gap-1.5 cursor-pointer"
-                title={pdfButtonTooltip}
+                onClick={() => exportStudentSummary(Number(placement?.student?.id))}
+                disabled={isExportingSummary || !placement?.student?.id}
               >
-                {exportSummaryMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
                 Laporan Nilai (PDF)
               </Button>
             </div>

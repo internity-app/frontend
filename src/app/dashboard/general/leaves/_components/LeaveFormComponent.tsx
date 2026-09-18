@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Textarea from "@/components/ui/Textarea";
@@ -13,6 +13,9 @@ import { Leave } from "@/types";
 import { useRouter } from "next/navigation";
 import { FileText, Calendar, Clock, AlertCircle, ExternalLink } from "lucide-react";
 import { getStorageUrl } from "@/lib/utils";
+import AsyncSelect from "@/components/ui/AsyncSelect";
+import { useAuthStore } from "@/stores/useAuthStore";
+import { usePlacementOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
 
 interface LeaveFormComponentProps {
   initialData?: Leave | null;
@@ -54,6 +57,15 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
 
   const selectedLeaveType = useWatch({ control, name: "leave_type" });
   const startDate = useWatch({ control, name: "start_date" });
+  const placementId = useWatch({ control, name: "internship_placement_id" });
+
+  const { hasRoleType } = useAuthStore();
+  const isStudent = hasRoleType("Student");
+
+  const fetchPlacementOptions = usePlacementOptionsFetcher({ status: "Active" });
+  const [placementLabel, setPlacementLabel] = useState<string>(
+    initialData?.internship_placement_id ? `Penempatan #${initialData.internship_placement_id}` : ""
+  );
 
   const isSingleDay = ["HalfDay", "LateArrival", "EarlyLeave"].includes(selectedLeaveType);
   const isTimed = ["LateArrival", "EarlyLeave"].includes(selectedLeaveType);
@@ -85,6 +97,7 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
         start_time: initialData.start_time || "",
         end_time: initialData.end_time || "",
         reason: initialData.reason || "",
+        internship_placement_id: initialData.internship_placement_id,
       });
     } else {
       reset({
@@ -94,6 +107,7 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
         start_time: "",
         end_time: "",
         reason: "",
+        internship_placement_id: undefined,
       });
     }
   }, [initialData, reset]);
@@ -115,6 +129,10 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
       formData.append("end_time", data.end_time);
     }
     formData.append("reason", data.reason);
+
+    if (data.internship_placement_id) {
+      formData.append("internship_placement_id", data.internship_placement_id.toString());
+    }
 
     const file = (data.attachment_file && data.attachment_file[0]) || (data.proof_file && data.proof_file[0]);
     if (file) {
@@ -139,6 +157,26 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
       <div className="space-y-4">
+        {!isStudent && (
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+              Penempatan Siswa <span className="text-danger">*</span>
+            </label>
+            <AsyncSelect
+              placeholder="Cari & pilih penempatan siswa..."
+              value={placementId?.toString() || ""}
+              initialLabel={placementLabel}
+              onChange={(val, opt) => {
+                setValue("internship_placement_id", val ? Number(val) : undefined, { shouldValidate: true });
+                setPlacementLabel(opt?.label || "");
+              }}
+              fetchOptions={fetchPlacementOptions}
+              error={errors.internship_placement_id?.message}
+            />
+            <p className="text-[11px] text-text-muted mt-1">Wajib diisi karena Anda bukan pemohon langsung (siswa).</p>
+          </div>
+        )}
+
         <div>
           <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
             Tipe Izin / Dispensasi

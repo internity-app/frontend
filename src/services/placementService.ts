@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { InternshipPlacement, PaginatedMeta, UpdateAllocationPayload, QueryParams, StorePlacementPayload, UpdatePlacementPayload, ExportResponse, Company, ImportBatchItem } from "@/types";
+import { InternshipPlacement, PaginatedMeta, UpdateAllocationPayload, QueryParams, StorePlacementPayload, UpdatePlacementPayload, Company, ImportBatchItem, ExportResponse } from "@/types";
 
 export const placementService = {
   getPlacements: async (params?: QueryParams) => {
@@ -37,11 +37,9 @@ export const placementService = {
       headers: { "Content-Type": "multipart/form-data" },
     });
   },
-
   exportDocumentations: async (params: { internship_placement_id?: number | string; class_id?: number | string }) => {
     return await api.get<ExportResponse>("/v1/school/reports/documentations/export", { params });
   },
-
   getAllocations: async (params?: QueryParams) => {
     return await api.get<{ data: InternshipPlacement[]; meta?: PaginatedMeta }>("/v1/company/allocations", { params });
   },

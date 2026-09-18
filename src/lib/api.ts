@@ -99,8 +99,9 @@ api.interceptors.response.use(
       const url = response.config.url || "";
       const isRefresh = url.includes('/refresh');
       const isAuthTransition = url.includes('/login') || url.includes('/logout');
+      const isHeartbeat = url.includes('/heartbeat');
 
-      if (data && data.status === "success" && data.message && !isRefresh && !isAuthTransition && typeof window !== "undefined") {
+      if (data && data.status === "success" && data.message && !isRefresh && !isAuthTransition && !isHeartbeat && typeof window !== "undefined") {
         window.dispatchEvent(
           new CustomEvent("api-toast", {
             detail: {

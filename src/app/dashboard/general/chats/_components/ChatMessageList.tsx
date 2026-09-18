@@ -11,6 +11,7 @@ interface ChatMessageListProps {
   isLoading: boolean;
   currentUser: User | null;
   isGroup: boolean;
+  activeRoomId?: number | null;
   onEditMessage?: (message: ChatMessage) => void;
   onDeleteMessage?: (messageId: number) => void;
   canDeleteMessage: boolean;
@@ -21,6 +22,7 @@ export default function ChatMessageList({
   isLoading,
   currentUser,
   isGroup,
+  activeRoomId,
   onEditMessage,
   onDeleteMessage,
   canDeleteMessage,
@@ -28,6 +30,8 @@ export default function ChatMessageList({
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
+  const isInitialScrollDoneRef = useRef(false);
+  const prevRoomIdRef = useRef<number | null | undefined>(activeRoomId);
 
   // Group messages by date
   const groupedMessages = useMemo(() => {
@@ -70,19 +74,40 @@ export default function ChatMessageList({
     setShowScrollBottom(distanceFromBottom > 150);
   };
 
-  // Scroll on initial load or message count change
+  // Reset initial scroll on room switch
   useEffect(() => {
+    if (prevRoomIdRef.current !== activeRoomId) {
+      prevRoomIdRef.current = activeRoomId;
+      isInitialScrollDoneRef.current = false;
+    }
+  }, [activeRoomId]);
+
+  // Instant scroll on initial load, smooth scroll on new messages if near bottom
+  useEffect(() => {
+    if (isLoading) return;
+
+    if (!isInitialScrollDoneRef.current) {
+      if (messages.length > 0) {
+        // Immediate scroll to bottom without lag
+        requestAnimationFrame(() => {
+          scrollToBottom("auto");
+          isInitialScrollDoneRef.current = true;
+        });
+      }
+      return;
+    }
+
     const container = scrollContainerRef.current;
     if (!container) return;
 
     const distanceFromBottom =
       container.scrollHeight - container.scrollTop - container.clientHeight;
 
-    // Auto-scroll if user is already near bottom (<= 150px)
-    if (distanceFromBottom <= 150 || messages.length <= 1) {
-      scrollToBottom("auto");
+    // If user is near bottom, scroll smoothly on new messages
+    if (distanceFromBottom <= 200) {
+      scrollToBottom("smooth");
     }
-  }, [messages.length]);
+  }, [messages.length, isLoading]);
 
   return (
     <div className="relative flex-1 h-full min-h-0 bg-bg/20">

@@ -99,7 +99,7 @@ export default function CreateAnnouncementPage() {
       <div className="space-y-6 w-full animate-in fade-in duration-200">
         <SubpageHeader
           title="Buat Informasi & Lowongan PKL"
-          subtitle="Posting pengumuman baru atau info lowongan DUDI untuk siswa."
+          subtitle="Posting pengumuman baru atau info lowongan untuk siswa."
           backUrl="/dashboard/general/announcements"
           icon={Megaphone}
         />
@@ -118,7 +118,7 @@ export default function CreateAnnouncementPage() {
               error={errors.type?.message}
               options={[
                 { value: "announcement", label: "Pengumuman Sekolah / Jadwal PKL" },
-                { value: "vacancy", label: "Lowongan Prakerin Industri (DUDI)" },
+                { value: "vacancy", label: "Lowongan Prakerin Industri" },
               ]}
             />
 

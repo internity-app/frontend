@@ -92,7 +92,7 @@ export default function ViewAnnouncementsPage() {
               onClick={() => { setFilterType("vacancy"); setPage(1); }}
               className="cursor-pointer"
             >
-              Lowongan DUDI
+              Lowongan
             </Button>
           </div>
 
@@ -139,7 +139,7 @@ export default function ViewAnnouncementsPage() {
                       <div className="flex items-center justify-between gap-2">
                         <Badge variant={isVacancy ? "success" : "neutral"}>
                           <span className="font-bold text-xs">
-                            {isVacancy ? "Lowongan DUDI" : "Pengumuman"}
+                            {isVacancy ? "Lowongan" : "Pengumuman"}
                           </span>
                         </Badge>
                         <span className="text-xs text-text-muted font-mono flex items-center gap-1">
@@ -243,10 +243,10 @@ export default function ViewAnnouncementsPage() {
               <div className="space-y-4">
                 <div className="space-y-2">
                   <div className="flex gap-3 items-center flex-wrap">
-                    <Badge variant={selectedAnnouncement.type === "vacancy" ? "success" : "neutral"} className="px-2 py-0.5 uppercase tracking-wider text-xs">
-                      <span className="flex items-center gap-1">
+                    <Badge variant={selectedAnnouncement.type === "vacancy" ? "success" : "neutral"} className="px-2 py-0.5 uppercase tracking-wider text-[10px] md:text-xs">
+                      <span className="flex items-center gap-1.5">
                         {selectedAnnouncement.type === "vacancy" ? <Briefcase size={12} /> : <Megaphone size={12} />}
-                        {selectedAnnouncement.type === "vacancy" ? "Lowongan DUDI" : "Pengumuman"}
+                        {selectedAnnouncement.type === "vacancy" ? "Lowongan" : "Pengumuman"}
                       </span>
                     </Badge>
                     <span className="text-xs text-text-muted font-mono flex items-center gap-1">

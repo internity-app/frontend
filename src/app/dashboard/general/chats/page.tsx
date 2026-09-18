@@ -5,12 +5,19 @@ import dynamic from "next/dynamic";
 import { MessageSquare } from "lucide-react";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useChatStore } from "@/stores/useChatStore";
-import { useChatRoomsQuery, useChatMessagesQuery } from "@/hooks/queries/useChatQueries";
+import {
+  useChatRoomsQuery,
+  useChatMessagesQuery,
+  useChatFiltersQuery,
+} from "@/hooks/queries/useChatQueries";
 import {
   useSendMessageMutation,
   useUpdateMessageMutation,
   useDeleteMessageMutation,
   useBatchDeleteMessagesMutation,
+  useTogglePinMutation,
+  useMuteRoomMutation,
+  useMarkRoomAsReadMutation,
 } from "@/hooks/mutations/useChatMutations";
 import { useChatRealtime } from "@/hooks/useChatRealtime";
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -20,10 +27,21 @@ import ChatMessageList from "./_components/ChatMessageList";
 import ChatMessageInput from "./_components/ChatMessageInput";
 import { ChatMessage } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { getRecipientInfo } from "@/lib/chatUtils";
 
 const CreateChatModal = dynamic(() => import("./_components/CreateChatModal"), {
   ssr: false,
 });
+
+const GroupManagementModal = dynamic(
+  () => import("./_components/GroupManagementModal"),
+  { ssr: false }
+);
+
+const ChatFilterModal = dynamic(
+  () => import("./_components/ChatFilterModal"),
+  { ssr: false }
+);
 
 export default function ChatsPage() {
   const { user: currentUser, hasRole, hasPermission, isLoading: authLoading } = useAuthStore();
@@ -55,12 +73,18 @@ export default function ChatsPage() {
   const setActiveRoomId = useChatStore((state) => state.setActiveRoomId);
   const setSidebarOpen = useChatStore((state) => state.setSidebarOpen);
 
-  // Local state
+  // Local modal states
+  const [isGroupInfoModalOpen, setIsGroupInfoModalOpen] = useState(false);
+  const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const [editingMessage, setEditingMessage] = useState<ChatMessage | null>(null);
 
   // Queries
   const { data: rooms = [], isLoading: isLoadingRooms } = useChatRoomsQuery(
     DEFAULT_PAGE_SIZE,
+    !authLoading && !!currentUser
+  );
+
+  const { data: chatFilters = [] } = useChatFiltersQuery(
     !authLoading && !!currentUser
   );
 
@@ -82,8 +106,8 @@ export default function ChatsPage() {
     );
   }, [rawMessages]);
 
-  // Realtime hook (WebSocket subscriptions, message reception & typing indicator)
-  const { sendTypingWhisper, typingUserNames } = useChatRealtime(
+  // Realtime hook (WebSocket subscriptions, message reception, online status & typing indicator)
+  const { sendTypingWhisper, typingUserNames, isUserOnline } = useChatRealtime(
     rooms,
     activeRoomId,
     currentUser
@@ -96,6 +120,9 @@ export default function ChatsPage() {
   });
   const deleteMessageMutation = useDeleteMessageMutation(activeRoomId);
   const batchDeleteMessagesMutation = useBatchDeleteMessagesMutation(activeRoomId);
+  const togglePinMutation = useTogglePinMutation(activeRoomId || 0);
+  const muteRoomMutation = useMuteRoomMutation(activeRoomId || 0);
+  const markRoomAsReadMutation = useMarkRoomAsReadMutation(activeRoomId || 0);
 
   // Handlers
   const handleSelectRoom = useCallback(
@@ -145,6 +172,29 @@ export default function ChatsPage() {
     batchDeleteMessagesMutation.mutate(ids);
   }, [activeRoomId, chronologicalMessages, batchDeleteMessagesMutation]);
 
+  const handleTogglePin = useCallback(() => {
+    if (!activeRoom) return;
+    togglePinMutation.mutate(!activeRoom.is_pinned);
+  }, [activeRoom, togglePinMutation]);
+
+  const handleToggleMute = useCallback(() => {
+    if (!activeRoom) return;
+    muteRoomMutation.mutate(
+      activeRoom.is_muted ? null : new Date(Date.now() + 86400000 * 365).toISOString()
+    );
+  }, [activeRoom, muteRoomMutation]);
+
+  const handleMarkAsRead = useCallback(() => {
+    if (!activeRoom) return;
+    markRoomAsReadMutation.mutate();
+  }, [activeRoom, markRoomAsReadMutation]);
+
+  const isCounterpartOnline = useMemo(() => {
+    if (!activeRoom || activeRoom.type === "group") return false;
+    const recipient = getRecipientInfo(activeRoom, currentUser);
+    return isUserOnline(recipient.id);
+  }, [activeRoom, currentUser, isUserOnline]);
+
   return (
     <PermissionGate canAccess={isAllowed}>
       <div className="flex h-[calc(100vh-120px)] w-full overflow-hidden rounded-lg bg-white shadow-sm border border-border relative">
@@ -156,12 +206,15 @@ export default function ChatsPage() {
         >
           <ChatRoomList
             rooms={rooms}
+            filters={chatFilters}
             activeRoomId={activeRoomId}
             onSelectRoom={handleSelectRoom}
             isLoading={isLoadingRooms}
             isReadOnly={isReadOnly}
             currentUser={currentUser}
             onNewChat={() => setIsNewChatModalOpen(true)}
+            onManageFilters={() => setIsFilterModalOpen(true)}
+            isUserOnline={isUserOnline}
           />
         </div>
 
@@ -175,10 +228,19 @@ export default function ChatsPage() {
                 currentUser={currentUser}
                 isWsActive={isWsActive}
                 typingUserNames={typingUserNames}
+                isOnline={isCounterpartOnline}
                 onBack={handleBackToSidebar}
                 onClearRoomMessages={handleClearRoomMessages}
                 isClearingMessages={batchDeleteMessagesMutation.isPending}
                 canDeleteMessage={canDelete || !isReadOnly}
+                onTogglePin={handleTogglePin}
+                onToggleMute={handleToggleMute}
+                onMarkAsRead={handleMarkAsRead}
+                onOpenGroupInfo={
+                  activeRoom.type === "group"
+                    ? () => setIsGroupInfoModalOpen(true)
+                    : undefined
+                }
               />
 
               {/* Message List */}
@@ -228,6 +290,25 @@ export default function ChatsPage() {
             handleSelectRoom(roomId);
             setIsNewChatModalOpen(false);
           }}
+        />
+      )}
+
+      {/* Modal Kelola Grup */}
+      {activeRoom && activeRoom.type === "group" && (
+        <GroupManagementModal
+          isOpen={isGroupInfoModalOpen}
+          onClose={() => setIsGroupInfoModalOpen(false)}
+          roomId={activeRoom.id}
+          currentUser={currentUser}
+        />
+      )}
+
+      {/* Modal Kelola Folder Filter */}
+      {!isReadOnly && (
+        <ChatFilterModal
+          isOpen={isFilterModalOpen}
+          onClose={() => setIsFilterModalOpen(false)}
+          rooms={rooms}
         />
       )}
     </PermissionGate>

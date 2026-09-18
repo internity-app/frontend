@@ -1,7 +1,18 @@
 "use client";
 
-import React, { useState } from "react";
-import { ArrowLeft, Users, Trash2 } from "lucide-react";
+import React, { useState, useRef, useEffect } from "react";
+import Image from "next/image";
+import {
+  ArrowLeft,
+  Users,
+  Trash2,
+  MoreVertical,
+  Pin,
+  BellOff,
+  Bell,
+  CheckCheck,
+  Settings,
+} from "lucide-react";
 import { ChatRoom, User } from "@/types";
 import { getRecipientInfo, renderRoleBadge } from "@/lib/chatUtils";
 import Button from "@/components/ui/Button";
@@ -12,26 +23,40 @@ interface ChatRoomHeaderProps {
   currentUser: User | null;
   isWsActive?: boolean;
   typingUserNames: string[];
+  isOnline?: boolean;
   onBack: () => void;
   onClearRoomMessages?: () => void;
   isClearingMessages?: boolean;
   canDeleteMessage: boolean;
+  onTogglePin?: () => void;
+  onToggleMute?: () => void;
+  onMarkAsRead?: () => void;
+  onOpenGroupInfo?: () => void;
 }
 
 export default function ChatRoomHeader({
   room,
   currentUser,
   typingUserNames,
+  isOnline = false,
   onBack,
   onClearRoomMessages,
   isClearingMessages = false,
   canDeleteMessage,
+  onTogglePin,
+  onToggleMute,
+  onMarkAsRead,
+  onOpenGroupInfo,
 }: ChatRoomHeaderProps) {
   const [isAlertOpen, setIsAlertOpen] = useState(false);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
   const isGroup = room.type === "group";
   const recipient = getRecipientInfo(room, currentUser);
   const displayName = isGroup ? room.name || "Grup Chat" : recipient.full_name;
   const memberCount = room.members?.length || 0;
+  const avatarUrl = isGroup ? room.avatar : (room.counterpart?.avatar || recipient.avatar);
 
   const initials = displayName
     ?.split(" ")
@@ -39,6 +64,21 @@ export default function ChatRoomHeader({
     .slice(0, 2)
     .join("")
     .toUpperCase() || "C";
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsDropdownOpen(false);
+      }
+    }
+    if (isDropdownOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isDropdownOpen]);
 
   return (
     <>
@@ -57,31 +97,73 @@ export default function ChatRoomHeader({
           </Button>
 
           {/* Avatar */}
-          <div
-            className={`w-10 h-10 rounded-full shrink-0 flex items-center justify-center font-bold text-xs ${
-              isGroup ? "bg-amber/15 text-amber" : "bg-teal/15 text-teal"
-            }`}
-          >
-            {isGroup ? <Users size={18} /> : initials}
+          <div className="relative shrink-0">
+            <div
+              className={`w-10 h-10 rounded-full shrink-0 flex items-center justify-center font-bold text-xs overflow-hidden ${
+                isGroup ? "bg-amber/15 text-amber" : "bg-teal/15 text-teal"
+              }`}
+            >
+              {avatarUrl ? (
+                <Image
+                  src={avatarUrl}
+                  alt={displayName}
+                  width={40}
+                  height={40}
+                  className="w-full h-full object-cover"
+                  unoptimized
+                />
+              ) : isGroup ? (
+                <Users size={18} />
+              ) : (
+                initials
+              )}
+            </div>
+
+            {!isGroup && isOnline && (
+              <span
+                className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-success ring-2 ring-white"
+                title="Online"
+              />
+            )}
           </div>
 
           {/* Text details */}
           <div className="min-w-0 flex flex-col justify-center">
-            <h3 className="text-sm font-bold text-navy truncate max-w-[200px] sm:max-w-xs md:max-w-md leading-tight">
-              {displayName}
-            </h3>
+            <div className="flex items-center gap-1.5">
+              <h3 className="text-sm font-bold text-navy truncate max-w-[180px] sm:max-w-xs md:max-w-md leading-tight">
+                {displayName}
+              </h3>
+              {room.is_pinned && (
+                <Pin size={12} className="text-teal shrink-0" fill="currentColor" />
+              )}
+              {room.is_muted && (
+                <BellOff size={12} className="text-text-muted shrink-0" />
+              )}
+            </div>
 
             {/* Subtitle / Role / Status */}
-            <div className="flex items-center gap-1.5 text-[11px] text-muted leading-tight mt-0.5">
+            <div className="flex items-center gap-1.5 text-[11px] text-text-muted leading-tight mt-0.5">
               {typingUserNames.length > 0 ? (
                 <span className="text-teal font-medium flex items-center gap-1 animate-pulse">
                   <span className="w-1.5 h-1.5 rounded-full bg-teal" />
                   {typingUserNames.join(", ")} sedang mengetik...
                 </span>
+              ) : isGroup ? (
+                <div className="flex items-center gap-1.5">
+                  {renderRoleBadge("Grup")}
+                  <span>• {memberCount} anggota</span>
+                </div>
               ) : (
                 <div className="flex items-center gap-1.5">
-                  {renderRoleBadge(isGroup ? "Grup" : recipient.role_type)}
-                  {isGroup && <span>• {memberCount} anggota</span>}
+                  {renderRoleBadge(recipient.role_type)}
+                  {isOnline ? (
+                    <span className="text-success font-medium flex items-center gap-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-success inline-block" />
+                      Online
+                    </span>
+                  ) : (
+                    <span>Offline</span>
+                  )}
                 </div>
               )}
             </div>
@@ -89,19 +171,115 @@ export default function ChatRoomHeader({
         </div>
 
         {/* Right Side: Actions */}
-        <div className="flex items-center gap-1">
-          {canDeleteMessage && onClearRoomMessages && (
+        <div className="flex items-center gap-1 relative" ref={dropdownRef}>
+          {isGroup && onOpenGroupInfo && (
             <Button
               type="button"
               variant="ghost"
               size="icon-sm"
-              onClick={() => setIsAlertOpen(true)}
-              className="text-muted hover:text-danger hover:bg-danger/10"
-              title="Bersihkan pesan obrolan ini"
-              disabled={isClearingMessages}
+              onClick={onOpenGroupInfo}
+              className="text-text-muted hover:text-navy hover:bg-bg"
+              title="Pengaturan & Anggota Grup"
             >
-              <Trash2 size={16} />
+              <Settings size={16} />
             </Button>
+          )}
+
+          {/* Dropdown Options Button */}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            onClick={() => setIsDropdownOpen((prev) => !prev)}
+            className="text-text-muted hover:text-navy hover:bg-bg"
+            title="Opsi Percakapan"
+          >
+            <MoreVertical size={16} />
+          </Button>
+
+          {/* Dropdown Menu */}
+          {isDropdownOpen && (
+            <div className="absolute right-0 top-11 z-30 w-48 rounded-lg border border-border bg-white py-1 shadow-md animate-in fade-in zoom-in-95 duration-100">
+              {onTogglePin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsDropdownOpen(false);
+                    onTogglePin();
+                  }}
+                  className="w-full px-3 py-2 text-left text-xs font-medium text-navy hover:bg-bg flex items-center gap-2"
+                >
+                  <Pin size={14} className={room.is_pinned ? "text-teal" : "text-text-muted"} />
+                  <span>{room.is_pinned ? "Lepas Pin Obrolan" : "Sematkan Obrolan"}</span>
+                </button>
+              )}
+
+              {onToggleMute && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsDropdownOpen(false);
+                    onToggleMute();
+                  }}
+                  className="w-full px-3 py-2 text-left text-xs font-medium text-navy hover:bg-bg flex items-center gap-2"
+                >
+                  {room.is_muted ? (
+                    <>
+                      <Bell size={14} className="text-text-muted" />
+                      <span>Bunyikan Notifikasi</span>
+                    </>
+                  ) : (
+                    <>
+                      <BellOff size={14} className="text-text-muted" />
+                      <span>Bisukan Notifikasi</span>
+                    </>
+                  )}
+                </button>
+              )}
+
+              {onMarkAsRead && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsDropdownOpen(false);
+                    onMarkAsRead();
+                  }}
+                  className="w-full px-3 py-2 text-left text-xs font-medium text-navy hover:bg-bg flex items-center gap-2"
+                >
+                  <CheckCheck size={14} className="text-text-muted" />
+                  <span>Tandai Sudah Dibaca</span>
+                </button>
+              )}
+
+              {isGroup && onOpenGroupInfo && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsDropdownOpen(false);
+                    onOpenGroupInfo();
+                  }}
+                  className="w-full px-3 py-2 text-left text-xs font-medium text-navy hover:bg-bg flex items-center gap-2 border-t border-border/60"
+                >
+                  <Settings size={14} className="text-text-muted" />
+                  <span>Kelola Grup</span>
+                </button>
+              )}
+
+              {canDeleteMessage && onClearRoomMessages && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsDropdownOpen(false);
+                    setIsAlertOpen(true);
+                  }}
+                  className="w-full px-3 py-2 text-left text-xs font-medium text-danger hover:bg-danger/10 flex items-center gap-2 border-t border-border/60"
+                  disabled={isClearingMessages}
+                >
+                  <Trash2 size={14} />
+                  <span>Bersihkan Percakapan</span>
+                </button>
+              )}
+            </div>
           )}
         </div>
       </div>
@@ -126,3 +304,4 @@ export default function ChatRoomHeader({
     </>
   );
 }
+

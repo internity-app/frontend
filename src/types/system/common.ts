@@ -5,6 +5,8 @@ export interface PaginatedMeta {
   per_page: number;
   to?: number | null;
   total: number;
+  next_cursor?: string | null;
+  prev_cursor?: string | null;
 }
 
 export type PaginationMeta = PaginatedMeta;

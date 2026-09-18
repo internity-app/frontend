@@ -3,10 +3,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { getEcho } from "@/lib/echo";
 import { useChatStore } from "@/stores/useChatStore";
 import { queryKeys } from "@/constants/queryKeys";
+import { chatService } from "@/services/chatService";
 import {
   ChatRoom,
   ChatMessage,
   MessagesBatchDeletedEvent,
+  MessageReadEvent,
   User,
 } from "@/types";
 
@@ -23,6 +25,7 @@ export function useChatRealtime(
   const queryClient = useQueryClient();
   const setIsWsActive = useChatStore((state) => state.setIsWsActive);
   const [typingUsers, setTypingUsers] = useState<Record<number, string>>({});
+  const [onlineUserIds, setOnlineUserIds] = useState<Set<number>>(new Set());
   const typingTimeoutRef = useRef<Record<number, NodeJS.Timeout>>({});
 
   // 1. Monitor Pusher connection state
@@ -52,7 +55,53 @@ export function useChatRealtime(
     };
   }, [setIsWsActive]);
 
-  // 2. Subscribe to rooms for MessageSent and MessagesBatchDeleted events
+  // 2. Heartbeat interval (30 seconds)
+  useEffect(() => {
+    if (!currentUser) return;
+
+    // Initial heartbeat
+    chatService.sendHeartbeat().catch(() => {});
+
+    const interval = setInterval(() => {
+      chatService.sendHeartbeat().catch(() => {});
+    }, 30000);
+
+    return () => clearInterval(interval);
+  }, [currentUser]);
+
+  // 3. Subscribe to Presence Channel 'chat.online'
+  useEffect(() => {
+    const echo = getEcho();
+    if (!echo || !currentUser) return;
+
+    try {
+      const presenceChannel = echo.join("chat.online");
+
+      presenceChannel
+        .here((users: Array<{ id: number; full_name?: string }>) => {
+          const ids = new Set<number>(users.map((u) => u.id));
+          setOnlineUserIds(ids);
+        })
+        .joining((user: { id: number; full_name?: string }) => {
+          setOnlineUserIds((prev) => new Set([...prev, user.id]));
+        })
+        .leaving((user: { id: number; full_name?: string }) => {
+          setOnlineUserIds((prev) => {
+            const next = new Set(prev);
+            next.delete(user.id);
+            return next;
+          });
+        });
+
+      return () => {
+        if (echo) echo.leave("chat.online");
+      };
+    } catch {
+      // Graceful fallback if presence channels are not supported
+    }
+  }, [currentUser]);
+
+  // 4. Subscribe to rooms for MessageSent, MessagesBatchDeleted, MessageRead, RoomUpdated
   useEffect(() => {
     const echo = getEcho();
     if (!echo || rooms.length === 0) return;
@@ -108,6 +157,10 @@ export function useChatRealtime(
 
             const updatedRoom: ChatRoom = {
               ...oldRooms[roomIndex],
+              unread_count:
+                newMsg?.sender?.id !== currentUser?.id
+                  ? (oldRooms[roomIndex].unread_count || 0) + 1
+                  : oldRooms[roomIndex].unread_count,
               last_message: newMsg
                 ? {
                     id: newMsg.id,
@@ -158,6 +211,49 @@ export function useChatRealtime(
         queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
       };
 
+      const handleMessageRead = (
+        payload: MessageReadEvent | { message_ids?: number[]; read_at?: string }
+      ) => {
+        const messageIds = "message_ids" in payload ? payload.message_ids || [] : [];
+        const lastReadMessageId = "last_read_message_id" in payload
+          ? payload.last_read_message_id
+          : null;
+        const readAt = payload.read_at || new Date().toISOString();
+
+        if (messageIds.length === 0 && lastReadMessageId === null) return;
+
+        queryClient.setQueriesData<ChatMessage[]>(
+          {
+            predicate: (query) => {
+              const key = query.queryKey;
+              return (
+                Array.isArray(key) &&
+                key[0] === "chat-messages" &&
+                Number(key[1]) === room.id
+              );
+            },
+          },
+          (oldData) => {
+            if (!oldData) return oldData;
+            return oldData.map((m) => {
+              const isRead = lastReadMessageId !== null
+                ? m.id <= lastReadMessageId
+                : messageIds.includes(m.id);
+
+              return isRead ? { ...m, read_at: readAt } : m;
+            });
+          }
+        );
+
+        queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
+      };
+
+      const handleRoomUpdated = () => {
+        queryClient.invalidateQueries({ queryKey: queryKeys.chatRoomDetail(room.id) });
+        queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
+        queryClient.invalidateQueries({ queryKey: queryKeys.chatRooms() });
+      };
+
       channel.listen(".App.Events.MessageSent", handleNewMessage);
       channel.listen("MessageSent", handleNewMessage);
       channel.listen(".MessageSent", handleNewMessage);
@@ -165,6 +261,14 @@ export function useChatRealtime(
       channel.listen(".App.Events.MessagesBatchDeleted", handleBatchDeleted);
       channel.listen("MessagesBatchDeleted", handleBatchDeleted);
       channel.listen(".MessagesBatchDeleted", handleBatchDeleted);
+
+      channel.listen(".App.Events.MessageRead", handleMessageRead);
+      channel.listen("MessageRead", handleMessageRead);
+      channel.listen(".MessageRead", handleMessageRead);
+
+      channel.listen(".App.Events.RoomUpdated", handleRoomUpdated);
+      channel.listen("RoomUpdated", handleRoomUpdated);
+      channel.listen(".RoomUpdated", handleRoomUpdated);
 
       return { name: channelName, channel };
     });
@@ -174,9 +278,9 @@ export function useChatRealtime(
         if (echo) echo.leave(name);
       });
     };
-  }, [rooms, queryClient]);
+  }, [rooms, queryClient, currentUser?.id]);
 
-  // 3. Typing indicator for active room
+  // 5. Typing indicator for active room
   useEffect(() => {
     if (!activeRoomId) return;
 
@@ -211,7 +315,6 @@ export function useChatRealtime(
     channel.listenForWhisper("typing", handleTypingWhisper);
 
     return () => {
-      // Clear all active timers
       Object.values(typingTimeoutRef.current).forEach(clearTimeout);
       typingTimeoutRef.current = {};
       setTypingUsers({});
@@ -232,10 +335,20 @@ export function useChatRealtime(
     });
   }, [activeRoomId, currentUser]);
 
+  const isUserOnline = useCallback(
+    (userId?: number | null) => {
+      if (!userId) return false;
+      return onlineUserIds.has(userId);
+    },
+    [onlineUserIds]
+  );
+
   const typingUserNames = activeRoomId ? Object.values(typingUsers) : [];
 
   return {
     sendTypingWhisper,
     typingUserNames,
+    onlineUserIds,
+    isUserOnline,
   };
 }

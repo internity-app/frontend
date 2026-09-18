@@ -177,40 +177,40 @@ export default function WeeklyReportDetailPage() {
         ) : (
           <div className="space-y-6">
             {/* Student & Placement Overview Card */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 bg-white border border-border p-6 rounded-lg shadow-sm">
-              <div className="flex items-start gap-4 md:col-span-2">
-                <div className="p-3.5 rounded-full bg-primary/10 text-primary shrink-0 mt-0.5">
-                  <User size={26} />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 bg-white border border-border p-4 md:p-6 rounded-lg shadow-sm">
+              <div className="flex flex-col sm:flex-row items-start gap-3 sm:gap-4 md:col-span-2">
+                <div className="p-3 rounded-full bg-primary/10 text-primary shrink-0">
+                  <User size={24} className="sm:w-6 sm:h-6" />
                 </div>
-                <div className="space-y-1.5">
-                  <h3 className="font-bold text-navy text-lg leading-tight">
+                <div className="space-y-2 w-full">
+                  <h3 className="font-bold text-navy text-base sm:text-lg leading-tight break-words">
                     {student?.full_name ?? "-"}
                   </h3>
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-muted font-mono">
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1 sm:gap-x-3 text-xs text-text-muted font-mono">
                     <span>NIS: {student?.student_number ?? "-"}</span>
-                    <span>•</span>
+                    <span className="hidden sm:inline">•</span>
                     <span>{student?.class?.name ?? "-"}</span>
                     {student?.class?.major?.name && (
                       <>
-                        <span>•</span>
+                        <span className="hidden sm:inline">•</span>
                         <span>{student.class.major.name}</span>
                       </>
                     )}
                   </div>
-                  <div className="flex items-center gap-2 pt-1 text-xs text-text-muted">
-                    <Building2 size={14} className="text-primary shrink-0" />
-                    <span className="font-semibold text-navy">{company?.name ?? "-"}</span>
-                    {branch?.name && <span>({branch.name})</span>}
+                  <div className="flex items-start sm:items-center gap-2 pt-1 text-xs text-text-muted">
+                    <Building2 size={14} className="text-primary shrink-0 mt-0.5 sm:mt-0" />
+                    <span className="font-semibold text-navy break-words">{company?.name ?? "-"}</span>
+                    {branch?.name && <span className="break-words">({branch.name})</span>}
                   </div>
                 </div>
               </div>
 
-              <div className="border-t md:border-t-0 md:border-l border-border pt-4 md:pt-0 md:pl-6 flex flex-col justify-between space-y-3">
-                <div className="space-y-1">
-                  <span className="text-xs font-bold text-text-muted uppercase tracking-wider block">
+              <div className="border-t md:border-t-0 md:border-l border-border pt-4 md:pt-0 md:pl-6 flex flex-col justify-between space-y-4">
+                <div className="space-y-1.5">
+                  <span className="text-[10px] sm:text-xs font-bold text-text-muted uppercase tracking-wider block">
                     Minggu Pelaksanaan
                   </span>
-                  <div className="text-2xl font-extrabold text-navy font-mono">
+                  <div className="text-xl sm:text-2xl font-extrabold text-navy font-mono">
                     Minggu Ke-{approval.week_number}
                   </div>
                   <div className="text-xs text-text-muted font-mono">{dateRange.text}</div>

@@ -11,12 +11,15 @@ export interface AnnouncementAttachment {
   file_url?: string;
 }
 
+export type AnnouncementType = "announcement" | "vacancy";
+export type AnnouncementTarget = "all_school" | "specific_majors" | string;
+
 export interface Announcement {
   id: number;
   title: string;
   content: string;
-  type?: string;
-  target_type?: string;
+  type: AnnouncementType;
+  target_type?: AnnouncementTarget;
   is_active?: boolean;
   published_at?: string;
   expires_at?: string | null;

@@ -39,6 +39,7 @@ export * from "./system/auditLog";
 export * from "./system/system";
 export * from "./chat";
 export * from "./system/followUp";
+export * from "./system/appFeedback";
 export * from "./documentation/documentation";
 export * from "./notification";
 export * from "./student/studentSchedule";

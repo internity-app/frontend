@@ -4,9 +4,8 @@
 import { Announcement, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
-import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { Edit2, Eye, Trash2, Megaphone, Calendar, FileText, Info } from "lucide-react";
+import { Edit2, Eye, Trash2, Megaphone, Calendar, FileText, Info, Briefcase } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { getStorageUrl } from "@/lib/utils";
 
@@ -108,9 +107,14 @@ export function AnnouncementsTableComponent({
                     <div className="space-y-0.5">
                       <span className="text-xs text-navy font-bold">{item.title}</span>
                       <div>
-                        <Badge variant={isVacancy ? "success" : "neutral"}>
-                          {isVacancy ? "Lowongan DUDI" : "Pengumuman"}
-                        </Badge>
+                        <span className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
+                          isVacancy
+                            ? "bg-blue/5 text-blue border-blue/20"
+                            : "bg-amber/5 text-amber border-amber/20"
+                        }`}>
+                          {isVacancy ? <Briefcase size={14} /> : <Megaphone size={14} />}
+                          {isVacancy ? "Lowongan" : "Pengumuman"}
+                        </span>
                       </div>
                     </div>
                   </div>

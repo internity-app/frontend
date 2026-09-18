@@ -40,6 +40,29 @@ export type SendChatMessageFormValues = z.infer<typeof sendChatMessageSchema>;
 export const createChatGroupSchema = z.object({
   name: z.string().trim().min(1, "Nama grup wajib diisi").max(100, "Nama grup maksimal 100 karakter"),
   member_ids: z.array(z.number()).min(1, "Pilih minimal 1 anggota untuk membuat grup"),
+  avatar: z.custom<File | null | undefined>().optional().nullable(),
 });
 
 export type CreateChatGroupInput = z.infer<typeof createChatGroupSchema>;
+
+export const updateChatGroupSchema = z.object({
+  name: z.string().trim().min(1, "Nama grup tidak boleh kosong").max(100, "Nama grup maksimal 100 karakter").optional(),
+  avatar: z.custom<File | null | undefined>().optional().nullable(),
+});
+
+export type UpdateChatGroupInput = z.infer<typeof updateChatGroupSchema>;
+
+export const addChatMembersSchema = z.object({
+  member_ids: z.array(z.number()).min(1, "Pilih minimal 1 anggota untuk ditambahkan"),
+});
+
+export type AddChatMembersInput = z.infer<typeof addChatMembersSchema>;
+
+export const chatFilterSchema = z.object({
+  name: z.string().trim().min(1, "Nama filter / folder wajib diisi").max(50, "Nama filter maksimal 50 karakter"),
+  room_ids: z.array(z.number()).optional(),
+  sort_order: z.coerce.number().optional(),
+});
+
+export type ChatFilterInput = z.infer<typeof chatFilterSchema>;
+

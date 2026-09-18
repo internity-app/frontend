@@ -6,7 +6,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { schoolCompanySchema, SchoolCompanyInput } from "@/schemas";
+import { createSchoolCompanySchema, CreateSchoolCompanyInput } from "@/schemas";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
@@ -30,8 +30,8 @@ export default function CreateCompanyPage() {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<SchoolCompanyInput>({
-    resolver: zodResolver(schoolCompanySchema),
+  } = useForm<CreateSchoolCompanyInput>({
+    resolver: zodResolver(createSchoolCompanySchema),
     defaultValues: {
       name: "",
       email: "",
@@ -41,7 +41,7 @@ export default function CreateCompanyPage() {
     },
   });
 
-  const onSubmit = async (data: SchoolCompanyInput) => {
+  const onSubmit = async (data: CreateSchoolCompanyInput) => {
 
 
     try {

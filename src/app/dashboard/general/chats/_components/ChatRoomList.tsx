@@ -1,78 +1,143 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { MessageSquarePlus, Users, Search, MessageSquare } from "lucide-react";
-import { ChatRoom, User } from "@/types";
+import Image from "next/image";
+import {
+  MessageSquarePlus,
+  Users,
+  Search,
+  MessageSquare,
+  Pin,
+  BellOff,
+  FolderPlus,
+} from "lucide-react";
+import { ChatRoom, ChatFilter, User } from "@/types";
 import { getRecipientInfo, formatMessageTime, renderRoleBadge } from "@/lib/chatUtils";
 import Button from "@/components/ui/Button";
 
 interface ChatRoomListProps {
   rooms: ChatRoom[];
+  filters?: ChatFilter[];
   activeRoomId: number | null;
   onSelectRoom: (id: number) => void;
   isLoading: boolean;
   isReadOnly: boolean;
   currentUser: User | null;
   onNewChat: () => void;
+  onManageFilters?: () => void;
+  isUserOnline?: (userId?: number | null) => boolean;
 }
 
 export default function ChatRoomList({
   rooms,
+  filters = [],
   activeRoomId,
   onSelectRoom,
   isLoading,
   isReadOnly,
   currentUser,
   onNewChat,
+  onManageFilters,
+  isUserOnline,
 }: ChatRoomListProps) {
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedTab, setSelectedTab] = useState<string>("all"); // "all" | "unread" | "group" | "private" | `filter_${id}`
 
+  // Filter and sort rooms
   const filteredRooms = useMemo(() => {
-    if (!searchTerm.trim()) return rooms;
-    const term = searchTerm.toLowerCase();
+    let result = [...rooms];
 
-    return rooms.filter((room) => {
-      if (room.type === "group" && room.name?.toLowerCase().includes(term)) {
-        return true;
+    // Apply tab filter
+    if (selectedTab === "unread") {
+      result = result.filter((r) => (r.unread_count || 0) > 0);
+    } else if (selectedTab === "group") {
+      result = result.filter((r) => r.type === "group");
+    } else if (selectedTab === "private") {
+      result = result.filter((r) => r.type === "private");
+    } else if (selectedTab.startsWith("filter_")) {
+      const filterId = Number(selectedTab.replace("filter_", ""));
+      const activeFilter = filters.find((f) => f.id === filterId);
+      if (activeFilter && activeFilter.room_ids) {
+        result = result.filter((r) => activeFilter.room_ids.includes(r.id));
       }
-      const recipient = getRecipientInfo(room, currentUser);
-      if (recipient.full_name?.toLowerCase().includes(term)) {
-        return true;
-      }
-      if (room.last_message?.message?.toLowerCase().includes(term)) {
-        return true;
-      }
-      return false;
+    }
+
+    // Apply search filter
+    if (searchTerm.trim()) {
+      const term = searchTerm.toLowerCase();
+      result = result.filter((room) => {
+        if (room.type === "group" && room.name?.toLowerCase().includes(term)) {
+          return true;
+        }
+        const recipient = getRecipientInfo(room, currentUser);
+        if (recipient.full_name?.toLowerCase().includes(term)) {
+          return true;
+        }
+        if (room.last_message?.message?.toLowerCase().includes(term)) {
+          return true;
+        }
+        return false;
+      });
+    }
+
+    // Sort: Pinned first, then newest message
+    return result.sort((a, b) => {
+      if (a.is_pinned && !b.is_pinned) return -1;
+      if (!a.is_pinned && b.is_pinned) return 1;
+
+      const timeA = a.last_message?.created_at
+        ? new Date(a.last_message.created_at).getTime()
+        : new Date(a.created_at).getTime();
+      const timeB = b.last_message?.created_at
+        ? new Date(b.last_message.created_at).getTime()
+        : new Date(b.created_at).getTime();
+
+      return timeB - timeA;
     });
-  }, [rooms, searchTerm, currentUser]);
+  }, [rooms, filters, selectedTab, searchTerm, currentUser]);
 
   return (
     <div className="flex flex-col h-full bg-white border-r border-border select-none">
       {/* Sidebar Header */}
       <div className="p-4 border-b border-border flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <div className="w-9 h-9 rounded-lg bg-teal/10 text-teal flex items-center justify-center">
+          <div className="w-9 h-9 rounded bg-teal/10 text-teal flex items-center justify-center">
             <MessageSquare size={18} />
           </div>
           <div>
             <h2 className="text-base font-bold text-navy leading-tight">Pesan</h2>
-            <p className="text-xs text-muted">Obrolan & Diskusi PKL</p>
+            <p className="text-xs text-text-muted">Obrolan & Diskusi PKL</p>
           </div>
         </div>
 
-        {!isReadOnly && (
-          <Button
-            type="button"
-            variant="solid"
-            size="sm"
-            onClick={onNewChat}
-            className="flex items-center gap-1.5 shadow-sm text-xs px-2.5 py-1.5"
-            title="Mulai Percakapan Baru"
-          >
-            <MessageSquarePlus size={15} />
-            <span>Baru</span>
-          </Button>
-        )}
+        <div className="flex items-center gap-1.5">
+          {onManageFilters && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              onClick={onManageFilters}
+              className="text-text-muted hover:text-navy hover:bg-bg"
+              title="Kelola Folder & Kategori Chat"
+            >
+              <FolderPlus size={16} />
+            </Button>
+          )}
+
+          {!isReadOnly && (
+            <Button
+              type="button"
+              variant="solid"
+              size="sm"
+              onClick={onNewChat}
+              className="flex items-center gap-1.5 shadow-sm text-xs px-2.5 py-1.5"
+              title="Mulai Percakapan Baru"
+            >
+              <MessageSquarePlus size={15} />
+              <span>Baru</span>
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Search Input */}
@@ -80,16 +145,85 @@ export default function ChatRoomList({
         <div className="relative">
           <Search
             size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none"
           />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Cari obrolan..."
-            className="w-full bg-white rounded-lg pl-9 pr-3 py-2 text-xs text-navy placeholder:text-muted border border-border focus:outline-none focus:ring-2 focus:ring-teal/30 focus:border-teal transition-all"
+            className="w-full bg-white rounded pl-9 pr-3 py-2 text-xs text-navy placeholder:text-text-muted border border-border focus:outline-none focus:ring-2 focus:ring-teal/30 focus:border-teal transition-all"
           />
         </div>
+      </div>
+
+      {/* Filter Tabs Bar */}
+      <div className="flex items-center gap-1.5 px-3 py-2 border-b border-border/60 overflow-x-auto scrollbar-none bg-white">
+        <button
+          type="button"
+          onClick={() => setSelectedTab("all")}
+          className={`px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap transition-colors ${
+            selectedTab === "all"
+              ? "bg-teal text-white shadow-xs"
+              : "bg-bg text-text-muted hover:bg-border/60 hover:text-navy"
+          }`}
+        >
+          Semua
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSelectedTab("unread")}
+          className={`px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap transition-colors flex items-center gap-1 ${
+            selectedTab === "unread"
+              ? "bg-teal text-white shadow-xs"
+              : "bg-bg text-text-muted hover:bg-border/60 hover:text-navy"
+          }`}
+        >
+          <span>Belum Dibaca</span>
+          {rooms.some((r) => (r.unread_count || 0) > 0) && (
+            <span className="w-2 h-2 rounded-full bg-danger" />
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSelectedTab("group")}
+          className={`px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap transition-colors ${
+            selectedTab === "group"
+              ? "bg-teal text-white shadow-xs"
+              : "bg-bg text-text-muted hover:bg-border/60 hover:text-navy"
+          }`}
+        >
+          Grup
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSelectedTab("private")}
+          className={`px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap transition-colors ${
+            selectedTab === "private"
+              ? "bg-teal text-white shadow-xs"
+              : "bg-bg text-text-muted hover:bg-border/60 hover:text-navy"
+          }`}
+        >
+          Pribadi
+        </button>
+
+        {filters.map((filter) => (
+          <button
+            key={filter.id}
+            type="button"
+            onClick={() => setSelectedTab(`filter_${filter.id}`)}
+            className={`px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap transition-colors ${
+              selectedTab === `filter_${filter.id}`
+                ? "bg-teal text-white shadow-xs"
+                : "bg-bg text-text-muted hover:bg-border/60 hover:text-navy"
+            }`}
+          >
+            {filter.name}
+          </button>
+        ))}
       </div>
 
       {/* Room List Container */}
@@ -108,11 +242,11 @@ export default function ChatRoomList({
           </div>
         ) : filteredRooms.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-48 px-4 text-center">
-            <div className="w-12 h-12 rounded-full bg-bg flex items-center justify-center text-muted mb-2">
+            <div className="w-12 h-12 rounded-full bg-bg flex items-center justify-center text-text-muted mb-2">
               <MessageSquare size={22} />
             </div>
             <p className="text-sm font-medium text-navy">Tidak ada obrolan</p>
-            <p className="text-xs text-muted mt-1">
+            <p className="text-xs text-text-muted mt-1">
               {searchTerm
                 ? "Tidak ada hasil yang sesuai dengan kata kunci."
                 : "Mulai percakapan baru dengan menekan tombol 'Baru'."}
@@ -132,6 +266,10 @@ export default function ChatRoomList({
               .join("")
               .toUpperCase() || "C";
 
+            const unreadCount = room.unread_count || 0;
+            const avatarUrl = isGroup ? room.avatar : (room.counterpart?.avatar || recipient.avatar);
+            const isOnline = isGroup ? false : (room.counterpart?.is_online || (isUserOnline ? isUserOnline(recipient.id) : false));
+
             return (
               <button
                 key={room.id}
@@ -143,36 +281,68 @@ export default function ChatRoomList({
                     : "hover:bg-bg/60 border-l-4 border-l-transparent"
                 }`}
               >
-                {/* Avatar */}
-                <div
-                  className={`w-11 h-11 rounded-full shrink-0 flex items-center justify-center font-semibold text-xs transition-transform ${
-                    isGroup
-                      ? "bg-amber/15 text-amber"
-                      : "bg-teal/15 text-teal"
-                  }`}
-                >
-                  {isGroup ? <Users size={20} /> : initials}
+                {/* Avatar with Online indicator */}
+                <div className="relative shrink-0">
+                  <div
+                    className={`w-11 h-11 rounded-full shrink-0 flex items-center justify-center font-semibold text-xs transition-transform overflow-hidden ${
+                      isGroup
+                        ? "bg-amber/15 text-amber"
+                        : "bg-teal/15 text-teal"
+                    }`}
+                  >
+                    {avatarUrl ? (
+                      <Image
+                        src={avatarUrl}
+                        alt={displayName}
+                        width={44}
+                        height={44}
+                        className="w-full h-full object-cover"
+                        unoptimized
+                      />
+                    ) : isGroup ? (
+                      <Users size={20} />
+                    ) : (
+                      initials
+                    )}
+                  </div>
+
+                  {/* Online Dot */}
+                  {!isGroup && isOnline && (
+                    <span
+                      className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-success ring-2 ring-white"
+                      title="Sedang Online"
+                    />
+                  )}
                 </div>
 
                 {/* Details */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-1 mb-0.5">
-                    <span
-                      className={`text-xs font-semibold truncate ${
-                        isSelected ? "text-teal" : "text-navy"
-                      }`}
-                    >
-                      {displayName}
-                    </span>
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span
+                        className={`text-xs font-semibold truncate ${
+                          isSelected ? "text-teal" : "text-navy"
+                        }`}
+                      >
+                        {displayName}
+                      </span>
+                      {room.is_pinned && (
+                        <Pin size={12} className="text-teal shrink-0" fill="currentColor" />
+                      )}
+                      {room.is_muted && (
+                        <BellOff size={12} className="text-text-muted shrink-0" />
+                      )}
+                    </div>
+
                     {lastMsg?.created_at && (
-                      <span className="text-[10px] text-muted shrink-0">
+                      <span className="text-[10px] text-text-muted shrink-0">
                         {formatMessageTime(lastMsg.created_at)}
                       </span>
                     )}
                   </div>
 
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs text-muted truncate max-w-[170px]">
+                    <p className="text-xs text-text-muted truncate max-w-[150px] sm:max-w-[180px]">
                       {lastMsg ? (
                         <>
                           {isGroup && lastMsg.sender_name && (
@@ -183,12 +353,19 @@ export default function ChatRoomList({
                           {lastMsg.message || (lastMsg.attachment ? "📎 Lampiran berkas" : "Pesan baru")}
                         </>
                       ) : (
-                        <span className="italic text-muted/80">Belum ada pesan</span>
+                        <span className="italic text-text-muted/80">Belum ada pesan</span>
                       )}
                     </p>
 
-                    <div className="shrink-0">
-                      {renderRoleBadge(isGroup ? "Grup" : recipient.role_type)}
+                    <div className="flex items-center gap-1 shrink-0">
+                      {unreadCount > 0 && (
+                        <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-teal text-white text-[10px] font-bold flex items-center justify-center">
+                          {unreadCount > 99 ? "99+" : unreadCount}
+                        </span>
+                      )}
+                      <div className="hidden sm:block">
+                        {renderRoleBadge(isGroup ? "Grup" : recipient.role_type)}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -200,3 +377,4 @@ export default function ChatRoomList({
     </div>
   );
 }
+

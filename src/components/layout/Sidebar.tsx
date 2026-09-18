@@ -110,7 +110,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       {isOpen && (
         <div 
           onClick={onClose}
-          className="fixed inset-0 z-40 bg-navy/40 backdrop-blur-sm md:hidden"
+          className="fixed inset-0 z-[9998] bg-navy/40 backdrop-blur-sm md:hidden"
         ></div>
       )}
 
@@ -121,12 +121,12 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       ></div>
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-navy transition-all duration-300 ease-in-out md:translate-x-0 overflow-hidden h-screen max-h-screen ${
+        className={`fixed inset-y-0 left-0 z-[9999] flex flex-col bg-navy transition-all duration-300 ease-in-out md:translate-x-0 overflow-hidden h-screen max-h-screen ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         } ${
           isCollapsed 
-            ? "w-72 md:w-16 hover:md:w-72 group/sidebar shadow-lg hover:shadow-xl md:z-40 md:fixed md:left-0 md:top-0 md:bottom-0" 
-            : "w-72 md:z-30 md:fixed md:left-0 md:top-0 md:bottom-0"
+            ? "w-72 md:w-16 hover:md:w-72 group/sidebar shadow-lg hover:shadow-xl md:z-[9990] md:fixed md:left-0 md:top-0 md:bottom-0" 
+            : "w-72 md:z-[9989] md:fixed md:left-0 md:top-0 md:bottom-0"
         }`}
       >
         <div className={`flex flex-col items-center justify-center border-b border-white/10 px-4 relative transition-all duration-300 shrink-0 ${
@@ -224,7 +224,8 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                         : ""
                     }`}>
                       {item.subItems.map((sub: SubMenuItem) => {
-                        const isSubActive = pathname === sub.href || (sub.href !== "/dashboard" && pathname.startsWith(sub.href + "/"));
+                        const isFeedbackCreateBug = pathname === "/dashboard/system/app-feedbacks/create" && sub.href === "/dashboard/system/app-feedbacks";
+                        const isSubActive = pathname === sub.href || (sub.href !== "/dashboard" && pathname.startsWith(sub.href + "/") && !isFeedbackCreateBug);
                         return (
                           <Link
                             key={sub.name}

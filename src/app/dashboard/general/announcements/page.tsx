@@ -134,7 +134,7 @@ export default function AnnouncementsPage() {
               onClick={() => { setFilterType("vacancy"); setPage(1); }}
               className="cursor-pointer"
             >
-              Lowongan DUDI
+              Lowongan
             </Button>
           </div>
 

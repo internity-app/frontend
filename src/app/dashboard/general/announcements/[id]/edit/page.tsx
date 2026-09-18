@@ -163,7 +163,7 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
       <div className="space-y-6 w-full animate-in fade-in duration-200">
         <SubpageHeader
           title={`Edit Informasi & Lowongan PKL #${announcementId}`}
-          subtitle="Perbarui data pengumuman atau info lowongan DUDI untuk siswa."
+          subtitle="Perbarui data pengumuman atau info lowongan untuk siswa."
           backUrl="/dashboard/general/announcements"
           icon={Megaphone}
         />
@@ -182,7 +182,7 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
               error={errors.type?.message}
               options={[
                 { value: "announcement", label: "Pengumuman Sekolah / Jadwal PKL" },
-                { value: "vacancy", label: "Lowongan Prakerin Industri (DUDI)" },
+                { value: "vacancy", label: "Lowongan Prakerin Industri" },
               ]}
             />
 

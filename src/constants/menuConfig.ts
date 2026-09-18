@@ -1,6 +1,6 @@
 import { 
   LayoutDashboard, BookOpen, Megaphone, ClipboardList, 
-  ShieldCheck, Users, Building2, UserCheck, Activity, GraduationCap, FileText, FileUp, CalendarCheck
+  ShieldCheck, Users, Building2, UserCheck, Activity, GraduationCap, FileText, FileUp, CalendarCheck, Bug
 } from "lucide-react";
 import React from "react";
 
@@ -299,7 +299,7 @@ export const MANAGEMENT_MENUS: MenuItem[] = [
   {
     name: "Sistem & Keamanan",
     icon: ShieldCheck,
-    show: (isSA) => isSA,
+    show: (isSA, _, checkPerm) => isSA || checkPerm("app-feedbacks:read") || checkPerm("rbac:read") || checkPerm("audit-logs:read"),
     subItems: [
       {
         name: "Akses Kontrol (RBAC)",
@@ -315,6 +315,11 @@ export const MANAGEMENT_MENUS: MenuItem[] = [
         name: "Tempat Sampah File",
         href: "/dashboard/system/file-trash",
         show: (isSA) => isSA,
+      },
+      {
+        name: "Masukan & Bug Aplikasi",
+        href: "/dashboard/system/app-feedbacks",
+        show: (isSA, _, checkPerm) => isSA || checkPerm("app-feedbacks:read"),
       }
     ]
   }
@@ -445,5 +450,10 @@ export const MENU_CONFIG: MenuItem[] = [
   ...COMMON_MENUS,
   ...MANAGEMENT_MENUS,
   ...STUDENT_MENUS,
-  ...GUARDIAN_MENUS
+  ...GUARDIAN_MENUS,
+  {
+    name: "Kirim Masukan Aplikasi",
+    icon: Bug,
+    href: "/dashboard/system/app-feedbacks/create"
+  }
 ];

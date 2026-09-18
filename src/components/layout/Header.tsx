@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -24,6 +24,20 @@ export default function Header({ onMenuToggle }: HeaderProps) {
   const [announcementsOpen, setAnnouncementsOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const headerActionsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (headerActionsRef.current && !headerActionsRef.current.contains(event.target as Node)) {
+        setDropdownOpen(false);
+        setAnnouncementsOpen(false);
+        setChatOpen(false);
+        setNotificationsOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const { user, logout, hasPermission, hasRole, hasRoleType } = useAuthStore();
   const pathname = usePathname();
@@ -43,7 +57,8 @@ export default function Header({ onMenuToggle }: HeaderProps) {
       if (menu.subItems) {
         const sortedSubs = [...menu.subItems].sort((a, b) => b.href.length - a.href.length);
         for (const sub of sortedSubs) {
-          if (pathname.startsWith(sub.href)) {
+          const isFeedbackCreateBug = pathname === "/dashboard/system/app-feedbacks/create" && sub.href === "/dashboard/system/app-feedbacks";
+          if (pathname.startsWith(sub.href) && !isFeedbackCreateBug) {
             let suffix = "";
             if (pathname.endsWith("/create")) suffix = " / Buat Baru";
             else if (pathname.endsWith("/edit")) suffix = " / Edit";
@@ -79,7 +94,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
 
   const { data: announcementsData, isLoading: isLoadingAnnouncements } = useAnnouncementsQuery(
     { per_page: 4, page: 1 },
-    canReadAnnouncements && announcementsOpen
+    canReadAnnouncements
   );
   const recentAnnouncements = announcementsData?.data || [];
 
@@ -87,7 +102,9 @@ export default function Header({ onMenuToggle }: HeaderProps) {
     hasRole("Super Admin") ||
     hasPermission("chat-messenger:read");
 
-  const { data: recentRooms = [], isLoading: isLoadingRecentRooms } = useChatRoomsQuery(4, canAccessChat && chatOpen);
+  const { data: recentRooms = [], isLoading: isLoadingRecentRooms } = useChatRoomsQuery(4, canAccessChat);
+  
+  const totalChatUnread = recentRooms.reduce((sum, room) => sum + (room.unread_count || 0), 0);
 
   const { data: unreadCount = 0 } = useNotificationUnreadCountQuery(!!user);
   const { data: notificationsData, isLoading: isLoadingNotifications } = useNotificationsQuery(
@@ -155,18 +172,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
         </div>
       </div>
 
-      <div className="relative ml-auto flex items-center gap-2 sm:gap-3 shrink-0">
-        {(dropdownOpen || announcementsOpen || chatOpen || notificationsOpen) && (
-          <div
-            onClick={() => {
-              setDropdownOpen(false);
-              setAnnouncementsOpen(false);
-              setChatOpen(false);
-              setNotificationsOpen(false);
-            }}
-            className="fixed inset-0 z-30 bg-transparent cursor-default"
-          ></div>
-        )}
+      <div ref={headerActionsRef} className="relative ml-auto flex items-center gap-2 sm:gap-3 shrink-0">
 
         {canAccessChat && (
           <div className="relative">
@@ -184,6 +190,11 @@ export default function Header({ onMenuToggle }: HeaderProps) {
               title="Konsultasi Chat"
             >
               <MessageSquare size={18} />
+              {totalChatUnread > 0 && (
+                <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-teal px-1 text-[10px] font-bold text-white shadow-sm">
+                  {totalChatUnread > 99 ? "99+" : totalChatUnread}
+                </span>
+              )}
             </button>
 
             {chatOpen && (
@@ -282,8 +293,8 @@ export default function Header({ onMenuToggle }: HeaderProps) {
             >
               <Megaphone size={18} />
               {recentAnnouncements.length > 0 && (
-                <span className="absolute top-1.5 right-1.5 md:top-2 md:right-2 flex h-2 w-2">
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-amber"></span>
+                <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber px-1 text-[10px] font-bold text-white shadow-sm">
+                  {recentAnnouncements.length}
                 </span>
               )}
             </button>
@@ -323,11 +334,11 @@ export default function Header({ onMenuToggle }: HeaderProps) {
                         className="block p-2.5 rounded-lg border border-border hover:border-border hover:bg-bg transition space-y-1 group cursor-pointer"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className={`text-xs font-bold px-2 py-0.5 rounded ${item.type === "Lowongan"
-                              ? "bg-bg text-blue border border-blue"
-                              : "bg-bg text-amber border border-amber"
+                          <span className={`text-[10px] md:text-xs font-bold px-2 py-0.5 rounded ${item.type === "vacancy"
+                              ? "bg-bg text-blue border border-blue/20"
+                              : "bg-bg text-amber border border-amber/20"
                             }`}>
-                            {item.type || "Pengumuman"}
+                            {item.type === "vacancy" ? "Lowongan" : "Pengumuman"}
                           </span>
                           <span className="text-xs font-mono text-text-muted">
                             {item.created_at ? new Date(item.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short" }) : ""}

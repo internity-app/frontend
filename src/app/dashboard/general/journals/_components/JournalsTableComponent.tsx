@@ -254,8 +254,8 @@ export default function JournalsTableComponent() {
 
           {/* Academic Filters for school/company/admin */}
           {shouldFetchAcademic && (
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="w-44">
+            <div className="flex flex-col sm:flex-row items-center gap-2 w-full md:w-auto">
+              <div className="w-full sm:w-44">
                 <Select
                   value={effectiveYearId}
                   onChange={(e) => handleYearChange(e.target.value)}
@@ -270,7 +270,7 @@ export default function JournalsTableComponent() {
                 />
               </div>
 
-              <div className="w-44">
+              <div className="w-full sm:w-44">
                 <Select
                   value={effectivePeriodId}
                   onChange={(e) => handlePeriodChange(e.target.value)}
@@ -289,28 +289,28 @@ export default function JournalsTableComponent() {
         </div>
 
         {/* Date & Status filters */}
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2">
+        <div className="grid grid-cols-2 md:flex md:flex-wrap md:items-center gap-3">
+          <div className="col-span-1 flex flex-col md:flex-row md:items-center gap-1 md:gap-2">
             <span className="text-xs font-semibold text-text-muted">Dari:</span>
             <Input
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="w-38 text-xs py-1.5"
+              className="w-full md:w-38 text-xs py-1.5"
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="col-span-1 flex flex-col md:flex-row md:items-center gap-1 md:gap-2">
             <span className="text-xs font-semibold text-text-muted">Sampai:</span>
             <Input
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="w-38 text-xs py-1.5"
+              className="w-full md:w-38 text-xs py-1.5"
             />
           </div>
 
-          <div className="w-44">
+          <div className="col-span-2 md:col-span-1 w-full md:w-44">
             <Select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}

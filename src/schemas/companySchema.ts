@@ -1,6 +1,16 @@
 import { z } from "zod";
 
-export const schoolCompanySchema = z.object({
+export const createSchoolCompanySchema = z.object({
+  name: z.string().min(1, "Nama perusahaan wajib diisi"),
+  email: z.string().email("Format email perusahaan tidak valid").or(z.literal("")).optional(),
+  website: z.string().optional(),
+  student_quota: z.coerce.number().min(0, "Kuota siswa tidak boleh negatif"),
+  partnership_status: z.string().min(1, "Status kemitraan wajib diisi"),
+});
+
+export type CreateSchoolCompanyInput = z.infer<typeof createSchoolCompanySchema>;
+
+export const updateSchoolCompanySchema = z.object({
   name: z.string().min(1, "Nama perusahaan wajib diisi"),
   email: z.string().email("Format email perusahaan tidak valid").or(z.literal("")).optional(),
   website: z.string().optional(),
@@ -9,7 +19,11 @@ export const schoolCompanySchema = z.object({
   admin_supervisor_id: z.coerce.number().optional().nullable(),
 });
 
-export type SchoolCompanyInput = z.infer<typeof schoolCompanySchema>;
+export type UpdateSchoolCompanyInput = z.infer<typeof updateSchoolCompanySchema>;
+
+// Backward compatibility alias
+export const schoolCompanySchema = updateSchoolCompanySchema;
+export type SchoolCompanyInput = UpdateSchoolCompanyInput;
 
 export const companyProfileSchema = z.object({
   name: z.string().min(1, "Nama perusahaan wajib diisi"),
